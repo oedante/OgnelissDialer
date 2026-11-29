@@ -137,6 +137,12 @@
 `InCallActivity` (3049), `SubscriberScreen` (2908), `MainDialerScreen` (2496), затем `Prefs` (1786),
 `ContactsScreen` (1488). `OgnelissIcons` (6657) — сгенерированный, не трогаем.
 
+**5а готово (2.9.19):** `InCallActivity.kt` — десять файлов в `call/`, самый крупный 571 строка; функция
+`InCallScreen` (1400 строк) — координатор на 460: состояние «кто на линии» (`rememberInCallCaller`),
+раскладки «стоя» (`InCallPortrait.kt`), «лёжа» и «ноутбук» (`InCallCompact.kt`). Страховка —
+`InCallScreenGalleryTest`: настоящая InCallActivity с вызовами Telecom, 18 состояний; снимки побайтно.
+Следующий — `SubscriberScreen`.
+
 ## Этап 6. Мелочи
 
 - Room: `room.generateKotlin = false` → Kotlin-генерация (схемы БД не меняются).
@@ -166,4 +172,5 @@
 | 3 | 2.9.16 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.16.md` |
 | 4а | 2.9.17 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.17.md` |
 | 4б | 2.9.18 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.18.md` |
-| 5 | 2.9.19+ | следующий: InCallActivity |
+| 5а | 2.9.19 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.19.md` (InCallActivity) |
+| 5б | 2.9.20+ | следующий: SubscriberScreen |

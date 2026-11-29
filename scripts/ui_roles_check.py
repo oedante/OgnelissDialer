@@ -54,7 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent / "app/src/main/java/com/ogneliss/
 BIG_TEXT_ALLOWED = {
     "ui/components/NumberDisplay.kt",   # набираемый номер
     "ui/components/Dialpad.kt",         # цифры клавиатуры
-    "call/InCallActivity.kt",           # имя звонящего, тоновый набор (экран вызова)
+    "call/InCallPanels.kt",             # набранное тоновым набором (экран вызова; до 2.9.19 — InCallActivity.kt)
 }
 
 problems = []

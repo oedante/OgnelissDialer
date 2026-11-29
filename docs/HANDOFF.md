@@ -12,6 +12,18 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 29.11.2026 — 2.9.19 (114): техдолг, этап 5а — экран вызова по файлам
+
+Разбор — `docs/RELEASE_NOTES_2.9.19.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 5б: SubscriberScreen, затем
+MainDialerScreen, Prefs, ContactsScreen). `call/InCallActivity.kt` (3056 строк) — десять файлов в `call/`: InCallActivity
+(окно), InCallScreen (координатор: панели, фон, выбор раскладки), InCallCallerState (`rememberInCallCaller` — кто на
+линии), InCallPortrait (стоя), InCallCompact (лёжа и «ноутбук»), InCallControls, InCallPanels, InCallCaller, InCallStatus,
+InCallSecondLine. Страховка — `InCallScreenGalleryTest`: настоящая InCallActivity, вызовы — `android.telecom.Call`
+через скрытый конструктор (`TestCalls` там же), 18 состояний (стоя, лёжа, планшет); таймер 00:00 — время соединения
+в будущем; снимки до и после — побайтно. Раскладушка «ноутбуком» снимком не проверяется (у Robolectric нет сгиба).
+Порог Compose — 85/499/196: Call и CallAudioState в новых местах вызова, разбор в заметках.
+Проверки: см. «Итог прогона» в заметках. На телефоне не проверено.
+
 ## 29.11.2026 — 2.9.18 (113): техдолг, этап 4б — DialerViewModel по частям, вторая половина
 
 Разбор — `docs/RELEASE_NOTES_2.9.18.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — этап 5: InCallActivity, затем
