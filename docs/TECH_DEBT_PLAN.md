@@ -152,6 +152,11 @@
 `rememberJournalRows` (`JournalRows.kt`), шторки и диалоги — `JournalDialogs.kt`. Панель с клавиатурой осталась
 в экране. Страховка — `MainDialerScreenGalleryTest`: 15 состояний журнала, снимки побайтно. Следующий — `Prefs`.
 
+**5г готово (2.9.24):** `Prefs.kt` — 848 строк из 1496: значения настроек — `AppearanceValues.kt` (оформление)
+и `BehaviorValues.kt` (поведение), ключи хранения — `PrefsKeys.kt`. Пять разборов, оторвавшихся от своих
+перечислений, возвращены к ним. Страховка — `PrefsKeysTest`: 81 ключ — имя, тип и строка — сверены до
+и после переноса. Следующий — `ContactsScreen`.
+
 ## Этап 6. Мелочи
 
 - Room: `room.generateKotlin = false` → Kotlin-генерация (схемы БД не меняются).
@@ -184,4 +189,5 @@
 | 5а | 2.9.19 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.19.md` (InCallActivity) |
 | 5б | 2.9.20 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.20.md` (SubscriberScreen) |
 | 5в | 2.9.21 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.21.md` (MainDialerScreen) |
-| 5г | 2.9.22+ | следующий: Prefs, затем ContactsScreen |
+| 5г | 2.9.24 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.24.md` (Prefs) |
+| 5д | 2.9.25 | следующий: ContactsScreen |

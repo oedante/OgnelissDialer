@@ -20,486 +20,6 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * ДЕЙСТВИЯ ДЛЯ ЖЕСТОВ.
- * Каждое значение имеет строковый ключ, который и сохраняется на диск.
- * Ключи менять нельзя — иначе у существующих пользователей слетят настройки.
- * Порядок элементов при этом можно менять свободно.
- */
-enum class SwipeAction(val key: String) {
-    NONE("none"),
-    CALL("call"),
-
-    /**
-     * Позвонить с SIM 1 / SIM 2 (2.9.8, форум, Bublikov34: «свайп в одну сторону —
-     * сим-карта 1 с её значком в момент свайпа, в другую — сим-карта 2»). Без
-     * вопроса и без настройки «С какой SIM звонить свайпом»: карта — в самом
-     * действии. Карты в этом слоте нет — звонок по общим правилам (CALL).
-     */
-    CALL_SIM1("call_sim1"),
-    CALL_SIM2("call_sim2"),
-    SMS("sms"),
-    WHATSAPP("whatsapp"),
-    TELEGRAM("telegram"),
-    VIBER("viber"),
-    EMAIL("email"),
-    DELETE_FROM_LOG("delete_log"),
-    BLOCK_NUMBER("block"),
-    VIEW_CONTACT("view_contact"),
-    EDIT_BEFORE_CALL("edit_before_call"),
-    COPY_NUMBER("copy"),
-    SHARE_NUMBER("share"),
-    REMIND_CALLBACK("remind"),
-
-    /**
-     * Записать заметку к номеру.
-     *
-     * Самое частое желание после разговора с незнакомого номера —
-     * пометить, кто это был. Свайпом это делается на месте,
-     * не открывая карточку абонента.
-     */
-    ADD_NOTE("note");
-
-    companion object {
-        /**
-         * Max убран (2.9.8, автор: «свайпы и звонки для мессенджера Max убираем,
-         * у них так и не заработал выбор абонента по номеру»; форум, galadij:
-         * «ссылка устарела или не действует»). Сохранённый ключ «max» —
-         * «SMS»: свайп «написать» остаётся «написать», а не пропадает молча.
-         */
-        private const val RETIRED_MAX = "max"
-
-        /** Слот SIM действия «Позвонить с SIM N» (0, 1); null — действие не про карту. */
-        fun simSlotOf(action: SwipeAction): Int? = when (action) {
-            CALL_SIM1 -> 0
-            CALL_SIM2 -> 1
-            else -> null
-        }
-
-        /**
-         * Действие кнопки-трубки в строке по свайпам журнала (2.9.11,
-         * DialerViewModel.handsetAction): звонящие свайпы — только «Позвонить
-         * с SIM N» одной карты — эта карта; иначе «Позвонить».
-         */
-        fun handsetCall(right: SwipeAction, left: SwipeAction): SwipeAction {
-            val calls = listOf(right, left)
-                .filter { it == CALL || simSlotOf(it) != null }
-                .distinct()
-            return calls.singleOrNull()?.takeIf { simSlotOf(it) != null } ?: CALL
-        }
-
-        fun from(key: String?) = if (key == RETIRED_MAX) SMS else entries.firstOrNull { it.key == key } ?: NONE
-    }
-}
-
-/** Режим оформления. SYSTEM — следовать системной тёмной теме. */
-/**
- * РЕЖИМЫ ОФОРМЛЕНИЯ.
- *
- * HIGH_CONTRAST — отдельный режим для слабого зрения, а не просто
- * «тёмная потемнее». В нём максимальный контраст текста к фону,
- * убраны полутона и приглушённые подписи: то, что делает интерфейс
- * изящным для одних, для других делает его нечитаемым.
- *
- * Вместе с системным увеличением шрифта и режимом крупных кнопок
- * это даёт связный набор для тех, кому обычное оформление не подходит.
- */
-/*
- * Здесь была «SIM для действий свайпа» (enum SwipeSimMode: ASK, FIRST, SECOND).
- * 2.9.11: убрана — карта в самом действии свайпа (CALL_SIM1/CALL_SIM2, 2.9.8),
- * сохранённый выбор переносится один раз (SwipeSimMigration).
- */
-/**
- * КАРТА ДЛЯ ЗВОНКОВ И SMS (2.9.1, форум, Hosato: «Как назначить действия
- * (звонки, смс) только на одну симку? Вторая симка нужна только для приёма
- * входящих звонков»).
- *
- * ASK — как было: при двух картах две кнопки вызова, выбор карты в журнале
- * и карточке. SIM1/SIM2 — все исходящие с этой карты: одна кнопка вызова на
- * клавиатуре, журнал, карточка и свайпы звонят без вопроса, новое SMS — с неё.
- * Входящие приходят на обе — это настройка исходящих.
- *
- * Хранится в прежнем ключе default_sim (номер слота, −1 — спрашивать): его
- * давно читает вызов (DialerViewModel.call), но выставить его было негде.
- */
-enum class OutgoingSim(val slot: Int) {
-    ASK(-1), SIM1(0), SIM2(1);
-
-    companion object {
-        fun fromSlot(slot: Int): OutgoingSim = entries.firstOrNull { it.slot == slot } ?: ASK
-        fun from(name: String?): OutgoingSim = entries.firstOrNull { it.name == name } ?: ASK
-    }
-}
-
-/**
- * ГДЕ ПОКАЗЫВАТЬ ОПЕРАТОРА И РЕГИОН.
- *
- * Сведения берутся из выгрузки Россвязи и есть у любого российского
- * номера, включая записанные в книге. Но нужны они не всем и не везде:
- *
- * • UNKNOWN_ONLY — только у незнакомых. Значение по умолчанию: у контакта
- *   с именем «Мама» оператор ничего не добавляет, а у номера без имени
- *   это единственное, за что можно зацепиться.
- * • ALL — у всех. Кому-то важно видеть, на какой номер звонили
- *   с рабочего, а на какой с личного.
- * • HIDDEN — не показывать. Строка под номером остаётся пустой,
- *   список становится спокойнее.
- */
-enum class CarrierInfoMode {
-    UNKNOWN_ONLY,
-    ALL,
-    HIDDEN;
-
-    companion object {
-        fun from(name: String?): CarrierInfoMode =
-            entries.firstOrNull { it.name == name } ?: UNKNOWN_ONLY
-    }
-}
-
-/**
- * ФОТО ЗВОНЯЩЕГО НА ЭКРАНЕ ВЫЗОВА (1.5.5, отзыв в Google Play: «можно ли
- * при звонках фото контакта не на весь экран, а в круге или квадрате,
- * среднего размера»).
- *
- * • CIRCLE — портрет в круге над именем, за ним живой фон, волны
- *   расходятся от края портрета. ПО УМОЛЧАНИЮ (автор, 18.10: «этот режим
- *   сделаем по умолчанию») — и для тех, кто настройку не трогал.
- * • FULL_SCREEN — фото фоном на весь экран (как в 1.3.4–1.5.4).
- * • SQUARE — то же в скруглённом квадрате.
- * • WIDTH — во всю ширину сверху, целиком (2.6.0, разбор у WIDTH).
- *
- * Лёжа и в позе «ноутбук» фото на весь экран не помещается и раньше —
- * там всегда портрет; квадрат и круг там выбираются этой настройкой.
- */
-/**
- * МАСШТАБ ИНТЕРФЕЙСА — КАК В OGNELISS MAIL (2.2.1).
- *
- * Автор, 11.11.2026: «масштаб давай тоже оттуда возьмём и изменение
- * масштаба» (за образец интерфейса взята почта). Значения те же, что
- * в `UiZoom.manual` почты: «Авто» (по умолчанию) и 85, 90, 95, 100, 110 %.
- * Разбор и расчёт «Авто» — ui/theme/UiScale.kt.
- *
- * Было (1.5.6–2.2.0): «Авто», 90, 100, 110, 125 %, по умолчанию 90 %.
- * Выбранное человеком значение сохраняется; 125 % нет в почте — становится
- * 110 %. Кто не выбирал (жил на прежнем умолчании 90 %) — получает «Авто».
- */
-enum class UiScale(val fixed: Float?) {
-    AUTO(null),
-    S85(0.85f),
-    S90(0.9f),
-    S95(0.95f),
-    S100(1f),
-    S110(1.1f);
-
-    companion object {
-        /** Масштаб, пока человек его не выбрал. */
-        val DEFAULT = AUTO
-
-        /** Имя из настроек; «S125» прежних версий — ближайшее из нынешних. */
-        fun from(name: String?): UiScale = when (name) {
-            "S125" -> S110
-            else -> entries.firstOrNull { it.name == name } ?: DEFAULT
-        }
-    }
-}
-
-/**
- * РАЗМЕР ШРИФТА (2.2.1) — как «Размер шрифта» в Ogneliss Mail: множитель
- * 0,8…1,6 с шагом 0,1 поверх размера шрифта Android. Разбор — UiScale.kt.
- */
-object FontScale {
-    const val MIN = 0.8f
-    const val MAX = 1.6f
-    const val DEFAULT = 1f
-
-    /** Шагов ползунка между краями: 0,8 · 0,9 · … · 1,6. */
-    const val STEPS = 7
-
-    /** К шагу 0,1 и в пределы: из настроек может прийти что угодно. */
-    fun clamp(v: Float): Float = (Math.round(v.coerceIn(MIN, MAX) * 10f) / 10f)
-}
-
-enum class CallPhotoStyle {
-    CIRCLE,
-    SQUARE,
-    /**
-     * ПО ШИРИНЕ ЭКРАНА, ЦЕЛИКОМ (2.6.0, форум, oleg_p): «фото может быть
-     * либо маленькое, либо слишком крупное (во весь экран) — масштабируется
-     * по длине экрана, и значительная часть съедается. Можно сделать режим,
-     * когда фото масштабируется по ширине экрана — будет намного крупнее
-     * и видно целиком». Фото контакта квадратное: во всю ширину сверху,
-     * под строкой состояния, ниже — имя и кнопки на фоне страницы
-     * (CallPhotoTop). Лёжа и в позе «ноутбук» — квадратный портрет.
-     */
-    WIDTH,
-    FULL_SCREEN;
-
-    companion object {
-        fun from(name: String?): CallPhotoStyle =
-            entries.firstOrNull { it.name == name } ?: CIRCLE
-    }
-}
-
-/**
- * РАЗМЕР ПОРТРЕТА НА ЭКРАНЕ ВЫЗОВА (1.5.7).
- *
- * Отзыв valmikk (4PDA, 18.10, о 1.5.5): «А увеличить (раза в полтора)
- * круг/квадрат фото получится?» В 1.5.6 портрет уже вырос — до 46 %
- * ширины; «Крупный» даёт ещё треть сверху. Выше места над панелью
- * портрет не вырастет ни при каком выборе: разбор в AdaptivePortraitColumn.
- * Размеры — во FlowUi (callPortraitMaxFor).
- *
- * ── «Крупный» — по умолчанию (1.5.8, обзор интерфейса, П4) ─────────────────
- * На снимке автора под портретом «Обычного» до панели кнопок оставалась
- * пустая полоса — «Крупный» её занимает. Кто выбрал «Обычный» сам, у того
- * он и останется: в хранилище лежит его выбор.
- */
-/**
- * ГДЕ ПОКАЗЫВАТЬ КАРТИНКИ ВМЕСТО ФОТО (2.8.0, AvatarPictures).
- *
- * Автор: «совместим варианты А и Б и дадим выбор пользователю в настройках, где
- * применять». В списках картинка заменяет цветные буквы имени — людей труднее
- * различить, на экране вызова — пустое место: выбирает человек.
- */
-enum class AvatarScope {
-    EVERYWHERE,
-    CALL_SCREEN,
-    LISTS;
-
-    val onCallScreen: Boolean get() = this != LISTS
-    val inLists: Boolean get() = this != CALL_SCREEN
-
-    companion object {
-        fun from(name: String?): AvatarScope =
-            entries.firstOrNull { it.name == name } ?: EVERYWHERE
-    }
-}
-
-enum class CallPhotoSize {
-    NORMAL,
-    LARGE;
-
-    companion object {
-        fun from(name: String?): CallPhotoSize =
-            entries.firstOrNull { it.name == name } ?: LARGE
-    }
-}
-
-/**
- * ОТВЕТ НА ВЫЗОВ: КАСАНИЕМ ИЛИ СДВИГОМ (1.5.8, обзор интерфейса, У6).
- *
- * «Ответить» и «Отклонить» — большие кнопки, и это правильно для того,
- * кто смотрит на экран. Но телефон, вынутый из кармана со звонком, может
- * ответить или сбросить вызов случайным касанием ладони. Системные
- * диалеры поэтому отвечают сдвигом.
- *
- * По умолчанию — касанием, как было: менять привычку без спроса нельзя.
- * Сдвиг — по выбору; разбор жеста — в call/SlideToAnswer.kt.
- */
-/**
- * ФОРМА ЗНАЧКОВ «SMS» И «КОНТАКТЫ» НА ГЛАВНОМ ЭКРАНЕ (2.1.3).
- *
- * Автор, 11.11.2026 (значок-виджет вышел кругом среди скруглённых квадратов
- * набора значков): «хотелось бы адаптивный виджет SMS и контактов — чтобы
- * по форме можно было выбрать скругление». Виджет рисует приложение, а не
- * лаунчер: ни формы соседних значков, ни темы значков лаунчер не сообщает,
- * и угадать её удаётся не всегда (WidgetIcon). Поэтому форму можно выбрать:
- * AUTO — как у системы (прежнее поведение), иначе — доля стороны под
- * скругление угла ([corner]): 0,5 — круг, 0 — квадрат.
- */
-enum class WidgetShape(val corner: Float?) {
-    AUTO(null),
-    CIRCLE(0.5f),
-    ROUND_LARGE(0.34f),
-    ROUND_MEDIUM(0.25f),
-    ROUND_SMALL(0.16f),
-    SQUARE(0f);
-
-    companion object {
-        fun from(name: String?): WidgetShape =
-            entries.firstOrNull { it.name == name } ?: AUTO
-    }
-}
-
-/**
- * ОТМЕНА ОТПРАВКИ SMS (2.2.0): сколько секунд после «Отправить» сообщение
- * ждёт в очереди с «Отменить» под пузырём (SmsQueue). OFF — сразу.
- */
-enum class UndoSend(val seconds: Int) {
-    OFF(0), S3(3), S5(5), S10(10);
-
-    companion object {
-        fun from(name: String?): UndoSend = entries.firstOrNull { it.name == name } ?: S5
-    }
-}
-
-/**
- * АВТОУДАЛЕНИЕ КОДОВ (2.2.0): входящие с кодом подтверждения удаляются
- * через [hours] после прихода (OtpCleanup в sms). OFF — не удалять.
- */
-enum class OtpCleanup(val hours: Int) {
-    OFF(0), H1(1), H24(24);
-
-    companion object {
-        fun from(name: String?): OtpCleanup = entries.firstOrNull { it.name == name } ?: OFF
-    }
-}
-
-enum class AnswerMode {
-    TAP,
-    SLIDE,
-    /** Вверх — ответить, вниз — отклонить (2.8.5, форум; VerticalSwipeToAnswer). */
-    SWIPE_VERTICAL;
-
-    companion object {
-        fun from(name: String?): AnswerMode =
-            entries.firstOrNull { it.name == name } ?: TAP
-    }
-}
-
-/**
- * КАК ПОКАЗЫВАТЬ ИМЯ КОНТАКТА (1.6.2).
- *
- * Отзыв в Google Play: «сильно не хватает … сортировки по фамилии»;
- * автор, 23.10: «отображение имени контакта можно сделать настраиваемым
- * и предлагать пользователю выбор, как показывать».
- *
- * GIVEN_FIRST — «Имя Фамилия», как записано в книге (DISPLAY_NAME_PRIMARY);
- * FAMILY_FIRST — «Фамилия Имя» (DISPLAY_NAME_ALTERNATIVE: провайдер
- * собирает его из частей имени сам, запятую после фамилии убираем).
- * У записи без частей имени — организации, почты, одного слова —
- * обе формы совпадают. Разбор — data/ContactNames.kt.
- */
-enum class ContactNameFormat {
-    GIVEN_FIRST,
-    FAMILY_FIRST;
-
-    companion object {
-        fun from(name: String?): ContactNameFormat =
-            entries.firstOrNull { it.name == name } ?: GIVEN_FIRST
-    }
-}
-
-/**
- * ПОРЯДОК СПИСКА КОНТАКТОВ (1.6.2): по имени или по фамилии.
- *
- * Отдельно от формата имени, как в системных «Контактах»: можно
- * показывать «Андрей Петров», а искать его под «П». Буква раздела —
- * по тому, по чему отсортировано.
- */
-enum class ContactSort {
-    GIVEN,
-    FAMILY;
-
-    companion object {
-        fun from(name: String?): ContactSort =
-            entries.firstOrNull { it.name == name } ?: GIVEN
-    }
-}
-
-/**
- * ВИД ЖУРНАЛА: КАЖДАЯ ЗАПИСЬ КАРТОЧКОЙ ИЛИ ЗАПИСИ ГРУППОЙ.
- *
- * CARDS — каждая запись — отдельная скруглённая карточка с зазором.
- * Так журнал выглядел до 1.1.3.
- *
- * GROUPS — записи одной группы («Сегодня», «Вчера»…) лежат на одной
- * общей подложке, разделённые линией. Меньше контейнеров и зазоров —
- * на экране больше записей, вид легче. Предложено аудитом оформления
- * (docs/UI_AUDIT_2026_09.md, пункт C).
- *
- * С 1.1.3 по умолчанию — GROUPS: решение принято по сравнению обоих
- * видов на устройстве. Кто уже выбрал вид сам, сохраняет свой выбор:
- * значение по умолчанию действует, только пока в настройках ничего
- * не записано.
- */
-enum class JournalStyle {
-    CARDS,
-    GROUPS;
-
-    companion object {
-        fun from(name: String?): JournalStyle =
-            entries.firstOrNull { it.name == name } ?: GROUPS
-    }
-}
-
-enum class ThemeMode { SYSTEM, LIGHT, DARK, BLACK_AMOLED, HIGH_CONTRAST }
-
-/**
- * Цветовая тема (1.8.4) — как «Цветовая тема» Ogneliss Mail: тон фона
- * и акцент, у каждой светлый и тёмный вариант. Расчёт — ThemePresetMath.
- * Хранится строкой, имена не менять: они же ключи ThemePresetMath.SPECS.
- */
-enum class ThemePreset {
-    CLASSIC, SKY, OCEAN, FOREST, SUNSET, GRAPHITE, MIDNIGHT;
-
-    companion object {
-        fun from(name: String?): ThemePreset = entries.firstOrNull { it.name == name } ?: CLASSIC
-    }
-}
-
-/*
- * ОФОРМЛЕНИЕ КАК В OGNELISS MAIL (1.9.0).
- *
- * Автор, 03.11.2026: «переноси все» — четыре настройки «Оформления» почты
- * (lib/core/theme/appearance.dart, ui_fonts.dart), которых не было
- * в диалере: свой акцент, скругление углов, плотность списков, шрифт.
- * Значения по умолчанию — прежний вид диалера: кто не трогал настройки,
- * разницы не увидит. Хранятся строкой (имена не менять) и числом (акцент).
- */
-
-/** Скругление углов: множитель радиусов карточек, окон, шторок, полей (как в почте). */
-enum class CornerSize(val factor: Float) {
-    SMALL(0.5f), MEDIUM(1f), LARGE(1.4f);
-
-    companion object {
-        fun from(name: String?): CornerSize = entries.firstOrNull { it.name == name } ?: MEDIUM
-    }
-}
-
-/** Плотность журнала и контактов: поле строки и размер аватара (DensitySpec почты). */
-enum class ListDensity {
-    COMPACT, NORMAL, COMFORTABLE;
-
-    companion object {
-        fun from(name: String?): ListDensity = entries.firstOrNull { it.name == name } ?: NORMAL
-    }
-}
-
-/**
- * Шрифт интерфейса (как UiFonts почты на Android): системный (по умолчанию —
- * прежний вид), Roboto из пакета приложения (одинаков на любом телефоне,
- * как в почте), Noto Serif и Roboto Condensed — шрифты системы.
- */
-enum class UiFont {
-    SYSTEM, ROBOTO, SERIF, CONDENSED;
-
-    companion object {
-        fun from(name: String?): UiFont = entries.firstOrNull { it.name == name } ?: SYSTEM
-    }
-}
-
-/**
- * Всё, из чего строится тема приложения, кроме режима и масштаба:
- * цветовая тема, свой акцент (ARGB; null — акцент темы), скругление, шрифт.
- * Одно значение — экраны (главный, вызов, псевдозвонок) берут его одним потоком.
- */
-data class ThemeLook(
-    val preset: ThemePreset = ThemePreset.CLASSIC,
-    val accent: Int? = null,
-    val corners: CornerSize = CornerSize.MEDIUM,
-    val font: UiFont = UiFont.SYSTEM
-)
-
-/**
- * Режим группировки журнала. Значения совпадают с CallLogGrouper.Mode.
- * Хранится строкой, поэтому имена менять нельзя.
- */
-enum class GroupingMode { CONSECUTIVE, BY_CONTACT, NONE }
-
-/** Порядок результатов T9-поиска. */
-enum class SortOrder { RELEVANCE, RECENCY, FREQUENCY, ALPHABET }
-
 /*
  * 2.9.11: переносы настроек — до первого чтения, в одной записи с ними
  * (SwipeSimMigration: «SIM для действий свайпа» → «Позвонить с SIM 1/2»).
@@ -552,174 +72,6 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         const val MAX_EXTRA_ACTIONS = 3
     }
 
-    private object Keys {
-        // Жесты
-        val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
-        val SWIPE_TRIGGER_DP = intPreferencesKey("swipe_trigger_dp")
-        val SWIPE_POSITIONAL = intPreferencesKey("swipe_positional")
-        val SWIPE_VELOCITY = intPreferencesKey("swipe_velocity")
-        val SWIPE_HORIZONTAL_START = booleanPreferencesKey("swipe_horizontal_start")
-        val SWIPE_RIGHT_EXTRA = stringPreferencesKey("swipe_right_extra")
-        val SWIPE_LEFT_EXTRA = stringPreferencesKey("swipe_left_extra")
-        val SWIPE_LEFT = stringPreferencesKey("swipe_left")
-        // 2.1.0: свайпы раздела «SMS» — свои, отдельно от журнала
-        val SMS_SWIPE_RIGHT = stringPreferencesKey("sms_swipe_right")
-        val SMS_SWIPE_LEFT = stringPreferencesKey("sms_swipe_left")
-        val SMS_SWIPE_RIGHT_EXTRA = stringPreferencesKey("sms_swipe_right_extra")
-        val SMS_SWIPE_LEFT_EXTRA = stringPreferencesKey("sms_swipe_left_extra")
-        // 2.1.0: закреплённые переписки — свои, отдельно от журнала
-        val SMS_PINNED = stringPreferencesKey("sms_pinned")
-        // 2.1.0: архив — переписки («ключ|время» строками) и записи журнала (id через запятую)
-        val SMS_ARCHIVED = stringPreferencesKey("sms_archived")
-        val CALL_ARCHIVED = stringPreferencesKey("call_archived")
-        // Оформление
-        val THEME = stringPreferencesKey("theme")
-        val THEME_PRESET = stringPreferencesKey("theme_preset")
-        // 1.9.0: оформление как в Ogneliss Mail
-        val ACCENT_COLOR = intPreferencesKey("accent_color")
-        val CORNER_SIZE = stringPreferencesKey("corner_size")
-        val LIST_DENSITY = stringPreferencesKey("list_density")
-        val UI_FONT = stringPreferencesKey("ui_font")
-        val LANGUAGE = stringPreferencesKey("language")
-        val CARRIER_INFO = stringPreferencesKey("carrier_info")
-        val JOURNAL_STYLE = stringPreferencesKey("journal_style")
-
-        /**
-         * Номер, с которого «звонят» при псевдозвонке.
-         *
-         * Пусто — берётся случайный контакт. Это и значение
-         * по умолчанию: тот, кто нажмёт кнопку в неудобный момент,
-         * ничего заранее не настраивал.
-         */
-        val FAKE_CALL_NUMBER = stringPreferencesKey("fake_call_number")
-
-        /**
-         * Показывать ли круглую кнопку псевдозвонка на экранах.
-         *
-         * Включена по умолчанию: без кнопки функцию найдёт только тот,
-         * кто уже знает про неё. Но она видна всем, кто смотрит
-         * на экран, и человеку, которому эта функция не нужна,
-         * её лучше убрать.
-         */
-
-        /**
-         * Время назначенного псевдозвонка, RTC. 0 — не назначен.
-         *
-         * Будильник в системе о себе не рассказывает: спросить
-         * AlarmManager «а что там назначено» нельзя. Без своей записи
-         * окно псевдозвонка не может показать, установлен ли он
-         * и на когда, — а без этого «Отменить» нажимают вслепую.
-         */
-        val FAKE_CALL_AT = longPreferencesKey("fake_call_at")
-
-        /**
-         * Последний известный список SIM-карт, строкой JSON.
-         *
-         * Нужен, чтобы кнопки выбора карты были на экране с первого
-         * кадра. Разбор — в DialerViewModel, рядом с cachedSims.
-         */
-        val SIM_CACHE = stringPreferencesKey("sim_cache")
-        val PINNED_NUMBERS = stringPreferencesKey("pinned_numbers")
-        /** «Написать»: установленные мессенджеры для любого номера (1.3.5, выкл.). */
-        /** Подписи «Входящий вызов» и «Соединение…» на экране вызова (2.9.7, вкл.). */
-        /** Живой фон экрана вызова (1.5.1, по умолчанию вкл.). */
-        /**
-         * Свой фон экрана вызова (2.7.4): отметка — время сохранения снимка,
-         * 0 или нет ключа — снимка нет. Сами файлы — call/CallBackgrounds.kt.
-         */
-        val CALL_BG_INCOMING = longPreferencesKey("call_bg_incoming")
-        val CALL_BG_OUTGOING = longPreferencesKey("call_bg_outgoing")
-        /** Картинки вместо фото (2.8.0): отметки, как у фона вызова; где показывать. */
-        val AVATAR_NO_PHOTO = longPreferencesKey("avatar_no_photo")
-        val AVATAR_UNKNOWN = longPreferencesKey("avatar_unknown")
-        val AVATAR_SCOPE = stringPreferencesKey("avatar_scope")
-        /** Фото звонящего: на весь экран, круг или квадрат (1.5.5). */
-        val CALL_PHOTO_STYLE = stringPreferencesKey("call_photo_style")
-        // 2.9.5: облик живого фона — тоны темы или «Пламя» (AmbientStyle)
-        val CALL_AMBIENT_STYLE = stringPreferencesKey("call_ambient_style")
-        /** Правила защиты от спама — для какой SIM (2.9.8, SpamSimScope). */
-        val SPAM_SIM_SCOPE = stringPreferencesKey("spam_sim_scope")
-        // 2.9.12: свои правила SIM 2 («Свои для каждой SIM»); нет ключа — как у общих
-        val SPAM_SIM2_HIDDEN = booleanPreferencesKey("spam_sim2_block_hidden")
-        val SPAM_SIM2_NOT_IN_CONTACTS = booleanPreferencesKey("spam_sim2_block_not_in_contacts")
-        val SPAM_SIM2_TAGGED = booleanPreferencesKey("spam_sim2_block_tagged_spam")
-        val SPAM_SIM2_QUIET = stringPreferencesKey("spam_sim2_quiet_hours")
-        /** Размер портрета на экране вызова (1.5.7). */
-        val CALL_PHOTO_SIZE = stringPreferencesKey("call_photo_size")
-        /** Ответ на вызов: касанием или сдвигом (1.5.8). */
-        val ANSWER_MODE = stringPreferencesKey("answer_mode")
-        val WIDGET_SHAPE = stringPreferencesKey("widget_shape")
-        /** Отдельные значки «SMS» и «Контакты» в списке приложений (2.6.0, SectionIcons). */
-        /** Цветные стрелки типа вызова (2.7.0, форум, 21vasya; выкл.): разбор в CallArrowColor. */
-        /** Длительность разговора в строке журнала (2.9.8, форум, Bublikov34; выкл.). */
-        /** «При запуске открывать» (2.7.0, форум, oleg_p): разбор в StartSection. */
-        val START_SECTION = stringPreferencesKey("start_section")
-        /** Последний открытый главный раздел — для «Последний раздел» (2.7.0). */
-        val LAST_SECTION = stringPreferencesKey("last_section")
-        /** Имя контакта: «Имя Фамилия» или «Фамилия Имя» (1.6.2). */
-        val CONTACT_NAME_FORMAT = stringPreferencesKey("contact_name_format")
-        /** Порядок контактов: по имени или по фамилии (1.6.2). */
-        val CONTACT_SORT = stringPreferencesKey("contact_sort")
-        /** Аккаунт последнего созданного контакта (1.7.0): «тип\u0000имя». */
-        val CONTACT_ACCOUNT = stringPreferencesKey("contact_account")
-        /** Масштаб интерфейса (1.5.6). */
-        val UI_SCALE = stringPreferencesKey("ui_scale")
-        // 2.2.1: размер шрифта, как в Ogneliss Mail
-        val FONT_SCALE = floatPreferencesKey("font_scale")
-        /** Размер текста SMS в переписке (2.8.5), отдельно от размера шрифта приложения. */
-        val SMS_TEXT_SCALE = floatPreferencesKey("sms_text_scale")
-        // 2.2.2: подсказка о свайпах в журнале показана
-        val SWIPE_HINT_DONE = booleanPreferencesKey("swipe_hint_done")
-        val GROUPING_MODE = stringPreferencesKey("grouping_mode")
-        val SORT_ORDER = stringPreferencesKey("sort_order")
-        val DEFAULT_SIM = intPreferencesKey("default_sim")
-        // 2.9.11: «Карта по номеру» — правила «слот|маска» строками (SimRules)
-        val SIM_RULES = stringPreferencesKey("sim_rules")
-        /** Пользовательские имена слотов: "Рабочая", "Личная". */
-        val SIM_LABEL_1 = stringPreferencesKey("sim_label_1")
-        val SIM_LABEL_2 = stringPreferencesKey("sim_label_2")
-        /** Автодозвон (1.8.0): выключен, предлагать, сразу — разбор в RedialPolicy. */
-        val AUTO_REDIAL = stringPreferencesKey("auto_redial")
-        /** Сколько раз и как часто (1.8.0): готовые сочетания RedialPace. */
-        val AUTO_REDIAL_PACE = stringPreferencesKey("auto_redial_pace")
-        /**
-         * Сообщения (2.0.0): разбор в sms/SmsRole.kt (SmsSettings).
-         * «sms_in_app» убран в 2.1.0 — сохранённое значение больше не читается.
-         */
-        // 2.9.1: «Скрывать текст в уведомлениях» — разбор в SettingsRegistry
-        val SMS_HIDE_TEXT = booleanPreferencesKey("sms_hide_text")
-        // 2.9.12: вместо переключателя — выбор из трёх (SmsTextMode); без него решает прежний
-        val SMS_TEXT_MODE = stringPreferencesKey("sms_text_mode")
-        // 2.9.2: конструктор нижней панели — разбор в PanelSlots
-        val PANEL_SLOTS = stringPreferencesKey("panel_slots")
-        // 2.9.3: порядок и показ «Инструментов» меню (FolderOrder) и разделы справа (проба)
-        val MENU_TOOLS = stringPreferencesKey("menu_tools")
-        /** 2.9.9: порядок и показ пунктов колонки справа (RailItem, FolderOrder). */
-        val RAIL_ITEMS = stringPreferencesKey("rail_items")
-        val PANEL_SIDE = booleanPreferencesKey("panel_side")
-        // 2.2.0
-        val SMS_UNDO_SEND = stringPreferencesKey("sms_undo_send")
-        val SMS_OTP_CLEANUP = stringPreferencesKey("sms_otp_cleanup")
-        val SMS_FOLDERS = stringPreferencesKey("sms_folders")
-        /** Порядок и показ папок журнала и контактов (2.5.0, FolderOrder) — формат как у SMS. */
-        val JOURNAL_FOLDERS = stringPreferencesKey("journal_folders")
-        val CONTACT_FOLDERS = stringPreferencesKey("contact_folders")
-        val NOTES_RETENTION = stringPreferencesKey("notes_retention")
-        val NOTES_RETENTION_SCOPE = stringPreferencesKey("notes_retention_scope")
-        /** Тихие часы для незнакомых (1.8.0): разбор в call/QuietHours.kt. */
-        val QUIET_HOURS = stringPreferencesKey("quiet_hours")
-        val EXTERNAL_LOOKUP_IDS = stringSetPreferencesKey("external_lookup_ids")
-        // Служебное
-        val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
-        // 2.7.0: не читается и не пишется — шторка жестов при первом запуске удалена
-        // (обзор вида 15.11.2026); ключ оставлен, у кого он уже лежит в хранилище
-        val GESTURE_HINT_SHOWN = booleanPreferencesKey("gesture_hint_shown")
-        val OWN_NUMBER = stringPreferencesKey("own_number")
-        /** Метка установки (2.7.1): разбор у DeviceTransfer. */
-        val INSTALL_ID = stringPreferencesKey("install_id")
-        val CONSENT_VERSION = intPreferencesKey("consent_version")
-        val SCHEMA_VERSION = intPreferencesKey("schema_version")
-    }
 
     /**
      * Поток настроек с защитой от повреждённого файла.
@@ -778,11 +130,11 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * заводить ради него таблицу избыточно.
      */
     val swipeRightExtra: Flow<List<SwipeAction>> = data.map { p ->
-        parseActions(p[Keys.SWIPE_RIGHT_EXTRA])
+        parseActions(p[PrefsKeys.SWIPE_RIGHT_EXTRA])
     }
 
     val swipeLeftExtra: Flow<List<SwipeAction>> = data.map { p ->
-        parseActions(p[Keys.SWIPE_LEFT_EXTRA])
+        parseActions(p[PrefsKeys.SWIPE_LEFT_EXTRA])
     }
 
     /*
@@ -795,21 +147,21 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * вправо — «SMS» (открыть переписку), влево — «Удалить».
      */
     val smsSwipeRight: Flow<SwipeAction> =
-        data.map { SwipeAction.from(it[Keys.SMS_SWIPE_RIGHT] ?: SwipeAction.SMS.key) }
+        data.map { SwipeAction.from(it[PrefsKeys.SMS_SWIPE_RIGHT] ?: SwipeAction.SMS.key) }
     val smsSwipeLeft: Flow<SwipeAction> =
-        data.map { SwipeAction.from(it[Keys.SMS_SWIPE_LEFT] ?: SwipeAction.DELETE_FROM_LOG.key) }
-    val smsSwipeRightExtra: Flow<List<SwipeAction>> = data.map { parseActions(it[Keys.SMS_SWIPE_RIGHT_EXTRA]) }
-    val smsSwipeLeftExtra: Flow<List<SwipeAction>> = data.map { parseActions(it[Keys.SMS_SWIPE_LEFT_EXTRA]) }
+        data.map { SwipeAction.from(it[PrefsKeys.SMS_SWIPE_LEFT] ?: SwipeAction.DELETE_FROM_LOG.key) }
+    val smsSwipeRightExtra: Flow<List<SwipeAction>> = data.map { parseActions(it[PrefsKeys.SMS_SWIPE_RIGHT_EXTRA]) }
+    val smsSwipeLeftExtra: Flow<List<SwipeAction>> = data.map { parseActions(it[PrefsKeys.SMS_SWIPE_LEFT_EXTRA]) }
 
-    suspend fun setSmsSwipeRight(v: SwipeAction) = edit("sms_swipe_right", v.key) { it[Keys.SMS_SWIPE_RIGHT] = v.key }
-    suspend fun setSmsSwipeLeft(v: SwipeAction) = edit("sms_swipe_left", v.key) { it[Keys.SMS_SWIPE_LEFT] = v.key }
+    suspend fun setSmsSwipeRight(v: SwipeAction) = edit("sms_swipe_right", v.key) { it[PrefsKeys.SMS_SWIPE_RIGHT] = v.key }
+    suspend fun setSmsSwipeLeft(v: SwipeAction) = edit("sms_swipe_left", v.key) { it[PrefsKeys.SMS_SWIPE_LEFT] = v.key }
     suspend fun setSmsSwipeRightExtra(actions: List<SwipeAction>) =
         edit("sms_swipe_right_extra", actions.size) {
-            it[Keys.SMS_SWIPE_RIGHT_EXTRA] = actions.joinToString(",") { a -> a.key }
+            it[PrefsKeys.SMS_SWIPE_RIGHT_EXTRA] = actions.joinToString(",") { a -> a.key }
         }
     suspend fun setSmsSwipeLeftExtra(actions: List<SwipeAction>) =
         edit("sms_swipe_left_extra", actions.size) {
-            it[Keys.SMS_SWIPE_LEFT_EXTRA] = actions.joinToString(",") { a -> a.key }
+            it[PrefsKeys.SMS_SWIPE_LEFT_EXTRA] = actions.joinToString(",") { a -> a.key }
         }
 
     /*
@@ -819,11 +171,11 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * отправителей, «Bank»), порядок — порядок закрепления.
      */
     val smsPinned: Flow<List<String>> = data.map { p ->
-        p[Keys.SMS_PINNED]?.split('\n')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
+        p[PrefsKeys.SMS_PINNED]?.split('\n')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
     }
 
     suspend fun setSmsPinned(addresses: List<String>) =
-        edit("sms_pinned", addresses.size) { it[Keys.SMS_PINNED] = addresses.joinToString("\n") }
+        edit("sms_pinned", addresses.size) { it[PrefsKeys.SMS_PINNED] = addresses.joinToString("\n") }
 
     /*
      * АРХИВ (2.1.0) — правила в ArchiveRules. Было: только удалить; стало —
@@ -831,18 +183,18 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * (прочитать и записать внутри него): два быстрых нажатия «В архив»
      * подряд не должны терять первое, как при записи готового списка.
      */
-    val smsArchived: Flow<Map<String, Long>> = data.map { ArchiveRules.parseSms(it[Keys.SMS_ARCHIVED]) }
+    val smsArchived: Flow<Map<String, Long>> = data.map { ArchiveRules.parseSms(it[PrefsKeys.SMS_ARCHIVED]) }
 
     suspend fun updateSmsArchived(transform: (Map<String, Long>) -> Map<String, Long>) =
         edit("sms_archived", null) {
-            it[Keys.SMS_ARCHIVED] = ArchiveRules.formatSms(transform(ArchiveRules.parseSms(it[Keys.SMS_ARCHIVED])))
+            it[PrefsKeys.SMS_ARCHIVED] = ArchiveRules.formatSms(transform(ArchiveRules.parseSms(it[PrefsKeys.SMS_ARCHIVED])))
         }
 
-    val callArchived: Flow<Set<Long>> = data.map { ArchiveRules.parseCallIds(it[Keys.CALL_ARCHIVED]) }
+    val callArchived: Flow<Set<Long>> = data.map { ArchiveRules.parseCallIds(it[PrefsKeys.CALL_ARCHIVED]) }
 
     suspend fun updateCallArchived(transform: (Set<Long>) -> Set<Long>) =
         edit("call_archived", null) {
-            it[Keys.CALL_ARCHIVED] = ArchiveRules.formatCallIds(transform(ArchiveRules.parseCallIds(it[Keys.CALL_ARCHIVED])))
+            it[PrefsKeys.CALL_ARCHIVED] = ArchiveRules.formatCallIds(transform(ArchiveRules.parseCallIds(it[PrefsKeys.CALL_ARCHIVED])))
         }
 
     private fun parseActions(raw: String?): List<SwipeAction> =
@@ -863,21 +215,21 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      */
     val swipeTuning: Flow<SwipeTuning> = data.map { p ->
         SwipeTuning(
-            triggerDistanceDp = p[Keys.SWIPE_TRIGGER_DP]
+            triggerDistanceDp = p[PrefsKeys.SWIPE_TRIGGER_DP]
                 ?: SwipeTuning.DEFAULT_TRIGGER_DP,
-            positionalThresholdPercent = p[Keys.SWIPE_POSITIONAL]
+            positionalThresholdPercent = p[PrefsKeys.SWIPE_POSITIONAL]
                 ?: SwipeTuning.DEFAULT_POSITIONAL_PERCENT,
-            velocityDpPerSecond = p[Keys.SWIPE_VELOCITY]
+            velocityDpPerSecond = p[PrefsKeys.SWIPE_VELOCITY]
                 ?: SwipeTuning.DEFAULT_VELOCITY_DP,
-            requireHorizontalStart = p[Keys.SWIPE_HORIZONTAL_START]
+            requireHorizontalStart = p[PrefsKeys.SWIPE_HORIZONTAL_START]
                 ?: SwipeTuning.DEFAULT_REQUIRE_HORIZONTAL
         )
     }
 
     val swipeRight: Flow<SwipeAction> =
-        data.map { SwipeAction.from(it[Keys.SWIPE_RIGHT] ?: SwipeAction.CALL.key) }
+        data.map { SwipeAction.from(it[PrefsKeys.SWIPE_RIGHT] ?: SwipeAction.CALL.key) }
     val swipeLeft: Flow<SwipeAction> =
-        data.map { SwipeAction.from(it[Keys.SWIPE_LEFT] ?: SwipeAction.SMS.key) }
+        data.map { SwipeAction.from(it[PrefsKeys.SWIPE_LEFT] ?: SwipeAction.SMS.key) }
 
     // ── Оформление ─────────────────────────────────────────────────────────
     /*
@@ -895,20 +247,20 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      *
      * Пустая строка означает «следовать за системой».
      */
-    val language: Flow<String> = data.map { it[Keys.LANGUAGE].orEmpty() }
+    val language: Flow<String> = data.map { it[PrefsKeys.LANGUAGE].orEmpty() }
 
-    val fakeCallNumber: Flow<String> = data.map { it[Keys.FAKE_CALL_NUMBER].orEmpty() }
+    val fakeCallNumber: Flow<String> = data.map { it[PrefsKeys.FAKE_CALL_NUMBER].orEmpty() }
 
-    val fakeCallAt: Flow<Long> = data.map { it[Keys.FAKE_CALL_AT] ?: 0L }
+    val fakeCallAt: Flow<Long> = data.map { it[PrefsKeys.FAKE_CALL_AT] ?: 0L }
 
-    val simCache: Flow<String> = data.map { it[Keys.SIM_CACHE].orEmpty() }
+    val simCache: Flow<String> = data.map { it[PrefsKeys.SIM_CACHE].orEmpty() }
 
     val carrierInfo: Flow<CarrierInfoMode> = data.map { p ->
-        CarrierInfoMode.from(p[Keys.CARRIER_INFO])
+        CarrierInfoMode.from(p[PrefsKeys.CARRIER_INFO])
     }
 
     val journalStyle: Flow<JournalStyle> = data.map { p ->
-        JournalStyle.from(p[Keys.JOURNAL_STYLE])
+        JournalStyle.from(p[PrefsKeys.JOURNAL_STYLE])
     }
 
     /**
@@ -921,7 +273,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * журнала, и сортировать его нельзя.
      */
     val pinnedNumbers: Flow<List<String>> = data.map { p ->
-        p[Keys.PINNED_NUMBERS]
+        p[PrefsKeys.PINNED_NUMBERS]
             ?.split(',')
             ?.map { it.trim() }
             ?.filter { it.isNotEmpty() }
@@ -930,26 +282,26 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     }
 
     val theme: Flow<ThemeMode> = data.map { p ->
-        runCatching { ThemeMode.valueOf(p[Keys.THEME] ?: ThemeMode.SYSTEM.name) }
+        runCatching { ThemeMode.valueOf(p[PrefsKeys.THEME] ?: ThemeMode.SYSTEM.name) }
             .getOrDefault(ThemeMode.SYSTEM)
     }
 
     /** Цветовая тема (1.8.4), по умолчанию «Классика» — прежние цвета. */
-    val themePreset: Flow<ThemePreset> = data.map { ThemePreset.from(it[Keys.THEME_PRESET]) }
+    val themePreset: Flow<ThemePreset> = data.map { ThemePreset.from(it[PrefsKeys.THEME_PRESET]) }
 
     /** Свой акцент (1.9.0): ARGB; null — акцент цветовой темы. */
-    val accentColor: Flow<Int?> = data.map { it[Keys.ACCENT_COLOR] }
-    val cornerSize: Flow<CornerSize> = data.map { CornerSize.from(it[Keys.CORNER_SIZE]) }
-    val listDensity: Flow<ListDensity> = data.map { ListDensity.from(it[Keys.LIST_DENSITY]) }
-    val uiFont: Flow<UiFont> = data.map { UiFont.from(it[Keys.UI_FONT]) }
+    val accentColor: Flow<Int?> = data.map { it[PrefsKeys.ACCENT_COLOR] }
+    val cornerSize: Flow<CornerSize> = data.map { CornerSize.from(it[PrefsKeys.CORNER_SIZE]) }
+    val listDensity: Flow<ListDensity> = data.map { ListDensity.from(it[PrefsKeys.LIST_DENSITY]) }
+    val uiFont: Flow<UiFont> = data.map { UiFont.from(it[PrefsKeys.UI_FONT]) }
 
     /** Тема целиком (1.9.0): одно чтение хранилища на все четыре значения. */
     val themeLook: Flow<ThemeLook> = data.map {
         ThemeLook(
-            preset = ThemePreset.from(it[Keys.THEME_PRESET]),
-            accent = it[Keys.ACCENT_COLOR],
-            corners = CornerSize.from(it[Keys.CORNER_SIZE]),
-            font = UiFont.from(it[Keys.UI_FONT])
+            preset = ThemePreset.from(it[PrefsKeys.THEME_PRESET]),
+            accent = it[PrefsKeys.ACCENT_COLOR],
+            corners = CornerSize.from(it[PrefsKeys.CORNER_SIZE]),
+            font = UiFont.from(it[PrefsKeys.UI_FONT])
         )
     }.distinctUntilChanged()
     /** По умолчанию false: динамический цвет системы перекрасил бы бренд. */
@@ -959,14 +311,14 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * Время сохранения снимка; 0 — снимка нет. Меняется при каждой замене,
      * поэтому открытый экран вызова перечитывает файл.
      */
-    val callBgIncoming: Flow<Long> = data.map { it[Keys.CALL_BG_INCOMING] ?: 0L }
-    val callBgOutgoing: Flow<Long> = data.map { it[Keys.CALL_BG_OUTGOING] ?: 0L }
-    val avatarNoPhoto: Flow<Long> = data.map { it[Keys.AVATAR_NO_PHOTO] ?: 0L }
-    val avatarUnknown: Flow<Long> = data.map { it[Keys.AVATAR_UNKNOWN] ?: 0L }
-    val avatarScope: Flow<AvatarScope> = data.map { AvatarScope.from(it[Keys.AVATAR_SCOPE]) }
+    val callBgIncoming: Flow<Long> = data.map { it[PrefsKeys.CALL_BG_INCOMING] ?: 0L }
+    val callBgOutgoing: Flow<Long> = data.map { it[PrefsKeys.CALL_BG_OUTGOING] ?: 0L }
+    val avatarNoPhoto: Flow<Long> = data.map { it[PrefsKeys.AVATAR_NO_PHOTO] ?: 0L }
+    val avatarUnknown: Flow<Long> = data.map { it[PrefsKeys.AVATAR_UNKNOWN] ?: 0L }
+    val avatarScope: Flow<AvatarScope> = data.map { AvatarScope.from(it[PrefsKeys.AVATAR_SCOPE]) }
 
     /** Масштаб интерфейса (1.5.6): по умолчанию 90 % с 1.8.0 (было «Авто») — разбор в ui/theme/UiScale.kt. */
-    val uiScale: Flow<UiScale> = data.map { UiScale.from(it[Keys.UI_SCALE]) }
+    val uiScale: Flow<UiScale> = data.map { UiScale.from(it[PrefsKeys.UI_SCALE]) }
 
     /**
      * ПОДСКАЗКА О СВАЙПАХ — ОДИН РАЗ (2.2.2).
@@ -977,32 +329,32 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * и делал приложение». Полоса над журналом — пока человек не нажмёт
      * «Понятно» или не выполнит первый свайп; сброс настроек её возвращает.
      */
-    val swipeHintDone: Flow<Boolean> = data.map { it[Keys.SWIPE_HINT_DONE] ?: false }
+    val swipeHintDone: Flow<Boolean> = data.map { it[PrefsKeys.SWIPE_HINT_DONE] ?: false }
 
-    suspend fun setSwipeHintDone() = edit("swipe_hint_done", true) { it[Keys.SWIPE_HINT_DONE] = true }
+    suspend fun setSwipeHintDone() = edit("swipe_hint_done", true) { it[PrefsKeys.SWIPE_HINT_DONE] = true }
 
     /** Размер шрифта (2.2.1): множитель поверх системного, 0,8…1,6. */
-    val fontScale: Flow<Float> = data.map { FontScale.clamp(it[Keys.FONT_SCALE] ?: FontScale.DEFAULT) }
-    val smsTextScale: Flow<Float> = data.map { FontScale.clamp(it[Keys.SMS_TEXT_SCALE] ?: FontScale.DEFAULT) }
+    val fontScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.FONT_SCALE] ?: FontScale.DEFAULT) }
+    val smsTextScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.SMS_TEXT_SCALE] ?: FontScale.DEFAULT) }
 
     /** Фото звонящего на экране вызова (1.5.5): разбор в CallPhotoStyle. */
-    val callPhotoStyle: Flow<CallPhotoStyle> = data.map { CallPhotoStyle.from(it[Keys.CALL_PHOTO_STYLE]) }
+    val callPhotoStyle: Flow<CallPhotoStyle> = data.map { CallPhotoStyle.from(it[PrefsKeys.CALL_PHOTO_STYLE]) }
 
     /** Облик живого фона вызова (2.9.5); не задан или незнакомый — как было (THEME). */
     val callAmbientStyle: Flow<com.ogneliss.dialer.call.AmbientStyle> = data.map { prefs ->
-        com.ogneliss.dialer.call.AmbientStyle.entries.firstOrNull { it.name == prefs[Keys.CALL_AMBIENT_STYLE] }
+        com.ogneliss.dialer.call.AmbientStyle.entries.firstOrNull { it.name == prefs[PrefsKeys.CALL_AMBIENT_STYLE] }
             ?: com.ogneliss.dialer.call.AmbientStyle.THEME
     }
 
     suspend fun setCallAmbientStyle(v: com.ogneliss.dialer.call.AmbientStyle) =
-        edit("call_ambient_style", v.name) { it[Keys.CALL_AMBIENT_STYLE] = v.name }
+        edit("call_ambient_style", v.name) { it[PrefsKeys.CALL_AMBIENT_STYLE] = v.name }
 
     /** Правила защиты от спама — для какой SIM (2.9.8): разбор в SpamSimScope; по умолчанию — для всех. */
     val spamSimScope: Flow<com.ogneliss.dialer.call.SpamSimScope> =
-        data.map { com.ogneliss.dialer.call.SpamSimScope.from(it[Keys.SPAM_SIM_SCOPE]) }
+        data.map { com.ogneliss.dialer.call.SpamSimScope.from(it[PrefsKeys.SPAM_SIM_SCOPE]) }
 
     suspend fun setSpamSimScope(v: com.ogneliss.dialer.call.SpamSimScope) =
-        edit("spam_sim_scope", v.name) { it[Keys.SPAM_SIM_SCOPE] = v.name }
+        edit("spam_sim_scope", v.name) { it[PrefsKeys.SPAM_SIM_SCOPE] = v.name }
 
     /**
      * Свои правила SIM 2 (2.9.12, SpamSimScope.SEPARATE). Пока правило не меняли —
@@ -1011,49 +363,49 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      */
     val spamSim2Rules: Flow<com.ogneliss.dialer.call.SpamPolicy.Settings> = data.map { p ->
         com.ogneliss.dialer.call.SpamPolicy.Settings(
-            blockHidden = p[Keys.SPAM_SIM2_HIDDEN] ?: SwitchSetting.BLOCK_HIDDEN.read(p),
-            blockNotInContacts = p[Keys.SPAM_SIM2_NOT_IN_CONTACTS] ?: SwitchSetting.BLOCK_NOT_IN_CONTACTS.read(p),
-            blockTaggedSpam = p[Keys.SPAM_SIM2_TAGGED] ?: SwitchSetting.BLOCK_TAGGED_SPAM.read(p),
-            quietHours = QuietHours.from(p[Keys.SPAM_SIM2_QUIET] ?: p[Keys.QUIET_HOURS])
+            blockHidden = p[PrefsKeys.SPAM_SIM2_HIDDEN] ?: SwitchSetting.BLOCK_HIDDEN.read(p),
+            blockNotInContacts = p[PrefsKeys.SPAM_SIM2_NOT_IN_CONTACTS] ?: SwitchSetting.BLOCK_NOT_IN_CONTACTS.read(p),
+            blockTaggedSpam = p[PrefsKeys.SPAM_SIM2_TAGGED] ?: SwitchSetting.BLOCK_TAGGED_SPAM.read(p),
+            quietHours = QuietHours.from(p[PrefsKeys.SPAM_SIM2_QUIET] ?: p[PrefsKeys.QUIET_HOURS])
         )
     }.distinctUntilChanged()
 
     suspend fun setSpamSim2BlockHidden(v: Boolean) =
-        edit("spam_sim2_block_hidden", v) { it[Keys.SPAM_SIM2_HIDDEN] = v }
+        edit("spam_sim2_block_hidden", v) { it[PrefsKeys.SPAM_SIM2_HIDDEN] = v }
     suspend fun setSpamSim2BlockNotInContacts(v: Boolean) =
-        edit("spam_sim2_block_not_in_contacts", v) { it[Keys.SPAM_SIM2_NOT_IN_CONTACTS] = v }
+        edit("spam_sim2_block_not_in_contacts", v) { it[PrefsKeys.SPAM_SIM2_NOT_IN_CONTACTS] = v }
     suspend fun setSpamSim2BlockTagged(v: Boolean) =
-        edit("spam_sim2_block_tagged_spam", v) { it[Keys.SPAM_SIM2_TAGGED] = v }
+        edit("spam_sim2_block_tagged_spam", v) { it[PrefsKeys.SPAM_SIM2_TAGGED] = v }
     suspend fun setSpamSim2QuietHours(v: QuietHours) =
-        edit("spam_sim2_quiet_hours", v.name) { it[Keys.SPAM_SIM2_QUIET] = v.name }
+        edit("spam_sim2_quiet_hours", v.name) { it[PrefsKeys.SPAM_SIM2_QUIET] = v.name }
 
     /** Размер портрета на экране вызова (1.5.7): разбор в CallPhotoSize. */
-    val callPhotoSize: Flow<CallPhotoSize> = data.map { CallPhotoSize.from(it[Keys.CALL_PHOTO_SIZE]) }
+    val callPhotoSize: Flow<CallPhotoSize> = data.map { CallPhotoSize.from(it[PrefsKeys.CALL_PHOTO_SIZE]) }
 
     /** Ответ на вызов (1.5.8): разбор в AnswerMode. */
-    val answerMode: Flow<AnswerMode> = data.map { AnswerMode.from(it[Keys.ANSWER_MODE]) }
+    val answerMode: Flow<AnswerMode> = data.map { AnswerMode.from(it[PrefsKeys.ANSWER_MODE]) }
 
     /** Форма значков-виджетов «SMS» и «Контакты» (2.1.3): разбор в WidgetShape. */
-    val widgetShape: Flow<WidgetShape> = data.map { WidgetShape.from(it[Keys.WIDGET_SHAPE]) }
+    val widgetShape: Flow<WidgetShape> = data.map { WidgetShape.from(it[PrefsKeys.WIDGET_SHAPE]) }
 
     /** Что открывать при запуске значком (2.7.0): по умолчанию журнал. Разбор — StartSection. */
-    val startSection: Flow<StartChoice> = data.map { StartChoice.from(it[Keys.START_SECTION]) }
+    val startSection: Flow<StartChoice> = data.map { StartChoice.from(it[PrefsKeys.START_SECTION]) }
 
     /** Последний открытый главный раздел (маршрут) или null, пока не запоминали (2.7.0). */
-    val lastSection: Flow<String?> = data.map { it[Keys.LAST_SECTION] }
+    val lastSection: Flow<String?> = data.map { it[PrefsKeys.LAST_SECTION] }
 
     /** Как показывать имя контакта (1.6.2): разбор в ContactNameFormat. */
     val contactNameFormat: Flow<ContactNameFormat> =
-        data.map { ContactNameFormat.from(it[Keys.CONTACT_NAME_FORMAT]) }
+        data.map { ContactNameFormat.from(it[PrefsKeys.CONTACT_NAME_FORMAT]) }
 
     /** Порядок списка контактов (1.6.2): разбор в ContactSort. */
-    val contactSort: Flow<ContactSort> = data.map { ContactSort.from(it[Keys.CONTACT_SORT]) }
+    val contactSort: Flow<ContactSort> = data.map { ContactSort.from(it[PrefsKeys.CONTACT_SORT]) }
 
     /**
      * Аккаунт, в который человек сохранил последний новый контакт (1.7.0):
      * в редакторе он стоит первым. Пусто — ещё не выбирали.
      */
-    val contactAccount: Flow<String> = data.map { it[Keys.CONTACT_ACCOUNT].orEmpty() }
+    val contactAccount: Flow<String> = data.map { it[PrefsKeys.CONTACT_ACCOUNT].orEmpty() }
 
     /**
      * По умолчанию CONSECUTIVE — так работают штатные диалеры,
@@ -1073,21 +425,21 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
          * Режим «подряд идущие» остаётся в настройках: он полезен, когда
          * важна последовательность событий, а не итог общения.
          */
-        runCatching { GroupingMode.valueOf(p[Keys.GROUPING_MODE] ?: GroupingMode.BY_CONTACT.name) }
+        runCatching { GroupingMode.valueOf(p[PrefsKeys.GROUPING_MODE] ?: GroupingMode.BY_CONTACT.name) }
             .getOrDefault(GroupingMode.BY_CONTACT)
     }
     val sortOrder: Flow<SortOrder> = data.map { p ->
-        runCatching { SortOrder.valueOf(p[Keys.SORT_ORDER] ?: SortOrder.RELEVANCE.name) }
+        runCatching { SortOrder.valueOf(p[PrefsKeys.SORT_ORDER] ?: SortOrder.RELEVANCE.name) }
             .getOrDefault(SortOrder.RELEVANCE)
     }
     /** -1 означает «спрашивать» или «использовать системную SIM по умолчанию». */
-    val defaultSim: Flow<Int> = data.map { it[Keys.DEFAULT_SIM] ?: -1 }
+    val defaultSim: Flow<Int> = data.map { it[PrefsKeys.DEFAULT_SIM] ?: -1 }
 
     /** Карта для звонков и SMS (2.9.1): тот же ключ default_sim, разбор у OutgoingSim. */
     val outgoingSim: Flow<OutgoingSim> = defaultSim.map { OutgoingSim.fromSlot(it) }
 
     /** «Карта по номеру» (2.9.11): правила выбора SIM по началу номера, разбор у SimRules. */
-    val simRules: Flow<List<SimRule>> = data.map { SimRules.parse(it[Keys.SIM_RULES]) }.distinctUntilChanged()
+    val simRules: Flow<List<SimRule>> = data.map { SimRules.parse(it[PrefsKeys.SIM_RULES]) }.distinctUntilChanged()
 
     /**
      * Имена слотов SIM, заданные пользователем.
@@ -1097,8 +449,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      */
     val simLabels: Flow<Map<Int, String>> = data.map { p ->
         buildMap {
-            p[Keys.SIM_LABEL_1]?.takeIf { it.isNotBlank() }?.let { put(0, it) }
-            p[Keys.SIM_LABEL_2]?.takeIf { it.isNotBlank() }?.let { put(1, it) }
+            p[PrefsKeys.SIM_LABEL_1]?.takeIf { it.isNotBlank() }?.let { put(0, it) }
+            p[PrefsKeys.SIM_LABEL_2]?.takeIf { it.isNotBlank() }?.let { put(1, it) }
         }
     }
 
@@ -1106,59 +458,59 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * Автодозвон (1.8.0). По умолчанию — «Предлагать»: экран после «занято»
      * спрашивает, а без согласия ничего не набирается. Разбор — RedialPolicy.
      */
-    val autoRedialMode: Flow<AutoRedialMode> = data.map { AutoRedialMode.from(it[Keys.AUTO_REDIAL]) }
+    val autoRedialMode: Flow<AutoRedialMode> = data.map { AutoRedialMode.from(it[PrefsKeys.AUTO_REDIAL]) }
 
     /** Сколько раз и как часто повторять (1.8.0): по умолчанию 5 раз через 10 с. */
-    val autoRedialPace: Flow<RedialPace> = data.map { RedialPace.from(it[Keys.AUTO_REDIAL_PACE]) }
+    val autoRedialPace: Flow<RedialPace> = data.map { RedialPace.from(it[PrefsKeys.AUTO_REDIAL_PACE]) }
 
     /** Места нижней панели (2.9.2): строка PanelSlots; null — порядок по роли SMS. */
-    val panelSlots: Flow<String?> = data.map { it[Keys.PANEL_SLOTS] }
+    val panelSlots: Flow<String?> = data.map { it[PrefsKeys.PANEL_SLOTS] }
 
     suspend fun setPanelSlots(v: List<PanelSlot>) = edit("panel_slots", PanelSlots.encode(v)) {
-        it[Keys.PANEL_SLOTS] = PanelSlots.encode(v)
+        it[PrefsKeys.PANEL_SLOTS] = PanelSlots.encode(v)
     }
 
-    suspend fun resetPanelSlots() = edit("panel_slots", "по умолчанию") { it.remove(Keys.PANEL_SLOTS) }
+    suspend fun resetPanelSlots() = edit("panel_slots", "по умолчанию") { it.remove(PrefsKeys.PANEL_SLOTS) }
 
     /**
      * «Инструменты» меню (2.9.3, автор: «давай сделаем их настраиваемыми, как сейчас
      * раздел папок; по умолчанию всё включено, но пользователь может выключить
      * ненужное»): строка FolderOrder; null — всё и по порядку MenuTool.
      */
-    val menuTools: Flow<String?> = data.map { it[Keys.MENU_TOOLS] }
+    val menuTools: Flow<String?> = data.map { it[PrefsKeys.MENU_TOOLS] }
 
-    suspend fun setMenuTools(v: String) = edit("menu_tools", "…") { it[Keys.MENU_TOOLS] = v }
+    suspend fun setMenuTools(v: String) = edit("menu_tools", "…") { it[PrefsKeys.MENU_TOOLS] = v }
 
     /**
      * Колонка справа (2.9.9, автор: «боковую панель тоже желательно настраивать —
      * порядок, отображение»): строка FolderOrder; null — всё и по порядку RailItem.
      */
-    val railItems: Flow<String?> = data.map { it[Keys.RAIL_ITEMS] }
+    val railItems: Flow<String?> = data.map { it[PrefsKeys.RAIL_ITEMS] }
 
-    suspend fun setRailItems(v: String) = edit("rail_items", "…") { it[Keys.RAIL_ITEMS] = v }
+    suspend fun setRailItems(v: String) = edit("rail_items", "…") { it[PrefsKeys.RAIL_ITEMS] = v }
 
     /**
      * Разделы справа (2.9.3, проба по макету автора): колонка разделов у правого
      * края вместо нижней панели — разбор в SideSectionRail. Выкл. — как было.
      */
-    val panelSide: Flow<Boolean> = data.map { it[Keys.PANEL_SIDE] ?: false }
+    val panelSide: Flow<Boolean> = data.map { it[PrefsKeys.PANEL_SIDE] ?: false }
 
-    suspend fun setPanelSide(v: Boolean) = edit("panel_side", v.toString()) { it[Keys.PANEL_SIDE] = v }
+    suspend fun setPanelSide(v: Boolean) = edit("panel_side", v.toString()) { it[PrefsKeys.PANEL_SIDE] = v }
 
     /** Текст SMS в уведомлениях скрыт (2.9.1). По умолчанию — нет, текст виден. */
     /** Текст SMS в уведомлениях (2.9.12): выбор, а не выбран — прежний переключатель 2.9.1. */
     val smsTextMode: Flow<com.ogneliss.dialer.sms.SmsTextMode> = data.map {
-        com.ogneliss.dialer.sms.SmsTextMode.resolve(it[Keys.SMS_TEXT_MODE], it[Keys.SMS_HIDE_TEXT])
+        com.ogneliss.dialer.sms.SmsTextMode.resolve(it[PrefsKeys.SMS_TEXT_MODE], it[PrefsKeys.SMS_HIDE_TEXT])
     }
 
     /** Отмена отправки SMS (2.2.0): по умолчанию 5 секунд. */
-    val smsUndoSend: Flow<UndoSend> = data.map { UndoSend.from(it[Keys.SMS_UNDO_SEND]) }
+    val smsUndoSend: Flow<UndoSend> = data.map { UndoSend.from(it[PrefsKeys.SMS_UNDO_SEND]) }
 
     /** Автоудаление кодов (2.2.0): по умолчанию выключено — удаление без спроса. */
-    val smsOtpCleanup: Flow<OtpCleanup> = data.map { OtpCleanup.from(it[Keys.SMS_OTP_CLEANUP]) }
+    val smsOtpCleanup: Flow<OtpCleanup> = data.map { OtpCleanup.from(it[PrefsKeys.SMS_OTP_CLEANUP]) }
 
     /** Папки SMS (2.2.0): порядок и видимость строкой, разбор — SmsFolders. */
-    val smsFolders: Flow<String?> = data.map { it[Keys.SMS_FOLDERS] }
+    val smsFolders: Flow<String?> = data.map { it[PrefsKeys.SMS_FOLDERS] }
 
     /**
      * ВХОДЯЩИЙ ПЛАШКОЙ СВЕРХУ (2.1.0). Включено — пока телефон
@@ -1180,7 +532,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * накопилось столько, что они мешают поиску.
      */
     val notesRetention: Flow<NotesRetention.Period> = data.map { p ->
-        NotesRetention.Period.from(p[Keys.NOTES_RETENTION])
+        NotesRetention.Period.from(p[PrefsKeys.NOTES_RETENTION])
     }
 
     /**
@@ -1190,7 +542,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * из контактов относится к живой связи, а не к разовому делу.
      */
     val notesRetentionScope: Flow<NotesRetention.Scope> = data.map { p ->
-        NotesRetention.Scope.from(p[Keys.NOTES_RETENTION_SCOPE])
+        NotesRetention.Scope.from(p[PrefsKeys.NOTES_RETENTION_SCOPE])
     }
 
     /** Ежемесячный аудит забытых контактов. */
@@ -1206,21 +558,21 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * Номер версии позволяет спросить заново именно тогда, когда условия
      * изменились существенно, и не дёргать людей при исправлении опечаток.
      */
-    val consentVersion: Flow<Int> = data.map { it[Keys.CONSENT_VERSION] ?: 0 }
+    val consentVersion: Flow<Int> = data.map { it[PrefsKeys.CONSENT_VERSION] ?: 0 }
 
     // ── Экран после звонка ─────────────────────────────────────────────────
 
     /** Тихие часы для незнакомых (1.8.0). Выключены по умолчанию: правило для тех, кто его выбрал. */
-    val quietHours: Flow<QuietHours> = data.map { QuietHours.from(it[Keys.QUIET_HOURS]) }
+    val quietHours: Flow<QuietHours> = data.map { QuietHours.from(it[PrefsKeys.QUIET_HOURS]) }
     /** Эвристическая автоблокировка. ВЫКЛЮЧЕНА по умолчанию: ложное
      *  срабатывание вредит сильнее, чем пропущенный спам. */
     /** Порог 0..100. Высокий по умолчанию — консервативно. */
     /** Идентификаторы явно разрешённых внешних определителей. Пусто = все выключены. */
     val externalLookupIds: Flow<Set<String>> =
-        data.map { it[Keys.EXTERNAL_LOOKUP_IDS] ?: emptySet() }
+        data.map { it[PrefsKeys.EXTERNAL_LOOKUP_IDS] ?: emptySet() }
 
     // ── Служебное ──────────────────────────────────────────────────────────
-    val onboardingDone: Flow<Boolean> = data.map { it[Keys.ONBOARDING_DONE] ?: false }
+    val onboardingDone: Flow<Boolean> = data.map { it[PrefsKeys.ONBOARDING_DONE] ?: false }
 
     /**
      * СОБСТВЕННЫЙ НОМЕР.
@@ -1231,25 +583,25 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      *
      * Нужен, чтобы поделиться своей карточкой.
      */
-    val ownNumber: Flow<String> = data.map { it[Keys.OWN_NUMBER].orEmpty() }
+    val ownNumber: Flow<String> = data.map { it[PrefsKeys.OWN_NUMBER].orEmpty() }
 
     // ── Сеттеры ────────────────────────────────────────────────────────────
     suspend fun setSwipeRightExtra(actions: List<SwipeAction>) =
         edit("swipe_right_extra", actions.size) {
-            it[Keys.SWIPE_RIGHT_EXTRA] = actions.joinToString(",") { a -> a.key }
+            it[PrefsKeys.SWIPE_RIGHT_EXTRA] = actions.joinToString(",") { a -> a.key }
         }
 
     suspend fun setSwipeLeftExtra(actions: List<SwipeAction>) =
         edit("swipe_left_extra", actions.size) {
-            it[Keys.SWIPE_LEFT_EXTRA] = actions.joinToString(",") { a -> a.key }
+            it[PrefsKeys.SWIPE_LEFT_EXTRA] = actions.joinToString(",") { a -> a.key }
         }
 
     suspend fun setSwipeTuning(tuning: SwipeTuning) =
         edit("swipe_tuning", tuning.triggerDistanceDp) {
-            it[Keys.SWIPE_TRIGGER_DP] = tuning.triggerDistanceDp
-            it[Keys.SWIPE_POSITIONAL] = tuning.positionalThresholdPercent
-            it[Keys.SWIPE_VELOCITY] = tuning.velocityDpPerSecond
-            it[Keys.SWIPE_HORIZONTAL_START] = tuning.requireHorizontalStart
+            it[PrefsKeys.SWIPE_TRIGGER_DP] = tuning.triggerDistanceDp
+            it[PrefsKeys.SWIPE_POSITIONAL] = tuning.positionalThresholdPercent
+            it[PrefsKeys.SWIPE_VELOCITY] = tuning.velocityDpPerSecond
+            it[PrefsKeys.SWIPE_HORIZONTAL_START] = tuning.requireHorizontalStart
         }
 
     /**
@@ -1261,156 +613,156 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * а не замороженные старые.
      */
     suspend fun resetSwipeTuning() = edit("swipe_tuning_reset", true) {
-        it.remove(Keys.SWIPE_TRIGGER_DP)
-        it.remove(Keys.SWIPE_POSITIONAL)
-        it.remove(Keys.SWIPE_VELOCITY)
-        it.remove(Keys.SWIPE_HORIZONTAL_START)
+        it.remove(PrefsKeys.SWIPE_TRIGGER_DP)
+        it.remove(PrefsKeys.SWIPE_POSITIONAL)
+        it.remove(PrefsKeys.SWIPE_VELOCITY)
+        it.remove(PrefsKeys.SWIPE_HORIZONTAL_START)
     }
 
-    suspend fun setSwipeRight(v: SwipeAction) = edit("swipe_right", v.key) { it[Keys.SWIPE_RIGHT] = v.key }
-    suspend fun setSwipeLeft(v: SwipeAction) = edit("swipe_left", v.key) { it[Keys.SWIPE_LEFT] = v.key }
+    suspend fun setSwipeRight(v: SwipeAction) = edit("swipe_right", v.key) { it[PrefsKeys.SWIPE_RIGHT] = v.key }
+    suspend fun setSwipeLeft(v: SwipeAction) = edit("swipe_left", v.key) { it[PrefsKeys.SWIPE_LEFT] = v.key }
     suspend fun setPinnedNumbers(numbers: List<String>) {
         edit("pinned_numbers", numbers.size) {
-            it[Keys.PINNED_NUMBERS] = numbers.joinToString(",")
+            it[PrefsKeys.PINNED_NUMBERS] = numbers.joinToString(",")
         }
         // Виджет «Закреплённые» (2.2.0) — сразу с новым списком
         com.ogneliss.dialer.widget.PinnedWidget.update(context)
     }
 
     suspend fun setSimCache(json: String) =
-        edit("sim_cache", "…") { it[Keys.SIM_CACHE] = json }
+        edit("sim_cache", "…") { it[PrefsKeys.SIM_CACHE] = json }
 
     suspend fun setFakeCallAt(at: Long) =
-        edit("fake_call_at", at) { it[Keys.FAKE_CALL_AT] = at }
+        edit("fake_call_at", at) { it[PrefsKeys.FAKE_CALL_AT] = at }
 
     suspend fun setFakeCallNumber(number: String) =
-        edit("fake_call_number", Logger.mask(number)) { it[Keys.FAKE_CALL_NUMBER] = number }
+        edit("fake_call_number", Logger.mask(number)) { it[PrefsKeys.FAKE_CALL_NUMBER] = number }
 
     suspend fun setCarrierInfo(mode: CarrierInfoMode) =
-        edit("carrier_info", mode.name) { it[Keys.CARRIER_INFO] = mode.name }
+        edit("carrier_info", mode.name) { it[PrefsKeys.CARRIER_INFO] = mode.name }
 
     suspend fun setJournalStyle(style: JournalStyle) =
-        edit("journal_style", style.name) { it[Keys.JOURNAL_STYLE] = style.name }
+        edit("journal_style", style.name) { it[PrefsKeys.JOURNAL_STYLE] = style.name }
 
     suspend fun setLanguage(tag: String) =
-        edit("language", tag) { it[Keys.LANGUAGE] = tag }
+        edit("language", tag) { it[PrefsKeys.LANGUAGE] = tag }
 
-    suspend fun setTheme(v: ThemeMode) = edit("theme", v.name) { it[Keys.THEME] = v.name }
+    suspend fun setTheme(v: ThemeMode) = edit("theme", v.name) { it[PrefsKeys.THEME] = v.name }
     suspend fun setThemePreset(v: ThemePreset) =
-        edit("theme_preset", v.name) { it[Keys.THEME_PRESET] = v.name }
+        edit("theme_preset", v.name) { it[PrefsKeys.THEME_PRESET] = v.name }
     /** null — акцент цветовой темы: ключ удаляется. */
     suspend fun setAccentColor(v: Int?) = edit("accent_color", v?.let { Integer.toHexString(it) }) {
         if (v == null) {
-            it.remove(Keys.ACCENT_COLOR)
+            it.remove(PrefsKeys.ACCENT_COLOR)
         } else {
-            it[Keys.ACCENT_COLOR] = v
+            it[PrefsKeys.ACCENT_COLOR] = v
         }
     }
-    suspend fun setCornerSize(v: CornerSize) = edit("corner_size", v.name) { it[Keys.CORNER_SIZE] = v.name }
-    suspend fun setListDensity(v: ListDensity) = edit("list_density", v.name) { it[Keys.LIST_DENSITY] = v.name }
-    suspend fun setUiFont(v: UiFont) = edit("ui_font", v.name) { it[Keys.UI_FONT] = v.name }
+    suspend fun setCornerSize(v: CornerSize) = edit("corner_size", v.name) { it[PrefsKeys.CORNER_SIZE] = v.name }
+    suspend fun setListDensity(v: ListDensity) = edit("list_density", v.name) { it[PrefsKeys.LIST_DENSITY] = v.name }
+    suspend fun setUiFont(v: UiFont) = edit("ui_font", v.name) { it[PrefsKeys.UI_FONT] = v.name }
     suspend fun setCallBgIncoming(mark: Long) =
-        edit("call_bg_incoming", mark) { it[Keys.CALL_BG_INCOMING] = mark }
+        edit("call_bg_incoming", mark) { it[PrefsKeys.CALL_BG_INCOMING] = mark }
     suspend fun setCallBgOutgoing(mark: Long) =
-        edit("call_bg_outgoing", mark) { it[Keys.CALL_BG_OUTGOING] = mark }
+        edit("call_bg_outgoing", mark) { it[PrefsKeys.CALL_BG_OUTGOING] = mark }
     suspend fun setAvatarNoPhoto(mark: Long) =
-        edit("avatar_no_photo", mark) { it[Keys.AVATAR_NO_PHOTO] = mark }
+        edit("avatar_no_photo", mark) { it[PrefsKeys.AVATAR_NO_PHOTO] = mark }
     suspend fun setAvatarUnknown(mark: Long) =
-        edit("avatar_unknown", mark) { it[Keys.AVATAR_UNKNOWN] = mark }
+        edit("avatar_unknown", mark) { it[PrefsKeys.AVATAR_UNKNOWN] = mark }
     suspend fun setAvatarScope(v: AvatarScope) =
-        edit("avatar_scope", v.name) { it[Keys.AVATAR_SCOPE] = v.name }
+        edit("avatar_scope", v.name) { it[PrefsKeys.AVATAR_SCOPE] = v.name }
     suspend fun setFontScale(v: Float) =
-        edit("font_scale", v) { it[Keys.FONT_SCALE] = FontScale.clamp(v) }
+        edit("font_scale", v) { it[PrefsKeys.FONT_SCALE] = FontScale.clamp(v) }
     suspend fun setSmsTextScale(v: Float) =
-        edit("sms_text_scale", v) { it[Keys.SMS_TEXT_SCALE] = FontScale.clamp(v) }
+        edit("sms_text_scale", v) { it[PrefsKeys.SMS_TEXT_SCALE] = FontScale.clamp(v) }
     suspend fun setUiScale(v: UiScale) =
-        edit("ui_scale", v.name) { it[Keys.UI_SCALE] = v.name }
+        edit("ui_scale", v.name) { it[PrefsKeys.UI_SCALE] = v.name }
     suspend fun setCallPhotoStyle(v: CallPhotoStyle) =
-        edit("call_photo_style", v.name) { it[Keys.CALL_PHOTO_STYLE] = v.name }
+        edit("call_photo_style", v.name) { it[PrefsKeys.CALL_PHOTO_STYLE] = v.name }
     suspend fun setCallPhotoSize(v: CallPhotoSize) =
-        edit("call_photo_size", v.name) { it[Keys.CALL_PHOTO_SIZE] = v.name }
+        edit("call_photo_size", v.name) { it[PrefsKeys.CALL_PHOTO_SIZE] = v.name }
     suspend fun setAnswerMode(v: AnswerMode) =
-        edit("answer_mode", v.name) { it[Keys.ANSWER_MODE] = v.name }
+        edit("answer_mode", v.name) { it[PrefsKeys.ANSWER_MODE] = v.name }
     suspend fun setWidgetShape(v: WidgetShape) =
-        edit("widget_shape", v.name) { it[Keys.WIDGET_SHAPE] = v.name }
+        edit("widget_shape", v.name) { it[PrefsKeys.WIDGET_SHAPE] = v.name }
     suspend fun setStartSection(v: StartChoice) =
-        edit("start_section", v.name) { it[Keys.START_SECTION] = v.name }
+        edit("start_section", v.name) { it[PrefsKeys.START_SECTION] = v.name }
     suspend fun setLastSection(route: String) =
-        edit("last_section", route) { it[Keys.LAST_SECTION] = route }
+        edit("last_section", route) { it[PrefsKeys.LAST_SECTION] = route }
     suspend fun setContactNameFormat(v: ContactNameFormat) =
-        edit("contact_name_format", v.name) { it[Keys.CONTACT_NAME_FORMAT] = v.name }
+        edit("contact_name_format", v.name) { it[PrefsKeys.CONTACT_NAME_FORMAT] = v.name }
     suspend fun setContactSort(v: ContactSort) =
-        edit("contact_sort", v.name) { it[Keys.CONTACT_SORT] = v.name }
+        edit("contact_sort", v.name) { it[PrefsKeys.CONTACT_SORT] = v.name }
     suspend fun setContactAccount(key: String) =
-        edit("contact_account", "…") { it[Keys.CONTACT_ACCOUNT] = key }
+        edit("contact_account", "…") { it[PrefsKeys.CONTACT_ACCOUNT] = key }
     suspend fun setGroupingMode(v: GroupingMode) =
-        edit("grouping_mode", v.name) { it[Keys.GROUPING_MODE] = v.name }
-    suspend fun setSortOrder(v: SortOrder) = edit("sort_order", v.name) { it[Keys.SORT_ORDER] = v.name }
-    suspend fun setDefaultSim(v: Int) = edit("default_sim", v) { it[Keys.DEFAULT_SIM] = v }
+        edit("grouping_mode", v.name) { it[PrefsKeys.GROUPING_MODE] = v.name }
+    suspend fun setSortOrder(v: SortOrder) = edit("sort_order", v.name) { it[PrefsKeys.SORT_ORDER] = v.name }
+    suspend fun setDefaultSim(v: Int) = edit("default_sim", v) { it[PrefsKeys.DEFAULT_SIM] = v }
     suspend fun setOutgoingSim(v: OutgoingSim) = setDefaultSim(v.slot)
 
     /** В журнал — только число правил: маска бывает целым номером. */
     suspend fun setSimRules(rules: List<SimRule>) =
-        edit("sim_rules", rules.size) { it[Keys.SIM_RULES] = SimRules.format(rules) }
+        edit("sim_rules", rules.size) { it[PrefsKeys.SIM_RULES] = SimRules.format(rules) }
     suspend fun setSimLabel(slotIndex: Int, label: String) = edit("sim_label", "…") {
         when (slotIndex) {
-            0 -> it[Keys.SIM_LABEL_1] = label
-            1 -> it[Keys.SIM_LABEL_2] = label
+            0 -> it[PrefsKeys.SIM_LABEL_1] = label
+            1 -> it[PrefsKeys.SIM_LABEL_2] = label
         }
     }
 
     suspend fun setAutoRedialMode(v: AutoRedialMode) =
-        edit("auto_redial", v.name) { it[Keys.AUTO_REDIAL] = v.name }
+        edit("auto_redial", v.name) { it[PrefsKeys.AUTO_REDIAL] = v.name }
     suspend fun setAutoRedialPace(v: RedialPace) =
-        edit("auto_redial_pace", v.name) { it[Keys.AUTO_REDIAL_PACE] = v.name }
+        edit("auto_redial_pace", v.name) { it[PrefsKeys.AUTO_REDIAL_PACE] = v.name }
 
     // 2.9.1: копия в SmsSettings — уведомление собирает приёмник SMS, без DataStore
     suspend fun setSmsTextMode(v: com.ogneliss.dialer.sms.SmsTextMode) {
-        edit("sms_text_mode", v.name) { it[Keys.SMS_TEXT_MODE] = v.name }
+        edit("sms_text_mode", v.name) { it[PrefsKeys.SMS_TEXT_MODE] = v.name }
         // Копия для уведомлений — они строятся без корутин (SmsSettings)
         com.ogneliss.dialer.sms.SmsSettings.putString(context, com.ogneliss.dialer.sms.SmsSettings.KEY_TEXT_MODE, v.name)
     }
     // 2.2.0: копия в SmsSettings — для приёмника SMS и очереди без корутин
     suspend fun setSmsUndoSend(v: UndoSend) {
-        edit("sms_undo_send", v.name) { it[Keys.SMS_UNDO_SEND] = v.name }
+        edit("sms_undo_send", v.name) { it[PrefsKeys.SMS_UNDO_SEND] = v.name }
         com.ogneliss.dialer.sms.SmsSettings.putInt(context, com.ogneliss.dialer.sms.SmsSettings.KEY_UNDO_SECONDS, v.seconds)
     }
-    suspend fun setSmsFolders(v: String) = edit("sms_folders", "…") { it[Keys.SMS_FOLDERS] = v }
+    suspend fun setSmsFolders(v: String) = edit("sms_folders", "…") { it[PrefsKeys.SMS_FOLDERS] = v }
 
     /** Папки журнала и контактов в «Меню»: порядок и показ (2.5.0, разбор в FolderOrder). */
-    val journalFolders: Flow<String?> = data.map { it[Keys.JOURNAL_FOLDERS] }
-    val contactFolders: Flow<String?> = data.map { it[Keys.CONTACT_FOLDERS] }
+    val journalFolders: Flow<String?> = data.map { it[PrefsKeys.JOURNAL_FOLDERS] }
+    val contactFolders: Flow<String?> = data.map { it[PrefsKeys.CONTACT_FOLDERS] }
 
-    suspend fun setJournalFolders(v: String) = edit("journal_folders", "…") { it[Keys.JOURNAL_FOLDERS] = v }
+    suspend fun setJournalFolders(v: String) = edit("journal_folders", "…") { it[PrefsKeys.JOURNAL_FOLDERS] = v }
 
-    suspend fun setContactFolders(v: String) = edit("contact_folders", "…") { it[Keys.CONTACT_FOLDERS] = v }
+    suspend fun setContactFolders(v: String) = edit("contact_folders", "…") { it[PrefsKeys.CONTACT_FOLDERS] = v }
     suspend fun setSmsOtpCleanup(v: OtpCleanup) {
-        edit("sms_otp_cleanup", v.name) { it[Keys.SMS_OTP_CLEANUP] = v.name }
+        edit("sms_otp_cleanup", v.name) { it[PrefsKeys.SMS_OTP_CLEANUP] = v.name }
         com.ogneliss.dialer.sms.SmsSettings.putInt(context, com.ogneliss.dialer.sms.SmsSettings.KEY_OTP_HOURS, v.hours)
     }
     suspend fun setQuietHours(v: QuietHours) =
-        edit("quiet_hours", v.name) { it[Keys.QUIET_HOURS] = v.name }
+        edit("quiet_hours", v.name) { it[PrefsKeys.QUIET_HOURS] = v.name }
     suspend fun setNotesRetention(v: NotesRetention.Period) =
-        edit("notes_retention", v.name) { it[Keys.NOTES_RETENTION] = v.name }
+        edit("notes_retention", v.name) { it[PrefsKeys.NOTES_RETENTION] = v.name }
 
     suspend fun setNotesRetentionScope(v: NotesRetention.Scope) =
-        edit("notes_retention_scope", v.name) { it[Keys.NOTES_RETENTION_SCOPE] = v.name }
+        edit("notes_retention_scope", v.name) { it[PrefsKeys.NOTES_RETENTION_SCOPE] = v.name }
 
     suspend fun setConsentVersion(v: Int) =
-        edit("consent_version", v) { it[Keys.CONSENT_VERSION] = v }
+        edit("consent_version", v) { it[PrefsKeys.CONSENT_VERSION] = v }
 
     suspend fun setExternalLookupIds(v: Set<String>) =
-        edit("external_lookup_ids", v.size) { it[Keys.EXTERNAL_LOOKUP_IDS] = v }
+        edit("external_lookup_ids", v.size) { it[PrefsKeys.EXTERNAL_LOOKUP_IDS] = v }
     suspend fun setOnboardingDone(v: Boolean) =
-        edit("onboarding_done", v) { it[Keys.ONBOARDING_DONE] = v }
+        edit("onboarding_done", v) { it[PrefsKeys.ONBOARDING_DONE] = v }
 
     suspend fun setOwnNumber(value: String) =
-        edit("own_number", Logger.mask(value)) { it[Keys.OWN_NUMBER] = value }
+        edit("own_number", Logger.mask(value)) { it[PrefsKeys.OWN_NUMBER] = value }
 
     /** Метка установки (2.7.1, DeviceTransfer): та же — в no_backup, который не переносится. */
-    val installId: Flow<String?> = data.map { it[Keys.INSTALL_ID] }
+    val installId: Flow<String?> = data.map { it[PrefsKeys.INSTALL_ID] }
 
-    suspend fun setInstallId(id: String) = edit("install_id", "…") { it[Keys.INSTALL_ID] = id }
+    suspend fun setInstallId(id: String) = edit("install_id", "…") { it[PrefsKeys.INSTALL_ID] = id }
 
     /**
      * ПЕРЕНОС НА НОВЫЙ ТЕЛЕФОН (2.7.1, DeviceTransfer): убрать то, что
@@ -1423,9 +775,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
      * Остальное — заметки, правила, настройки — человека, оно и переносится.
      */
     suspend fun forgetDeviceBound() = edit("device_bound", "убрано") {
-        it.remove(Keys.SIM_CACHE)
-        it.remove(Keys.FAKE_CALL_AT)
-        it.remove(Keys.CALL_ARCHIVED)
+        it.remove(PrefsKeys.SIM_CACHE)
+        it.remove(PrefsKeys.FAKE_CALL_AT)
+        it.remove(PrefsKeys.CALL_ARCHIVED)
     }
 
     /**
