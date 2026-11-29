@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.ui.SettingsState
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -37,6 +38,8 @@ interface SettingsActions {
     fun openSystemBlockList()
 }
 
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
 @ViewModelScoped
 class SettingsPart @Inject constructor(
     private val app: Application,

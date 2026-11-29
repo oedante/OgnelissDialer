@@ -174,7 +174,7 @@ class DialerViewModel @Inject constructor(
     init {
         // Части закрываются вместе с VM; перечитывание журнала для них — refresh (VmContext)
         addCloseable(ctx)
-        ctx.onRefresh = { refresh() }
+        ctx.bindRefresh { refresh() }
     }
 
 

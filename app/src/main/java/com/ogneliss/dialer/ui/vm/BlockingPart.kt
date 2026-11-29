@@ -3,6 +3,7 @@ package com.ogneliss.dialer.ui.vm
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.log.Logger
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -26,6 +27,8 @@ interface BlockingActions {
     fun removeRule(pattern: String): Job
 }
 
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
 @ViewModelScoped
 class BlockingPart @Inject constructor(
     private val blocking: BlockingController,

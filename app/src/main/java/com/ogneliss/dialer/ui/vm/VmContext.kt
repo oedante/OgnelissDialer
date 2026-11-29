@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.vm
 
+import androidx.compose.runtime.Stable
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.UiState
@@ -42,6 +43,14 @@ import kotlin.coroutines.EmptyCoroutineContext
  * Перечитывает сама VM (refresh); она отдаёт его сюда первой строкой своего
  * init. Части зовут его только из действий человека — после создания VM.
  */
+/*
+ * @Stable (2.9.17): части VM — долгоживущие объекты одной VM; публичное у них —
+ * неизменные ссылки и потоки (StateFlow), изменяемого публичного нет. Компилятор
+ * Compose вывел бы их неустойчивыми (держат репозитории и Application), и проверка
+ * стабильности считала бы их, хотя в составные функции они не передаются —
+ * экраны получают саму VM.
+ */
+@Stable
 @ViewModelScoped
 class VmContext @Inject constructor() : AutoCloseable {
 
@@ -67,8 +76,12 @@ class VmContext @Inject constructor() : AutoCloseable {
         _messages.trySend(DialerViewModel.UserMessage(textRes, arg, undo, onTimeout))
     }
 
-    /** Перечитать журнал — отдаёт DialerViewModel (refresh). */
-    var onRefresh: () -> Unit = { Logger.w("DialerVM", "Перечитывание до готовности VM — пропущено") }
+    /** Перечитать журнал — отдаёт DialerViewModel (refresh) первой строкой своего init. */
+    private var onRefresh: () -> Unit = { Logger.w("DialerVM", "Перечитывание до готовности VM — пропущено") }
+
+    fun bindRefresh(refresh: () -> Unit) {
+        onRefresh = refresh
+    }
 
     fun refresh() = onRefresh()
 
@@ -95,6 +108,7 @@ class VmContext @Inject constructor() : AutoCloseable {
  * как обращался внутри DialerViewModel, — здесь они ведут в VmContext. Так разделы
  * перенесены без правок: меньше шансов, что при переносе что-то поменялось.
  */
+@Stable
 abstract class VmPart(private val ctx: VmContext) {
     /** Область VM — VmContext.scope (закрывается вместе с VM). */
     protected val viewModelScope: CoroutineScope get() = ctx.scope

@@ -36,33 +36,6 @@ METRICS = os.path.join(ROOT, 'app', 'build', 'compose_metrics')
 BASELINE = os.path.join(ROOT, 'scripts', 'compose_stability_baseline.json')
 
 
-# Пакеты, чьи классы не в счёт неустойчивых (2.9.17, техдолг, этап 4).
-# ui/vm — части DialerViewModel: держат репозитории и Application, поэтому
-# компилятор считает их неустойчивыми, но в составные функции они не передаются —
-# экраны получают саму VM. На перерисовку их неустойчивость не влияет. Если часть
-# когда-нибудь станет параметром экрана, её поймает unstable_arguments.
-EXCLUDED_PACKAGES = ('com.ogneliss.dialer.ui.vm.',)
-
-
-def excluded_unstable(module_json: str) -> int:
-    """
-    Неустойчивые классы из EXCLUDED_PACKAGES — по отчёту <модуль>-classes.txt.
-    Итоги (metricsDestination) лежат в папке варианта (debug/), отчёт о классах
-    (reportsDestination) — уровнем выше: ищем в обоих местах.
-    """
-    name = os.path.basename(module_json).replace('-module.json', '-classes.txt')
-    here = os.path.dirname(module_json)
-    candidates = [os.path.join(here, name), os.path.join(os.path.dirname(here), name)]
-    classes = next((c for c in candidates if os.path.exists(c)), None)
-    if classes is None:
-        return 0
-    n = 0
-    for line in open(classes, encoding='utf-8'):
-        if line.startswith('unstable class ') and line.split()[2].startswith(EXCLUDED_PACKAGES):
-            n += 1
-    return n
-
-
 def count() -> dict:
     """
     Итоги модуля — *-module.json (полные: и лямбды, и закрытые функции).
@@ -80,7 +53,7 @@ def count() -> dict:
     total = {'unstable_classes': 0, 'restartable_not_skippable': 0, 'unstable_arguments': 0}
     for f in modules:
         m = json.load(open(f, encoding='utf-8'))
-        total['unstable_classes'] += m['inferredUnstableClasses'] - excluded_unstable(f)
+        total['unstable_classes'] += m['inferredUnstableClasses']
         total['restartable_not_skippable'] += m['restartableComposables'] - m['skippableComposables']
         total['unstable_arguments'] += m['knownUnstableArguments']
     return total

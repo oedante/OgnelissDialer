@@ -3,6 +3,7 @@ package com.ogneliss.dialer.ui.vm
 import android.app.Application
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.log.Logger
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -24,6 +25,8 @@ interface ReminderActions {
     fun scheduleReminderAt(number: String, displayName: String?, atMillis: Long)
 }
 
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
 @ViewModelScoped
 class RemindersPart @Inject constructor(
     private val app: Application,

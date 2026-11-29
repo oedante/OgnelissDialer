@@ -5,6 +5,7 @@ import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.settings.Prefs
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.util.PhoneFormatter
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -29,6 +30,8 @@ interface NotesActions {
     fun savePostCallNote(number: String, note: String, tags: List<String>)
 }
 
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
 @ViewModelScoped
 class NotesPart @Inject constructor(
     private val prefs: Prefs,

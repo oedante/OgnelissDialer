@@ -2,6 +2,7 @@ package com.ogneliss.dialer.ui.vm
 
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.settings.Prefs
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -31,6 +32,8 @@ interface SwipeSettings {
     fun setSwipeExtraFor(settingKey: String, actions: List<com.ogneliss.dialer.settings.SwipeAction>): Job
 }
 
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
 @ViewModelScoped
 class SwipeSettingsPart @Inject constructor(
     private val prefs: Prefs,

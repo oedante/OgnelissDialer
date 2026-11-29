@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.vm
 
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 
@@ -13,6 +14,8 @@ import javax.inject.Inject
  *
  * Всё @ViewModelScoped: у каждой VM свои части и один общий VmContext.
  */
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
 @ViewModelScoped
 class VmParts @Inject constructor(
     val ctx: VmContext,

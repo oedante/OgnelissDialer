@@ -5,6 +5,7 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.ui.DialerViewModel
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -36,6 +37,8 @@ interface ContactsActions {
     fun pinContactShortcut(name: String, number: String, e164: String): Boolean
 }
 
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
 @ViewModelScoped
 class ContactsPart @Inject constructor(
     private val app: Application,
