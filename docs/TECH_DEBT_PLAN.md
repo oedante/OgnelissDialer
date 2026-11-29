@@ -143,6 +143,11 @@
 `InCallScreenGalleryTest`: настоящая InCallActivity с вызовами Telecom, 18 состояний; снимки побайтно.
 Следующий — `SubscriberScreen`.
 
+**5б готово (2.9.20):** `SubscriberScreen.kt` — 1306 строк из 2909 (кода 587): шапка и быстрые действия
+(`SubscriberHeader.kt`), разделы списка — функции `LazyListScope` (`SubscriberSections.kt`), шторки и диалоги
+(`SubscriberDialogs.kt`). Изменяемое состояние передаётся объектом `MutableState` — тела перенесены без правок.
+Страховка — `SubscriberScreenGalleryTest`: 20 состояний карточки, снимки побайтно. Следующий — `MainDialerScreen`.
+
 ## Этап 6. Мелочи
 
 - Room: `room.generateKotlin = false` → Kotlin-генерация (схемы БД не меняются).
@@ -173,4 +178,5 @@
 | 4а | 2.9.17 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.17.md` |
 | 4б | 2.9.18 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.18.md` |
 | 5а | 2.9.19 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.19.md` (InCallActivity) |
-| 5б | 2.9.20+ | следующий: SubscriberScreen |
+| 5б | 2.9.20 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.20.md` (SubscriberScreen) |
+| 5в | 2.9.21+ | следующий: MainDialerScreen |
