@@ -12,6 +12,19 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 29.11.2026 — 2.9.20 (115): техдолг, этап 5б — карточка абонента по частям
+
+Разбор — `docs/RELEASE_NOTES_2.9.20.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 5в: MainDialerScreen, затем Prefs,
+ContactsScreen). `ui/screens/SubscriberScreen.kt` — 1306 строк из 2909 (кода 587). Вынесено: `SubscriberHeader.kt`
+(`CardHeader`, `CardQuickActions`, постоянные обложки), `SubscriberSections.kt` (разделы списка — функции
+`LazyListScope`: номера, заметка и метки, другие контакты, лента вызовов), `SubscriberDialogs.kt` (сводка, QR, выгрузка,
+выбор номера, «Написать», напоминание, фото). Приём: изменяемое состояние куска передаётся объектом `MutableState`
+(`val xState = remember { mutableStateOf(…) }; var x by xState`), в новой функции — снова `var x by xState`: тело
+переносится дословно, чтения на прежних местах. Верхняя полоса с меню «Ещё» осталась в SubscriberScreen (23 параметра).
+Страховка — `SubscriberScreenGalleryTest`: 20 состояний (телефон, высокое окно, планшет), даты — март 2025, каждое
+состояние — отдельный тест (шторки прошлого снимка иначе оставались поверх). Снимки до и после — побайтно.
+Проверки: см. «Итог прогона» в заметках. На телефоне не проверено.
+
 ## 29.11.2026 — 2.9.19 (114): техдолг, этап 5а — экран вызова по файлам
 
 Разбор — `docs/RELEASE_NOTES_2.9.19.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 5б: SubscriberScreen, затем
