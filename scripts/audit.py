@@ -137,7 +137,10 @@ for name, rel in screens:
 # ── 3. СОГЛАСОВАННОСТЬ НАСТРОЕК ───────────────────────────────────────────
 registry = open(os.path.join(SRC, 'ui/settings/SettingsRegistry.kt'), encoding='utf-8').read()
 state = open(os.path.join(SRC, 'ui/SettingsState.kt'), encoding='utf-8').read()
-vm = open(os.path.join(SRC, 'ui/DialerViewModel.kt'), encoding='utf-8').read()
+# 2.9.17 (техдолг, этап 4): разделы VM — части в ui/vm (обработка действий
+# настроек — SettingsPart). Читаем VM вместе с частями
+vm = '\n'.join(open(f, encoding='utf-8').read() for f in
+                [os.path.join(SRC, 'ui/DialerViewModel.kt')] + sorted(glob.glob(os.path.join(SRC, 'ui', 'vm', '*.kt'))))
 # Применение настроек вынесено из ViewModel в SettingsCommands:
 # проверять нужно там, где таблица «ключ → сеттер» живёт на самом деле
 commands_path = os.path.join(SRC, 'settings/SettingsCommands.kt')

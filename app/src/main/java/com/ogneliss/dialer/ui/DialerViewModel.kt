@@ -1,11 +1,7 @@
 package com.ogneliss.dialer.ui
 
 import com.ogneliss.dialer.settings.SwitchSetting
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import com.ogneliss.dialer.data.ContactNames
-import com.ogneliss.dialer.data.PinnedController
-import com.ogneliss.dialer.data.PinnedEntry
 import com.ogneliss.dialer.concurrency.suspendRunCatching
 
 import androidx.compose.runtime.Immutable
@@ -13,12 +9,10 @@ import androidx.compose.runtime.Immutable
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.ogneliss.dialer.util.AppPermissions
 import com.ogneliss.dialer.ui.components.BlockedReasonText
 import com.ogneliss.dialer.call.CallActions
 import com.ogneliss.dialer.call.ExternalApps
 import com.ogneliss.dialer.background.ContentChangeObserver
-import com.ogneliss.dialer.background.CallbackReminder
 import com.ogneliss.dialer.background.T9IndexWorker
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.settings.Prefs
@@ -26,7 +20,6 @@ import com.ogneliss.dialer.settings.ContactNameFormat
 import com.ogneliss.dialer.settings.SpeedDialStore
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.ui.theme.MessageBlue
-import com.ogneliss.dialer.settings.SwipeTuning
 import com.ogneliss.dialer.data.CallLogLoader
 import com.ogneliss.dialer.data.CallLogRowMapper
 import com.ogneliss.dialer.ui.components.CallLogRowState
@@ -40,24 +33,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.ogneliss.dialer.data.CallLogFilter
 import com.ogneliss.dialer.data.ContactSearch
 import com.ogneliss.dialer.data.SimCallPlan
-import com.ogneliss.dialer.data.CallStatsCalculator
-import com.ogneliss.dialer.settings.SettingsStateSource
 import com.ogneliss.dialer.settings.SettingsCommands
-import com.ogneliss.dialer.util.PreDialWarning
 import com.ogneliss.dialer.util.PermissionGuard
 import com.ogneliss.dialer.ui.components.NumberOption
 import com.ogneliss.dialer.ui.components.swipe.RevealAction
 import com.ogneliss.dialer.ui.components.swipe.RevealActionFactory
 import com.ogneliss.dialer.ui.components.swipe.AndroidRevealStrings
 import com.ogneliss.dialer.data.SimSlot
-import com.ogneliss.dialer.util.SystemLinks
 import com.ogneliss.dialer.data.BlockingController
-import com.ogneliss.dialer.data.PinnedContacts
-import com.ogneliss.dialer.data.RuleKind
-import com.ogneliss.dialer.call.PostCallCoordinator
 import com.ogneliss.dialer.R
-import com.ogneliss.dialer.data.DirectoryLookupRepository
-import com.ogneliss.dialer.data.DirectoryProvider
 import com.ogneliss.dialer.data.ExternalCallerIdController
 import com.ogneliss.dialer.util.VoiceInput
 import com.ogneliss.dialer.util.VoiceQueryParser
@@ -65,9 +49,7 @@ import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.log.Stage
 import com.ogneliss.dialer.util.DialDigits
 import com.ogneliss.dialer.util.PhoneFormatter
-import com.ogneliss.dialer.sms.smsPinKey
 import com.ogneliss.dialer.concurrency.debounceContentChanges
-import android.content.Context
 import kotlinx.coroutines.flow.combine
 import com.ogneliss.dialer.t9.T9Engine
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -78,8 +60,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -149,24 +129,34 @@ class DialerViewModel @Inject constructor(
      * настоящее чтение провайдера — оно занимает секунды.
      */
     private val contactCache: com.ogneliss.dialer.data.ContactCache,
-    /** Напоминания: список, постановка и отмена. */
-    private val reminders: com.ogneliss.dialer.data.RemindersRepository,
     /** Определение собственного номера — по возможности. */
     private val ownNumberSource: com.ogneliss.dialer.data.OwnNumber,
-    private val systemBlock: SystemBlockRepository,
     private val simPrefs: SimPreferenceRepository,
-    private val settingsSource: SettingsStateSource,
     private val settingsCommands: SettingsCommands,
     private val contactActions: ContactActionsController,
-    private val postCallCoordinator: PostCallCoordinator,
-    private val exporter: com.ogneliss.dialer.backup.ExportController,
-    private val pinned: com.ogneliss.dialer.data.PinnedController,
-    private val directoryRepo: DirectoryLookupRepository,
     private val externalCallerId: ExternalCallerIdController,
     /** Карта без вопроса (2.9.11): «Карта по номеру» и «Карта для звонков и SMS». */
     private val simRouter: com.ogneliss.dialer.call.SimRouter,
-    val prefs: Prefs
-) : AndroidViewModel(app) {
+    val prefs: Prefs,
+    /**
+     * Части VM (2.9.17, техдолг, этап 4): разделы, вынесенные из этого файла, —
+     * ui/vm (файлы …Part.kt). VM реализует их интерфейсы делегированием: экраны зовут
+     * `vm.archiveSms(...)`, как раньше. Общее с частями — VmContext.
+     */
+    private val parts: com.ogneliss.dialer.ui.vm.VmParts
+) : AndroidViewModel(app),
+    com.ogneliss.dialer.ui.vm.SwipeSettings by parts.swipe,
+    com.ogneliss.dialer.ui.vm.ArchiveActions by parts.archive,
+    com.ogneliss.dialer.ui.vm.SettingsActions by parts.settings,
+    com.ogneliss.dialer.ui.vm.PinnedActions by parts.pinned,
+    com.ogneliss.dialer.ui.vm.NotesActions by parts.notes,
+    com.ogneliss.dialer.ui.vm.ReminderActions by parts.reminders,
+    com.ogneliss.dialer.ui.vm.BlockingActions by parts.blocking,
+    com.ogneliss.dialer.ui.vm.ContactsActions by parts.contacts,
+    com.ogneliss.dialer.ui.vm.ToolActions by parts.tools {
+
+    /** Общее с частями: область, состояние, сообщения, перечитывание. */
+    private val ctx = parts.ctx
 
     val actions = CallActions(app, simRepo, simRouter::cachedSlot)
 
@@ -177,165 +167,17 @@ class DialerViewModel @Inject constructor(
     /** Слот SIM записи журнала — для истории карточки (2.1.3); null — карта одна. */
     fun simSlotForAccount(accountId: String?): Int? = simRepo.slotForAccountId(accountId)
 
-    private val _state = MutableStateFlow(UiState())
+    // Состояние — одно с частями (VmContext.state); имя поля прежнее — его подменяют тесты галереи
+    private val _state = ctx.state
     val state: StateFlow<UiState> = _state
 
-    val swipeRight = prefs.swipeRight.stateIn(viewModelScope, SharingStarted.Eagerly, SwipeAction.CALL)
-    val swipeLeft = prefs.swipeLeft.stateIn(viewModelScope, SharingStarted.Eagerly, SwipeAction.SMS)
-
-    /**
-     * Дополнительные действия свайпа.
-     *
-     * Основное срабатывает сразу, дополнительные показываются кнопками
-     * при более длинном движении: быстрый путь остаётся быстрым,
-     * а выбор — доступным.
-     */
-    /** Параметры чувствительности свайпа. */
-    val swipeTuning = prefs.swipeTuning
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SwipeTuning.DEFAULT)
-
-    fun setSwipeTuning(tuning: SwipeTuning) = viewModelScope.launch {
-        prefs.setSwipeTuning(tuning)
+    init {
+        // Части закрываются вместе с VM; перечитывание журнала для них — refresh (VmContext)
+        addCloseable(ctx)
+        ctx.onRefresh = { refresh() }
     }
 
-    fun resetSwipeTuning() = viewModelScope.launch { prefs.resetSwipeTuning() }
 
-    val swipeRightExtra = prefs.swipeRightExtra
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val swipeLeftExtra = prefs.swipeLeftExtra
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    fun setSwipeExtra(isRight: Boolean, actions: List<SwipeAction>) = viewModelScope.launch {
-        if (isRight) prefs.setSwipeRightExtra(actions) else prefs.setSwipeLeftExtra(actions)
-    }
-
-    /*
-     * СВАЙПЫ РАЗДЕЛА «SMS» (2.1.0) — свои, отдельно от журнала (разбор
-     * в Prefs.smsSwipeRight). Основное действие — в SettingsState
-     * (smsSwipeRight / smsSwipeLeft), дополнительные — здесь.
-     */
-    val smsSwipeRightExtra = prefs.smsSwipeRightExtra
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val smsSwipeLeftExtra = prefs.smsSwipeLeftExtra
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    /** Дополнительные действия свайпа по ключу настройки: журнал или SMS. */
-    fun swipeExtraOf(settingKey: String): StateFlow<List<SwipeAction>> = when (settingKey) {
-        "swipe_right" -> swipeRightExtra
-        "swipe_left" -> swipeLeftExtra
-        "sms_swipe_right" -> smsSwipeRightExtra
-        else -> smsSwipeLeftExtra
-    }
-
-    fun setSwipeExtraFor(settingKey: String, actions: List<SwipeAction>) = viewModelScope.launch {
-        when (settingKey) {
-            "swipe_right" -> prefs.setSwipeRightExtra(actions)
-            "swipe_left" -> prefs.setSwipeLeftExtra(actions)
-            "sms_swipe_right" -> prefs.setSmsSwipeRightExtra(actions)
-            "sms_swipe_left" -> prefs.setSmsSwipeLeftExtra(actions)
-        }
-    }
-
-    /** Закреплённые переписки (2.1.0) — отдельно от закреплённых журнала. */
-    val smsPinned = prefs.smsPinned
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    fun toggleSmsPin(address: String) = viewModelScope.launch {
-        val key = smsPinKey(address)
-        val now = smsPinned.value
-        prefs.setSmsPinned(if (key in now) now - key else now + key)
-    }
-
-    /** Открепить (после удаления переписки): именно снять, а не переключить. */
-    fun unpinSms(address: String) = viewModelScope.launch {
-        prefs.setSmsPinned(smsPinned.value - smsPinKey(address))
-    }
-
-    /*
-     * ══════════════════════════════════════════════════════════════════════
-     * АРХИВ ЖУРНАЛА И SMS (2.1.0) — одним блоком
-     * ══════════════════════════════════════════════════════════════════════
-     * Автор, 07.11.2026: долгое нажатие на портрет — режим выбора
-     * с «Удалить» и «В архив». Было — только удаление (необратимое),
-     * стало — архив: запись уходит из списка, но не стирается; новый
-     * звонок или сообщение возвращает её сами. Правила — ArchiveRules.
-     * «Отменить» — тем же сообщением с кольцом, что у удаления.
-     */
-    val smsArchived = prefs.smsArchived
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
-    val callArchivedIds = prefs.callArchived
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
-
-    /** Переписки в архив: адрес → дата последнего сообщения. */
-    fun archiveSms(threads: Map<String, Long>) {
-        if (threads.isEmpty()) return
-        val now = System.currentTimeMillis()
-        val added = threads.entries.associate { (address, last) ->
-            smsPinKey(address) to ArchiveRules.smsArchiveTime(now, last)
-        }
-        viewModelScope.launch { prefs.updateSmsArchived { it + added } }
-        notify(
-            textRes = R.string.msg_archived_many,
-            arg = added.size.toString()
-        ) {
-            viewModelScope.launch { prefs.updateSmsArchived { it - added.keys } }
-        }
-    }
-
-    /*
-     * Вернуть переписки из архива. 2.1.0: было — «Возвращено из архива»
-     * внизу, стало — молча (правило автора 07.11.2026: успех не
-     * подтверждается — переписка и так появилась в списке).
-     */
-    fun unarchiveSms(addresses: Collection<String>) {
-        if (addresses.isEmpty()) return
-        val keys = addresses.mapTo(HashSet()) { smsPinKey(it) }
-        viewModelScope.launch { prefs.updateSmsArchived { it - keys } }
-    }
-
-    /*
-     * Удалённые переписки — забыть разом: снять закрепление и убрать
-     * из архива. Одной записью, а не unpinSms на каждую: при удалении
-     * нескольких сразу каждая читала бы прежний список и затирала
-     * соседнюю.
-     */
-    fun forgetSmsThreads(addresses: Collection<String>) {
-        if (addresses.isEmpty()) return
-        val keys = addresses.mapTo(HashSet()) { smsPinKey(it) }
-        viewModelScope.launch {
-            if (smsPinned.value.any { it in keys }) prefs.setSmsPinned(smsPinned.value - keys)
-            if (smsArchived.value.keys.any { it in keys }) prefs.updateSmsArchived { it - keys }
-        }
-    }
-
-    /** Карточки журнала в архив — все их записи; «Отменить» снимает только добавленное. */
-    fun archiveGroups(groups: Collection<CallLogGroup>) {
-        if (groups.isEmpty()) return
-        val ids = groups.flatMapTo(HashSet()) { ArchiveRules.callIds(it) }
-        val added = ids - callArchivedIds.value
-        viewModelScope.launch { prefs.updateCallArchived { it + ids } }
-        notify(
-            textRes = R.string.msg_archived_many,
-            arg = groups.size.toString()
-        ) {
-            viewModelScope.launch { prefs.updateCallArchived { it - added } }
-        }
-    }
-
-    /*
-     * Вернуть карточки из архива. Удаление из архива — обычное
-     * deleteGroupsWithUndo: id остаются в записи, и «Отменить» возвращает
-     * запись в архив, а не в журнал. Id удалённых вызовов больше не
-     * встретятся — лишняя строка цифр в настройке, вреда нет.
-     *
-     * 2.1.0: без сообщения «Возвращено из архива» — как у переписок выше.
-     */
-    fun unarchiveGroups(groups: Collection<CallLogGroup>) {
-        if (groups.isEmpty()) return
-        val ids = groups.flatMapTo(HashSet()) { ArchiveRules.callIds(it) }
-        viewModelScope.launch { prefs.updateCallArchived { it - ids } }
-    }
 
     /*
      * КЛАВИАТУРА ИЗ КОНТАКТОВ (1.6.0, вариант «Б»).
@@ -348,9 +190,6 @@ class DialerViewModel @Inject constructor(
     @Volatile
     private var dialpadRequested = false
 
-    /** Правила блокировки (2.8.5): папка «Заблокированные» в SMS — SmsFolders.isBlocked. */
-    val numberRules: StateFlow<List<com.ogneliss.dialer.data.NumberRule>> = blocking.allRules
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun requestDialpad() {
         dialpadRequested = true
@@ -1960,7 +1799,7 @@ class DialerViewModel @Inject constructor(
              * Заметка открывается редактором, а не сохраняется молча:
              * текст пишет человек, и подставить за него нечего.
              */
-            SwipeAction.ADD_NOTE -> _noteEditorFor.value = group
+            SwipeAction.ADD_NOTE -> openNoteEditor(group)
             SwipeAction.SHARE_NUMBER -> ExternalApps.share(app, group.number)
             /*
              * Напоминание спрашивает срок, а не ставится молча.
@@ -1970,7 +1809,7 @@ class DialerViewModel @Inject constructor(
              * А срок зависит от дела — «освободится через пять минут»
              * и «позвонить завтра» требуют разного.
              */
-            SwipeAction.REMIND_CALLBACK -> _reminderRequest.value = group
+            SwipeAction.REMIND_CALLBACK -> requestReminder(group)
             SwipeAction.EDIT_BEFORE_CALL -> actions.editBeforeCall(group.number)
             SwipeAction.VIEW_CONTACT -> group.contactId?.let { actions.viewContact(it) }
             /*
@@ -2026,171 +1865,12 @@ class DialerViewModel @Inject constructor(
         }
     }
 
-    /*
-     * Постановка идёт через репозиторий, а не напрямую в AlarmManager:
-     * напоминание должно попасть и в базу, иначе его не увидеть,
-     * не отменить и не восстановить после перезагрузки.
-     */
-    fun remindLater(number: String, name: String?, delayMinutes: Long) =
-        viewModelScope.launch {
-            reminders.schedule(
-                number, name, System.currentTimeMillis() + delayMinutes * 60_000L
-            )
-        }
 
-    /** Отмена напоминания: из карточки абонента. */
-    fun cancelReminder(number: String) = viewModelScope.launch {
-        reminders.cancel(number)
-    }
 
-    /**
-     * Активные напоминания.
-     *
-     * Список нужен трём местам сразу: значок в строке журнала, значок
-     * в контактах и блок в карточке. Один поток на всех, чтобы значок
-     * и карточка не расходились.
-     */
-    val activeReminders = reminders.active
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun topContacts() = statsRepo.topContacts()
 
-    fun saveNote(e164: String, note: String, tags: List<String>, label: String? = null) =
-        viewModelScope.launch { notesRepo.save(e164, note, tags, label) }
 
-    /**
-     * Поставить отметку «спам» или «мошенники», либо снять (type = null).
-     *
-     * Сообщение и отклик обязательны: действие меняет судьбу звонков
-     * с этого номера, если включена блокировка помеченных, — и человек
-     * должен увидеть, что нажатие засчитано.
-     *
-     * Отмена доступна сразу: отметку ставят часто в сердцах, сразу после
-     * неприятного звонка, и ошибиться номером легко.
-     */
-    fun setSpamMark(e164: String, type: SpamMarkType?) = viewModelScope.launch {
-        val previous = spamMarksRepo.get(e164)
 
-        if (type == null) spamMarksRepo.unmark(e164) else spamMarksRepo.mark(e164, type)
-
-        val text = when (type) {
-            null -> R.string.msg_spam_mark_removed
-            SpamMarkType.SPAM -> R.string.msg_marked_spam
-            SpamMarkType.FRAUD -> R.string.msg_marked_fraud
-        }
-
-        notify(text, undo = {
-            viewModelScope.launch {
-                if (previous == null) spamMarksRepo.unmark(e164) else spamMarksRepo.restore(previous)
-            }
-        })
-    }
-
-    /*
-     * «Блок» из карточки, карточек по удержанию и окна после звонка.
-     *
-     * Было: «Номер заблокирован» без отмены, а при неудаче (пустой номер
-     * скрытого вызова) — «Не удалось заблокировать». Стало (2.1.0, правило
-     * автора 07.11.2026): как у свайпа «Заблокировать» — «Номер
-     * заблокирован · Отменить»; неудача — только в журнал разработчика:
-     * исправить её человек всё равно не может.
-     *
-     * «Отменить» возвращает прежнее правило номера: у номера из белого
-     * списка оно не снимается, а снова становится разрешением (правило
-     * у шаблона одно — новое заменило старое).
-     */
-    fun blockNumber(e164: String, comment: String? = null) =
-        viewModelScope.launch {
-            val before = suspendRunCatching {
-                blocking.allRules.first().firstOrNull { it.pattern == e164 }
-            }.getOrNull()
-            val ok = blocking.block(e164, comment)
-
-            Logger.i("Block", "Блокировка ${Logger.mask(e164)}: ${if (ok) "ок" else "не удалась"}")
-
-            // Пометка о блокировке появляется в журнале сразу,
-            // а не после следующего звонка с этого номера
-            refresh()
-            if (!ok) return@launch
-
-            notify(R.string.msg_blocked) {
-                viewModelScope.launch {
-                    blockedCallLog.forget(e164)
-                    if (before?.isAllow == true) blocking.allow(e164, before.comment)
-                    else blocking.removeRule(e164)
-                    refresh()
-                }
-            }
-        }
-
-    /*
-     * НОМЕР ПОД МАСКОЙ — «РАЗБЛОКИРОВАТЬ» СРАЗУ (2.1.0).
-     *
-     * Было: своего правила у номера нет, он попал под маску вида «8800*»,
-     * и кнопка открывала окно «Заблокирован правилом… Откройте список
-     * блокировки». Стало (правило автора 07.11.2026 «не объяснять —
-     * выполнить»): номер уходит в белый список — тот сильнее маски
-     * (RulesRepository.decide), а сама маска и остальной диапазон
-     * не трогаются. Снизу — «Номер разблокирован · Отменить».
-     */
-    fun allowNumber(e164: String) = viewModelScope.launch {
-        if (e164.isBlank()) return@launch
-        blocking.allow(e164)
-        Logger.i("Block", "Разрешён поверх маски: ${Logger.mask(e164)}")
-        refresh()
-        notify(R.string.msg_unblocked) {
-            viewModelScope.launch {
-                blocking.removeRule(e164)
-                refresh()
-            }
-        }
-    }
-
-    // ── Настройки для декларативных экранов ────────────────────────────────
-
-    /**
-     * Единый снимок всех настроек. Экран категории подписывается на него
-     * и рисует переключатели по ключам из реестра.
-     */
-    /**
-     * Снимок настроек.
-     *
-     * Сборка вынесена в SettingsStateSource: прежняя цепочка combine
-     * передавала значения списком и разбирала их по индексу, из-за чего
-     * перестановка любой строки молча меняла смысл соседних.
-     */
-    val settingsState: StateFlow<SettingsState> = settingsSource.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsState())
-
-    /*
-     * ── РАБОТА С НАСТРОЙКАМИ ДЕЛЕГИРУЕТСЯ SettingsCommands ─────────────────
-     *
-     * Экраны обращаются сюда по строковым ключам из декларативного реестра,
-     * а соответствие «ключ → сеттер» — механическая таблица на две сотни
-     * строк, которой не место рядом с журналом вызовов и контактами.
-     *
-     * Здесь остаются только тонкие обёртки: они переводят вызов в корутину
-     * и добавляют то, что известно лишь ViewModel — например, что смена
-     * группировки требует перестроения списка.
-     */
-
-    fun setSwitch(key: String, value: Boolean) = viewModelScope.launch {
-        settingsCommands.setSwitch(key, value)
-    }
-
-    /** Язык изменён — активность нужно пересоздать, см. SettingsCommands. */
-    val localeChanged = settingsCommands.localeChanged
-
-    fun onLocaleChangeHandled() = settingsCommands.onLocaleChangeHandled()
-
-    /** Размер шрифта (2.2.1): ползунок «Оформления». */
-    fun setFontScale(value: Float) = viewModelScope.launch { settingsCommands.setFontScale(value) }
-
-    fun setSmsTextScale(value: Float) = viewModelScope.launch { settingsCommands.setSmsTextScale(value) }
-
-    /** Ползунок настроек по ключу (2.8.5): размер шрифта или размер текста SMS. */
-    fun setSlider(key: String, value: Float) =
-        if (key == "sms_text_scale") setSmsTextScale(value) else setFontScale(value)
 
     fun setChoice(key: String, value: String) = viewModelScope.launch {
         settingsCommands.setChoice(key, value)
@@ -2207,24 +1887,6 @@ class DialerViewModel @Inject constructor(
         }
     }
 
-    /** «Свой снимок» для фона вызова (2.7.4): сохранить выбранное в окне выбора фото. */
-    fun setCallBackground(key: String, uri: android.net.Uri) = viewModelScope.launch {
-        settingsCommands.setCallBackground(key, uri)
-    }
-
-    fun setSimLabel(slotIndex: Int, label: String) = viewModelScope.launch {
-        settingsCommands.setSimLabel(slotIndex, label)
-    }
-
-    fun choiceValue(key: String): String =
-        settingsCommands.currentChoice(key, settingsState.value)
-
-    /**
-     * Значение варианта в данном снимке настроек — в том числе в исходном,
-     * SettingsState(): по нему экран раздела видит, что изменено (1.5.8).
-     */
-    fun choiceValueOf(key: String, settings: SettingsState): String =
-        settingsCommands.currentChoice(key, settings)
 
     /**
      * Вернуть вариант к исходному («Вернуть как было», 1.5.8). У свайпа —
@@ -2240,82 +1902,6 @@ class DialerViewModel @Inject constructor(
         }
     }
 
-    fun choiceLabel(context: Context, key: String): String {
-        // Свайп с несколькими действиями — все через запятую: «SMS, WhatsApp»
-        val extra = when (key) {
-            "swipe_right" -> swipeRightExtra.value
-            "swipe_left" -> swipeLeftExtra.value
-            "sms_swipe_right" -> smsSwipeRightExtra.value
-            "sms_swipe_left" -> smsSwipeLeftExtra.value
-            else -> emptyList()
-        }
-        val base = settingsCommands.choiceLabel(context, key, settingsState.value)
-        if (extra.isEmpty()) return base
-        val forSms = key.startsWith("sms_")
-        return (listOf(base) + extra.map { context.getString(SettingsCommands.swipeActionLabelRes(it, forSms)) })
-            .joinToString(", ")
-    }
-
-    fun choiceTitle(context: Context, key: String): String =
-        settingsCommands.choiceTitle(context, key)
-
-    /**
-     * Обработка действий с экранов настроек.
-     * Ключи совпадают с SettingKind.Action и SettingKind.SystemLink в реестре.
-     */
-    fun handleSettingsAction(key: String) {
-        when {
-            key.startsWith("system:") -> openSystemLink(key.removePrefix("system:"))
-            key == "log_share" -> com.ogneliss.dialer.log.LogExporter.share(app)
-            key == "log_clear" -> com.ogneliss.dialer.log.Logger.clear()
-            key == "reset" -> viewModelScope.launch { settingsCommands.resetAll() }
-            key == "blocked_numbers" -> openSystemBlockList()
-            /*
-             * Выбор приложения-определителя.
-             *
-             * Системный диалог показывает все установленные кандидаты
-             * и предупреждает о последствиях. Молча забрать роль нельзя,
-             * и это правильно: роль влияет на то, какое приложение
-             * видит все входящие номера.
-             */
-            key == "battery" -> {
-                /*
-                 * Исключение из энергосбережения.
-                 *
-                 * Без него система усыпляет процесс, и наблюдатель
-                 * за журналом не просыпается: пропущенный звонок
-                 * не появится, пока человек сам не откроет приложение.
-                 *
-                 * 2.1.0: было — при выданном исключении сообщение «Уже
-                 * разрешено» вместо перехода. Стало: «Уже разрешено»
-                 * написано в самой строке (SettingsCategoryScreen), а нажатие
-                 * всегда открывает системный экран — там его и отзывают.
-                 */
-                AppPermissions.requestIgnoreBatteryOptimizations(app)
-            }
-            // Экран входящего на прошивках (1.8.1): нужный экран телефона
-            key == "incoming_screen" -> {
-                com.ogneliss.dialer.util.IncomingCallAccess.dismissNotice(app)
-                com.ogneliss.dialer.util.IncomingCallAccess.open(app)
-            }
-            key == "sim_labels" -> Unit   // диалог открывает экран настроек
-            // Остальные действия обрабатывает навигация в RootScreen:
-            // им нужен доступ к NavController, которого у ViewModel нет
-            else -> Unit
-        }
-    }
-
-    private fun openSystemLink(which: String) {
-        val links = com.ogneliss.dialer.util.SystemLinks
-        when (which) {
-            "sim" -> links.simCards(app)
-            "dnd" -> links.doNotDisturb(app)
-            "sound" -> links.sound(app)
-            "notifications" -> links.appNotifications(app)
-            "default_apps" -> links.defaultApps(app)
-            "blocked_numbers" -> openSystemBlockList()
-        }
-    }
 
     /**
      * Кнопки для раскрывающейся панели свайпа.
@@ -2349,7 +1935,6 @@ class DialerViewModel @Inject constructor(
     /** Локализованные строки для панели свайпа. */
     private val revealStrings = AndroidRevealStrings(app)
 
-    fun openSystemBlockList() = systemBlock.openSystemScreen()
 
     /** Открыть SMS-приложение по умолчанию. Своих SMS приложение не отправляет. */
     fun openSms(number: String) = ExternalApps.sms(app, number)
@@ -2358,15 +1943,6 @@ class DialerViewModel @Inject constructor(
     fun openSmsFromSim(number: String, sim: com.ogneliss.dialer.data.SimSlot) =
         ExternalApps.smsFromSim(app, number, sim.subscriptionId, sim.slotIndex)
 
-    /**
-     * История вызовов по номеру для карточки абонента.
-     *
-     * Нужна, когда карточка открыта из списка контактов: в загруженной
-     * странице журнала вызовов этого человека может не быть вовсе,
-     * а история у него есть — просто глубже. Запрос идёт с условием
-     * по номеру, а не выборкой всего журнала.
-     */
-    suspend fun historyFor(number: String) = callLogRepo.historyFor(number)
 
     // ── Массовые операции ──────────────────────────────────────────────────
 
@@ -2388,37 +1964,8 @@ class DialerViewModel @Inject constructor(
         refresh()
     }
 
-    /**
-     * Блокировка нескольких номеров разом.
-     *
-     * Идёт в наши правила, а не в системный список: системный требует
-     * отдельного подтверждения на каждый номер на части прошивок,
-     * и массовая операция превратилась бы в череду диалогов.
-     */
-    fun blockGroups(groups: Collection<CallLogGroup>) = viewModelScope.launch {
-        blocking.blockAll(groups)
-        refresh()
-    }
 
-    /** Удаление нескольких правил из списков блокировки. */
-    /**
-     * Снятие правил убирает и пометки в журнале.
-     *
-     * Иначе запись продолжала бы говорить «Заблокирован — в вашем чёрном
-     * списке» после того, как номер оттуда убрали: человек исправил
-     * правило, а приложение утверждает обратное.
-     */
-    fun removeRules(patterns: Collection<String>) = viewModelScope.launch {
-        patterns.forEach { blockedCallLog.forget(it) }
-        blocking.removeRules(patterns)
-    }
 
-    /** Снятие избранного или удаление нескольких контактов сразу. */
-    fun deleteContacts(contactIds: Collection<Long>) = viewModelScope.launch {
-        // Тот же путь, что у одного контакта: с закреплёнными (1.3.4)
-        contactIds.forEach { deleteContactNow(it) }
-        refresh()
-    }
 
     fun clearLog() = viewModelScope.launch { callLogRepo.clearAll(); refresh() }
 
@@ -2493,55 +2040,7 @@ class DialerViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Номер, для которого открыт редактор заметки.
-     *
-     * Живёт во ViewModel, а не в экране: заметку вызывают из журнала,
-     * из шторки действий и свайпом, и держать состояние в каждом месте
-     * означало бы три разных поведения.
-     */
-    private val _noteEditorFor = MutableStateFlow<CallLogGroup?>(null)
-    val noteEditorFor: StateFlow<CallLogGroup?> = _noteEditorFor
 
-    fun openNoteEditor(group: CallLogGroup) { _noteEditorFor.value = group }
-    fun closeNoteEditor() { _noteEditorFor.value = null }
-
-    // ── Экран после звонка ─────────────────────────────────────────────────
-
-    /**
-     * Завершённый вызов, о котором стоит предложить сделать заметку.
-     * null — показывать нечего.
-     *
-     * Решение принимает координатор: проверяются настройки, срок годности
-     * события, факт состоявшегося разговора и наличие номера в контактах.
-     */
-    val pendingPostCall: StateFlow<PostCallCoordinator.CompletedCall?> =
-        combine(
-            postCallCoordinator.pending,
-            prefs.flow(SwitchSetting.POST_CALL_ENABLED),
-            prefs.flow(SwitchSetting.POST_CALL_UNKNOWN_ONLY),
-            state
-        ) { event, enabled, unknownOnly, uiState ->
-            val known = event != null && uiState.contacts.any { contact ->
-                contact.numbers.any { it.e164 == PhoneFormatter.toE164(event.number) }
-            }
-            if (postCallCoordinator.shouldShow(event, enabled, unknownOnly, known)) event
-            else null
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun dismissPostCall() = postCallCoordinator.consume()
-
-    /** Событие после звонка старше срока годности — сбросить (возврат в приложение). */
-    fun dropExpiredPostCall() {
-        if (postCallCoordinator.pending.value?.isExpired == true) postCallCoordinator.consume()
-    }
-
-    /** Сохранение заметки с экрана после звонка. */
-    fun savePostCallNote(number: String, note: String, tags: List<String>) {
-        val e164 = PhoneFormatter.toE164(number)
-        saveNote(e164, note, tags)
-        postCallCoordinator.consume()
-    }
 
     // ── Готовые строки списка ──────────────────────────────────────────────
 
@@ -2846,30 +2345,7 @@ class DialerViewModel @Inject constructor(
         ).also { bookMaps = it }
     }
 
-    /** Имя от оператора по номеру (1.8.0) — для карточки абонента; null — не приходило. */
-    suspend fun networkNameOf(e164: String): String? =
-        if (e164.isBlank()) null else networkNames.get(e164)
 
-    // ── Экспорт истории по абоненту ────────────────────────────────────────
-
-    /**
-     * Текст выгрузки по абоненту.
-     *
-     * Собирается в фоне: чтение истории из провайдера плюс форматирование
-     * дат для каждой записи. На абоненте с сотней звонков это заметно.
-     *
-     * @return текст или null, если историю не удалось прочитать
-     */
-    // ── Выгрузки — ExportController (1.3.4) ────────────────────────────────
-
-    suspend fun buildHistoryExport(group: CallLogGroup): String? =
-        exporter.historyText(group, state.value.notes[group.e164], state.value.spamMarks[group.e164]?.type)
-
-    suspend fun buildCallLogCsv(): String? = exporter.callLogCsv(state.value.contacts)
-
-    fun callLogCsvFileName(): String = exporter.callLogCsvFileName()
-
-    fun exportFileName(group: CallLogGroup): String = exporter.historyFileName(group)
 
     // ── Выбор SIM для действия свайпа ──────────────────────────────────────
 
@@ -3041,56 +2517,8 @@ class DialerViewModel @Inject constructor(
         chooseSim(group.number, SimAction.CALL, group.displayName)
     }
 
-    // ── Напоминание перезвонить ────────────────────────────────────────────
 
-    /*
-     * Здесь жил запрос подтверждения удаления свайпом (deleteRequest,
-     * окно в RootScreen). 2.1.0: свайп удаляет сразу, с «Отменить» —
-     * разбор у handleSwipe.
-     */
 
-    /**
-     * Запрос напоминания.
-     *
-     * Раньше напоминание ставилось молча на час вперёд: человек
-     * не знал, сработало ли, и не мог задать нужный срок. А срок зависит
-     * от дела — «освободится через пять минут» и «позвонить в банк
-     * завтра» требуют разного.
-     */
-    private val _reminderRequest = MutableStateFlow<CallLogGroup?>(null)
-    val reminderRequest: StateFlow<CallLogGroup?> = _reminderRequest
-
-    fun requestReminder(group: CallLogGroup) { _reminderRequest.value = group }
-    fun dismissReminderRequest() { _reminderRequest.value = null }
-
-    /** Постановка напоминания с подтверждением. */
-    /**
-     * @param atMillis точное время срабатывания.
-     *
-     * Раньше сюда приходила задержка в минутах, и это ограничивало
-     * сутками: у варианта «завтра в девять» задержки нет — она зависит
-     * от того, который сейчас час. Теперь время выбирается в окне
-     * и приходит готовым.
-     */
-    fun scheduleReminderAt(number: String, displayName: String?, atMillis: Long) {
-        viewModelScope.launch { reminders.schedule(number, displayName, atMillis) }
-        _reminderRequest.value = null
-
-        /*
-         * Было: подтверждение «Напоминание: Имя», а без разрешения на точные
-         * будильники (Android 12+) — десятисекундное «…может прийти позже»
-         * с кнопкой «Настроить».
-         *
-         * Стало (2.1.0, правило автора 07.11.2026: успех не подтверждается,
-         * о некритичном не сообщаем): напоминание просто ставится. Значок
-         * появляется в журнале и карточке; неточное придёт позже, но придёт.
-         * Включить точность можно в «Разрешениях» настроек; здесь — только
-         * строка в журнал разработчика.
-         */
-        if (!CallbackReminder.canScheduleExact(app)) {
-            Logger.i(TAG, "Напоминание без точных будильников: система может сдвинуть срок")
-        }
-    }
 
     // ── Сообщения пользователю ─────────────────────────────────────────────
 
@@ -3120,8 +2548,8 @@ class DialerViewModel @Inject constructor(
      * носитель «Отменить» после удаления, архива, блокировки и отметки.
      * Новое сообщение без undo сюда не добавлять.
      */
-    private val _messages = Channel<UserMessage>(Channel.BUFFERED)
-    val messages = _messages.receiveAsFlow()
+    // Канал — общий с частями (VmContext): им тоже нужно «Отменить» (2.9.17)
+    val messages = ctx.messages
 
     /**
      * Сообщение с возможностью отмены.
@@ -3150,9 +2578,7 @@ class DialerViewModel @Inject constructor(
         arg: String? = null,
         onTimeout: (() -> Unit)? = null,
         undo: (() -> Unit)? = null
-    ) {
-        _messages.trySend(UserMessage(textRes, arg, undo, onTimeout))
-    }
+    ) = ctx.notify(textRes, arg, onTimeout, undo)
 
     /**
      * «Удалено · Отменить» для других экранов (2.1.0, удаление переписок SMS —
@@ -3161,81 +2587,6 @@ class DialerViewModel @Inject constructor(
      */
     fun notifyWithUndo(textRes: Int, arg: String?, onTimeout: () -> Unit, undo: () -> Unit) =
         notify(textRes, arg, onTimeout, undo)
-
-    // ── Закреплённые абоненты ──────────────────────────────────────────────
-
-    val pinnedNumbers = prefs.pinnedNumbers
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    /*
-     * Закрепление контакта, а не номера (1.3.2) — устройство в PinnedContacts,
-     * запись и сборка списка — в PinnedController (1.3.4). Снаружи
-     * по-прежнему передаётся номер: ViewModel сама находит, есть ли он в книге.
-     */
-    private fun lookupKeyFor(e164: String): String? =
-        state.value.contacts.firstOrNull { c -> c.numbers.any { it.e164 == e164 } }?.lookupKey
-
-    /**
-     * Закрепить номер вверху журнала.
-     *
-     * @return false, если достигнут предел — интерфейс тогда объяснит
-     *         причину, а не сделает вид, что всё получилось
-     */
-    fun pinNumber(e164: String): Boolean {
-        val lookupKey = lookupKeyFor(e164)
-        // Предел проверяется сразу: ответ нужен интерфейсу до записи
-        if (PinnedContacts.pinSubscriber(pinnedNumbers.value, e164, lookupKey) == null) return false
-        viewModelScope.launch {
-            pinned.pin(pinnedNumbers.value, e164, lookupKey)
-            /*
-             * Полное обновление, а не только перестановка групп: закреплённый
-             * мог не попасть в загруженную страницу журнала
-             */
-            refresh()
-        }
-        return true
-    }
-
-    fun unpinNumber(e164: String) = viewModelScope.launch {
-        pinned.unpin(pinnedNumbers.value, e164, lookupKeyFor(e164))
-        // Как и закрепление: обновляем всё, а не только порядок групп
-        refresh()
-    }
-
-    /** Открепление из списка «Закреплённые» — по записи, а не по номеру. */
-    fun unpinKey(key: String) = viewModelScope.launch {
-        pinned.unpinKey(pinnedNumbers.value, key)
-        refresh()
-    }
-
-    fun isPinned(e164: String): Boolean =
-        PinnedContacts.isSubscriberPinned(pinnedNumbers.value, e164, lookupKeyFor(e164))
-
-    fun movePinned(key: String, up: Boolean) = viewModelScope.launch {
-        pinned.move(pinnedNumbers.value, key, up)
-    }
-
-    /*
-     * Перевод старых закреплений по номеру на контакты — как только
-     * загружены контакты, и после каждого их изменения (номер могли
-     * добавить в книгу).
-     */
-    init {
-        viewModelScope.launch {
-            combine(
-                prefs.pinnedNumbers,
-                _state.map { it.contacts }.distinctUntilChanged()
-            ) { pins, contacts -> pins to contacts }
-                .collect { (pins, contacts) ->
-                    pinned.migrateIfNeeded(pins, contacts)?.let { (before, after) ->
-                        Logger.i(TAG, "Закреплённые переведены на контакты: $before → $after")
-                    }
-                }
-        }
-    }
-
-    fun pinnedEntries(): List<PinnedEntry> =
-        PinnedController.entries(pinnedNumbers.value, state.value.contacts, state.value.callLog)
 
     // ── Фильтры журнала ────────────────────────────────────────────────────
 
@@ -3312,88 +2663,9 @@ class DialerViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // ── Статистика ─────────────────────────────────────────────────────────
 
-    /**
-     * Сводка по загруженному журналу.
-     * Расчёт вынесен в CallStatsCalculator — чистую функцию с тестами.
-     */
-    fun computeStats(): CallStatsCalculator.CallStats =
-        CallStatsCalculator.calculate(state.value.callLog)
 
-    // ── Внешние определители номера ────────────────────────────────────────
 
-    /**
-     * Провайдеры, включённые пользователем поимённо.
-     * Пустой набор — состояние по умолчанию: ни один не включён.
-     */
-    val enabledLookupProviders: StateFlow<Set<String>> = prefs.externalLookupIds
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
-    suspend fun availableLookupProviders(): List<DirectoryProvider> =
-        suspendRunCatching { directoryRepo.availableProviders() }.getOrDefault(emptyList())
-
-    fun setLookupProvider(id: Long, enabled: Boolean) = viewModelScope.launch {
-        val current = prefs.externalLookupIds.first()
-        val updated = if (enabled) current + id.toString() else current - id.toString()
-        prefs.setExternalLookupIds(updated)
-        Logger.i("Lookup", "Внешний определитель: ${if (enabled) "включён" else "выключен"}")
-    }
-
-    // ── Резервное копирование ──────────────────────────────────────────────
-
-    fun suggestedBackupFileName(): String = exporter.backupFileName()
-
-    suspend fun exportBackup(uri: android.net.Uri): Boolean = exporter.exportBackup(uri)
-
-    suspend fun writeTextToUri(uri: android.net.Uri, text: String): Boolean = exporter.writeText(uri, text)
-
-    /** Выгрузка не удалась — убрать пустой файл, созданный окном выбора (2.1.0). */
-    suspend fun discardExport(uri: android.net.Uri) = exporter.discard(uri)
-
-    suspend fun buildLogText(): String? = exporter.logText()
-
-    suspend fun importBackup(uri: android.net.Uri): Boolean {
-        val ok = exporter.importBackup(uri)
-        if (ok) refresh()
-        return ok
-    }
-
-    // ── Правила фильтрации ─────────────────────────────────────────────────
-
-    /** Чёрный и белый списки. Поток из базы: экран обновится сам. */
-    val rules = blocking.allRules
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    fun addRule(pattern: String, kind: RuleKind, comment: String?) = viewModelScope.launch {
-        when (kind) {
-            RuleKind.BLOCK -> blocking.block(pattern, comment)
-            RuleKind.ALLOW -> blocking.allow(pattern, comment)
-        }
-        // Правило меняет вид записей в журнале: пометка о блокировке
-        // появляется или исчезает
-        refresh()
-    }
-
-    /**
-     * КОПИРОВАНИЕ НОМЕРА В БУФЕР.
-     *
-     * ══════════════════════════════════════════════════════════════════════
-     * ПОЧЕМУ ЭТО ПОНАДОБИЛОСЬ ОТДЕЛЬНО
-     * ══════════════════════════════════════════════════════════════════════
-     * Действие COPY_NUMBER было объявлено в списке свайпов и в шторке,
-     * но обрабатывалось как `Unit` — то есть не делало ничего.
-     * Человек выбирал «Копировать номер», и ничего не происходило.
-     *
-     * ── Зачем номер копируют ───────────────────────────────────────────────
-     * Чаще не для звонка: продиктовать, вставить в заявку, отправить
-     * коллеге. Без кнопки его переписывают с экрана — и там ошибаются.
-     *
-     * ── Про отклик ─────────────────────────────────────────────────────────
-     * С Android 13 система сама показывает, что скопировано, и своё
-     * сообщение стало бы вторым. До 2.1.0 на старых версиях показывалось
-     * своё; теперь — только вибрация у кнопки (разбор у copyNumber).
-     */
     /**
      * Написать на адрес из карточки.
      *
@@ -3468,167 +2740,11 @@ class DialerViewModel @Inject constructor(
         return out
     }
 
-    /** Кто «звонит» при псевдозвонке. Пусто — случайный контакт. */
-    fun setFakeCallNumber(number: String) = viewModelScope.launch {
-        prefs.setFakeCallNumber(number)
-    }
 
-    /**
-     * Назначенный псевдозвонок: время и имя «звонящего».
-     *
-     * Окно псевдозвонка показывает и то, и другое. Без времени кнопка
-     * «Отменить» нажимается вслепую: человек не знает, назначено ли
-     * что-нибудь вообще.
-     */
-    val fakeCallAt = prefs.fakeCallAt
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
 
-    /** Имя или номер того, кто «позвонит». Пусто — случайный контакт. */
-    val fakeCallCaller = prefs.fakeCallNumber
-        .map { number ->
-            if (number.isBlank()) "" else {
-                suspendRunCatching { contactsRepo.lookupByNumber(number) }.getOrNull()
-                    ?: PhoneFormatter.format(number)
-            }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
 
-    /** Запомнить время назначенного псевдозвонка. */
-    fun rememberFakeCallAt(atMillis: Long) = viewModelScope.launch {
-        prefs.setFakeCallAt(atMillis)
-    }
 
-    fun forgetFakeCall() = viewModelScope.launch { prefs.setFakeCallAt(0L) }
-
-    /*
-     * 2.1.0: до Android 13 было своё «Номер скопирован» (на 13+ его
-     * показывает сама система). Стало: сообщения нет нигде — откликом
-     * служит вибрация у кнопки (карточки, карточка абонента), а на 13+
-     * по-прежнему системная плашка.
-     */
-    fun copyNumber(number: String) {
-        runCatching {
-            val clipboard = app.getSystemService(android.content.ClipboardManager::class.java)
-            clipboard?.setPrimaryClip(
-                android.content.ClipData.newPlainText(
-                    app.getString(R.string.action_copy_number),
-                    number
-                )
-            )
-        }.onFailure { Logger.w(TAG, "Не удалось скопировать номер", it) }
-    }
-
-    /**
-     * Копирование адреса почты из карточки (1.3.2, 01.10.2026) —
-     * так же, как номера: без своего сообщения (2.1.0, разбор у copyNumber).
-     */
-    fun copyEmail(address: String) {
-        runCatching {
-            val clipboard = app.getSystemService(android.content.ClipboardManager::class.java)
-            clipboard?.setPrimaryClip(
-                android.content.ClipData.newPlainText(
-                    app.getString(R.string.action_copy_email),
-                    address
-                )
-            )
-        }.onFailure { Logger.w(TAG, "Не удалось скопировать адрес", it) }
-    }
-
-    /*
-     * Снятие правила. 2.1.0: без «Номер разблокирован» — кнопка
-     * и строка списка меняются сами. Было ещё хуже: то же сообщение
-     * выходило и при удалении номера из БЕЛОГО списка (BlockListScreen) —
-     * «разблокирован» про номер, который как раз перестал быть разрешённым.
-     */
-    fun removeRule(pattern: String) = viewModelScope.launch {
-        // Пометка в журнале снимается вместе с правилом
-        blockedCallLog.forget(pattern)
-        blocking.removeRule(pattern)
-
-        Logger.i("Block", "Правило снято: ${Logger.mask(pattern)}")
-
-        refresh()
-    }
-
-    // ── Контакты ───────────────────────────────────────────────────────────
-    // Действия вынесены в ContactActionsController: там граница проходит
-    // по смыслу — репозитории читают и пишут, контроллер решает, что делать
-
-    fun toggleStar(contact: Contact) = viewModelScope.launch {
-        contactActions.toggleStar(contact)
-        refresh()
-    }
-
-    suspend fun isSilentContact(contactId: Long): Boolean = contactActions.isSilent(contactId)
-
-    fun setSilentContact(contactId: Long, silent: Boolean) = viewModelScope.launch {
-        contactActions.setSilent(contactId, silent)
-        refresh()
-    }
-
-    fun setCustomRingtone(contactId: Long, uri: android.net.Uri?) = viewModelScope.launch {
-        contactActions.setRingtone(contactId, uri)
-    }
-
-    /**
-     * Удаление контакта. Разрушительно: удаляется агрегат вместе
-     * с записями из всех аккаунтов. Вызывать только после подтверждения.
-     */
-    /** Закреплён ли контакт — для предупреждения в подтверждении удаления. */
-    fun isContactPinned(contactId: Long): Boolean =
-        state.value.contacts.firstOrNull { it.id == contactId }
-            ?.let { PinnedController.isContactPinned(pinnedNumbers.value, it) } == true
-
-    /*
-     * Удаление контакта (1.3.4, 04.10.2026, задача автора).
-     * Было: контакт удалялся из книги, а закрепление оставалось — в журнале
-     * висел закреплённый «по запасному номеру» без имени и фото.
-     * Стало: сначала удаление; только если оно прошло — снимаются все
-     * закрепления контакта (по ключу и по каждому номеру).
-     *
-     * 2.1.0: сообщений «Контакт удалён» и «Не удалось удалить контакт»
-     * больше нет (правило автора 07.11.2026). Удаление и так видно —
-     * контакт пропал из списка; неудача остаётся видна тем же списком,
-     * а причина — в журнале разработчика. Подтверждение перед удалением
-     * (DeleteContactDialog) осталось: удаление необратимо.
-     */
-    fun deleteContact(contactId: Long) = viewModelScope.launch {
-        deleteContactNow(contactId)
-        refresh()
-    }
-
-    private suspend fun deleteContactNow(contactId: Long): Boolean {
-        val contact = state.value.contacts.firstOrNull { it.id == contactId }
-        if (!contactActions.delete(contactId)) {
-            Logger.w(TAG, "Контакт не удалён")
-            return false
-        }
-        if (contact != null && pinned.unpinContact(pinnedNumbers.value, contact)) {
-            Logger.i(TAG, "Удалённый контакт снят с закреплённых")
-        }
-        return true
-    }
-
-    /**
-     * Фотография контакта по номеру.
-     *
-     * Точечный запрос к книге: кэш журнала часто пуст, а книга —
-     * источник правды. Идёт по индексу PhoneLookup и занимает
-     * миллисекунды.
-     */
-    suspend fun photoForNumber(number: String): String? =
-        suspendRunCatching { contactsRepo.photoUriForNumber(number) }.getOrNull()
-
-    /*
-     * СВОЙ РЕДАКТОР КОНТАКТОВ (1.7.0).
-     *
-     * «Создать», «Изменить», «Добавить к контакту» больше не уходят
-     * в системное приложение: на OPPO, OnePlus, realme оно закрыто, пока
-     * основной — не системный «Телефон» (письмо с OPPO Reno 14), и автор:
-     * «очень много запросов на редактор контакта». Здесь — только запрос
-     * на переход; маршрут открывает RootScreen, сам редактор —
-     * ui/contactedit. Системное приложение — пунктом в меню редактора.
-     */
+    /** Запрос своего редактора контакта (1.7.0) — разбор и отправка у ContactsPart. */
     sealed interface ContactEditRequest {
         data class Create(val number: String, val name: String?) : ContactEditRequest
         data class Edit(val contactId: Long) : ContactEditRequest
@@ -3636,20 +2752,6 @@ class DialerViewModel @Inject constructor(
         data class Attach(val number: String) : ContactEditRequest
     }
 
-    private val _contactEditRequests = MutableSharedFlow<ContactEditRequest>(extraBufferCapacity = 2)
-    val contactEditRequests: SharedFlow<ContactEditRequest> = _contactEditRequests
-
-    fun createContact(number: String, name: String? = null) {
-        _contactEditRequests.tryEmit(ContactEditRequest.Create(number, name))
-    }
-
-    fun addNumberToExistingContact(number: String) {
-        _contactEditRequests.tryEmit(ContactEditRequest.Attach(number))
-    }
-
-    fun editContact(contactId: Long) {
-        _contactEditRequests.tryEmit(ContactEditRequest.Edit(contactId))
-    }
 
     /*
      * Редактор сохранил контакт: перечитать книгу. 2.1.0: без «Контакт
@@ -3660,22 +2762,6 @@ class DialerViewModel @Inject constructor(
         reloadContacts()
     }
 
-    fun pinContactShortcut(name: String, number: String, e164: String): Boolean =
-        contactActions.pinShortcut(name, number, e164)
-
-    // ── Быстрый набор ──────────────────────────────────────────────────────
-
-    val speedDial = speedDialStore.entries
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    suspend fun speedDialFor(digit: Int): SpeedDialEntry? = speedDialStore.get(digit)
-
-    fun assignSpeedDial(digit: Int, number: String, name: String?) = viewModelScope.launch {
-        speedDialStore.assign(digit, number, name)
-        Logger.i("SpeedDial", "Цифра $digit назначена на ${Logger.mask(number)}")
-    }
-
-    fun clearSpeedDial(digit: Int) = viewModelScope.launch { speedDialStore.clear(digit) }
 
     /**
      * Долгое нажатие цифры на клавиатуре.
@@ -3714,29 +2800,6 @@ class DialerViewModel @Inject constructor(
         }
     }
 
-    // ── Предупреждение перед набором ───────────────────────────────────────
-
-    /**
-     * Проверка номера до начала вызова.
-     * Возвращает null, если предупреждать не о чем.
-     */
-    fun checkBeforeDial(number: String): PreDialWarning.Warning? {
-        // Экстренный номер — без подсказок (1.3.2): «может оказаться
-        // платным» под 112 неверно и отвлекает в худший момент
-        if (com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(app, number)) return null
-
-        val e164 = PhoneFormatter.toE164(number)
-        val known = state.value.contacts.any { c -> c.numbers.any { it.e164 == e164 } }
-        val info = state.value.numberInfo[e164]
-            ?: numberInfoRepo.describe(number, known)
-
-        val warning = PreDialWarning.evaluate(
-            category = info.category,
-            isInContacts = known,
-            country = info.country
-        )
-        return warning.takeIf { it.level != PreDialWarning.Level.NONE }
-    }
 
     /** Поиск контакта по произнесённому имени через T9-индекс. */
     private fun searchByName(name: String) {
