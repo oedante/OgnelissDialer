@@ -1,0 +1,81 @@
+<ru-RU>
+• Список контактов устроен внутри проще — меньше мест для ошибок. Внешне всё как было.
+</ru-RU>
+<ar>
+• أصبحت قائمة جهات الاتصال أبسط من الداخل — أماكن أقل للأخطاء. المظهر كما كان.
+</ar>
+<cs-CZ>
+• Seznam kontaktů je uvnitř jednodušší — méně míst pro chyby. Navenek vše jako dřív.
+</cs-CZ>
+<da-DK>
+• Kontaktlisten er enklere indeni — færre steder for fejl. Udadtil som før.
+</da-DK>
+<de-DE>
+• Die Kontaktliste ist intern einfacher — weniger Fehlerquellen. Äußerlich alles wie bisher.
+</de-DE>
+<en-US>
+• The contact list is simpler inside — fewer places for bugs. Nothing looks different.
+</en-US>
+<es-ES>
+• La lista de contactos es más sencilla por dentro: menos lugares para errores. Por fuera, todo como antes.
+</es-ES>
+<fi-FI>
+• Yhteystietoluettelo on sisältä yksinkertaisempi — vähemmän virheille alttiita kohtia. Ulkoisesti kaikki ennallaan.
+</fi-FI>
+<fr-FR>
+• La liste des contacts est plus simple en interne — moins de sources d’erreurs. Rien ne change à l’écran.
+</fr-FR>
+<hi-IN>
+• संपर्क सूची अंदर से सरल हुई — गड़बड़ियों की कम जगहें। बाहर से सब पहले जैसा।
+</hi-IN>
+<hu-HU>
+• A névjegylista belül egyszerűbb lett — kevesebb hibalehetőség. Kívülről minden a régi.
+</hu-HU>
+<id>
+• Daftar kontak lebih sederhana di dalam — lebih sedikit tempat untuk bug. Tampilan sama seperti sebelumnya.
+</id>
+<it-IT>
+• L’elenco dei contatti è più semplice all’interno: meno punti per gli errori. Fuori tutto come prima.
+</it-IT>
+<iw-IL>
+• רשימת אנשי הקשר פשוטה יותר מבפנים — פחות מקומות לתקלות. מבחוץ הכול כמו קודם.
+</iw-IL>
+<ja-JP>
+• 連絡先リストを内部で簡素化し、不具合の起きる箇所を減らしました。見た目は変わりません。
+</ja-JP>
+<ko-KR>
+• 연락처 목록 구조를 내부적으로 단순화해 오류가 생길 곳을 줄였습니다. 겉모습은 같습니다.
+</ko-KR>
+<nl-NL>
+• De contactenlijst is van binnen eenvoudiger — minder plekken voor fouten. Aan de buitenkant alles zoals het was.
+</nl-NL>
+<no-NO>
+• Kontaktlisten er enklere innvendig — færre steder for feil. Utad som før.
+</no-NO>
+<pl-PL>
+• Lista kontaktów jest w środku prostsza — mniej miejsc na błędy. Z zewnątrz wszystko jak dawniej.
+</pl-PL>
+<pt-BR>
+• A lista de contatos ficou mais simples por dentro — menos lugares para erros. Por fora, tudo como antes.
+</pt-BR>
+<ro>
+• Lista de contacte e mai simplă în interior — mai puține locuri pentru erori. În exterior totul ca înainte.
+</ro>
+<sk>
+• Zoznam kontaktov je vnútri jednoduchší — menej miest pre chyby. Navonok všetko ako predtým.
+</sk>
+<sv-SE>
+• Kontaktlistan är enklare inuti — färre ställen för fel. Utåt som förut.
+</sv-SE>
+<th>
+• รายชื่อผู้ติดต่อเรียบง่ายขึ้นภายใน — จุดเกิดข้อผิดพลาดน้อยลง ภายนอกเหมือนเดิม
+</th>
+<tr-TR>
+• Kişi listesi içeride daha basit — hata için daha az yer. Dışarıdan her şey eskisi gibi.
+</tr-TR>
+<vi>
+• Danh sách liên hệ bên trong đơn giản hơn — ít chỗ dễ lỗi hơn. Bên ngoài không thay đổi.
+</vi>
+<zh-CN>
+• 联系人列表在内部更简单——出错的地方更少。外观与之前相同。
+</zh-CN>
