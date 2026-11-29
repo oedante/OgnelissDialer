@@ -35,16 +35,24 @@ class RulesRepository @Inject constructor(private val dao: NumberRuleDao) : Rule
     val allowed: Flow<List<NumberRuleEntity>> =
         dao.observeAll().map { list -> list.filter { it.kind == RuleKind.ALLOW.key } }
 
-    override suspend fun add(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim) =
-        dao.upsert(NumberRuleEntity(pattern.trim(), kind.key, comment, sim = sim.key))
+    override suspend fun add(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim, time: RuleTime?) =
+        dao.upsert(
+            NumberRuleEntity(
+                pattern.trim(), kind.key, comment, sim = sim.key,
+                fromMinute = time?.fromMinute, toMinute = time?.toMinute
+            )
+        )
 
     override suspend fun remove(pattern: String) = dao.delete(pattern)
 
     /** null — правила не сработали, решение принимает вызывающий код. */
-    override suspend fun decide(e164: String, slot: Int?): RuleKind? {
-        // 2.9.22: правило другой карты не участвует — ни разрешением, ни запретом
+    override suspend fun decide(e164: String, slot: Int?, minuteOfDay: Int?): RuleKind? {
+        // 2.9.22: правило другой карты или не своего времени не участвует —
+        // ни разрешением, ни запретом
         fun applies(rule: NumberRuleEntity) =
-            RuleSim.from(rule.sim).covers(slot) && matches(rule.pattern, e164)
+            RuleSim.from(rule.sim).covers(slot) &&
+                (minuteOfDay == null || RuleTime.of(rule.fromMinute, rule.toMinute)?.contains(minuteOfDay) != false) &&
+                matches(rule.pattern, e164)
         if (dao.byKind(RuleKind.ALLOW.key).any(::applies)) return RuleKind.ALLOW
         if (dao.byKind(RuleKind.BLOCK.key).any(::applies)) return RuleKind.BLOCK
         return null
@@ -71,6 +79,7 @@ class RulesRepository @Inject constructor(private val dao: NumberRuleDao) : Rule
         kind = kind,
         comment = comment,
         createdAt = createdAt,
-        sim = RuleSim.from(sim)
+        sim = RuleSim.from(sim),
+        time = RuleTime.of(fromMinute, toMinute)
     )
 }

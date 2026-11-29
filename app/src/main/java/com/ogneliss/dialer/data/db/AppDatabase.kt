@@ -81,13 +81,16 @@ abstract class AppDatabase : RoomDatabase() {
             )
 
         /**
-         * ВЕРСИЯ 9 → 10: SIM У ПРАВИЛА СПИСКА (2.9.22, RuleSim). Одна колонка
-         * в number_rules; у всех прежних правил — «both»: до 2.9.22 списки
-         * действовали на обе карты, и после обновления так и остаётся.
+         * ВЕРСИЯ 9 → 10: SIM И ВРЕМЯ У ПРАВИЛА СПИСКА (2.9.22, RuleSim, RuleTime).
+         * Три колонки в number_rules. У всех прежних правил — «both» и время пустое:
+         * до 2.9.22 списки действовали на обе карты и круглые сутки, и после
+         * обновления так и остаётся.
          */
         val MIGRATION_9_10 = object : Migration(9, 10) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `number_rules` ADD COLUMN `sim` TEXT NOT NULL DEFAULT 'both'")
+                db.execSQL("ALTER TABLE `number_rules` ADD COLUMN `fromMinute` INTEGER")
+                db.execSQL("ALTER TABLE `number_rules` ADD COLUMN `toMinute` INTEGER")
             }
         }
 

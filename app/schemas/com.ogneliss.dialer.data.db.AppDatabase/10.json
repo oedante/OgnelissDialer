@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "ddc3d06ce6f44f4041ed09738566c2a0",
+    "identityHash": "d6b32a72d918ede845f550e8daa80637",
     "entities": [
       {
         "tableName": "number_notes",
@@ -47,7 +47,7 @@
       },
       {
         "tableName": "number_rules",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pattern` TEXT NOT NULL, `kind` TEXT NOT NULL, `comment` TEXT, `createdAt` INTEGER NOT NULL, `sim` TEXT NOT NULL DEFAULT 'both', PRIMARY KEY(`pattern`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pattern` TEXT NOT NULL, `kind` TEXT NOT NULL, `comment` TEXT, `createdAt` INTEGER NOT NULL, `sim` TEXT NOT NULL DEFAULT 'both', `fromMinute` INTEGER, `toMinute` INTEGER, PRIMARY KEY(`pattern`))",
         "fields": [
           {
             "fieldPath": "pattern",
@@ -78,6 +78,16 @@
             "affinity": "TEXT",
             "notNull": true,
             "defaultValue": "'both'"
+          },
+          {
+            "fieldPath": "fromMinute",
+            "columnName": "fromMinute",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "toMinute",
+            "columnName": "toMinute",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -522,7 +532,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ddc3d06ce6f44f4041ed09738566c2a0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd6b32a72d918ede845f550e8daa80637')"
     ]
   }
 }

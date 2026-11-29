@@ -134,9 +134,9 @@ class RowsPart @Inject constructor(
             val blockRules = runCatching {
                 blocking.allRules.first().filter { it.isBlock }
             }.getOrDefault(emptyList())
-            // Точные правила на обе карты — по номеру, как раньше; остальные — по записи
+            // Точные правила на обе карты и круглые сутки — по номеру, как раньше; остальные — по записи
             val activeRules = blockRules
-                .filter { !it.isMask && it.sim == com.ogneliss.dialer.data.RuleSim.BOTH }
+                .filter { !it.isMask && it.sim == com.ogneliss.dialer.data.RuleSim.BOTH && it.time == null }
                 .map { it.pattern }
                 .toSet()
 
@@ -165,14 +165,18 @@ class RowsPart @Inject constructor(
                  * 2.9.22: правило одной SIM (RuleSim) — тоже по записи: метка у звонка
                  * той карты, на которую правило действует. Карта записи — её последнего
                  * звонка; неизвестна (одна SIM) — правило действует, как и при звонке.
+                 * Правило со временем (RuleTime) — по времени последнего звонка записи.
                  */
-                val perGroup = blockRules.filter { it.isMask || it.sim != com.ogneliss.dialer.data.RuleSim.BOTH }
+                val perGroup = blockRules.filter {
+                    it.isMask || it.sim != com.ogneliss.dialer.data.RuleSim.BOTH || it.time != null
+                }
                 if (perGroup.isNotEmpty()) {
                     val slotOfSub = current.sims.associate { it.subscriptionId.toString() to it.slotIndex }
                     groups.forEach { group ->
                         val slot = group.subscriptionId?.let { slotOfSub[it] }
+                        val minute = com.ogneliss.dialer.data.RuleTime.minuteOf(group.lastDate)
                         if (group.e164.isNotBlank() &&
-                            perGroup.any { it.appliesTo(slot) && RulePattern.matches(it.pattern, group.e164) }
+                            perGroup.any { it.appliesTo(slot, minute) && RulePattern.matches(it.pattern, group.e164) }
                         ) {
                             putIfAbsent(group.e164, ruleLabel)
                         }

@@ -27,6 +27,7 @@ import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.*
 import com.ogneliss.dialer.ui.components.CallLogRowState
 import com.ogneliss.dialer.data.RulePattern
+import com.ogneliss.dialer.data.RuleTime
 import com.ogneliss.dialer.data.SpamMarkType
 import com.ogneliss.dialer.util.PhoneFormatter
 import kotlinx.coroutines.Dispatchers
@@ -683,9 +684,11 @@ internal fun rememberJournalRows(
     }
 
     val liveRow: (CallLogRowState) -> CallLogRowState = { row ->
-        // 2.9.22: правило одной SIM — только у звонков этой карты (RuleSim.covers)
+        // 2.9.22: правило одной SIM — только у звонков этой карты (RuleSim.covers);
+        // правило со временем — по времени последнего звонка строки (RuleTime.contains)
+        val minute = if (blockedByRule.any { it.time != null }) RuleTime.minuteOf(row.group.lastDate) else null
         val blocked = blockedByRule.any { rule ->
-            rule.appliesTo(row.simSlotIndex) &&
+            rule.appliesTo(row.simSlotIndex, minute) &&
                 (if (rule.isMask) RulePattern.matches(rule.pattern, row.e164) else rule.pattern == row.e164)
         }
 

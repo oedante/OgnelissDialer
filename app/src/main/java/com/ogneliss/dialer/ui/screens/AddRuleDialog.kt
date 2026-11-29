@@ -15,8 +15,15 @@ import com.ogneliss.dialer.data.RuleKind
 import androidx.compose.foundation.layout.size
 import com.ogneliss.dialer.data.NumberRule
 import com.ogneliss.dialer.data.RuleSim
+import com.ogneliss.dialer.data.RuleTime
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.ui.components.OgnelissDialog
+import com.ogneliss.dialer.ui.components.PickerDialog
+import com.ogneliss.dialer.ui.theme.FlowUi
+import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * ДОБАВЛЕНИЕ ПРАВИЛА БЛОКИРОВКИ ИЛИ РАЗРЕШЕНИЯ.
@@ -45,7 +52,7 @@ import com.ogneliss.dialer.ui.components.OgnelissDialog
 @Composable
 fun AddRuleDialog(
     kind: RuleKind,
-    onAdd: (pattern: String, comment: String?, sim: RuleSim) -> Unit,
+    onAdd: (pattern: String, comment: String?, sim: RuleSim, time: RuleTime?) -> Unit,
     onDismiss: () -> Unit,
     /** Правило, которое правим (2.9.22: касание правила в списке); null — новое. */
     editing: NumberRule? = null,
@@ -55,6 +62,10 @@ fun AddRuleDialog(
     var input by remember { mutableStateOf(editing?.pattern.orEmpty()) }
     var comment by remember { mutableStateOf(editing?.comment.orEmpty()) }
     var sim by remember { mutableStateOf(editing?.sim ?: RuleSim.BOTH) }
+    // 2.9.22: время действия; null — всегда (RuleTime)
+    var time by remember { mutableStateOf(editing?.time) }
+    // Какой конец промежутка выбирается в часах: true — начало, false — конец; null — часы закрыты
+    var pickingFrom by remember { mutableStateOf<Boolean?>(null) }
 
     val parsed = remember(input) { RulePattern.parse(input) }
     val isValid = parsed is RulePattern.Result.Valid
@@ -78,7 +89,9 @@ fun AddRuleDialog(
                 enabled = isValid,
                 onClick = {
                     (parsed as? RulePattern.Result.Valid)?.let {
-                        onAdd(it.pattern, comment.takeIf { c -> c.isNotBlank() }, sim)
+                        // Начало, равное концу, — круглые сутки: такое правило хранится без времени
+                        val window = time?.let { t -> RuleTime.of(t.fromMinute, t.toMinute) }
+                        onAdd(it.pattern, comment.takeIf { c -> c.isNotBlank() }, sim, window)
                     }
                     onDismiss()
                 }
@@ -88,7 +101,8 @@ fun AddRuleDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
         },
         content = {
-            Column {
+            // 2.9.22: с выбором карты и времени окно выше — на низком экране прокручивается
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 com.ogneliss.dialer.ui.components.OgnelissTextField(
                     value = input,
                     onValueChange = { input = RulePattern.sanitize(it) },
@@ -141,9 +155,147 @@ fun AddRuleDialog(
                     Spacer(Modifier.height(Space.xs))
                     RuleSimChips(sim, onSelect = { sim = it })
                 }
+
+                /*
+                 * КОГДА ДЕЙСТВУЕТ (2.9.22, просьба автора: «включение правил по времени
+                 * суток, например с 7:00 по 18:00»; разбор в RuleTime). «Всегда» или
+                 * «По времени»; у второго — промежуток «9:00 – 18:00», касание начала
+                 * или конца открывает часы.
+                 * Новое правило — «Всегда», как все правила до 2.9.22.
+                 */
+                Spacer(Modifier.height(Space.m))
+                Text(
+                    stringResource(R.string.rule_time_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(Space.xs))
+                RuleTimeChips(
+                    time = time,
+                    onAlways = { time = null },
+                    onWindow = { time = time ?: RuleTime.DEFAULT },
+                    onPickFrom = { pickingFrom = true },
+                    onPickTo = { pickingFrom = false }
+                )
             }
         }
     )
+
+    val window = time
+    val from = pickingFrom
+    if (window != null && from != null) {
+        RuleTimePicker(
+            initialMinute = if (from) window.fromMinute else window.toMinute,
+            onPick = { minute ->
+                time = if (from) window.copy(fromMinute = minute) else window.copy(toMinute = minute)
+                pickingFrom = null
+            },
+            onDismiss = { pickingFrom = null }
+        )
+    }
+}
+
+/**
+ * «Всегда · По времени» и, у второго, промежуток «9:00 – 18:00» — время правила (2.9.22).
+ * Касание начала или конца открывает часы ([onPickFrom], [onPickTo]). Одним рядом с переносом,
+ * как выбор SIM: на узком окне или с крупным шрифтом промежуток уходит на строку ниже целиком.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun RuleTimeChips(
+    time: RuleTime?,
+    onAlways: () -> Unit,
+    onWindow: () -> Unit,
+    onPickFrom: () -> Unit,
+    onPickTo: () -> Unit
+) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        ChoiceChip(stringResource(R.string.rule_time_always), selected = time == null, onClick = onAlways)
+        ChoiceChip(stringResource(R.string.rule_time_window), selected = time != null, onClick = onWindow)
+        if (time != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                TimeChip(ruleMinuteLabel(time.fromMinute), onPickFrom)
+                Text("–")
+                TimeChip(ruleMinuteLabel(time.toMinute), onPickTo)
+            }
+        }
+    }
+}
+
+/** Чип выбора одного из двух — с галочкой у выбранного, как «Обе SIM». */
+@Composable
+private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = if (selected) {
+            { Icon(OgnelissIcons.Check, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline)) }
+        } else null
+    )
+}
+
+/** Начало или конец промежутка: значок часов, касание открывает выбор времени. */
+@Composable
+private fun TimeChip(label: String, onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = {
+            Icon(OgnelissIcons.Schedule, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
+        }
+    )
+}
+
+/**
+ * Минута суток — в формате часов телефона, 12 или 24 часа (2.9.22): «9:00», «18:00»
+ * или «9:00 AM». Тот же формат — в подписи правила в списке.
+ */
+@Composable
+internal fun ruleMinuteLabel(minute: Int): String {
+    // «12 или 24 часа» — из настроек телефона при каждом показе: их могли переключить
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    return remember(is24Hour, minute) { formatRuleMinute(minute, is24Hour) }
+}
+
+/** Минута суток строкой — по шаблону часов языка телефона: «HH:mm», «H:mm» или «h:mm a». */
+internal fun formatRuleMinute(
+    minute: Int,
+    is24Hour: Boolean,
+    locale: java.util.Locale = java.util.Locale.getDefault()
+): String {
+    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hm")
+    val c = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, minute / 60)
+        set(java.util.Calendar.MINUTE, minute % 60)
+    }
+    return java.text.SimpleDateFormat(pattern, locale).format(c.time)
+}
+
+/**
+ * Часы для начала или конца промежутка (2.9.22): окно приложения с часами Material,
+ * как у напоминания (ReminderTimeDialog) — тема, акцент и масштаб приложения.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RuleTimePicker(initialMinute: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val state = rememberTimePickerState(
+        initialHour = initialMinute / 60,
+        initialMinute = initialMinute % 60,
+        is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+    )
+    PickerDialog(
+        onDismissRequest = onDismiss,
+        confirmLabel = stringResource(R.string.contact_edit_pick),
+        onConfirm = { onPick(state.hour * 60 + state.minute) },
+        dismissLabel = stringResource(R.string.nav_cancel)
+    ) {
+        TimePicker(state = state, modifier = Modifier.padding(start = Space.l, end = Space.l, top = Space.l))
+    }
 }
 
 /** «Обе SIM · SIM 1 · SIM 2» — выбор карты правила (2.9.22). */

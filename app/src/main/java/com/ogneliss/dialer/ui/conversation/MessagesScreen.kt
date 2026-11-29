@@ -317,11 +317,13 @@ fun MessagesScreen(
      * и поиске их нет.
      */
     val numberRules by vm.numberRules.collectAsStateWithLifecycle()
-    // 2.9.22: правило одной SIM — по карте последнего сообщения переписки (RuleSim)
+    // 2.9.22: правило одной SIM и правило со временем — по карте и времени последнего
+    // сообщения переписки (RuleSim, RuleTime)
     val (blockedThreads, activeThreads) = remember(unarchivedThreads, numberRules, dialer.sims) {
         unarchivedThreads.partition { thread ->
             val slot = thread.last.subId?.let { id -> dialer.sims.firstOrNull { it.subscriptionId == id }?.slotIndex }
-            SmsFolders.isBlocked(thread.address, numberRules, slot)
+            val minute = com.ogneliss.dialer.data.RuleTime.minuteOf(thread.last.date)
+            SmsFolders.isBlocked(thread.address, numberRules, slot, minute)
         }
     }
     // Непрочитанные по папкам — числом справа в списке папок (2.2.0)

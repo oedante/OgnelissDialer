@@ -120,8 +120,12 @@ class SpamInputCollector @Inject constructor(
         val contactDeferred = async {
             safe(Source.CONTACT, false) { number != null && contacts.isKnownNumber(number) }
         }
-        // 2.9.22: правило списка — только своей карты (RuleSim)
-        val ruleDeferred = async { safe<RuleKind?>(Source.RULES, null) { rules.decide(e164, simSlot) } }
+        // 2.9.22: правило списка — только своей карты (RuleSim) и своего времени (RuleTime).
+        // Минута одна на весь сбор: правилам и тихим часам — одно и то же «сейчас»
+        val minuteOfDay = minuteOfDayNow()
+        val ruleDeferred = async {
+            safe<RuleKind?>(Source.RULES, null) { rules.decide(e164, simSlot, minuteOfDay) }
+        }
         val systemBlockDeferred = async {
             safe(Source.SYSTEM_BLOCK, false) {
                 number != null && systemBlock.isBlocked(number)
@@ -171,16 +175,13 @@ class SpamInputCollector @Inject constructor(
             tags = tagsDeferred.await(),
             category = NumberCategory.UNKNOWN,
             settings = settings,
-            minuteOfDay = minuteOfDayNow(),
+            minuteOfDay = minuteOfDay,
             repeatCall = repeatDeferred.await()
         )
     }
 
-    /** Минута суток по часам телефона — в его часовом поясе. */
-    private fun minuteOfDayNow(): Int {
-        val now = java.util.Calendar.getInstance()
-        return now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE)
-    }
+    /** Минута суток по часам телефона — в его часовом поясе (2.9.22: общий расчёт в RuleTime). */
+    private fun minuteOfDayNow(): Int = com.ogneliss.dialer.data.RuleTime.minuteOf(System.currentTimeMillis())
 
     /** Настройки читаются одним заходом, тоже параллельно. */
     private suspend fun collectSettings(): SpamPolicy.Settings = coroutineScope {

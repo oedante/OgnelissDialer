@@ -372,11 +372,20 @@ class ScreenGalleryTest {
         vm.addRule("+7910*", com.ogneliss.dialer.data.RuleKind.BLOCK, "Рассылки", com.ogneliss.dialer.data.RuleSim.SIM1)
         vm.addRule("+79001110001", com.ogneliss.dialer.data.RuleKind.ALLOW, null, com.ogneliss.dialer.data.RuleSim.SIM2)
         vm.addRule("+78005553535", com.ogneliss.dialer.data.RuleKind.BLOCK, null)
+        // 2.9.22: правило со временем — «9:00–18:00» под шаблоном, и вместе с картой
+        vm.addRule(
+            "+7495*", com.ogneliss.dialer.data.RuleKind.BLOCK, null,
+            time = com.ogneliss.dialer.data.RuleTime(9 * 60, 18 * 60)
+        )
+        vm.addRule(
+            "+79001110002", com.ogneliss.dialer.data.RuleKind.ALLOW, "Офис", com.ogneliss.dialer.data.RuleSim.SIM1,
+            com.ogneliss.dialer.data.RuleTime(22 * 60, 7 * 60)
+        )
         settle()
     }
 
     private fun removeSimRules() {
-        ruleVm?.removeRules(listOf("+7910*", "+79001110001", "+78005553535"))
+        ruleVm?.removeRules(listOf("+7910*", "+79001110001", "+78005553535", "+7495*", "+79001110002"))
         settle()
     }
 

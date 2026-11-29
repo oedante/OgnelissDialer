@@ -101,9 +101,11 @@ class SmsDeliverReceiver : BroadcastReceiver() {
         serviceCenter: String?,
         receivedAt: Long
     ) {
-        // 2.9.22: правило списка — только своей карты (RuleSim); карту SMS сообщает subId
+        // 2.9.22: правило списка — только своей карты (RuleSim; карту SMS сообщает subId)
+        // и своего времени (RuleTime; время — получения SMS)
         val slot = suspendRunCatching { sims.slotForSubscription(subId) }.getOrNull()
-        val blocked = suspendRunCatching { blocking.isBlocked(address, slot) }.getOrDefault(false)
+        val minute = com.ogneliss.dialer.data.RuleTime.minuteOf(receivedAt)
+        val blocked = suspendRunCatching { blocking.isBlocked(address, slot, minute) }.getOrDefault(false)
         val insert = {
             MessageStore.insertIncomingSms(
                 context, address, body,

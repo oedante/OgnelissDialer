@@ -1,9 +1,7 @@
 package com.ogneliss.dialer.data
 
-import com.ogneliss.dialer.data.db.NumberRuleDao
 import com.ogneliss.dialer.data.db.NumberRuleEntity
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.ogneliss.dialer.fake.MemoryRuleDao
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -63,19 +61,6 @@ class RuleSimTest {
     }
 
     // ── Решение хранилища ────────────────────────────────────────────────
-
-    /** Таблица правил в памяти: Room с REPLACE по шаблону. */
-    private class MemoryRuleDao : NumberRuleDao {
-        val rows = MutableStateFlow<List<NumberRuleEntity>>(emptyList())
-        override fun observeAll(): Flow<List<NumberRuleEntity>> = rows
-        override suspend fun byKind(kind: String) = rows.value.filter { it.kind == kind }
-        override suspend fun upsert(entity: NumberRuleEntity) {
-            rows.value = rows.value.filterNot { it.pattern == entity.pattern } + entity
-        }
-        override suspend fun delete(pattern: String) {
-            rows.value = rows.value.filterNot { it.pattern == pattern }
-        }
-    }
 
     @Test
     fun `чёрный список только для SIM 1 — блокирует вызов SIM 1, не SIM 2`() = runBlocking {

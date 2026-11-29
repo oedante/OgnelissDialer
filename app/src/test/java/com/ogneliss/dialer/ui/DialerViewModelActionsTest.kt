@@ -188,6 +188,12 @@ class DialerViewModelActionsTest : DialerViewModelTestBase() {
             vm.rules.value.none { it.pattern == "+7910*" } &&
                 vm.rules.value.any { it.pattern == "+7911*" && it.sim == com.ogneliss.dialer.data.RuleSim.SIM2 && it.comment == "рассылки" }
         }
+        // 2.9.22: время у правила — при правке; «Всегда» снова снимает время
+        val day = com.ogneliss.dialer.data.RuleTime(7 * 60, 18 * 60)
+        vm.editRule("+7911*", "+7911*", RuleKind.BLOCK, "рассылки", com.ogneliss.dialer.data.RuleSim.SIM2, day)
+        await("время") { vm.rules.value.any { it.pattern == "+7911*" && it.time == day } }
+        vm.editRule("+7911*", "+7911*", RuleKind.BLOCK, "рассылки", com.ogneliss.dialer.data.RuleSim.SIM2, null)
+        await("всегда") { vm.rules.value.any { it.pattern == "+7911*" && it.time == null } }
         vm.removeRule("+7911*")
         await("маска SIM 2 снята") { vm.rules.value.none { it.pattern == "+7911*" } }
         vm.removeRule("+7800*")

@@ -264,6 +264,7 @@ data class SpeedDialEntry(val digit: Int, val number: String, val name: String?)
  * @param pattern номер в E.164 или маска вида «+7800*»
  * @param comment пометка пользователя: «холодные обзвоны», «курьер»
  * @param sim для какой SIM правило (2.9.22): обе, только первая или только вторая
+ * @param time в какое время суток правило действует (2.9.22); null — всегда
  */
 @Immutable
 data class NumberRule(
@@ -271,7 +272,8 @@ data class NumberRule(
     val kind: String,
     val comment: String? = null,
     val createdAt: Long = 0,
-    val sim: RuleSim = RuleSim.BOTH
+    val sim: RuleSim = RuleSim.BOTH,
+    val time: RuleTime? = null
 ) {
     val isAllow: Boolean get() = kind == RuleKind.ALLOW.key
     val isBlock: Boolean get() = kind == RuleKind.BLOCK.key
@@ -279,8 +281,67 @@ data class NumberRule(
     /** Маска, а не точный номер: под неё попадает целый диапазон. */
     val isMask: Boolean get() = pattern.contains('*') || pattern.contains('?')
 
-    /** Действует ли правило на вызов или SMS со слота [slot]: разбор в RuleSim.covers. */
-    fun appliesTo(slot: Int?): Boolean = sim.covers(slot)
+    /**
+     * Действует ли правило на вызов или SMS со слота [slot] в минуту суток [minuteOfDay]:
+     * разбор в RuleSim.covers и RuleTime.contains. Минута не передана — время не проверяется.
+     */
+    fun appliesTo(slot: Int?, minuteOfDay: Int? = null): Boolean =
+        sim.covers(slot) && (minuteOfDay == null || time == null || time.contains(minuteOfDay))
+}
+
+/**
+ * В КАКОЕ ВРЕМЯ СУТОК ДЕЙСТВУЕТ ПРАВИЛО СПИСКА (2.9.22).
+ *
+ * Автор, 29.11.2026, вслед за SIM у правила: «Так же можно предусмотреть включение
+ * правил по времени суток, например с 7:00 по 18:00». Правило с временем вне своего
+ * промежутка не участвует ни разрешением, ни запретом — как правило другой SIM.
+ *
+ * Минуты от полуночи по часам телефона; начало включается, конец — нет: «с 7:00
+ * до 18:00» действует с 7:00 и до 17:59. Начало позже конца — промежуток через
+ * полночь («с 22:00 до 7:00»), так же считают тихие часы (QuietHours.contains).
+ * Начало, равное концу, — круглосуточно: такое правило хранится без времени (of).
+ *
+ * Время вызова или SMS — их собственное: входящий — сейчас, SMS — время получения,
+ * журнал и папка «Заблокированные» — время последнего звонка или сообщения.
+ * Иначе запись меняла бы пометку и папку в течение дня, хотя с ней ничего не случилось.
+ */
+@Immutable
+data class RuleTime(
+    /** Начало, минуты от полуночи: 0…1439. */
+    val fromMinute: Int,
+    /** Конец, не включается: 0…1439. */
+    val toMinute: Int
+) {
+    /** Попадает ли минута суток [minuteOfDay] в промежуток (как QuietHours.contains). */
+    fun contains(minuteOfDay: Int): Boolean = when {
+        fromMinute == toMinute -> true
+        fromMinute < toMinute -> minuteOfDay in fromMinute until toMinute
+        else -> minuteOfDay >= fromMinute || minuteOfDay < toMinute
+    }
+
+    companion object {
+        const val MINUTES_IN_DAY = 24 * 60
+
+        /** Промежуток по умолчанию в окне правила: рабочий день, 9:00–18:00. */
+        val DEFAULT = RuleTime(9 * 60, 18 * 60)
+
+        /**
+         * Время из базы или копии: нет одного из концов, вне суток или «круглосуточно»
+         * (начало равно концу) — null, правило действует всегда.
+         */
+        fun of(fromMinute: Int?, toMinute: Int?): RuleTime? {
+            if (fromMinute == null || toMinute == null) return null
+            if (fromMinute !in 0 until MINUTES_IN_DAY || toMinute !in 0 until MINUTES_IN_DAY) return null
+            if (fromMinute == toMinute) return null
+            return RuleTime(fromMinute, toMinute)
+        }
+
+        /** Минута суток для момента [millis] — в часовом поясе телефона. */
+        fun minuteOf(millis: Long): Int {
+            val c = java.util.Calendar.getInstance().apply { timeInMillis = millis }
+            return c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE)
+        }
+    }
 }
 
 /**

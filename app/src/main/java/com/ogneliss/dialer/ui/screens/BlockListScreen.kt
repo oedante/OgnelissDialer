@@ -133,9 +133,10 @@ fun BlockListScreen(
                         comment = rule.comment,
                         isAllow = true,
                         sim = rule.sim,
+                        time = rule.time,
                         selected = selection.isSelected(rule.pattern),
                         onLongClick = { selection.start(rule.pattern) },
-                        // 2.9.22: касание — правка правила (шаблон, пометка, SIM)
+                        // 2.9.22: касание — правка правила (шаблон, пометка, SIM, время)
                         onClick = { if (selection.isActive) selection.toggle(rule.pattern) else editing = rule },
                         onDelete = { vm.removeRule(rule.pattern) }
                     )
@@ -170,6 +171,7 @@ fun BlockListScreen(
                         comment = rule.comment,
                         isAllow = false,
                         sim = rule.sim,
+                        time = rule.time,
                         selected = selection.isSelected(rule.pattern),
                         onLongClick = { selection.start(rule.pattern) },
                         onClick = { if (selection.isActive) selection.toggle(rule.pattern) else editing = rule },
@@ -199,7 +201,7 @@ fun BlockListScreen(
     adding?.let { kind ->
         AddRuleDialog(
             kind = kind,
-            onAdd = { pattern, comment, sim -> vm.addRule(pattern, kind, comment, sim) },
+            onAdd = { pattern, comment, sim, time -> vm.addRule(pattern, kind, comment, sim, time) },
             onDismiss = { adding = null },
             simCount = simCount
         )
@@ -208,7 +210,7 @@ fun BlockListScreen(
         val kind = if (rule.isAllow) RuleKind.ALLOW else RuleKind.BLOCK
         AddRuleDialog(
             kind = kind,
-            onAdd = { pattern, comment, sim -> vm.editRule(rule.pattern, pattern, kind, comment, sim) },
+            onAdd = { pattern, comment, sim, time -> vm.editRule(rule.pattern, pattern, kind, comment, sim, time) },
             onDismiss = { editing = null },
             editing = rule,
             simCount = simCount
@@ -249,6 +251,8 @@ private fun RuleRow(
     isAllow: Boolean,
     /** Для какой SIM правило (2.9.22): у правила одной карты — подпись под шаблоном. */
     sim: com.ogneliss.dialer.data.RuleSim = com.ogneliss.dialer.data.RuleSim.BOTH,
+    /** Время действия (2.9.22): у правила не на все сутки — «9:00–18:00» под шаблоном. */
+    time: com.ogneliss.dialer.data.RuleTime? = null,
     selected: Boolean = false,
     onLongClick: () -> Unit = {},
     onClick: () -> Unit = {},
@@ -275,10 +279,13 @@ private fun RuleRow(
         headlineContent = { Text(RulePattern.describe(pattern)) },
         /*
          * Под шаблоном — карта правила (2.9.22), если она одна: «Только SIM 1» со значком
-         * карты её цвета, как в журнале; ниже — пометка. У правила обеих карт — как было.
+         * карты её цвета, как в журнале; рядом — время, если правило не на все сутки;
+         * ниже — пометка. У правила обеих карт и круглых суток — как было.
          */
-        supportingContent = if (sim == com.ogneliss.dialer.data.RuleSim.BOTH && comment == null) null else {
-            { RuleSupporting(sim, comment) }
+        supportingContent = if (
+            sim == com.ogneliss.dialer.data.RuleSim.BOTH && time == null && comment == null
+        ) null else {
+            { RuleSupporting(sim, time, comment) }
         },
         trailingContent = {
             IconButton(onClick = onDelete) {
@@ -294,20 +301,44 @@ private fun RuleRow(
 }
 
 
-/** Подпись правила (2.9.22): карта, если одна, — значком её цвета и «Только SIM N»; ниже пометка. */
+/**
+ * Подпись правила (2.9.22): карта, если одна, — значком её цвета и «Только SIM N»;
+ * время, если не на все сутки, — значком часов и «9:00–18:00»; ниже пометка.
+ * Карта и время — в одну строку, не влезли — время переносится ниже.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun RuleSupporting(sim: com.ogneliss.dialer.data.RuleSim, comment: String?) {
+private fun RuleSupporting(
+    sim: com.ogneliss.dialer.data.RuleSim,
+    time: com.ogneliss.dialer.data.RuleTime?,
+    comment: String?
+) {
     Column {
-        if (sim != com.ogneliss.dialer.data.RuleSim.BOTH) {
-            val slot = if (sim == com.ogneliss.dialer.data.RuleSim.SIM1) 0 else 1
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                com.ogneliss.dialer.ui.components.SimIcon(slot, Modifier.size(FlowUi.iconSizeInline))
-                Spacer(Modifier.width(Space.xs))
-                Text(
-                    stringResource(
-                        if (slot == 0) R.string.spam_sim_scope_sim1 else R.string.spam_sim_scope_sim2
-                    )
-                )
+        if (sim != com.ogneliss.dialer.data.RuleSim.BOTH || time != null) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                if (sim != com.ogneliss.dialer.data.RuleSim.BOTH) {
+                    val slot = if (sim == com.ogneliss.dialer.data.RuleSim.SIM1) 0 else 1
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.ogneliss.dialer.ui.components.SimIcon(slot, Modifier.size(FlowUi.iconSizeInline))
+                        Spacer(Modifier.width(Space.xs))
+                        Text(
+                            stringResource(
+                                if (slot == 0) R.string.spam_sim_scope_sim1 else R.string.spam_sim_scope_sim2
+                            )
+                        )
+                    }
+                }
+                if (time != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            OgnelissIcons.Schedule,
+                            contentDescription = null,
+                            modifier = Modifier.size(FlowUi.iconSizeInline)
+                        )
+                        Spacer(Modifier.width(Space.xs))
+                        Text("${ruleMinuteLabel(time.fromMinute)}–${ruleMinuteLabel(time.toMinute)}")
+                    }
+                }
             }
         }
         comment?.let { Text(it) }

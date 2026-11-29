@@ -97,6 +97,19 @@ class SmsFoldersTest {
     }
 
     @Test
+    fun `правило со временем — по времени последнего сообщения переписки`() {
+        val timeRules = listOf(
+            com.ogneliss.dialer.data.NumberRule(
+                "+7910*", "block", time = com.ogneliss.dialer.data.RuleTime(7 * 60, 18 * 60)
+            )
+        )
+        org.junit.Assert.assertTrue(SmsFolders.isBlocked("+79104445566", timeRules, minuteOfDay = 10 * 60))
+        org.junit.Assert.assertFalse(SmsFolders.isBlocked("+79104445566", timeRules, minuteOfDay = 20 * 60))
+        // Время не передано — правило действует
+        org.junit.Assert.assertTrue(SmsFolders.isBlocked("+79104445566", timeRules))
+    }
+
+    @Test
     fun `сохранённый порядок без новой папки — она добавляется видимой`() {
         val parsed = SmsFolders.parse("ALL,PERSONAL,UNKNOWN,SERVICE,UNREAD,STARRED")
         org.junit.Assert.assertEquals(SmsFolder.BLOCKED to true, parsed.last())

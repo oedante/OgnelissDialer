@@ -92,12 +92,19 @@ object SmsFolders {
      * как у вызовов (RulesRepository.decide), маски — RulePattern.
      * 2.9.22: правило одной SIM (RuleSim) — только для переписки, последнее сообщение
      * которой пришло на эту карту ([slot]); карта неизвестна — правило действует.
+     * Правило со временем (RuleTime) — по минуте суток последнего сообщения
+     * ([minuteOfDay]): переписка не переезжает между папками в течение дня.
      */
-    fun isBlocked(address: String, rules: List<com.ogneliss.dialer.data.NumberRule>, slot: Int? = null): Boolean {
+    fun isBlocked(
+        address: String,
+        rules: List<com.ogneliss.dialer.data.NumberRule>,
+        slot: Int? = null,
+        minuteOfDay: Int? = null
+    ): Boolean {
         if (rules.isEmpty()) return false
         val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(address)
         fun applies(rule: com.ogneliss.dialer.data.NumberRule) =
-            rule.appliesTo(slot) && com.ogneliss.dialer.data.RulePattern.matches(rule.pattern, e164)
+            rule.appliesTo(slot, minuteOfDay) && com.ogneliss.dialer.data.RulePattern.matches(rule.pattern, e164)
         if (rules.any { it.isAllow && applies(it) }) return false
         return rules.any { it.isBlock && applies(it) }
     }

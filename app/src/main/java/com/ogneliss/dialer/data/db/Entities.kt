@@ -26,7 +26,10 @@ data class NumberRuleEntity(
     val createdAt: Long = System.currentTimeMillis(),
     /** Для какой SIM (2.9.22, RuleSim.key): "both" | "sim1" | "sim2". Схема 10. */
     @androidx.room.ColumnInfo(defaultValue = "both")
-    val sim: String = "both"
+    val sim: String = "both",
+    /** Время действия (2.9.22, RuleTime): минуты от полуночи; null — всегда. Схема 10. */
+    val fromMinute: Int? = null,
+    val toMinute: Int? = null
 )
 
 /**
