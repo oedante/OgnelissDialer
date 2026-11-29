@@ -157,6 +157,11 @@
 перечислений, возвращены к ним. Страховка — `PrefsKeysTest`: 81 ключ — имя, тип и строка — сверены до
 и после переноса. Следующий — `ContactsScreen`.
 
+**5д готово (2.9.25):** `ContactsScreen.kt` — 935 строк из 1489 (кода 456): строка контакта — `ContactRow.kt`,
+разделы списка — функции `LazyListScope` с держателем `ContactListEnv` и разбор по буквам `groupContacts`
+(обычная функция, проверяется `ContactGroupingTest`) — `ContactsList.kt`. Страховка — `ContactsScreenGalleryTest`:
+13 состояний, 16 снимков побайтно. **Этап 5 закончен** — все пять больших файлов разобраны.
+
 ## Этап 6. Мелочи
 
 - Room: `room.generateKotlin = false` → Kotlin-генерация (схемы БД не меняются).
@@ -190,4 +195,5 @@
 | 5б | 2.9.20 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.20.md` (SubscriberScreen) |
 | 5в | 2.9.21 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.21.md` (MainDialerScreen) |
 | 5г | 2.9.24 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.24.md` (Prefs) |
-| 5д | 2.9.25 | следующий: ContactsScreen |
+| 5д | 2.9.25 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.25.md` (ContactsScreen) |
+| 6 | 2.9.26+ | следующий: мелочи (Room Kotlin-генерация, подавления DEPRECATION, порядок BackHandler, снимки галереи) |

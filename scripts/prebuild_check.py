@@ -1031,8 +1031,8 @@ CARD_ALLOWED = {
     # Строка журнала: у неё есть выделение и приподнятость при выборе,
     # чего OgnelissPanel не делает — панель это блок, а не строка списка
     os.path.join('com', 'ogneliss', 'dialer', 'ui', 'components', 'CallLogCard.kt'),
-    # Строка контакта: то же самое
-    os.path.join('com', 'ogneliss', 'dialer', 'ui', 'screens', 'ContactsScreen.kt'),
+    # Строка контакта: то же самое (2.9.25: переехала из ContactsScreen.kt в ContactRow.kt)
+    os.path.join('com', 'ogneliss', 'dialer', 'ui', 'screens', 'ContactRow.kt'),
 }
 
 for path in kt_files():
