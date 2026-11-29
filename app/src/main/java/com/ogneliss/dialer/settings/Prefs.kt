@@ -755,7 +755,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     /** Все переключатели одним снимком — для SettingsState. */
     val switches: Flow<Map<SwitchSetting, Boolean>> = data.map { SwitchSetting.readAll(it) }
 
-    /** Запись переключателя и, если есть, его копии в SmsSettings. */
+    /** Запись переключателя и, если есть, его копии (SwitchSetting.mirror). */
     suspend fun set(setting: SwitchSetting, value: Boolean) {
         edit(setting.key, value) { it[setting.prefKey] = value }
         setting.mirror?.invoke(context, value)

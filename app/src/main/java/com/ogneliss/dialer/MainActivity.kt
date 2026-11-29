@@ -203,6 +203,8 @@ class MainActivity : ComponentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
         super.onCreate(savedInstanceState)
+        // «Не поворачивать экран» (2.9.16): до первого кадра — из копии, разбор в OrientationLock
+        com.ogneliss.dialer.util.OrientationLock.apply(this)
 
         // Намерение, с которым приложение открыли: дальше его меняет
         // onNewIntent
@@ -254,6 +256,12 @@ class MainActivity : ComponentActivity() {
             // Тема, акцент, скругление, шрифт (1.8.4–1.9.0)
             val themeLook by vm.prefs.themeLook.collectAsStateWithLifecycle(com.ogneliss.dialer.settings.ThemeLook())
             val fontScale by vm.prefs.fontScale.collectAsStateWithLifecycle(1f)
+            // «Не поворачивать экран» (2.9.16): переключили в настройках — сразу
+            val lockPortrait by vm.prefs.flow(SwitchSetting.LOCK_PORTRAIT)
+                .collectAsStateWithLifecycle(com.ogneliss.dialer.util.OrientationLock.isOn(this@MainActivity))
+            LaunchedEffect(lockPortrait) {
+                com.ogneliss.dialer.util.OrientationLock.apply(this@MainActivity, lockPortrait)
+            }
             OgnelissDialerTheme(themeMode = theme, dynamicColor = dynamic, uiScale = uiScale, fontScale = fontScale, look = themeLook) {
                 // Раскладка окна: телефон, лёжа, раскладушка, планшет.
                 // Разбор — в ui/adaptive/WindowLayout.kt

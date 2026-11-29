@@ -434,6 +434,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "ScreenLockRotation": {
+  "symbol": "screen_lock_rotation",
+  "filled": false,
+  "autoMirror": false
+ },
  "Search": {
   "symbol": "search",
   "filled": false,

@@ -147,6 +147,12 @@ class InCallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        /*
+         * «Не поворачивать экран» (2.9.16, форум 4PDA: экран вызова ложился набок
+         * во время разговора). До первого кадра, из копии — разбор в OrientationLock.
+         * Поворот окно обрабатывает само (configChanges), пересоздания нет.
+         */
+        com.ogneliss.dialer.util.OrientationLock.apply(this)
         // Окно создано, пока звонит: медленному телефону дадим ещё время,
         // прежде чем винить прошивку (2.1.0, IncomingScreen.checkShown)
         IncomingScreen.onCreated()

@@ -1205,4 +1205,7 @@
     <string name="keywords_call_preview">aperçu écran d\'appel apparence voir</string>
     <string name="settings_call_notification_number_type">Type de numéro dans la notification d\'appel</string>
     <string name="settings_call_notification_number_type_text">« Mobile », « Travail » sous le nom dans la notification d\'appel</string>
+    <string name="settings_lock_portrait">Ne pas faire pivoter l\'écran</string>
+    <string name="settings_lock_portrait_text">Toujours à la verticale, même avec la rotation automatique du système</string>
+    <string name="keywords_rotation">rotation automatique orientation portrait paysage pivoter</string>
 </resources>

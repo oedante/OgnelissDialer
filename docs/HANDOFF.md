@@ -12,6 +12,24 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 29.11.2026 — 2.9.16 (111): техдолг, этап 3 — RootScreen разнесён по файлам; «Не поворачивать экран»
+
+Разбор — `docs/RELEASE_NOTES_2.9.16.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — этап 4: DialerViewModel).
+`ui/RootScreen.kt` — 490 строк из 2063. Маршруты (43) разнесены графами по `ui/navigation`: `SectionRoutes`,
+`SettingsRoutes`, `ToolRoutes`, а общее для них — в `RootRoutes`. Полосы и боковая полоса — `RootChrome.kt`;
+возвращение в приложение, запросы снаружи, окно после звонка и события — `RootEffects.kt`; ещё
+`SettingsCategoryHost.kt` и `ListDetailHost.kt`. Страховка — новый `RootScreenGalleryTest`: настоящий RootScreen,
+42 маршрута; снимки до и после совпали побайтно. Тест остаётся для этапов 4–5. `audit.py` и правило
+свайпа в `prebuild_check.py` читают новые файлы; обе проверки проверены от обратного. Порог стабильности
+Compose: 85/499/188 — `RootRoutes` и `NavHostController` в трёх вызовах, разбор в заметках.
+Форум 4PDA (lir44): «Не поворачивать экран» — `SwitchSetting.LOCK_PORTRAIT` в основном «Оформлении», копия для
+окон до первого кадра — `util/OrientationLock.kt` (`mirror`). Применяется в MainActivity (сразу при
+переключении), InCallActivity и FakeCallActivity. Значок `ScreenLockRotation` (Material Symbols).
+Проверки: 903 unit-теста без ошибок (новые: RootScreenGalleryTest, OrientationLockTest, копия в SwitchSettingTest);
+снимки маршрутов — побайтно, кроме «О приложении» (версия) и «Оформления» (новый пункт); release-сборка без
+предупреждений, 8,50 МБ; lint — 178, как было; audit.py и prebuild_check.py — 0. На телефоне не проверено:
+поворот экрана вызова при включённой настройке.
+
 ## 28.11.2026 — 2.9.15 (110): техдолг, этап 2б — настройки с выбором одним описанием; «Тип номера в уведомлении о вызове»
 
 Разбор — `docs/RELEASE_NOTES_2.9.15.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — этап 3: RootScreen;

@@ -79,6 +79,8 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "incoming_banner" -> OgnelissIcons.Notifications
     "answer_mode" -> OgnelissIcons.TouchApp
     "swap_answer" -> OgnelissIcons.SwapCalls
+    // 2.9.16: «Не поворачивать экран»
+    "lock_portrait" -> OgnelissIcons.ScreenLockRotation
     "smart_speaker" -> OgnelissIcons.VolumeUp
     "proximity_screen_off" -> OgnelissIcons.PhonelinkLock
     "vibrate_on_connect" -> OgnelissIcons.CallMade

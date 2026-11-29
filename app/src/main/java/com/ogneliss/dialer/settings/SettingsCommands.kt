@@ -8,7 +8,6 @@ import com.ogneliss.dialer.call.CallBackgrounds
 import com.ogneliss.dialer.call.QuietHours
 import com.ogneliss.dialer.call.RedialPace
 import com.ogneliss.dialer.log.Logger
-import com.ogneliss.dialer.data.NotesRetention
 import com.ogneliss.dialer.ui.SettingsState
 import com.ogneliss.dialer.util.LocaleManager
 import kotlinx.coroutines.flow.MutableStateFlow

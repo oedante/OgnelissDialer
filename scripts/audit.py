@@ -8,6 +8,7 @@
   3. Согласованность: ключи настроек между реестром и состоянием
   4. Комментарии: файлы без пояснений
 """
+import glob
 import os, re, sys, json
 from collections import defaultdict
 
@@ -112,7 +113,12 @@ for k in unused:
     problems['Ресурс не используется'].append(k)
 
 # ── 2. ДОСТИЖИМОСТЬ ЭКРАНОВ ───────────────────────────────────────────────
-root_screen = open(os.path.join(SRC, 'ui/RootScreen.kt'), encoding='utf-8').read()
+# 2.9.16 (техдолг, этап 3): RootScreen разнесён — маршруты в ui/navigation, действия
+# пунктов настроек (runSettingAction) в ui/SettingsCategoryHost.kt. Читаем всё вместе:
+# иначе правило «действие не обработано» сработало бы на каждый пункт
+ROOT_FILES = ['ui/RootScreen.kt', 'ui/SettingsCategoryHost.kt'] + sorted(
+    os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'ui', 'navigation', '*.kt')))
+root_screen = '\n'.join(open(os.path.join(SRC, f), encoding='utf-8').read() for f in ROOT_FILES)
 screens = []
 for f in kt_files():
     if '/ui/screens/' not in f.replace('\\', '/'):

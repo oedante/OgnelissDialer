@@ -1206,4 +1206,7 @@
     <string name="keywords_call_preview">vorschau anrufbildschirm aussehen ansehen</string>
     <string name="settings_call_notification_number_type">Nummerntyp in Anrufbenachrichtigung</string>
     <string name="settings_call_notification_number_type_text">„Mobil“, „Arbeit“ unter dem Namen in der Anrufbenachrichtigung</string>
+    <string name="settings_lock_portrait">Bildschirm nicht drehen</string>
+    <string name="settings_lock_portrait_text">Immer hochkant, auch wenn die automatische Drehung im System an ist</string>
+    <string name="keywords_rotation">drehen automatisch drehung ausrichtung hochformat querformat</string>
 </resources>

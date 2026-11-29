@@ -1215,4 +1215,7 @@
     <string name="keywords_call_preview">предпросмотр просмотр экран вызова вид посмотреть пример</string>
     <string name="settings_call_notification_number_type">Тип номера в уведомлении о вызове</string>
     <string name="settings_call_notification_number_type_text">«Мобильный», «Рабочий» под именем в уведомлении о входящем</string>
+    <string name="settings_lock_portrait">Не поворачивать экран</string>
+    <string name="settings_lock_portrait_text">Всегда вертикально, даже если в системе включён автоповорот</string>
+    <string name="keywords_rotation">поворот автоповорот ориентация вертикально горизонтально альбомная набок</string>
 </resources>

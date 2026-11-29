@@ -109,6 +109,8 @@ class FakeCallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // «Не поворачивать экран» (2.9.16): как у настоящего экрана вызова (OrientationLock)
+        com.ogneliss.dialer.util.OrientationLock.apply(this)
         enableEdgeToEdge()
         // 2.7.7: открыт из уведомления по времени — его мелодию сменяет своя (FakeCall)
         FakeCall.clearNotification(this)
