@@ -365,6 +365,30 @@ class ScreenGalleryTest {
         val content: @Composable (DialerViewModel) -> Unit
     )
 
+    /** VM, в базу которой снимки 2.9.22 положили правила с SIM, — чтобы снять их после. */
+    private var ruleVm: DialerViewModel? = null
+
+    private fun addSimRules(vm: DialerViewModel) {
+        vm.addRule("+7910*", com.ogneliss.dialer.data.RuleKind.BLOCK, "Рассылки", com.ogneliss.dialer.data.RuleSim.SIM1)
+        vm.addRule("+79001110001", com.ogneliss.dialer.data.RuleKind.ALLOW, null, com.ogneliss.dialer.data.RuleSim.SIM2)
+        vm.addRule("+78005553535", com.ogneliss.dialer.data.RuleKind.BLOCK, null)
+        // 2.9.22: правило со временем — «9:00–18:00» под шаблоном, и вместе с картой
+        vm.addRule(
+            "+7495*", com.ogneliss.dialer.data.RuleKind.BLOCK, null,
+            time = com.ogneliss.dialer.data.RuleTime(9 * 60, 18 * 60)
+        )
+        vm.addRule(
+            "+79001110002", com.ogneliss.dialer.data.RuleKind.ALLOW, "Офис", com.ogneliss.dialer.data.RuleSim.SIM1,
+            com.ogneliss.dialer.data.RuleTime(22 * 60, 7 * 60)
+        )
+        settle()
+    }
+
+    private fun removeSimRules() {
+        ruleVm?.removeRules(listOf("+7910*", "+79001110001", "+78005553535", "+7495*", "+79001110002"))
+        settle()
+    }
+
     private val baseShots: List<Shot> = listOf(
         // 2.7.5: журнал теперь С ЗАПИСЯМИ; прежний, пустой, — journal_empty
         Shot("journal", content = journalContent),
@@ -470,6 +494,13 @@ class ScreenGalleryTest {
         Shot("side_notes") { vm -> SideMode(com.ogneliss.dialer.ui.components.MainSection.NOTES) { NotesScreen(vm = vm, onOpenCard = {}) } },
         Shot("spam") { vm -> SpamProtectionScreen(vm = vm, onBack = {}, onOpenLists = {}) },
         Shot("block_lists") { vm -> BlockListScreen(vm = vm, onBack = {}) },
+        // 2.9.22: у правила своя SIM — подпись «Только SIM 1/2» в списке и выбор в окне правила.
+        // База одна на все снимки метода: правила снимаются после снимка (cleanup)
+        Shot(
+            "block_lists_sim",
+            prepare = { vm -> ruleVm = vm; addSimRules(vm) },
+            cleanup = ::removeSimRules
+        ) { vm -> BlockListScreen(vm = vm, onBack = {}) },
         Shot("stats") { vm -> StatsScreen(vm = vm, onBack = {}) },
         Shot("faq") { _ -> FaqScreen(onBack = {}, isDefaultDialer = true, onOpenLink = {}) },
         Shot("pinned") { vm -> PinnedContactsScreen(vm = vm, onBack = {}, onAddFromContacts = {}) },

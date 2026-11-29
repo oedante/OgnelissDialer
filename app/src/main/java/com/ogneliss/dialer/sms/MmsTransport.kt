@@ -489,6 +489,9 @@ object MmsTransport {
 
         @Inject lateinit var blocking: BlockingController
 
+        /** Слот карты MMS — правилам списков (2.9.22, RuleSim). */
+        @Inject lateinit var sims: com.ogneliss.dialer.data.SimRepository
+
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != ACTION_DOWNLOADED) return
             val path = intent.getStringExtra(EXTRA_FILE) ?: return
@@ -525,8 +528,13 @@ object MmsTransport {
         ) {
             val known = key?.let { MmsDownloads.get(context, it) }
             val expectedFrom = known?.from.orEmpty()
+            // 2.9.22: правило списка — только своей карты (RuleSim) и своего времени
+            // (RuleTime; время — когда MMS скачано, то есть сейчас)
+            val slot = suspendRunCatching { sims.slotForSubscription(subId) }.getOrNull()
+            val minute = com.ogneliss.dialer.data.RuleTime.minuteOf(System.currentTimeMillis())
             suspend fun blocked(from: String) =
-                from.isNotBlank() && suspendRunCatching { blocking.isBlocked(from) }.getOrDefault(false)
+                from.isNotBlank() &&
+                    suspendRunCatching { blocking.isBlocked(from, slot, minute) }.getOrDefault(false)
             fun failed(reason: String, isBlocked: Boolean) {
                 Logger.w(TAG, "MMS не скачано: $reason")
                 key?.let { MmsDownloads.onFailed(context, it, reason, isBlocked) }

@@ -713,7 +713,7 @@
     <string name="faq_q_undo">J’ai supprimé une entrée du journal par erreur. Peut-on la récupérer ?</string>
     <string name="faq_a_undo">Oui, si vous réagissez tout de suite. Après la suppression, « Supprimé de la liste des appels » s’affiche en bas pendant quelques secondes avec le bouton « Annuler » — appuyez dessus tant que le message est visible. Ensuite, les entrées sont aussi supprimées du journal système du téléphone et ne peuvent plus être restaurées. Effacer tout le journal depuis le menu est définitif : c’est pourquoi l’application demande d’abord confirmation.</string>
     <string name="faq_q_spam">Comment bloquer le spam et les numéros indésirables ?</string>
-    <string name="faq_a_spam">Appui long sur une entrée → « Bloquer » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro ; les listes sont communes.</string>
+    <string name="faq_a_spam">Appui long sur une entrée → « Bloquer » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
     <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
     <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons.</string>
     <string name="faq_q_sim">Comment choisir la carte SIM pour un appel ?</string>
@@ -1158,7 +1158,7 @@
     <string name="action_call_sim1">Appeler avec la SIM 1</string>
     <string name="action_call_sim2">Appeler avec la SIM 2</string>
     <string name="settings_spam_sim_scope">Règles pour</string>
-    <string name="settings_spam_sim_scope_text">L’autre SIM reçoit tous les appels, sauf les listes</string>
+    <string name="settings_spam_sim_scope_text">L’autre SIM reçoit tout ; listes selon la SIM de chaque règle</string>
     <string name="keywords_spam_sim_scope">spam, blocage, SIM, carte, deuxième, travail, personnelle, règles</string>
     <string name="spam_sim_scope_all">Toutes les SIM</string>
     <string name="spam_sim_scope_sim1">SIM 1 seulement</string>
@@ -1208,4 +1208,11 @@
     <string name="settings_lock_portrait">Ne pas faire pivoter l\'écran</string>
     <string name="settings_lock_portrait_text">Toujours à la verticale, même avec la rotation automatique du système</string>
     <string name="keywords_rotation">rotation automatique orientation portrait paysage pivoter</string>
+    <string name="rule_sim_title">Pour quelle SIM</string>
+    <string name="rule_sim_both">Les deux SIM</string>
+    <string name="rule_sim_1">SIM 1</string>
+    <string name="rule_sim_2">SIM 2</string>
+    <string name="rule_time_title">Quand elle s\'applique</string>
+    <string name="rule_time_always">Toujours</string>
+    <string name="rule_time_window">Selon l\'heure</string>
 </resources>

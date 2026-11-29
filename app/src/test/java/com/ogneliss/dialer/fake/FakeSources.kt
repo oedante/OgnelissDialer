@@ -11,6 +11,8 @@ import com.ogneliss.dialer.data.ContactEditorLauncher
 import com.ogneliss.dialer.data.ContactWriter
 import com.ogneliss.dialer.data.NumberRule
 import com.ogneliss.dialer.data.RuleKind
+import com.ogneliss.dialer.data.RuleSim
+import com.ogneliss.dialer.data.RuleTime
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.data.RulesSource
 import com.ogneliss.dialer.data.ShortcutSink
@@ -145,23 +147,26 @@ class FakeRulesSource(
 
     override val all: Flow<List<NumberRule>> = rules
 
-    override suspend fun add(pattern: String, kind: RuleKind, comment: String?) {
+    override suspend fun add(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim, time: RuleTime?) {
         // Повторное добавление заменяет правило, а не плодит дубли:
         // так же ведёт себя Room с OnConflictStrategy.REPLACE
         rules.value = rules.value.filterNot { it.pattern == pattern } +
-            NumberRule(pattern, kind.key, comment)
+            NumberRule(pattern, kind.key, comment, sim = sim, time = time)
     }
 
     override suspend fun remove(pattern: String) {
         rules.value = rules.value.filterNot { it.pattern == pattern }
     }
 
-    override suspend fun decide(e164: String): RuleKind? {
-        // Белый список проверяется первым: он приоритетнее чёрного
-        val allow = rules.value.firstOrNull { it.isAllow && matches(it.pattern, e164) }
+    override suspend fun decide(e164: String, slot: Int?, minuteOfDay: Int?): RuleKind? {
+        // Белый список проверяется первым: он приоритетнее чёрного; правило другой
+        // карты или не своего времени не участвует (2.9.22, RuleSim, RuleTime) —
+        // как в RulesRepository
+        fun applies(rule: NumberRule) = rule.appliesTo(slot, minuteOfDay) && matches(rule.pattern, e164)
+        val allow = rules.value.firstOrNull { it.isAllow && applies(it) }
         if (allow != null) return RuleKind.ALLOW
 
-        val block = rules.value.firstOrNull { it.isBlock && matches(it.pattern, e164) }
+        val block = rules.value.firstOrNull { it.isBlock && applies(it) }
         return if (block != null) RuleKind.BLOCK else null
     }
 

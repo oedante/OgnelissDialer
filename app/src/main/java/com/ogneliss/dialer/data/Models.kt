@@ -263,19 +263,120 @@ data class SpeedDialEntry(val digit: Int, val number: String, val name: String?)
  *
  * @param pattern номер в E.164 или маска вида «+7800*»
  * @param comment пометка пользователя: «холодные обзвоны», «курьер»
+ * @param sim для какой SIM правило (2.9.22): обе, только первая или только вторая
+ * @param time в какое время суток правило действует (2.9.22); null — всегда
  */
 @Immutable
 data class NumberRule(
     val pattern: String,
     val kind: String,
     val comment: String? = null,
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    val sim: RuleSim = RuleSim.BOTH,
+    val time: RuleTime? = null
 ) {
     val isAllow: Boolean get() = kind == RuleKind.ALLOW.key
     val isBlock: Boolean get() = kind == RuleKind.BLOCK.key
 
     /** Маска, а не точный номер: под неё попадает целый диапазон. */
     val isMask: Boolean get() = pattern.contains('*') || pattern.contains('?')
+
+    /**
+     * Действует ли правило на вызов или SMS со слота [slot] в минуту суток [minuteOfDay]:
+     * разбор в RuleSim.covers и RuleTime.contains. Минута не передана — время не проверяется.
+     */
+    fun appliesTo(slot: Int?, minuteOfDay: Int? = null): Boolean =
+        sim.covers(slot) && (minuteOfDay == null || time == null || time.contains(minuteOfDay))
+}
+
+/**
+ * В КАКОЕ ВРЕМЯ СУТОК ДЕЙСТВУЕТ ПРАВИЛО СПИСКА (2.9.22).
+ *
+ * Автор, 29.11.2026, вслед за SIM у правила: «Так же можно предусмотреть включение
+ * правил по времени суток, например с 7:00 по 18:00». Правило с временем вне своего
+ * промежутка не участвует ни разрешением, ни запретом — как правило другой SIM.
+ *
+ * Минуты от полуночи по часам телефона; начало включается, конец — нет: «с 7:00
+ * до 18:00» действует с 7:00 и до 17:59. Начало позже конца — промежуток через
+ * полночь («с 22:00 до 7:00»), так же считают тихие часы (QuietHours.contains).
+ * Начало, равное концу, — круглосуточно: такое правило хранится без времени (of).
+ *
+ * Время вызова или SMS — их собственное: входящий — сейчас, SMS — время получения,
+ * журнал и папка «Заблокированные» — время последнего звонка или сообщения.
+ * Иначе запись меняла бы пометку и папку в течение дня, хотя с ней ничего не случилось.
+ */
+@Immutable
+data class RuleTime(
+    /** Начало, минуты от полуночи: 0…1439. */
+    val fromMinute: Int,
+    /** Конец, не включается: 0…1439. */
+    val toMinute: Int
+) {
+    /** Попадает ли минута суток [minuteOfDay] в промежуток (как QuietHours.contains). */
+    fun contains(minuteOfDay: Int): Boolean = when {
+        fromMinute == toMinute -> true
+        fromMinute < toMinute -> minuteOfDay in fromMinute until toMinute
+        else -> minuteOfDay >= fromMinute || minuteOfDay < toMinute
+    }
+
+    companion object {
+        const val MINUTES_IN_DAY = 24 * 60
+
+        /** Промежуток по умолчанию в окне правила: рабочий день, 9:00–18:00. */
+        val DEFAULT = RuleTime(9 * 60, 18 * 60)
+
+        /**
+         * Время из базы или копии: нет одного из концов, вне суток или «круглосуточно»
+         * (начало равно концу) — null, правило действует всегда.
+         */
+        fun of(fromMinute: Int?, toMinute: Int?): RuleTime? {
+            if (fromMinute == null || toMinute == null) return null
+            if (fromMinute !in 0 until MINUTES_IN_DAY || toMinute !in 0 until MINUTES_IN_DAY) return null
+            if (fromMinute == toMinute) return null
+            return RuleTime(fromMinute, toMinute)
+        }
+
+        /** Минута суток для момента [millis] — в часовом поясе телефона. */
+        fun minuteOf(millis: Long): Int {
+            val c = java.util.Calendar.getInstance().apply { timeInMillis = millis }
+            return c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE)
+        }
+    }
+}
+
+/**
+ * ДЛЯ КАКОЙ SIM ПРАВИЛО СПИСКА (2.9.22).
+ *
+ * Автор, 29.11.2026: «каждое правило (шаблон 8910*, +7910*, или *495, или полный
+ * номер) белого или чёрного списка может действовать для двух SIM, или только для
+ * первой, или только для второй». До 2.9.22 списки действовали на обе карты, а выбор
+ * SIM был только у общих правил защиты (скрытые, не из контактов, с метками, тихие
+ * часы — SpamSimScope). Теперь у каждого правила списка — своя карта; общие правила
+ * по-прежнему настраиваются отдельно.
+ *
+ * Карту вызова или SMS сказать нельзя (одна SIM, система не передала её) — правило
+ * действует: защита, которую включили, не должна пропасть от недостатка сведений.
+ * Так же решает и SpamSimScope.
+ *
+ * key — то, что хранится в базе и в резервной копии; переименовывать нельзя.
+ */
+enum class RuleSim(val key: String) {
+    /** На обеих картах — как у всех правил до 2.9.22, по умолчанию. */
+    BOTH("both"),
+    SIM1("sim1"),
+    SIM2("sim2");
+
+    /** Действует ли на слот [slot] (0 — SIM 1, 1 — SIM 2; null — карта неизвестна). */
+    fun covers(slot: Int?): Boolean = when (this) {
+        BOTH -> true
+        SIM1 -> slot == null || slot == 0
+        SIM2 -> slot == null || slot == 1
+    }
+
+    companion object {
+        /** Неизвестное значение (старая копия, ошибка) — обе карты: так было до 2.9.22. */
+        fun from(key: String?): RuleSim = entries.firstOrNull { it.key == key } ?: BOTH
+    }
 }
 
 /**

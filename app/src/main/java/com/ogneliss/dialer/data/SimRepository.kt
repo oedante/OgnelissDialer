@@ -87,6 +87,13 @@ class SimRepository @Inject constructor(
 
     override fun labelForAccount(accountId: String?): String? = labelFor(accountId)
 
+    /**
+     * Слот карты по номеру подписки (2.9.22): входящее SMS и MMS знают subId, правилам
+     * списков (RuleSim) нужен слот. null — подписка неизвестна или не передана.
+     */
+    suspend fun slotForSubscription(subId: Int?): Int? =
+        subId?.let { id -> slotsAsync().firstOrNull { it.subscriptionId == id }?.slotIndex }
+
     suspend fun slotsAsync(): List<SimSlot> {
         cachedSlots?.let { return it }
         return cacheMutex.withLock {

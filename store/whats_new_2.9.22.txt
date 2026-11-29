@@ -1,0 +1,108 @@
+<ru-RU>
+• Белый и чёрный списки: у каждого правила — номера или шаблона вроде +7910* — своя SIM: обе, только SIM 1 или только SIM 2. Коснитесь правила в списке, чтобы поменять его или карту.
+• И время: правило действует всегда или только в выбранные часы — например, с 7:00 до 18:00.
+</ru-RU>
+<ar>
+• القائمة البيضاء والسوداء: لكل قاعدة — رقم أو نمط مثل ‎+7910*‎ — شريحتها: كلتاهما أو SIM 1 فقط أو SIM 2 فقط. المس القاعدة في القائمة لتغييرها أو تغيير الشريحة.
+• والوقت: تعمل القاعدة دائمًا أو في الساعات المختارة فقط — مثلًا من 7:00 إلى 18:00.
+</ar>
+<cs-CZ>
+• Bílý a černý seznam: každé pravidlo — číslo nebo vzor jako +7910* — má svou SIM: obě, jen SIM 1 nebo jen SIM 2. Klepnutím na pravidlo v seznamu ho nebo SIM změníte.
+• A čas: pravidlo platí vždy, nebo jen ve zvolených hodinách — třeba od 7:00 do 18:00.
+</cs-CZ>
+<da-DK>
+• Hvid- og sortliste: hver regel — et nummer eller et mønster som +7910* — har sit eget SIM: begge, kun SIM 1 eller kun SIM 2. Tryk på reglen i listen for at ændre den eller SIM.
+• Og tid: reglen gælder altid eller kun i de valgte timer — f.eks. fra 7:00 til 18:00.
+</da-DK>
+<de-DE>
+• Weiße und schwarze Liste: Jede Regel — Nummer oder Muster wie +7910* — hat ihre eigene SIM: beide, nur SIM 1 oder nur SIM 2. Regel in der Liste antippen, um sie oder die SIM zu ändern.
+• Und Zeit: Die Regel gilt immer oder nur zu gewählten Uhrzeiten — etwa von 7:00 bis 18:00.
+</de-DE>
+<en-US>
+• White and black lists: each rule — a number or a pattern like +7910* — has its own SIM: both, only SIM 1 or only SIM 2. Tap a rule in the list to change it or its SIM.
+• And time: a rule works always or only during chosen hours — for example, from 7:00 to 18:00.
+</en-US>
+<es-ES>
+• Listas blanca y negra: cada regla —un número o un patrón como +7910*— tiene su SIM: ambas, solo la SIM 1 o solo la SIM 2. Toca la regla en la lista para cambiarla o cambiar la SIM.
+• Y horario: la regla funciona siempre o solo en las horas elegidas, por ejemplo de 7:00 a 18:00.
+</es-ES>
+<fi-FI>
+• Sallittujen ja estettyjen lista: jokaisella säännöllä — numerolla tai mallilla kuten +7910* — on oma SIM: molemmat, vain SIM 1 tai vain SIM 2. Napauta sääntöä muuttaaksesi sitä tai SIMiä.
+• Ja aika: sääntö on voimassa aina tai vain valittuina tunteina — esimerkiksi klo 7:00–18:00.
+</fi-FI>
+<fr-FR>
+• Listes blanche et noire : chaque règle — un numéro ou un motif comme +7910* — a sa SIM : les deux, seulement la SIM 1 ou seulement la SIM 2. Touchez la règle dans la liste pour la modifier ou changer de SIM.
+• Et l’horaire : la règle s’applique toujours ou seulement aux heures choisies — par exemple de 7:00 à 18:00.
+</fr-FR>
+<hi-IN>
+• व्हाइट और ब्लैक लिस्ट: हर नियम — नंबर या +7910* जैसा पैटर्न — की अपनी SIM: दोनों, केवल SIM 1 या केवल SIM 2। नियम या SIM बदलने के लिए सूची में नियम पर टैप करें।
+• और समय: नियम हमेशा या केवल चुने हुए घंटों में लागू होता है — जैसे 7:00 से 18:00 तक।
+</hi-IN>
+<hu-HU>
+• Fehér- és feketelista: minden szabálynak — számnak vagy mintának, pl. +7910* — saját SIM-je van: mindkettő, csak SIM 1 vagy csak SIM 2. A szabályt vagy a SIM-et a listában koppintva módosíthatja.
+• És idő: a szabály mindig vagy csak a választott órákban érvényes — például 7:00 és 18:00 között.
+</hu-HU>
+<id>
+• Daftar putih dan hitam: setiap aturan — nomor atau pola seperti +7910* — punya SIM sendiri: keduanya, hanya SIM 1, atau hanya SIM 2. Ketuk aturan di daftar untuk mengubahnya atau SIM-nya.
+• Dan waktu: aturan berlaku selalu atau hanya pada jam yang dipilih — misalnya dari 7:00 sampai 18:00.
+</id>
+<it-IT>
+• Liste bianca e nera: ogni regola — un numero o uno schema come +7910* — ha la sua SIM: entrambe, solo SIM 1 o solo SIM 2. Tocca la regola nell'elenco per modificarla o cambiare SIM.
+• E orario: la regola vale sempre o solo nelle ore scelte, ad esempio dalle 7:00 alle 18:00.
+</it-IT>
+<iw-IL>
+• רשימה לבנה ושחורה: לכל כלל — מספר או תבנית כמו ‎+7910*‎ — SIM משלו: שתיהן, רק SIM 1 או רק SIM 2. גע בכלל ברשימה כדי לשנות אותו או את ה-SIM.
+• ושעות: הכלל פועל תמיד או רק בשעות שנבחרו — למשל מ-7:00 עד 18:00.
+</iw-IL>
+<ja-JP>
+• 許可・拒否リスト：各ルール（番号や +7910* のようなパターン）ごとに SIM を選べます：両方、SIM 1 のみ、SIM 2 のみ。リストのルールをタップすると、ルールや SIM を変更できます。
+• 時間も:ルールは常に、または選んだ時間帯だけ有効にできます(例:7:00~18:00)。
+</ja-JP>
+<ko-KR>
+• 허용·차단 목록: 각 규칙(번호 또는 +7910* 같은 패턴)마다 SIM을 정할 수 있습니다: 둘 다, SIM 1만, SIM 2만. 목록에서 규칙을 탭하면 규칙이나 SIM을 바꿀 수 있습니다.
+• 시간도: 규칙을 항상 또는 선택한 시간에만 적용할 수 있습니다(예: 7:00~18:00).
+</ko-KR>
+<nl-NL>
+• Witte en zwarte lijst: elke regel — een nummer of patroon zoals +7910* — heeft een eigen simkaart: beide, alleen sim 1 of alleen sim 2. Tik op de regel om hem of de sim te wijzigen.
+• En tijd: een regel geldt altijd of alleen op gekozen uren — bijvoorbeeld van 7:00 tot 18:00.
+</nl-NL>
+<no-NO>
+• Hvit- og svarteliste: hver regel — et nummer eller et mønster som +7910* — har sitt eget SIM: begge, bare SIM 1 eller bare SIM 2. Trykk på regelen i listen for å endre den eller SIM-kortet.
+• Og tid: regelen gjelder alltid eller bare i valgte timer — for eksempel fra 7:00 til 18:00.
+</no-NO>
+<pl-PL>
+• Biała i czarna lista: każda reguła — numer lub wzorzec jak +7910* — ma własną kartę SIM: obie, tylko SIM 1 lub tylko SIM 2. Dotknij reguły na liście, aby ją lub kartę zmienić.
+• I czas: reguła działa zawsze albo tylko w wybranych godzinach — np. od 7:00 do 18:00.
+</pl-PL>
+<pt-BR>
+• Listas branca e negra: cada regra — um número ou padrão como +7910* — tem seu próprio SIM: ambos, só o SIM 1 ou só o SIM 2. Toque na regra da lista para alterá-la ou trocar o SIM.
+• E horário: a regra vale sempre ou só nas horas escolhidas — por exemplo, das 7:00 às 18:00.
+</pt-BR>
+<ro>
+• Listele albă și neagră: fiecare regulă — un număr sau un model ca +7910* — are propriul SIM: ambele, doar SIM 1 sau doar SIM 2. Atingeți regula din listă pentru a o modifica sau a schimba SIM-ul.
+• Și ora: regula se aplică mereu sau doar în orele alese — de exemplu, de la 7:00 la 18:00.
+</ro>
+<sk>
+• Biely a čierny zoznam: každé pravidlo — číslo alebo vzor ako +7910* — má svoju SIM: obe, len SIM 1 alebo len SIM 2. Ťuknutím na pravidlo v zozname ho alebo SIM zmeníte.
+• A čas: pravidlo platí vždy alebo len vo zvolených hodinách — napríklad od 7:00 do 18:00.
+</sk>
+<sv-SE>
+• Vit- och svartlista: varje regel — ett nummer eller mönster som +7910* — har sitt eget SIM: båda, bara SIM 1 eller bara SIM 2. Tryck på regeln i listan för att ändra den eller SIM-kortet.
+• Och tid: regeln gäller alltid eller bara under valda timmar — till exempel från 7:00 till 18:00.
+</sv-SE>
+<th>
+• รายการอนุญาตและบล็อก: แต่ละกฎ — หมายเลขหรือรูปแบบอย่าง +7910* — มีซิมของตัวเอง: ทั้งสอง เฉพาะซิม 1 หรือเฉพาะซิม 2 แตะกฎในรายการเพื่อเปลี่ยนกฎหรือซิม
+• และเวลา: กฎใช้ได้ตลอดหรือเฉพาะช่วงเวลาที่เลือก — เช่น 7:00 ถึง 18:00
+</th>
+<tr-TR>
+• Beyaz ve kara liste: her kuralın — numara veya +7910* gibi bir kalıp — kendi SIM'i var: ikisi, yalnız SIM 1 veya yalnız SIM 2. Kuralı ya da SIM'i değiştirmek için listede kurala dokunun.
+• Ve saat: kural her zaman ya da yalnızca seçilen saatlerde geçerli olur — örneğin 7:00 ile 18:00 arası.
+</tr-TR>
+<vi>
+• Danh sách trắng và đen: mỗi quy tắc — số hoặc mẫu như +7910* — có SIM riêng: cả hai, chỉ SIM 1 hoặc chỉ SIM 2. Chạm vào quy tắc trong danh sách để đổi quy tắc hoặc SIM.
+• Và thời gian: quy tắc áp dụng luôn luôn hoặc chỉ trong giờ đã chọn — ví dụ từ 7:00 đến 18:00.
+</vi>
+<zh-CN>
+• 白名单和黑名单：每条规则（号码或类似 +7910* 的模式）都有自己的 SIM：两张、仅 SIM 1 或仅 SIM 2。点按列表中的规则即可修改规则或 SIM。
+• 还有时间:规则可始终生效,或仅在所选时段生效——例如 7:00 至 18:00。
+</zh-CN>

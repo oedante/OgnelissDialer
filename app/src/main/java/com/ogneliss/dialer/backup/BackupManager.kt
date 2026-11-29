@@ -171,6 +171,13 @@ class BackupManager @Inject constructor(
                 put("pattern", r.pattern)
                 put("kind", r.kind)
                 put("comment", r.comment ?: JSONObject.NULL)
+                // 2.9.22: для какой SIM правило (RuleSim.key); в старой копии поля нет — обе
+                put("sim", r.sim.key)
+                // 2.9.22: время действия (RuleTime), минуты от полуночи; нет — всегда
+                r.time?.let { t ->
+                    put("from", t.fromMinute)
+                    put("to", t.toMinute)
+                }
             })
         }
         root.put("rules", rulesArray)
@@ -255,7 +262,12 @@ class BackupManager @Inject constructor(
             rules.add(
                 pattern = o.optString("pattern"),
                 kind = kind,
-                comment = o.optString("comment").takeIf { it.isNotBlank() && it != "null" }
+                comment = o.optString("comment").takeIf { it.isNotBlank() && it != "null" },
+                sim = com.ogneliss.dialer.data.RuleSim.from(o.optString("sim").takeIf { it.isNotBlank() }),
+                time = com.ogneliss.dialer.data.RuleTime.of(
+                    o.optInt("from", -1).takeIf { o.has("from") },
+                    o.optInt("to", -1).takeIf { o.has("to") }
+                )
             )
         }
     }

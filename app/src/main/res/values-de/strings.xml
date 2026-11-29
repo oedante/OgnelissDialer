@@ -714,7 +714,7 @@
     <string name="faq_q_undo">Ich habe einen Eintrag versehentlich gelöscht. Lässt er sich zurückholen?</string>
     <string name="faq_a_undo">Ja, wenn Sie gleich handeln. Nach dem Löschen erscheint unten einige Sekunden lang „Aus der Anrufliste entfernt“ mit der Taste „Rückgängig“ — tippen Sie darauf, solange die Meldung zu sehen ist. Danach werden die Einträge auch aus der Systemanrufliste gelöscht und lassen sich nicht wiederherstellen. Das Leeren der ganzen Anrufliste über das Menü lässt sich nicht rückgängig machen — deshalb fragt die App vorher nach.</string>
     <string name="faq_q_spam">Wie sperre ich Spam und unerwünschte Nummern?</string>
-    <string name="faq_a_spam">Eintrag lange drücken → „Sperren“: Die Nummer kommt auf die Sperrliste und kommt nicht mehr durch. Am selben Ort, unter „Mehr“, gibt es die Markierung „Spam“: Auch solche Nummern kommen nicht durch, und die Markierung ist in der Anrufliste und auf dem Anrufbildschirm zu sehen. Nummernmasken, unterdrückte und unbekannte Nummern sowie eine Freigabeliste für Ausnahmen finden Sie unter %1$s. Das Sperren unbekannter Nummern hält auch Kurierdienste, Arztpraxen und Schulen ab — tragen Sie sie zuerst in die Freigabeliste ein. Mit zwei SIMs können die Regeln für jede eigene sein: „Regeln gelten für“ → „Eigene für jede SIM“, dann „Regeln für SIM 2“ — z. B. auf der privaten Unbekannte sperren, auf der dienstlichen nur Spam; die Listen gelten für beide.</string>
+    <string name="faq_a_spam">Eintrag lange drücken → „Sperren“: Die Nummer kommt auf die Sperrliste und kommt nicht mehr durch. Am selben Ort, unter „Mehr“, gibt es die Markierung „Spam“: Auch solche Nummern kommen nicht durch, und die Markierung ist in der Anrufliste und auf dem Anrufbildschirm zu sehen. Nummernmasken, unterdrückte und unbekannte Nummern sowie eine Freigabeliste für Ausnahmen finden Sie unter %1$s. Das Sperren unbekannter Nummern hält auch Kurierdienste, Arztpraxen und Schulen ab — tragen Sie sie zuerst in die Freigabeliste ein. Mit zwei SIMs können die Regeln für jede eigene sein: „Regeln gelten für“ → „Eigene für jede SIM“, dann „Regeln für SIM 2“ — z. B. auf der privaten Unbekannte sperren, auf der dienstlichen nur Spam. Jede Regel der weißen oder schwarzen Liste hat ihre eigene SIM (beide, nur SIM 1 oder nur SIM 2) und Zeit: immer oder nach Uhrzeit, z. B. von 7:00 bis 18:00 — zum Ändern auf die Regel tippen.</string>
     <string name="faq_q_slide">Wie nehme ich Anrufe durch Schieben an — oder bekomme die Tasten zurück?</string>
     <string name="faq_a_slide">%1$s. „Tippen“ zeigt zwei gewöhnliche Tasten. Bei „Schieben“ verschieben Sie die Taste: nach rechts annehmen, nach links ablehnen — so wird kein Anruf versehentlich angenommen oder abgelehnt, wenn Sie das Telefon aus der Tasche ziehen. Mit TalkBack werden Anrufe immer mit Tasten angenommen.</string>
     <string name="faq_q_sim">Wie wähle ich die SIM-Karte für einen Anruf?</string>
@@ -1159,7 +1159,7 @@
     <string name="action_call_sim1">Anruf mit SIM 1</string>
     <string name="action_call_sim2">Anruf mit SIM 2</string>
     <string name="settings_spam_sim_scope">Regeln gelten für</string>
-    <string name="settings_spam_sim_scope_text">Auf die andere SIM ruft jeder an, außer den Listen</string>
+    <string name="settings_spam_sim_scope_text">Auf die andere SIM ruft jeder an; Listen nach SIM der Regel</string>
     <string name="keywords_spam_sim_scope">Spam, Sperre, SIM, Karte, zweite, Arbeit, privat, Regeln</string>
     <string name="spam_sim_scope_all">Alle SIM-Karten</string>
     <string name="spam_sim_scope_sim1">Nur SIM 1</string>
@@ -1209,4 +1209,11 @@
     <string name="settings_lock_portrait">Bildschirm nicht drehen</string>
     <string name="settings_lock_portrait_text">Immer hochkant, auch wenn die automatische Drehung im System an ist</string>
     <string name="keywords_rotation">drehen automatisch drehung ausrichtung hochformat querformat</string>
+    <string name="rule_sim_title">Für welche SIM</string>
+    <string name="rule_sim_both">Beide SIMs</string>
+    <string name="rule_sim_1">SIM 1</string>
+    <string name="rule_sim_2">SIM 2</string>
+    <string name="rule_time_title">Wann sie gilt</string>
+    <string name="rule_time_always">Immer</string>
+    <string name="rule_time_window">Nach Uhrzeit</string>
 </resources>

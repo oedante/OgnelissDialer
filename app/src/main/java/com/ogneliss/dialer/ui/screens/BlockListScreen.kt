@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -51,6 +52,10 @@ fun BlockListScreen(
     onBack: () -> Unit
 ) {
     val rules by vm.rules.collectAsStateWithLifecycle()
+    // Карт в телефоне: выбор SIM у правила — при двух (2.9.22, RuleSim)
+    val simCount = vm.state.collectAsStateWithLifecycle().value.sims.size
+    // Правило, которое правим касанием (2.9.22); null — окно не открыто
+    var editing by remember { mutableStateOf<com.ogneliss.dialer.data.NumberRule?>(null) }
     var adding by remember { mutableStateOf<RuleKind?>(null) }
 
     // Выбор нескольких правил: чистить список по одному никто не станет,
@@ -127,9 +132,12 @@ fun BlockListScreen(
                         pattern = rule.pattern,
                         comment = rule.comment,
                         isAllow = true,
+                        sim = rule.sim,
+                        time = rule.time,
                         selected = selection.isSelected(rule.pattern),
                         onLongClick = { selection.start(rule.pattern) },
-                        onClick = { if (selection.isActive) selection.toggle(rule.pattern) },
+                        // 2.9.22: касание — правка правила (шаблон, пометка, SIM, время)
+                        onClick = { if (selection.isActive) selection.toggle(rule.pattern) else editing = rule },
                         onDelete = { vm.removeRule(rule.pattern) }
                     )
                     }
@@ -162,9 +170,11 @@ fun BlockListScreen(
                         pattern = rule.pattern,
                         comment = rule.comment,
                         isAllow = false,
+                        sim = rule.sim,
+                        time = rule.time,
                         selected = selection.isSelected(rule.pattern),
                         onLongClick = { selection.start(rule.pattern) },
-                        onClick = { if (selection.isActive) selection.toggle(rule.pattern) },
+                        onClick = { if (selection.isActive) selection.toggle(rule.pattern) else editing = rule },
                         onDelete = { vm.removeRule(rule.pattern) }
                     )
                     }
@@ -191,8 +201,19 @@ fun BlockListScreen(
     adding?.let { kind ->
         AddRuleDialog(
             kind = kind,
-            onAdd = { pattern, comment -> vm.addRule(pattern, kind, comment) },
-            onDismiss = { adding = null }
+            onAdd = { pattern, comment, sim, time -> vm.addRule(pattern, kind, comment, sim, time) },
+            onDismiss = { adding = null },
+            simCount = simCount
+        )
+    }
+    editing?.let { rule ->
+        val kind = if (rule.isAllow) RuleKind.ALLOW else RuleKind.BLOCK
+        AddRuleDialog(
+            kind = kind,
+            onAdd = { pattern, comment, sim, time -> vm.editRule(rule.pattern, pattern, kind, comment, sim, time) },
+            onDismiss = { editing = null },
+            editing = rule,
+            simCount = simCount
         )
     }
 }
@@ -228,6 +249,10 @@ private fun RuleRow(
     pattern: String,
     comment: String?,
     isAllow: Boolean,
+    /** Для какой SIM правило (2.9.22): у правила одной карты — подпись под шаблоном. */
+    sim: com.ogneliss.dialer.data.RuleSim = com.ogneliss.dialer.data.RuleSim.BOTH,
+    /** Время действия (2.9.22): у правила не на все сутки — «9:00–18:00» под шаблоном. */
+    time: com.ogneliss.dialer.data.RuleTime? = null,
     selected: Boolean = false,
     onLongClick: () -> Unit = {},
     onClick: () -> Unit = {},
@@ -252,7 +277,16 @@ private fun RuleRow(
             )
         },
         headlineContent = { Text(RulePattern.describe(pattern)) },
-        supportingContent = comment?.let { { Text(it) } },
+        /*
+         * Под шаблоном — карта правила (2.9.22), если она одна: «Только SIM 1» со значком
+         * карты её цвета, как в журнале; рядом — время, если правило не на все сутки;
+         * ниже — пометка. У правила обеих карт и круглых суток — как было.
+         */
+        supportingContent = if (
+            sim == com.ogneliss.dialer.data.RuleSim.BOTH && time == null && comment == null
+        ) null else {
+            { RuleSupporting(sim, time, comment) }
+        },
         trailingContent = {
             IconButton(onClick = onDelete) {
                 Icon(OgnelissIcons.Delete, contentDescription = stringResource(R.string.rule_remove))
@@ -264,4 +298,49 @@ private fun RuleRow(
             // в отличие от журнала, где он открывает карточку
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
     )
+}
+
+
+/**
+ * Подпись правила (2.9.22): карта, если одна, — значком её цвета и «Только SIM N»;
+ * время, если не на все сутки, — значком часов и «9:00–18:00»; ниже пометка.
+ * Карта и время — в одну строку, не влезли — время переносится ниже.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun RuleSupporting(
+    sim: com.ogneliss.dialer.data.RuleSim,
+    time: com.ogneliss.dialer.data.RuleTime?,
+    comment: String?
+) {
+    Column {
+        if (sim != com.ogneliss.dialer.data.RuleSim.BOTH || time != null) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                if (sim != com.ogneliss.dialer.data.RuleSim.BOTH) {
+                    val slot = if (sim == com.ogneliss.dialer.data.RuleSim.SIM1) 0 else 1
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.ogneliss.dialer.ui.components.SimIcon(slot, Modifier.size(FlowUi.iconSizeInline))
+                        Spacer(Modifier.width(Space.xs))
+                        Text(
+                            stringResource(
+                                if (slot == 0) R.string.spam_sim_scope_sim1 else R.string.spam_sim_scope_sim2
+                            )
+                        )
+                    }
+                }
+                if (time != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            OgnelissIcons.Schedule,
+                            contentDescription = null,
+                            modifier = Modifier.size(FlowUi.iconSizeInline)
+                        )
+                        Spacer(Modifier.width(Space.xs))
+                        Text("${ruleMinuteLabel(time.fromMinute)}–${ruleMinuteLabel(time.toMinute)}")
+                    }
+                }
+            }
+        }
+        comment?.let { Text(it) }
+    }
 }
