@@ -12,6 +12,16 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 29.11.2026 — 2.9.21 (116): техдолг, этап 5в — журнал по частям
+
+Разбор — `docs/RELEASE_NOTES_2.9.21.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 5г: Prefs, затем ContactsScreen).
+`ui/screens/MainDialerScreen.kt` — 1514 строк из 2497 (кода 748). Вынесено: `JournalRows.kt` (`rememberJournalRows` →
+`JournalRows`: готовые строки, закреплённые, дни и подписи, подсказки свайпа, контакты в поиске; 13 входов, 11 выходов),
+`JournalDialogs.kt` (12 шторок и диалогов, состояние — объектом `MutableState`). Панель с клавиатурой (`controlPanel`)
+осталась в экране. Страховка — `MainDialerScreenGalleryTest`: 15 состояний (телефон, боком, планшет), снимки `dialer_*`,
+тест ждёт перечитывание журнала и поиск VM (`refreshJob`, `searchJob`) и кладёт выдачу поиска сам. Снимки — побайтно.
+Проверки: см. «Итог прогона» в заметках. На телефоне не проверено.
+
 ## 29.11.2026 — 2.9.20 (115): техдолг, этап 5б — карточка абонента по частям
 
 Разбор — `docs/RELEASE_NOTES_2.9.20.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 5в: MainDialerScreen, затем Prefs,
