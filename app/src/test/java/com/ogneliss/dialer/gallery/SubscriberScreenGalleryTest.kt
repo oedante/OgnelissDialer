@@ -94,8 +94,8 @@ class SubscriberScreenGalleryTest {
         )
     }
 
-    private fun entry(id: Long, number: String, name: String?, type: CallType, daysAgo: Int, hour: Int, contactId: Long?, presentation: NumberPresentation = NumberPresentation.ALLOWED, sim: Int = 1) =
-        CallLogEntry(id, number, number, name, null, type, base - daysAgo * day + hour * 3_600_000L, if (type == CallType.MISSED) 0 else 95, sim.toString(), contactId, presentation)
+    private fun entry(id: Long, number: String, name: String?, type: CallType, agoDays: Int, hour: Int, contactId: Long?, presentation: NumberPresentation = NumberPresentation.ALLOWED, sim: Int = 1) =
+        CallLogEntry(id, number, number, name, null, type, base - agoDays * day + hour * 3_600_000L, if (type == CallType.MISSED) 0 else 95, sim.toString(), contactId, presentation)
 
     private fun group(key: String, number: String, name: String?, contactId: Long?, entries: List<CallLogEntry>, presentation: NumberPresentation = NumberPresentation.ALLOWED, photoUri: String? = null): CallLogGroup {
         val last = entries.first()
