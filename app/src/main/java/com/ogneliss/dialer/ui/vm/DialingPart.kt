@@ -1,0 +1,629 @@
+package com.ogneliss.dialer.ui.vm
+
+import android.app.Application
+import androidx.compose.runtime.Stable
+import com.ogneliss.dialer.R
+import com.ogneliss.dialer.data.*
+import com.ogneliss.dialer.log.Logger
+import com.ogneliss.dialer.settings.Prefs
+import com.ogneliss.dialer.settings.SwitchSetting
+import com.ogneliss.dialer.settings.SwipeAction
+import com.ogneliss.dialer.util.PhoneFormatter
+import dagger.hilt.android.scopes.ViewModelScoped
+import javax.inject.Inject
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import com.ogneliss.dialer.call.ExternalApps
+import com.ogneliss.dialer.data.SimCallPlan
+import com.ogneliss.dialer.settings.SettingsCommands
+import com.ogneliss.dialer.ui.components.NumberOption
+import com.ogneliss.dialer.ui.components.swipe.AndroidRevealStrings
+import com.ogneliss.dialer.ui.components.swipe.RevealAction
+import com.ogneliss.dialer.ui.components.swipe.RevealActionFactory
+import com.ogneliss.dialer.ui.theme.MessageBlue
+import com.ogneliss.dialer.ui.DialerViewModel.SimAction
+import com.ogneliss.dialer.ui.DialerViewModel.SimRequest
+
+/**
+ * ЗВОНОК, СВАЙПЫ, ВЫБОР SIM (вынесено из DialerViewModel в 2.9.18, техдолг, этап 4б):
+ * звонок с выбором карты, кнопка вызова на клавиатуре, панель свайпа и её
+ * действия, окно выбора SIM, письмо, SMS, быстрый набор по цифре. Типы окна
+ * выбора (SimRequest, SimAction) — в DialerViewModel: их знают экраны.
+ */
+interface DialingActions {
+    val simRules: StateFlow<List<com.ogneliss.dialer.settings.SimRule>>
+    fun setSimRules(rules: List<com.ogneliss.dialer.settings.SimRule>): Job
+    fun simSlotForAccount(accountId: String?): Int?
+    fun requestDialpad()
+    fun takeDialpadRequest(): Boolean
+    fun directActionAppearance(action: SwipeAction): RevealAction?
+    fun revealActionsFor(
+        primary: SwipeAction,
+        extra: List<SwipeAction>,
+        group: CallLogGroup,
+        sims: List<SimSlot>,
+        onAction: ((SwipeAction) -> Unit)? = null
+    ): List<RevealAction>
+    fun call(number: String, slotIndex: Int = -1): Job
+    fun callFromDialpad(query: String, slotIndex: Int)
+    suspend fun numberOptionsFor(group: CallLogGroup): List<com.ogneliss.dialer.ui.components.NumberOption>
+    fun handleSwipe(action: SwipeAction, group: CallLogGroup): Job
+    fun revealActions(action: SwipeAction, group: CallLogGroup, sims: List<SimSlot>): List<RevealAction>
+    fun openSms(number: String)
+    fun openSmsFromSim(number: String, sim: SimSlot)
+    fun handsetAction(): SwipeAction
+    val simRequest: StateFlow<SimRequest?>
+    fun dismissSimRequest()
+    fun chooseSim(number: String, action: SimAction, displayName: String? = null)
+    fun performSwipe(action: SwipeAction, group: CallLogGroup, onBeforeDialog: () -> Unit = {})
+    fun openEmail(address: String)
+    suspend fun dialSpeedDial(digit: Int): Boolean
+}
+
+// @Stable — разбор у VmContext (2.9.17)
+@Stable
+@ViewModelScoped
+class DialingPart @Inject constructor(
+    private val app: Application,
+    private val prefs: Prefs,
+    private val simRepo: SimRepository,
+    private val simPrefs: SimPreferenceRepository,
+    private val simRouter: com.ogneliss.dialer.call.SimRouter,
+    private val numberInfoRepo: NumberInfoRepository,
+    private val blocking: BlockingController,
+    private val blockedCallLog: BlockedCallLog,
+    private val speedDialStore: com.ogneliss.dialer.settings.SpeedDialStore,
+    private val callActions: CallActionsHolder,
+    private val settings: SettingsPart,
+    /** Набор очищает поле поиска. */
+    private val search: SearchPart,
+    /** Свайп «Удалить» — с «Отменить». */
+    private val deletion: DeletionPart,
+    /** Свайпы «Заметка», «Напоминание», «Копировать», письмо без почты. */
+    private val notes: NotesPart,
+    private val reminders: RemindersPart,
+    private val contacts: ContactsPart,
+    ctx: VmContext
+) : VmPart(ctx), DialingActions {
+    /** Тот же CallActions, что у поиска и экранов (vm.actions). */
+    private val actions get() = callActions.actions
+
+    /** Правила «Карты по номеру» (2.9.11) — экран SimRulesScreen. */
+    override val simRules = prefs.simRules.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    override fun setSimRules(rules: List<com.ogneliss.dialer.settings.SimRule>) = viewModelScope.launch { prefs.setSimRules(rules) }
+
+    /** Слот SIM записи журнала — для истории карточки (2.1.3); null — карта одна. */
+    override fun simSlotForAccount(accountId: String?): Int? = simRepo.slotForAccountId(accountId)
+
+    /*
+     * КЛАВИАТУРА ИЗ КОНТАКТОВ (1.6.0, вариант «Б»).
+     *
+     * У контактов та же панель, что у журнала, и кнопка клавиатуры на ней
+     * ведёт в журнал: набор номера живёт там. Журнал открывается заново,
+     * и просьба «открыть клавиатуру» ждёт его здесь — экран забирает её
+     * один раз, при появлении (разбор в MainDialerScreen, ON_START).
+     */
+    @Volatile
+    private var dialpadRequested = false
+
+
+    override fun requestDialpad() {
+        dialpadRequested = true
+    }
+
+    /** Была просьба открыть клавиатуру — true, и просьба снимается. */
+    override fun takeDialpadRequest(): Boolean {
+        val requested = dialpadRequested
+        dialpadRequested = false
+        return requested
+    }
+
+    /**
+     * Кнопки панели для набора действий.
+     *
+     * Если дополнительных нет, поведение прежнее: одно действие,
+     * прямое срабатывание. Если есть — панель показывает и основное,
+     * и дополнительные, чтобы выбор был явным.
+     */
+    /**
+     * Вид прямого действия для подсказки при свайпе.
+     *
+     * Строится один раз на набор настроек: подсказка одинакова
+     * для всех строк и зависит только от выбранного действия.
+     */
+    override fun directActionAppearance(action: SwipeAction): RevealAction? =
+        if (action == SwipeAction.NONE) null
+        else RevealActionFactory.appearanceOnly(action, revealStrings)
+
+    override fun revealActionsFor(
+        primary: SwipeAction,
+        extra: List<SwipeAction>,
+        group: CallLogGroup,
+        sims: List<SimSlot>,
+        /**
+         * Своё выполнение кнопки (раздел SMS, 2.0.2): там «Удалить» удаляет
+         * переписку, а не запись журнала. null — performSwipe, как в журнале.
+         */
+        onAction: ((SwipeAction) -> Unit)?
+    ): List<RevealAction> {
+        // Свайп выключен — выключен целиком, вместе с дополнительными
+        // действиями: иначе панель раскрывалась бы с одними «дополнительными»
+        if (primary == SwipeAction.NONE) return emptyList()
+        if (extra.isEmpty()) return revealActions(primary, group, sims)
+
+        /*
+         * НЕСКОЛЬКО ДЕЙСТВИЙ — ПО КНОПКЕ НА ДЕЙСТВИЕ (1.2.5).
+         *
+         * Первая версия брала первую кнопку из «панели по номерам» каждого
+         * действия. Такие кнопки рассчитаны на выбор номера: одинаковый
+         * синий цвет, общий значок сообщения, подпись — номер. В итоге
+         * SMS, Telegram и WhatsApp на панели выглядели одинаково, а под
+         * значком стоял номер (с телефона, 30.09.2026).
+         *
+         * Теперь у каждого действия своя кнопка: значок и цвет — те же,
+         * что в настройках свайпа, подпись — название действия. Номер
+         * действие выбирает само (handleSwipe): для мессенджеров — тот,
+         * на котором мессенджер у контакта есть.
+         */
+        return (listOf(primary) + extra)
+            .filter { it != SwipeAction.NONE }
+            .distinct()
+            .map { action ->
+                val visual = RevealActionFactory.iconOf(action)
+                val label = app.getString(SettingsCommands.swipeActionLabelRes(action))
+                RevealAction(
+                    label = label,
+                    description = label,
+                    color = visual?.second ?: MessageBlue,
+                    icon = visual?.first,
+                    onClick = { if (onAction != null) onAction(action) else performSwipe(action, group) }
+                )
+            }
+    }
+
+    /**
+     * ВЫЗОВ С ВЫБОРОМ SIM.
+     *
+     * Приоритет:
+     *  1. Явно указанный слот (пользователь нажал кнопку конкретной SIM)
+     *     — используем и ЗАПОМИНАЕМ для этого номера.
+     *  2. Запомненное предпочтение для номера.
+     *  3. Глобальная SIM по умолчанию из настроек.
+     *  4. Ничего — отдаём выбор системе.
+     *
+     * Автоматически SIM по истории НЕ угадываем: молчаливая смена карты
+     * означает звонок с другого номера, а это вопрос денег и того,
+     * какой номер увидит собеседник.
+     */
+    override fun call(number: String, slotIndex: Int) = viewModelScope.launch {
+        val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(number)
+        /*
+         * «Карта для звонков и SMS» (2.9.1): выбрана и вставлена — она главнее
+         * запомненной для номера. Человек сказал «звонить только с этой», и
+         * прежний выбор для отдельного номера не должен увести звонок на вторую.
+         */
+        val outgoing = prefs.defaultSim.first().takeIf { slot ->
+            slot >= 0 && state.value.sims.any { it.slotIndex == slot }
+        }
+
+        val slot = when {
+            slotIndex >= 0 -> {
+                if (prefs.flow(SwitchSetting.REMEMBER_SIM).first()) simPrefs.remember(e164, slotIndex)
+                slotIndex
+            }
+            outgoing != null -> outgoing
+            else -> simPrefs.slotFor(e164)
+                ?: prefs.defaultSim.first().takeIf { it >= 0 }
+                ?: -1
+        }
+        actions.placeCall(number, slot)
+    }
+
+    /**
+     * Нажатие кнопки вызова на клавиатуре.
+     * Если у введённого номера есть совпадение с контактом, у которого
+     * несколько номеров, показываем выбор — иначе звоним сразу.
+     */
+    override fun callFromDialpad(query: String, slotIndex: Int) {
+        if (query.isBlank()) return
+        // 2.1.0: *#06# и *#*#код#*#* — не вызов, а сервисный код (CallActions.handleSecretCode)
+        if (actions.handleSecretCode(query)) {
+            search.onQueryChange("")
+            return
+        }
+        call(query, slotIndex)
+
+        /*
+         * ПОЛЕ ОЧИЩАЕТСЯ ПОСЛЕ НАБОРА.
+         *
+         * ══════════════════════════════════════════════════════════════════
+         * ПОЧЕМУ
+         * ══════════════════════════════════════════════════════════════════
+         * Номер набран, звонок ушёл — держать его в поле незачем.
+         * Хуже того: пока он там, журнал отфильтрован по нему, и после
+         * возврата с экрана вызова человек видит список из одной-двух
+         * записей вместо своей истории.
+         *
+         * Именно так выглядит беда со снимка: поле пустое (клавиатура
+         * успела свернуться), а список остался коротким.
+         */
+        search.onQueryChange("")
+    }
+
+    /**
+     * Собирает варианты номеров абонента для шторки выбора.
+     * Возвращает пустой список, если номер один — тогда шторку показывать
+     * не нужно и звонок идёт сразу.
+     */
+    override suspend fun numberOptionsFor(group: CallLogGroup): List<NumberOption> {
+        val contact = group.contactId?.let { id ->
+            state.value.contacts.firstOrNull { it.id == id }
+        }
+        val numbers = contact?.numbers?.map { it.value to it.label }
+            ?: group.numbers.map { it to null }
+
+        if (numbers.size <= 1) return emptyList()
+
+        // Последний вызов на каждый номер — чтобы показать направление и SIM
+        val lastByNumber = group.entries.groupBy { it.number }
+
+        return numbers.map { (number, label) ->
+            val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(number)
+            val last = lastByNumber[number]?.maxByOrNull { it.date }
+            NumberOption(
+                number = number,
+                label = label,
+                lastWasOutgoing = last?.let { it.type == CallType.OUTGOING },
+                preferredSlot = simPrefs.slotFor(e164),
+                isMostRecent = number == group.number
+            )
+        }
+    }
+
+    /** Мессенджер для группы журнала — разбор у handleSwipe. */
+    private suspend fun openMessenger(action: SwipeAction, group: CallLogGroup) {
+        val contactId = group.contactId ?: state.value.contacts
+            .firstOrNull { c -> c.numbers.any { it.e164 == group.e164 } }?.id
+        val links = contactId?.let { id ->
+            withContext(Dispatchers.IO) { ContactMessengers.linksFor(app, id) }
+        }.orEmpty().filter { it.kind == action }
+        // Номер строки журнала, если на нём мессенджер есть; иначе — любой,
+        // на котором есть; иначе — по номеру, как было
+        val link = links.firstOrNull { it.e164 == group.e164 } ?: links.firstOrNull()
+        if (link != null && ContactMessengers.open(app, link)) return
+        when (action) {
+            SwipeAction.WHATSAPP -> actions.openWhatsApp(group.number)
+            SwipeAction.TELEGRAM -> ExternalApps.telegram(app, group.number)
+            SwipeAction.VIBER -> ExternalApps.viber(app, group.number)
+            else -> Unit
+        }
+    }
+
+    override fun handleSwipe(action: SwipeAction, group: CallLogGroup) = viewModelScope.launch {
+        when (action) {
+            SwipeAction.CALL -> actions.placeCall(group.number)
+            /*
+             * «Позвонить с SIM N» (2.9.8, форум, Bublikov34): карта — в самом действии,
+             * без вопроса. Слот пуст (одна карта, вторую вынули) — звонок по общим
+             * правилам, как обычный «Позвонить»; строка в журнале.
+             */
+            SwipeAction.CALL_SIM1, SwipeAction.CALL_SIM2 -> {
+                val slot = SwipeAction.simSlotOf(action) ?: -1
+                val present = state.value.sims.any { it.slotIndex == slot }
+                if (!present) Logger.i(TAG, "Свайп «с SIM ${slot + 1}»: карты в слоте нет — звонок по общим правилам")
+                call(group.number, if (present) slot else -1)
+            }
+            SwipeAction.SMS -> actions.openSms(group.number)
+            /*
+             * Мессенджеры — через телефонную книгу (1.2.5): открывается чат
+             * на том номере, где мессенджер у контакта есть. Раньше свайп
+             * открывал мессенджер по номеру строки журнала — а это мог быть
+             * городской номер или номер без этого мессенджера. Если строки
+             * книги нет (номер не в контактах), — по номеру, как было.
+             */
+            SwipeAction.WHATSAPP, SwipeAction.TELEGRAM,
+            SwipeAction.VIBER -> openMessenger(action, group)
+
+            /*
+             * Заметка открывается редактором, а не сохраняется молча:
+             * текст пишет человек, и подставить за него нечего.
+             */
+            SwipeAction.ADD_NOTE -> notes.openNoteEditor(group)
+            SwipeAction.SHARE_NUMBER -> ExternalApps.share(app, group.number)
+            /*
+             * Напоминание спрашивает срок, а не ставится молча.
+             *
+             * Раньше оно уходило на час вперёд без подтверждения: человек
+             * не знал, сработало ли, и не мог задать нужное время.
+             * А срок зависит от дела — «освободится через пять минут»
+             * и «позвонить завтра» требуют разного.
+             */
+            SwipeAction.REMIND_CALLBACK -> reminders.requestReminder(group)
+            SwipeAction.EDIT_BEFORE_CALL -> actions.editBeforeCall(group.number)
+            SwipeAction.VIEW_CONTACT -> group.contactId?.let { actions.viewContact(it) }
+            /*
+             * Удаление свайпом. 1.3.0 — после окна «Удалить из журнала?»:
+             * свайп легко сделать случайно, а из системного журнала запись
+             * не вернуть. 1.5.7 — ещё и «Отменить»: из системного журнала
+             * запись уходит, когда сообщение погаснет (deleteGroupsWithUndo).
+             *
+             * 2.1.0: окна больше нет — правило автора 07.11.2026 «выполнить,
+             * а не спрашивать»; от случайного свайпа защищает «Отменить».
+             */
+            SwipeAction.DELETE_FROM_LOG -> deletion.deleteGroupsWithUndo(listOf(group))
+            /*
+             * Блокировка идёт в общие правила, а не в отдельное хранилище.
+             *
+             * Раньше свайп писал в BlockListStore — легаси-хранилище
+             * на DataStore, которое нигде больше не читалось. Номер,
+             * заблокированный свайпом, не появлялся в списке блокировки
+             * и не участвовал в фильтрации входящих: функция выглядела
+             * рабочей и не работала.
+             */
+            // Блокировка идёт через единый контроллер: раньше свайп писал
+            // в отдельное хранилище, которое нигде не читалось, и номер
+            // не появлялся ни в списке, ни в фильтрации
+            SwipeAction.BLOCK_NUMBER -> viewModelScope.launch {
+                blocking.block(group.e164)
+                // Блокировка обратима, и человек должен об этом узнать
+                // сразу: искать способ разблокировать в настройках
+                // через минуту — уже поздно
+                notify(
+                    R.string.msg_blocked,
+                    group.displayName ?: PhoneFormatter.format(group.number)
+                ) {
+                    viewModelScope.launch {
+                        blockedCallLog.forget(group.e164)
+                        blocking.removeRule(group.e164)
+                        // Пометка о блокировке снимается с записи сразу
+                        refresh()
+                    }
+                }
+            }
+            SwipeAction.EMAIL -> {
+                val email = state.value.contacts
+                    .firstOrNull { c -> c.numbers.any { it.e164 == group.e164 } }
+                    ?.emails?.firstOrNull()
+                email?.let { openEmail(it) }
+            }
+            // Копирование делает то же, что пункт в шторке: обе точки
+            // ведут в один метод, чтобы не разойтись при правках
+            SwipeAction.COPY_NUMBER -> contacts.copyNumber(group.number)
+
+            SwipeAction.NONE -> Unit
+        }
+    }
+
+
+
+
+
+
+
+
+    /**
+     * Кнопки для раскрывающейся панели свайпа.
+     * Строки берутся из ресурсов через контекст приложения: фабрика
+     * не зависит от Compose и потому тестируема.
+     */
+    override fun revealActions(
+        action: SwipeAction,
+        group: CallLogGroup,
+        sims: List<SimSlot>
+    ): List<RevealAction> {
+        val contact = group.contactId?.let { id ->
+            state.value.contacts.firstOrNull { it.id == id }
+        }
+        val numbers = contact?.numbers?.map { it.value } ?: group.numbers
+        val labels = contact?.numbers?.map { it.label } ?: numbers.map { null }
+
+        return RevealActionFactory.build(
+            action = action,
+            numbers = numbers,
+            labels = labels,
+            sims = sims,
+            strings = revealStrings,
+            onCall = { number, slot -> call(number, slot) },
+            onSms = { openSms(it) },
+            onMessenger = { ExternalApps.whatsapp(app, it) },
+            onSimple = { handleSwipe(it, group) }
+        )
+    }
+
+    /** Локализованные строки для панели свайпа. */
+    private val revealStrings = AndroidRevealStrings(app)
+
+
+    /** Открыть SMS-приложение по умолчанию. Своих SMS приложение не отправляет. */
+    override fun openSms(number: String) = ExternalApps.sms(app, number)
+
+    /** SMS с выбранной SIM — подсказкой приложению сообщений (1.7.0, ExternalApps.smsFromSim). */
+    override fun openSmsFromSim(number: String, sim: com.ogneliss.dialer.data.SimSlot) =
+        ExternalApps.smsFromSim(app, number, sim.subscriptionId, sim.slotIndex)
+
+    // ── Выбор SIM для действия свайпа ──────────────────────────────────────
+
+    /*
+     * Здесь жила «SIM для действий свайпа» (swipeSimMode). 2.9.11: убрана — карта
+     * в самом действии («Позвонить с SIM 1/2»), сохранённый выбор перенесён
+     * в свайпы (SwipeSimMigration). Кнопка-трубка в строке — handsetAction.
+     */
+
+    /**
+     * ЧЕМ ЗВОНИТ КНОПКА-ТРУБКА В СТРОКЕ ЖУРНАЛА И КОНТАКТОВ (2.9.11).
+     *
+     * Трубка идёт тем же путём, что свайп вызова (два способа сделать одно
+     * не должны давать разное). До 2.9.11 обоих вела «SIM для действий свайпа»;
+     * её выбор теперь в свайпах, и трубка берёт карту оттуда же:
+     *  - звонящие свайпы журнала — только «Позвонить с SIM N» (одна карта) — с неё;
+     *  - есть «Позвонить» или свайпы на разные карты — как «Позвонить»: при двух
+     *    картах спросить. Молча выбрать одну из двух нельзя — это звонок с другого
+     *    номера (см. call);
+     *  - выбрана «Карта для звонков и SMS» — «Позвонить»: call возьмёт её.
+     */
+    override fun handsetAction(): SwipeAction {
+        val s = settings.settingsState.value
+        if (s.outgoingSim != com.ogneliss.dialer.settings.OutgoingSim.ASK) return SwipeAction.CALL
+        return SwipeAction.handsetCall(s.swipeRight, s.swipeLeft)
+    }
+
+    /**
+     * Запрос выбора SIM.
+     *
+     * Живёт во ViewModel, а не в экране: выбор открывается из журнала,
+     * контактов, карточки, карточек действий, заметок, напоминаний —
+     * а показывает его один хозяин — окно SimChoiceOverlay в RootScreen.
+     * Держать состояние в каждом экране значило бы разное поведение
+     * и два окна сразу, когда журнал и контакты на экране вместе.
+     */
+    private val _simRequest = MutableStateFlow<SimRequest?>(null)
+    override val simRequest: StateFlow<SimRequest?> = _simRequest
+
+    override fun dismissSimRequest() { _simRequest.value = null }
+
+    /**
+     * ВЫБОР SIM ДОЛГИМ НАЖАТИЕМ — ИЗ ЛЮБОГО МЕСТА (1.8.0).
+     *
+     * Автор: «не на всех кнопках звонка и сообщений можно выбрать
+     * сим-карту» и «окно выбора не учитывает действие». Теперь любая кнопка
+     * звонка или SMS по долгому нажатию зовёт сюда, а окно знает, для чего
+     * карта: звонок — зелёная трубка и запоминание за номером, SMS —
+     * синий конверт и пояснение, что карта — подсказка приложению сообщений.
+     *
+     * Одна карта — выбирать нечего: действие выполняется сразу, как касание.
+     */
+    override fun chooseSim(number: String, action: SimAction, displayName: String?) {
+        // 2.9.1: выбрана «Карта для звонков и SMS» — окна выбора нет, сразу с неё
+        val sims = SimCallPlan.outgoing(state.value.sims, settings.settingsState.value.outgoingSim.slot)
+        if (sims.size < 2) {
+            val only = sims.singleOrNull()?.takeIf { state.value.sims.size > 1 }
+            when {
+                // Без слота: call() сам возьмёт выбранную карту и не запишет её номеру
+                action == SimAction.CALL -> call(number)
+                only != null -> openSmsFromSim(number, only)
+                else -> openSms(number)
+            }
+            return
+        }
+        val e164 = PhoneFormatter.toE164(number)
+        val contact = state.value.contacts.firstOrNull { c -> c.numbers.any { it.e164 == e164 } }
+        // Оператор номера — тот же разбор, что у строки журнала; из кэша, если он там есть
+        val info = state.value.numberInfo[e164] ?: numberInfoRepo.describe(number, contact != null)
+        viewModelScope.launch {
+            val remembers = action == SimAction.CALL && prefs.flow(SwitchSetting.REMEMBER_SIM).first()
+            _simRequest.value = SimRequest(
+                displayName = displayName?.takeIf { it.isNotBlank() }
+                    ?: contact?.displayName
+                    ?: PhoneFormatter.format(number),
+                number = number,
+                sims = sims,
+                action = action,
+                photoUri = contact?.photoUri,
+                contactName = contact?.displayName,
+                numberOperator = info.operatorHint,
+                remembers = remembers,
+                onChosen = { slot ->
+                    when (action) {
+                        SimAction.CALL -> call(number, slot)
+                        SimAction.SMS -> sims.firstOrNull { it.slotIndex == slot }
+                            ?.let { openSmsFromSim(number, it) }
+                    }
+                }
+            )
+        }
+    }
+
+    /**
+     * ВЫПОЛНЕНИЕ ДЕЙСТВИЯ СВАЙПА.
+     *
+     * Номер берётся от ПОСЛЕДНЕГО вызова в карточке: свайп по записи
+     * журнала продолжает разговор, который в ней записан, а не открывает
+     * выбор из всех номеров абонента.
+     *
+     * При двух активных картах «Позвонить» поднимает выбор карты — только
+     * это действие: у «Позвонить с SIM N» карта в самом действии (2.9.11:
+     * отдельной «SIM для действий свайпа» больше нет), а SMS отправляет
+     * приложение сообщений, и карту выбирает оно.
+     */
+    /**
+     * @param onBeforeDialog вызывается перед показом диалога выбора SIM
+     *        Нужен, чтобы строка вернулась на место: диалог перекрывает
+     *        экран, и сдвинутая под ним карточка остаётся сдвинутой,
+     *        когда диалог закроется.
+     */
+    override fun performSwipe(
+        action: SwipeAction,
+        group: CallLogGroup,
+        onBeforeDialog: () -> Unit
+    ) {
+        // Первый свайп сделан — подсказка о свайпах больше не нужна (2.2.2)
+        if (action != SwipeAction.NONE) viewModelScope.launch { prefs.setSwipeHintDone() }
+        /*
+         * Номер скрыт (2.6.0, NumberPresentation): звонить, писать, отмечать,
+         * заносить в книгу некуда — такой свайп ничего не делает. Убрать из
+         * журнала можно, как любую запись.
+         */
+        if (group.presentation.hidden && action != SwipeAction.DELETE_FROM_LOG) {
+            Logger.d(TAG, "Свайп ${action.key} по вызову без номера — пропущен")
+            return
+        }
+        val needsSim = action == SwipeAction.CALL
+        // 2.9.1: выбрана «Карта для звонков и SMS» — карта одна, без вопроса
+        val sims = SimCallPlan.outgoing(state.value.sims, settings.settingsState.value.outgoingSim.slot)
+
+        if (!needsSim || sims.size <= 1) {
+            handleSwipe(action, group)
+            return
+        }
+
+        /*
+         * «Карта по номеру» (2.9.11): есть правило для номера — звоним без окна выбора.
+         * Через call(): запомненная для номера карта главнее правила (разбор у
+         * SimRouter), иначе CallActions.placeCall спросит SimRouter. Выбрать другую
+         * карту — долгим нажатием на трубку, как раньше.
+         */
+        if (simRouter.ruleSlot(group.number) != null) {
+            call(group.number)
+            return
+        }
+        // Сначала возвращаем строку, потом показываем выбор
+        onBeforeDialog()
+        chooseSim(group.number, SimAction.CALL, group.displayName)
+    }
+
+
+
+
+    /**
+     * Написать на адрес из карточки.
+     *
+     * Тот же путь, что у свайпа «письмо»: один метод на обе точки входа,
+     * чтобы поведение не разошлось при правках.
+     *
+     * 2.1.0: почтового приложения нет — было «Почтовое приложение
+     * не найдено», стало — адрес молча копируется (запасной путь по правилу
+     * автора 07.11.2026): его можно вставить туда, откуда человек пишет.
+     */
+    override fun openEmail(address: String) {
+        if (!actions.openEmail(address)) {
+            Logger.i(TAG, "Почтового приложения нет — адрес скопирован")
+            contacts.copyEmail(address)
+        }
+    }
+
+    /**
+     * Долгое нажатие цифры на клавиатуре.
+     *
+     * @return true, если вызов начат; false — слот пуст и нужно предложить
+     *         назначить контакт
+     */
+    override suspend fun dialSpeedDial(digit: Int): Boolean {
+        val entry = speedDialStore.get(digit) ?: return false
+        call(entry.number)
+        return true
+    }
+}
+
+
+/** Тег журнала — прежний, «DialerVM»: строки в журнале разработчика не меняются. */
+private const val TAG = "DialerVM"

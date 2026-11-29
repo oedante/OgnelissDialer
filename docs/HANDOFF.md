@@ -12,6 +12,19 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 29.11.2026 — 2.9.18 (113): техдолг, этап 4б — DialerViewModel по частям, вторая половина
+
+Разбор — `docs/RELEASE_NOTES_2.9.18.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — этап 5: InCallActivity, затем
+SubscriberScreen, MainDialerScreen, Prefs, ContactsScreen). `ui/DialerViewModel.kt` — 264 строки из 3756, 5 зависимостей:
+координатор (выбор с перестройкой журнала, типы для экранов, уборка). Новые части `ui/vm`: JournalPart (чтение журнала,
+догрузка, подписи, SIM, положение списков), SearchPart, RowsPart, DeletionPart, DialingPart (звонок, свайпы, окно SIM,
+быстрый набор), OwnNumberPart; `CallActionsHolder` — один `CallActions` на VM и части. Осторожно: в части со своим
+`refresh(force)` голое `refresh()` Kotlin связывает с `VmPart.refresh()` (через VmContext) — в JournalPart все вызовы
+явно `refresh(force = true)`. Страховка — `DialerViewModelJournalTest` (7), написан до переноса; общие помощники тестов
+VM — `DialerViewModelTestBase` (ожидание сдвигает часы главного потока Robolectric).
+Проверки: 920 unit-тестов без ошибок; снимки 42 маршрутов — побайтно, кроме «О приложении» (версия); release без
+предупреждений, 8,50 МБ; lint — 178; Compose — 85/499/188; audit.py, prebuild — 0. На телефоне не проверено.
+
 ## 29.11.2026 — 2.9.17 (112): техдолг, этап 4а — DialerViewModel по частям, первая половина
 
 Разбор — `docs/RELEASE_NOTES_2.9.17.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 4б: журнал, поиск, строки,

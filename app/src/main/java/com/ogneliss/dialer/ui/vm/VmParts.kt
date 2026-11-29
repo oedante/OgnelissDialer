@@ -5,12 +5,12 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 
 /**
- * ЧАСТИ DialerViewModel ОДНИМ НАБОРОМ (2.9.17, техдолг, этап 4).
+ * ЧАСТИ DialerViewModel ОДНИМ НАБОРОМ (2.9.17–2.9.18, техдолг, этап 4).
  *
  * VM реализует интерфейсы частей делегированием (`ArchiveActions by parts.archive`),
  * а делегат должен быть известен уже в заголовке класса — то есть прийти
- * в конструктор. Набор — один параметр вместо девяти: конструктор VM и так
- * длинный (аудит: «30 зависимостей»), а зависимости разделов теперь у частей.
+ * в конструктор. Набор — один параметр вместо пятнадцати: зависимости разделов
+ * теперь у частей (аудит: «30 зависимостей» у VM).
  *
  * Всё @ViewModelScoped: у каждой VM свои части и один общий VmContext.
  */
@@ -19,6 +19,7 @@ import javax.inject.Inject
 @ViewModelScoped
 class VmParts @Inject constructor(
     val ctx: VmContext,
+    val callActions: CallActionsHolder,
     val swipe: SwipeSettingsPart,
     val archive: ArchivePart,
     val settings: SettingsPart,
@@ -27,5 +28,12 @@ class VmParts @Inject constructor(
     val reminders: RemindersPart,
     val blocking: BlockingPart,
     val contacts: ContactsPart,
-    val tools: ToolsPart
+    val tools: ToolsPart,
+    // 2.9.18 (этап 4б)
+    val journal: JournalPart,
+    val search: SearchPart,
+    val rows: RowsPart,
+    val deletion: DeletionPart,
+    val dialing: DialingPart,
+    val ownNumber: OwnNumberPart
 )

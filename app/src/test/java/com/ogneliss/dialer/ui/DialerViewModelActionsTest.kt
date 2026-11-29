@@ -43,78 +43,11 @@ import org.robolectric.shadows.ShadowLooper
  * что легло в настройки и базы, какое сообщение с «Отменить» ушло и что
  * делает сама отмена. Написан и прогнан на коде ДО переноса; после — без правок.
  *
- * VM — настоящая, из Hilt (как в приложении). Содержимое окна заменено пустым:
- * иначе поток сообщений собирал бы RootScreen, а не тест.
+ * VM — настоящая, из Hilt; помощники — DialerViewModelTestBase (2.9.18).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
-class DialerViewModelActionsTest {
-
-    @get:Rule val rule = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
-
-    private lateinit var vm: DialerViewModel
-    private val scope = CoroutineScope(Dispatchers.Main.immediate)
-    private val messages = mutableListOf<DialerViewModel.UserMessage>()
-
-    @Before
-    fun setUp() {
-        rule.activity.runOnUiThread { rule.activity.setContent { } }
-        vm = ViewModelProvider(rule.activity)[DialerViewModel::class.java]
-        scope.launch { vm.messages.collect { messages += it } }
-        idle()
-    }
-
-    @After
-    fun tearDown() {
-        val reset = Job()
-        scope.launch { vm.prefs.resetAll(); reset.complete() }
-        await("сброс настроек") { reset.isCompleted }
-        scope.cancel()
-    }
-
-    // ── Помощники: всё ждём, прокручивая главный поток (VM живёт на нём) ────
-
-    private fun idle() {
-        repeat(3) { ShadowLooper.idleMainLooper(); Thread.sleep(5) }
-    }
-
-    private fun await(what: String, timeoutMs: Long = 5_000, ok: () -> Boolean) {
-        val end = System.currentTimeMillis() + timeoutMs
-        while (true) {
-            ShadowLooper.idleMainLooper()
-            if (ok()) return
-            if (System.currentTimeMillis() > end) fail("не дождались: $what")
-            Thread.sleep(10)
-        }
-    }
-
-    /** Поток с подпиской «пока смотрят» — держим подписчика, пока идёт проверка. */
-    private fun keep(flow: Flow<*>): Job = scope.launch { flow.collect { } }
-
-    /** Вызов suspend-функции VM из теста. */
-    private fun <T> call(block: suspend () -> T): T {
-        var result: Result<T>? = null
-        scope.launch { result = runCatching { block() } }
-        await("вызов") { result != null }
-        return result!!.getOrThrow()
-    }
-
-    private fun lastMessage(): DialerViewModel.UserMessage {
-        await("сообщение") { messages.isNotEmpty() }
-        return messages.last()
-    }
-
-    private fun group(number: String, id: Long) = CallLogGroup(
-        key = "g$id", lastCallId = id, number = number, e164 = number,
-        displayName = null, photoUri = null, contactId = null,
-        lastType = CallType.INCOMING, lastDate = 1_000, durationSec = 0,
-        count = 1, incomingCount = 1, outgoingCount = 0, missedCount = 0,
-        rejectedCount = 0, totalDurationSec = 0, numbers = listOf(number),
-        subscriptionLabel = null, subscriptionId = null,
-        entries = listOf(
-            CallLogEntry(id, number, number, null, null, CallType.INCOMING, 1_000, 0, null, null)
-        )
-    )
+class DialerViewModelActionsTest : DialerViewModelTestBase() {
 
     // ── Архив и закрепление переписок, архив журнала ───────────────────────
 
