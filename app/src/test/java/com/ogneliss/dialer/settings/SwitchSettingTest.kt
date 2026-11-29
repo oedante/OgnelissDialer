@@ -85,7 +85,7 @@ class SwitchSettingTest {
         // Плашку входящего — отдельно: умолчание зависит от прошивки (IncomingCallAccess)
         assertEquals("incoming_banner", SwitchSetting.INCOMING_BANNER.prefKey.name)
         // Новые после 2.9.13 — со своими умолчаниями
-        val added = mapOf("call_notification_number_type" to true)
+        val added = mapOf("call_notification_number_type" to true, "lock_portrait" to false)
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15)
         listOf("merge_calls").forEach { assertEquals(it, null, SwitchSetting.of(it)) }
@@ -124,6 +124,17 @@ class SwitchSettingTest {
         assertFalse(SmsSettings.deliveryReports(app))
         assertFalse(SmsSettings.notificationsOff(app))
         assertFalse(prefs.flow(SwitchSetting.SMS_NOTIFICATIONS_OFF).first())
+    }
+
+    @Test
+    fun `копия «Не поворачивать экран» пишется и сбрасывается`() = runBlocking {
+        // Окна читают её до первого кадра (OrientationLock, 2.9.16)
+        assertFalse(com.ogneliss.dialer.util.OrientationLock.isOn(app))
+        prefs.set(SwitchSetting.LOCK_PORTRAIT, true)
+        assertTrue(com.ogneliss.dialer.util.OrientationLock.isOn(app))
+        prefs.resetAll()
+        assertFalse(com.ogneliss.dialer.util.OrientationLock.isOn(app))
+        assertFalse(prefs.flow(SwitchSetting.LOCK_PORTRAIT).first())
     }
 
     @Test

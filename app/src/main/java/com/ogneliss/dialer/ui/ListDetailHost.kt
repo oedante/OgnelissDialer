@@ -1,0 +1,118 @@
+package com.ogneliss.dialer.ui
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import com.ogneliss.dialer.ui.theme.Space
+import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.ogneliss.dialer.ui.adaptive.ProvidePaneLayout
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.ogneliss.dialer.ui.adaptive.LayoutMode
+import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
+import com.ogneliss.dialer.ui.screens.SubscriberScreen
+
+/**
+ * Правая половина, пока запись не выбрана: значок на месте будущей
+ * карточки. Пустая панель выглядела бы недогруженным экраном.
+ *
+ * 2.1.0: без подписи «Выберите вызов, чтобы увидеть здесь карточку» —
+ * правило автора 07.11.2026, пояснений не показываем; значок остался.
+ */
+@Composable
+private fun DetailPlaceholder() {
+    Column(
+        Modifier.fillMaxSize().padding(Space.xxl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            OgnelissIcons.Person,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(48.dp)
+        )
+    }
+}
+
+
+/**
+ * «СПИСОК — ПОДРОБНОСТИ» НА ПЛАНШЕТЕ ДЛЯ ЛЮБОГО СПИСКА С КАРТОЧКАМИ.
+ *
+ * ══════════════════════════════════════════════════════════════════════════
+ * ЗАЧЕМ ОБЩИЙ
+ * ══════════════════════════════════════════════════════════════════════════
+ * Журнал получил раскладку «список слева, карточка справа» первым.
+ * Контакты, заметки и напоминания — такие же списки, из которых
+ * открывается та же карточка абонента. Копировать раскладку четыре раза
+ * значило бы четыре места, где она однажды разойдётся.
+ *
+ * Экран-список получает функцию openCard и зовёт её, как раньше звал
+ * переход на карточку. Что она сделает — решает этот компонент:
+ * на планшете покажет карточку справа, на телефоне — перейдёт на экран
+ * карточки, как всегда.
+ *
+ * Каждая половина — со своей раскладкой по своей ширине
+ * (ProvidePaneLayout): для списка половина планшета — это раскладушка.
+ *
+ * ── enabled ────────────────────────────────────────────────────────────────
+ * false — всегда как на телефоне. Нужен контактам в режиме выбора:
+ * там касание выбирает контакт, и правая панель стояла бы пустой.
+ */
+@Composable
+internal fun ListDetailHost(
+    vm: DialerViewModel,
+    nav: androidx.navigation.NavController,
+    enabled: Boolean = true,
+    list: @Composable (openCard: (String) -> Unit) -> Unit
+) {
+    val listDetail = enabled && LocalWindowLayout.current.mode == LayoutMode.TABLET
+    var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val openCard: (String) -> Unit = { key ->
+        if (listDetail) selectedKey = key
+        // Ключ кодируется: в нём бывают символы, недопустимые в маршруте
+        else nav.navigate("subscriber/" + android.net.Uri.encode(key))
+    }
+
+    if (!listDetail) {
+        list(openCard)
+    } else {
+        // Две панели — под строкой состояния, как до 1.5.8: фото карточки
+        // справа не уходит под часы, которые стоят над журналом слева
+        Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                ProvidePaneLayout { list(openCard) }
+            }
+            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                ProvidePaneLayout {
+                    val key = selectedKey
+                    if (key == null) {
+                        DetailPlaceholder()
+                    } else {
+                        // key(): у каждого абонента своё состояние карточки —
+                        // прокрутка, открытые диалоги
+                        androidx.compose.runtime.key(key) {
+                            SubscriberScreen(
+                                groupKey = key,
+                                vm = vm,
+                                onOpenBlockLists = { nav.navigate("blocklists") },
+                                onBack = { selectedKey = null },
+                                showBack = false
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

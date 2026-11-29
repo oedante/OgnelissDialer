@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import com.ogneliss.dialer.sms.SmsSettings
 import com.ogneliss.dialer.util.IncomingCallAccess
+import com.ogneliss.dialer.util.OrientationLock
 
 /**
  * ПЕРЕКЛЮЧАТЕЛИ НАСТРОЕК — ОДНО ОПИСАНИЕ НА КАЖДЫЙ (2.9.14, техдолг, этап 2).
@@ -47,8 +48,9 @@ enum class SwitchSetting(
     /** Ключ в DataStore. */
     storageKey: String = key,
     /**
-     * Копия значения в SmsSettings (SharedPreferences): приёмник SMS решает сразу,
-     * без чтения DataStore (2.0.0, 2.8.6). Пишется при каждой записи и при сбросе.
+     * Копия значения в SharedPreferences — для тех, кто решает сразу, без чтения
+     * DataStore: приёмник SMS (SmsSettings, 2.0.0, 2.8.6), окна до первого кадра
+     * (OrientationLock, 2.9.16). Пишется при каждой записи и при сбросе.
      */
     val mirror: ((Context, Boolean) -> Unit)? = null
 ) {
@@ -60,6 +62,14 @@ enum class SwitchSetting(
     BUTTON_LABELS("button_labels", { true }),
     /** Отдельные значки «SMS» и «Контакты» (2.6.0): повторяет то, что хранит Android. */
     SECTION_ICONS("section_icons", { false }),
+    /**
+     * «Не поворачивать экран» (2.9.16, форум 4PDA, lir44). Копия — в OrientationLock:
+     * окнам ориентация нужна до первого кадра, без ожидания DataStore.
+     */
+    LOCK_PORTRAIT(
+        "lock_portrait", { false },
+        mirror = { c, v -> OrientationLock.put(c, v) }
+    ),
 
     // ── Журнал и контакты ───────────────────────────────────────────────────
     /** Цветные стрелки вызовов (2.7.0; 2.8.9 — по умолчанию вкл.). Разбор — CallArrowColor. */

@@ -1,0 +1,108 @@
+<ru-RU>
+• Новая настройка «Не поворачивать экран» в «Оформлении»: приложение и экран вызова всегда вертикально, даже если в системе включён автоповорот.
+• Переходы между экранами устроены внутри проще — меньше мест для ошибок.
+</ru-RU>
+<ar>
+• إعداد جديد «عدم تدوير الشاشة» في «المظهر»: التطبيق وشاشة المكالمة عموديان دائمًا، حتى مع تشغيل التدوير التلقائي في النظام.
+• أصبح التنقل بين الشاشات أبسط من الداخل — أماكن أقل للأخطاء.
+</ar>
+<cs-CZ>
+• Nové nastavení „Neotáčet obrazovku“ ve „Vzhledu“: aplikace i obrazovka hovoru zůstávají na výšku, i když je v systému zapnuté automatické otáčení.
+• Přechody mezi obrazovkami jsou uvnitř jednodušší — méně míst pro chyby.
+</cs-CZ>
+<da-DK>
+• Ny indstilling »Drej ikke skærmen« under »Udseende«: appen og opkaldsskærmen står altid lodret, selv med automatisk rotation slået til i systemet.
+• Skift mellem skærme er enklere indeni — færre steder for fejl.
+</da-DK>
+<de-DE>
+• Neue Einstellung „Bildschirm nicht drehen“ unter „Darstellung“: App und Anrufbildschirm bleiben immer hochkant, auch wenn die automatische Drehung im System an ist.
+• Die Navigation zwischen Bildschirmen ist intern einfacher aufgebaut — weniger Stellen für Fehler.
+</de-DE>
+<en-US>
+• New “Don't rotate the screen” setting in Appearance: the app and the call screen stay upright, even with auto-rotate on in the system.
+• Navigation between screens is simpler inside — fewer places for bugs.
+</en-US>
+<es-ES>
+• Nuevo ajuste «No girar la pantalla» en «Apariencia»: la app y la pantalla de llamada siempre en vertical, aunque la rotación automática esté activada en el sistema.
+• La navegación entre pantallas es más simple por dentro: menos sitios para errores.
+</es-ES>
+<fi-FI>
+• Uusi asetus ”Älä käännä näyttöä” kohdassa ”Ulkoasu”: sovellus ja puhelunäkymä pysyvät pystyssä, vaikka automaattinen kierto olisi järjestelmässä päällä.
+• Siirtymät näkymien välillä ovat sisältä yksinkertaisempia — vähemmän paikkoja virheille.
+</fi-FI>
+<fr-FR>
+• Nouveau réglage « Ne pas faire pivoter l'écran » dans « Apparence » : l'app et l'écran d'appel restent à la verticale, même avec la rotation automatique activée dans le système.
+• La navigation entre les écrans est plus simple en interne — moins d'endroits pour les erreurs.
+</fr-FR>
+<hi-IN>
+• «दिखावट» में नई सेटिंग «स्क्रीन न घुमाएँ»: ऐप और कॉल स्क्रीन हमेशा सीधी रहती हैं, भले ही सिस्टम में ऑटो-रोटेट चालू हो।
+• स्क्रीनों के बीच नेविगेशन अंदर से सरल — गलतियों की कम जगहें।
+</hi-IN>
+<hu-HU>
+• Új beállítás a „Megjelenés” alatt: „Ne forgassa a képernyőt” — az alkalmazás és a hívásképernyő mindig álló, akkor is, ha a rendszerben be van kapcsolva az automatikus forgatás.
+• A képernyők közötti váltás belül egyszerűbb — kevesebb hely a hibáknak.
+</hu-HU>
+<id>
+• Pengaturan baru “Jangan putar layar” di Tampilan: aplikasi dan layar panggilan selalu tegak, meski putar otomatis aktif di sistem.
+• Navigasi antarlayar lebih sederhana di dalam — lebih sedikit tempat untuk bug.
+</id>
+<it-IT>
+• Nuova impostazione «Non ruotare lo schermo» in «Aspetto»: l'app e la schermata di chiamata restano sempre in verticale, anche con la rotazione automatica attiva nel sistema.
+• La navigazione tra le schermate è più semplice all'interno: meno punti per gli errori.
+</it-IT>
+<iw-IL>
+• הגדרה חדשה „לא לסובב את המסך” ב„מראה”: האפליקציה ומסך השיחה תמיד לאורך, גם כשהסיבוב האוטומטי מופעל במערכת.
+• המעבר בין המסכים פשוט יותר מבפנים — פחות מקומות לטעויות.
+</iw-IL>
+<ja-JP>
+• 「外観」に新しい設定「画面を回転しない」を追加しました。システムで自動回転がオンでも、アプリと通話画面は常に縦向きです。
+• 画面間の移動の内部構造を簡素化し、不具合の起きる箇所を減らしました。
+</ja-JP>
+<ko-KR>
+• 「모양」에 새 설정 「화면 회전 안 함」을 추가했습니다. 시스템에서 자동 회전이 켜져 있어도 앱과 통화 화면은 항상 세로입니다.
+• 화면 간 이동의 내부 구조를 단순화해 오류가 생길 곳을 줄였습니다.
+</ko-KR>
+<nl-NL>
+• Nieuwe instelling ‘Scherm niet draaien’ bij ‘Weergave’: de app en het oproepscherm blijven staand, ook als automatisch draaien in het systeem aan staat.
+• Navigatie tussen schermen is vanbinnen eenvoudiger — minder plekken voor fouten.
+</nl-NL>
+<no-NO>
+• Ny innstilling «Ikke roter skjermen» under «Utseende»: appen og anropsskjermen står alltid loddrett, selv med automatisk rotering slått på i systemet.
+• Navigasjonen mellom skjermene er enklere innvendig — færre steder for feil.
+</no-NO>
+<pl-PL>
+• Nowe ustawienie „Nie obracaj ekranu” w „Wyglądzie”: aplikacja i ekran połączenia zawsze w pionie, nawet gdy w systemie włączony jest autoobrót.
+• Przejścia między ekranami są prostsze w środku — mniej miejsc na błędy.
+</pl-PL>
+<pt-BR>
+• Nova opção “Não girar a tela” em Aparência: o app e a tela de chamada ficam sempre na vertical, mesmo com a rotação automática ligada no sistema.
+• A navegação entre telas ficou mais simples por dentro — menos lugares para erros.
+</pt-BR>
+<ro>
+• Setare nouă „Nu roti ecranul” în „Aspect”: aplicația și ecranul de apel rămân mereu verticale, chiar dacă rotirea automată e activă în sistem.
+• Navigarea între ecrane e mai simplă în interior — mai puține locuri pentru erori.
+</ro>
+<sk>
+• Nové nastavenie „Neotáčať obrazovku“ vo „Vzhľade“: aplikácia aj obrazovka hovoru zostávajú na výšku, aj keď je v systéme zapnuté automatické otáčanie.
+• Prechody medzi obrazovkami sú vnútri jednoduchšie — menej miest pre chyby.
+</sk>
+<sv-SE>
+• Ny inställning ”Rotera inte skärmen” under ”Utseende”: appen och samtalsskärmen står alltid upprätt, även med automatisk rotering på i systemet.
+• Navigeringen mellan skärmar är enklare inuti — färre ställen för fel.
+</sv-SE>
+<th>
+• การตั้งค่าใหม่ «ไม่หมุนหน้าจอ» ใน «รูปลักษณ์»: แอปและหน้าจอการโทรอยู่ในแนวตั้งเสมอ แม้เปิดหมุนอัตโนมัติในระบบไว้
+• การเปลี่ยนหน้าจอภายในเรียบง่ายขึ้น — จุดที่เกิดข้อผิดพลาดน้อยลง
+</th>
+<tr-TR>
+• “Görünüm”de yeni ayar “Ekranı döndürme”: sistemde otomatik döndürme açık olsa bile uygulama ve arama ekranı hep dikey kalır.
+• Ekranlar arası geçiş içeride daha sade — hatalar için daha az yer.
+</tr-TR>
+<vi>
+• Cài đặt mới «Không xoay màn hình» trong «Giao diện»: ứng dụng và màn hình cuộc gọi luôn dọc, kể cả khi hệ thống bật tự động xoay.
+• Điều hướng giữa các màn hình bên trong gọn hơn — ít chỗ phát sinh lỗi hơn.
+</vi>
+<zh-CN>
+• “外观”中新增设置“不旋转屏幕”：即使系统开启了自动旋转，应用和通话界面也始终保持竖屏。
+• 屏幕之间跳转的内部结构更简单，出错的地方更少。
+</zh-CN>

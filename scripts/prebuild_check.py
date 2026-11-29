@@ -1247,30 +1247,34 @@ for path in kt_files():
 # в каждом вызове из RootScreen. Значение по умолчанию null удобно
 # для превью, но молча выключает функцию в приложении.
 
-root_path = os.path.join(SRC, 'com', 'ogneliss', 'dialer', 'ui', 'RootScreen.kt')
-if os.path.exists(root_path):
-    root_src = open(root_path, encoding='utf-8').read()
+# 2.9.16 (техдолг, этап 3): экраны вызываются из графов ui/navigation, а не из RootScreen
+nav_dir = os.path.join(SRC, 'com', 'ogneliss', 'dialer', 'ui', 'navigation')
+nav_files = sorted(os.path.join(nav_dir, f) for f in os.listdir(nav_dir) if f.endswith('.kt')) \
+    if os.path.isdir(nav_dir) else []
+# Параметры берутся по балансу скобок: в них есть типы вроде
+# `(() -> Unit)?`, и простое «до первой закрывающей» обрезало
+# список на середине — первая версия проверки не нашла ни одного
+# экрана и потому молчала
+swipe_screens = []
+for path in kt_files():
+    src = open(path, encoding='utf-8').read()
+    for m in re.finditer(r'fun (\w+Screen)\(', src):
+        depth = 0
+        params = ''
+        for i in range(m.end() - 1, len(src)):
+            if src[i] == '(':
+                depth += 1
+            elif src[i] == ')':
+                depth -= 1
+                if depth == 0:
+                    params = src[m.end():i]
+                    break
+        if 'onSwipePrevious' in params:
+            swipe_screens.append(m.group(1))
 
-    # Параметры берутся по балансу скобок: в них есть типы вроде
-    # `(() -> Unit)?`, и простое «до первой закрывающей» обрезало
-    # список на середине — первая версия проверки не нашла ни одного
-    # экрана и потому молчала
-    swipe_screens = []
-    for path in kt_files():
-        src = open(path, encoding='utf-8').read()
-        for m in re.finditer(r'fun (\w+Screen)\(', src):
-            depth = 0
-            params = ''
-            for i in range(m.end() - 1, len(src)):
-                if src[i] == '(':
-                    depth += 1
-                elif src[i] == ')':
-                    depth -= 1
-                    if depth == 0:
-                        params = src[m.end():i]
-                        break
-            if 'onSwipePrevious' in params:
-                swipe_screens.append(m.group(1))
+for root_path in nav_files:
+    root_src = open(root_path, encoding='utf-8').read()
+    root_name = os.path.basename(root_path)
 
     for name in swipe_screens:
         for call in re.finditer(r'(?<![\w.])' + name + r'\(', root_src):
@@ -1287,7 +1291,7 @@ if os.path.exists(root_path):
             args = root_src[call.start():end]
             if 'onSwipePrevious' not in args:
                 line = root_src[:call.start()].count('\n') + 1
-                problems['Экрану не передан свайп'].append(f'RootScreen.kt:{line} — {name}')
+                problems['Экрану не передан свайп'].append(f'{root_name}:{line} — {name}')
 
 # ── 40. Отступ числом со шкалы (1.3.4, дизайн-система) ────────────────────
 # 301 отступ-число переведены на токены Space (4·8·12·16·24·32 dp).

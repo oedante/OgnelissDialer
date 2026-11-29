@@ -1236,4 +1236,7 @@
     <string name="keywords_call_preview">preview call screen look try see</string>
     <string name="settings_call_notification_number_type">Number type in call notification</string>
     <string name="settings_call_notification_number_type_text">“Mobile”, “Work” under the name in the incoming call notification</string>
+    <string name="settings_lock_portrait">Don\'t rotate the screen</string>
+    <string name="settings_lock_portrait_text">Always upright, even with auto-rotate on in the system</string>
+    <string name="keywords_rotation">rotation auto-rotate orientation portrait landscape turn sideways</string>
 </resources>

@@ -312,6 +312,18 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_accessibility
         ),
         /*
+         * 2.9.16, форум 4PDA (lir44): «отключение автоповорота экрана» — только
+         * в этом приложении, не во всей системе. В основном «Оформлении», а не
+         * в «Расширенных»: там его не нашли бы (урок «Цветов системы», 2.9.1).
+         * Разбор — util/OrientationLock.kt.
+         */
+        SettingEntry(
+            "lock_portrait", SettingsCategory.APPEARANCE,
+            R.string.settings_lock_portrait, R.string.settings_lock_portrait_text,
+            SettingKind.Switch(SwitchSetting.LOCK_PORTRAIT),
+            keywordsRes = R.string.keywords_rotation
+        ),
+        /*
          * 1.9.0: шрифт, скругление и плотность — как «Оформление» Ogneliss
          * Mail (свой акцент — в окне «Цветовой темы», ColorThemeDialog:
          * в разделе не больше 14 пунктов, а тема и акцент — одно решение).
