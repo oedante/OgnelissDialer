@@ -123,7 +123,6 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     // 2.9.12: свои правила второй карты
     "spam_sim2" -> OgnelissIcons.SimCard
     "call_preview" -> OgnelissIcons.Smartphone
-    "allow_list" -> OgnelissIcons.CheckCircle
     "block_list" -> OgnelissIcons.Block
     "sys_blocked" -> OgnelissIcons.OpenInNew
     "external_lookup" -> OgnelissIcons.Search

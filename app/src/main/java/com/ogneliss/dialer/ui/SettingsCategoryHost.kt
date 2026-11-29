@@ -143,7 +143,7 @@ private fun runSettingAction(
     saveToFile: ((build: suspend () -> String?, fileName: String) -> Unit)?
 ) {
     when (key) {
-        "allow_list", "block_list" -> nav.navigate("blocklists")
+        "block_list" -> nav.navigate("blocklists")
         "spam_overview" -> nav.navigate("spam")
         "speed_dial" -> nav.navigate("speeddial")
         "backup_export", "backup_import" -> nav.navigate("backup")

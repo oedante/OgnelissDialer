@@ -192,7 +192,6 @@
     <string name="rule_preview_number">Applies to %1$s</string>
     <string name="rule_remove">Remove</string>
     <string name="settings_allow_list">Allow list</string>
-    <string name="settings_allow_list_text">These numbers are never blocked</string>
     <string name="settings_backup_export">Export notes and lists</string>
     <string name="settings_backup_export_text">Notes, tags, lists and speed dial to a file</string>
     <string name="settings_backup_import">Import from file</string>
@@ -1209,11 +1208,9 @@
     <string name="rail_journal">Call log</string>
     <string name="rail_reminders">Remind\u00ADers</string>
     <string name="rail_fake_call">Fake call</string>
-    <string name="settings_sim_rules">SIM by number</string>
+    <string name="settings_sim_rules">SIM by number pattern</string>
     <string name="settings_sim_rules_text">The right SIM by number start, region or operator</string>
-    <string name="keywords_sim_rules">sim card number mask prefix area code region city operator carrier rule automatic two</string>
-    <string name="sim_rules_empty">No rules yet</string>
-    <string name="sim_rules_add">Add rule</string>
+    <string name="keywords_sim_rules">sim card number pattern template mask prefix area code region city operator carrier rule automatic two</string>
     <string name="sim_rule_new">New rule</string>
     <string name="sim_rule_edit">Rule</string>
     <string name="sim_rule_mask">Number start, region or operator</string>
@@ -1246,4 +1243,8 @@
     <string name="rule_time_title">When it applies</string>
     <string name="rule_time_always">Always</string>
     <string name="rule_time_window">By time</string>
+    <string name="rules_title">Number rules</string>
+    <string name="rules_outgoing">Outgoing: SIM by pattern</string>
+    <string name="settings_number_rules_text">Allow and block lists, SIM for outgoing calls</string>
+    <string name="keywords_number_rules">allow list block list whitelist blacklist block allow rules sim outgoing pattern prefix</string>
 </resources>

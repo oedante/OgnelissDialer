@@ -508,8 +508,11 @@ object SettingsRegistry {
         ),
         /*
          * «Карта по номеру» (2.9.11, автор: «пользователи просят звонки с разных
-         * SIM по маске номера»): правила «начало номера → карта», свой экран
-         * (SimRulesScreen). Где действуют и что главнее — разбор у SimRouter.
+         * SIM по маске номера»): правила «начало номера → карта». Где действуют
+         * и что главнее — разбор у SimRouter. 2.9.23: своего экрана больше нет —
+         * пункт открывает «Правила номеров» на разделе исходящих (BlockListScreen);
+         * название — «SIM по шаблону номера» (автор: «Карта по номеру — не понятно
+         * что это. Может шаблон?»).
          */
         SettingEntry(
             "sim_rules", SettingsCategory.SIM,
@@ -1045,16 +1048,17 @@ object SettingsRegistry {
             SettingKind.Action("spam_overview"),
             advanced = true
         ),
+        /*
+         * «Правила номеров» (2.9.23, автор: «одно место для настройки правил входящих
+         * и исходящих»): белый и чёрный списки и карта для исходящих — один экран
+         * (BlockListScreen). Было два пункта — «Чёрный список» и «Белый список» — на один
+         * и тот же экран; ключ block_list оставлен: на него ссылаются поиск и «Изменено».
+         */
         SettingEntry(
             "block_list", SettingsCategory.SPAM,
-            R.string.settings_block_list, null,
+            R.string.rules_title, R.string.settings_number_rules_text,
             SettingKind.Action("block_list"),
-            groupRes = R.string.settings_group_lists
-        ),
-        SettingEntry(
-            "allow_list", SettingsCategory.SPAM,
-            R.string.settings_allow_list, R.string.settings_allow_list_text,
-            SettingKind.Action("allow_list"),
+            keywordsRes = R.string.keywords_number_rules,
             groupRes = R.string.settings_group_lists
         ),
         SettingEntry(

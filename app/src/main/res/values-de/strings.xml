@@ -174,7 +174,6 @@
     <string name="rule_preview_number">Gilt für %1$s</string>
     <string name="rule_remove">Entfernen</string>
     <string name="settings_allow_list">Freigabeliste</string>
-    <string name="settings_allow_list_text">Diese Nummern werden nie gesperrt</string>
     <string name="settings_backup_export">Notizen und Listen exportieren</string>
     <string name="settings_backup_export_text">Notizen, Markierungen, Listen und Kurzwahl in eine Datei</string>
     <string name="settings_backup_import">Aus Datei importieren</string>
@@ -1179,11 +1178,9 @@
     <string name="rail_journal">Anruf\u00ADliste</string>
     <string name="rail_reminders">Erinne\u00ADrungen</string>
     <string name="rail_fake_call">Fingierter Anruf</string>
-    <string name="settings_sim_rules">SIM nach Nummer</string>
+    <string name="settings_sim_rules">SIM nach Nummernmuster</string>
     <string name="settings_sim_rules_text">Passende SIM nach Nummernanfang, Region oder Betreiber</string>
-    <string name="keywords_sim_rules">sim karte maske präfix vorwahl region stadt betreiber netz regel automatisch zwei</string>
-    <string name="sim_rules_empty">Noch keine Regeln</string>
-    <string name="sim_rules_add">Regel hinzufügen</string>
+    <string name="keywords_sim_rules">sim karte muster vorlage maske präfix vorwahl region stadt betreiber netz regel automatisch zwei</string>
     <string name="sim_rule_new">Neue Regel</string>
     <string name="sim_rule_edit">Regel</string>
     <string name="sim_rule_mask">Nummernanfang, Region oder Betreiber</string>
@@ -1216,4 +1213,8 @@
     <string name="rule_time_title">Wann sie gilt</string>
     <string name="rule_time_always">Immer</string>
     <string name="rule_time_window">Nach Uhrzeit</string>
+    <string name="rules_title">Nummernregeln</string>
+    <string name="rules_outgoing">Ausgehend: SIM nach Muster</string>
+    <string name="settings_number_rules_text">Freigabe- und Sperrliste, SIM für ausgehende Anrufe</string>
+    <string name="keywords_number_rules">freigabeliste sperrliste whitelist blacklist sperren erlauben regeln sim ausgehend muster</string>
 </resources>

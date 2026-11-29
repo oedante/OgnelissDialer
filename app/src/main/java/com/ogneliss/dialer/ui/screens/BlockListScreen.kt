@@ -26,6 +26,7 @@ import com.ogneliss.dialer.ui.theme.BlockRed
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.ui.DialerViewModel
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import com.ogneliss.dialer.ui.components.SelectionTopBar
 import com.ogneliss.dialer.ui.components.dragSelect
 import com.ogneliss.dialer.ui.components.rememberSelectionState
@@ -44,16 +45,38 @@ import com.ogneliss.dialer.ui.theme.Dimens
  *
  * Белый список идёт ПЕРВЫМ и подписан как приоритетный — именно этого
  * не понимают в отзывах на конкурентов («блокировка режет нужные звонки»).
+ *
+ * ── «Правила номеров»: входящие и исходящие в одном месте (2.9.23) ─────────
+ * Автор, 29.11.2026: «Можно блокировку объединить с настройкой правил исходящего
+ * вызова. Сделать одно место для настройки правил входящих и исходящих». Было два
+ * экрана в разных разделах настроек: списки — в «Защите от спама», правила SIM для
+ * исходящих (по началу номера, региону, оператору) — в «SIM-картах». Теперь один экран
+ * «Правила номеров»: белый и чёрный списки (входящие звонки и SMS), под ними —
+ * «Исходящие: SIM по шаблону» (SimRuleParts.kt), внизу — системный список. Оба пункта
+ * настроек ведут сюда; «SIM по шаблону номера» — сразу к разделу исходящих
+ * ([focusOutgoing]).
+ *
+ * Название: до 2.9.23 — «Карта по номеру». Автор: «Карта по номеру — не понятно что
+ * это. Может шаблон?» — стало «SIM по шаблону номера»: шаблоном (+7910*) называются
+ * и правила списков.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BlockListScreen(
     vm: DialerViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    /** Открыть сразу на правилах исходящих — из «SIM по шаблону номера» в настройках SIM (2.9.23). */
+    focusOutgoing: Boolean = false
 ) {
     val rules by vm.rules.collectAsStateWithLifecycle()
-    // Карт в телефоне: выбор SIM у правила — при двух (2.9.22, RuleSim)
-    val simCount = vm.state.collectAsStateWithLifecycle().value.sims.size
+    // Карты в телефоне: выбор SIM у правила — при двух (2.9.22, RuleSim); подписи карт
+    // у правил исходящих — «SIM 1 · Билайн» (2.9.23)
+    val sims = vm.state.collectAsStateWithLifecycle().value.sims
+    val simCount = sims.size
+    // Правила исходящих — «SIM по шаблону номера» (2.9.23: раздел этого экрана)
+    val simRules by vm.simRules.collectAsStateWithLifecycle()
+    // Правка правила исходящих: индекс, −1 — новое; null — окна нет
+    var editingSim by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
     // Правило, которое правим касанием (2.9.22); null — окно не открыто
     var editing by remember { mutableStateOf<com.ogneliss.dialer.data.NumberRule?>(null) }
     var adding by remember { mutableStateOf<RuleKind?>(null) }
@@ -69,7 +92,7 @@ fun BlockListScreen(
     // Ogneliss Mail: серо-голубая, группы — карточками (1.5.6)
     run {
         com.ogneliss.dialer.ui.components.ScreenScaffold(
-            title = stringResource(R.string.settings_section_spam),
+            title = stringResource(R.string.rules_title),
             onBack = onBack,
             tone = com.ogneliss.dialer.ui.theme.PageTone.TINTED,
             pinnedTopBar = true,
@@ -90,6 +113,24 @@ fun BlockListScreen(
             // Ширину по центру ограничивает сам каркас
             run {
             val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            /*
+             * Из настроек SIM («SIM по шаблону номера») — сразу к правилам исходящих (2.9.23).
+             * Списки приходят не сразу: раздел опускается, когда пришли белый и чёрный,
+             * а прокрутить к нему до конца можно, только когда пришли и правила под ним.
+             * Поэтому прокрутка повторяется при каждом таком изменении, пока человек сам
+             * не потянул список.
+             */
+            if (focusOutgoing) {
+                val dragged by listState.interactionSource.collectIsDraggedAsState()
+                // После поворота экрана список восстанавливает своё место: не в начале — значит,
+                // прокрутка уже была или человек листал сам, и второй раз не прокручиваем
+                var touched by remember {
+                    mutableStateOf(listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
+                }
+                LaunchedEffect(dragged) { if (dragged) touched = true }
+                val outgoingIndex = outgoingHeaderIndex(allowed.size, blocked.size)
+                LaunchedEffect(outgoingIndex, simRules.size) { if (!touched) listState.scrollToItem(outgoingIndex) }
+            }
             LazyColumn(
                 // Выбор протягиванием по левому столбцу (2.1.3, DragSelect):
                 // ключи строк — «allow_…» и «block_…», выбор — по самому правилу
@@ -180,6 +221,28 @@ fun BlockListScreen(
                     }
                 }
 
+                /*
+                 * ── Исходящие: SIM по шаблону (2.9.23) ─────────────────────────
+                 * Раздел, а не свой экран: правила входящих и исходящих — в одном
+                 * месте (просьба автора). Строки и окно — SimRuleParts.kt. «+» нет,
+                 * когда правил уже SimRules.MAX_RULES.
+                 */
+                item(key = "out_header") {
+                    SectionHeaderWithAction(
+                        title = stringResource(R.string.rules_outgoing),
+                        onAdd = if (simRules.size < com.ogneliss.dialer.settings.SimRules.MAX_RULES) {
+                            { editingSim = -1 }
+                        } else null
+                    )
+                }
+                outgoingSimRules(
+                    rules = simRules,
+                    sims = sims,
+                    onEdit = { editingSim = it },
+                    onDelete = { index -> vm.setSimRules(simRules.filterIndexed { i, _ -> i != index }) },
+                    onAdd = { editingSim = -1 }
+                )
+
                 // ── Системный список ───────────────────────────────────────────
                 item {
                     Spacer(Modifier.height(Space.l))
@@ -216,16 +279,43 @@ fun BlockListScreen(
             simCount = simCount
         )
     }
+    editingSim?.let { index ->
+        val current = simRules.getOrNull(index)
+        SimRuleDialog(
+            initial = current,
+            sims = sims,
+            onSave = { rule ->
+                vm.setSimRules(
+                    if (current == null) simRules + rule
+                    else simRules.mapIndexed { i, r -> if (i == index) rule else r }
+                )
+                editingSim = null
+            },
+            onDismiss = { editingSim = null }
+        )
+    }
 }
 
+/**
+ * Номер строки «Исходящие: SIM по шаблону» в списке экрана (2.9.23) — для прокрутки
+ * из настроек SIM. Перед ней: заголовок белого списка, его правила (или строка
+ * «Добавить», если пусто), заголовок чёрного списка, его правила (или «Добавить»).
+ * Порядок строк меняется — меняется и этот счёт (снимок rules_outgoing в галерее).
+ */
+internal fun outgoingHeaderIndex(allowCount: Int, blockCount: Int): Int =
+    1 + maxOf(allowCount, 1) + 1 + maxOf(blockCount, 1)
+
 @Composable
-private fun SectionHeaderWithAction(title: String, onAdd: () -> Unit) {
-    // Полоса раздела с кнопкой «+» справа (сплошной список, 1.5.3)
+private fun SectionHeaderWithAction(title: String, onAdd: (() -> Unit)?) {
+    // Полоса раздела с кнопкой «+» справа (сплошной список, 1.5.3); null — «+» нет
+    // (2.9.23: у правил исходящих — когда их уже предельное число)
     SectionBand(
         title,
-        action = {
-            IconButton(onClick = onAdd) {
-                Icon(OgnelissIcons.Add, contentDescription = stringResource(R.string.rule_add))
+        action = onAdd?.let { add ->
+            {
+                IconButton(onClick = add) {
+                    Icon(OgnelissIcons.Add, contentDescription = stringResource(R.string.rule_add))
+                }
             }
         }
     )
@@ -233,7 +323,7 @@ private fun SectionHeaderWithAction(title: String, onAdd: () -> Unit) {
 
 /** Строка «Добавить» в пустом списке (2.7.0): карточка вместо пустоты под подписью. */
 @Composable
-private fun AddRuleRow(onAdd: () -> Unit) {
+internal fun AddRuleRow(onAdd: () -> Unit) {
     GroupedRow(GroupPosition.SINGLE) {
         OgnelissListRow(
             headline = stringResource(R.string.rule_add),

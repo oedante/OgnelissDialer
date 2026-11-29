@@ -3,15 +3,11 @@ package com.ogneliss.dialer.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,39 +26,44 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.SimSlot
 import com.ogneliss.dialer.settings.SimRule
 import com.ogneliss.dialer.settings.SimRules
-import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.GroupedRow
 import com.ogneliss.dialer.ui.components.OgnelissDialog
 import com.ogneliss.dialer.ui.components.OgnelissListRow
 import com.ogneliss.dialer.ui.components.OgnelissTextField
-import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
-import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.SimColors
 import com.ogneliss.dialer.ui.theme.Space
 
 /**
- * «КАРТА ПО НОМЕРУ» — СПИСОК ПРАВИЛ (2.9.11, Настройки → SIM-карты).
+ * «SIM ПО ШАБЛОНУ НОМЕРА» — ПРАВИЛА ИСХОДЯЩИХ (2.9.11 как «Карта по номеру»; с 2.9.23 —
+ * раздел экрана «Правила номеров» и новое название, автор: «Карта по номеру — не понятно
+ * что это. Может шаблон?»).
  *
  * Автор, 26.11.2026: «пользователи просят возможность звонков с разных сим-карт
  * по маске номера»; следом — «не только маску номера, но и регион из нашей базы…
  * „Краснодар*“… или „Билайн“, „МТС“».
  *
+ * ── Одно место для правил (2.9.23) ─────────────────────────────────────────
+ * Автор, 29.11.2026: «Можно блокировку объединить с настройкой правил исходящего
+ * вызова. Сделать одно место для настройки правил входящих и исходящих». Был свой
+ * экран (SimRulesScreen); теперь правила исходящих — раздел экрана правил
+ * (BlockListScreen) под белым и чёрным списками. Здесь — строки раздела и окно
+ * правила; пункт «SIM по шаблону номера» в настройках SIM открывает тот же экран
+ * сразу на этом разделе.
+ *
  * ── Вид ────────────────────────────────────────────────────────────────────
- * Как остальные подэкраны настроек (ExternalLookupScreen): серо-голубая страница,
- * правила — белой группой строк. Строка — правило как его написал человек
- * («+7 495», «Краснодар*», «МТС») и карта: «SIM 1 · Билайн», значок в цвете карты,
- * тот же, что у пометки карты в журнале. Касание — правка, корзина — удалить
- * без вопроса: правило — одна строка, набрать заново быстрее, чем подтверждать
- * (и «Отменить» для такой мелочи — лишний шум, правило автора 07.11.2026).
- * Внизу — «Добавить правило»; больше SimRules.MAX_RULES — кнопки нет.
+ * Строка — правило как его написал человек («+7 495», «Краснодар*», «МТС») и карта:
+ * «SIM 1 · Билайн», значок в цвете карты, тот же, что у пометки карты в журнале.
+ * Касание — правка, корзина — удалить без вопроса: правило — одна строка, набрать
+ * заново быстрее, чем подтверждать (и «Отменить» для такой мелочи — лишний шум,
+ * правило автора 07.11.2026). «+» у заголовка раздела; пустой раздел — строка
+ * «Добавить», как у списков; больше SimRules.MAX_RULES — «+» нет.
  *
  * ── Чего на экране нет ─────────────────────────────────────────────────────
  * Пояснений (правило автора 07.11.2026): что значит «*» — подсказка под полем,
@@ -72,80 +73,34 @@ import com.ogneliss.dialer.ui.theme.Space
  *
  * Разбор правил — SimRules, где действуют — SimRouter.
  */
-@Composable
-fun SimRulesScreen(vm: DialerViewModel, onBack: () -> Unit) {
-    val rules by vm.simRules.collectAsStateWithLifecycle()
-    val state by vm.state.collectAsStateWithLifecycle()
-    /** Правка: индекс правила, −1 — новое; null — окна нет. */
-    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
-
-    ScreenScaffold(
-        // Как остальные экраны настроек: серо-голубая страница, группы — карточками
-        tone = com.ogneliss.dialer.ui.theme.PageTone.TINTED,
-        title = stringResource(R.string.settings_sim_rules),
-        onBack = onBack,
-        pinnedTopBar = true
-    ) { pad ->
-        LazyColumn(Modifier.padding(pad).fillMaxSize()) {
-            if (rules.isEmpty()) {
-                item(key = "empty") {
-                    Text(
-                        stringResource(R.string.sim_rules_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(FlowUi.contentPadding)
-                    )
-                }
-            }
-            itemsIndexed(rules, key = { index, rule -> "$index|${rule.mask}" }) { index, rule ->
-                GroupedRow(GroupPosition.of(index, rules.size), dividerStart = Space.l) {
-                    OgnelissListRow(
-                        headline = rule.mask,
-                        supporting = simTitle(rule.slot, state.sims),
-                        leading = {
-                            Icon(OgnelissIcons.SimCard, contentDescription = null, tint = SimColors.of(rule.slot))
-                        },
-                        trailing = {
-                            IconButton(onClick = { vm.setSimRules(rules.filterIndexed { i, _ -> i != index }) }) {
-                                Icon(
-                                    OgnelissIcons.Delete,
-                                    contentDescription = stringResource(R.string.action_delete),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        },
-                        onClick = { editing = index }
-                    )
-                }
-            }
-            if (rules.size < SimRules.MAX_RULES) {
-                item(key = "add") {
-                    FilledTonalButton(
-                        onClick = { editing = -1 },
-                        modifier = Modifier.fillMaxWidth().padding(FlowUi.contentPadding)
-                    ) {
-                        Icon(OgnelissIcons.Add, contentDescription = null)
-                        Spacer(Modifier.width(Space.s))
-                        Text(stringResource(R.string.sim_rules_add))
+internal fun LazyListScope.outgoingSimRules(
+    rules: List<SimRule>,
+    sims: List<SimSlot>,
+    onEdit: (index: Int) -> Unit,
+    onDelete: (index: Int) -> Unit,
+    onAdd: () -> Unit
+) {
+    if (rules.isEmpty()) item(key = "out_empty") { AddRuleRow(onAdd) }
+    itemsIndexed(rules, key = { index, rule -> "out_$index|${rule.mask}" }) { index, rule ->
+        GroupedRow(GroupPosition.of(index, rules.size), dividerStart = Space.l) {
+            OgnelissListRow(
+                headline = rule.mask,
+                supporting = simTitle(rule.slot, sims),
+                leading = {
+                    Icon(OgnelissIcons.SimCard, contentDescription = null, tint = SimColors.of(rule.slot))
+                },
+                trailing = {
+                    IconButton(onClick = { onDelete(index) }) {
+                        Icon(
+                            OgnelissIcons.Delete,
+                            contentDescription = stringResource(R.string.action_delete),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                }
-            }
+                },
+                onClick = { onEdit(index) }
+            )
         }
-    }
-
-    editing?.let { index ->
-        val current = rules.getOrNull(index)
-        SimRuleDialog(
-            initial = current,
-            sims = state.sims,
-            onSave = { rule ->
-                vm.setSimRules(
-                    if (current == null) rules + rule
-                    else rules.mapIndexed { i, r -> if (i == index) rule else r }
-                )
-                editing = null
-            },
-            onDismiss = { editing = null }
-        )
     }
 }
 
@@ -174,7 +129,7 @@ private fun simTitle(slot: Int, sims: List<SimSlot>): String {
  * подписью — значок карты в её цвете, как в журнале.
  */
 @Composable
-private fun SimRuleDialog(
+internal fun SimRuleDialog(
     initial: SimRule?,
     sims: List<SimSlot>,
     onSave: (SimRule) -> Unit,

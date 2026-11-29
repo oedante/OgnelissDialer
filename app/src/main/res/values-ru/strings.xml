@@ -162,7 +162,6 @@
     <string name="rule_preview_number">Применится к %1$s</string>
     <string name="rule_remove">Удалить</string>
     <string name="settings_allow_list">Белый список</string>
-    <string name="settings_allow_list_text">Эти номера не блокируются никогда</string>
     <string name="settings_backup_export">Экспорт заметок и списков</string>
     <string name="settings_backup_export_text">Заметки, метки, списки и быстрый набор — в файл</string>
     <string name="settings_backup_import">Импорт из файла</string>
@@ -1188,11 +1187,9 @@
     <string name="rail_journal">Журнал</string>
     <string name="rail_reminders">Напоми\u00ADнания</string>
     <string name="rail_fake_call">Псевдо\u00ADзвонок</string>
-    <string name="settings_sim_rules">Карта по номеру</string>
+    <string name="settings_sim_rules">SIM по шаблону номера</string>
     <string name="settings_sim_rules_text">Нужная SIM по началу номера, региону или оператору</string>
-    <string name="keywords_sim_rules">сим карта маска префикс код города регион область край оператор правило автоматически две начало номера</string>
-    <string name="sim_rules_empty">Правил пока нет</string>
-    <string name="sim_rules_add">Добавить правило</string>
+    <string name="keywords_sim_rules">сим карта шаблон маска префикс код города регион область край оператор правило автоматически две начало номера</string>
     <string name="sim_rule_new">Новое правило</string>
     <string name="sim_rule_edit">Правило</string>
     <string name="sim_rule_mask">Начало номера, регион или оператор</string>
@@ -1225,4 +1222,8 @@
     <string name="rule_time_title">Когда действует</string>
     <string name="rule_time_always">Всегда</string>
     <string name="rule_time_window">По времени</string>
+    <string name="rules_title">Правила номеров</string>
+    <string name="rules_outgoing">Исходящие: SIM по шаблону</string>
+    <string name="settings_number_rules_text">Белый и чёрный списки, SIM для исходящих</string>
+    <string name="keywords_number_rules">белый список чёрный черный список блокировка разрешить правила сим карта исходящие шаблон</string>
 </resources>
