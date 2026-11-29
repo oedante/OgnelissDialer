@@ -12,6 +12,22 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 29.11.2026 — 2.9.17 (112): техдолг, этап 4а — DialerViewModel по частям, первая половина
+
+Разбор — `docs/RELEASE_NOTES_2.9.17.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 4б: журнал, поиск, строки,
+свайпы с SIM). `ui/DialerViewModel.kt` — 2819 строк из 3756, 24 зависимости из 30. Части — `ui/vm`: SwipeSettingsPart,
+ArchivePart, SettingsPart, PinnedPart, NotesPart, RemindersPart, BlockingPart, ContactsPart, ToolsPart. У каждой —
+интерфейс, VM реализует его делегированием (`ArchiveActions by parts.archive`): вызовы `vm.…` в экранах не менялись.
+Общее — `VmContext` (@ViewModelScoped: область, UiState, сообщения, «перечитать журнал»), основа частей — `VmPart`,
+набор — `VmParts`. Новый раздел VM — частью с интерфейсом, не методами в самой VM. Осторожно: путь вида
+`ui/vm/*Part.kt` в комментарии Kotlin считает началом вложенного комментария — файл «пропадает», KSP пишет
+«could not be resolved». Страховка — `DialerViewModelActionsTest` (10): видимый итог действий архива, закреплённых,
+блокировки, напоминаний и т. д.; написан до переноса. Части отмечены `@Stable` (долгоживущие, публичное —
+неизменные ссылки и потоки; в составные функции не передаются) — порог Compose не поднят.
+Проверки: 913 unit-тестов без ошибок; снимки маршрутов — побайтно, кроме «О приложении» (версия) и «Оформления»
+(пункт 2.9.16); release без предупреждений, 8,50 МБ; lint — 178; Compose — 85/499/188; audit.py, prebuild — 0.
+На телефоне не проверено.
+
 ## 29.11.2026 — 2.9.16 (111): техдолг, этап 3 — RootScreen разнесён по файлам; «Не поворачивать экран»
 
 Разбор — `docs/RELEASE_NOTES_2.9.16.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — этап 4: DialerViewModel).
