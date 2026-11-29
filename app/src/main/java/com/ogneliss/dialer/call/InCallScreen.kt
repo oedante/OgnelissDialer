@@ -101,6 +101,15 @@ internal fun InCallScreen(
     var showDialpad by remember { mutableStateOf(false) }
     var showQuickReply by remember { mutableStateOf(false) }
     var showNote by remember { mutableStateOf(false) }
+    /*
+     * «Назад» сперва закрывает панель тонального набора и заметку (2.9.26, обзор порядка «Назад»,
+     * этап 6): они рисуются внутри экрана, а не окнами, и без обработчика «Назад» прятало весь
+     * экран вызова вместо панели. Шторки (быстрый ответ, выбор SIM) — окна, они закрываются сами.
+     */
+    androidx.activity.compose.BackHandler(enabled = showDialpad || showNote) {
+        showDialpad = false
+        showNote = false
+    }
     val context = LocalContext.current
     var dtmfBuffer by remember { mutableStateOf("") }
     /*
