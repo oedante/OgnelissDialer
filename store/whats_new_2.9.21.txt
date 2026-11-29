@@ -1,0 +1,81 @@
+<ru-RU>
+• Журнал и клавиатура набора устроены внутри проще — меньше мест для ошибок. Внешне всё как было.
+</ru-RU>
+<ar>
+• أصبح السجل ولوحة الاتصال أبسط من الداخل — أماكن أقل للأخطاء. المظهر كما كان.
+</ar>
+<cs-CZ>
+• Výpis hovorů a číselník jsou uvnitř jednodušší — méně míst pro chyby. Navenek vše jako dřív.
+</cs-CZ>
+<da-DK>
+• Opkaldsloggen og tastaturet er enklere indeni — færre steder for fejl. Udadtil er alt som før.
+</da-DK>
+<de-DE>
+• Anrufliste und Wähltastatur sind intern einfacher aufgebaut — weniger Stellen für Fehler. Äußerlich bleibt alles gleich.
+</de-DE>
+<en-US>
+• The call log and dial pad are simpler inside — fewer places for bugs. Everything looks the same.
+</en-US>
+<es-ES>
+• El registro y el teclado son más simples por dentro: menos sitios para errores. Por fuera, todo sigue igual.
+</es-ES>
+<fi-FI>
+• Puheluloki ja näppäimistö ovat sisältä yksinkertaisempia — vähemmän paikkoja virheille. Ulkoisesti kaikki ennallaan.
+</fi-FI>
+<fr-FR>
+• Le journal et le clavier sont plus simples en interne — moins d'endroits pour les erreurs. En apparence, rien ne change.
+</fr-FR>
+<hi-IN>
+• कॉल लॉग और डायल पैड अंदर से सरल — गलतियों की कम जगहें। दिखने में सब पहले जैसा।
+</hi-IN>
+<hu-HU>
+• A hívásnapló és a tárcsázó belül egyszerűbb — kevesebb hely a hibáknak. Kívülről minden a régi.
+</hu-HU>
+<id>
+• Log panggilan dan papan tombol lebih sederhana di dalam — lebih sedikit tempat untuk bug. Tampilan tetap sama.
+</id>
+<it-IT>
+• Registro e tastierino sono più semplici all'interno: meno punti per gli errori. All'esterno tutto come prima.
+</it-IT>
+<iw-IL>
+• יומן השיחות ולוח החיוג פשוטים יותר מבפנים — פחות מקומות לטעויות. כלפי חוץ הכול כמו קודם.
+</iw-IL>
+<ja-JP>
+• 通話履歴とダイヤルパッドの内部構造を簡素化し、不具合の起きる箇所を減らしました。見た目は変わりません。
+</ja-JP>
+<ko-KR>
+• 통화 기록과 다이얼 패드의 내부 구조를 단순화해 오류가 생길 곳을 줄였습니다. 겉모습은 그대로입니다.
+</ko-KR>
+<nl-NL>
+• Oproeplijst en kiesblok zijn vanbinnen eenvoudiger — minder plekken voor fouten. Uiterlijk blijft alles hetzelfde.
+</nl-NL>
+<no-NO>
+• Anropsloggen og tastaturet er enklere innvendig — færre steder for feil. Utvendig er alt som før.
+</no-NO>
+<pl-PL>
+• Rejestr połączeń i klawiatura są w środku prostsze — mniej miejsc na błędy. Z zewnątrz wszystko jak dawniej.
+</pl-PL>
+<pt-BR>
+• O registro de chamadas e o teclado ficaram mais simples por dentro — menos lugares para erros. Por fora, tudo igual.
+</pt-BR>
+<ro>
+• Jurnalul de apeluri și tastatura sunt mai simple în interior — mai puține locuri pentru erori. În exterior, totul ca înainte.
+</ro>
+<sk>
+• Výpis hovorov a číselník sú vnútri jednoduchšie — menej miest pre chyby. Navonok všetko ako predtým.
+</sk>
+<sv-SE>
+• Samtalsloggen och knappsatsen är enklare inuti — färre ställen för fel. Utåt är allt som förut.
+</sv-SE>
+<th>
+• บันทึกการโทรและแป้นกดภายในเรียบง่ายขึ้น — จุดที่เกิดข้อผิดพลาดน้อยลง หน้าตาเหมือนเดิม
+</th>
+<tr-TR>
+• Arama kaydı ve tuş takımı içeride daha sade — hatalar için daha az yer. Görünüşte her şey aynı.
+</tr-TR>
+<vi>
+• Nhật ký cuộc gọi và bàn phím quay số bên trong gọn hơn — ít chỗ phát sinh lỗi hơn. Bề ngoài vẫn như cũ.
+</vi>
+<zh-CN>
+• 通话记录和拨号键盘的内部结构更简单，出错的地方更少。外观保持不变。
+</zh-CN>

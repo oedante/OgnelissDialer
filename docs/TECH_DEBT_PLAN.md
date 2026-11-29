@@ -148,6 +148,10 @@
 (`SubscriberDialogs.kt`). Изменяемое состояние передаётся объектом `MutableState` — тела перенесены без правок.
 Страховка — `SubscriberScreenGalleryTest`: 20 состояний карточки, снимки побайтно. Следующий — `MainDialerScreen`.
 
+**5в готово (2.9.21):** `MainDialerScreen.kt` — 1514 строк из 2497 (кода 748): сборка строк журнала —
+`rememberJournalRows` (`JournalRows.kt`), шторки и диалоги — `JournalDialogs.kt`. Панель с клавиатурой осталась
+в экране. Страховка — `MainDialerScreenGalleryTest`: 15 состояний журнала, снимки побайтно. Следующий — `Prefs`.
+
 ## Этап 6. Мелочи
 
 - Room: `room.generateKotlin = false` → Kotlin-генерация (схемы БД не меняются).
@@ -179,4 +183,5 @@
 | 4б | 2.9.18 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.18.md` |
 | 5а | 2.9.19 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.19.md` (InCallActivity) |
 | 5б | 2.9.20 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.20.md` (SubscriberScreen) |
-| 5в | 2.9.21+ | следующий: MainDialerScreen |
+| 5в | 2.9.21 | готово 29.11.2026 — `docs/RELEASE_NOTES_2.9.21.md` (MainDialerScreen) |
+| 5г | 2.9.22+ | следующий: Prefs, затем ContactsScreen |
