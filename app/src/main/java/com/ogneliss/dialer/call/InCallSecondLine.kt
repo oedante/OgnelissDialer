@@ -1,0 +1,241 @@
+package com.ogneliss.dialer.call
+
+/*
+ * Вторая линия: второй входящий во время разговора, конференция и её участники,
+ * «Добавить вызов» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
+ */
+
+import androidx.compose.ui.semantics.contentDescription
+import com.ogneliss.dialer.ui.theme.PanelColors
+import com.ogneliss.dialer.ui.theme.Space
+import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import com.ogneliss.dialer.concurrency.suspendRunCatching
+import com.ogneliss.dialer.ui.theme.CallGreen
+import com.ogneliss.dialer.ui.theme.DeclineRed
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.style.TextOverflow
+import android.telecom.Call
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.ogneliss.dialer.R
+import com.ogneliss.dialer.log.Logger
+import com.ogneliss.dialer.util.PhoneFormatter
+
+/**
+ * Открыть набор номера для второго вызова, не завершая текущий.
+ *
+ * Приложение запускается с флагом «открыть клавиатуру»: человек пришёл
+ * набирать номер, а не смотреть журнал. Дальше всё обычным путём —
+ * набранный номер уходит в систему, и Telecom сам ставит текущий вызов
+ * на удержание (мы проверили заранее, что сеть это умеет, — иначе
+ * плитки не было бы).
+ *
+ * Экран вызова при этом не закрывается: он вернётся, как только
+ * новый вызов начнётся.
+ */
+internal fun openDialerForSecondCall(context: android.content.Context) {
+    runCatching {
+        context.startActivity(
+            android.content.Intent(context, com.ogneliss.dialer.MainActivity::class.java)
+                .putExtra(com.ogneliss.dialer.MainActivity.EXTRA_OPEN_DIALPAD, true)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }.onFailure { Logger.w("InCall", "Не удалось открыть набор для второго вызова", it) }
+}
+
+/** Имя по номеру из книги, иначе номер — для плашек второго вызова и участников. */
+@Composable
+private fun rememberCallerLabel(
+    call: Call,
+    contactsRepo: com.ogneliss.dialer.data.ContactsRepository
+): String {
+    val raw = call.details?.handle?.schemeSpecificPart.orEmpty()
+    val fallback = if (raw.isBlank()) stringResource(R.string.incall_hidden_number)
+    else PhoneFormatter.format(raw)
+
+    val name by produceState<String?>(null, raw) {
+        value = if (raw.isBlank()) null
+        else suspendRunCatching { contactsRepo.lookupByNumber(raw) }.getOrNull()
+    }
+    return name?.takeIf { it.isNotBlank() } ?: fallback
+}
+
+/**
+ * ПЛАШКА ВТОРОГО ВХОДЯЩЕГО.
+ *
+ * Три кнопки, а не две: при втором звонке выбор не «ответить или нет»,
+ * а «что станет с тем, с кем говорю сейчас». Удержание — первым,
+ * как в системном приложении: это самый частый и самый безопасный
+ * выбор — никого не теряешь.
+ */
+@Composable
+internal fun WaitingCallBanner(
+    call: Call,
+    contactsRepo: com.ogneliss.dialer.data.ContactsRepository,
+    /**
+     * Текущий можно удержать (2.4.3). Нельзя — главная кнопка «Завершить
+     * и ответить», а «Ответить и удержать» не показывается: Telecom всё
+     * равно завершил бы неудерживаемый вызов (CallLines.waitingAnswer).
+     */
+    holdPossible: Boolean,
+    onReplyWithText: () -> Unit
+) {
+    val label = rememberCallerLabel(call, contactsRepo)
+
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        // В нижней панели — цвет клавиши (1.4.0): secondaryContainer
+        // в светлой теме совпадал с панелью по яркости. «Второй вызов» —
+        // синим заголовком: событие видно и без цветной заливки
+        color = PanelColors.key(),
+        // Над живым фоном — тень и ободок (1.6.0)
+        modifier = Modifier
+            .fillMaxWidth()
+            .ambientEdge(
+                LocalControlsOnAmbient.current,
+                MaterialTheme.shapes.extraLarge,
+                MaterialTheme.colorScheme.outlineVariant
+            )
+    ) {
+        Column(Modifier.padding(Space.l)) {
+            Text(
+                stringResource(R.string.incall_waiting_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                label,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(Modifier.height(Space.m))
+
+            // Главная — зелёная: удержать, если можно, иначе завершить и ответить
+            Button(
+                onClick = {
+                    if (holdPossible) CallManager.answerWaitingHoldCurrent() else CallManager.answerWaitingEndCurrent()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = CallGreen),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(if (holdPossible) R.string.incall_waiting_hold_answer else R.string.incall_waiting_end_answer)
+                )
+            }
+
+            Spacer(Modifier.height(Space.s))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                if (holdPossible) OutlinedButton(
+                    onClick = { CallManager.answerWaitingEndCurrent() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        stringResource(R.string.incall_waiting_end_answer),
+                        maxLines = 2,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                OutlinedButton(
+                    onClick = { CallManager.rejectWaiting() },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DeclineRed),
+                    modifier = Modifier.weight(1f)
+                ) { Text(stringResource(R.string.incall_decline)) }
+            }
+            /*
+             * 2.1.0: отклонить второй входящий с текстом. Было: кнопка
+             * «Отклонить с сообщением» показывалась только у единственного
+             * звонящего вызова. Стало: и здесь, а QuickReply отвечает
+             * именно второму входящему (QuickReply.target).
+             */
+            if (QuickReply.isAvailable()) {
+                TextButton(onClick = onReplyWithText, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.quick_reply_action))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * УЧАСТНИКИ КОНФЕРЕНЦИИ.
+ *
+ * Кнопки у участника — только те, что сеть разрешила: «отключить»
+ * без разрешения на части сетей кладёт трубку всей конференции,
+ * а «поговорить отдельно» без разрешения просто ничего не делает.
+ */
+@Composable
+internal fun ConferencePanel(
+    participants: List<Call>,
+    contactsRepo: com.ogneliss.dialer.data.ContactsRepository
+) {
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        // Лежит в нижней панели: цвет клавиши, а не панели — иначе сливался бы
+        color = PanelColors.key(),
+        // Над живым фоном — тень и ободок (1.6.0)
+        modifier = Modifier
+            .fillMaxWidth()
+            .ambientEdge(
+                LocalControlsOnAmbient.current,
+                MaterialTheme.shapes.extraLarge,
+                MaterialTheme.colorScheme.outlineVariant
+            )
+    ) {
+        Column(Modifier.padding(vertical = Space.s)) {
+            Text(
+                stringResource(R.string.incall_conference_title, participants.size),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s)
+            )
+
+            participants.forEach { child ->
+                val label = rememberCallerLabel(child, contactsRepo)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .padding(start = Space.l, end = Space.xs)
+                ) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    if (CallManager.canSplitParticipant(child)) {
+                        IconButton(onClick = { CallManager.splitParticipant(child) }) {
+                            Icon(
+                                OgnelissIcons.CallSplit,
+                                contentDescription = stringResource(R.string.incall_conference_split)
+                            )
+                        }
+                    }
+
+                    if (CallManager.canDropParticipant(child)) {
+                        IconButton(onClick = { CallManager.dropParticipant(child) }) {
+                            Icon(
+                                OgnelissIcons.CallEnd,
+                                contentDescription = stringResource(R.string.incall_conference_drop),
+                                tint = DeclineRed
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

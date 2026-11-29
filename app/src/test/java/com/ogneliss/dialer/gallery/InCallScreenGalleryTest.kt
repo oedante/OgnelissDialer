@@ -1,0 +1,247 @@
+package com.ogneliss.dialer.gallery
+
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Bundle
+import android.telecom.Call
+import android.telecom.CallAudioState
+import android.telecom.DisconnectCause
+import android.telecom.GatewayInfo
+import android.telecom.PhoneAccountHandle
+import android.telecom.StatusHints
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.ogneliss.dialer.R
+import com.ogneliss.dialer.call.CallManager
+import com.ogneliss.dialer.call.InCallActivity
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.util.ReflectionHelpers
+import java.io.File
+
+/**
+ * НАСТОЯЩИЙ ЭКРАН ВЫЗОВА В РАЗНЫХ СОСТОЯНИЯХ (2.9.19, техдолг, этап 5).
+ *
+ * Галерея (ScreenGalleryTest) рисует только псевдозвонок: InCallScreen ждёт
+ * объекты Telecom, и в снимки он не попадал. Перед разбиением InCallActivity
+ * на файлы нужен способ доказать, что ничего не сдвинулось: тест запускает
+ * саму InCallActivity с вызовами в CallManager — входящий, исходящий,
+ * разговор, удержание, вторая линия, конференция, завершение, панели —
+ * и снимает окно (incall_<состояние>.png в build/gallery, шторка — _sheet). До и после
+ * разбиения снимки сравниваются побайтно.
+ *
+ * Вызовы — настоящие android.telecom.Call без Telecom: скрытый конструктор
+ * и поля через отражение (Robolectric исполняет код платформы как есть).
+ * Время соединения — в будущем: таймер разговора показывает 00:00, снимок
+ * не зависит от того, сколько шёл тест.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "ru-w393dp-h873dp-xxhdpi")
+class InCallScreenGalleryTest {
+
+    @get:Rule val rule = androidx.compose.ui.test.junit4.v2.createEmptyComposeRule()
+
+    private val out = File("build/gallery").apply { mkdirs() }
+    private val added = mutableListOf<Call>()
+    private val context get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    @After
+    fun clearCalls() {
+        added.forEach { CallManager.remove(it) }
+        added.clear()
+        CallManager.updateAudio(null)
+    }
+
+    private fun settle(ms: Long = 800) {
+        rule.mainClock.autoAdvance = false
+        var t = 0L
+        while (t < ms) {
+            rule.mainClock.advanceTimeBy(50)
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(12)
+            t += 50
+        }
+    }
+
+    /*
+     * Окно в состоянии [name]: вызовы [calls] — в CallManager до запуска (без них
+     * экран закрывается сразу), потом [action] — нажатия; шторки поверх окна —
+     * отдельными снимками _1, _2.
+     */
+    private fun shot(name: String, vararg calls: Call, audio: CallAudioState? = null, action: () -> Unit = {}) {
+        calls.forEach { CallManager.add(it); added += it }
+        CallManager.updateAudio(audio)
+        val scenario = ActivityScenario.launch(InCallActivity::class.java)
+        try {
+            settle()
+            action()
+            settle()
+            assertTrue("$name: окно не собралось", rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty())
+            save(rule.onAllNodes(isRoot())[0], "incall_$name.png")
+            // Шторка — своё окно (диалог): снимок корня его не видит
+            if (rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()) {
+                save(rule.onNode(isDialog()), "incall_${name}_sheet.png")
+            }
+        } finally {
+            scenario.close()
+            clearCalls()
+        }
+    }
+
+    private fun save(node: SemanticsNodeInteraction, file: String) {
+        val bitmap = node.captureToImage().asAndroidBitmap()
+        try {
+            File(out, file).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun click(textRes: Int) {
+        rule.onNodeWithText(context.getString(textRes), useUnmergedTree = true).performClick()
+    }
+
+    /*
+     * Плитка управления (ToggleTile): кнопка — круг, подпись — текст под ним, и в дереве
+     * все плитки — соседи. Нужная — кнопка прямо над подписью.
+     */
+    private fun tile(textRes: Int) {
+        val label = rule.onNodeWithText(context.getString(textRes), useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val buttons = rule.onAllNodes(isToggleable()).fetchSemanticsNodes()
+        val index = buttons.indexOfFirst { b ->
+            label.center.x in b.boundsInRoot.left..b.boundsInRoot.right && b.boundsInRoot.bottom <= label.top + 1f
+        }
+        assertTrue("нет кнопки над «${context.getString(textRes)}»", index >= 0)
+        rule.onAllNodes(isToggleable())[index].performClick()
+    }
+
+    private val earpiece = CallAudioState(
+        false, CallAudioState.ROUTE_EARPIECE, CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER
+    )
+    private val holdCaps = Call.Details.CAPABILITY_HOLD or Call.Details.CAPABILITY_SUPPORT_HOLD or
+        Call.Details.CAPABILITY_MUTE
+
+    private fun ringing(id: String = "in", number: String? = "+79001110001") =
+        TestCalls.call(id, number, Call.STATE_RINGING, incoming = true, caps = Call.Details.CAPABILITY_RESPOND_VIA_TEXT)
+    private fun active(id: String = "act", number: String = "+79001110001") =
+        TestCalls.call(id, number, Call.STATE_ACTIVE, caps = holdCaps)
+    private fun held(id: String = "held", number: String = "+79002220002") =
+        TestCalls.call(id, number, Call.STATE_HOLDING, caps = holdCaps)
+
+    @Test
+    fun `экран вызова — телефон`() {
+        shot("incoming", ringing())
+        shot("incoming_reply", ringing()) { click(R.string.quick_reply_action) }
+        shot("outgoing", TestCalls.call("out", "+74950000000", Call.STATE_DIALING))
+        shot("active", active(), audio = earpiece)
+        shot("active_keypad", active(), audio = earpiece) { tile(R.string.incall_keypad) }
+        shot("active_note", active(), audio = earpiece) { click(R.string.incall_note_add) }
+        shot("holding", held("hold", "+79001110001"))
+        shot("waiting", active(), ringing("wait", "+79002220002"), audio = earpiece)
+        shot("two_lines", active(), held(), audio = earpiece)
+        shot(
+            "conference",
+            TestCalls.call(
+                "conf", null, Call.STATE_ACTIVE, caps = holdCaps, props = Call.Details.PROPERTY_CONFERENCE,
+                children = listOf(
+                    TestCalls.call("p1", "+79001110001", Call.STATE_ACTIVE),
+                    TestCalls.call("p2", "+79002220002", Call.STATE_ACTIVE)
+                )
+            ),
+            audio = earpiece
+        )
+        shot("ended", TestCalls.call("end", "+79001110001", Call.STATE_DISCONNECTED))
+        shot("hidden_number", ringing("hid", null))
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w873dp-h393dp-land-xxhdpi")
+    fun `экран вызова — телефон боком`() {
+        shot("land_incoming", ringing())
+        shot("land_active", active(), audio = earpiece)
+        shot("land_active_keypad", active(), audio = earpiece) { tile(R.string.incall_keypad) }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w673dp-h841dp-xhdpi")
+    fun `экран вызова — планшет`() {
+        shot("tablet_incoming", ringing())
+        shot("tablet_two_lines", active(), held(), audio = earpiece)
+    }
+}
+
+/**
+ * Вызовы Telecom для тестов: скрытые конструкторы Call и Call.Details (API 35)
+ * через отражение. Телефона и адаптера нет — нажимать «Ответить» у такого
+ * вызова нельзя, только показывать.
+ */
+internal object TestCalls {
+
+    private val int = Int::class.javaPrimitiveType!!
+    private val long = Long::class.javaPrimitiveType!!
+
+    private val callCtor = Call::class.java.getDeclaredConstructor(
+        Class.forName("android.telecom.Phone"), String::class.java,
+        Class.forName("android.telecom.InCallAdapter"), String::class.java, int
+    ).apply { isAccessible = true }
+
+    private val detailsCtor = Call.Details::class.java.getDeclaredConstructor(
+        int, String::class.java, Uri::class.java, int, String::class.java, int,
+        PhoneAccountHandle::class.java, int, int, DisconnectCause::class.java, long,
+        GatewayInfo::class.java, int, StatusHints::class.java, Bundle::class.java, Bundle::class.java,
+        long, String::class.java, int, int, Uri::class.java
+    ).apply { isAccessible = true }
+
+    /** Время соединения в будущем: таймер показывает 00:00 (CallScreenRules.timer). */
+    private val future = System.currentTimeMillis() + 86_400_000L
+
+    fun call(
+        id: String,
+        number: String?,
+        state: Int,
+        incoming: Boolean = false,
+        caps: Int = 0,
+        props: Int = 0,
+        children: List<Call> = emptyList()
+    ): Call {
+        val call = callCtor.newInstance(null, id, null, "com.ogneliss.dialer", 35)
+        val details = detailsCtor.newInstance(
+            state, id,
+            number?.let { Uri.fromParts("tel", it, null) },
+            if (number == null) android.telecom.TelecomManager.PRESENTATION_RESTRICTED
+            else android.telecom.TelecomManager.PRESENTATION_ALLOWED,
+            null, android.telecom.TelecomManager.PRESENTATION_ALLOWED,
+            null, caps, props,
+            DisconnectCause(if (state == Call.STATE_DISCONNECTED) DisconnectCause.REMOTE else DisconnectCause.UNKNOWN),
+            if (state == Call.STATE_ACTIVE || state == Call.STATE_HOLDING) future else 0L,
+            null, 0, null, Bundle(), Bundle(),
+            0L, null,
+            if (incoming) Call.Details.DIRECTION_INCOMING else Call.Details.DIRECTION_OUTGOING,
+            0, null
+        )
+        ReflectionHelpers.setField(call, "mState", state)
+        ReflectionHelpers.setField(call, "mDetails", details)
+        if (children.isNotEmpty()) {
+            ReflectionHelpers.getField<MutableList<Call>>(call, "mChildren").addAll(children)
+            ReflectionHelpers.setField(call, "mChildrenCached", true)
+        }
+        return call
+    }
+}
