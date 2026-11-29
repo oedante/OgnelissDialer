@@ -82,6 +82,21 @@ class SmsFoldersTest {
     }
 
     @Test
+    fun `правило одной SIM — по карте последнего сообщения переписки`() {
+        val simRules = listOf(
+            com.ogneliss.dialer.data.NumberRule("+7910*", "block", sim = com.ogneliss.dialer.data.RuleSim.SIM1),
+            com.ogneliss.dialer.data.NumberRule("+79101112233", "allow", sim = com.ogneliss.dialer.data.RuleSim.SIM2)
+        )
+        org.junit.Assert.assertTrue(SmsFolders.isBlocked("+79104445566", simRules, slot = 0))
+        org.junit.Assert.assertFalse(SmsFolders.isBlocked("+79104445566", simRules, slot = 1))
+        // Карта неизвестна — правило действует, как и у вызова
+        org.junit.Assert.assertTrue(SmsFolders.isBlocked("+79104445566", simRules, slot = null))
+        // Разрешение только для SIM 2 на SIM 1 не действует
+        org.junit.Assert.assertTrue(SmsFolders.isBlocked("+79101112233", simRules, slot = 0))
+        org.junit.Assert.assertFalse(SmsFolders.isBlocked("+79101112233", simRules, slot = 1))
+    }
+
+    @Test
     fun `сохранённый порядок без новой папки — она добавляется видимой`() {
         val parsed = SmsFolders.parse("ALL,PERSONAL,UNKNOWN,SERVICE,UNREAD,STARRED")
         org.junit.Assert.assertEquals(SmsFolder.BLOCKED to true, parsed.last())

@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.RuleKind
+import androidx.compose.foundation.layout.size
+import com.ogneliss.dialer.data.NumberRule
+import com.ogneliss.dialer.data.RuleSim
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.ui.components.OgnelissDialog
 
@@ -42,11 +45,16 @@ import com.ogneliss.dialer.ui.components.OgnelissDialog
 @Composable
 fun AddRuleDialog(
     kind: RuleKind,
-    onAdd: (pattern: String, comment: String?) -> Unit,
-    onDismiss: () -> Unit
+    onAdd: (pattern: String, comment: String?, sim: RuleSim) -> Unit,
+    onDismiss: () -> Unit,
+    /** Правило, которое правим (2.9.22: касание правила в списке); null — новое. */
+    editing: NumberRule? = null,
+    /** Карт в телефоне: выбор SIM — только когда их две (или у правила уже своя карта). */
+    simCount: Int = 1
 ) {
-    var input by remember { mutableStateOf("") }
-    var comment by remember { mutableStateOf("") }
+    var input by remember { mutableStateOf(editing?.pattern.orEmpty()) }
+    var comment by remember { mutableStateOf(editing?.comment.orEmpty()) }
+    var sim by remember { mutableStateOf(editing?.sim ?: RuleSim.BOTH) }
 
     val parsed = remember(input) { RulePattern.parse(input) }
     val isValid = parsed is RulePattern.Result.Valid
@@ -70,7 +78,7 @@ fun AddRuleDialog(
                 enabled = isValid,
                 onClick = {
                     (parsed as? RulePattern.Result.Valid)?.let {
-                        onAdd(it.pattern, comment.takeIf { c -> c.isNotBlank() })
+                        onAdd(it.pattern, comment.takeIf { c -> c.isNotBlank() }, sim)
                     }
                     onDismiss()
                 }
@@ -114,7 +122,78 @@ fun AddRuleDialog(
                     placeholder = stringResource(R.string.rule_comment_hint),
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                /*
+                 * ДЛЯ КАКОЙ SIM (2.9.22, просьба автора: правило списка — для обеих
+                 * карт, только первой или только второй; разбор в RuleSim). Чипами,
+                 * как период в фильтрах журнала: выбор одного из трёх, видно сразу
+                 * все. С одной картой выбора нет — правило действует на неё; но если
+                 * у правила уже своя карта (вторую вынули), выбор виден, чтобы его
+                 * можно было вернуть к «Обе SIM».
+                 */
+                if (simCount > 1 || sim != RuleSim.BOTH) {
+                    Spacer(Modifier.height(Space.m))
+                    Text(
+                        stringResource(R.string.rule_sim_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(Space.xs))
+                    RuleSimChips(sim, onSelect = { sim = it })
+                }
             }
         }
     )
+}
+
+/** «Обе SIM · SIM 1 · SIM 2» — выбор карты правила (2.9.22). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun RuleSimChips(selected: RuleSim, onSelect: (RuleSim) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s)
+    ) {
+        RuleSim.entries.forEach { option ->
+            val slot = when (option) {
+                RuleSim.BOTH -> null
+                RuleSim.SIM1 -> 0
+                RuleSim.SIM2 -> 1
+            }
+            androidx.compose.material3.FilterChip(
+                selected = selected == option,
+                onClick = { onSelect(option) },
+                label = {
+                    Text(
+                        stringResource(
+                            when (option) {
+                                RuleSim.BOTH -> R.string.rule_sim_both
+                                RuleSim.SIM1 -> R.string.rule_sim_1
+                                RuleSim.SIM2 -> R.string.rule_sim_2
+                            }
+                        )
+                    )
+                },
+                // Карта — значком её цвета, как в журнале; у «Обе SIM» — галочка при выборе
+                leadingIcon = when {
+                    slot != null -> {
+                        {
+                            com.ogneliss.dialer.ui.components.SimIcon(
+                                slot, Modifier.size(com.ogneliss.dialer.ui.theme.FlowUi.iconSizeInline)
+                            )
+                        }
+                    }
+                    selected == option -> {
+                        {
+                            androidx.compose.material3.Icon(
+                                com.ogneliss.dialer.ui.theme.OgnelissIcons.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(com.ogneliss.dialer.ui.theme.FlowUi.iconSizeInline)
+                            )
+                        }
+                    }
+                    else -> null
+                }
+            )
+        }
+    }
 }

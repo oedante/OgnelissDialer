@@ -263,19 +263,59 @@ data class SpeedDialEntry(val digit: Int, val number: String, val name: String?)
  *
  * @param pattern номер в E.164 или маска вида «+7800*»
  * @param comment пометка пользователя: «холодные обзвоны», «курьер»
+ * @param sim для какой SIM правило (2.9.22): обе, только первая или только вторая
  */
 @Immutable
 data class NumberRule(
     val pattern: String,
     val kind: String,
     val comment: String? = null,
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    val sim: RuleSim = RuleSim.BOTH
 ) {
     val isAllow: Boolean get() = kind == RuleKind.ALLOW.key
     val isBlock: Boolean get() = kind == RuleKind.BLOCK.key
 
     /** Маска, а не точный номер: под неё попадает целый диапазон. */
     val isMask: Boolean get() = pattern.contains('*') || pattern.contains('?')
+
+    /** Действует ли правило на вызов или SMS со слота [slot]: разбор в RuleSim.covers. */
+    fun appliesTo(slot: Int?): Boolean = sim.covers(slot)
+}
+
+/**
+ * ДЛЯ КАКОЙ SIM ПРАВИЛО СПИСКА (2.9.22).
+ *
+ * Автор, 29.11.2026: «каждое правило (шаблон 8910*, +7910*, или *495, или полный
+ * номер) белого или чёрного списка может действовать для двух SIM, или только для
+ * первой, или только для второй». До 2.9.22 списки действовали на обе карты, а выбор
+ * SIM был только у общих правил защиты (скрытые, не из контактов, с метками, тихие
+ * часы — SpamSimScope). Теперь у каждого правила списка — своя карта; общие правила
+ * по-прежнему настраиваются отдельно.
+ *
+ * Карту вызова или SMS сказать нельзя (одна SIM, система не передала её) — правило
+ * действует: защита, которую включили, не должна пропасть от недостатка сведений.
+ * Так же решает и SpamSimScope.
+ *
+ * key — то, что хранится в базе и в резервной копии; переименовывать нельзя.
+ */
+enum class RuleSim(val key: String) {
+    /** На обеих картах — как у всех правил до 2.9.22, по умолчанию. */
+    BOTH("both"),
+    SIM1("sim1"),
+    SIM2("sim2");
+
+    /** Действует ли на слот [slot] (0 — SIM 1, 1 — SIM 2; null — карта неизвестна). */
+    fun covers(slot: Int?): Boolean = when (this) {
+        BOTH -> true
+        SIM1 -> slot == null || slot == 0
+        SIM2 -> slot == null || slot == 1
+    }
+
+    companion object {
+        /** Неизвестное значение (старая копия, ошибка) — обе карты: так было до 2.9.22. */
+        fun from(key: String?): RuleSim = entries.firstOrNull { it.key == key } ?: BOTH
+    }
 }
 
 /**

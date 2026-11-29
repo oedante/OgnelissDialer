@@ -683,9 +683,10 @@ internal fun rememberJournalRows(
     }
 
     val liveRow: (CallLogRowState) -> CallLogRowState = { row ->
+        // 2.9.22: правило одной SIM — только у звонков этой карты (RuleSim.covers)
         val blocked = blockedByRule.any { rule ->
-            if (rule.isMask) RulePattern.matches(rule.pattern, row.e164)
-            else rule.pattern == row.e164
+            rule.appliesTo(row.simSlotIndex) &&
+                (if (rule.isMask) RulePattern.matches(rule.pattern, row.e164) else rule.pattern == row.e164)
         }
 
         val hasReminder = reminders.any { it.e164 == row.e164 }

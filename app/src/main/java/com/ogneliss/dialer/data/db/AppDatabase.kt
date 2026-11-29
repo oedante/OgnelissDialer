@@ -50,7 +50,7 @@ import javax.inject.Singleton
         ScheduledSmsEntity::class,
         StarredSmsEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -77,8 +77,19 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATIONS: Array<Migration>
             get() = arrayOf(
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
-                MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9
+                MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10
             )
+
+        /**
+         * ВЕРСИЯ 9 → 10: SIM У ПРАВИЛА СПИСКА (2.9.22, RuleSim). Одна колонка
+         * в number_rules; у всех прежних правил — «both»: до 2.9.22 списки
+         * действовали на обе карты, и после обновления так и остаётся.
+         */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `number_rules` ADD COLUMN `sim` TEXT NOT NULL DEFAULT 'both'")
+            }
+        }
 
         /**
          * ВЕРСИЯ 8 → 9: ЧЕРНОВИКИ, ОЧЕРЕДЬ И ИЗБРАННОЕ SMS (2.2.0).

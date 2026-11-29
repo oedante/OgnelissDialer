@@ -131,12 +131,14 @@ class RowsPart @Inject constructor(
              * именно — правило, оценка риска, системный список.
              * Поэтому она и перекрывает общую пометку.
              */
-            val activeRules = runCatching {
-                blocking.allRules.first()
-                    .filter { it.kind == "block" }
-                    .map { it.pattern }
-                    .toSet()
-            }.getOrDefault(emptySet())
+            val blockRules = runCatching {
+                blocking.allRules.first().filter { it.isBlock }
+            }.getOrDefault(emptyList())
+            // Точные правила на обе карты — по номеру, как раньше; остальные — по записи
+            val activeRules = blockRules
+                .filter { !it.isMask && it.sim == com.ogneliss.dialer.data.RuleSim.BOTH }
+                .map { it.pattern }
+                .toSet()
 
             val ruleLabel = app.getString(R.string.blocked_by_rule)
 
@@ -159,11 +161,18 @@ class RowsPart @Inject constructor(
                  *
                  * putIfAbsent: точное правило точнее маски и уже стоит.
                  */
-                val masks = activeRules.filter { it.contains('*') || it.contains('?') }
-                if (masks.isNotEmpty()) {
+                /*
+                 * 2.9.22: правило одной SIM (RuleSim) — тоже по записи: метка у звонка
+                 * той карты, на которую правило действует. Карта записи — её последнего
+                 * звонка; неизвестна (одна SIM) — правило действует, как и при звонке.
+                 */
+                val perGroup = blockRules.filter { it.isMask || it.sim != com.ogneliss.dialer.data.RuleSim.BOTH }
+                if (perGroup.isNotEmpty()) {
+                    val slotOfSub = current.sims.associate { it.subscriptionId.toString() to it.slotIndex }
                     groups.forEach { group ->
+                        val slot = group.subscriptionId?.let { slotOfSub[it] }
                         if (group.e164.isNotBlank() &&
-                            masks.any { RulePattern.matches(it, group.e164) }
+                            perGroup.any { it.appliesTo(slot) && RulePattern.matches(it.pattern, group.e164) }
                         ) {
                             putIfAbsent(group.e164, ruleLabel)
                         }

@@ -94,7 +94,7 @@ class SpamInputCollector @Inject constructor(
         withContext(io) {
             val started = System.currentTimeMillis()
             val input = try {
-                withTimeout(BUDGET_MS) { collectParallel(number, e164).copy(simSlot = simSlot) }
+                withTimeout(BUDGET_MS) { collectParallel(number, e164, simSlot).copy(simSlot = simSlot) }
             } catch (t: TimeoutCancellationException) {
                 // Не уложились — решаем по минимуму. Практически это означает
                 // «пропустить», если номер не в явных списках
@@ -111,14 +111,17 @@ class SpamInputCollector @Inject constructor(
      */
     private suspend fun collectParallel(
         number: String?,
-        e164: String
+        e164: String,
+        /** Слот карты вызова — правилам списков (2.9.22, RuleSim); null — неизвестен. */
+        simSlot: Int?
     ): SpamPolicy.SpamInput = coroutineScope {
 
         val settingsDeferred = async { collectSettings() }
         val contactDeferred = async {
             safe(Source.CONTACT, false) { number != null && contacts.isKnownNumber(number) }
         }
-        val ruleDeferred = async { safe<RuleKind?>(Source.RULES, null) { rules.decide(e164) } }
+        // 2.9.22: правило списка — только своей карты (RuleSim)
+        val ruleDeferred = async { safe<RuleKind?>(Source.RULES, null) { rules.decide(e164, simSlot) } }
         val systemBlockDeferred = async {
             safe(Source.SYSTEM_BLOCK, false) {
                 number != null && systemBlock.isBlocked(number)

@@ -23,7 +23,13 @@ interface BlockingActions {
     fun blockGroups(groups: Collection<CallLogGroup>): Job
     fun removeRules(patterns: Collection<String>): Job
     val rules: StateFlow<List<NumberRule>>
-    fun addRule(pattern: String, kind: RuleKind, comment: String?): Job
+    /** [sim] — для какой карты правило (2.9.22, RuleSim). */
+    fun addRule(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim = RuleSim.BOTH): Job
+    /**
+     * Правка правила из списка (2.9.22): шаблон, пометка, карта. Шаблон — ключ правила:
+     * сменили его — прежнее правило уходит, новое встаёт на его место.
+     */
+    fun editRule(oldPattern: String, pattern: String, kind: RuleKind, comment: String?, sim: RuleSim): Job
     fun removeRule(pattern: String): Job
 }
 
@@ -70,7 +76,7 @@ class BlockingPart @Inject constructor(
             notify(R.string.msg_blocked) {
                 viewModelScope.launch {
                     blockedCallLog.forget(e164)
-                    if (before?.isAllow == true) blocking.allow(e164, before.comment)
+                    if (before?.isAllow == true) blocking.allow(e164, before.comment, before.sim)
                     else blocking.removeRule(e164)
                     refresh()
                 }
@@ -131,15 +137,25 @@ class BlockingPart @Inject constructor(
     override val rules = blocking.allRules
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    override fun addRule(pattern: String, kind: RuleKind, comment: String?) = viewModelScope.launch {
+    override fun addRule(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim) = viewModelScope.launch {
         when (kind) {
-            RuleKind.BLOCK -> blocking.block(pattern, comment)
-            RuleKind.ALLOW -> blocking.allow(pattern, comment)
+            RuleKind.BLOCK -> blocking.block(pattern, comment, sim)
+            RuleKind.ALLOW -> blocking.allow(pattern, comment, sim)
         }
         // Правило меняет вид записей в журнале: пометка о блокировке
         // появляется или исчезает
         refresh()
     }
+
+    override fun editRule(oldPattern: String, pattern: String, kind: RuleKind, comment: String?, sim: RuleSim) =
+        viewModelScope.launch {
+            if (oldPattern != pattern) blocking.removeRule(oldPattern)
+            when (kind) {
+                RuleKind.BLOCK -> blocking.block(pattern, comment, sim)
+                RuleKind.ALLOW -> blocking.allow(pattern, comment, sim)
+            }
+            refresh()
+        }
 
     /*
      * Снятие правила. 2.1.0: без «Номер разблокирован» — кнопка

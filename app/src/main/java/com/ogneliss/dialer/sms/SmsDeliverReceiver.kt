@@ -50,6 +50,9 @@ class SmsDeliverReceiver : BroadcastReceiver() {
 
     @Inject lateinit var blocking: BlockingController
 
+    /** Слот карты SMS — правилам списков (2.9.22, RuleSim). */
+    @Inject lateinit var sims: com.ogneliss.dialer.data.SimRepository
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_DELIVER_ACTION) return
         val parts = runCatching { Telephony.Sms.Intents.getMessagesFromIntent(intent) }
@@ -98,7 +101,9 @@ class SmsDeliverReceiver : BroadcastReceiver() {
         serviceCenter: String?,
         receivedAt: Long
     ) {
-        val blocked = suspendRunCatching { blocking.isBlocked(address) }.getOrDefault(false)
+        // 2.9.22: правило списка — только своей карты (RuleSim); карту SMS сообщает subId
+        val slot = suspendRunCatching { sims.slotForSubscription(subId) }.getOrNull()
+        val blocked = suspendRunCatching { blocking.isBlocked(address, slot) }.getOrDefault(false)
         val insert = {
             MessageStore.insertIncomingSms(
                 context, address, body,

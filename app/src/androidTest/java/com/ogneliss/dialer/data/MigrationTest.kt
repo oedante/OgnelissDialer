@@ -290,6 +290,29 @@ class MigrationTest {
     }
 
     /**
+     * 9 → 10 (2.9.22): SIM у правила списка. Прежние правила — на обе карты
+     * («both»), шаблон, вид и пометка на месте.
+     */
+    @Test
+    fun правилаПолучаютОбеSim() {
+        helper.createDatabase(TEST_DB, 9).use { db ->
+            db.execSQL(
+                "INSERT INTO number_rules (pattern, kind, comment, createdAt) " +
+                    "VALUES ('+7910*', 'block', 'рассылки', 0)"
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 10, true, AppDatabase.MIGRATION_9_10)
+
+        db.query("SELECT kind, comment, sim FROM number_rules WHERE pattern = '+7910*'").use { c ->
+            assertTrue("Правило потерялось", c.moveToFirst())
+            assertEquals("block", c.getString(0))
+            assertEquals("рассылки", c.getString(1))
+            assertEquals("both", c.getString(2))
+        }
+    }
+
+    /**
      * Проверка, что все объявленные миграции применяются подряд
      * от первой версии до текущей. Ловит пропущенную миграцию:
      * например, версия поднята с 2 до 3, а Migration(2,3) забыли написать.

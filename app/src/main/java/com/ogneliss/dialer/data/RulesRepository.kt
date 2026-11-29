@@ -35,15 +35,18 @@ class RulesRepository @Inject constructor(private val dao: NumberRuleDao) : Rule
     val allowed: Flow<List<NumberRuleEntity>> =
         dao.observeAll().map { list -> list.filter { it.kind == RuleKind.ALLOW.key } }
 
-    override suspend fun add(pattern: String, kind: RuleKind, comment: String?) =
-        dao.upsert(NumberRuleEntity(pattern.trim(), kind.key, comment))
+    override suspend fun add(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim) =
+        dao.upsert(NumberRuleEntity(pattern.trim(), kind.key, comment, sim = sim.key))
 
     override suspend fun remove(pattern: String) = dao.delete(pattern)
 
     /** null — правила не сработали, решение принимает вызывающий код. */
-    override suspend fun decide(e164: String): RuleKind? {
-        if (dao.byKind(RuleKind.ALLOW.key).any { matches(it.pattern, e164) }) return RuleKind.ALLOW
-        if (dao.byKind(RuleKind.BLOCK.key).any { matches(it.pattern, e164) }) return RuleKind.BLOCK
+    override suspend fun decide(e164: String, slot: Int?): RuleKind? {
+        // 2.9.22: правило другой карты не участвует — ни разрешением, ни запретом
+        fun applies(rule: NumberRuleEntity) =
+            RuleSim.from(rule.sim).covers(slot) && matches(rule.pattern, e164)
+        if (dao.byKind(RuleKind.ALLOW.key).any(::applies)) return RuleKind.ALLOW
+        if (dao.byKind(RuleKind.BLOCK.key).any(::applies)) return RuleKind.BLOCK
         return null
     }
 
@@ -67,6 +70,7 @@ class RulesRepository @Inject constructor(private val dao: NumberRuleDao) : Rule
         pattern = pattern,
         kind = kind,
         comment = comment,
-        createdAt = createdAt
+        createdAt = createdAt,
+        sim = RuleSim.from(sim)
     )
 }

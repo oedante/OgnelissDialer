@@ -95,18 +95,22 @@ interface RulesSource {
 
     val all: Flow<List<NumberRule>>
 
-    suspend fun add(pattern: String, kind: RuleKind, comment: String? = null)
+    /** [sim] — для какой карты правило (2.9.22, RuleSim); по умолчанию — для обеих. */
+    suspend fun add(pattern: String, kind: RuleKind, comment: String? = null, sim: RuleSim = RuleSim.BOTH)
 
     suspend fun remove(pattern: String)
 
     /**
      * Решение по номеру.
      *
+     * Учитываются только правила, действующие на слот [slot] (2.9.22, RuleSim.covers:
+     * 0 — SIM 1, 1 — SIM 2, null — карта неизвестна, и тогда действуют все).
+     *
      * @return ALLOW, BLOCK или null, если ни одно правило не подошло.
      *         Три состояния, а не булево: «нет правила» и «явно разрешён» —
      *         разные вещи, и путать их нельзя
      */
-    suspend fun decide(e164: String): RuleKind?
+    suspend fun decide(e164: String, slot: Int? = null): RuleKind?
 }
 
 /** Запись контактов: то немногое, что приложение меняет само. */

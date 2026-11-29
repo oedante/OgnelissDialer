@@ -365,6 +365,21 @@ class ScreenGalleryTest {
         val content: @Composable (DialerViewModel) -> Unit
     )
 
+    /** VM, в базу которой снимки 2.9.22 положили правила с SIM, — чтобы снять их после. */
+    private var ruleVm: DialerViewModel? = null
+
+    private fun addSimRules(vm: DialerViewModel) {
+        vm.addRule("+7910*", com.ogneliss.dialer.data.RuleKind.BLOCK, "Рассылки", com.ogneliss.dialer.data.RuleSim.SIM1)
+        vm.addRule("+79001110001", com.ogneliss.dialer.data.RuleKind.ALLOW, null, com.ogneliss.dialer.data.RuleSim.SIM2)
+        vm.addRule("+78005553535", com.ogneliss.dialer.data.RuleKind.BLOCK, null)
+        settle()
+    }
+
+    private fun removeSimRules() {
+        ruleVm?.removeRules(listOf("+7910*", "+79001110001", "+78005553535"))
+        settle()
+    }
+
     private val baseShots: List<Shot> = listOf(
         // 2.7.5: журнал теперь С ЗАПИСЯМИ; прежний, пустой, — journal_empty
         Shot("journal", content = journalContent),
@@ -470,6 +485,13 @@ class ScreenGalleryTest {
         Shot("side_notes") { vm -> SideMode(com.ogneliss.dialer.ui.components.MainSection.NOTES) { NotesScreen(vm = vm, onOpenCard = {}) } },
         Shot("spam") { vm -> SpamProtectionScreen(vm = vm, onBack = {}, onOpenLists = {}) },
         Shot("block_lists") { vm -> BlockListScreen(vm = vm, onBack = {}) },
+        // 2.9.22: у правила своя SIM — подпись «Только SIM 1/2» в списке и выбор в окне правила.
+        // База одна на все снимки метода: правила снимаются после снимка (cleanup)
+        Shot(
+            "block_lists_sim",
+            prepare = { vm -> ruleVm = vm; addSimRules(vm) },
+            cleanup = ::removeSimRules
+        ) { vm -> BlockListScreen(vm = vm, onBack = {}) },
         Shot("stats") { vm -> StatsScreen(vm = vm, onBack = {}) },
         Shot("faq") { _ -> FaqScreen(onBack = {}, isDefaultDialer = true, onOpenLink = {}) },
         Shot("pinned") { vm -> PinnedContactsScreen(vm = vm, onBack = {}, onAddFromContacts = {}) },

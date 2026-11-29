@@ -12,6 +12,19 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 29.11.2026 — 2.9.22 (117): белый и чёрный списки — своя SIM у каждого правила
+
+Разбор — `docs/RELEASE_NOTES_2.9.22.md`. Просьба автора: каждое правило списка (номер или шаблон 8910*, +7910*, *495)
+— для обеих SIM, только SIM 1 или только SIM 2. `RuleSim` (data/Models.kt: BOTH/SIM1/SIM2, `covers(slot)`; карта
+неизвестна — действует), `NumberRule.sim` и `appliesTo(slot)`, колонка `number_rules.sim` (схема 10, `MIGRATION_9_10`,
+прежние — 'both'), резервная копия — поле `sim`. Проверка по карте: вызов (`RulesRepository.decide(e164, slot)` из
+`SpamInputCollector`), SMS и MMS (`subId` → `SimRepository.slotForSubscription`), папка «Заблокированные» в SMS (карта
+последнего сообщения), пометка в журнале (карта строки). Окно правила (`AddRuleDialog`) — чипы «Обе SIM · SIM 1 · SIM 2»
+при двух картах и режим правки (касание правила в списке, `vm.editRule`); в списке у правила одной карты — «Только SIM N».
+Общие правила защиты по SIM (`SpamSimScope`) остались как были — про поведение, не про номер. Порог Compose — 85/501/196
+(лямбда-слот подписи правила, разбор в заметках). Окно правила целиком под Robolectric не снимается (и не снималось) —
+чипы сняты отдельно (`RuleDialogGalleryTest`). Следующий по плану техдолга — 5г: Prefs, затем ContactsScreen.
+
 ## 29.11.2026 — 2.9.21 (116): техдолг, этап 5в — журнал по частям
 
 Разбор — `docs/RELEASE_NOTES_2.9.21.md`, план — `docs/TECH_DEBT_PLAN.md` (следующий — 5г: Prefs, затем ContactsScreen).

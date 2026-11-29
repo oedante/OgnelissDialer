@@ -23,7 +23,10 @@ data class NumberRuleEntity(
     @PrimaryKey val pattern: String,   // E.164 или маска: "+7800*"
     val kind: String,                  // "block" | "allow"
     val comment: String? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** Для какой SIM (2.9.22, RuleSim.key): "both" | "sim1" | "sim2". Схема 10. */
+    @androidx.room.ColumnInfo(defaultValue = "both")
+    val sim: String = "both"
 )
 
 /**

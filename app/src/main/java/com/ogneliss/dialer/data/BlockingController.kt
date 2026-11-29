@@ -43,12 +43,12 @@ class BlockingController @Inject constructor(
      *         Такой блокируется отдельной настройкой, а не правилом:
      *         правило по пустой строке совпало бы со всем подряд
      */
-    suspend fun block(e164: String, comment: String? = null): Boolean {
+    suspend fun block(e164: String, comment: String? = null, sim: RuleSim = RuleSim.BOTH): Boolean {
         if (e164.isBlank()) {
             Logger.d(TAG, "Пустой номер: блокировать нечего")
             return false
         }
-        rules.add(e164, RuleKind.BLOCK, comment)
+        rules.add(e164, RuleKind.BLOCK, comment, sim)
         Logger.i(TAG, "Заблокирован ${Logger.mask(e164)}")
         return true
     }
@@ -70,9 +70,9 @@ class BlockingController @Inject constructor(
      * автоматически отменяет блокировку — отдельно снимать её не нужно
      * и было бы источником путаницы.
      */
-    suspend fun allow(e164: String, comment: String? = null) {
+    suspend fun allow(e164: String, comment: String? = null, sim: RuleSim = RuleSim.BOTH) {
         if (e164.isBlank()) return
-        rules.add(e164, RuleKind.ALLOW, comment)
+        rules.add(e164, RuleKind.ALLOW, comment, sim)
         Logger.i(TAG, "Разрешён ${Logger.mask(e164)}")
     }
 
@@ -93,10 +93,13 @@ class BlockingController @Inject constructor(
         // и спам, и мошенники — попадает в фильтр «Спам»
         marks.keys
 
-    /** Заблокирован ли номер нашими правилами. */
-    suspend fun isBlocked(number: String): Boolean {
+    /**
+     * Заблокирован ли номер нашими правилами — для вызова или SMS со слота [slot]
+     * (2.9.22: у правила своя SIM, RuleSim; null — карта неизвестна).
+     */
+    suspend fun isBlocked(number: String, slot: Int? = null): Boolean {
         val e164 = PhoneFormatter.toE164(number)
-        return rules.decide(e164) == RuleKind.BLOCK
+        return rules.decide(e164, slot) == RuleKind.BLOCK
     }
 
     companion object {
