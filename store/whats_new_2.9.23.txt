@@ -1,0 +1,81 @@
+<ru-RU>
+• «Правила номеров» — одно место для правил входящих и исходящих: белый и чёрный списки и SIM для исходящих по шаблону — началу номера, региону или оператору. Прежняя «Карта по номеру» теперь называется «SIM по шаблону номера» и открывает тот же экран.
+</ru-RU>
+<ar>
+• «قواعد الأرقام» — مكان واحد لقواعد الواردة والصادرة: القائمة البيضاء والسوداء وشريحة الصادرة حسب نمط — بداية الرقم أو المنطقة أو المشغّل. «الشريحة حسب الرقم» صار اسمها «الشريحة حسب نمط الرقم» وتفتح الشاشة نفسها.
+</ar>
+<cs-CZ>
+• „Pravidla čísel“ — jedno místo pro pravidla příchozích i odchozích: bílý a černý seznam a SIM pro odchozí podle vzoru — začátku čísla, regionu nebo operátora. Dřívější „SIM podle čísla“ se nyní jmenuje „SIM podle vzoru čísla“ a otevře stejnou obrazovku.
+</cs-CZ>
+<da-DK>
+• „Nummerregler“ — ét sted for regler for indgående og udgående: hvid- og sortliste og SIM til udgående efter mønster — nummerstart, region eller operatør. Det tidligere „SIM efter nummer“ hedder nu „SIM efter nummermønster“ og åbner samme skærm.
+</da-DK>
+<de-DE>
+• „Nummernregeln“ — ein Ort für Regeln zu ein- und ausgehenden Anrufen: Freigabe- und Sperrliste sowie SIM für ausgehende Anrufe nach Muster — Nummernanfang, Region oder Anbieter. „SIM nach Nummer“ heißt jetzt „SIM nach Nummernmuster“ und öffnet denselben Bildschirm.
+</de-DE>
+<en-US>
+• “Number rules” — one place for incoming and outgoing rules: allow and block lists, and the SIM for outgoing calls by pattern — number start, region or carrier. “SIM by number” is now called “SIM by number pattern” and opens the same screen.
+</en-US>
+<es-ES>
+• «Reglas de números»: un solo lugar para las reglas de entrada y salida: listas blanca y negra y la SIM de las llamadas salientes según un patrón (inicio del número, región u operador). «SIM según el número» ahora se llama «SIM según patrón de número» y abre la misma pantalla.
+</es-ES>
+<fi-FI>
+• ”Numerosäännöt” — yksi paikka saapuvien ja lähtevien säännöille: sallittujen ja estettyjen lista sekä lähtevien SIM mallin mukaan — numeron alku, alue tai operaattori. Entinen ”SIM numeron mukaan” on nyt ”SIM numeromallin mukaan” ja avaa saman näkymän.
+</fi-FI>
+<fr-FR>
+• « Règles des numéros » — un seul endroit pour les règles entrantes et sortantes : listes blanche et noire, et SIM des appels sortants selon un modèle (début du numéro, région ou opérateur). « SIM selon le numéro » s’appelle désormais « SIM selon un modèle de numéro » et ouvre le même écran.
+</fr-FR>
+<hi-IN>
+• «नंबर नियम» — इनकमिंग और आउटगोइंग नियमों की एक जगह: व्हाइट और ब्लैक लिस्ट, और पैटर्न (नंबर की शुरुआत, क्षेत्र या ऑपरेटर) के अनुसार आउटगोइंग की SIM। «नंबर के अनुसार SIM» अब «नंबर पैटर्न के अनुसार SIM» है और वही स्क्रीन खोलता है।
+</hi-IN>
+<hu-HU>
+• „Számszabályok” — egy helyen a bejövő és kimenő szabályok: fehér- és feketelista, valamint a kimenő hívások SIM-je minta szerint — számkezdet, régió vagy szolgáltató. A korábbi „SIM szám szerint” neve most „SIM számminta szerint”, és ugyanazt a képernyőt nyitja meg.
+</hu-HU>
+<id>
+• “Aturan nomor” — satu tempat untuk aturan masuk dan keluar: daftar putih dan hitam, serta SIM panggilan keluar menurut pola — awal nomor, wilayah, atau operator. “SIM menurut nomor” kini bernama “SIM menurut pola nomor” dan membuka layar yang sama.
+</id>
+<it-IT>
+• «Regole dei numeri»: un solo posto per le regole in entrata e in uscita: liste bianca e nera e la SIM per le chiamate in uscita secondo uno schema (inizio del numero, regione o operatore). «SIM per numero» ora si chiama «SIM per schema di numero» e apre la stessa schermata.
+</it-IT>
+<iw-IL>
+• «כללי מספרים» — מקום אחד לכללי נכנסות ויוצאות: רשימה לבנה ושחורה, וה-SIM ליוצאות לפי תבנית — תחילת מספר, אזור או מפעיל. «SIM לפי מספר» נקרא עכשיו «SIM לפי תבנית מספר» ופותח את אותו מסך.
+</iw-IL>
+<ja-JP>
+• 「番号ルール」:着信と発信のルールを1か所に。許可・拒否リストと、パターン(番号の先頭・地域・事業者)ごとの発信SIM。「番号でSIMを選択」は「番号パターンでSIM」に名前が変わり、同じ画面を開きます。
+</ja-JP>
+<ko-KR>
+• "번호 규칙": 수신과 발신 규칙을 한곳에서. 허용·차단 목록과 패턴(번호 시작, 지역, 통신사)별 발신 SIM. "번호별 SIM"은 이제 "번호 패턴별 SIM"이며 같은 화면을 엽니다.
+</ko-KR>
+<nl-NL>
+• ‘Nummerregels’ — één plek voor regels voor inkomend en uitgaand: witte en zwarte lijst en de SIM voor uitgaande gesprekken per patroon — nummerbegin, regio of provider. ‘SIM per nummer’ heet nu ‘SIM per nummerpatroon’ en opent hetzelfde scherm.
+</nl-NL>
+<no-NO>
+• «Nummerregler» — ett sted for regler for inngående og utgående: hvit- og svarteliste og SIM for utgående etter mønster — nummerstart, region eller operatør. Tidligere «SIM etter nummer» heter nå «SIM etter nummermønster» og åpner samme skjerm.
+</no-NO>
+<pl-PL>
+• „Reguły numerów” — jedno miejsce na reguły połączeń przychodzących i wychodzących: biała i czarna lista oraz SIM dla wychodzących według wzorca — początku numeru, regionu lub operatora. „SIM według numeru” nazywa się teraz „SIM według wzorca numeru” i otwiera ten sam ekran.
+</pl-PL>
+<pt-BR>
+• “Regras de números” — um só lugar para regras de entrada e saída: listas branca e negra e o SIM das chamadas de saída por padrão — início do número, região ou operadora. “SIM por número” agora se chama “SIM por padrão de número” e abre a mesma tela.
+</pt-BR>
+<ro>
+• „Reguli pentru numere” — un singur loc pentru regulile de intrare și ieșire: lista albă și neagră și SIM-ul apelurilor de ieșire după model — începutul numărului, regiune sau operator. „SIM după număr” se numește acum „SIM după modelul numărului” și deschide același ecran.
+</ro>
+<sk>
+• „Pravidlá čísel“ — jedno miesto pre pravidlá prichádzajúcich aj odchádzajúcich: biely a čierny zoznam a SIM pre odchádzajúce podľa vzoru — začiatku čísla, regiónu alebo operátora. Doterajšia „SIM podľa čísla“ sa teraz volá „SIM podľa vzoru čísla“ a otvorí rovnakú obrazovku.
+</sk>
+<sv-SE>
+• ”Nummerregler” — ett ställe för regler för inkommande och utgående: vit- och svartlista samt SIM för utgående efter mönster — nummerstart, region eller operatör. Tidigare ”SIM efter nummer” heter nu ”SIM efter nummermönster” och öppnar samma skärm.
+</sv-SE>
+<th>
+• «กฎหมายเลข» — ที่เดียวสำหรับกฎสายเข้าและสายออก: รายการอนุญาตและบล็อก และซิมสำหรับสายออกตามรูปแบบ — ต้นหมายเลข ภูมิภาค หรือผู้ให้บริการ «ซิมตามหมายเลข» เปลี่ยนชื่อเป็น «ซิมตามรูปแบบหมายเลข» และเปิดหน้าจอเดียวกัน
+</th>
+<tr-TR>
+• “Numara kuralları” — gelen ve giden kuralları için tek yer: beyaz ve kara liste ile kalıba göre — numara başı, bölge veya operatör — giden arama SIM’i. “Numaraya göre SIM” artık “Numara kalıbına göre SIM” adını taşıyor ve aynı ekranı açıyor.
+</tr-TR>
+<vi>
+• “Quy tắc số” — một nơi cho quy tắc cuộc gọi đến và đi: danh sách trắng, đen và SIM gọi đi theo mẫu — đầu số, vùng hoặc nhà mạng. “SIM theo số” nay đổi tên thành “SIM theo mẫu số” và mở cùng màn hình.
+</vi>
+<zh-CN>
+• “号码规则”——来电与去电规则集中一处:白名单、黑名单,以及按模式(号码开头、地区或运营商)选择去电 SIM 卡。“按号码选卡”现更名为“按号码模式选卡”,打开同一页面。
+</zh-CN>

@@ -88,7 +88,7 @@ class DialingPart @Inject constructor(
     /** Тот же CallActions, что у поиска и экранов (vm.actions). */
     private val actions get() = callActions.actions
 
-    /** Правила «Карты по номеру» (2.9.11) — экран SimRulesScreen. */
+    /** Правила «SIM по шаблону номера» (2.9.11) — раздел «Правил номеров» (2.9.23, SimRuleParts.kt). */
     override val simRules = prefs.simRules.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     override fun setSimRules(rules: List<com.ogneliss.dialer.settings.SimRule>) = viewModelScope.launch { prefs.setSimRules(rules) }
 

@@ -172,7 +172,7 @@ class SettingsRegistryTest {
         // ищут чаще всего; уйти в «Расширенные» они не должны и по ошибке
         val main = listOf(
             "theme", "font_scale", "language", "answer_mode", "swap_answer", "incoming_banner",
-            "sms_default_app", "sms_notifications_off", "sms_text_scale", "block_list", "allow_list",
+            "sms_default_app", "sms_notifications_off", "sms_text_scale", "block_list", "sim_rules",
             "backup_export", "backup_import", "permissions", "battery"
         )
         main.forEach { id ->

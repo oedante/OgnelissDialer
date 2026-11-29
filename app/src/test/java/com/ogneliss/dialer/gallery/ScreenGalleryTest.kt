@@ -384,6 +384,19 @@ class ScreenGalleryTest {
         settle()
     }
 
+    /** Двенадцать правил чёрного списка (2.9.23): раздел исходящих — далеко за экраном. */
+    private val manyBlock = (1..12).map { "+7900555%04d".format(it) }
+
+    private fun addManyBlockRules(vm: DialerViewModel) {
+        manyBlock.forEach { vm.addRule(it, com.ogneliss.dialer.data.RuleKind.BLOCK, null) }
+        settle()
+    }
+
+    private fun removeManyBlockRules() {
+        ruleVm?.removeRules(manyBlock)
+        settle()
+    }
+
     private fun removeSimRules() {
         ruleVm?.removeRules(listOf("+7910*", "+79001110001", "+78005553535", "+7495*", "+79001110002"))
         settle()
@@ -476,7 +489,8 @@ class ScreenGalleryTest {
             rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.reminders_new))[0].performClick()
             settle(500)
         }) { vm -> RemindersScreen(vm = vm, onOpenCard = {}) },
-        // 2.9.11: «Карта по номеру» — список правил (окно правила с полем в фокусе не снимается, см. windowShots)
+        // 2.9.11: «Карта по номеру» — список правил (окно правила с полем в фокусе не снимается, см. windowShots).
+        // 2.9.23: раздел «Правил номеров» — экран открыт сразу на правилах исходящих
         Shot("sim_rules", act = { vm ->
             vm.setSimRules(
                 listOf(
@@ -487,7 +501,7 @@ class ScreenGalleryTest {
                 )
             )
             settle(600)
-        }) { vm -> com.ogneliss.dialer.ui.screens.SimRulesScreen(vm = vm, onBack = {}) },
+        }) { vm -> BlockListScreen(vm = vm, onBack = {}, focusOutgoing = true) },
         // 2.9.12: свои правила защиты от спама для SIM 2 (форум, Bublikov34)
         Shot("spam_sim2") { vm -> com.ogneliss.dialer.ui.screens.SpamSim2Screen(vm = vm, onBack = {}) },
         // 2.9.11: колонка справа в «Заметках» — «Создать» внизу, подписи в две строки
@@ -501,6 +515,13 @@ class ScreenGalleryTest {
             prepare = { vm -> ruleVm = vm; addSimRules(vm) },
             cleanup = ::removeSimRules
         ) { vm -> BlockListScreen(vm = vm, onBack = {}) },
+        // 2.9.23: «SIM по шаблону номера» из настроек SIM при длинном чёрном списке — экран
+        // прокручен к правилам исходящих (заголовок раздела наверху)
+        Shot(
+            "rules_outgoing_focus",
+            prepare = { vm -> ruleVm = vm; addManyBlockRules(vm) },
+            cleanup = ::removeManyBlockRules
+        ) { vm -> BlockListScreen(vm = vm, onBack = {}, focusOutgoing = true) },
         Shot("stats") { vm -> StatsScreen(vm = vm, onBack = {}) },
         Shot("faq") { _ -> FaqScreen(onBack = {}, isDefaultDialer = true, onOpenLink = {}) },
         Shot("pinned") { vm -> PinnedContactsScreen(vm = vm, onBack = {}, onAddFromContacts = {}) },

@@ -32,8 +32,9 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
         ExternalLookupScreen(vm = vm, onBack = { nav.popBackStack() })
     }
 
+    // «SIM по шаблону номера» (2.9.23): тот же экран «Правила номеров», сразу на правилах исходящих
     composable("sim_rules") {
-        com.ogneliss.dialer.ui.screens.SimRulesScreen(vm = vm, onBack = { nav.popBackStack() })
+        BlockListScreen(vm = vm, onBack = { nav.popBackStack() }, focusOutgoing = true)
     }
 
     composable("spam_sim2") {
@@ -173,7 +174,7 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
         SpeedDialScreen(vm = vm, onBack = { nav.popBackStack() })
     }
 
-    // Списки блокировки и разрешений
+    // «Правила номеров» (2.9.23): белый и чёрный списки, карта для исходящих — одно место
     composable("blocklists") {
         BlockListScreen(vm = vm, onBack = { nav.popBackStack() })
     }

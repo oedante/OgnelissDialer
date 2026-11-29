@@ -172,7 +172,6 @@
     <string name="rule_preview_number">S’applique à %1$s</string>
     <string name="rule_remove">Supprimer</string>
     <string name="settings_allow_list">Liste d’exceptions</string>
-    <string name="settings_allow_list_text">Ces numéros ne sont jamais bloqués</string>
     <string name="settings_backup_export">Exporter les notes et les listes</string>
     <string name="settings_backup_export_text">Notes, étiquettes, listes et numéros abrégés dans un fichier</string>
     <string name="settings_backup_import">Importer depuis un fichier</string>
@@ -1178,11 +1177,9 @@
     <string name="rail_journal">Journal</string>
     <string name="rail_reminders">Rappels</string>
     <string name="rail_fake_call">Faux appel</string>
-    <string name="settings_sim_rules">SIM selon le numéro</string>
+    <string name="settings_sim_rules">SIM selon un modèle de numéro</string>
     <string name="settings_sim_rules_text">La bonne SIM selon le début du numéro, la région ou l\'opérateur</string>
-    <string name="keywords_sim_rules">sim carte masque préfixe indicatif région ville opérateur règle automatique deux</string>
-    <string name="sim_rules_empty">Aucune règle pour l\'instant</string>
-    <string name="sim_rules_add">Ajouter une règle</string>
+    <string name="keywords_sim_rules">sim carte modèle masque préfixe indicatif région ville opérateur règle automatique deux</string>
     <string name="sim_rule_new">Nouvelle règle</string>
     <string name="sim_rule_edit">Règle</string>
     <string name="sim_rule_mask">Début du numéro, région ou opérateur</string>
@@ -1215,4 +1212,8 @@
     <string name="rule_time_title">Quand elle s\'applique</string>
     <string name="rule_time_always">Toujours</string>
     <string name="rule_time_window">Selon l\'heure</string>
+    <string name="rules_title">Règles des numéros</string>
+    <string name="rules_outgoing">Sortants : SIM selon le modèle</string>
+    <string name="settings_number_rules_text">Listes blanche et noire, SIM des appels sortants</string>
+    <string name="keywords_number_rules">liste blanche liste noire bloquer autoriser règles sim sortants modèle</string>
 </resources>
