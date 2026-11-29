@@ -1,0 +1,81 @@
+<ru-RU>
+• Хранение настроек устроено внутри проще — меньше мест для ошибок. Все ваши настройки на месте; внешне всё как было.
+</ru-RU>
+<ar>
+• أصبح حفظ الإعدادات أبسط من الداخل — أماكن أقل للأخطاء. كل إعداداتك في مكانها، والمظهر كما كان.
+</ar>
+<cs-CZ>
+• Ukládání nastavení je uvnitř jednodušší — méně míst pro chyby. Všechna vaše nastavení zůstávají; navenek vše jako dřív.
+</cs-CZ>
+<da-DK>
+• Lagring af indstillinger er enklere indeni — færre steder for fejl. Alle dine indstillinger er på plads; udadtil som før.
+</da-DK>
+<de-DE>
+• Das Speichern der Einstellungen ist intern einfacher — weniger Fehlerquellen. Alle Ihre Einstellungen bleiben erhalten; äußerlich alles wie bisher.
+</de-DE>
+<en-US>
+• Settings storage is simpler inside — fewer places for bugs. All your settings stay as they were; nothing looks different.
+</en-US>
+<es-ES>
+• El guardado de ajustes es más sencillo por dentro: menos lugares para errores. Todos tus ajustes siguen igual; por fuera, todo como antes.
+</es-ES>
+<fi-FI>
+• Asetusten tallennus on sisältä yksinkertaisempi — vähemmän virheille alttiita kohtia. Kaikki asetuksesi säilyvät; ulkoisesti kaikki ennallaan.
+</fi-FI>
+<fr-FR>
+• L’enregistrement des réglages est plus simple en interne — moins de sources d’erreurs. Tous vos réglages sont conservés ; rien ne change à l’écran.
+</fr-FR>
+<hi-IN>
+• सेटिंग्स सहेजना अंदर से सरल हुआ — गड़बड़ियों की कम जगहें। आपकी सभी सेटिंग्स वैसी ही हैं; बाहर से सब पहले जैसा।
+</hi-IN>
+<hu-HU>
+• A beállítások tárolása belül egyszerűbb lett — kevesebb hibalehetőség. Minden beállításod megmarad; kívülről minden a régi.
+</hu-HU>
+<id>
+• Penyimpanan pengaturan lebih sederhana di dalam — lebih sedikit tempat untuk bug. Semua pengaturan Anda tetap; tampilan sama seperti sebelumnya.
+</id>
+<it-IT>
+• Il salvataggio delle impostazioni è più semplice all’interno: meno punti per gli errori. Tutte le tue impostazioni restano; fuori tutto come prima.
+</it-IT>
+<iw-IL>
+• שמירת ההגדרות פשוטה יותר מבפנים — פחות מקומות לתקלות. כל ההגדרות שלך נשמרות; מבחוץ הכול כמו קודם.
+</iw-IL>
+<ja-JP>
+• 設定の保存を内部で簡素化し、不具合の起きる箇所を減らしました。設定はすべてそのままで、見た目も変わりません。
+</ja-JP>
+<ko-KR>
+• 설정 저장 구조를 내부적으로 단순화해 오류가 생길 곳을 줄였습니다. 모든 설정은 그대로이며 겉모습도 같습니다.
+</ko-KR>
+<nl-NL>
+• Het opslaan van instellingen is van binnen eenvoudiger — minder plekken voor fouten. Al je instellingen blijven; aan de buitenkant alles zoals het was.
+</nl-NL>
+<no-NO>
+• Lagring av innstillinger er enklere innvendig — færre steder for feil. Alle innstillingene dine er på plass; utad som før.
+</no-NO>
+<pl-PL>
+• Zapisywanie ustawień jest w środku prostsze — mniej miejsc na błędy. Wszystkie Twoje ustawienia zostają; z zewnątrz wszystko jak dawniej.
+</pl-PL>
+<pt-BR>
+• O armazenamento das configurações ficou mais simples por dentro — menos lugares para erros. Todas as suas configurações continuam; por fora, tudo como antes.
+</pt-BR>
+<ro>
+• Salvarea setărilor e mai simplă în interior — mai puține locuri pentru erori. Toate setările tale rămân; în exterior totul ca înainte.
+</ro>
+<sk>
+• Ukladanie nastavení je vnútri jednoduchšie — menej miest pre chyby. Všetky vaše nastavenia zostávajú; navonok všetko ako predtým.
+</sk>
+<sv-SE>
+• Lagringen av inställningar är enklare inuti — färre ställen för fel. Alla dina inställningar finns kvar; utåt som förut.
+</sv-SE>
+<th>
+• การจัดเก็บการตั้งค่าเรียบง่ายขึ้นภายใน — จุดเกิดข้อผิดพลาดน้อยลง การตั้งค่าทั้งหมดของคุณยังอยู่ ภายนอกเหมือนเดิม
+</th>
+<tr-TR>
+• Ayarların saklanması içeride daha basit — hata için daha az yer. Tüm ayarlarınız yerinde; dışarıdan her şey eskisi gibi.
+</tr-TR>
+<vi>
+• Việc lưu cài đặt bên trong đơn giản hơn — ít chỗ dễ lỗi hơn. Mọi cài đặt của bạn vẫn giữ nguyên; bên ngoài không thay đổi.
+</vi>
+<zh-CN>
+• 设置的存储在内部更简单——出错的地方更少。您的所有设置保持不变,外观也与之前相同。
+</zh-CN>
