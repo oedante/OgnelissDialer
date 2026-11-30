@@ -405,10 +405,22 @@ fun MessagesScreen(
     val swipeNav = settings[SwitchSetting.PANEL_SWIPE_NAV]
 
     fun selectedThreads(): List<MessagesViewModel.Thread> = shown.filter { threadKey(it) in selection.selected }
-    // «Назад»: сперва снять выбор, потом выйти из архива
+    /*
+     * «Назад»: сперва снять выбор, потом выйти из архива. Объявленный позже спрашивается
+     * первым, поэтому порядок здесь — от последнего шага к первому.
+     *
+     * 2.9.26 (обзор порядка «Назад», техдолг, этап 6):
+     *  - поиск — самым нижним: раньше у него обработчика не было вовсе, и «Назад» при
+     *    открытом поиске сворачивало приложение (SMS — корень раздела), а поиск оставался
+     *    открытым до следующего раза. В архиве поля поиска нет — выход из архива раньше;
+     *  - новое сообщение — только когда нет выбора: панель показывает выбор поверх поля
+     *    «Кому», и «Назад» не должно отменять то, чего на экране не видно (с черновиком
+     *    пересылки).
+     */
+    BackHandler(enabled = searching) { searching = false; query = "" }
     BackHandler(enabled = showArchive && !selection.isActive) { showArchive = false }
     BackHandler(enabled = selection.isActive) { selection.clear() }
-    BackHandler(enabled = composeNew) { cancelCompose() }
+    BackHandler(enabled = composeNew && !selection.isActive) { cancelCompose() }
 
     // Подсказки «Кому»: недавние переписки и контакты под запрос (NewMessage)
     val composeRecents = remember(composeNew, state.threads, byNumber) {

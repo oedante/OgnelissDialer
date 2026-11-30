@@ -84,6 +84,9 @@ fun BlockListScreen(
     // Выбор нескольких правил: чистить список по одному никто не станет,
     // и он превращается в свалку из старых блокировок
     val selection = rememberSelectionState<String>()
+    // 2.9.26: «Назад» сперва снимает выбор, как в архиве журнала (обзор порядка «Назад», этап 6);
+    // раньше обработчика не было, и экран закрывался в режиме выбора
+    androidx.activity.compose.BackHandler(enabled = selection.isActive) { selection.clear() }
 
     val allowed = rules.filter { it.kind == RuleKind.ALLOW.key }
     val blocked = rules.filter { it.kind == RuleKind.BLOCK.key }

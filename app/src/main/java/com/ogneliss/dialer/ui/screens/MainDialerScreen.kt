@@ -350,9 +350,13 @@ fun MainDialerScreen(
     BackHandler(enabled = canScrollUp) {
         scrollScope.launch { listState.animateScrollToItem(0) }
     }
-    // Поиск закрывается «Назад» раньше, чем список едет наверх: объявлен
-    // позже — значит, спрашивается первым (1.6.0)
-    BackHandler(enabled = searching, onBack = closeSearch)
+    /*
+     * Поиск закрывается «Назад» раньше, чем список едет наверх (1.6.0). 2.9.26: не отдельным
+     * обработчиком — общим, ниже (выбор → поиск → набранное → клавиатура). Отдельный был
+     * объявлен раньше общего, и общий спрашивался первым: при открытом поиске с текстом
+     * первое «Назад» только стирало текст, а поле оставалось (обзор порядка «Назад»,
+     * техдолг, этап 6). В контактах, заметках и напоминаниях поиск закрывался сразу.
+     */
 
 
     /*
@@ -548,12 +552,17 @@ fun MainDialerScreen(
      * и без счётчика эффект бы не перезапустился — а поле к тому
      * времени человек мог уже очистить.
      */
+    // 2.9.26: поиск и клавиатура вместе не открываются — открыли клавиатуру извне, поиск закрыт
     LaunchedEffect(openDialpad, prefillToken) {
-        if (openDialpad) dialpadExpanded = true
+        if (openDialpad) {
+            searching = false
+            dialpadExpanded = true
+        }
     }
 
     LaunchedEffect(prefilledNumber, prefillToken) {
         prefilledNumber?.takeIf { it.isNotBlank() }?.let {
+            searching = false
             vm.onQueryChange(it)
             dialpadExpanded = true
         }
@@ -604,10 +613,12 @@ fun MainDialerScreen(
 
 
     BackHandler(
-        enabled = selection.isActive || state.query.isNotEmpty() || dialpadExpanded
+        enabled = selection.isActive || searching || state.query.isNotEmpty() || dialpadExpanded
     ) {
         when {
             selection.isActive -> selection.clear()
+            // 2.9.26: поиск — одним нажатием, вместе с запросом (closeSearch), как в контактах
+            searching -> closeSearch()
             // Сначала очищаем набранное, потом закрываем клавиатуру:
             // два нажатия «назад» вместо одного, зато шаги обратимы
             state.query.isNotEmpty() -> vm.onQueryChange("")

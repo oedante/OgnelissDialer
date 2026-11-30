@@ -52,6 +52,9 @@ fun SettingsHomeScreen(
 ) {
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
+    // 2.9.26: системное «Назад» закрывает поиск, как стрелка в шапке (обзор порядка «Назад», этап 6);
+    // раньше обработчика не было, и «Назад» при открытом поиске уходило из настроек целиком
+    androidx.activity.compose.BackHandler(enabled = searching) { searching = false; query = "" }
 
     /*
      * ПОИСКОВЫЙ ИНДЕКС.

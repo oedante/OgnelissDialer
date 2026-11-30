@@ -1,0 +1,81 @@
+<ru-RU>
+• «Назад» сперва закрывает то, что открыто: поиск в журнале, SMS и настройках — одним нажатием, выбор в «Правилах номеров», карточку на планшете, клавиатуру и заметку на экране вызова. Раньше в SMS и настройках оно уходило с экрана с открытым поиском.
+</ru-RU>
+<ar>
+• «رجوع» يغلق أولًا ما هو مفتوح: البحث في السجل والرسائل والإعدادات بضغطة واحدة، والتحديد في «قواعد الأرقام»، والبطاقة على الجهاز اللوحي، ولوحة المفاتيح والملاحظة في شاشة المكالمة.
+</ar>
+<cs-CZ>
+• „Zpět“ nejdřív zavře, co je otevřené: hledání v historii, SMS a nastavení jedním stiskem, výběr v „Pravidlech čísel“, kartu na tabletu, klávesnici a poznámku na obrazovce hovoru.
+</cs-CZ>
+<da-DK>
+• „Tilbage“ lukker først det, der er åbent: søgning i opkaldslisten, SMS og indstillinger med ét tryk, valg i „Nummerregler“, kortet på tablet, tastaturet og noten på opkaldsskærmen.
+</da-DK>
+<de-DE>
+• „Zurück“ schließt zuerst, was offen ist: die Suche in Anrufliste, SMS und Einstellungen mit einem Tippen, die Auswahl in „Nummernregeln“, die Karte auf dem Tablet, Tastatur und Notiz auf dem Anrufbildschirm.
+</de-DE>
+<en-US>
+• Back now closes what is open first: search in the call log, SMS and settings in one press, selection in “Number rules”, the card on tablets, the keypad and note on the call screen.
+</en-US>
+<es-ES>
+• «Atrás» cierra primero lo que está abierto: la búsqueda en el registro, SMS y ajustes con una pulsación, la selección en «Reglas de números», la ficha en tableta, el teclado y la nota en la pantalla de llamada.
+</es-ES>
+<fi-FI>
+• ”Takaisin” sulkee ensin sen, mikä on auki: haun puhelulokissa, tekstiviesteissä ja asetuksissa yhdellä painalluksella, valinnan ”Numerosäännöissä”, kortin tabletilla, näppäimistön ja muistiinpanon puhelunäkymässä.
+</fi-FI>
+<fr-FR>
+• « Retour » ferme d’abord ce qui est ouvert : la recherche dans le journal, les SMS et les réglages en un appui, la sélection dans « Règles des numéros », la fiche sur tablette, le clavier et la note à l’écran d’appel.
+</fr-FR>
+<hi-IN>
+• «वापस» पहले वही बंद करता है जो खुला है: कॉल लॉग, SMS और सेटिंग्स में खोज एक दबाव में, «नंबर नियम» में चयन, टैबलेट पर कार्ड, कॉल स्क्रीन पर कीपैड और नोट।
+</hi-IN>
+<hu-HU>
+• A „Vissza” előbb azt zárja be, ami nyitva van: a keresést a híváslistában, az SMS-ekben és a beállításokban egy nyomással, a kijelölést a „Számszabályokban”, a kártyát táblagépen, a billentyűzetet és a jegyzetet a hívásképernyőn.
+</hu-HU>
+<id>
+• “Kembali” kini menutup yang terbuka lebih dulu: pencarian di log panggilan, SMS, dan pengaturan dengan satu tekan, pilihan di “Aturan nomor”, kartu di tablet, papan tombol dan catatan di layar panggilan.
+</id>
+<it-IT>
+• «Indietro» chiude prima ciò che è aperto: la ricerca nel registro, negli SMS e nelle impostazioni con un tocco, la selezione in «Regole dei numeri», la scheda sul tablet, la tastiera e la nota nella schermata di chiamata.
+</it-IT>
+<iw-IL>
+• «חזרה» סוגר קודם את מה שפתוח: החיפוש ביומן, ב-SMS ובהגדרות בלחיצה אחת, הבחירה ב«כללי מספרים», הכרטיס בטאבלט, המקלדת וההערה במסך השיחה.
+</iw-IL>
+<ja-JP>
+• 「戻る」は開いているものから閉じます:履歴・SMS・設定の検索は1回で、「番号ルール」の選択、タブレットのカード、通話画面のキーパッドとメモ。
+</ja-JP>
+<ko-KR>
+• "뒤로"가 열린 것부터 닫습니다: 통화 기록·SMS·설정의 검색을 한 번에, "번호 규칙"의 선택, 태블릿의 카드, 통화 화면의 키패드와 메모.
+</ko-KR>
+<nl-NL>
+• ‘Terug’ sluit eerst wat open is: zoeken in de gesprekslijst, sms en instellingen met één druk, de selectie in ‘Nummerregels’, de kaart op tablets, het toetsenblok en de notitie op het belscherm.
+</nl-NL>
+<no-NO>
+• «Tilbake» lukker først det som er åpent: søk i anropsloggen, SMS og innstillinger med ett trykk, utvalget i «Nummerregler», kortet på nettbrett, tastaturet og notatet på anropsskjermen.
+</no-NO>
+<pl-PL>
+• „Wstecz” najpierw zamyka to, co otwarte: wyszukiwanie w rejestrze, SMS i ustawieniach jednym naciśnięciem, zaznaczenie w „Regułach numerów”, kartę na tablecie, klawiaturę i notatkę na ekranie połączenia.
+</pl-PL>
+<pt-BR>
+• “Voltar” fecha primeiro o que está aberto: a busca no registro, SMS e configurações com um toque, a seleção em “Regras de números”, o cartão no tablet, o teclado e a nota na tela de chamada.
+</pt-BR>
+<ro>
+• „Înapoi” închide mai întâi ce e deschis: căutarea în jurnal, SMS și setări dintr-o apăsare, selecția din „Reguli pentru numere”, fișa pe tabletă, tastatura și nota pe ecranul de apel.
+</ro>
+<sk>
+• „Späť“ najprv zavrie, čo je otvorené: hľadanie v histórii, SMS a nastaveniach jedným stlačením, výber v „Pravidlách čísel“, kartu na tablete, klávesnicu a poznámku na obrazovke hovoru.
+</sk>
+<sv-SE>
+• ”Tillbaka” stänger först det som är öppet: sökningen i samtalsloggen, sms och inställningar med ett tryck, markeringen i ”Nummerregler”, kortet på surfplatta, knappsatsen och anteckningen på samtalsskärmen.
+</sv-SE>
+<th>
+• «ย้อนกลับ» ปิดสิ่งที่เปิดอยู่ก่อน: การค้นหาในบันทึกการโทร SMS และการตั้งค่าในครั้งเดียว การเลือกใน «กฎหมายเลข» การ์ดบนแท็บเล็ต แป้นกดและบันทึกบนหน้าจอการโทร
+</th>
+<tr-TR>
+• “Geri” önce açık olanı kapatır: arama kaydı, SMS ve ayarlardaki arama tek dokunuşla, “Numara kuralları”ndaki seçim, tabletteki kart, arama ekranındaki tuş takımı ve not.
+</tr-TR>
+<vi>
+• “Quay lại” đóng trước những gì đang mở: tìm kiếm trong nhật ký, SMS và cài đặt bằng một lần nhấn, lựa chọn trong “Quy tắc số”, thẻ trên máy tính bảng, bàn phím và ghi chú trên màn hình cuộc gọi.
+</vi>
+<zh-CN>
+• “返回”先关闭已打开的内容:通话记录、短信和设置中的搜索一次关闭,“号码规则”中的选择,平板上的卡片,通话界面的键盘和备注。
+</zh-CN>

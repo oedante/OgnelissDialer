@@ -415,6 +415,8 @@ internal fun FakeCallScreen(
     var holding by remember { mutableStateOf(false) }
     var showDialpad by remember { mutableStateOf(false) }
     var dtmf by remember { mutableStateOf("") }
+    // «Назад» сперва закрывает клавиатуру — как на настоящем вызове (2.9.26, InCallScreen)
+    androidx.activity.compose.BackHandler(enabled = showDialpad) { showDialpad = false }
 
     // Правило — как у настоящего вызова (CallScreenRules.proximityWanted)
     LaunchedEffect(answered, holding, speaker) {
