@@ -98,6 +98,21 @@ internal fun SettingsCategoryHost(
         if (uri != null) scope.launch { com.ogneliss.dialer.backup.SmsBackup.restore(context, uri) }
     }
 
+    /*
+     * ЭКСПОРТ И ИМПОРТ ЗАМЕТОК И СПИСКОВ — ОДНИМ КАСАНИЕМ (2.9.29, этап 7, обзор окон А14).
+     * Было: пункт раздела «Данные» открывал второй экран «Данные» с теми же двумя строками
+     * (BackupScreen), и нажимать нужно было дважды. Теперь окно выбора файла — сразу, как у
+     * копии SMS; без сообщений об итоге (тихий интерфейс), пустой файл неудачной копии удаляется.
+     */
+    val backupExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) scope.launch { if (!vm.exportBackup(uri)) vm.discardExport(uri) }
+    }
+    val backupImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch { vm.importBackup(uri) }
+    }
+
     SettingsCategoryScreen(
         category = category,
         vm = vm,
@@ -112,6 +127,10 @@ internal fun SettingsCategoryHost(
             if (key == "sms_restore") {
                 // Любой тип: XML копии в проводниках часто помечен как text/plain или octet-stream
                 runCatching { restoreLauncher.launch(arrayOf("*/*")) }
+            } else if (key == "backup_export") {
+                runCatching { backupExportLauncher.launch(vm.suggestedBackupFileName()) }
+            } else if (key == "backup_import") {
+                runCatching { backupImportLauncher.launch(arrayOf("application/json", "*/*")) }
             } else runSettingAction(key, context, nav, vm, onOwnNumber) { build, fileName ->
                 pendingText = build
                 saveLauncher.launch(fileName)
@@ -146,7 +165,10 @@ private fun runSettingAction(
         "block_list" -> nav.navigate("blocklists")
         "spam_overview" -> nav.navigate("spam")
         "speed_dial" -> nav.navigate("speeddial")
-        "backup_export", "backup_import" -> nav.navigate("backup")
+        "backup_export", "backup_import" -> {
+            // Окно выбора файла — у раздела настроек (2.9.29); сюда ключ не доходит:
+            // он в ACTIONS_OF_SETTINGS_SCREEN
+        }
 
         "calllog_export" -> saveToFile?.invoke({ vm.buildCallLogCsv() }, vm.callLogCsvFileName())
 
@@ -295,7 +317,9 @@ private fun runSettingAction(
  * выгрузки — его выбор файла. Кнопка в «Вопросах и ответах» для них
  * открывает раздел и подсвечивает пункт, а не выполняет действие.
  */
-private val ACTIONS_OF_SETTINGS_SCREEN = setOf("sim_labels", "calllog_export", "log_save", "sms_backup", "sms_restore")
+private val ACTIONS_OF_SETTINGS_SCREEN = setOf(
+    "sim_labels", "calllog_export", "log_save", "sms_backup", "sms_restore", "backup_export", "backup_import"
+)
 
 
 /**

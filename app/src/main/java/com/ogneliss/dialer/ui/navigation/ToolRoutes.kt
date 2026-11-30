@@ -13,7 +13,6 @@ import androidx.navigation.compose.composable
 import com.ogneliss.dialer.ui.screens.BlockListScreen
 import com.ogneliss.dialer.ui.screens.SpamProtectionScreen
 import com.ogneliss.dialer.ui.screens.SpeedDialScreen
-import com.ogneliss.dialer.ui.screens.BackupScreen
 import com.ogneliss.dialer.ui.screens.StatsScreen
 import com.ogneliss.dialer.ui.screens.SwipeTuningScreen
 import com.ogneliss.dialer.ui.screens.PinnedContactsScreen
@@ -162,9 +161,6 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
         SwipeTuningScreen(vm = vm, onBack = { nav.popBackStack() })
     }
 
-    composable("backup") {
-        BackupScreen(vm = vm, onBack = { nav.popBackStack() })
-    }
 
     composable("stats") {
         StatsScreen(vm = vm, onBack = { nav.popBackStack() })

@@ -186,6 +186,7 @@ class ContactsScreenGalleryTest {
         rule.activity.runOnUiThread {
             rule.activity.setContent {
                 OgnelissDialerTheme(themeMode = theme) {
+                    com.ogneliss.dialer.ui.adaptive.ProvideWindowLayout(rule.activity) {
                     when (mode) {
                         Mode.LIST -> ContactsScreen(vm = vm, onBack = {})
                         Mode.PICK_NUMBER -> ContactsScreen(vm = vm, onBack = {}, pickForPinning = true)
@@ -195,6 +196,7 @@ class ContactsScreenGalleryTest {
                         )
                     }
                 }
+                    }
             }
         }
         settle()

@@ -52,4 +52,4 @@ fun ReadableWidth(content: @Composable () -> Unit) {
 }
 
 // 2.1.2: 720, как настройки Ogneliss Mail (было 640; дизайн-система, Д10)
-private val READABLE_MAX_WIDTH = 720.dp
+internal val READABLE_MAX_WIDTH = 720.dp

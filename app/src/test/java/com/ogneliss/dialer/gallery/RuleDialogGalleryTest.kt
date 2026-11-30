@@ -76,6 +76,7 @@ class RuleDialogGalleryTest {
         rule.activity.runOnUiThread {
             rule.activity.setContent {
                 OgnelissDialerTheme(themeMode = mode) {
+                    com.ogneliss.dialer.ui.adaptive.ProvideWindowLayout(rule.activity) {
                     Surface {
                         Column(Modifier.padding(Space.l)) {
                             Text(
@@ -88,6 +89,7 @@ class RuleDialogGalleryTest {
                         }
                     }
                 }
+                    }
             }
         }
         settle()

@@ -575,6 +575,19 @@ fun MainDialerScreen(
         }
     }
 
+    /*
+     * ВЫДАЧА ПОИСКА — С НАЧАЛА (2.9.29, этап 7, обзор окон А8).
+     * Прокрутка наверх выше идёт при смене запроса, а выдача приходит позже. Список держит
+     * первую видимую строку на месте, и новые совпадения вставали НАД ней — выше края экрана
+     * (снимок dialer_dialpad_query). Теперь при наборе к началу прокручивает и смена выдачи.
+     * Без запроса — не трогаем: перечитанный журнал не должен сбивать прокрутку.
+     */
+    LaunchedEffect(rows.size, contactRows.size, rows.firstOrNull(), contactRows.firstOrNull()) {
+        if (state.query.isNotEmpty() && listState.firstVisibleItemIndex > 0) {
+            listState.scrollToItem(0)
+        }
+    }
+
 
     val scrollToTop by vm.scrollToTop.collectAsStateWithLifecycle()
     LaunchedEffect(scrollToTop, rows.size) {

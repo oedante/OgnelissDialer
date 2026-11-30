@@ -216,8 +216,10 @@ class SubscriberScreenGalleryTest {
         rule.activity.runOnUiThread {
             rule.activity.setContent {
                 OgnelissDialerTheme(themeMode = mode) {
+                    com.ogneliss.dialer.ui.adaptive.ProvideWindowLayout(rule.activity) {
                     SubscriberScreen(groupKey = group.key, vm = vm, onOpenBlockLists = {}, onBack = {})
                 }
+                    }
             }
         }
         settle()

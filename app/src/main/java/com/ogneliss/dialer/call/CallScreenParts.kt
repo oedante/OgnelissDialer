@@ -233,7 +233,10 @@ internal fun CallNumberText(text: String) {
             fontWeight = if (onImage != null) androidx.compose.ui.text.font.FontWeight.Medium else null,
             shadow = callTextShadow()
         ),
-        color = onImage ?: MaterialTheme.colorScheme.outline,
+        // onSurfaceVariant, а не outline (2.9.29, этап 7, обзор окон А15): контраст номера был
+        // 2,8–3,7 : 1 при норме 4,5 — хуже всего на тёмном фоне «пламя». На фонах экрана вызова
+        // onSurfaceVariant — тот же текст с прозрачностью 0,85 вместо 0,75
+        color = onImage ?: MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = androidx.compose.ui.text.style.TextAlign.Center
     )
 }

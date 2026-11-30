@@ -696,7 +696,10 @@ private fun NumberLine(
 private fun previewTypeIcon(type: CallType) = when (type) {
     CallType.OUTGOING -> OgnelissIcons.CallMade
     CallType.MISSED -> OgnelissIcons.CallMissed
-    CallType.REJECTED, CallType.BLOCKED -> OgnelissIcons.Block
+    // «Отклонён» — трубкой «положить», а не ⊘: ⊘ — только у заблокированных, иначе
+    // человек решит, что номер в чёрном списке (2.9.29, этап 7, обзор окон А9)
+    CallType.REJECTED -> OgnelissIcons.CallEnd
+    CallType.BLOCKED -> OgnelissIcons.Block
     else -> OgnelissIcons.CallReceived
 }
 

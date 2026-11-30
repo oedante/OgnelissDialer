@@ -446,13 +446,29 @@ internal fun rememberInCallCaller(
         else -> stringResource(R.string.cnap_source)
     }
 
+    /*
+     * СКРЫТЫЙ НОМЕР — ПОДПИСЬЮ, А НЕ ПУСТОТОЙ (2.9.29, этап 7, обзор окон А5).
+     * Номера нет, имени нет — заголовок был пустым, видна только плашка «Входящий вызов»
+     * (снимок incall_hidden_number). Теперь — та же подпись, что в журнале и карточке:
+     * «Номер скрыт», «Номер не определён» или «Таксофон» по способу показа номера.
+     */
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val presentationCode = call?.details?.handlePresentation
+    val shownDisplay = if (number.isBlank() && name.isNullOrBlank() && callerDisplay.title.isBlank()) {
+        callerDisplay.copy(
+            title = com.ogneliss.dialer.ui.components.hiddenNumberLabel(
+                context, com.ogneliss.dialer.data.NumberPresentation.of(presentationCode, number)
+            )
+        )
+    } else callerDisplay
+
     return InCallCaller(
         number = number,
         name = name,
         photoUri = photoUri,
         numberLine = numberLine,
         carrierLine = carrierLine,
-        callerDisplay = callerDisplay,
+        callerDisplay = shownDisplay,
         isDangerTagged = isDangerTagged,
         operatorLine = operatorLine,
         noteState = noteState

@@ -345,7 +345,6 @@
     <string name="speed_dial_summary">Attribuez des contacts aux chiffres 2 à 9</string>
     <string name="speed_dial_title">Numéros abrégés</string>
     <string name="speed_dial_voicemail">Messagerie vocale</string>
-    <string name="stats_coverage">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</string>
     <string name="stats_summary">Totaux et personnes les plus appelées</string>
     <string name="stats_title">Statistiques d’appels</string>
     <string name="stats_top_contacts">Les plus fréquents</string>
@@ -1216,4 +1215,9 @@
     <string name="rules_outgoing">Sortants : SIM selon le modèle</string>
     <string name="settings_number_rules_text">Listes blanche et noire, SIM des appels sortants</string>
     <string name="keywords_number_rules">liste blanche liste noire bloquer autoriser règles sim sortants modèle</string>
+    <plurals name="stats_coverage">
+        <item quantity="one">Calculé sur le dernier jour — c’est la profondeur du journal système.</item>
+        <item quantity="many">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
+        <item quantity="other">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
+    </plurals>
 </resources>

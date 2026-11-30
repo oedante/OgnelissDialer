@@ -1,0 +1,189 @@
+<ru-RU>
+• Экран вызова: скрытый номер подписан, кнопки второго входящего видны целиком, номер под именем ярче.
+• Журнал: «Отклонён» больше не похож на «Заблокирован», подсказки при наборе не уходят за край.
+• SMS: свои и чужие сообщения различимы в светлой теме.
+• Политика конфиденциальности читается абзацами, экспорт заметок — одним касанием.
+• Планшеты и крупный шрифт: «Меню» нормальной ширины, кнопки окон не рассыпаются по буквам.
+</ru-RU>
+<ar>
+• شاشة المكالمة: الرقم المخفي موسوم، وأزرار المكالمة الثانية ظاهرة كاملة، والرقم أوضح.
+• السجل: «مرفوضة» لم تعد تشبه «محظورة»، والاقتراحات أثناء الطلب لا تختفي.
+• الرسائل: رسائلك ورسائل الطرف الآخر مميزة في السمة الفاتحة.
+• سياسة الخصوصية مقسمة لفقرات، وتصدير الملاحظات بلمسة واحدة.
+• الأجهزة اللوحية والخط الكبير: «القائمة» بعرض مناسب.
+</ar>
+<cs-CZ>
+• Obrazovka hovoru: skryté číslo je popsané, tlačítka druhého hovoru jsou celá, číslo je výraznější.
+• Výpis: „Odmítnut“ už nevypadá jako „Blokován“, návrhy při vytáčení nezmizí z obrazovky.
+• SMS: vlastní a cizí zprávy jsou ve světlém motivu rozlišitelné.
+• Zásady ochrany soukromí v odstavcích, export poznámek jedním klepnutím.
+• Tablety a velké písmo: „Menu“ v normální šířce.
+</cs-CZ>
+<da-DK>
+• Opkaldsskærm: skjult nummer vises med tekst, knapper til andet opkald ses helt, nummeret er tydeligere.
+• Log: „Afvist“ ligner ikke længere „Blokeret“, forslag ved opkald forsvinder ikke.
+• SMS: egne og andres beskeder kan skelnes i lyst tema.
+• Privatlivspolitikken vises i afsnit, eksport af noter med ét tryk.
+• Tablets og stor skrift: „Menu“ i normal bredde.
+</da-DK>
+<de-DE>
+• Anrufbildschirm: unterdrückte Nummer beschriftet, Tasten für zweiten Anruf vollständig, Nummer kräftiger.
+• Anrufliste: „Abgelehnt“ sieht nicht mehr wie „Blockiert“ aus, Vorschläge beim Wählen bleiben sichtbar.
+• SMS: eigene und fremde Nachrichten im hellen Design unterscheidbar.
+• Datenschutzerklärung in Absätzen, Notizen-Export mit einem Tipp.
+• Tablets und große Schrift: „Menü“ in normaler Breite.
+</de-DE>
+<en-US>
+• Call screen: hidden numbers are labelled, second-call buttons show in full, the number under the name is easier to read.
+• Call log: "Declined" no longer looks like "Blocked"; suggestions while dialling stay on screen.
+• SMS: your and their messages are easy to tell apart in the light theme.
+• Privacy policy reads in paragraphs; notes export in one tap.
+• Tablets and large text: "Menu" has a normal width.
+</en-US>
+<es-ES>
+• Pantalla de llamada: el número oculto se indica, los botones de la segunda llamada se ven completos y el número es más legible.
+• Registro: «Rechazada» ya no parece «Bloqueada»; las sugerencias al marcar no se salen de la pantalla.
+• SMS: tus mensajes y los del otro se distinguen en el tema claro.
+• Política de privacidad en párrafos; exportar notas con un toque.
+• Tabletas y letra grande: «Menú» de ancho normal.
+</es-ES>
+<fi-FI>
+• Puhelunäkymä: piilotettu numero merkitty, toisen puhelun painikkeet näkyvät kokonaan, numero erottuu paremmin.
+• Loki: ”Hylätty” ei enää näytä ”Estetyltä”, ehdotukset pysyvät näytöllä.
+• Tekstiviestit: omat ja toisen viestit erottuvat vaaleassa teemassa.
+• Tietosuojakäytäntö kappaleina, muistiinpanojen vienti yhdellä napautuksella.
+• Tabletit ja suuri teksti: ”Valikko” normaalin levyinen.
+</fi-FI>
+<fr-FR>
+• Écran d’appel : numéro masqué indiqué, boutons du second appel visibles en entier, numéro plus lisible.
+• Journal : « Refusé » ne ressemble plus à « Bloqué », les suggestions restent à l’écran.
+• SMS : vos messages et ceux de l’autre se distinguent en thème clair.
+• Politique de confidentialité en paragraphes, export des notes en un geste.
+• Tablettes et grand texte : « Menu » de largeur normale.
+</fr-FR>
+<hi-IN>
+• कॉल स्क्रीन: छिपा नंबर लिखा दिखता है, दूसरी कॉल के बटन पूरे दिखते हैं, नंबर साफ़ दिखता है।
+• लॉग: «अस्वीकृत» अब «ब्लॉक» जैसा नहीं दिखता, डायल करते समय सुझाव स्क्रीन पर रहते हैं।
+• SMS: हल्की थीम में अपने और दूसरे के संदेश अलग दिखते हैं।
+• गोपनीयता नीति अनुच्छेदों में, नोट्स निर्यात एक टैप में।
+• टैबलेट और बड़ा फ़ॉन्ट: «मेनू» सामान्य चौड़ाई में।
+</hi-IN>
+<hu-HU>
+• Hívásképernyő: a rejtett szám felirattal jelenik meg, a második hívás gombjai teljesen látszanak, a szám jobban olvasható.
+• Napló: az „Elutasítva” már nem hasonlít a „Letiltva” jelzésre, a javaslatok nem csúsznak ki.
+• SMS: világos témában a saját és a másik üzenetei megkülönböztethetők.
+• Adatvédelmi irányelvek bekezdésekben, jegyzetek exportja egy koppintással.
+• Táblagép és nagy betű: a „Menü” normál szélességű.
+</hu-HU>
+<id>
+• Layar panggilan: nomor tersembunyi diberi label, tombol panggilan kedua tampil utuh, nomor lebih jelas.
+• Log: "Ditolak" tidak lagi mirip "Diblokir", saran saat memanggil tetap di layar.
+• SMS: pesan Anda dan lawan bicara mudah dibedakan di tema terang.
+• Kebijakan privasi per paragraf, ekspor catatan sekali ketuk.
+• Tablet dan teks besar: "Menu" lebar normal.
+</id>
+<it-IT>
+• Schermata di chiamata: numero nascosto indicato, pulsanti della seconda chiamata interi, numero più leggibile.
+• Registro: «Rifiutata» non sembra più «Bloccata», i suggerimenti restano sullo schermo.
+• SMS: i tuoi messaggi e quelli dell’altro si distinguono nel tema chiaro.
+• Informativa privacy in paragrafi, esportazione note con un tocco.
+• Tablet e testo grande: «Menu» di larghezza normale.
+</it-IT>
+<iw-IL>
+• מסך שיחה: מספר חסוי מסומן, כפתורי השיחה השנייה מוצגים במלואם, המספר ברור יותר.
+• יומן: „נדחתה” כבר לא נראית כמו „חסומה”, ההצעות בחיוג נשארות על המסך.
+• SMS: ההודעות שלך ושל הצד השני נבדלות בערכה הבהירה.
+• מדיניות הפרטיות בפסקאות, ייצוא הערות בנגיעה אחת.
+• טאבלטים וגופן גדול: „תפריט” ברוחב רגיל.
+</iw-IL>
+<ja-JP>
+• 通話画面：非通知番号を表示、2件目の着信ボタンを全表示、名前の下の番号を見やすく。
+• 履歴：「拒否」が「ブロック」と紛らわしくなくなり、発信中の候補が画面外に出なくなりました。
+• SMS：ライトテーマで自分と相手のメッセージを区別しやすく。
+• プライバシーポリシーを段落表示、メモのエクスポートはワンタップ。
+• タブレットと大きな文字：「メニュー」が適切な幅に。
+</ja-JP>
+<ko-KR>
+• 통화 화면: 발신번호 표시제한 안내, 두 번째 통화 버튼 전체 표시, 이름 아래 번호를 더 선명하게.
+• 기록: '거절'이 '차단'과 헷갈리지 않고, 다이얼 중 추천이 화면 밖으로 나가지 않습니다.
+• 문자: 밝은 테마에서 내 메시지와 상대 메시지가 잘 구분됩니다.
+• 개인정보처리방침을 문단으로, 메모 내보내기는 한 번에.
+• 태블릿과 큰 글꼴: '메뉴'가 알맞은 너비로.
+</ko-KR>
+<nl-NL>
+• Belscherm: verborgen nummer krijgt een label, knoppen voor tweede gesprek volledig zichtbaar, nummer beter leesbaar.
+• Logboek: „Geweigerd” lijkt niet meer op „Geblokkeerd”, suggesties bij kiezen blijven in beeld.
+• Sms: eigen en andermans berichten zijn te onderscheiden in licht thema.
+• Privacybeleid in alinea’s, notities exporteren met één tik.
+• Tablets en grote tekst: „Menu” op normale breedte.
+</nl-NL>
+<no-NO>
+• Samtaleskjerm: skjult nummer merkes, knapper for andre samtale vises helt, nummeret er tydeligere.
+• Logg: «Avvist» ligner ikke lenger «Blokkert», forslag ved oppringing blir på skjermen.
+• SMS: egne og andres meldinger skilles i lyst tema.
+• Personvernerklæringen i avsnitt, eksport av notater med ett trykk.
+• Nettbrett og stor tekst: «Meny» i normal bredde.
+</no-NO>
+<pl-PL>
+• Ekran połączenia: zastrzeżony numer jest opisany, przyciski drugiego połączenia widać w całości, numer jest wyraźniejszy.
+• Rejestr: „Odrzucone” nie wygląda już jak „Zablokowane”, podpowiedzi przy wybieraniu nie uciekają z ekranu.
+• SMS: twoje i cudze wiadomości różnią się w jasnym motywie.
+• Polityka prywatności w akapitach, eksport notatek jednym dotknięciem.
+• Tablety i duża czcionka: „Menu” o normalnej szerokości.
+</pl-PL>
+<pt-BR>
+• Tela de chamada: número oculto identificado, botões da segunda chamada completos, número mais legível.
+• Registro: "Recusada" não parece mais "Bloqueada"; sugestões ao discar ficam na tela.
+• SMS: suas mensagens e as do outro se distinguem no tema claro.
+• Política de privacidade em parágrafos; exportar notas com um toque.
+• Tablets e fonte grande: "Menu" com largura normal.
+</pt-BR>
+<ro>
+• Ecranul apelului: numărul ascuns e marcat, butoanele celui de-al doilea apel se văd întregi, numărul e mai lizibil.
+• Jurnal: „Respins” nu mai seamănă cu „Blocat”, sugestiile la formare rămân pe ecran.
+• SMS: mesajele tale și ale celuilalt se disting în tema deschisă.
+• Politica de confidențialitate pe paragrafe, exportul notițelor dintr-o atingere.
+• Tablete și text mare: „Meniu” de lățime normală.
+</ro>
+<sk>
+• Obrazovka hovoru: skryté číslo je popísané, tlačidlá druhého hovoru sú celé, číslo je výraznejšie.
+• Výpis: „Odmietnutý“ už nevyzerá ako „Blokovaný“, návrhy pri vytáčaní nezmiznú z obrazovky.
+• SMS: vlastné a cudzie správy sú vo svetlej téme rozlíšiteľné.
+• Zásady ochrany súkromia v odsekoch, export poznámok jedným ťuknutím.
+• Tablety a veľké písmo: „Menu“ v normálnej šírke.
+</sk>
+<sv-SE>
+• Samtalsskärm: dolt nummer får en etikett, knappar för andra samtal syns helt, numret är tydligare.
+• Logg: ”Avvisat” liknar inte längre ”Blockerat”, förslag vid uppringning stannar på skärmen.
+• Sms: egna och andras meddelanden skiljs åt i ljust tema.
+• Integritetspolicyn i stycken, export av anteckningar med ett tryck.
+• Surfplattor och stor text: ”Meny” i normal bredd.
+</sv-SE>
+<th>
+• หน้าจอการโทร: แสดงป้ายหมายเลขที่ซ่อน ปุ่มสายที่สองแสดงครบ หมายเลขใต้ชื่ออ่านง่ายขึ้น
+• ประวัติ: «ปฏิเสธ» ไม่เหมือน «บล็อก» อีกต่อไป คำแนะนำขณะโทรไม่หลุดจอ
+• SMS: แยกข้อความของคุณกับอีกฝ่ายได้ชัดในธีมสว่าง
+• นโยบายความเป็นส่วนตัวแบ่งเป็นย่อหน้า ส่งออกโน้ตได้ในแตะเดียว
+• แท็บเล็ตและตัวอักษรใหญ่: «เมนู» กว้างพอดี
+</th>
+<tr-TR>
+• Arama ekranı: gizli numara etiketli, ikinci aramanın düğmeleri tam görünüyor, numara daha okunaklı.
+• Kayıtlar: "Reddedildi" artık "Engellendi" gibi görünmüyor, arama önerileri ekranda kalıyor.
+• SMS: açık temada kendi ve karşı tarafın mesajları ayırt ediliyor.
+• Gizlilik politikası paragraflarla, notları dışa aktarma tek dokunuşla.
+• Tablet ve büyük yazı: "Menü" normal genişlikte.
+</tr-TR>
+<vi>
+• Màn hình cuộc gọi: số ẩn có nhãn, nút cuộc gọi thứ hai hiện đầy đủ, số dưới tên dễ đọc hơn.
+• Nhật ký: "Đã từ chối" không còn giống "Đã chặn", gợi ý khi quay số không bị trôi khỏi màn hình.
+• SMS: tin của bạn và người kia dễ phân biệt ở giao diện sáng.
+• Chính sách quyền riêng tư chia đoạn, xuất ghi chú bằng một chạm.
+• Máy tính bảng và chữ lớn: "Menu" rộng vừa phải.
+</vi>
+<zh-CN>
+• 通话界面：隐藏号码有标注，第二路来电按钮完整显示，姓名下方号码更清晰。
+• 通话记录：“已拒接”不再像“已拦截”，拨号时的建议不再跑出屏幕。
+• 短信：浅色主题下自己与对方的消息更易区分。
+• 隐私政策按段落显示，笔记导出一步完成。
+• 平板与大字体：“菜单”宽度正常。
+</zh-CN>

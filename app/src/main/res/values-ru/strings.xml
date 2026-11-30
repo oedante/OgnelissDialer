@@ -100,7 +100,7 @@
     <string name="incall_incoming">Входящий вызов</string>
     <string name="incall_keypad">Клавиши</string>
     <string name="incall_merge">Объединить</string>
-    <string name="incall_mute">Звук</string>
+    <string name="incall_mute">Без звука</string>
     <string name="incall_on_hold">На удержании</string>
     <string name="incall_ongoing">Текущий вызов</string>
     <string name="incall_return">Вернуться к вызову</string>
@@ -335,7 +335,6 @@
     <string name="speed_dial_summary">Назначьте контакты на цифры 2–9</string>
     <string name="speed_dial_title">Быстрый набор</string>
     <string name="speed_dial_voicemail">Голосовая почта</string>
-    <string name="stats_coverage">Посчитано за последние %1$d дн. — на столько назад хватает системного журнала.</string>
     <string name="stats_summary">Итоги и с кем вы общаетесь чаще всего</string>
     <string name="stats_title">Статистика вызовов</string>
     <string name="stats_top_contacts">Чаще всего</string>
@@ -1226,4 +1225,10 @@
     <string name="rules_outgoing">Исходящие: SIM по шаблону</string>
     <string name="settings_number_rules_text">Белый и чёрный списки, SIM для исходящих</string>
     <string name="keywords_number_rules">белый список чёрный черный список блокировка разрешить правила сим карта исходящие шаблон</string>
+    <plurals name="stats_coverage">
+        <item quantity="one">Посчитано за последний %1$d день — на столько назад хватает системного журнала.</item>
+        <item quantity="few">Посчитано за последние %1$d дня — на столько назад хватает системного журнала.</item>
+        <item quantity="many">Посчитано за последние %1$d дней — на столько назад хватает системного журнала.</item>
+        <item quantity="other">Посчитано за последние %1$d дня — на столько назад хватает системного журнала.</item>
+    </plurals>
 </resources>

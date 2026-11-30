@@ -619,7 +619,6 @@ class ScreenGalleryTest {
     /** 2.7.5: экраны, которых в галерее не было. */
     private val screenShots: List<Shot> = listOf(
         Shot("about") { _ -> com.ogneliss.dialer.ui.screens.AboutScreen(onBack = {}, onOpenLegal = {}) },
-        Shot("backup") { vm -> com.ogneliss.dialer.ui.screens.BackupScreen(vm = vm, onBack = {}) },
         Shot("external_lookup") { vm -> com.ogneliss.dialer.ui.screens.ExternalLookupScreen(vm = vm, onBack = {}) },
         Shot("legal_privacy") { _ -> com.ogneliss.dialer.ui.screens.LegalScreen(document = com.ogneliss.dialer.ui.screens.LegalDocument.PRIVACY, onBack = {}) },
         Shot("menu_folders") { _ ->
@@ -917,7 +916,7 @@ class ScreenGalleryTest {
                 shot.prepare(vm)
                 rule.activity.runOnUiThread {
                     rule.activity.setContent {
-                        OgnelissDialerTheme(themeMode = mode, uiScale = uiScale, fontScale = fontScale) { shot.content(vm) }
+                        OgnelissDialerTheme(themeMode = mode, uiScale = uiScale, fontScale = fontScale) { com.ogneliss.dialer.ui.adaptive.ProvideWindowLayout(rule.activity) { shot.content(vm) } }
                     }
                 }
                 settle()

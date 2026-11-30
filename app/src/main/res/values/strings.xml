@@ -365,7 +365,6 @@
     <string name="speed_dial_summary">Assign contacts to digits 2–9</string>
     <string name="speed_dial_title">Speed dial</string>
     <string name="speed_dial_voicemail">Voicemail</string>
-    <string name="stats_coverage">Counted over the last %1$d days — that is how far the system call log goes back.</string>
     <string name="stats_summary">Totals and who you talk to most</string>
     <string name="stats_title">Call statistics</string>
     <string name="stats_top_contacts">Most frequent</string>
@@ -1247,4 +1246,8 @@
     <string name="rules_outgoing">Outgoing: SIM by pattern</string>
     <string name="settings_number_rules_text">Allow and block lists, SIM for outgoing calls</string>
     <string name="keywords_number_rules">allow list block list whitelist blacklist block allow rules sim outgoing pattern prefix</string>
+    <plurals name="stats_coverage">
+        <item quantity="one">Counted over the last %1$d day — that is how far the system call log goes back.</item>
+        <item quantity="other">Counted over the last %1$d days — that is how far the system call log goes back.</item>
+    </plurals>
 </resources>

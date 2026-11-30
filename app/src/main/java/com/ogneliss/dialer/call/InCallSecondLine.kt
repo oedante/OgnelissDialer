@@ -134,21 +134,25 @@ internal fun WaitingCallBanner(
 
             Spacer(Modifier.height(Space.s))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            /*
+             * Столбцом во всю ширину (2.9.29, этап 7, обзор окон А6): в ряду из двух кнопок
+             * «Завершить текущий и ответить» обрезалось до «Завершить / текущий и», а ряд
+             * выходил неровным (снимок incall_waiting).
+             */
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 if (holdPossible) OutlinedButton(
                     onClick = { CallManager.answerWaitingEndCurrent() },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         stringResource(R.string.incall_waiting_end_answer),
-                        maxLines = 2,
                         textAlign = TextAlign.Center
                     )
                 }
                 OutlinedButton(
                     onClick = { CallManager.rejectWaiting() },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = DeclineRed),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.incall_decline)) }
             }
             /*
