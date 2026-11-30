@@ -388,10 +388,9 @@ object DatabaseModule {
              */
             .apply {
                 if (BuildConfig.DEBUG) {
-                    // Параметр dropAllTables появился в Room 2.7; на более ранних
-                    // версиях метод вызывается без него
-                    @Suppress("DEPRECATION")
-                    fallbackToDestructiveMigration()
+                    // dropAllTables = false (2.9.27): ровно прежний вызов без параметра —
+                    // его замена по ReplaceWith в Room 2.8.5, стираются только таблицы Room
+                    fallbackToDestructiveMigration(dropAllTables = false)
                 }
             }
             // Разрушительная миграция разрешена ТОЛЬКО при откате версии назад

@@ -56,7 +56,40 @@ def count() -> dict:
         total['unstable_classes'] += m['inferredUnstableClasses']
         total['restartable_not_skippable'] += m['restartableComposables'] - m['skippableComposables']
         total['unstable_arguments'] += m['knownUnstableArguments']
+    total['unstable_classes'] -= room_generated()
     return total
+
+
+def room_generated() -> int:
+    """
+    Неустойчивые классы, которые пишет Room (DAO_Impl), — не в счёт (2.9.27, техдолг, этап 6б).
+
+    С 2.9.27 Room генерирует код на Kotlin (room.generateKotlin), и компилятор Compose
+    видит его вместе с кодом приложения: +12 «неустойчивых классов» — реализации DAO.
+    В параметры экранов они не попадают (экраны получают данные из репозиториев), и
+    раньше, пока Room писал Java, в метрики не входили вовсе.
+
+    Откуда число. Список классов (*-classes.txt) точнее, но в CI его перезаписывает
+    компиляция тестов — тот же файл app-classes.txt (первый прогон CI 2.9.27 вычел 0).
+    Поэтому: если в списке классов DAO есть — считаем по нему; если нет — по файлам
+    *Dao_Impl.kt, которые KSP сгенерировал для debug (каждая реализация DAO держит
+    RoomDatabase и неустойчива).
+    """
+    listed = set()
+    unstable = set()
+    for f in glob.glob(os.path.join(METRICS, '**', '*-classes.txt'), recursive=True):
+        if 'test' in os.path.relpath(f, METRICS).lower():
+            continue
+        for line in open(f, encoding='utf-8'):
+            parts = line.split()
+            if len(parts) >= 3 and parts[1] == 'class' and parts[2].endswith('Dao_Impl'):
+                listed.add(parts[2])
+                if parts[0] == 'unstable':
+                    unstable.add(parts[2])
+    if listed:
+        return len(unstable)
+    generated = os.path.join(ROOT, 'app', 'build', 'generated', 'ksp', 'debug')
+    return len(glob.glob(os.path.join(generated, '**', '*Dao_Impl.kt'), recursive=True))
 
 
 def main() -> None:

@@ -68,7 +68,6 @@ object DefaultDialer {
                 )
                 true
             } else {
-                @Suppress("DEPRECATION")
                 val intent = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER)
                     .putExtra(
                         TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME,

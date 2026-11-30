@@ -411,8 +411,7 @@ internal object IncomingScreen {
      * не виним и экран не будим; кнопки второго вызова — уведомлением.
      */
     fun duringAnotherCall(): Boolean = CallManager.calls.value.any {
-        @Suppress("DEPRECATION")
-        when (it.state) {
+        when (CallDetailsCompat.state(it)) {
             Call.STATE_ACTIVE, Call.STATE_HOLDING, Call.STATE_DIALING, Call.STATE_CONNECTING -> true
             else -> false
         }
@@ -425,8 +424,7 @@ internal object IncomingScreen {
      * экран (в 2.2.3 не включал).
      */
     fun talkingNow(): Boolean = CallManager.calls.value.any {
-        @Suppress("DEPRECATION")
-        when (it.state) {
+        when (CallDetailsCompat.state(it)) {
             Call.STATE_ACTIVE, Call.STATE_DIALING, Call.STATE_CONNECTING -> true
             else -> false
         }
@@ -493,8 +491,8 @@ internal object IncomingScreen {
             filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
     }
 
-    @Suppress("DEPRECATION")
-    private fun ringing(): Call? = CallManager.calls.value.firstOrNull { it.state == Call.STATE_RINGING }
+    private fun ringing(): Call? =
+        CallManager.calls.value.firstOrNull { CallDetailsCompat.state(it) == Call.STATE_RINGING }
 
     private fun label(context: Context, call: Call): String = CallDetailsCompat.displayLabel(
         call.details,

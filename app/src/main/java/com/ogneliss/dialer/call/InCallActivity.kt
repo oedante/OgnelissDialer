@@ -153,8 +153,7 @@ class InCallActivity : ComponentActivity() {
             kotlinx.coroutines.flow.combine(
                 CallManager.revision, CallManager.audioState, prefs.flow(SwitchSetting.PROXIMITY_SCREEN_OFF)
             ) { _, audio, on -> audio to on }.collect { (audio, on) ->
-                @Suppress("DEPRECATION")
-                val state = CallManager.primary?.state
+                val state = CallManager.primary?.let { CallDetailsCompat.state(it) }
                 // Датчик — только у уха (1.8.1): разбор в ProximityLock
                 proximity?.hold(on && CallScreenRules.proximityWanted(state, audio?.route))
             }
@@ -288,8 +287,7 @@ class InCallActivity : ComponentActivity() {
                 LaunchedEffect(revision, audio, redial, calls) {
                     val primary = CallManager.primary
                     smartSpeaker?.updateCallState(primary, audio)
-                    @Suppress("DEPRECATION")
-                    val callState = primary?.state
+                    val callState = primary?.let { CallDetailsCompat.state(it) }
                     /*
                      * Экран не гаснет, пока звонит и пока идёт отсчёт автодозвона
                      * (1.8.1): на экране блокировки система гасит его через

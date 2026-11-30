@@ -75,7 +75,6 @@ fun rememberCallAvailability(): CallAvailability {
         }
         // Карту вставили, вынули, выключили в настройках — пересчитать
         val sm = context.getSystemService(SubscriptionManager::class.java)
-        @Suppress("DEPRECATION")
         val listener = object : SubscriptionManager.OnSubscriptionsChangedListener() {
             override fun onSubscriptionsChanged() { simCount = activeSimCount(context) }
         }

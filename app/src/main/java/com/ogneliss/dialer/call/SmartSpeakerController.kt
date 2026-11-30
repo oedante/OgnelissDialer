@@ -104,13 +104,9 @@ class SmartSpeakerController(
 
     /**
      * Вызывается при изменении состояния вызова и аудиомаршрута.
-     *
-     * @Suppress("DEPRECATION") — про Call.state, как в CallManager:
-     * замена появилась в API 31 при minSdk 26.
      */
-    @Suppress("DEPRECATION")
     fun updateCallState(call: Call?, audioState: CallAudioState?) {
-        callActive = call?.state == Call.STATE_ACTIVE
+        callActive = call != null && CallDetailsCompat.state(call) == Call.STATE_ACTIVE
         val route = audioState?.route
         val pending = pendingRoute
         if (pending != null) {

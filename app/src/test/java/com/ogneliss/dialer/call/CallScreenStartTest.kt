@@ -34,7 +34,7 @@ class CallScreenStartTest {
             prefs.setCallAmbientStyle(AmbientStyle.FLAME)
             prefs.set(SwitchSetting.CALL_STATUS_LABELS, false)
         }
-        val start = CallScreenStart.read(context, prefs, incoming = null)
+        val start = CallScreenStart.read(context, prefs, incoming = null, prefsBudgetMs = VALUES_BUDGET_MS)
         assertEquals(ThemeMode.DARK, start.theme)
         assertEquals(AmbientStyle.FLAME, start.ambientStyle)
         assertFalse(start.statusLabels)
@@ -52,7 +52,7 @@ class CallScreenStartTest {
     @Test
     fun `фото звонящего прочитано - не null, как до чтения`() {
         val expected = runBlocking { prefs.callPhotoStyle.first() }
-        val start = CallScreenStart.read(context, prefs, incoming = null)
+        val start = CallScreenStart.read(context, prefs, incoming = null, prefsBudgetMs = VALUES_BUDGET_MS)
         assertNotNull(start.callPhotoStyle)
         assertEquals(expected, start.callPhotoStyle)
     }
@@ -61,7 +61,7 @@ class CallScreenStartTest {
     fun `без своего снимка заготовки фона нет`() {
         // Настройки — в память до read(), как в тесте выше: проверяем снимок, а не бюджет
         runBlocking { prefs.callPhotoStyle.first() }
-        val start = CallScreenStart.read(context, prefs, incoming = true)
+        val start = CallScreenStart.read(context, prefs, incoming = true, prefsBudgetMs = VALUES_BUDGET_MS)
         assertNull(start.background)
     }
 
@@ -72,5 +72,13 @@ class CallScreenStartTest {
         assertEquals(AmbientStyle.THEME, defaults.ambientStyle)
         assertEquals(null as CallPhotoStyle?, defaults.callPhotoStyle)
         assertEquals(true, defaults.statusLabels)
+    }
+
+    private companion object {
+        /**
+         * Запас на чтение настроек в тестах значений (2.9.27): здесь проверяется, ЧТО прочитано,
+         * а не за сколько. На загруженной машине CI 250 мс экрана вызова однажды не хватило.
+         */
+        const val VALUES_BUDGET_MS = 5_000L
     }
 }

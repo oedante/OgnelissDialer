@@ -12,6 +12,7 @@ import android.telecom.TelecomManager
  *
  *   getContactDisplayName()  — API 30
  *   getCallDirection()       — API 29
+ *   getState()               — API 31 (2.9.27, см. [state])
  *
  * Обращение к ним без проверки версии даёт `NoSuchMethodError` на старых
  * устройствах. Причём падение случится в момент входящего вызова —
@@ -43,6 +44,19 @@ object CallDetailsCompat {
     /** Номер абонента. Доступен на всех версиях. */
     fun number(details: Call.Details?): String? =
         details?.handle?.schemeSpecificPart
+
+    /**
+     * Состояние вызова (2.9.27): Call.getState() устарел в API 31, замена —
+     * Details.getState(). Details — снимок, поэтому берём call.details заново
+     * при каждом чтении. До API 31 (и без Details) — прежний геттер.
+     */
+    fun state(call: Call): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            call.details?.let { return it.state }
+        }
+        @Suppress("DEPRECATION")
+        return call.state
+    }
 
     /**
      * Имя от сети (1.8.0, «маркировка звонков»): название, которое оператор

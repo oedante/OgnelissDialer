@@ -1,0 +1,81 @@
+<ru-RU>
+• Звонки и настройки устроены внутри проще и современнее — меньше мест для ошибок на новых версиях Android. Внешне всё как было.
+</ru-RU>
+<ar>
+• أصبحت المكالمات والإعدادات أبسط وأحدث من الداخل — أماكن أقل للأخطاء على إصدارات Android الجديدة. المظهر كما كان.
+</ar>
+<cs-CZ>
+• Hovory a nastavení jsou uvnitř jednodušší a modernější — méně míst pro chyby na nových verzích Androidu. Navenek vše jako dřív.
+</cs-CZ>
+<da-DK>
+• Opkald og indstillinger er enklere og mere moderne indeni — færre steder for fejl på nye Android-versioner. Udadtil som før.
+</da-DK>
+<de-DE>
+• Anrufe und Einstellungen sind intern einfacher und moderner — weniger Fehlerquellen auf neuen Android-Versionen. Äußerlich alles wie bisher.
+</de-DE>
+<en-US>
+• Calls and settings are simpler and more modern inside — fewer places for bugs on new Android versions. Nothing looks different.
+</en-US>
+<es-ES>
+• Las llamadas y los ajustes son más sencillos y modernos por dentro: menos lugares para errores en las nuevas versiones de Android. Por fuera, todo como antes.
+</es-ES>
+<fi-FI>
+• Puhelut ja asetukset ovat sisältä yksinkertaisempia ja nykyaikaisempia — vähemmän virhekohtia uusissa Android-versioissa. Ulkoisesti kaikki ennallaan.
+</fi-FI>
+<fr-FR>
+• Appels et réglages plus simples et plus modernes en interne — moins de sources d’erreurs sur les nouvelles versions d’Android. Rien ne change à l’écran.
+</fr-FR>
+<hi-IN>
+• कॉल और सेटिंग्स अंदर से सरल और आधुनिक — नए Android संस्करणों पर गड़बड़ियों की कम जगहें। बाहर से सब पहले जैसा।
+</hi-IN>
+<hu-HU>
+• A hívások és a beállítások belül egyszerűbbek és korszerűbbek — kevesebb hibalehetőség az új Android-verziókon. Kívülről minden a régi.
+</hu-HU>
+<id>
+• Panggilan dan pengaturan lebih sederhana dan modern di dalam — lebih sedikit tempat untuk bug di versi Android baru. Tampilan sama seperti sebelumnya.
+</id>
+<it-IT>
+• Chiamate e impostazioni più semplici e moderne all’interno: meno punti per gli errori sulle nuove versioni di Android. Fuori tutto come prima.
+</it-IT>
+<iw-IL>
+• השיחות וההגדרות פשוטות ומודרניות יותר מבפנים — פחות מקומות לתקלות בגרסאות Android חדשות. מבחוץ הכול כמו קודם.
+</iw-IL>
+<ja-JP>
+• 通話と設定の内部を簡素化・最新化し、新しい Android での不具合の起きる箇所を減らしました。見た目は変わりません。
+</ja-JP>
+<ko-KR>
+• 통화와 설정을 내부적으로 더 단순하고 최신으로 바꿔 새 Android 버전에서 오류가 생길 곳을 줄였습니다. 겉모습은 같습니다.
+</ko-KR>
+<nl-NL>
+• Bellen en instellingen zijn van binnen eenvoudiger en moderner — minder plekken voor fouten op nieuwe Android-versies. Aan de buitenkant alles zoals het was.
+</nl-NL>
+<no-NO>
+• Samtaler og innstillinger er enklere og mer moderne innvendig — færre steder for feil på nye Android-versjoner. Utad som før.
+</no-NO>
+<pl-PL>
+• Połączenia i ustawienia są w środku prostsze i nowocześniejsze — mniej miejsc na błędy w nowych wersjach Androida. Z zewnątrz wszystko jak dawniej.
+</pl-PL>
+<pt-BR>
+• Chamadas e configurações ficaram mais simples e modernas por dentro — menos lugares para erros nas novas versões do Android. Por fora, tudo como antes.
+</pt-BR>
+<ro>
+• Apelurile și setările sunt mai simple și mai moderne în interior — mai puține locuri pentru erori pe versiunile noi de Android. În exterior totul ca înainte.
+</ro>
+<sk>
+• Hovory a nastavenia sú vnútri jednoduchšie a modernejšie — menej miest pre chyby na nových verziách Androidu. Navonok všetko ako predtým.
+</sk>
+<sv-SE>
+• Samtal och inställningar är enklare och modernare inuti — färre ställen för fel på nya Android-versioner. Utåt som förut.
+</sv-SE>
+<th>
+• การโทรและการตั้งค่าเรียบง่ายและทันสมัยขึ้นภายใน — จุดเกิดข้อผิดพลาดน้อยลงบน Android รุ่นใหม่ ภายนอกเหมือนเดิม
+</th>
+<tr-TR>
+• Aramalar ve ayarlar içeride daha basit ve modern — yeni Android sürümlerinde hata için daha az yer. Dışarıdan her şey eskisi gibi.
+</tr-TR>
+<vi>
+• Cuộc gọi và cài đặt bên trong đơn giản, hiện đại hơn — ít chỗ dễ lỗi hơn trên các phiên bản Android mới. Bên ngoài không thay đổi.
+</vi>
+<zh-CN>
+• 通话与设置的内部更简洁、更现代——在新版 Android 上出错的地方更少。外观与之前相同。
+</zh-CN>

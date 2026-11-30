@@ -178,9 +178,8 @@ object LocaleManager {
      * например при добавлении языков, близких к русскому (uk, be).
      */
     fun resolveInitialTag(context: Context): String {
-        val system = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-            context.resources.configuration.locales[0]
-        else @Suppress("DEPRECATION") context.resources.configuration.locale
+        // Только locales[0] (2.9.27): ветка для Android < 7 при minSdk 26 мертва
+        val system = context.resources.configuration.locales[0]
 
         return if (system.language.equals("ru", ignoreCase = true)) "ru" else "en"
     }

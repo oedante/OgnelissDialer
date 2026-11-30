@@ -119,17 +119,8 @@ internal fun InCallScreen(
      * Compose: подписаться на него нельзя. Ключ revision заставляет
      * перечитать значение после каждого события телефонии.
      */
-    /*
-     * Предупреждение «val state is deprecated» — осознанное.
-     *
-     * Замена, Call.getDetails().getState(), появилась только в API 31,
-     * а minSdk у нас 26. Пока он не поднимется, ветка со старым
-     * свойством нужна всё равно, и подавлять предупреждение точечно —
-     * значит спрятать напоминание о том, что этот код однажды надо
-     * переписать.
-     */
-    @Suppress("DEPRECATION")
-    val state = remember(revision, call) { call?.state ?: Call.STATE_DISCONNECTED }
+    // Через CallDetailsCompat.state (2.9.27): Call.getState() устарел в API 31, выбор версии — там
+    val state = remember(revision, call) { call?.let { CallDetailsCompat.state(it) } ?: Call.STATE_DISCONNECTED }
     /*
      * Между попытками автодозвона (1.8.0) вызова нет, а сеанс есть: экран
      * остаётся тем же — портрет и имя на месте, — а вместо «Вызов завершён»

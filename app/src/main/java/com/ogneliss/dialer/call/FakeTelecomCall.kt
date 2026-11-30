@@ -108,7 +108,8 @@ object FakeTelecomCall {
             val tm = context.getSystemService(TelecomManager::class.java) ?: return false
             val account = handle(context)
             val extras = Bundle()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Ключ — с API 31 (2.9.27): было >= R, на Android 11 его ещё нет
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 // Гарнитуре, машине и часам вызов виден (по умолчанию тоже, но явно)
                 extras.putBoolean(PhoneAccount.EXTRA_ADD_SELF_MANAGED_CALLS_TO_INCALLSERVICE, true)
             }

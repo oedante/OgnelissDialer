@@ -53,7 +53,12 @@ fun ReminderDialog(
      * его поправить.
      */
     onPick: (atMillis: Long) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /**
+     * «Сейчас», от которого считаются варианты (2.9.27): null — часы телефона. Галерея снимков
+     * передаёт своё, чтобы окно не менялось от прогона к прогону.
+     */
+    nowMillis: Long? = null
 ) {
     /*
      * 1.8.0 — КАРТОЧКАМИ, КАК ДЕЙСТВИЯ ПО ДОЛГОМУ НАЖАТИЮ (автор: «привести
@@ -66,7 +71,7 @@ fun ReminderDialog(
      * reminder_dialog_title, а не reminder_title: второй занят заголовком
      * УВЕДОМЛЕНИЯ («Перезвонить: Андрей») — здесь имя стоит своей строкой.
      */
-    val now = remember { System.currentTimeMillis() }
+    val now = remember { nowMillis ?: System.currentTimeMillis() }
     CardsOverlay(anchorY = LocalTouchAnchor.current?.screenY, onDismiss = onDismiss) { close ->
         ActionCard {
             CardHeader(

@@ -12,6 +12,14 @@ Android-диалер (замена системного) — `com.ogneliss.diale
 название и значок — за автором (`TRADEMARKS.md`).
 Автор — Олег (oedante@gmail.com), отзывы — Google Play и форум.
 
+## 30.11.2026 — 2.9.27 (122): техдолг, этап 6б — устаревшие API, Room на Kotlin, снимки (этап 6 закончен)
+
+Разбор — `docs/RELEASE_NOTES_2.9.27.md`. Подавления `DEPRECATION`: 55 → 20 (обзор и заплатка — агенты, проверено
+и применено вручную): `CallDetailsCompat.state(call)` вместо `Call.getState()` (API 31+ — `details.state`), `BundleCompat`,
+`locales[0]`, Room `fallbackToDestructiveMigration(dropAllTables = false)`. Room — `generateKotlin = true`, схемы те же.
+Галерея: «сейчас» — сегодня 15:00 (`ScreenGalleryTest.now`), `ReminderDialog(nowMillis)`; тест контактов ждёт без хода
+часов Compose; `CallScreenStart.read(prefsBudgetMs)` — запас в тестах значений. Следующий — этап 7: обзор окон UI.
+
 ## 29.11.2026 — 2.9.26 (121): техдолг, этап 6а — порядок «Назад»
 
 Разбор — `docs/RELEASE_NOTES_2.9.26.md`. Обзор всех 16 `BackHandler` (окна — шторки, меню, диалоги — получают «Назад»

@@ -123,7 +123,21 @@ class ScreenGalleryTest {
     @get:Rule val rule = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
 
     private val out = File("build/gallery").apply { mkdirs() }
-    private val now = System.currentTimeMillis()
+    /*
+     * «Сейчас» галереи — сегодня, 15:00 (2.9.27, техдолг, этап 6: снимки без привязки к часам).
+     * Было System.currentTimeMillis(): время у сообщений SMS и в окнах напоминания менялось
+     * от прогона к прогону, и при сверке галереи до и после правки они всегда отличались.
+     * Дата — сегодняшняя: подписи «Сегодня», «Вчера» и группировка по дням остаются, как у человека.
+     */
+    private val now = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 15)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    /** Завтра, 10:00 — время в окне напоминания: всегда в будущем, окно не переносит его на день. */
+    private val tomorrowMorning = now + 19 * 3_600_000L
 
     /** Снимок «контакта»: силуэт с красными линиями по краям — видно, обрезано ли фото. */
     private val photo: String by lazy {
@@ -760,11 +774,11 @@ class ScreenGalleryTest {
             )
         },
         Shot("dialog_reminder_options", dialog = true) { _ ->
-            com.ogneliss.dialer.ui.components.ReminderDialog(displayName = "Анна Смирнова", onPick = {}, onDismiss = {})
+            com.ogneliss.dialer.ui.components.ReminderDialog(displayName = "Анна Смирнова", onPick = {}, onDismiss = {}, nowMillis = now)
         },
         Shot("dialog_reminder_time", dialog = true) { _ ->
             com.ogneliss.dialer.ui.components.ReminderTimeDialog(
-                displayName = "Анна Смирнова", initialMillis = now + 3_600_000L, onSave = {}, onDismiss = {}
+                displayName = "Анна Смирнова", initialMillis = tomorrowMorning, onSave = {}, onDismiss = {}
             )
         },
         Shot("dialog_post_call", dialog = true) { _ ->

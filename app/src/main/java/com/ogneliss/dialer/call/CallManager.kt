@@ -103,7 +103,6 @@ object CallManager {
      * выбор через phoneAccountSelected, а мы этого не делали. Стало:
      * экран вызова показывает выбор (SimSelectDialog), отмена кладёт трубку.
      */
-    @Suppress("DEPRECATION")
     val awaitingAccount: Call?
         get() = CallLines.topLevel(lines)
             .firstOrNull { it.state == Call.STATE_SELECT_PHONE_ACCOUNT && it.key !in choosingByRule }?.key
@@ -147,30 +146,21 @@ object CallManager {
         }.getOrNull().orEmpty()
     }
 
+    // BundleCompat (2.9.27): сам выбирает типизированное чтение или старое — без своей проверки версии
     @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.Q)
-    private fun suggestionsOf(extras: android.os.Bundle): List<android.telecom.PhoneAccountHandle> {
-        val list = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            extras.getParcelableArrayList(
-                Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS, android.telecom.PhoneAccountSuggestion::class.java
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            extras.getParcelableArrayList<android.telecom.PhoneAccountSuggestion>(Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS)
-        }
-        return list.orEmpty().map { it.phoneAccountHandle }
-    }
+    private fun suggestionsOf(extras: android.os.Bundle): List<android.telecom.PhoneAccountHandle> =
+        androidx.core.os.BundleCompat.getParcelableArrayList(
+            extras, Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS, android.telecom.PhoneAccountSuggestion::class.java
+        ).orEmpty().map { it.phoneAccountHandle }
 
     /** Старый ключ — до Android 10 и для прошивок без предложений (см. выше). */
-    @Suppress("DEPRECATION")
     private fun legacyAccountsOf(extras: android.os.Bundle): List<android.telecom.PhoneAccountHandle> {
-        val list = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            extras.getParcelableArrayList(
-                Call.AVAILABLE_PHONE_ACCOUNTS, android.telecom.PhoneAccountHandle::class.java
-            )
-        } else {
-            extras.getParcelableArrayList<android.telecom.PhoneAccountHandle>(Call.AVAILABLE_PHONE_ACCOUNTS)
-        }
-        return list.orEmpty()
+        // Устарел только сам ключ (2.9.27): он нужен намеренно, разбор выше
+        @Suppress("DEPRECATION")
+        val key = Call.AVAILABLE_PHONE_ACCOUNTS
+        return androidx.core.os.BundleCompat.getParcelableArrayList(
+            extras, key, android.telecom.PhoneAccountHandle::class.java
+        ).orEmpty()
     }
 
     fun selectAccount(call: Call, handle: android.telecom.PhoneAccountHandle) {
@@ -198,18 +188,17 @@ object CallManager {
         return runCatching { call.children.any { it in incomingCalls } }.getOrDefault(false)
     }
 
-    @Suppress("DEPRECATION")
     private fun rememberDirection(call: Call) {
         val incoming = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             when (call.details.callDirection) {
                 Call.Details.DIRECTION_INCOMING -> true
                 Call.Details.DIRECTION_OUTGOING -> false
                 // Не определено — как на Android 8–9: по состоянию при появлении
-                else -> call.state == Call.STATE_RINGING
+                else -> CallDetailsCompat.state(call) == Call.STATE_RINGING
             }
         } else {
             // До Android 10 направления в Details нет: входящий появляется звонящим
-            call.state == Call.STATE_RINGING
+            CallDetailsCompat.state(call) == Call.STATE_RINGING
         }
         if (incoming) incomingCalls += call
     }
@@ -252,12 +241,11 @@ object CallManager {
      * в CallLines, без Telecom, с проверками по сценариям (CallLinesTest).
      * Здесь — только перевод объектов Telecom в линии и обратно.
      */
-    @Suppress("DEPRECATION")
     private val lines: List<Line<Call>>
         get() = _calls.value.map { c ->
             Line(
                 key = c,
-                state = c.state,
+                state = CallDetailsCompat.state(c),
                 hasParent = c.parent != null,
                 capabilities = c.details?.callCapabilities ?: 0,
                 conferenceable = c.conferenceableCalls.toSet(),
@@ -379,8 +367,7 @@ object CallManager {
         val pending = releaseThenAnswer ?: return
         if (pending.first != released) return
         releaseThenAnswer = null
-        @Suppress("DEPRECATION")
-        if (CallLines.answerAfterRelease(pending, released, pending.second.state)) {
+        if (CallLines.answerAfterRelease(pending, released, CallDetailsCompat.state(pending.second))) {
             runCatching { pending.second.answer(VideoProfile.STATE_AUDIO_ONLY) }
                 .onFailure { Logger.w("Call", "Ответ после завершения не выполнен", it) }
         }
