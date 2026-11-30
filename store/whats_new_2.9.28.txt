@@ -1,0 +1,108 @@
+<ru-RU>
+• Две SIM: долгое нажатие на номер, запись журнала или контакт сразу показывает карты — нажмите строку, чтобы позвонить, или конверт, чтобы написать SMS.
+• Цвета системы в чёрной теме: фон снова чёрный, а не серый.
+</ru-RU>
+<ar>
+• شريحتان: الضغط المطوّل على رقم أو سجل أو جهة اتصال يعرض الشرائح مباشرة — اضغط السطر للاتصال أو الظرف لإرسال رسالة.
+• ألوان النظام في السمة السوداء: الخلفية سوداء مجددًا وليست رمادية.
+</ar>
+<cs-CZ>
+• Dvě SIM: dlouhé stisknutí čísla, záznamu nebo kontaktu hned ukáže karty — klepněte na řádek pro hovor, nebo na obálku pro SMS.
+• Barvy systému v černém motivu: pozadí je opět černé, ne šedé.
+</cs-CZ>
+<da-DK>
+• To SIM-kort: langt tryk på et nummer, en opkaldspost eller en kontakt viser straks kortene — tryk på linjen for at ringe eller på kuverten for at sende SMS.
+• Systemfarver i sort tema: baggrunden er igen sort, ikke grå.
+</da-DK>
+<de-DE>
+• Zwei SIMs: Langes Drücken auf eine Nummer, einen Eintrag oder einen Kontakt zeigt sofort die Karten — Zeile tippen zum Anrufen, Umschlag für SMS.
+• Systemfarben im schwarzen Design: Der Hintergrund ist wieder schwarz statt grau.
+</de-DE>
+<en-US>
+• Dual SIM: long-press a number, call log entry or contact to see your SIMs right away — tap a row to call, or the envelope to text.
+• System colors in the black theme: the background is black again, not grey.
+</en-US>
+<es-ES>
+• Dos SIM: al mantener pulsado un número, un registro o un contacto se muestran las SIM al instante; toca la fila para llamar o el sobre para enviar SMS.
+• Colores del sistema en el tema negro: el fondo vuelve a ser negro, no gris.
+</es-ES>
+<fi-FI>
+• Kaksi SIM-korttia: pitkä painallus numeroon, lokimerkintään tai yhteystietoon näyttää kortit heti — napauta riviä soittaaksesi tai kirjekuorta lähettääksesi tekstiviestin.
+• Järjestelmän värit mustassa teemassa: tausta on taas musta, ei harmaa.
+</fi-FI>
+<fr-FR>
+• Deux SIM : un appui long sur un numéro, une entrée du journal ou un contact affiche directement les SIM — touchez la ligne pour appeler, ou l’enveloppe pour un SMS.
+• Couleurs du système en thème noir : le fond est de nouveau noir, pas gris.
+</fr-FR>
+<hi-IN>
+• दो SIM: किसी नंबर, कॉल लॉग प्रविष्टि या संपर्क को देर तक दबाने पर SIM तुरंत दिखती हैं — कॉल के लिए पंक्ति टैप करें, SMS के लिए लिफ़ाफ़ा।
+• काली थीम में सिस्टम रंग: पृष्ठभूमि फिर से काली है, धूसर नहीं।
+</hi-IN>
+<hu-HU>
+• Két SIM: egy szám, hívásnapló-bejegyzés vagy névjegy hosszú megnyomása azonnal mutatja a kártyákat — koppintson a sorra a híváshoz, vagy a borítékra az SMS-hez.
+• Rendszerszínek fekete témában: a háttér ismét fekete, nem szürke.
+</hu-HU>
+<id>
+• Dua SIM: tekan lama nomor, entri log, atau kontak untuk langsung melihat SIM — ketuk baris untuk menelepon, atau amplop untuk SMS.
+• Warna sistem di tema hitam: latar kembali hitam, bukan abu-abu.
+</id>
+<it-IT>
+• Due SIM: una pressione prolungata su un numero, una voce del registro o un contatto mostra subito le SIM — tocca la riga per chiamare o la busta per un SMS.
+• Colori di sistema nel tema nero: lo sfondo è di nuovo nero, non grigio.
+</it-IT>
+<iw-IL>
+• שני כרטיסי SIM: לחיצה ארוכה על מספר, רשומה ביומן או איש קשר מציגה מיד את הכרטיסים — הקישו על השורה כדי להתקשר, או על המעטפה כדי לשלוח SMS.
+• צבעי המערכת בערכת הנושא השחורה: הרקע שוב שחור ולא אפור.
+</iw-IL>
+<ja-JP>
+• デュアルSIM：番号・履歴・連絡先を長押しするとSIMがすぐ表示されます。行をタップで発信、封筒でSMS。
+• ブラックテーマでシステムカラー使用時も、背景がグレーではなく黒に戻りました。
+</ja-JP>
+<ko-KR>
+• 듀얼 SIM: 번호, 통화 기록, 연락처를 길게 누르면 바로 SIM이 표시됩니다 — 줄을 눌러 전화하고, 봉투를 눌러 문자를 보내세요.
+• 블랙 테마의 시스템 색상: 배경이 회색이 아닌 검은색으로 돌아왔습니다.
+</ko-KR>
+<nl-NL>
+• Twee simkaarten: lang drukken op een nummer, logitem of contact toont direct de simkaarten — tik op de regel om te bellen of op de envelop voor sms.
+• Systeemkleuren in zwart thema: de achtergrond is weer zwart, niet grijs.
+</nl-NL>
+<no-NO>
+• To SIM-kort: langt trykk på et nummer, en loggoppføring eller en kontakt viser kortene med en gang — trykk på linjen for å ringe eller konvolutten for SMS.
+• Systemfarger i svart tema: bakgrunnen er svart igjen, ikke grå.
+</no-NO>
+<pl-PL>
+• Dwie karty SIM: długie naciśnięcie numeru, wpisu w rejestrze lub kontaktu od razu pokazuje karty — dotknij wiersza, by zadzwonić, lub koperty, by wysłać SMS.
+• Kolory systemu w czarnym motywie: tło znów jest czarne, nie szare.
+</pl-PL>
+<pt-BR>
+• Dois chips: toque e segure um número, registro ou contato para ver os chips na hora — toque na linha para ligar ou no envelope para enviar SMS.
+• Cores do sistema no tema preto: o fundo voltou a ser preto, não cinza.
+</pt-BR>
+<ro>
+• Două SIM-uri: apăsarea lungă pe un număr, o intrare din jurnal sau un contact arată imediat cartelele — atingeți rândul pentru apel sau plicul pentru SMS.
+• Culorile sistemului în tema neagră: fundalul este din nou negru, nu gri.
+</ro>
+<sk>
+• Dve SIM: dlhé stlačenie čísla, záznamu alebo kontaktu hneď ukáže karty — ťuknite na riadok pre hovor alebo na obálku pre SMS.
+• Farby systému v čiernej téme: pozadie je opäť čierne, nie sivé.
+</sk>
+<sv-SE>
+• Två SIM-kort: långt tryck på ett nummer, en loggpost eller en kontakt visar korten direkt — tryck på raden för att ringa eller på kuvertet för sms.
+• Systemfärger i svart tema: bakgrunden är svart igen, inte grå.
+</sv-SE>
+<th>
+• สองซิม: กดค้างที่หมายเลข รายการบันทึก หรือรายชื่อ จะเห็นซิมทันที — แตะแถวเพื่อโทร หรือแตะซองจดหมายเพื่อส่ง SMS
+• สีของระบบในธีมสีดำ: พื้นหลังกลับเป็นสีดำ ไม่ใช่สีเทา
+</th>
+<tr-TR>
+• Çift SIM: bir numaraya, kayda veya kişiye uzun basınca SIM'ler hemen görünür — aramak için satıra, SMS için zarfa dokunun.
+• Siyah temada sistem renkleri: arka plan yeniden siyah, gri değil.
+</tr-TR>
+<vi>
+• Hai SIM: nhấn giữ số, mục nhật ký hoặc danh bạ để thấy ngay các SIM — chạm vào dòng để gọi hoặc phong bì để nhắn SMS.
+• Màu hệ thống trong giao diện đen: nền lại màu đen, không còn xám.
+</vi>
+<zh-CN>
+• 双卡：长按号码、通话记录或联系人即可直接看到 SIM 卡——点按该行拨打，点按信封发送短信。
+• 黑色主题下使用系统颜色时，背景恢复为黑色而非灰色。
+</zh-CN>

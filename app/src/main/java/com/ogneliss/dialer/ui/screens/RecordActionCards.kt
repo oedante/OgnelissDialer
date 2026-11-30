@@ -310,10 +310,21 @@ fun RecordActionCards(
         tint = if (settings[SwitchSetting.BLOCK_HIDDEN]) scheme.primary else BlockRed
     )
 
+    /*
+     * 2.9.28: при двух картах они — сразу в карточках (SimActionsCard): строка карты звонит,
+     * конверт пишет. «Позвонить» и «SMS» в ряду тогда не нужны — на их месте следующие
+     * действия. Карты — те же, что в выборе SIM: «Карта для звонков и SMS» оставляет одну,
+     * и ряд прежний. Разбор — у SimActionsCard.
+     */
+    val outgoingSims = remember(state.sims, settings.outgoingSim) {
+        com.ogneliss.dialer.data.SimCallPlan.outgoing(state.sims, settings.outgoingSim.slot)
+    }
+    val simRows = !hiddenNumber && outgoingSims.size > 1
+    val callSms = if (simRows) emptyList() else listOf(call, sms)
     val quick = when {
         hiddenNumber -> listOf(blockHidden)
-        origin == CardsOrigin.CONTACTS -> listOfNotNull(call, sms, favourite, remind)
-        else -> listOf(call, sms, remind, block)
+        origin == CardsOrigin.CONTACTS -> callSms + listOfNotNull(favourite, remind)
+        else -> callSms + listOf(remind, block)
     }
 
     // ── Разделы «Ещё» ─────────────────────────────────────────────────────
@@ -486,7 +497,16 @@ fun RecordActionCards(
         quick = quick,
         sections = sections,
         onPreviewClick = onOpenCard,
-        previewDescription = stringResource(R.string.a11y_cards_open)
+        previewDescription = stringResource(R.string.a11y_cards_open),
+        simCard = if (simRows) { close ->
+            com.ogneliss.dialer.ui.components.SimActionsCard(
+                sims = outgoingSims,
+                numberOperator = state.numberInfo[group.e164]?.operatorHint,
+                canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms,
+                onCall = { sim -> vm.call(group.number, sim.slotIndex); close() },
+                onSms = { sim -> vm.openSmsFromSim(group.number, sim); close() }
+            )
+        } else null
     ) {
         RecordPreview(
             group = group,

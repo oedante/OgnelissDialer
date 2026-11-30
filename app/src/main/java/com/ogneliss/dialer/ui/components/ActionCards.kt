@@ -163,6 +163,11 @@ fun ActionCardsOverlay(
     /** Нажатие на карточку записи; null — карточка не нажимается. */
     onPreviewClick: (() -> Unit)? = null,
     previewDescription: String? = null,
+    /**
+     * Карточка между «кто» и рядом действий — строки карт при двух SIM (2.9.28,
+     * SimActionsCard). Получает close(): действие — сразу, карточки гаснут после.
+     */
+    simCard: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
     preview: @Composable ColumnScope.() -> Unit
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -173,6 +178,8 @@ fun ActionCardsOverlay(
         ) {
             Column(Modifier.padding(PREVIEW_PADDING), content = preview)
         }
+
+        simCard?.invoke(this, close)
 
         ActionCard {
             QuickRow(
