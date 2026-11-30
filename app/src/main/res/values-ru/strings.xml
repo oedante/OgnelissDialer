@@ -1234,4 +1234,5 @@
     <string name="incall_route_phone">Телефон</string>
     <string name="incall_route_wired">Наушники</string>
     <string name="incall_route_choose">Выбрать, куда идёт звук</string>
+    <string name="menu_add_own_number">Добавить свой номер</string>
 </resources>

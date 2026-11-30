@@ -74,7 +74,10 @@ internal fun ListDetailHost(
     enabled: Boolean = true,
     list: @Composable (openCard: (String) -> Unit) -> Unit
 ) {
-    val listDetail = enabled && LocalWindowLayout.current.mode == LayoutMode.TABLET
+    // 2.9.31 (Б2): «список + карточка» — и на раскладушке от 720 dp (было: только планшет от 840)
+    val window = LocalWindowLayout.current
+    val listDetail = enabled && (window.mode == LayoutMode.TABLET ||
+        (window.mode == LayoutMode.FOLDABLE && window.widthDp >= LIST_DETAIL_MIN_WIDTH_DP))
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
 
     val openCard: (String) -> Unit = { key ->
@@ -124,3 +127,6 @@ internal fun ListDetailHost(
         androidx.activity.compose.BackHandler(enabled = selectedKey != null) { selectedKey = null }
     }
 }
+
+/** С какой ширины окна карточка открывается рядом со списком (2.9.31, Б2). */
+private const val LIST_DETAIL_MIN_WIDTH_DP = 720

@@ -135,7 +135,15 @@ fun Dialpad(
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    // Не шире 480 dp по центру (2.9.31, Б2): на раскладушке столбцы клавиш расходились
+    // на ~220 dp. На телефоне ограничение не срабатывает
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .wrapContentWidth(androidx.compose.ui.Alignment.CenterHorizontally)
+            .widthIn(max = DIALPAD_MAX_WIDTH)
+            .fillMaxWidth()
+    ) {
     // Высота ряда: задана — известна сразу; ряды делят место — четверть высоты
     val rowHeight = when {
         !fillHeight -> keyHeight ?: appearance.dialKeyHeight
@@ -405,3 +413,6 @@ private val KEY_GAP = 3.dp
  * (2.7.6; в 2.7.5 без латиницы было 52).
  */
 private val STACK_MIN = 58.dp
+
+/** Наибольшая ширина клавиатуры набора (2.9.31, Б2). */
+private val DIALPAD_MAX_WIDTH = 480.dp
