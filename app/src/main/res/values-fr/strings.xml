@@ -1220,4 +1220,7 @@
         <item quantity="many">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
         <item quantity="other">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
     </plurals>
+    <string name="incall_route_phone">Téléphone</string>
+    <string name="incall_route_wired">Écouteurs</string>
+    <string name="incall_route_choose">Choisir la sortie audio</string>
 </resources>

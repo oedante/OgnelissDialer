@@ -14,7 +14,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -98,6 +98,10 @@ class InCallScreenGalleryTest {
             if (rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()) {
                 save(rule.onNode(isDialog()), "incall_${name}_sheet.png")
             }
+            // Меню — всплывающее окно (2.9.30: меню «куда идёт звук»)
+            if (rule.onAllNodes(isPopup()).fetchSemanticsNodes().isNotEmpty()) {
+                save(rule.onAllNodes(isPopup())[0], "incall_${name}_popup.png")
+            }
         } finally {
             scenario.close()
             clearCalls()
@@ -118,20 +122,18 @@ class InCallScreenGalleryTest {
     }
 
     /*
-     * Плитка управления (ToggleTile): кнопка — круг, подпись — текст под ним, и в дереве
-     * все плитки — соседи. Нужная — кнопка прямо над подписью.
+     * Плитка управления (ToggleTile): с 2.9.30 (этап 7, Б5) нажимается вся плитка — круг
+     * и подпись, — поэтому касание прямо по подписи. Было: кнопкой был только круг, и тест
+     * искал переключатель над подписью.
      */
     private fun tile(textRes: Int) {
-        val label = rule.onNodeWithText(context.getString(textRes), useUnmergedTree = true)
-            .fetchSemanticsNode().boundsInRoot
-        val buttons = rule.onAllNodes(isToggleable()).fetchSemanticsNodes()
-        val index = buttons.indexOfFirst { b ->
-            label.center.x in b.boundsInRoot.left..b.boundsInRoot.right && b.boundsInRoot.bottom <= label.top + 1f
-        }
-        assertTrue("нет кнопки над «${context.getString(textRes)}»", index >= 0)
-        rule.onAllNodes(isToggleable())[index].performClick()
+        rule.onNodeWithText(context.getString(textRes), useUnmergedTree = true).performClick()
     }
 
+    private val headset = CallAudioState(
+        false, CallAudioState.ROUTE_BLUETOOTH,
+        CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER or CallAudioState.ROUTE_BLUETOOTH
+    )
     private val earpiece = CallAudioState(
         false, CallAudioState.ROUTE_EARPIECE, CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER
     )
@@ -153,6 +155,11 @@ class InCallScreenGalleryTest {
         shot("active", active(), audio = earpiece)
         shot("active_keypad", active(), audio = earpiece) { tile(R.string.incall_keypad) }
         shot("active_note", active(), audio = earpiece) { click(R.string.incall_note_add) }
+        // 2.9.30 (этап 7, Б4): гарнитура — одна кнопка «куда идёт звук» с меню вместо «Динамик» + «Гарнитура»
+        shot("audio_route", active(), audio = headset)
+        shot("audio_route_menu", active(), audio = headset) {
+            rule.onNodeWithText(context.getString(R.string.incall_bluetooth), useUnmergedTree = true).performClick()
+        }
         shot("holding", held("hold", "+79001110001"))
         shot("waiting", active(), ringing("wait", "+79002220002"), audio = earpiece)
         shot("two_lines", active(), held(), audio = earpiece)

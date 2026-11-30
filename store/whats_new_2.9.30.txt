@@ -1,0 +1,135 @@
+<ru-RU>
+• Экран вызова: кнопки разговора крупнее и ровными рядами, нажимается вся кнопка с подписью.
+• С гарнитурой — одна кнопка звука с меню: телефон, динамик, наушники или гарнитура по имени.
+• Телефон боком: второй входящий, заметка и ответ сообщением теперь и в этом положении.
+</ru-RU>
+<ar>
+• شاشة المكالمة: أزرار أكبر في صفوف منتظمة، والزر بأكمله مع اسمه قابل للضغط.
+• مع سماعة: زر صوت واحد بقائمة — الهاتف أو مكبر الصوت أو السماعة باسمها.
+• الهاتف بالعرض: المكالمة الثانية والملاحظة والرد برسالة متاحة الآن.
+</ar>
+<cs-CZ>
+• Obrazovka hovoru: větší tlačítka v rovných řadách, stisknout lze celé tlačítko i s popiskem.
+• S náhlavní soupravou jedno tlačítko zvuku s nabídkou: telefon, reproduktor, sluchátka nebo souprava podle jména.
+• Telefon naležato: druhý hovor, poznámka i odpověď zprávou jsou k dispozici.
+</cs-CZ>
+<da-DK>
+• Opkaldsskærm: større knapper i lige rækker, hele knappen med tekst kan trykkes.
+• Med headset: én lydknap med menu — telefon, højttaler, hovedtelefoner eller headset ved navn.
+• Telefon på langs: andet opkald, note og svar med besked findes nu også her.
+</da-DK>
+<de-DE>
+• Anrufbildschirm: größere Tasten in geraden Reihen, die ganze Taste samt Beschriftung ist antippbar.
+• Mit Headset: eine Audiotaste mit Menü — Telefon, Lautsprecher, Kopfhörer oder Headset mit Namen.
+• Quer gehalten: zweiter Anruf, Notiz und Antwort per Nachricht jetzt auch hier.
+</de-DE>
+<en-US>
+• Call screen: larger buttons in even rows; the whole button including its label is tappable.
+• With a headset: one audio button with a menu — phone, speaker, headphones or the headset by name.
+• Landscape: the second incoming call, notes and reply with a message are now available too.
+</en-US>
+<es-ES>
+• Pantalla de llamada: botones más grandes en filas rectas; se pulsa todo el botón con su texto.
+• Con auriculares: un solo botón de audio con menú: teléfono, altavoz, cascos o el auricular por su nombre.
+• En horizontal: segunda llamada, nota y respuesta con mensaje también disponibles.
+</es-ES>
+<fi-FI>
+• Puhelunäkymä: isommat painikkeet tasaisissa riveissä, koko painike tekstineen on painettava.
+• Kuulokkeilla yksi äänipainike valikolla: puhelin, kaiutin, kuulokkeet tai laite nimeltä.
+• Vaakatasossa: toinen puhelu, muistiinpano ja viestivastaus nyt myös tässä asennossa.
+</fi-FI>
+<fr-FR>
+• Écran d’appel : boutons plus grands en rangées régulières, tout le bouton avec son libellé est actif.
+• Avec un casque : un seul bouton audio avec menu — téléphone, haut-parleur, écouteurs ou casque par son nom.
+• En paysage : second appel, note et réponse par message désormais disponibles.
+</fr-FR>
+<hi-IN>
+• कॉल स्क्रीन: बड़े बटन सीधी पंक्तियों में, लेबल सहित पूरा बटन दबाया जा सकता है।
+• हेडसेट के साथ: एक ऑडियो बटन और मेनू — फ़ोन, स्पीकर, हेडफ़ोन या नाम से हेडसेट।
+• लैंडस्केप: दूसरी कॉल, नोट और संदेश से जवाब अब यहाँ भी।
+</hi-IN>
+<hu-HU>
+• Hívásképernyő: nagyobb gombok egyenes sorokban, a teljes gomb a felirattal együtt nyomható.
+• Headsettel egy hanggomb menüvel: telefon, hangszóró, fejhallgató vagy headset név szerint.
+• Fekvő helyzetben: második hívás, jegyzet és üzenetes válasz most itt is.
+</hu-HU>
+<id>
+• Layar panggilan: tombol lebih besar dalam baris rapi; seluruh tombol beserta labelnya bisa ditekan.
+• Dengan headset: satu tombol audio dengan menu — telepon, speaker, headphone, atau headset menurut nama.
+• Mode lanskap: panggilan kedua, catatan, dan balas dengan pesan kini tersedia.
+</id>
+<it-IT>
+• Schermata di chiamata: pulsanti più grandi in file regolari, si tocca tutto il pulsante con l’etichetta.
+• Con auricolare: un solo pulsante audio con menu — telefono, vivavoce, cuffie o auricolare per nome.
+• In orizzontale: seconda chiamata, nota e risposta con messaggio ora disponibili.
+</it-IT>
+<iw-IL>
+• מסך שיחה: כפתורים גדולים יותר בשורות ישרות, כל הכפתור עם התווית לחיץ.
+• עם אוזניות: כפתור שמע אחד עם תפריט — טלפון, רמקול, אוזניות או אוזניות Bluetooth לפי שם.
+• לרוחב: שיחה שנייה, הערה ומענה בהודעה זמינים גם כאן.
+</iw-IL>
+<ja-JP>
+• 通話画面：ボタンを大きく整列し、ラベルを含むボタン全体をタップ可能に。
+• ヘッドセット接続時は音声ボタン1つでメニュー：電話・スピーカー・ヘッドホン・ヘッドセット名。
+• 横向きでも2件目の着信、メモ、メッセージで返信が使えます。
+</ja-JP>
+<ko-KR>
+• 통화 화면: 버튼을 더 크게 가지런히 배치, 라벨까지 버튼 전체를 누를 수 있습니다.
+• 헤드셋 연결 시 오디오 버튼 하나와 메뉴: 휴대전화, 스피커, 헤드폰 또는 헤드셋 이름.
+• 가로 모드: 두 번째 전화, 메모, 메시지로 응답을 이제 사용할 수 있습니다.
+</ko-KR>
+<nl-NL>
+• Belscherm: grotere knoppen in rechte rijen, de hele knop met label is aanraakbaar.
+• Met headset: één audioknop met menu — telefoon, luidspreker, koptelefoon of headset op naam.
+• Liggend: tweede gesprek, notitie en antwoorden met bericht nu ook beschikbaar.
+</nl-NL>
+<no-NO>
+• Samtaleskjerm: større knapper i rette rader, hele knappen med tekst kan trykkes.
+• Med headset: én lydknapp med meny — telefon, høyttaler, hodetelefoner eller headset ved navn.
+• Liggende: andre samtale, notat og svar med melding er nå tilgjengelig.
+</no-NO>
+<pl-PL>
+• Ekran połączenia: większe przyciski w równych rzędach, aktywny cały przycisk z podpisem.
+• Ze słuchawkami: jeden przycisk dźwięku z menu — telefon, głośnik, słuchawki lub zestaw z nazwy.
+• Poziomo: drugie połączenie, notatka i odpowiedź wiadomością są teraz dostępne.
+</pl-PL>
+<pt-BR>
+• Tela de chamada: botões maiores em fileiras retas; o botão inteiro com o rótulo é tocável.
+• Com fone: um só botão de áudio com menu — telefone, alto-falante, fone com fio ou headset pelo nome.
+• Na horizontal: segunda chamada, nota e resposta por mensagem agora disponíveis.
+</pt-BR>
+<ro>
+• Ecranul apelului: butoane mai mari în rânduri drepte, se apasă tot butonul cu eticheta.
+• Cu căști: un singur buton audio cu meniu — telefon, difuzor, căști sau casca după nume.
+• Pe orizontală: al doilea apel, notița și răspunsul prin mesaj sunt acum disponibile.
+</ro>
+<sk>
+• Obrazovka hovoru: väčšie tlačidlá v rovných radoch, stlačiť možno celé tlačidlo aj s popisom.
+• S náhlavnou súpravou jedno tlačidlo zvuku s ponukou: telefón, reproduktor, slúchadlá alebo súprava podľa mena.
+• Telefón naležato: druhý hovor, poznámka aj odpoveď správou sú k dispozícii.
+</sk>
+<sv-SE>
+• Samtalsskärm: större knappar i raka rader, hela knappen med etikett går att trycka på.
+• Med headset: en ljudknapp med meny — telefon, högtalare, hörlurar eller headset med namn.
+• Liggande: andra samtal, anteckning och svar med meddelande finns nu även här.
+</sv-SE>
+<th>
+• หน้าจอการโทร: ปุ่มใหญ่ขึ้นเรียงเป็นแถว แตะได้ทั้งปุ่มรวมป้ายชื่อ
+• เมื่อใช้หูฟัง: ปุ่มเสียงปุ่มเดียวพร้อมเมนู — โทรศัพท์ ลำโพง หูฟัง หรือชุดหูฟังตามชื่อ
+• แนวนอน: สายที่สอง โน้ต และตอบด้วยข้อความใช้ได้แล้ว
+</th>
+<tr-TR>
+• Arama ekranı: düğmeler daha büyük ve düzgün sıralarda; etiketiyle birlikte tüm düğmeye dokunulabilir.
+• Kulaklıkla: menülü tek ses düğmesi — telefon, hoparlör, kulaklık veya adıyla kulaklık seti.
+• Yatay modda: ikinci arama, not ve mesajla yanıt artık burada da var.
+</tr-TR>
+<vi>
+• Màn hình cuộc gọi: nút lớn hơn, xếp hàng ngay ngắn, chạm được cả nút lẫn nhãn.
+• Khi dùng tai nghe: một nút âm thanh có menu — điện thoại, loa, tai nghe dây hoặc tai nghe theo tên.
+• Màn hình ngang: cuộc gọi thứ hai, ghi chú và trả lời bằng tin nhắn đã có.
+</vi>
+<zh-CN>
+• 通话界面：按钮更大、排列整齐，连同文字的整个按钮都可点按。
+• 连接耳机时：一个音频按钮带菜单——手机、扬声器、有线耳机或按名称选蓝牙耳机。
+• 横屏：第二路来电、笔记和短信回复现在也可用。
+</zh-CN>

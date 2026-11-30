@@ -6,15 +6,18 @@ package com.ogneliss.dialer.call
  */
 
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import com.ogneliss.dialer.ui.theme.PanelColors
+import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.components.FitText
 import com.ogneliss.dialer.ui.theme.FlowUi
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.text.font.FontWeight
 import android.telecom.CallAudioState
 import androidx.compose.foundation.shape.CircleShape
@@ -25,18 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.ogneliss.dialer.ui.components.Dialpad
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
 
-/*
- * @OptIn нужен из-за FlowRow: раскладка с переносом до сих пор помечена
- * экспериментальной, и без согласия компилятор не собирает файл вовсе.
- */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ControlsRow(
     audioState: CallAudioState?,
@@ -67,102 +63,166 @@ internal fun ControlsRow(
 ) {
     val muted = audioState?.isMuted == true
     val speaker = audioState?.route == CallAudioState.ROUTE_SPEAKER
-    val btAvailable = (audioState?.supportedRouteMask ?: 0) and CallAudioState.ROUTE_BLUETOOTH != 0
-    val btActive = audioState?.route == CallAudioState.ROUTE_BLUETOOTH
+    val mask = audioState?.supportedRouteMask ?: 0
+    val btAvailable = mask and CallAudioState.ROUTE_BLUETOOTH != 0
+    val wiredAvailable = mask and CallAudioState.ROUTE_WIRED_HEADSET != 0
+    /*
+     * ЗВУК — ОДНОЙ КНОПКОЙ С МЕНЮ (2.9.30, этап 7, обзор окон Б4).
+     * Было: «Динамик» и шестая плитка «Гарнитура» — две кнопки на один маршрут; выключение
+     * «Динамика» при гарнитуре уводило звук в трубку, а не обратно в гарнитуру. Теперь, как в
+     * Google Phone: пока маршрутов два (трубка и динамик) — прежний переключатель «Динамик»;
+     * есть гарнитура или проводные наушники — одна кнопка с названием текущего маршрута,
+     * касание открывает меню: телефон, наушники, динамик, гарнитуры по именам.
+     */
+    val routeMenu = btAvailable || wiredAvailable
 
     /*
-     * СЕТКА КНОПОК, А НЕ ДВА РЯДА.
-     *
-     * ══════════════════════════════════════════════════════════════════════
-     * ЧТО БЫЛО НЕ ТАК
-     * ══════════════════════════════════════════════════════════════════════
-     * Кнопки стояли двумя жёсткими рядами по три. Но вторая строка
-     * заполняется по обстоятельствам: Bluetooth есть не всегда,
-     * переключение и объединение — только при втором вызове.
-     *
-     * В обычном разговоре во второй строке оставалась одна кнопка
-     * «Удержать», прижатая к центру, и половина строки пустовала.
-     *
-     * ── Как теперь ─────────────────────────────────────────────────────────
-     * FlowRow раскладывает кнопки сам: три в строке, перенос по мере
-     * появления. Пустых мест не остаётся при любом наборе.
-     *
-     * maxItemsInEachRow = 3 — чтобы на широком экране они не вытянулись
-     * в одну строку и не стали мелкими мишенями.
-     *
-     * ── Ряды поровну (1.5.7) ───────────────────────────────────────────────
-     * По три в строке обычный разговор давал 3 + 1: «Удержать» одна во втором
-     * ряду (снимок автора, 22.10). Раскладку теперь выбирает controlsPerRow:
-     * четыре кнопки — одной строкой, семь-восемь — по четыре, пять и шесть —
-     * по три (3 + 2, 3 + 3).
+     * СЕТКА КНОПОК (1.5.7 → 2.9.30, Б5).
+     * Число в строке — по controlsPerRow: четыре — одной строкой, семь-восемь — по четыре,
+     * пять и шесть — по три. С 2.9.30 строки — из ячеек равной ширины: колонки совпадают
+     * во всех рядах, в неполном ряду — пустая ячейка (было: FlowRow с зазорами по ширине
+     * подписей, второй ряд из двух вставал не под колонками первого). Нажимается вся ячейка —
+     * круг и подпись (ToggleTile).
      */
-    val buttonCount = 3 +
-        (if (canHold && !hasSecondary) 1 else 0) +
-        (if (canAddCall) 1 else 0) +
-        (if (btAvailable) 1 else 0) +
-        (if (hasSecondary) (if (canSwap) 1 else 0) + (if (canMerge) 1 else 0) else 0)
-    val perRow = controlsPerRow(buttonCount)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(controlsGap(perRow), Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(Space.l),
-        maxItemsInEachRow = perRow,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-            ToggleTile(muted, OgnelissIcons.MicOff, stringResource(R.string.incall_mute)) {
-                CallManager.setMuted(!muted)
-            }
-            ToggleTile(speaker, OgnelissIcons.VolumeUp, stringResource(R.string.incall_speaker)) {
-                onManualAudioChange()
-                /*
-                 * 2.1.0: было ROUTE_EARPIECE — стало ROUTE_WIRED_OR_EARPIECE.
-                 * С проводной гарнитурой выключение громкой связи просило
-                 * «разговорный динамик», и звук уходил в трубку мимо
-                 * подключённых наушников. «Проводная или трубка» — Telecom
-                 * сам выберет гарнитуру, если она вставлена.
-                 */
-                CallManager.setAudioRoute(
-                    if (speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER
-                )
-            }
-            ToggleTile(false, OgnelissIcons.Dialpad, stringResource(R.string.incall_keypad), onDialpad)
-
-            // Только если сеть умеет: иначе кнопка молча не работала бы
-            /*
-             * Есть вторая линия на удержании — «Удержать» не показываем, её
-             * дело делает «Переключить» (2.3.0, как в системном диалере).
-             * Было: обе плитки; «Удержать» ставило на удержание обе линии,
-             * и какая станет главной, было не угадать.
-             */
-            if (canHold && !hasSecondary) {
-                ToggleTile(isHolding, OgnelissIcons.Pause, stringResource(R.string.incall_hold), onHold)
-            }
-
-            /*
-             * «Добавить вызов» — набрать ещё номер, не кладя трубку.
-             *
-             * Раньше вторая линия появлялась только одним путём: кто-то
-             * звонил сам. Позвонить третьему можно было, только выйдя
-             * из экрана вызова в журнал, — и догадаться об этом нельзя.
-             */
-            if (canAddCall) {
-                ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), onAddCall)
-            }
-            if (btAvailable) {
-                ToggleTile(btActive, OgnelissIcons.Bluetooth, stringResource(R.string.incall_bluetooth)) {
+    val tiles = buildList<@Composable (Modifier) -> Unit> {
+        add { m -> ToggleTile(muted, OgnelissIcons.MicOff, stringResource(R.string.incall_mute), m) { CallManager.setMuted(!muted) } }
+        if (routeMenu) {
+            add { m -> AudioRouteTile(audioState, onManualAudioChange, m) }
+        } else {
+            add { m ->
+                ToggleTile(speaker, OgnelissIcons.VolumeUp, stringResource(R.string.incall_speaker), m) {
                     onManualAudioChange()
+                    /*
+                     * 2.1.0: было ROUTE_EARPIECE — стало ROUTE_WIRED_OR_EARPIECE.
+                     * С проводной гарнитурой выключение громкой связи просило
+                     * «разговорный динамик», и звук уходил в трубку мимо
+                     * подключённых наушников. «Проводная или трубка» — Telecom
+                     * сам выберет гарнитуру, если она вставлена.
+                     */
                     CallManager.setAudioRoute(
-                        // 2.1.0: так же, как у громкой связи, — гарнитура, если есть
-                        if (btActive) CallAudioState.ROUTE_WIRED_OR_EARPIECE
-                        else CallAudioState.ROUTE_BLUETOOTH
+                        if (speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER
                     )
                 }
             }
-            if (hasSecondary) {
-                // Пока второй номер набирается — без «Переключить» (2.4.3)
-                if (canSwap) ToggleTile(false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), onSwap)
-                if (canMerge) {
-                    ToggleTile(false, OgnelissIcons.MergeType, stringResource(R.string.incall_merge), onMerge)
+        }
+        add { m -> ToggleTile(false, OgnelissIcons.Dialpad, stringResource(R.string.incall_keypad), m, toggle = false, onClick = onDialpad) }
+        /*
+         * Есть вторая линия на удержании — «Удержать» не показываем, её
+         * дело делает «Переключить» (2.3.0, как в системном диалере).
+         * Было: обе плитки; «Удержать» ставило на удержание обе линии,
+         * и какая станет главной, было не угадать.
+         */
+        if (canHold && !hasSecondary) {
+            add { m -> ToggleTile(isHolding, OgnelissIcons.Pause, stringResource(R.string.incall_hold), m, onClick = onHold) }
+        }
+        /*
+         * «Добавить вызов» — набрать ещё номер, не кладя трубку.
+         *
+         * Раньше вторая линия появлялась только одним путём: кто-то
+         * звонил сам. Позвонить третьему можно было, только выйдя
+         * из экрана вызова в журнал, — и догадаться об этом нельзя.
+         */
+        if (canAddCall) {
+            add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, onClick = onAddCall) }
+        }
+        if (hasSecondary) {
+            // Пока второй номер набирается — без «Переключить» (2.4.3)
+            if (canSwap) add { m -> ToggleTile(false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), m, toggle = false, onClick = onSwap) }
+            if (canMerge) add { m -> ToggleTile(false, OgnelissIcons.MergeType, stringResource(R.string.incall_merge), m, toggle = false, onClick = onMerge) }
+        }
+    }
+    ControlsGrid(controlsPerRow(tiles.size), tiles)
+}
+
+/**
+ * Ряды кнопок разговора из ячеек равной ширины (2.9.30, Б5): общий для настоящего вызова
+ * и псевдозвонка. В неполном ряду — пустые ячейки, чтобы колонки совпадали.
+ */
+@Composable
+internal fun ControlsGrid(perRow: Int, tiles: List<@Composable (Modifier) -> Unit>) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        tiles.chunked(perRow).forEach { row ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                row.forEach { tile -> tile(Modifier.weight(1f)) }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/**
+ * Кнопка «куда идёт звук» — при гарнитуре или проводных наушниках (2.9.30, Б4).
+ * Значок и подпись — текущий маршрут; касание — меню маршрутов с отметкой текущего.
+ */
+@Composable
+private fun AudioRouteTile(
+    audioState: CallAudioState?,
+    onManualAudioChange: () -> Unit,
+    modifier: Modifier
+) {
+    var open by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val route = audioState?.route ?: CallAudioState.ROUTE_EARPIECE
+    val mask = audioState?.supportedRouteMask ?: 0
+    val headset = stringResource(R.string.incall_bluetooth)
+    val activeDevice = CallAudioRoutes.activeBluetooth(audioState)
+    val (icon, label) = when (route) {
+        CallAudioState.ROUTE_SPEAKER -> OgnelissIcons.VolumeUp to stringResource(R.string.incall_speaker)
+        CallAudioState.ROUTE_BLUETOOTH ->
+            OgnelissIcons.Bluetooth to (activeDevice?.let { CallAudioRoutes.name(context, it) } ?: headset)
+        CallAudioState.ROUTE_WIRED_HEADSET -> OgnelissIcons.Headphones to stringResource(R.string.incall_route_wired)
+        else -> OgnelissIcons.PhoneAndroid to stringResource(R.string.incall_route_phone)
+    }
+    Box(modifier, contentAlignment = Alignment.TopCenter) {
+        ToggleTile(
+            active = route == CallAudioState.ROUTE_SPEAKER,
+            icon = icon,
+            label = label,
+            toggle = false,
+            clickLabel = stringResource(R.string.incall_route_choose)
+        ) { open = true }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+          // Пункты — как в остальных меню приложения (SectionTopBar): bodyLarge, значок
+          // onSurfaceVariant, высота FlowUi.menuItemHeight, масштаб окна — ScaledSheetContent
+          ScaledSheetContent {
+            @Composable
+            fun item(text: String, itemIcon: androidx.compose.ui.graphics.vector.ImageVector, current: Boolean, pick: () -> Unit) {
+                DropdownMenuItem(
+                    text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = { Icon(itemIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    trailingIcon = if (current) { { Icon(OgnelissIcons.Check, contentDescription = null) } } else null,
+                    onClick = { open = false; onManualAudioChange(); pick() },
+                    modifier = Modifier.heightIn(min = FlowUi.menuItemHeight)
+                )
+            }
+            if (mask and CallAudioState.ROUTE_EARPIECE != 0) {
+                item(stringResource(R.string.incall_route_phone), OgnelissIcons.PhoneAndroid, route == CallAudioState.ROUTE_EARPIECE) {
+                    CallManager.setAudioRoute(CallAudioState.ROUTE_EARPIECE)
                 }
+            }
+            if (mask and CallAudioState.ROUTE_WIRED_HEADSET != 0) {
+                item(stringResource(R.string.incall_route_wired), OgnelissIcons.Headphones, route == CallAudioState.ROUTE_WIRED_HEADSET) {
+                    CallManager.setAudioRoute(CallAudioState.ROUTE_WIRED_HEADSET)
+                }
+            }
+            item(stringResource(R.string.incall_speaker), OgnelissIcons.VolumeUp, route == CallAudioState.ROUTE_SPEAKER) {
+                CallManager.setAudioRoute(CallAudioState.ROUTE_SPEAKER)
+            }
+            // Гарнитуры — по именам (Android 9+); имени нет или список недоступен — одной строкой
+            val devices = CallAudioRoutes.bluetoothDevices(audioState)
+            if (devices.isNotEmpty()) {
+                devices.forEach { device ->
+                    item(
+                        CallAudioRoutes.name(context, device) ?: headset, OgnelissIcons.Bluetooth,
+                        route == CallAudioState.ROUTE_BLUETOOTH && device == activeDevice
+                    ) { CallManager.requestBluetooth(device) }
+                }
+            } else if (mask and CallAudioState.ROUTE_BLUETOOTH != 0) {
+                item(headset, OgnelissIcons.Bluetooth, route == CallAudioState.ROUTE_BLUETOOTH) {
+                    CallManager.setAudioRoute(CallAudioState.ROUTE_BLUETOOTH)
+                }
+            }
+          }
         }
     }
 }
@@ -175,75 +235,78 @@ internal fun ControlsRow(
  */
 internal fun controlsPerRow(count: Int): Int = if (count == 4 || count >= 7) 4 else 3
 
-/**
- * Зазор между кнопками в строке.
- *
- * Плитка — 60 dp (FlowUi.quickActionSize + 16 dp). Четыре плитки с зазором
- * 16 dp — 288 dp, а на телефоне шириной 360 dp под кнопки остаётся 312 dp:
- * ряд помещается даже с подписью шире плитки («Lautsprecher», «Haut-parleur»).
- * С зазором 20 dp, как у трёх, немецкий и французский ряды на таком телефоне
- * уже не влезали. Не поместится и так (крупный шрифт) — FlowRow перенесёт
- * кнопку сам, как раньше: хуже не станет.
- */
-internal fun controlsGap(perRow: Int): Dp = if (perRow == 4) Space.l else 20.dp
 
 @Composable
 internal fun ToggleTile(
     active: Boolean,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
+    modifier: Modifier = Modifier,
+    /** Переключатель (вкл./выкл.) или обычная кнопка: TalkBack читает по-разному. */
+    toggle: Boolean = true,
+    /** Что сделает касание — для TalkBack у кнопки-меню («Выбрать, куда идёт звук»). */
+    clickLabel: String? = null,
     onClick: () -> Unit
 ) {
     /*
      * КНОПКИ УПРАВЛЕНИЯ КРУПНЕЕ.
      *
      * ── Зачем ──────────────────────────────────────────────────────────────
-     * Стандартный размер FilledIconToggleButton — 40 dp, а подпись
-     * была 11 sp. Во время разговора телефон часто держат у уха
-     * и нажимают вслепую, глядя одним глазом: промах означает
-     * включённый динамик посреди личного разговора.
+     * Во время разговора телефон часто держат у уха и нажимают вслепую,
+     * глядя одним глазом: промах означает включённый динамик посреди
+     * личного разговора.
      *
-     * 64 dp и подпись 13 sp дают запас, который заметно снижает число
-     * промахов. Места хватает: экран вызова почти пуст.
+     * 2.9.30 (этап 7, обзор окон Б5): нажимается вся ячейка — круг и подпись,
+     * а не только круг; круг — 72 dp там, где по высоте есть место (телефон
+     * от 760 dp), иначе прежние 60 dp. Цвета прежние (1.4.0): выключенная —
+     * клавиша панели с нейтральным значком, включённая — залита синим:
+     * цвет означает «включено», а не «кнопка».
      */
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        FilledIconToggleButton(
-            checked = active,
-            onCheckedChange = { onClick() },
-            /*
-             * Цвета кнопки (1.4.0). По умолчанию Material красит значок
-             * выключенной кнопки синим — на панели было шесть синих значков,
-             * и включённый динамик не выделялся среди выключенных. Теперь
-             * выключенная — клавиша панели с нейтральным значком, включённая —
-             * залита синим: цвет означает «включено», а не «кнопка».
-             */
-            colors = IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = PanelColors.key(),
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary
-            ),
-            // Размер из правил: тот же, что у быстрых действий
-            // в карточке абонента — они и по смыслу одно и то же.
-            // Над живым фоном — тень и ободок (1.6.0): белая кнопка
-            // на светлом фоне иначе не видна
-            modifier = Modifier
+    val tall = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_FOR_LARGE_TILE
+    val circle = if (tall) LARGE_TILE else FlowUi.quickActionSize + 16.dp
+    val labels = com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels
+    val container = if (active) MaterialTheme.colorScheme.primary else PanelColors.key()
+    val content = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val clickable = if (toggle) {
+        Modifier.toggleable(
+            value = active,
+            role = androidx.compose.ui.semantics.Role.Switch,
+            onValueChange = { onClick() }
+        )
+    } else {
+        Modifier.clickable(onClickLabel = clickLabel, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+    }
+    Column(
+        modifier
+            .clip(MaterialTheme.shapes.large)
+            .then(clickable)
+            // Подписи нет (выключена в оформлении) — название читается TalkBack из описания
+            .then(if (labels) Modifier else Modifier.semantics { contentDescription = label })
+            .padding(vertical = Space.xs),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Над живым фоном — тень и ободок (1.6.0): белая кнопка на светлом фоне иначе не видна
+        Box(
+            Modifier
                 .ambientEdge(LocalControlsOnAmbient.current, CircleShape, MaterialTheme.colorScheme.outlineVariant)
-                .size(FlowUi.quickActionSize + 16.dp)
+                .size(circle)
+                .clip(CircleShape)
+                .background(container),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(icon, label, Modifier.size(28.dp))
+            Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(if (tall) 32.dp else 28.dp))
         }
-        // Подпись — если не выключена в настройках оформления.
-        // Описание для TalkBack у значка есть и без неё
-        if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
+        if (labels) {
             Spacer(Modifier.height(Space.s))
-            // labelMedium: подпись под значком — тот же стиль,
-            // что у подписей в нижней панели журнала
-            Text(label, style = MaterialTheme.typography.labelMedium)
+            // labelMedium: подпись под значком — тот же стиль, что у подписей в нижней панели журнала
+            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
 }
 
+/** Высота окна, с которой кнопки разговора крупные (72 dp): телефоны 19,5 : 9 и выше. */
+private const val TALL_FOR_LARGE_TILE = 760
+private val LARGE_TILE = 72.dp
 
 /**
  * КНОПКА ОТВЕТА И ОТКЛОНЕНИЯ.

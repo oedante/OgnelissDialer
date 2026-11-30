@@ -1231,4 +1231,7 @@
         <item quantity="many">Посчитано за последние %1$d дней — на столько назад хватает системного журнала.</item>
         <item quantity="other">Посчитано за последние %1$d дня — на столько назад хватает системного журнала.</item>
     </plurals>
+    <string name="incall_route_phone">Телефон</string>
+    <string name="incall_route_wired">Наушники</string>
+    <string name="incall_route_choose">Выбрать, куда идёт звук</string>
 </resources>

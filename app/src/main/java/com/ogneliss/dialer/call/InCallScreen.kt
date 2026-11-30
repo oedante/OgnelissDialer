@@ -318,7 +318,8 @@ internal fun InCallScreen(
                 callerDisplay = callerDisplay, number = number, carrierLine = carrierLine,
                 simSlot = simSlot, simName = simName, numberLine = numberLine, isDangerTagged = isDangerTagged,
                 operatorLine = operatorLine, trackName = trackName,
-                redialSession = redialSession, state = state, call = call, redialAttempt = redialAttempt
+                redialSession = redialSession, state = state, call = call, redialAttempt = redialAttempt,
+                secondary = secondary, revision = revision
             )
         }
 
@@ -333,6 +334,16 @@ internal fun InCallScreen(
                 revision = revision, call = call, secondary = secondary, state = state,
                 audioState = audioState, onManualAudioChange = onManualAudioChange,
                 onToggleDialpad = { showDialpad = !showDialpad }
+            )
+        }
+
+        // Середина панели — одна на все раскладки (2.9.30, Б6; разбор у CallMiddleBlock)
+        val middleBlock: @Composable ColumnScope.(Boolean) -> Unit = { dialpadOpen ->
+            CallMiddleBlock(
+                revision = revision, call = call, contactsRepo = contactsRepo, state = state,
+                redialSession = redialSession, number = number, showDialpad = dialpadOpen,
+                showNote = showNote, onToggleNote = { showNote = !showNote },
+                onQuickReply = { showQuickReply = true }, controlsBlock = controlsBlock, noteState = noteState
             )
         }
 
@@ -390,7 +401,7 @@ internal fun InCallScreen(
         val windowLayout = LocalWindowLayout.current
         val hinge = windowLayout.hinge
         if (windowLayout.posture == FoldPosture.TABLETOP && hinge != null && !hinge.vertical) {
-            TabletopCallLayout(hinge, identityBlock, mainButtons)
+            TabletopCallLayout(hinge, identityBlock, { middleBlock(showDialpad) }, mainButtons)
             return@Surface
         }
 
@@ -406,7 +417,7 @@ internal fun InCallScreen(
              * места меньше, чем нужно; главные кнопки — всегда на виду.
              */
             val inCall = state != Call.STATE_RINGING && redialSession == null
-            LandscapeCallLayout(inCall, showDialpad, identityBlock, dtmfBlock, controlsBlock, mainButtons)
+            LandscapeCallLayout(inCall, showDialpad, identityBlock, dtmfBlock, { middleBlock(false) }, mainButtons)
             return@Surface
         }
 

@@ -182,32 +182,7 @@ internal fun ColumnScope.PortraitCaller(
          * строка «На удержании: …», которую легко не заметить, —
          * а забытый на удержании собеседник ждёт.
          */
-        secondary?.let {
-            Spacer(Modifier.height(Space.s))
-            androidx.compose.material3.AssistChip(
-                onClick = { CallManager.swapCalls() },
-                // Пока второй номер набирается — не нажимается (2.4.3, CallLines.swap)
-                enabled = remember(revision, call, it) { CallManager.canSwap },
-                leadingIcon = {
-                    Icon(OgnelissIcons.Pause, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
-                },
-                label = {
-                    Text(
-                        stringResource(
-                            R.string.incall_secondary,
-                            // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
-                            if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
-                            else CallDetailsCompat.contactDisplayName(it.details)
-                                ?: PhoneFormatter.format(
-                                    CallDetailsCompat.number(it.details).orEmpty()
-                                )
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            )
-        }
+        secondary?.let { HoldingLineChip(it, revision, call) }
         }
         }
         // Набранное показывает сама панель: дублировать
@@ -298,182 +273,17 @@ internal fun PortraitControlsPanel(
                 ScamMemoCard(onDismiss = memo::dismiss, modifier = Modifier.padding(bottom = Space.m))
             }
 
-            val waitingCall = remember(revision) { CallManager.waiting }
-            // Удержать текущий нельзя — только «Завершить и ответить» (2.4.3, CallLines.waitingAnswer)
-            val holdPossible = remember(revision) {
-                CallManager.waitingAnswer != com.ogneliss.dialer.call.CallLines.WaitingAnswer.END_CURRENT
-            }
-            waitingCall?.let { incoming ->
-                WaitingCallBanner(incoming, contactsRepo, holdPossible, onReplyWithText = onQuickReply)
-                Spacer(Modifier.height(Space.m))
-            }
-
             /*
-             * УЧАСТНИКИ КОНФЕРЕНЦИИ.
-             *
-             * После объединения на экране была одна «конференция»
-             * без людей: кто в ней, не видно, отключить одного
-             * нельзя. Теперь — список участников, у каждого
-             * «поговорить отдельно» и «отключить», если сеть это
-             * позволяет.
+             * Второй входящий, конференция, кнопки разговора, заметка, ответ сообщением —
+             * общий блок для всех раскладок (2.9.30, этап 7, обзор окон Б6): лёжа и в позе
+             * «ноутбук» его не было — ни второго входящего, ни заметки, ни кнопок разговора.
              */
-            val participants = remember(revision, call) { CallManager.conferenceParticipants }
-            if (participants.isNotEmpty()) {
-                ConferencePanel(participants, contactsRepo)
-                Spacer(Modifier.height(Space.m))
-            }
-
-            /*
-             * Панель управления появляется раскрытием.
-             *
-             * Момент ответа — единственный, когда на экране меняется
-             * всё сразу: две кнопки становятся одной, и снизу
-             * выезжает панель управления. Мгновенная подмена читалась
-             * как переход на другой экран, и палец, летевший
-             * к «Ответить», оказывался над «Удержать».
-             *
-             * Раскрытие занимает те же доли секунды, но показывает,
-             * что это тот же экран, а не новый.
-             */
-            AnimatedVisibility(
-                // Между попытками автодозвона управлять нечем (1.8.0).
-                // Открыты клавиши или заметка — кнопки разговора убраны
-                // (1.8.1): вместе они не помещались на экран 16 : 9
-                visible = state != Call.STATE_RINGING && redialSession == null &&
-                    !showDialpad && !showNote,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-              Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                /*
-                 * УПРАВЛЕНИЕ — ОДНИМ БЛОКОМ, БЕЗ ПОДЛОЖКИ.
-                 *
-                 * ── Что было ───────────────────────────────────────────
-                 * Кнопки висели прямо на фоне экрана. Вместе с именем,
-                 * номером, состоянием и кнопкой завершения получалось
-                 * пять уровней, ничем не разделённых: глаз не понимал,
-                 * где кончается «кто звонит» и начинается «что я могу
-                 * сделать».
-                 *
-                 * ── Как было в 1.0 — 1.2.0 ─────────────────────────────
-                 * Те же кнопки на подложке — по общему правилу
-                 * приложения: смысловой блок живёт в карточке.
-                 *
-                 * ── Как теперь (1.2.1) ─────────────────────────────────
-                 * Подложка убрана. Первый же отзыв в Google Play
-                 * просил убрать «большую квадратную тень вокруг
-                 * кнопок»: большой светло-серый прямоугольник занимал
-                 * треть экрана и спорил с портретом за внимание.
-                 * Круглые кнопки группируются и сами — одинаковой
-                 * формой и ровной сеткой; отдельный фон под ними
-                 * не нужен. Сами кружки стали заметнее: теперь они
-                 * лежат прямо на светлом фоне экрана, а не на сером.
-                 *
-                 * Полоски-«ручки» сверху, как в макете, здесь нет:
-                 * она обещает, что панель тянется пальцем, а она
-                 * не тянется. Обещать жест и не дать его — хуже,
-                 * чем не обещать.
-                 */
-                controlsBlock()
-                Spacer(Modifier.height(Space.l))
-              }
-            }
-
-            /*
-             * ЗАМЕТКА ВО ВРЕМЯ РАЗГОВОРА.
-             *
-             * Договорённости забываются за минуты: «привезут
-             * во вторник после четырёх» произносится один раз.
-             * Экран после звонка помогает не всегда — разговор
-             * может длиться двадцать минут, и к концу начало
-             * уже забыто.
-             *
-             * Показывается только на активном вызове: во время
-             * гудков записывать нечего.
-             */
-            // У конференции номера нет — и заметки к ней тоже (2.4.3)
-            if (state == Call.STATE_ACTIVE && number.isNotBlank()) {
-                // Подпись — по настройке «Подписи под кнопками»
-                // (1.3.2, отзыв в Google Play); без подписи значок
-                // описан для TalkBack
-                val noteLabel = stringResource(
-                    if (showNote) R.string.incall_note_hide
-                    else R.string.incall_note_add
-                )
-                if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
-                    TextButton(onClick = onToggleNote) {
-                        Icon(OgnelissIcons.EditNote, contentDescription = null)
-                        Spacer(Modifier.width(Space.s))
-                        Text(noteLabel)
-                    }
-                } else {
-                    IconButton(onClick = onToggleNote) {
-                        Icon(OgnelissIcons.EditNote, contentDescription = noteLabel)
-                    }
-                }
-            }
-
-            AnimatedVisibility(showNote && redialSession == null && number.isNotBlank()) {
-                InCallNoteField(
-                    text = noteState.text,
-                    onTextChange = { noteState.onTextChange(it) },
-                    selectedTags = noteState.tags,
-                    onToggleTag = { noteState.toggleTag(it) },
-                    /*
-                     * Клавиатура открывается сразу.
-                     *
-                     * Человек нажал «Записать заметку» во время
-                     * разговора — значит, хочет писать сейчас,
-                     * а не искать, куда ещё нажать. Лишнее касание
-                     * здесь стоит дорого: собеседник ждёт.
-                     */
-                    requestFocus = showNote
-                )
-            }
-
-            // Отклонить с сообщением. Кнопка появляется только если
-            // оператор и прошивка это поддерживают: объяснять
-            // пользователю особенности его оператора бессмысленно
-            if (state == Call.STATE_RINGING && QuickReply.isAvailable()) {
-                /*
-                 * Крупнее обычной текстовой кнопки.
-                 *
-                 * По ней попадают в тех же условиях, что и по ответу:
-                 * телефон звонит, человек торопится. Стандартная
-                 * высота текстовой кнопки — 40 dp, и промах мимо неё
-                 * попадает в «Отклонить» рядом.
-                 */
-                /*
-                 * Подпись — по настройке «Подписи под кнопками»
-                 * (1.3.2, 01.10.2026, отзыв в Google Play).
-                 * Было: текст показывался всегда, даже с выключенными
-                 * подписями. Стало: подписи выключены — только значок
-                 * сообщения той же высоты 56 dp; описание для TalkBack
-                 * остаётся.
-                 */
-                val replyLabel = stringResource(R.string.quick_reply_action)
-                if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
-                    TextButton(
-                        onClick = onQuickReply,
-                        modifier = Modifier.heightIn(min = 56.dp)
-                    ) {
-                        // Стиль темы вместо числа: кегль подписи кнопки
-                        // задаётся типографикой, а не на месте
-                        Text(replyLabel, style = MaterialTheme.typography.bodyLarge)
-                    }
-                } else {
-                    FilledTonalIconButton(
-                        onClick = onQuickReply,
-                        modifier = Modifier.size(56.dp)
-                    ) {
-                        Icon(
-                            OgnelissIcons.Message,
-                            contentDescription = replyLabel
-                        )
-                    }
-                }
-                Spacer(Modifier.height(Space.m))
-            }
+            CallMiddleBlock(
+                revision = revision, call = call, contactsRepo = contactsRepo, state = state,
+                redialSession = redialSession, number = number, showDialpad = showDialpad,
+                showNote = showNote, onToggleNote = onToggleNote, onQuickReply = onQuickReply,
+                controlsBlock = controlsBlock, noteState = noteState
+            )
         }
 
         if (redialSession != null) {
@@ -572,4 +382,244 @@ internal fun PortraitControlsPanel(
     }
     } // LocalControlsOnAmbient
     } // панель управления
+}
+
+
+/**
+ * СЕРЕДИНА ПАНЕЛИ ВЫЗОВА — ОДНА НА ВСЕ РАСКЛАДКИ (2.9.30, техдолг, этап 7, обзор окон Б6).
+ *
+ * Было: этот блок жил только в нижней панели портретной раскладки. Лёжа справа стояли одни
+ * кнопки разговора — второй входящий можно было принять только из шторки, не было заметки,
+ * участников конференции и «Ответить сообщением»; в позе «ноутбук» не было и кнопок разговора.
+ * Теперь его ставят все три раскладки: стоя — как было, лёжа — в правую колонку над главными
+ * кнопками, «ноутбуком» — в нижнюю половину. Лёжа клавиши открываются слева, поэтому туда
+ * передаётся showDialpad = false: кнопки разговора не прячутся.
+ */
+@Composable
+internal fun ColumnScope.CallMiddleBlock(
+    revision: Int,
+    call: Call?,
+    contactsRepo: com.ogneliss.dialer.data.ContactsRepository,
+    state: Int,
+    redialSession: AutoRedial.Session?,
+    number: String,
+    showDialpad: Boolean,
+    showNote: Boolean,
+    onToggleNote: () -> Unit,
+    onQuickReply: () -> Unit,
+    controlsBlock: @Composable () -> Unit,
+    noteState: InCallNoteState
+) {
+
+    val waitingCall = remember(revision) { CallManager.waiting }
+    // Удержать текущий нельзя — только «Завершить и ответить» (2.4.3, CallLines.waitingAnswer)
+    val holdPossible = remember(revision) {
+        CallManager.waitingAnswer != com.ogneliss.dialer.call.CallLines.WaitingAnswer.END_CURRENT
+    }
+    waitingCall?.let { incoming ->
+        WaitingCallBanner(incoming, contactsRepo, holdPossible, onReplyWithText = onQuickReply)
+        Spacer(Modifier.height(Space.m))
+    }
+
+    /*
+     * УЧАСТНИКИ КОНФЕРЕНЦИИ.
+     *
+     * После объединения на экране была одна «конференция»
+     * без людей: кто в ней, не видно, отключить одного
+     * нельзя. Теперь — список участников, у каждого
+     * «поговорить отдельно» и «отключить», если сеть это
+     * позволяет.
+     */
+    val participants = remember(revision, call) { CallManager.conferenceParticipants }
+    if (participants.isNotEmpty()) {
+        ConferencePanel(participants, contactsRepo)
+        Spacer(Modifier.height(Space.m))
+    }
+
+    /*
+     * Панель управления появляется раскрытием.
+     *
+     * Момент ответа — единственный, когда на экране меняется
+     * всё сразу: две кнопки становятся одной, и снизу
+     * выезжает панель управления. Мгновенная подмена читалась
+     * как переход на другой экран, и палец, летевший
+     * к «Ответить», оказывался над «Удержать».
+     *
+     * Раскрытие занимает те же доли секунды, но показывает,
+     * что это тот же экран, а не новый.
+     */
+    AnimatedVisibility(
+        // Между попытками автодозвона управлять нечем (1.8.0).
+        // Открыты клавиши или заметка — кнопки разговора убраны
+        // (1.8.1): вместе они не помещались на экран 16 : 9
+        visible = state != Call.STATE_RINGING && redialSession == null &&
+            !showDialpad && !showNote,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut()
+    ) {
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        /*
+         * УПРАВЛЕНИЕ — ОДНИМ БЛОКОМ, БЕЗ ПОДЛОЖКИ.
+         *
+         * ── Что было ───────────────────────────────────────────
+         * Кнопки висели прямо на фоне экрана. Вместе с именем,
+         * номером, состоянием и кнопкой завершения получалось
+         * пять уровней, ничем не разделённых: глаз не понимал,
+         * где кончается «кто звонит» и начинается «что я могу
+         * сделать».
+         *
+         * ── Как было в 1.0 — 1.2.0 ─────────────────────────────
+         * Те же кнопки на подложке — по общему правилу
+         * приложения: смысловой блок живёт в карточке.
+         *
+         * ── Как теперь (1.2.1) ─────────────────────────────────
+         * Подложка убрана. Первый же отзыв в Google Play
+         * просил убрать «большую квадратную тень вокруг
+         * кнопок»: большой светло-серый прямоугольник занимал
+         * треть экрана и спорил с портретом за внимание.
+         * Круглые кнопки группируются и сами — одинаковой
+         * формой и ровной сеткой; отдельный фон под ними
+         * не нужен. Сами кружки стали заметнее: теперь они
+         * лежат прямо на светлом фоне экрана, а не на сером.
+         *
+         * Полоски-«ручки» сверху, как в макете, здесь нет:
+         * она обещает, что панель тянется пальцем, а она
+         * не тянется. Обещать жест и не дать его — хуже,
+         * чем не обещать.
+         */
+        controlsBlock()
+        Spacer(Modifier.height(Space.l))
+      }
+    }
+
+    /*
+     * ЗАМЕТКА ВО ВРЕМЯ РАЗГОВОРА.
+     *
+     * Договорённости забываются за минуты: «привезут
+     * во вторник после четырёх» произносится один раз.
+     * Экран после звонка помогает не всегда — разговор
+     * может длиться двадцать минут, и к концу начало
+     * уже забыто.
+     *
+     * Показывается только на активном вызове: во время
+     * гудков записывать нечего.
+     */
+    // У конференции номера нет — и заметки к ней тоже (2.4.3)
+    if (state == Call.STATE_ACTIVE && number.isNotBlank()) {
+        // Подпись — по настройке «Подписи под кнопками»
+        // (1.3.2, отзыв в Google Play); без подписи значок
+        // описан для TalkBack
+        val noteLabel = stringResource(
+            if (showNote) R.string.incall_note_hide
+            else R.string.incall_note_add
+        )
+        if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
+            TextButton(onClick = onToggleNote) {
+                Icon(OgnelissIcons.EditNote, contentDescription = null)
+                Spacer(Modifier.width(Space.s))
+                Text(noteLabel)
+            }
+        } else {
+            IconButton(onClick = onToggleNote) {
+                Icon(OgnelissIcons.EditNote, contentDescription = noteLabel)
+            }
+        }
+    }
+
+    AnimatedVisibility(showNote && redialSession == null && number.isNotBlank()) {
+        InCallNoteField(
+            text = noteState.text,
+            onTextChange = { noteState.onTextChange(it) },
+            selectedTags = noteState.tags,
+            onToggleTag = { noteState.toggleTag(it) },
+            /*
+             * Клавиатура открывается сразу.
+             *
+             * Человек нажал «Записать заметку» во время
+             * разговора — значит, хочет писать сейчас,
+             * а не искать, куда ещё нажать. Лишнее касание
+             * здесь стоит дорого: собеседник ждёт.
+             */
+            requestFocus = showNote
+        )
+    }
+
+    // Отклонить с сообщением. Кнопка появляется только если
+    // оператор и прошивка это поддерживают: объяснять
+    // пользователю особенности его оператора бессмысленно
+    if (state == Call.STATE_RINGING && QuickReply.isAvailable()) {
+        /*
+         * Крупнее обычной текстовой кнопки.
+         *
+         * По ней попадают в тех же условиях, что и по ответу:
+         * телефон звонит, человек торопится. Стандартная
+         * высота текстовой кнопки — 40 dp, и промах мимо неё
+         * попадает в «Отклонить» рядом.
+         */
+        /*
+         * Подпись — по настройке «Подписи под кнопками»
+         * (1.3.2, 01.10.2026, отзыв в Google Play).
+         * Было: текст показывался всегда, даже с выключенными
+         * подписями. Стало: подписи выключены — только значок
+         * сообщения той же высоты 56 dp; описание для TalkBack
+         * остаётся.
+         */
+        val replyLabel = stringResource(R.string.quick_reply_action)
+        if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
+            TextButton(
+                onClick = onQuickReply,
+                modifier = Modifier.heightIn(min = 56.dp)
+            ) {
+                // Стиль темы вместо числа: кегль подписи кнопки
+                // задаётся типографикой, а не на месте
+                Text(replyLabel, style = MaterialTheme.typography.bodyLarge)
+            }
+        } else {
+            FilledTonalIconButton(
+                onClick = onQuickReply,
+                modifier = Modifier.size(56.dp)
+            ) {
+                Icon(
+                    OgnelissIcons.Message,
+                    contentDescription = replyLabel
+                )
+            }
+        }
+        Spacer(Modifier.height(Space.m))
+    }
+}
+
+/**
+ * Вторая линия на удержании — плашкой; касание переключает на неё (2.3.0). С 2.9.30 (этап 7,
+ * обзор окон Б6) — и лёжа (CompactCaller): там её не было, и забытый на удержании собеседник
+ * ждал, пока телефон не повернут.
+ */
+@Composable
+internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
+    val it = secondary
+    Spacer(Modifier.height(Space.s))
+    androidx.compose.material3.AssistChip(
+        onClick = { CallManager.swapCalls() },
+        // Пока второй номер набирается — не нажимается (2.4.3, CallLines.swap)
+        enabled = remember(revision, call, it) { CallManager.canSwap },
+        leadingIcon = {
+            Icon(OgnelissIcons.Pause, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
+        },
+        label = {
+            Text(
+                stringResource(
+                    R.string.incall_secondary,
+                    // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
+                    if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
+                    else CallDetailsCompat.contactDisplayName(it.details)
+                        ?: PhoneFormatter.format(
+                            CallDetailsCompat.number(it.details).orEmpty()
+                        )
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    )
+
 }

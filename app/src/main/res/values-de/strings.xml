@@ -1220,4 +1220,7 @@
         <item quantity="one">Berechnet über den letzten %1$d Tag — so weit reicht die System-Anrufliste zurück.</item>
         <item quantity="other">Berechnet über die letzten %1$d Tage — so weit reicht die System-Anrufliste zurück.</item>
     </plurals>
+    <string name="incall_route_phone">Telefon</string>
+    <string name="incall_route_wired">Kopfhörer</string>
+    <string name="incall_route_choose">Audioausgabe wählen</string>
 </resources>
