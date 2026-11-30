@@ -88,15 +88,25 @@ internal data class CallScreenStart(
          * Снимок до первого кадра. [incoming] — направление вызова на экране:
          * какой свой фон раскодировать заранее; null — не раскодировать.
          */
-        fun read(context: Context, prefs: Prefs, incoming: Boolean?): CallScreenStart = runBlocking {
+        fun read(
+            context: Context,
+            prefs: Prefs,
+            incoming: Boolean?,
+            /**
+             * Сколько ждать настроек (2.9.27). Экраны вызова — всегда [PREFS_BUDGET_MS]; тесты, которые
+             * проверяют значения, а не скорость, дают запас: на загруженной машине CI 250 мс однажды
+             * не хватило (CallScreenStartTest, 2.9.24), и пришли значения по умолчанию.
+             */
+            prefsBudgetMs: Long = PREFS_BUDGET_MS
+        ): CallScreenStart = runBlocking {
             val started = System.nanoTime()
-            val base = withTimeoutOrNull(PREFS_BUDGET_MS) {
+            val base = withTimeoutOrNull(prefsBudgetMs) {
                 runCatching { readPrefs(prefs) }
                     .onFailure { Logger.w(TAG, "Настройки вида не прочитаны", it) }
                     .getOrNull()
             }
             if (base == null) {
-                Logger.i(TAG, "Настройки вида не успели за $PREFS_BUDGET_MS мс — первый кадр по умолчанию")
+                Logger.i(TAG, "Настройки вида не успели за $prefsBudgetMs мс — первый кадр по умолчанию")
                 return@runBlocking CallScreenStart()
             }
             val background = if (incoming == null) null else preloadBackground(context, base, incoming)

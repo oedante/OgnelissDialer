@@ -134,8 +134,15 @@ class ContactsScreenGalleryTest {
         val part = parts.javaClass.getMethod("getJournal").invoke(parts)
         val jobField = part.javaClass.getDeclaredField("refreshJob").apply { isAccessible = true }
         val end = System.currentTimeMillis() + 5_000
+        /*
+         * 2.9.27: ждём, не двигая часы Compose. Раньше ожидание шло через settle(50), и число шагов
+         * зависело от настоящего времени: под нагрузкой полного прогона часы уходили дальше, и курсор
+         * в поле поиска попадал в другую фазу мигания — снимок people_search отличался одной полоской.
+         * Перечитывание идёт в viewModelScope на главном потоке, ему нужна только очередь потока.
+         */
         while ((jobField.get(part) as? kotlinx.coroutines.Job)?.isCompleted == false && System.currentTimeMillis() < end) {
-            settle(50)
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
         }
     }
 

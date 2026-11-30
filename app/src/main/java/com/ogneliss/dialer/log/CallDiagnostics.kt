@@ -29,7 +29,6 @@ import com.ogneliss.dialer.call.CallDetailsCompat
  */
 object CallDiagnostics {
 
-    @Suppress("DEPRECATION")
     fun logEnded(call: Call, audio: CallAudioState?) {
         val details = call.details ?: return
         val outgoing = CallDetailsCompat.isOutgoing(details, call)

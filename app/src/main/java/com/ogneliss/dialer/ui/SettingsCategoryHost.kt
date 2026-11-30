@@ -176,7 +176,6 @@ private fun runSettingAction(
                 request != null -> runCatching {
                     // Ответ и разбор отказа — MainActivity.onActivityResult (RoleAccess)
                     com.ogneliss.dialer.util.RoleAccess.markRequested()
-                    @Suppress("DEPRECATION")
                     activity.startActivityForResult(request, com.ogneliss.dialer.sms.SmsRole.REQUEST_CODE)
                 }
                 else -> com.ogneliss.dialer.util.DefaultDialer.openSystemDefaultApps(activity)

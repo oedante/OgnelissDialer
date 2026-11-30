@@ -138,8 +138,8 @@ android {
          * («сменить на 1.0.0», «rc — release candidate») — приложение давно
          * в магазине, и она сбивала с толку.
          */
-        versionCode = 121
-        versionName = "2.9.26"
+        versionCode = 122
+        versionName = "2.9.27"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -375,13 +375,14 @@ android {
         arg("room.schemaLocation", "$projectDir/schemas")
         /*
          * Room 2.7+ по умолчанию генерирует код на Kotlin, 2.6 генерировал
-         * на Java. Kotlin-генерация строже к типам в DAO, и на ней могут
-         * всплыть ошибки компиляции, которых раньше не было. Обновление
-         * Room здесь вынужденное — ради совместимости с KSP2, — поэтому
-         * меняем как можно меньше: генерация остаётся на Java, как было.
-         * Перейти на Kotlin можно позже, отдельным шагом.
+         * на Java. При вынужденном обновлении Room (ради KSP2) генерацию
+         * оставили на Java — менять как можно меньше.
+         *
+         * 2.9.27 (техдолг, этап 6): отдельным шагом — генерация на Kotlin,
+         * по умолчанию Room. Схемы базы (schemas/) от этого не меняются:
+         * их сверяет тот же экспорт, а миграции — MigrationTest.
          */
-        arg("room.generateKotlin", "false")
+        arg("room.generateKotlin", "true")
     }
     /*
      * isReturnDefaultValues — почему включено.

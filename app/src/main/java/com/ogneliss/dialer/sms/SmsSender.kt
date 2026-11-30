@@ -40,13 +40,14 @@ object SmsSender {
     private val requestCodes = AtomicInteger((System.currentTimeMillis() % 100_000).toInt())
 
     /** SmsManager карты [subId]; null — карта SMS по умолчанию (см. [resolveSubId]). */
-    @Suppress("DEPRECATION")
     fun managerFor(context: Context, subId: Int?): SmsManager {
         val sub = resolveSubId(context, subId)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val base = context.getSystemService(SmsManager::class.java)
             if (sub != null) base.createForSubscriptionId(sub) else base
         } else {
+            // До Android 12 других фабрик нет (2.9.27): подавление — только на них
+            @Suppress("DEPRECATION")
             if (sub != null) SmsManager.getSmsManagerForSubscriptionId(sub) else SmsManager.getDefault()
         }
     }

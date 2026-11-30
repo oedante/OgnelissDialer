@@ -420,7 +420,6 @@ internal fun FakeCallScreen(
 
     // Правило — как у настоящего вызова (CallScreenRules.proximityWanted)
     LaunchedEffect(answered, holding, speaker) {
-        @Suppress("DEPRECATION")
         val state = when {
             !answered -> android.telecom.Call.STATE_RINGING
             holding -> android.telecom.Call.STATE_HOLDING

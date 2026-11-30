@@ -118,7 +118,6 @@ object DeviceTransfer {
                 val hasData = context.getDatabasePath(DB_NAME).exists() ||
                     File(context.filesDir, PREFS_FILE).exists()
                 val freshInstall = runCatching {
-                    @Suppress("DEPRECATION")
                     val info = context.packageManager.getPackageInfo(context.packageName, 0)
                     info.firstInstallTime == info.lastUpdateTime
                 }.getOrDefault(false)

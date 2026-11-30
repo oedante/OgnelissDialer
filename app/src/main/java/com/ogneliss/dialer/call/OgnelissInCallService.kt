@@ -149,16 +149,16 @@ class OgnelissInCallService : InCallService() {
     /** Что сейчас в уведомлении разговора: подпись и начало; null — там не разговор. */
     private var shownOngoing: String? = null
 
-    @Suppress("DEPRECATION")
     private fun followCurrentLine() {
         val calls = CallManager.calls.value
         if (calls.isEmpty()) return
-        if (calls.any { it.state == Call.STATE_RINGING }) {
+        if (calls.any { CallDetailsCompat.state(it) == Call.STATE_RINGING }) {
             shownOngoing = null
             return
         }
         val primary = CallManager.primary ?: return
-        if (primary.state != Call.STATE_ACTIVE && primary.state != Call.STATE_HOLDING) return
+        val state = CallDetailsCompat.state(primary)
+        if (state != Call.STATE_ACTIVE && state != Call.STATE_HOLDING) return
         postOngoing(primary)
     }
 
@@ -204,7 +204,6 @@ class OgnelissInCallService : InCallService() {
      * Карта должна быть среди тех, что Telecom предложил: иначе вопрос остаётся
      * человеку.
      */
-    @Suppress("DEPRECATION")
     private fun pickAccountByRule(call: Call) {
         val number = CallDetailsCompat.number(call.details)
         if (number.isNullOrBlank()) return
@@ -215,7 +214,7 @@ class OgnelissInCallService : InCallService() {
                 val handle = simRepository.accountForSlot(slot) ?: return@launch
                 val offered = CallManager.suggestedAccounts(call)
                 if (offered.isNotEmpty() && handle !in offered) return@launch
-                if (call.state != Call.STATE_SELECT_PHONE_ACCOUNT) return@launch
+                if (CallDetailsCompat.state(call) != Call.STATE_SELECT_PHONE_ACCOUNT) return@launch
                 Logger.i(TAG, "Карта без вопроса: SIM ${slot + 1} (Карта по номеру / для звонков)")
                 CallManager.selectAccount(call, handle)
             } finally {
@@ -224,15 +223,6 @@ class OgnelissInCallService : InCallService() {
         }
     }
 
-    /*
-     * @Suppress("DEPRECATION") — про call.state.
-     *
-     * Замена, Call.getDetails().getState(), появилась только в API 31,
-     * а minSdk у нас 26: ветка со старым свойством нужна в любом случае.
-     * Подавление стоит на функции, а не на файле, чтобы новые
-     * устаревшие вызовы в других местах по-прежнему были видны.
-     */
-    @Suppress("DEPRECATION")
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
         CallManager.service = this
@@ -256,19 +246,17 @@ class OgnelissInCallService : InCallService() {
 
         // Исходящий звонок — человек у телефона: пропущенные увидены,
         // счётчик на значке сбрасываем (MissedCallsNotifier)
-        @Suppress("DEPRECATION")
         val outgoing = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             call.details.callDirection == Call.Details.DIRECTION_OUTGOING
         } else {
             // 2.1.0: и «выбор SIM» — исходящий (CallScreenRules.outgoingOnAdd)
-            CallScreenRules.outgoingOnAdd(call.state)
+            CallScreenRules.outgoingOnAdd(CallDetailsCompat.state(call))
         }
         if (outgoing) {
             MissedCallsNotifier.clear(this)
             outgoingCalls += call
         }
-        @Suppress("DEPRECATION")
-        if (call.state == Call.STATE_SELECT_PHONE_ACCOUNT) pickAccountByRule(call)
+        if (CallDetailsCompat.state(call) == Call.STATE_SELECT_PHONE_ACCOUNT) pickAccountByRule(call)
         // Автодозвон: своя попытка идёт, чужой вызов — сеанс окончен
         AutoRedial.onCallAdded(CallDetailsCompat.number(call.details), outgoing)
         // Имя от оператора приходит с входящим — пишем сразу: системный журнал
@@ -350,8 +338,7 @@ class OgnelissInCallService : InCallService() {
          * Ответ из уведомления откроет экран разговора обычным путём —
          * обработчиком выше, по переходу в «разговор».
          */
-        @Suppress("DEPRECATION")
-        val quietMarked = !outgoing && call.state == Call.STATE_RINGING &&
+        val quietMarked = !outgoing && CallDetailsCompat.state(call) == Call.STATE_RINGING &&
             QuietCallGate.take(PhoneFormatter.toE164(CallDetailsCompat.number(call.details).orEmpty()))
         /*
          * Второй входящий во время разговора — не тихий: человек не спит,
@@ -399,8 +386,7 @@ class OgnelissInCallService : InCallService() {
          * уведомление вызова, как до 1.8.1; всплывающее — лишь когда окно
          * вызова действительно не показалось.
          */
-        @Suppress("DEPRECATION")
-        val ringing = !outgoing && call.state == Call.STATE_RINGING
+        val ringing = !outgoing && CallDetailsCompat.state(call) == Call.STATE_RINGING
         val screenOff = ringing && IncomingScreen.screenOff(this)
         val locked = ringing && IncomingScreen.locked(this)
         if (!ringing) Logger.i(TAG, "Вызов: открываю экран")
@@ -542,13 +528,12 @@ class OgnelissInCallService : InCallService() {
      * система приходит только к нему. Отказ — SecurityException — ловим.
      */
     @android.annotation.SuppressLint("MissingPermission")
-    @Suppress("DEPRECATION")
     private fun silenceRinger() {
         val tm = getSystemService(android.telecom.TelecomManager::class.java) ?: return
         serviceScope.launch {
             for (wait in SILENCE_RETRY_MS) {
                 delay(wait)
-                if (CallManager.calls.value.none { it.state == Call.STATE_RINGING }) break
+                if (CallManager.calls.value.none { CallDetailsCompat.state(it) == Call.STATE_RINGING }) break
                 runCatching { tm.silenceRinger() }
                     .onFailure { Logger.w(TAG, "Не удалось заглушить звонок", it) }
             }
@@ -561,7 +546,6 @@ class OgnelissInCallService : InCallService() {
      * а разговору она не мешает. Нет вибромотора или система отказала — молча
      * (в журнал): это удобство, не критично.
      */
-    @Suppress("DEPRECATION")
     private fun vibrateConnected() {
         runCatching {
             val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
@@ -718,12 +702,11 @@ class OgnelissInCallService : InCallService() {
      * удаления вызова уведомление строится заново по оставшемуся
      * текущему вызову; таймер — от его соединения, а не с нуля.
      */
-    @Suppress("DEPRECATION")
     private fun refreshNotificationFor(call: Call?) {
         call ?: return
         // Остался звонящий — входящее с кнопками: всплывающее, если экрана
         // вызова не видно (2.1.0, IncomingScreen.notify)
-        if (call.state == Call.STATE_RINGING) {
+        if (CallDetailsCompat.state(call) == Call.STATE_RINGING) {
             shownOngoing = null
             IncomingScreen.notify(this, call, alert = !IncomingScreen.visible)
             return

@@ -55,7 +55,6 @@ internal object CallScreenRules {
      * @param state состояние главного вызова (Call.STATE_*), null — вызова нет
      * @param route маршрут звука (CallAudioState.ROUTE_*), null — ещё неизвестен
      */
-    @Suppress("DEPRECATION")
     fun proximityWanted(state: Int?, route: Int?): Boolean {
         val atEar = route == null || route == CallAudioState.ROUTE_EARPIECE
         val offHook = state == Call.STATE_DIALING ||
@@ -100,7 +99,6 @@ internal object CallScreenRules {
      * в SELECT_PHONE_ACCOUNT и считался входящим: пропущенные сбрасывались
      * не тогда, а после сброса выходило «Перезвонить?».
      */
-    @Suppress("DEPRECATION")
     fun outgoingOnAdd(state: Int): Boolean =
         state == Call.STATE_DIALING ||
             state == Call.STATE_CONNECTING ||
@@ -111,7 +109,6 @@ internal object CallScreenRules {
      * идёт, удержан, набирается, ждёт выбора SIM или звонит. Участник
      * конференции не в счёт — к ней ведёт сама конференция.
      */
-    @Suppress("DEPRECATION")
     fun returnable(state: Int, isConferenceChild: Boolean): Boolean =
         !isConferenceChild && state != Call.STATE_DISCONNECTED && state != Call.STATE_DISCONNECTING
 

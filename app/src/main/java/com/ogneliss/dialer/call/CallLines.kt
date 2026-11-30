@@ -39,7 +39,6 @@ data class Line<K>(
     fun can(capability: Int): Boolean = capabilities and capability == capability
 }
 
-@Suppress("DEPRECATION")
 object CallLines {
 
     /** Состояния набираемого вызова: разбор у [primary]. */

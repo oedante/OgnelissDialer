@@ -50,9 +50,12 @@ internal fun rootTopStrips(
      */
     val liveCalls by com.ogneliss.dialer.call.CallManager.calls.collectAsStateWithLifecycle()
     val callRevision by com.ogneliss.dialer.call.CallManager.revision.collectAsStateWithLifecycle()
-    @Suppress("DEPRECATION")
     val callToReturn = remember(liveCalls, callRevision) {
-        liveCalls.any { com.ogneliss.dialer.call.CallScreenRules.returnable(it.state, it.parent != null) }
+        liveCalls.any {
+            com.ogneliss.dialer.call.CallScreenRules.returnable(
+                com.ogneliss.dialer.call.CallDetailsCompat.state(it), it.parent != null
+            )
+        }
     }
     /*
      * «Телефон не дал показать экран вызова» (1.8.1) — после входящего,

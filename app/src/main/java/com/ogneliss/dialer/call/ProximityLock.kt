@@ -49,7 +49,6 @@ class ProximityLock(context: Context) {
 
     // Без предела — намеренно (разбор в шапке): отпускается в hold(false) и release()
     @android.annotation.SuppressLint("WakelockTimeout")
-    @Suppress("DEPRECATION")
     private fun acquire() {
         if (wakeLock?.isHeld == true) return
         val pm = powerManager ?: return
