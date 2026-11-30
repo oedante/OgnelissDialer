@@ -319,7 +319,10 @@ fun RecordActionCards(
     val outgoingSims = remember(state.sims, settings.outgoingSim) {
         com.ogneliss.dialer.data.SimCallPlan.outgoing(state.sims, settings.outgoingSim.slot)
     }
-    val simRows = !hiddenNumber && outgoingSims.size > 1
+    // У контакта с несколькими номерами строк карт нет: непонятно, на какой номер они звонят.
+    // Там у каждого номера в карточке «кто» свои кнопки, долгое нажатие на них — выбор SIM
+    val severalNumbers = (contact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }?.size ?: 0) >= 2
+    val simRows = !hiddenNumber && !severalNumbers && outgoingSims.size > 1
     val callSms = if (simRows) emptyList() else listOf(call, sms)
     val quick = when {
         hiddenNumber -> listOf(blockHidden)
