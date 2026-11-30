@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -355,8 +357,18 @@ fun ConversationScreen(
                         dark = scheme.surface.luminance() < 0.5f,
                         highContrast = highContrast,
                         surface = scheme.surface,
-                        // В светлой теме surfaceContainerHigh белый, как страница, — берём серый
-                        neutral = if (highContrast) scheme.surfaceContainerHigh else scheme.surfaceContainerHighest,
+                        // В светлой теме surfaceContainerHigh белый, как страница, — берём серый.
+                        // 2.9.29 (этап 7, обзор окон А10): серый — без оттенка. Он подкрашен под
+                        // акцент, и чужой пузырь (#E8EBF0) почти не отличался от своего
+                        // (#DCE4F3, контраст 1,07 : 1) — у всех незнакомых номеров и сервисов
+                        neutral = when {
+                            highContrast -> scheme.surfaceContainerHigh
+                            scheme.surface.luminance() < 0.5f -> scheme.surfaceContainerHighest
+                            else -> scheme.surfaceContainerHighest.let { c ->
+                                val g = c.red * 0.299f + c.green * 0.587f + c.blue * 0.114f
+                                Color(g, g, g)
+                            }
+                        },
                         own = scheme.primary
                     )
                 }
@@ -610,7 +622,10 @@ private fun CallLine(event: ConversationViewModel.CallEvent) {
     val icon = when (event.type) {
         CallType.OUTGOING -> OgnelissIcons.CallMade
         CallType.MISSED -> OgnelissIcons.CallMissed
-        CallType.REJECTED, CallType.BLOCKED -> OgnelissIcons.Block
+        // «Отклонён» — трубкой «положить», а не ⊘: ⊘ — только у заблокированных, иначе
+        // человек решит, что номер в чёрном списке (2.9.29, этап 7, обзор окон А9)
+        CallType.REJECTED -> OgnelissIcons.CallEnd
+        CallType.BLOCKED -> OgnelissIcons.Block
         else -> OgnelissIcons.CallReceived
     }
     val missed = event.type == CallType.MISSED
@@ -1036,7 +1051,17 @@ private fun ComposeBar(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = Space.s, vertical = Space.s)) {
+        // Поле — той же ширины, что лента (2.9.29, этап 7, обзор окон А11): лента на широком
+        // окне не шире 720 dp по центру (ReadableWidth), а поле тянулось во всю ширину.
+        // Фон панели — по-прежнему во всю ширину
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = com.ogneliss.dialer.ui.components.READABLE_MAX_WIDTH)
+                .fillMaxWidth()
+                .padding(horizontal = Space.s, vertical = Space.s)
+        ) {
             if (state.images.isNotEmpty()) {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(Space.s),
@@ -1050,21 +1075,31 @@ private fun ComposeBar(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.medium)
                             )
-                            Surface(
-                                shape = MaterialTheme.shapes.extraLarge,
-                                color = Color.Black.copy(alpha = 0.55f),
-                                contentColor = Color.White,
-                                modifier = Modifier
+                            /*
+                             * Касание — по квадрату 48 dp вокруг крестика, сам крестик прежний — 22 dp
+                             * в углу картинки (2.9.29, этап 7, обзор окон А16: цель касания была 22 dp).
+                             * Квадрат сдвинут так, что середина крестика — там же, где была.
+                             */
+                            Box(
+                                Modifier
                                     .align(Alignment.TopEnd)
-                                    .padding(Space.xxs)
-                                    .size(22.dp)
-                                    .clickable { onRemoveImage(uri) }
+                                    .offset(x = REMOVE_SHIFT, y = -REMOVE_SHIFT)
+                                    .size(48.dp)
+                                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onRemoveImage(uri) },
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    OgnelissIcons.Close,
-                                    contentDescription = stringResource(R.string.sms_remove_picture),
-                                    modifier = Modifier.padding(Space.xxs)
-                                )
+                                Surface(
+                                    shape = MaterialTheme.shapes.extraLarge,
+                                    color = Color.Black.copy(alpha = 0.55f),
+                                    contentColor = Color.White,
+                                    modifier = Modifier.size(22.dp)
+                                ) {
+                                    Icon(
+                                        OgnelissIcons.Close,
+                                        contentDescription = stringResource(R.string.sms_remove_picture),
+                                        modifier = Modifier.padding(Space.xxs)
+                                    )
+                                }
                             }
                         }
                     }
@@ -1331,3 +1366,6 @@ private fun sameDay(a: Long, b: Long): Boolean {
     return ca.get(java.util.Calendar.YEAR) == cb.get(java.util.Calendar.YEAR) &&
         ca.get(java.util.Calendar.DAY_OF_YEAR) == cb.get(java.util.Calendar.DAY_OF_YEAR)
 }
+
+/** Сдвиг квадрата касания крестика картинки: середина 48 dp = середина прежнего круга 22 dp с отступом 2 dp. */
+private val REMOVE_SHIFT = 11.dp

@@ -347,7 +347,6 @@
     <string name="speed_dial_summary">Kontakte den Ziffern 2–9 zuordnen</string>
     <string name="speed_dial_title">Kurzwahl</string>
     <string name="speed_dial_voicemail">Mailbox</string>
-    <string name="stats_coverage">Berechnet über die letzten %1$d Tage — so weit reicht die System-Anrufliste zurück.</string>
     <string name="stats_summary">Übersicht und häufigste Gesprächspartner</string>
     <string name="stats_title">Anrufstatistik</string>
     <string name="stats_top_contacts">Am häufigsten</string>
@@ -1217,4 +1216,8 @@
     <string name="rules_outgoing">Ausgehend: SIM nach Muster</string>
     <string name="settings_number_rules_text">Freigabe- und Sperrliste, SIM für ausgehende Anrufe</string>
     <string name="keywords_number_rules">freigabeliste sperrliste whitelist blacklist sperren erlauben regeln sim ausgehend muster</string>
+    <plurals name="stats_coverage">
+        <item quantity="one">Berechnet über den letzten %1$d Tag — so weit reicht die System-Anrufliste zurück.</item>
+        <item quantity="other">Berechnet über die letzten %1$d Tage — so weit reicht die System-Anrufliste zurück.</item>
+    </plurals>
 </resources>

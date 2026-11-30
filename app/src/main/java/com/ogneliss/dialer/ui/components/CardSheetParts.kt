@@ -146,12 +146,20 @@ internal fun CardButtons(
     confirmEnabled: Boolean = true,
     extra: (@Composable RowScope.() -> Unit)? = null
 ) {
-    Row(
+    /*
+     * FlowRow, а не Row (2.9.29, этап 7, обзор окон А4): при крупном шрифте «Сохранить»
+     * получала остаток ширины и вставала столбиком по буквам (снимок dialog_note_large).
+     * Теперь не влезла целиком — уходит на строку ниже, к правому краю. Так же сделано
+     * в OgnelissDialog (2.4.x).
+     */
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(
         Modifier
             .fillMaxWidth()
             .padding(start = Space.s, end = Space.l, top = Space.xs, bottom = Space.m),
-        horizontalArrangement = Arrangement.spacedBy(Space.xs),
-        verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.spacedBy(Space.xs, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(Space.xs),
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
         extra?.invoke(this)
         Spacer(Modifier.weight(1f))

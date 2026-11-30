@@ -127,6 +127,14 @@ fun Dialpad(
     val feedback = remember { DialpadFeedback() }
     DisposableEffect(Unit) { onDispose { feedback.release() } }
 
+    /*
+     * Клавиатура — всегда слева направо (2.9.29, этап 7, А2): «1 2 3» в верхнем ряду и при
+     * письме справа налево, как у кнопочных телефонов и Google Phone. Раньше ряды зеркалились
+     * в «3 2 1».
+     */
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+    ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
     // Высота ряда: задана — известна сразу; ряды делят место — четверть высоты
     val rowHeight = when {
@@ -375,6 +383,7 @@ fun Dialpad(
                 }
             }
         }
+    }
     }
     }
 }

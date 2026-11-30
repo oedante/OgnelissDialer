@@ -76,7 +76,31 @@ class RootScreenGalleryTest {
     }.filter { d -> d.arguments.values.none { !it.isDefaultValuePresent && !it.isNullable } }
 
     @Test
-    fun `каждый маршрут RootScreen собирается`() {
+    fun `каждый маршрут RootScreen собирается`() = renderRoutes(suffix = "", only = null)
+
+    /*
+     * ШИРОКИЕ ОКНА ЦЕЛИКОМ (2.9.29, техдолг, этап 7, обзор окон А1).
+     *
+     * До 2.9.29 галерея рисовала экраны без раскладки окна (ProvideWindowLayout), и снимки
+     * «планшет», «боком», «раскладушка» были телефонной раскладкой на большом экране: ни
+     * полосы разделов, ни «список + карточка». Здесь — корневой экран, как его собирает
+     * MainActivity, в трёх размерах окна: главные разделы.
+     */
+    private val wideRoutes = setOf("dialer", "contacts", "messages", "notes", "settings")
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w1280dp-h800dp-land-xhdpi")
+    fun `планшет — корневой экран`() = renderRoutes(suffix = "_tablet", only = wideRoutes)
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w673dp-h841dp-xhdpi")
+    fun `раскладушка — корневой экран`() = renderRoutes(suffix = "_fold", only = wideRoutes)
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w873dp-h393dp-land-xxhdpi")
+    fun `телефон боком — корневой экран`() = renderRoutes(suffix = "_land", only = wideRoutes)
+
+    private fun renderRoutes(suffix: String, only: Set<String>?) {
         rule.mainClock.autoAdvance = false
         val vm = ViewModelProvider(rule.activity)[DialerViewModel::class.java]
         settle(300)
@@ -86,6 +110,7 @@ class RootScreenGalleryTest {
             rule.activity.setContent {
                 nav = rememberNavController()
                 OgnelissDialerTheme(themeMode = ThemeMode.LIGHT) {
+                    com.ogneliss.dialer.ui.adaptive.ProvideWindowLayout(rule.activity) {
                     RootScreen(
                         isDefaultDialer = true,
                         onRequestDefault = { true },
@@ -93,10 +118,12 @@ class RootScreenGalleryTest {
                         navController = nav
                     )
                 }
+                    }
             }
         }
         settle()
         val all = destinations(nav.graph).sortedBy { it.route }
+            .filter { only == null || it.route.orEmpty().substringBefore('?') in only }
         val failed = mutableListOf<String>()
         val start = nav.graph.startDestinationId
         all.forEach { d ->
@@ -110,11 +137,15 @@ class RootScreenGalleryTest {
                 settle(200)
                 val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
                 try {
-                    File(out, "root_$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    File(out, "root_$name$suffix.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 } finally {
                     bitmap.recycle()
                 }
             }.onFailure { failed += "${d.route}: ${it.javaClass.simpleName}: ${it.message?.lineSequence()?.firstOrNull()}" }
+        }
+        if (only != null) {
+            assertTrue("Маршруты не собрались:\n" + failed.joinToString("\n"), failed.isEmpty())
+            return
         }
         File(out, "root_routes.txt").writeText(all.joinToString("\n") { it.route.orEmpty() } + "\n")
         assertTrue("маршрутов мало: ${all.size}", all.size >= 30)

@@ -158,7 +158,8 @@ fun StatsScreen(
             // статистику за всё время
             item {
                 Text(
-                    stringResource(R.string.stats_coverage, stats.coverageDays),
+                    // 2.9.29 (этап 7, А16): числом по правилам языка — было «за последние 1 дн.»
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.stats_coverage, stats.coverageDays, stats.coverageDays),
                     Modifier.padding(FlowUi.contentPadding),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline

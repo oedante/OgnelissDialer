@@ -11,6 +11,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.os.ConfigurationCompat
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.ui.theme.FlowUi
+import com.ogneliss.dialer.ui.theme.Space
+import androidx.compose.ui.text.font.FontWeight
 import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.log.Logger
 import kotlinx.coroutines.Dispatchers
@@ -117,13 +119,55 @@ fun LegalScreen(
         title = stringResource(document.titleRes),
         onBack = onBack
     ) { pad ->
-        Text(
-            text.orEmpty(),
+        // Политика и условия — абзацами, заголовками и таблицей (2.9.29, этап 7, А13; разбор —
+        // LegalText). Тексты лицензий — как в файле: в них важны отступы и переносы
+        val structured = document == LegalDocument.PRIVACY || document == LegalDocument.TERMS
+        if (!structured) {
+            Text(
+                text.orEmpty(),
+                Modifier
+                    .padding(pad)
+                    .verticalScroll(rememberScrollState())
+                    .padding(FlowUi.contentPadding),
+                style = MaterialTheme.typography.bodySmall
+            )
+            return@ScreenScaffold
+        }
+        val blocks = remember(text) { LegalText.blocks(text.orEmpty()) }
+        Column(
             Modifier
                 .padding(pad)
                 .verticalScroll(rememberScrollState())
                 .padding(FlowUi.contentPadding),
-            style = MaterialTheme.typography.bodySmall
+            verticalArrangement = Arrangement.spacedBy(Space.s)
+        ) {
+            blocks.forEach { block -> LegalBlock(block) }
+        }
+    }
+}
+
+@Composable
+private fun LegalBlock(block: LegalText.Block) {
+    val scheme = MaterialTheme.colorScheme
+    when (block) {
+        is LegalText.Block.Heading -> Text(
+            block.text,
+            Modifier.padding(top = Space.m),
+            style = MaterialTheme.typography.titleSmall
         )
+        is LegalText.Block.Paragraph -> Text(block.text, style = MaterialTheme.typography.bodyMedium)
+        // Строка таблицы: первая колонка — заголовком, остальные под ней; у третьей и дальше —
+        // название колонки из шапки («Покидают устройство?: Нет»), иначе «Нет» непонятно о чём
+        is LegalText.Block.TableRow -> Column(Modifier.padding(start = Space.m)) {
+            Text(block.cells.first(), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+            block.cells.drop(1).forEachIndexed { i, cell ->
+                val column = block.header?.getOrNull(i + 1)?.takeIf { i > 0 }
+                Text(
+                    if (column != null) "$column $cell" else cell,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }

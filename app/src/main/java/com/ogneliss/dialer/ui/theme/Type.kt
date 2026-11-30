@@ -2,6 +2,7 @@ package com.ogneliss.dialer.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +36,7 @@ import androidx.compose.ui.unit.sp
  * выглядит плотной серой массой. У крупного — отрицательный, иначе
  * заголовок кажется разреженным.
  */
-val OgnelissTypography = Typography(
+private val BaseTypography = Typography(
     displayLarge = TextStyle(
         fontSize = 57.sp, lineHeight = 64.sp,
         fontWeight = FontWeight.Normal, letterSpacing = (-0.25).sp
@@ -115,6 +116,33 @@ val OgnelissTypography = Typography(
         fontSize = 11.sp, lineHeight = 16.sp,
         fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp
     )
+)
+
+/*
+ * НОМЕРА СПРАВА НАЛЕВО — СЛЕВА НАПРАВО (2.9.29, этап 7, обзор окон А2).
+ *
+ * В раскладке справа налево (арабский, иврит) строка без букв — номер «+7 900 111-00-01»,
+ * время «12:48» — бралась в направлении экрана, и группы цифр шли задом наперёд:
+ * «111-00-01 900 7+». Номер показывается в 76 местах, поэтому правка — здесь, одна на все:
+ * у всех стилей направление ContentOrLtr. Есть буквы — направление по ним, как и было;
+ * букв нет — слева направо. При письме слева направо ничего не меняется.
+ */
+val OgnelissTypography = BaseTypography.copy(
+    displayLarge = BaseTypography.displayLarge.copy(textDirection = TextDirection.ContentOrLtr),
+    displayMedium = BaseTypography.displayMedium.copy(textDirection = TextDirection.ContentOrLtr),
+    displaySmall = BaseTypography.displaySmall.copy(textDirection = TextDirection.ContentOrLtr),
+    headlineLarge = BaseTypography.headlineLarge.copy(textDirection = TextDirection.ContentOrLtr),
+    headlineMedium = BaseTypography.headlineMedium.copy(textDirection = TextDirection.ContentOrLtr),
+    headlineSmall = BaseTypography.headlineSmall.copy(textDirection = TextDirection.ContentOrLtr),
+    titleLarge = BaseTypography.titleLarge.copy(textDirection = TextDirection.ContentOrLtr),
+    titleMedium = BaseTypography.titleMedium.copy(textDirection = TextDirection.ContentOrLtr),
+    titleSmall = BaseTypography.titleSmall.copy(textDirection = TextDirection.ContentOrLtr),
+    bodyLarge = BaseTypography.bodyLarge.copy(textDirection = TextDirection.ContentOrLtr),
+    bodyMedium = BaseTypography.bodyMedium.copy(textDirection = TextDirection.ContentOrLtr),
+    bodySmall = BaseTypography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr),
+    labelLarge = BaseTypography.labelLarge.copy(textDirection = TextDirection.ContentOrLtr),
+    labelMedium = BaseTypography.labelMedium.copy(textDirection = TextDirection.ContentOrLtr),
+    labelSmall = BaseTypography.labelSmall.copy(textDirection = TextDirection.ContentOrLtr)
 )
 
 /**

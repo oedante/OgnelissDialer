@@ -214,11 +214,13 @@ class MainDialerScreenGalleryTest {
         rule.activity.runOnUiThread {
             rule.activity.setContent {
                 OgnelissDialerTheme(themeMode = mode) {
+                    com.ogneliss.dialer.ui.adaptive.ProvideWindowLayout(rule.activity) {
                     MainDialerScreen(
                         vm = vm, prefilledNumber = null, onOpenContacts = {}, onOpenSettings = {}, onOpenFakeCallPicker = {},
                         onOpenNotes = {}, onOpenReminders = {}, onOpenSubscriber = {}, onOpenBlockLists = {}
                     )
                 }
+                    }
             }
         }
         settle()

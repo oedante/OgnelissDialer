@@ -101,6 +101,33 @@ fun ConsentScreen(
                             .navigationBarsPadding()
                             .padding(Space.xl)
                     ) {
+                        /*
+                         * Галочка не отмечена заранее.
+                         *
+                         * Предустановленное согласие обесценивает сам факт согласия:
+                         * человек ничего не выбирал. Это и тёмный приём,
+                         * и юридически слабая позиция.
+                         *
+                         * 2.9.29 (этап 7, обзор окон А12): галочка — здесь, над кнопкой, а не в конце
+                         * прокрутки. После обновления «Что изменилось» и документы занимали весь экран,
+                         * галочка уходила за край, и человек видел только серую «Принять» без причины.
+                         */
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable { accepted = !accepted }
+                                .testTag("consent_checkbox")
+                                .padding(bottom = Space.s),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(checked = accepted, onCheckedChange = { accepted = it })
+                            Spacer(Modifier.width(Space.s))
+                            Text(
+                                stringResource(R.string.consent_checkbox),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                         Button(
                             onClick = onAccept,
                             enabled = accepted,
@@ -206,32 +233,6 @@ fun ConsentScreen(
                     subtitle = stringResource(R.string.consent_terms_hint),
                     onClick = { onOpenDocument(LegalDocument.TERMS) }
                 )
-
-                Spacer(Modifier.height(Space.xl))
-
-                /*
-                 * Галочка не отмечена заранее.
-                 *
-                 * Предустановленное согласие обесценивает сам факт согласия:
-                 * человек ничего не выбирал. Это и тёмный приём,
-                 * и юридически слабая позиция.
-                 */
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable { accepted = !accepted }
-                        .testTag("consent_checkbox")
-                        .padding(vertical = Space.s),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(checked = accepted, onCheckedChange = { accepted = it })
-                    Spacer(Modifier.width(Space.s))
-                    Text(
-                        stringResource(R.string.consent_checkbox),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
 
                 Spacer(Modifier.height(Space.xl))
             }

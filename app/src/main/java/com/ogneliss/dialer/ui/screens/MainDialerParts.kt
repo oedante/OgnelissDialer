@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
@@ -431,8 +432,7 @@ private fun EndDrawer(
                             // Высокое меню не заходит под строку состояния
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
                             .wrapContentHeight()
-                            .fillMaxWidth(DRAWER_WIDTH_FRACTION)
-                            .widthIn(max = DRAWER_MAX_WIDTH)
+                            .drawerWidth()
                             // Касание по панели её не закрывает
                             .clickable(
                                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
@@ -460,6 +460,20 @@ private fun EndDrawer(
 /** Ширина меню: доля экрана и предел — как у выдвижного меню почты. */
 private const val DRAWER_WIDTH_FRACTION = 0.86f
 private val DRAWER_MAX_WIDTH = 360.dp
+
+/*
+ * Ширина меню — меньшая из доли экрана и предела (2.9.29, этап 7, обзор окон А3).
+ *
+ * Было `.fillMaxWidth(0.86f).widthIn(max = 360.dp)`: первая часть задаёт ширину точно,
+ * и предел после неё уже ничего не меняет. На телефоне это незаметно (0,86 × 393 = 338 dp),
+ * а на планшете меню занимало ~1100 dp, лёжа — ~750 dp.
+ */
+private fun Modifier.drawerWidth(): Modifier = layout { measurable, constraints ->
+    val width = minOf((constraints.maxWidth * DRAWER_WIDTH_FRACTION).toInt(), DRAWER_MAX_WIDTH.roundToPx())
+        .coerceAtLeast(constraints.minWidth)
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
 
 /** Скругление выезжающего края — радиус шторки (28 dp). */
 private val DRAWER_CORNER = 28.dp

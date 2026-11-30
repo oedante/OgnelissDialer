@@ -218,10 +218,9 @@ fun SettingsCategoryScreen(
                      * поэтому единственное исключение сделано здесь.
                      */
                     when {
-                        entry.id == "version" -> stringResource(
-                            res,
-                            "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-                        )
+                        // Только номер (2.9.29, этап 7, А16): заголовок строки уже «Версия»,
+                        // было «Версия · Версия 2.9.27 (122)»
+                        entry.id == "version" -> "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
                         // Выдано — «Уже разрешено» вместо пояснения (2.1.0, разбор выше)
                         entry.id == "battery" && batteryAllowed ->
                             stringResource(R.string.settings_battery_already)
