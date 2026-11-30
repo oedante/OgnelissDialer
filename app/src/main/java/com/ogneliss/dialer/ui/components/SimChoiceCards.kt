@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -159,6 +160,167 @@ fun SimChoiceOverlay(
     }
 }
 
+/**
+ * КАРТЫ СРАЗУ В КАРТОЧКАХ ДЕЙСТВИЙ (2.9.28).
+ *
+ * Автор, 30.11.2026: «При долгом нажатии на номер в карточке абонента или в контактах
+ * сначала появляется плашка с быстрыми действиями, а при долгом нажатии на кнопку уже
+ * выбор, с какой SIM звонить. Для пользователей это долго, они хотят при долгом нажатии
+ * на номер получать окно, с какой SIM звонить или писать SMS».
+ *
+ * При двух картах карточки действий (номер в карточке контакта, запись журнала, контакта,
+ * переписки) показывают под карточкой «кто» эту — строки карт, как в выборе SIM выше:
+ * строка целиком звонит с этой карты (зелёная трубка справа), конверт рядом — пишет с неё.
+ * «Позвонить» и «SMS» из ряда быстрых действий тогда убраны — их заменяют строки. Одна
+ * карта или выбрана «Карта для звонков и SMS» — этой карточки нет, ряд прежний.
+ *
+ * Метка «тот же оператор» — второй строкой под картой, а не справа: справа теперь две кнопки.
+ */
+@Composable
+fun SimActionsCard(
+    sims: List<SimSlot>,
+    /** Оператор номера по плану нумерации — для метки «тот же оператор»; null — меток нет. */
+    numberOperator: String?,
+    /** Можно ли писать (CallAvailability.canSms): нельзя — конверт серый и не нажимается. */
+    canSms: Boolean,
+    onCall: (SimSlot) -> Unit,
+    onSms: (SimSlot) -> Unit
+) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val green = if (dark) Green80 else CallGreen
+    val blue = if (dark) Blue80 else MessageBlue
+    val sameOperator = remember(sims, numberOperator) {
+        sims.filter { OperatorMatch.same(it.carrier, it.label, numberOperator) }.map { it.slotIndex }.toSet()
+    }
+    ActionCard {
+        Column(Modifier.padding(vertical = Space.s)) {
+            sims.forEach { sim ->
+                SimActionRow(
+                    sim = sim,
+                    same = sim.slotIndex in sameOperator,
+                    green = green,
+                    blue = blue,
+                    canSms = canSms,
+                    onCall = { onCall(sim) },
+                    onSms = { onSms(sim) }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Строка карты с двумя действиями. Строка целиком — звонок (для TalkBack — «Позвонить»,
+ * слот, подпись и номер читаются одной фразой); конверт — отдельная кнопка 48 dp
+ * со своей подписью «SMS · SIM N».
+ */
+@Composable
+private fun SimActionRow(
+    sim: SimSlot,
+    same: Boolean,
+    green: Color,
+    blue: Color,
+    canSms: Boolean,
+    onCall: () -> Unit,
+    onSms: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    val surfaces = OgnelissTheme.surfaces
+    val slotName = "SIM ${sim.slotIndex + 1}"
+    val second = sim.label.takeIf { it.isNotBlank() && it != slotName } ?: sim.carrier
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.s)
+            .clip(MaterialTheme.shapes.large)
+            .clickable(onClickLabel = stringResource(R.string.action_call), role = Role.Button, onClick = onCall)
+            .semantics(mergeDescendants = true) {}
+            .heightIn(min = ROW_MIN)
+            .padding(start = Space.s, end = Space.xs, top = Space.s, bottom = Space.s),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SlotBadge(sim.slotIndex, surfaces.card)
+        Spacer(Modifier.width(Space.m))
+        Column(Modifier.weight(1f)) {
+            Text(
+                listOfNotNull(slotName, second).joinToString(" · "),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            sim.number?.takeIf { it.isNotBlank() }?.let { own ->
+                Text(
+                    PhoneFormatter.format(own),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant
+                )
+            }
+            if (same) {
+                Text(
+                    stringResource(R.string.sim_choice_same_operator),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = green
+                )
+            }
+        }
+        Spacer(Modifier.width(Space.xs))
+        // Конверт — своя кнопка: касание по нему не звонит
+        Box(
+            Modifier
+                .size(TOUCH)
+                .clip(CircleShape)
+                .clickable(
+                    enabled = canSms,
+                    onClickLabel = stringResource(R.string.action_sms),
+                    role = Role.Button,
+                    onClick = onSms
+                )
+                .semantics { contentDescription = "SMS · $slotName" },
+            contentAlignment = Alignment.Center
+        ) {
+            val tint = if (canSms) blue else scheme.outline
+            Box(
+                Modifier
+                    .size(CIRCLE)
+                    .clip(CircleShape)
+                    .background(tint.copy(alpha = BADGE_ALPHA).compositeOver(surfaces.card)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(OgnelissIcons.Message, contentDescription = null, tint = tint, modifier = Modifier.size(ICON_ROW))
+            }
+        }
+        // Трубка — знак того, что делает касание строки; сама не нажимается отдельно
+        Box(
+            Modifier
+                .padding(start = Space.xs)
+                .size(CIRCLE)
+                .clip(CircleShape)
+                .background(com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(CallGreen)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(OgnelissIcons.Call, contentDescription = null, tint = Color.White, modifier = Modifier.size(ICON_ROW))
+        }
+    }
+}
+
+/** Номер слота в плашке цвета карты (SimColors), как в выборе SIM и в журнале. */
+@Composable
+private fun SlotBadge(slotIndex: Int, card: Color) {
+    Box(
+        Modifier
+            .size(SLOT)
+            .clip(RoundedCornerShape(SLOT_RADIUS))
+            .background(com.ogneliss.dialer.ui.theme.SimColors.container(slotIndex).compositeOver(card)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            "${slotIndex + 1}",
+            style = MaterialTheme.typography.titleSmall,
+            color = com.ogneliss.dialer.ui.theme.SimColors.of(slotIndex)
+        )
+    }
+}
+
 /** Значок действия в светлом круге его цвета: зелёная трубка или синий конверт. */
 @Composable
 private fun ActionBadge(icon: androidx.compose.ui.graphics.vector.ImageVector, accent: Color) {
@@ -205,20 +367,8 @@ private fun SimChoiceRow(
             .padding(horizontal = Space.s, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            Modifier
-                .size(SLOT)
-                .clip(RoundedCornerShape(SLOT_RADIUS))
-                // 2.1.0: цвет карты (SimColors), как плашка SIM в журнале
-                .background(com.ogneliss.dialer.ui.theme.SimColors.container(sim.slotIndex).compositeOver(surfaces.card)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                "${sim.slotIndex + 1}",
-                style = MaterialTheme.typography.titleSmall,
-                color = com.ogneliss.dialer.ui.theme.SimColors.of(sim.slotIndex)
-            )
-        }
+        // 2.1.0: цвет карты (SimColors), как плашка SIM в журнале
+        SlotBadge(sim.slotIndex, surfaces.card)
         Spacer(Modifier.width(Space.m))
         Column(Modifier.weight(1f)) {
             Text(
@@ -263,3 +413,8 @@ private val SLOT_RADIUS = 10.dp
 /** Светлая заливка значка действия и метки — как круги в карточках действий. */
 private const val BADGE_ALPHA = 0.14f
 private const val SLOT_ALPHA = 0.6f
+/** Цель касания конверта в строке карты — 48 dp. */
+private val TOUCH = 48.dp
+/** Круг значка в строке карты — как кнопки быстрых действий, но мельче: строка не ряд кнопок. */
+private val CIRCLE = 40.dp
+private val ICON_ROW = 20.dp

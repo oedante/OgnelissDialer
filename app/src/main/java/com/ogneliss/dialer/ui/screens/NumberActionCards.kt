@@ -14,11 +14,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.call.ExternalApps
 import com.ogneliss.dialer.data.RulePattern
+import com.ogneliss.dialer.data.SimCallPlan
 import com.ogneliss.dialer.data.SpamMarkType
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ActionCardsOverlay
 import com.ogneliss.dialer.ui.components.CardAction
 import com.ogneliss.dialer.ui.components.CardActionSection
+import com.ogneliss.dialer.ui.components.SimActionsCard
 import com.ogneliss.dialer.ui.components.rememberActionHaptics
 import com.ogneliss.dialer.ui.components.rememberNumberInfoLabels
 import com.ogneliss.dialer.ui.theme.BlockRed
@@ -76,7 +78,12 @@ internal fun NumberActionCards(
 
     // Долгое нажатие на «Позвонить» и «SMS» — выбор SIM (1.8.0); одна карта — нет
     val multiSim = state.sims.size > 1
-    val quick = listOf(
+    // 2.9.28: при двух картах они — сразу в карточках (SimActionsCard), без «Позвонить» и «SMS»
+    // в ряду. Карты — те же, что в выборе SIM: «Карта для звонков и SMS» оставляет одну
+    val settings by vm.settingsState.collectAsStateWithLifecycle()
+    val sims = remember(state.sims, settings.outgoingSim) { SimCallPlan.outgoing(state.sims, settings.outgoingSim.slot) }
+    val simRows = sims.size > 1
+    val callSms = listOf(
         CardAction(
             OgnelissIcons.Call, stringResource(R.string.action_call),
             onClick = { vm.call(number) },
@@ -89,7 +96,9 @@ internal fun NumberActionCards(
             onClick = { vm.openSms(number) },
             onLongClick = if (multiSim) { { vm.chooseSim(number, DialerViewModel.SimAction.SMS) } } else null,
             longClickLabel = stringResource(R.string.a11y_choose_sim_sms)
-        ),
+        )
+    )
+    val quick = (if (simRows) emptyList() else callSms) + listOf(
         CardAction(
             OgnelissIcons.ContentCopy, stringResource(R.string.action_copy),
             // Отклик — вибрацией, без сообщения (2.1.0, разбор у copyNumber)
@@ -139,7 +148,16 @@ internal fun NumberActionCards(
         quick = quick,
         sections = listOf(
             CardActionSection(stringResource(R.string.cards_section_number), listOf(spam, block))
-        )
+        ),
+        simCard = if (simRows) { close ->
+            SimActionsCard(
+                sims = sims,
+                numberOperator = state.numberInfo[e164]?.operatorHint,
+                canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms,
+                onCall = { sim -> vm.call(number, sim.slotIndex); close() },
+                onSms = { sim -> vm.openSmsFromSim(number, sim); close() }
+            )
+        } else null
     ) {
         Text(
             formatted,

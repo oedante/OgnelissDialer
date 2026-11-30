@@ -214,6 +214,18 @@ private val DarkColors = darkColorScheme(
  * Карточки остаются приподнятыми, но темнее, чем в обычной тёмной теме:
  * экономия сохраняется, читаемость тоже. Оттенок — тот же холодный (1.4.0).
  */
+/**
+ * Чёрный фон поверх чужой тёмной схемы — цвета системы (2.9.28): те же поля, что у
+ * AmoledColors (фон, поверхность и строки — чёрные); слои карточек и полос — из схемы.
+ */
+private fun blackBackground(scheme: ColorScheme) = scheme.copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceDim = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color.Black
+)
+
 private val AmoledColors = DarkColors.copy(
     background = Color.Black,
     surface = Color.Black,
@@ -364,6 +376,16 @@ fun OgnelissDialerTheme(
         themeMode != ThemeMode.HIGH_CONTRAST &&
         !(dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
     val midnightBlack = presetApplies && darkTheme && ThemePresets.blackDark(themePreset)
+    /*
+     * ЧЁРНЫЙ ФОН И ЦВЕТА СИСТЕМЫ (2.9.28, отзыв тестера 30.11.2026: «включены цвета
+     * системы, где фон почему-то серый, ожидался чёрный»). Цвета из обоев заменяли схему
+     * целиком, и выбранный чёрный фон — тема «Чёрная» или «Полночь» — пропадал: фон
+     * становился серым фоном системы. Теперь из системы — цвета, а фон и строки остаются
+     * чёрными, как без цветов системы (AmoledColors).
+     */
+    val dynamicBlack = darkTheme && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        themeMode != ThemeMode.HIGH_CONTRAST &&
+        (themeMode == ThemeMode.BLACK_AMOLED || ThemePresets.blackDark(themePreset))
     val scheme = when {
         // Material You: цвета берутся из обоев пользователя.
         // Выключено по умолчанию — брендовый оранжевый превратился бы
@@ -372,7 +394,11 @@ fun OgnelissDialerTheme(
         // из обоев, и приложение выглядит частью системы
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val ctx = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+            when {
+                dynamicBlack -> blackBackground(dynamicDarkColorScheme(ctx))
+                darkTheme -> dynamicDarkColorScheme(ctx)
+                else -> dynamicLightColorScheme(ctx)
+            }
         }
         themeMode == ThemeMode.HIGH_CONTRAST ->
             if (darkTheme) HighContrastDark else HighContrastLight
@@ -398,6 +424,7 @@ fun OgnelissDialerTheme(
 
     // Поверхности в стиле Ogneliss Mail (1.5.6) — под режим темы
     val surfaces = when {
+        dynamicBlack -> dynamicSurfaces(scheme, darkTheme).copy(tintedPage = Color.Black)
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicSurfaces(scheme, darkTheme)
         themeMode == ThemeMode.HIGH_CONTRAST ->
             if (darkTheme) HighContrastDarkSurfaces else HighContrastLightSurfaces
