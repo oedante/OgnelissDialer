@@ -27,9 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
+import androidx.compose.foundation.layout.ColumnScope
 
 /**
  * «ПАПКИ» В МЕНЮ РАЗДЕЛА — как «Папки» в меню Ogneliss Mail (2.2.1 — SMS,
@@ -65,7 +65,9 @@ internal fun MenuFolderRows(
             // (2.7.4, автор: шестерёнку путали с «Настройками» внизу меню)
             action = onEdit?.let { edit -> { TuneButton(edit, editLabel) } }
         )
-        OgnelissCard { folders.forEach { folder -> FolderRow(folder) } }
+        // 2.9.31, «Меню» В4 (автор, 30.11.2026): без белых карточек на сером — один фон,
+        // выбранная папка — «пилюлей» (FolderRow)
+        MenuRowsColumn { folders.forEach { folder -> FolderRow(folder) } }
     }
 }
 
@@ -88,8 +90,8 @@ internal fun MenuBand(title: String, action: (@Composable () -> Unit)? = null) {
         Modifier
             .fillMaxWidth()
             .height(BAND_HEIGHT)
-            // Подпись — вровень с текстом строк в карточке (поле карточки + поле строки)
-            .padding(start = FlowUi.groupInset + Space.l, end = FlowUi.groupInset - Space.xs),
+            // Подпись — вровень со значками строк (поле столбца + поле строки; 2.9.31: без карточек)
+            .padding(start = Space.s + Space.l, end = Space.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         SectionCaption(title, Modifier.weight(1f))
@@ -129,7 +131,7 @@ internal fun MenuActionRows(
     Column(Modifier.fillMaxWidth()) {
         MenuBand(title, action = onEdit?.let { edit -> { TuneButton(edit, editLabel) } })
         // Всё выключено — остаётся подпись со значком «настроить»: вернуть строки есть откуда
-        if (actions.isNotEmpty()) OgnelissCard { actions.forEach { FolderRow(it, role = Role.Button) } }
+        if (actions.isNotEmpty()) MenuRowsColumn { actions.forEach { FolderRow(it, role = Role.Button) } }
     }
 }
 
@@ -211,6 +213,9 @@ private fun FolderRow(folder: MenuFolder, role: Role = Role.Tab) {
     Row(
         Modifier
             .fillMaxWidth()
+            // «Пилюля» (2.9.31, «Меню» В4): выбранная строка — скруглённая заливка, как в меню
+            // Material 3; касание — по той же форме
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(percent = 50))
             .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(role = role, onClick = folder.onClick)
             .semantics { if (role == Role.Tab) selected = on }
@@ -254,10 +259,19 @@ private fun FolderRow(folder: MenuFolder, role: Role = Role.Tab) {
 }
 
 /** Высота строки (2.7.5): 44 dp, как строки в карточках настроек (было 48, ещё раньше 52). */
-private val ROW_HEIGHT = 44.dp
+private val ROW_HEIGHT = 48.dp
 
 /** Значок строки — 22 dp: под bodyMedium 24 dp выглядели крупнее текста. */
 private val ICON_SIZE = 22.dp
 
 /** Фото на месте значка строки — размер значка. */
 private val PHOTO_SIZE = ICON_SIZE
+
+/**
+ * Строки меню без карточки (2.9.31, «Меню» В4): поля по краям — чтобы «пилюля» выбранной
+ * строки не касалась края панели.
+ */
+@Composable
+private fun MenuRowsColumn(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.s), content = content)
+}

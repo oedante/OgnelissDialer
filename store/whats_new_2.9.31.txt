@@ -1,0 +1,135 @@
+<ru-RU>
+• Новое «Меню»: светлее и проще — без карточек, сверху «Мой контакт» и поиск, выбранная папка подсвечена.
+• Телефон боком, раскладушки и планшеты: разделы — колонкой справа, как в настройке «Разделы справа»; списку больше места.
+• На планшете и раскладушке карточка открывается рядом со списком, клавиатура набора не растягивается.
+</ru-RU>
+<ar>
+• «القائمة» الجديدة: أبسط وأخف — بلا بطاقات، «جهة اتصالي» والبحث في الأعلى، والمجلد المحدد مميز.
+• الهاتف بالعرض والأجهزة القابلة للطي واللوحية: الأقسام في عمود على اليمين، ومساحة أكبر للقائمة.
+• على اللوحي والقابل للطي تفتح البطاقة بجانب القائمة، ولوحة الطلب لا تتمدد.
+</ar>
+<cs-CZ>
+• Nové „Menu“: lehčí a jednodušší — bez karet, nahoře „Můj kontakt“ a hledání, vybraná složka zvýrazněná.
+• Telefon naležato, skládačky a tablety: sekce ve sloupci vpravo; víc místa pro seznam.
+• Na tabletu a skládačce se karta otevře vedle seznamu, číselník se neroztahuje.
+</cs-CZ>
+<da-DK>
+• Ny „Menu“: lettere og enklere — uden kort, „Min kontakt“ og søgning øverst, valgt mappe fremhævet.
+• Telefon på langs, foldbare og tablets: sektioner i en kolonne til højre; mere plads til listen.
+• På tablet og foldbar åbnes kortet ved siden af listen, og tastaturet strækkes ikke.
+</da-DK>
+<de-DE>
+• Neues „Menü“: leichter und einfacher — ohne Karten, oben „Mein Kontakt“ und Suche, gewählter Ordner hervorgehoben.
+• Telefon quer, Foldables und Tablets: Bereiche als Spalte rechts; mehr Platz für die Liste.
+• Auf Tablet und Foldable öffnet sich die Karte neben der Liste, die Wähltastatur wird nicht gestreckt.
+</de-DE>
+<en-US>
+• New "Menu": lighter and simpler — no cards, "My contact" and search on top, the selected folder highlighted.
+• Phones in landscape, foldables and tablets: sections in a column on the right; more room for the list.
+• On tablets and foldables the card opens next to the list, and the dial pad no longer stretches.
+</en-US>
+<es-ES>
+• Nuevo «Menú»: más ligero y sencillo — sin tarjetas, «Mi contacto» y búsqueda arriba, carpeta elegida resaltada.
+• Teléfono en horizontal, plegables y tabletas: secciones en columna a la derecha; más espacio para la lista.
+• En tabletas y plegables la ficha se abre junto a la lista y el teclado no se estira.
+</es-ES>
+<fi-FI>
+• Uusi ”Valikko”: kevyempi ja selkeämpi — ei kortteja, ylhäällä ”Oma yhteystieto” ja haku, valittu kansio korostettu.
+• Puhelin vaakatasossa, taittuvat ja tabletit: osiot sarakkeessa oikealla; listalle enemmän tilaa.
+• Tabletilla ja taittuvalla kortti aukeaa listan viereen, näppäimistö ei veny.
+</fi-FI>
+<fr-FR>
+• Nouveau « Menu » : plus léger et plus simple — sans cartes, « Mon contact » et recherche en haut, dossier choisi mis en évidence.
+• Téléphone en paysage, pliables et tablettes : sections en colonne à droite ; plus de place pour la liste.
+• Sur tablette et pliable, la fiche s’ouvre à côté de la liste et le clavier ne s’étire plus.
+</fr-FR>
+<hi-IN>
+• नया «मेनू»: हल्का और सरल — बिना कार्ड, ऊपर «मेरा संपर्क» और खोज, चुना फ़ोल्डर हाइलाइट।
+• लैंडस्केप फ़ोन, फ़ोल्डेबल और टैबलेट: अनुभाग दाईं ओर कॉलम में; सूची को ज़्यादा जगह।
+• टैबलेट और फ़ोल्डेबल पर कार्ड सूची के बगल में खुलता है, डायल पैड नहीं फैलता।
+</hi-IN>
+<hu-HU>
+• Új „Menü”: könnyebb és egyszerűbb — kártyák nélkül, felül „Saját névjegy” és keresés, a kiválasztott mappa kiemelve.
+• Fekvő telefon, hajlítható és táblagép: a részek jobb oldali oszlopban; több hely a listának.
+• Táblagépen és hajlíthatón a kártya a lista mellett nyílik, a tárcsázó nem nyúlik meg.
+</hu-HU>
+<id>
+• "Menu" baru: lebih ringan dan sederhana — tanpa kartu, "Kontak saya" dan pencarian di atas, folder terpilih disorot.
+• Ponsel lanskap, perangkat lipat, dan tablet: bagian dalam kolom di kanan; daftar lebih lega.
+• Di tablet dan perangkat lipat, kartu terbuka di samping daftar dan papan panggil tidak melebar.
+</id>
+<it-IT>
+• Nuovo «Menu»: più leggero e semplice — senza schede, «Il mio contatto» e ricerca in alto, cartella scelta evidenziata.
+• Telefono in orizzontale, pieghevoli e tablet: sezioni in una colonna a destra; più spazio per l’elenco.
+• Su tablet e pieghevoli la scheda si apre accanto all’elenco e la tastiera non si allarga.
+</it-IT>
+<iw-IL>
+• «תפריט» חדש: קל ופשוט יותר — בלי כרטיסים, «איש הקשר שלי» וחיפוש למעלה, התיקייה הנבחרת מודגשת.
+• טלפון לרוחב, מתקפלים וטאבלטים: הקטעים בעמודה בצד ימין; יותר מקום לרשימה.
+• בטאבלט ובמתקפל הכרטיס נפתח ליד הרשימה, ולוח החיוג לא נמתח.
+</iw-IL>
+<ja-JP>
+• 新しい「メニュー」：カードをなくしてすっきり。上部に「自分の連絡先」と検索、選択中のフォルダを強調。
+• 横向きのスマホ・折りたたみ・タブレット：セクションは右側の列に。リストが広くなりました。
+• タブレットと折りたたみでは詳細がリストの横に開き、ダイヤルパッドは伸びません。
+</ja-JP>
+<ko-KR>
+• 새 '메뉴': 카드 없이 더 가볍고 단순하게 — 위에 '내 연락처'와 검색, 선택한 폴더 강조.
+• 가로 휴대전화, 폴더블, 태블릿: 섹션이 오른쪽 열에 표시되어 목록 공간이 넓어졌습니다.
+• 태블릿과 폴더블에서는 카드가 목록 옆에 열리고 다이얼 패드가 늘어나지 않습니다.
+</ko-KR>
+<nl-NL>
+• Nieuw „Menu”: lichter en eenvoudiger — zonder kaarten, „Mijn contact” en zoeken bovenaan, gekozen map uitgelicht.
+• Telefoon liggend, vouwbare toestellen en tablets: secties in een kolom rechts; meer ruimte voor de lijst.
+• Op tablet en vouwbaar opent de kaart naast de lijst en wordt het toetsenblok niet uitgerekt.
+</nl-NL>
+<no-NO>
+• Ny «Meny»: lettere og enklere — uten kort, «Min kontakt» og søk øverst, valgt mappe fremhevet.
+• Telefon liggende, sammenleggbare og nettbrett: seksjoner i en kolonne til høyre; mer plass til listen.
+• På nettbrett og sammenleggbar åpnes kortet ved siden av listen, og tastaturet strekkes ikke.
+</no-NO>
+<pl-PL>
+• Nowe „Menu”: lżejsze i prostsze — bez kart, u góry „Mój kontakt” i wyszukiwanie, wybrany folder wyróżniony.
+• Telefon poziomo, składane i tablety: sekcje w kolumnie po prawej; więcej miejsca na listę.
+• Na tablecie i składanym karta otwiera się obok listy, a klawiatura nie rozciąga się.
+</pl-PL>
+<pt-BR>
+• Novo "Menu": mais leve e simples — sem cartões, "Meu contato" e busca no topo, pasta escolhida destacada.
+• Celular na horizontal, dobráveis e tablets: seções em coluna à direita; mais espaço para a lista.
+• Em tablets e dobráveis o cartão abre ao lado da lista e o teclado não se estica.
+</pt-BR>
+<ro>
+• „Meniu” nou: mai ușor și mai simplu — fără carduri, sus „Contactul meu” și căutarea, dosarul ales evidențiat.
+• Telefon pe orizontală, pliabile și tablete: secțiunile într-o coloană în dreapta; mai mult loc pentru listă.
+• Pe tabletă și pliabil fișa se deschide lângă listă, iar tastatura nu se mai întinde.
+</ro>
+<sk>
+• Nové „Menu“: ľahšie a jednoduchšie — bez kariet, hore „Môj kontakt“ a hľadanie, vybraný priečinok zvýraznený.
+• Telefón naležato, skladacie a tablety: sekcie v stĺpci vpravo; viac miesta pre zoznam.
+• Na tablete a skladacom sa karta otvorí vedľa zoznamu, číselník sa neroztiahne.
+</sk>
+<sv-SE>
+• Ny ”Meny”: lättare och enklare — utan kort, ”Min kontakt” och sök överst, vald mapp markerad.
+• Telefon liggande, vikbara och surfplattor: avsnitt i en kolumn till höger; mer plats för listan.
+• På surfplatta och vikbar öppnas kortet bredvid listan, och knappsatsen sträcks inte ut.
+</sv-SE>
+<th>
+• «เมนู» ใหม่: เบาและเรียบง่ายขึ้น — ไม่มีการ์ด «รายชื่อของฉัน» และการค้นหาอยู่ด้านบน โฟลเดอร์ที่เลือกเด่นชัด
+• โทรศัพท์แนวนอน อุปกรณ์พับได้ และแท็บเล็ต: ส่วนต่างๆ อยู่ในคอลัมน์ด้านขวา รายการมีพื้นที่มากขึ้น
+• บนแท็บเล็ตและอุปกรณ์พับได้ การ์ดเปิดข้างรายการ และแป้นโทรไม่ยืดออก
+</th>
+<tr-TR>
+• Yeni "Menü": daha hafif ve sade — kartlar yok, üstte "Kişim" ve arama, seçili klasör vurgulu.
+• Yatay telefon, katlanabilir ve tabletler: bölümler sağda bir sütunda; listeye daha çok yer.
+• Tablette ve katlanabilirde kart listenin yanında açılır, tuş takımı artık uzamıyor.
+</tr-TR>
+<vi>
+• "Menu" mới: nhẹ và đơn giản hơn — bỏ thẻ, "Liên hệ của tôi" và tìm kiếm ở trên, thư mục đang chọn được tô sáng.
+• Điện thoại ngang, máy gập và máy tính bảng: các mục nằm trong cột bên phải; danh sách rộng hơn.
+• Trên máy tính bảng và máy gập, thẻ mở cạnh danh sách, bàn phím quay số không bị kéo giãn.
+</vi>
+<zh-CN>
+• 全新“菜单”：更轻更简洁——去掉卡片，顶部为“我的联系人”和搜索，当前文件夹高亮。
+• 横屏手机、折叠屏和平板：分区改为右侧一列，列表空间更大。
+• 在平板和折叠屏上，详情在列表旁打开，拨号盘不再被拉伸。
+</zh-CN>

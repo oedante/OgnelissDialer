@@ -377,7 +377,12 @@ fun RootScreen(
          * на устройстве.
          */
         val railLayout = LocalWindowLayout.current
-        val showRail = railLayout.mode == LayoutMode.TABLET
+        /*
+         * 2.9.31 (этап 7, обзор окон Б2): на широких окнах навигация одна — колонка разделов справа
+         * (ниже). Было: на планшете полоса слева и нижняя панель «Набор / Меню» сразу; на раскладушке
+         * 600–839 dp — ни полосы, ни колонки. AppNavigationRail оставлен для проб, но не показывается.
+         */
+        val showRail = false
         val backStack by nav.currentBackStackEntryAsState()
         val currentRoute = backStack?.destination?.route.orEmpty()
         /*
@@ -386,8 +391,14 @@ fun RootScreen(
          * Колонка — только в разделах-списках; состояние (действия раздела) — одно
          * на всё приложение, разделы передают в него центральную кнопку и «Меню».
          */
-        val sideMode = settings.panelSide &&
-            (railLayout.mode == LayoutMode.PHONE || railLayout.mode == LayoutMode.FOLDABLE)
+        /*
+         * 2.9.31 (этап 7, обзор окон Б1, Б2; автор: «про настройку нижней панели справа не забудь,
+         * она пользуется популярностью»): телефон стоя — по настройке «Разделы справа», как было;
+         * телефон лёжа, раскладушка и планшет — колонка всегда. Было лёжа: у журнала старая колонка
+         * кнопок (ActionRail), у контактов и заметок — нижняя панель и поиск, списку оставалась
+         * узкая полоса.
+         */
+        val sideMode = settings.panelSide || railLayout.mode != LayoutMode.PHONE
         val sideRailState = remember { com.ogneliss.dialer.ui.components.SideRailState() }
         val currentSection: MainSection? = when {
             currentRoute.startsWith(MainSection.CONTACTS.route) ->

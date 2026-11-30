@@ -7,6 +7,7 @@ import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.settings.ThemeMode
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
@@ -179,9 +180,8 @@ internal fun OverflowMenu(
         val tools = buildList {
             MenuTool.visible(settings.menuTools).forEach { tool ->
                 when (tool) {
-                    MenuTool.OWN_CONTACT -> if (onOwnNumber != null) {
-                        add(MenuFolder(tool.icon, ownLabel, photoUri = ownPhotoUri, onClick = onOwnNumber))
-                    }
+                    // «Мой контакт» — шапкой панели (2.9.31, «Меню» В4), не строкой
+                    MenuTool.OWN_CONTACT -> Unit
                     MenuTool.FAKE_CALL -> add(MenuFolder(tool.icon, fakeCallLabel, onClick = onFakeCall))
                     MenuTool.MESSAGES -> if (onMessages != null) {
                         add(MenuFolder(tool.icon, stringResource(tool.labelRes), onClick = onMessages))
@@ -223,7 +223,35 @@ internal fun OverflowMenu(
          * и инструменты (листаются, если не помещаются), низ — «Приложение»
          * плитками и поиск, на месте, у большого пальца.
          */
+        /*
+         * «МЕНЮ» В4 (2.9.31; автор, 30.11.2026: «не нравится её вид», из четырёх эскизов выбрал
+         * «облегчённую справа»). Место прежнее — справа, но:
+         * • один фон, без белых карточек на сером (MenuFolderRows/MenuActionRows);
+         * • выбранная папка — «пилюлей»;
+         * • сверху — «Мой контакт» шапкой с портретом («Добавить свой номер», если номера нет;
+         *   было «Номер не указан» первой строкой «Инструментов» — читалось как ошибка) и поиск;
+         * • «Приложение» — такими же строками, как всё остальное (были плитки);
+         * • панель во всю высоту (было: по высоте содержимого, прижата к низу).
+         * Порядок и показ «Инструментов» — прежние (MenuTool); скрытый «Мой контакт» скрывает
+         * и шапку.
+         */
+        // В режиме колонки справа «Мой контакт» — на самой колонке (2.9.8), в меню не повторяем
+        val showOwn = sideRail == null && onOwnNumber != null &&
+            MenuTool.OWN_CONTACT in MenuTool.visible(settings.menuTools)
         Column(Modifier.fillMaxWidth()) {
+            if (showOwn && onOwnNumber != null) {
+                OwnContactHeader(ownNumber, ownPhotoUri) { onDismiss(); onOwnNumber() }
+            }
+            if (onSearch != null || onFilters != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = Space.xs, end = Space.s, bottom = Space.xs),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onSearch != null) SearchPill(stringResource(R.string.nav_search), onSearch, Modifier.weight(1f))
+                    else Spacer(Modifier.weight(1f))
+                    if (onFilters != null) FiltersButton(filtersCount, onFilters)
+                }
+            }
             Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())) {
                 if (header != null) header()
                 /*
@@ -250,23 +278,12 @@ internal fun OverflowMenu(
                         editLabel = stringResource(R.string.menu_tools_edit)
                     )
                 }
-            }
-            /*
-             * «Приложение» — плитками (2.9.2, автор: «раздел Приложение я бы сделал
-             * панелями как раньше»; разбор у MenuTileRow). 2.7.4–2.9.1 — строками.
-             */
-            com.ogneliss.dialer.ui.components.MenuTileRow(stringResource(R.string.menu_section_app), app)
-            Spacer(Modifier.height(Space.s))
-            // Без линии над поиском (2.7.5): карточки и так отделены от страницы
-            if (onSearch != null || onFilters != null) {
-                Row(
-                    Modifier.fillMaxWidth().padding(end = Space.s, bottom = Space.xs),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (onSearch != null) SearchPill(stringResource(R.string.nav_search), onSearch, Modifier.weight(1f))
-                    else Spacer(Modifier.weight(1f))
-                    if (onFilters != null) FiltersButton(filtersCount, onFilters)
-                }
+                /*
+                 * «Приложение» — строками, как всё меню (2.9.31, В4). 2.9.2–2.9.30 — плитками
+                 * (автор: «панелями как раньше»), 2.7.4–2.9.1 — строками.
+                 */
+                MenuActionRows(stringResource(R.string.menu_section_app), app)
+                Spacer(Modifier.height(Space.s))
             }
         }
     }
@@ -355,11 +372,55 @@ internal fun ownPhotoUriOf(ownNumber: String, contacts: List<com.ogneliss.dialer
  * над клавиатурой. Внизу «Меню» (2.4.0; 2.5.0 — внизу). В контактах
  * с 2.6.0 — своё поле в нижней панели (PanelSearchButton).
  */
+/**
+ * «Мой контакт» шапкой «Меню» (2.9.31, В4): портрет (или значок) и две строки — «Мой контакт»
+ * и свой номер, а если номера нет — «Добавить свой номер». Было (2.5.0–2.9.30): строка
+ * «Номер не указан» первой в «Инструментах» — читалась как ошибка (обзор окон, мелочи).
+ */
+@Composable
+private fun OwnContactHeader(ownNumber: String, photoUri: String?, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.s, vertical = Space.xs)
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = Space.m, vertical = Space.s),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val photo = photoUri?.takeIf { it.isNotBlank() }
+        if (photo != null) {
+            com.ogneliss.dialer.ui.components.RowAvatar(photo, size = OWN_AVATAR)
+        } else {
+            Box(
+                Modifier.size(OWN_AVATAR).clip(androidx.compose.foundation.shape.CircleShape).background(scheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(OgnelissIcons.Person, contentDescription = null, tint = scheme.onPrimaryContainer)
+            }
+        }
+        Spacer(Modifier.width(Space.m))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.menu_my_contact), style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (ownNumber.isBlank()) stringResource(R.string.menu_add_own_number)
+                else com.ogneliss.dialer.util.PhoneFormatter.format(ownNumber),
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+private val OWN_AVATAR = 44.dp
+
 @Composable
 internal fun SearchPill(label: String, onSearch: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        // Цвет карточек меню (2.7.5): белая пилюля на серо-голубой странице
-        color = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.card,
+        // 2.9.31 («Меню» В4): тоном темнее фона панели — карточек под ней больше нет
+        // (2.7.5–2.9.30: белая пилюля на серо-голубой странице)
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shape = androidx.compose.foundation.shape.CircleShape,
         modifier = modifier
             .fillMaxWidth()
@@ -424,14 +485,17 @@ private fun EndDrawer(
                          * Серо-голубая страница, как у настроек (2.7.5, вариант «А»):
                          * на ней белые карточки частей меню. Было — цвет шторки.
                          */
-                        color = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED),
-                        // Скруглён верхний левый угол — нижний стоит на краю экрана (2.9.2)
+                        // 2.9.31 («Меню» В4): один фон панели без карточек — surfaceContainerLow
+                        // (2.7.5–2.9.30: серо-голубая страница с белыми карточками)
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        // Во всю высоту — скруглены оба левых угла (2.9.31); в режиме колонки,
+                        // от кнопки в шапке, — по высоте содержимого, как было (2.9.6)
                         shape = if (fromTop) androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = DRAWER_CORNER)
-                        else androidx.compose.foundation.shape.RoundedCornerShape(topStart = DRAWER_CORNER),
+                        else androidx.compose.foundation.shape.RoundedCornerShape(topStart = DRAWER_CORNER, bottomStart = DRAWER_CORNER),
                         modifier = Modifier
                             // Высокое меню не заходит под строку состояния
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                            .wrapContentHeight()
+                            .then(if (fromTop) Modifier.wrapContentHeight() else Modifier.fillMaxHeight())
                             .drawerWidth()
                             // Касание по панели её не закрывает
                             .clickable(

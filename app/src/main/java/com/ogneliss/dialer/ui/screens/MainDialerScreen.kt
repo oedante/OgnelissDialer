@@ -684,8 +684,11 @@ fun MainDialerScreen(
      * Только телефон: на планшете слева полоса навигации приложения,
      * и вторая полоса справа была бы лишней.
      */
+    // 2.9.31 (Б1): лёжа теперь колонка разделов справа (LocalSideRail) — старая колонка кнопок
+    // журнала только без неё (проба без корня, тесты экрана)
     val landscapeRail = windowLayout.mode == com.ogneliss.dialer.ui.adaptive.LayoutMode.PHONE_LANDSCAPE &&
-        !com.ogneliss.dialer.ui.adaptive.LocalNavigationRailShown.current
+        !com.ogneliss.dialer.ui.adaptive.LocalNavigationRailShown.current &&
+        com.ogneliss.dialer.ui.components.LocalSideRail.current == null
 
     /*
      * Поиск журнала — из «Ещё» (2.0.0): на нижней панели теперь разделы.
