@@ -3,7 +3,6 @@ package com.ogneliss.dialer.call
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.settings.ContactNameFormat
 import com.ogneliss.dialer.data.ContactNames
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
 import com.ogneliss.dialer.ui.theme.PanelColors
@@ -713,11 +712,10 @@ internal fun FakeCallScreen(
 /**
  * Кнопки разговора псевдозвонка — те же плитки и та же раскладка, что
  * ControlsRow настоящего вызова: четыре кнопки — одной строкой (1.5.7),
- * зазоры из controlsGap.
+ * ячейки ControlsGrid (2.9.30).
  * Без «Добавить вызов», Bluetooth и «Объединить»: у настоящего они видны
  * только когда доступны, а чаще — нет.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FakeControlsRow(
     muted: Boolean,
@@ -732,17 +730,19 @@ private fun FakeControlsRow(
         Modifier.fillMaxWidth().padding(vertical = Space.s, horizontal = Space.s),
         contentAlignment = Alignment.Center
     ) {
-        val perRow = controlsPerRow(4)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(controlsGap(perRow), Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(Space.l),
-            maxItemsInEachRow = perRow,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            ToggleTile(muted, OgnelissIcons.MicOff, stringResource(R.string.incall_mute), onMute)
-            ToggleTile(speaker, OgnelissIcons.VolumeUp, stringResource(R.string.incall_speaker), onSpeaker)
-            ToggleTile(false, OgnelissIcons.Dialpad, stringResource(R.string.incall_keypad), onDialpad)
-            ToggleTile(holding, OgnelissIcons.Pause, stringResource(R.string.incall_hold), onHold)
-        }
+        // Та же сетка, что у настоящего вызова (2.9.30, Б5): ячейки равной ширины, нажимается вся
+        val mute = stringResource(R.string.incall_mute)
+        val speakerLabel = stringResource(R.string.incall_speaker)
+        val keypad = stringResource(R.string.incall_keypad)
+        val hold = stringResource(R.string.incall_hold)
+        ControlsGrid(
+            controlsPerRow(4),
+            listOf(
+                { m -> ToggleTile(muted, OgnelissIcons.MicOff, mute, m, onClick = onMute) },
+                { m -> ToggleTile(speaker, OgnelissIcons.VolumeUp, speakerLabel, m, onClick = onSpeaker) },
+                { m -> ToggleTile(false, OgnelissIcons.Dialpad, keypad, m, toggle = false, onClick = onDialpad) },
+                { m -> ToggleTile(holding, OgnelissIcons.Pause, hold, m, onClick = onHold) }
+            )
+        )
     }
 }

@@ -1250,4 +1250,7 @@
         <item quantity="one">Counted over the last %1$d day — that is how far the system call log goes back.</item>
         <item quantity="other">Counted over the last %1$d days — that is how far the system call log goes back.</item>
     </plurals>
+    <string name="incall_route_phone">Phone</string>
+    <string name="incall_route_wired">Headphones</string>
+    <string name="incall_route_choose">Choose audio output</string>
 </resources>

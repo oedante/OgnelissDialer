@@ -534,6 +534,17 @@ object CallManager {
     @Suppress("DEPRECATION")
     fun setAudioRoute(route: Int) { service?.setAudioRoute(route) }
 
+    /**
+     * Звук — на эту гарнитуру Bluetooth (2.9.30, Б4: меню «куда идёт звук» с гарнитурами
+     * по именам). API 28+; ниже — как раньше, маршрутом ROUTE_BLUETOOTH (Telecom выберет сам).
+     * Устарело в API 34 вместе с setAudioRoute — разбор выше, переход на CallEndpoint отложен.
+     */
+    fun requestBluetooth(device: android.bluetooth.BluetoothDevice) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION") service?.requestBluetoothAudio(device)
+        } else setAudioRoute(CallAudioState.ROUTE_BLUETOOTH)
+    }
+
     val isMuted: Boolean get() = _audioState.value?.isMuted == true
     val isSpeakerOn: Boolean
         get() = _audioState.value?.route == CallAudioState.ROUTE_SPEAKER

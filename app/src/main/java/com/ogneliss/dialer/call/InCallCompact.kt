@@ -57,7 +57,10 @@ internal fun CompactCaller(
     redialSession: AutoRedial.Session?,
     state: Int,
     call: Call?,
-    redialAttempt: AutoRedial.Session?
+    redialAttempt: AutoRedial.Session?,
+    /** Вторая линия на удержании — плашкой (2.9.30, Б6: лёжа её не было). */
+    secondary: Call? = null,
+    revision: Int = 0
 ) {
     /*
      * Портрет и в альбомной ориентации.
@@ -104,6 +107,7 @@ internal fun CompactCaller(
     if (redialSession != null) RedialStatus(redialSession) else {
         CallStatusLine(state, call)
         redialAttempt?.let { RedialAttemptLine(it) }
+        secondary?.let { HoldingLineChip(it, revision, call) }
     }
 }
 
@@ -234,6 +238,8 @@ internal fun CompactCallButtons(
 internal fun TabletopCallLayout(
     hinge: Hinge,
     identityBlock: @Composable () -> Unit,
+    /** Второй входящий, кнопки разговора, заметка (2.9.30, Б6: «ноутбуком» их не было). */
+    middleBlock: @Composable ColumnScope.() -> Unit,
     mainButtons: @Composable () -> Unit
 ) {
     val density = LocalDensity.current
@@ -260,13 +266,19 @@ internal fun TabletopCallLayout(
 
         Spacer(Modifier.height(hingeThickness))
 
-        Box(
+        Column(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .padding(FlowUi.contentPadding),
-            contentAlignment = Alignment.Center
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = middleBlock
+            )
             mainButtons()
         }
     }
@@ -282,7 +294,11 @@ internal fun LandscapeCallLayout(
     showDialpad: Boolean,
     identityBlock: @Composable () -> Unit,
     dtmfBlock: @Composable () -> Unit,
-    controlsBlock: @Composable () -> Unit,
+    /**
+     * Второй входящий, конференция, кнопки разговора, заметка, ответ сообщением (2.9.30, Б6).
+     * Было — только кнопки разговора, и только во время разговора.
+     */
+    middleBlock: @Composable ColumnScope.() -> Unit,
     mainButtons: @Composable () -> Unit
 ) {
     Row(
@@ -302,17 +318,13 @@ internal fun LandscapeCallLayout(
             Modifier.weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (inCall) {
-                Column(
-                    Modifier
-                        .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    controlsBlock()
-                    Spacer(Modifier.height(Space.m))
-                }
-            }
+            Column(
+                Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = middleBlock
+            )
             mainButtons()
         }
     }
