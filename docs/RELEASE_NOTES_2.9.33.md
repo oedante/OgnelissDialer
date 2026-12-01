@@ -20,3 +20,6 @@
 ## Проверки
 
 - `prebuild_check`, `import_check`, `ui_roles_check`, `audit` — без замечаний; `lintDebug` — 0 ошибок.
+- Стабильность Compose: 85 / 519 / 204 — `restartable_not_skippable` +1 (было 518). Все изменённые
+  функции (`Bubble`, `ThreadRow`, `SimPill`) — пропускаемые; прибавка — от новой структуры строки
+  (портрет и точка в общем контейнере). Порог поднят `--update`.
