@@ -235,6 +235,7 @@ object CallLogGrouper {
             incomingCount = sorted.count { it.type == CallType.INCOMING },
             outgoingCount = sorted.count { it.type == CallType.OUTGOING },
             missedCount = sorted.count { it.type == CallType.MISSED },
+            missedStreak = sorted.takeWhile { it.type == CallType.MISSED }.size,
             rejectedCount = sorted.count {
                 it.type == CallType.REJECTED || it.type == CallType.BLOCKED
             },

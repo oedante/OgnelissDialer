@@ -293,6 +293,9 @@ object CallLogRowMapper {
          * Подписи приходят из labels: строки берутся из ресурсов,
          * а маппер работает без контекста и локали.
          */
+        /** Только время звонка — строкам под заголовком дня (2.9.32, Б7). */
+        fun timeLabel(millis: Long): String = time.format(Date(millis))
+
         fun dateLabel(millis: Long): String = when (days.of(millis)) {
             Day.TODAY -> labels.today(time.format(Date(millis)))
             Day.YESTERDAY -> labels.yesterday(time.format(Date(millis)))
@@ -494,6 +497,7 @@ object CallLogRowMapper {
             titleFromNote = display.titleFromNote,
             formattedNumber = formatted,
             dateLabel = dateLabel,
+            timeLabel = render.timeLabel(group.lastDate),
             infoLabel = infoLabel,
             // Пометка о блокировке: показывается вместо подписи
             // определителя — причина важнее сведений о регионе

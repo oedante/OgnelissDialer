@@ -86,6 +86,12 @@ data class CallLogRowState(
     /** Готовая строка даты. */
     val dateLabel: String,
 
+    /**
+     * Только время — для строк под заголовком дня (2.9.32, обзор окон Б7): под «СЕГОДНЯ» — «12:48»,
+     * а не «Сегодня, 12:48». Пусто — как dateLabel.
+     */
+    val timeLabel: String = "",
+
     /** Подпись определителя или null. */
     val infoLabel: String?,
     /**

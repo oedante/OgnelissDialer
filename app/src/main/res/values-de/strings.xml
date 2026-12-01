@@ -455,7 +455,7 @@
     <string name="pinned_limit_reached">Alle %1$d Plätze belegt — lösen Sie zuerst einen</string>
     <string name="pinned_move_up">Nach oben</string>
     <string name="pinned_move_down">Nach unten</string>
-    <string name="pinned_pick_title">Kontakt zum Anheften wählen</string>
+    <string name="pinned_pick_title">Kontakt anheften</string>
     <string name="msg_blocked">Nummer gesperrt</string>
     <string name="msg_deleted_from_log">Aus der Anrufliste entfernt</string>
     <string name="msg_undo">Rückgängig</string>

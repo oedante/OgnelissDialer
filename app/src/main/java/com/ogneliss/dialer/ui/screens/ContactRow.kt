@@ -293,7 +293,9 @@ internal fun ContactRow(
                  * трубка того же цвета, что в журнале и на кнопке
                  * «Позвонить» в карточке.
                  */
-                ActionIconButton(
+                // 2.9.32 (обзор окон Б11): в режиме выбора контакта трубки нет — касание по строке
+                // выбирает, а трубка звонила бы вместо выбора
+                if (!pickMode) ActionIconButton(
                     icon = OgnelissIcons.Call,
                     contentDescription = stringResource(R.string.a11y_call_number, contact.displayName),
                     tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),

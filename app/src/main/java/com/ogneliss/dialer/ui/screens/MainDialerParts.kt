@@ -658,6 +658,8 @@ internal val MENU_ITEM_PADDING = FlowUi.menuItemPadding
 @Composable
 internal fun CallLogRow(
     row: CallLogRowState,
+    /** Под заголовком дня — только время (2.9.32, Б7). */
+    timeOnly: Boolean = false,
     vm: DialerViewModel,
     state: com.ogneliss.dialer.ui.UiState,
     settings: com.ogneliss.dialer.ui.SettingsState,
@@ -690,6 +692,7 @@ internal fun CallLogRow(
     CallLogCard(
         groupPosition = groupPosition,
         row = row,
+        timeOnly = timeOnly,
         /*
          * Кнопка вызова в строке.
          *

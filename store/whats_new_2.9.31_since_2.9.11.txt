@@ -1,0 +1,162 @@
+<ru-RU>
+• Две SIM: долгое нажатие на номер сразу даёт выбор карты для звонка и SMS; у правил блокировки и спама — своя SIM и время (например, 7:00–18:00), всё в «Правилах номеров».
+• Экран вызова: крупные кнопки, звук одной кнопкой при гарнитуре, все функции и лёжа.
+• Новое «Меню»; лёжа и на планшетах — разделы колонкой справа.
+• Текст SMS в уведомлениях можно скрыть, «Не поворачивать экран», чёрный фон с цветами системы и много исправлений.
+</ru-RU>
+<ar>
+• شريحتان: الضغط المطوّل على رقم يعرض اختيار الشريحة للاتصال والرسائل؛ ولكل قاعدة حظر أو رسائل مزعجة شريحتها ووقتها (مثل 7:00–18:00) في «قواعد الأرقام».
+• شاشة المكالمة: أزرار أكبر، وزر صوت واحد مع السماعة، وكل الوظائف بالعرض.
+• «قائمة» جديدة؛ بالعرض وعلى اللوحي الأقسام في عمود يمين.
+• إخفاء نص الرسائل في الإشعارات، «عدم تدوير الشاشة»، خلفية سوداء مع ألوان النظام وإصلاحات كثيرة.
+</ar>
+<cs-CZ>
+• Dvě SIM: dlouhé stisknutí čísla hned nabídne volbu karty pro hovor i SMS; pravidla blokování a spamu mají vlastní SIM a čas (např. 7:00–18:00), vše v „Pravidlech čísel“.
+• Obrazovka hovoru: větší tlačítka, zvuk jedním tlačítkem se soupravou, vše i naležato.
+• Nové „Menu“; naležato a na tabletu sekce ve sloupci vpravo.
+• Skrytý text SMS v oznámeních, „Neotáčet obrazovku“, černé pozadí s barvami systému a mnoho oprav.
+</cs-CZ>
+<da-DK>
+• To SIM-kort: langt tryk på et nummer giver straks valg af kort til opkald og SMS; blokerings- og spamregler har eget SIM og tid (fx 7:00–18:00), alt i „Nummerregler“.
+• Opkaldsskærm: større knapper, én lydknap med headset, alt også på langs.
+• Ny „Menu“; på langs og på tablet sektioner i en kolonne til højre.
+• Skjult SMS-tekst i notifikationer, „Rotér ikke skærmen“, sort baggrund med systemfarver og mange rettelser.
+</da-DK>
+<de-DE>
+• Zwei SIMs: Langes Drücken auf eine Nummer bietet sofort die Kartenwahl für Anruf und SMS; Sperr- und Spamregeln mit eigener SIM und Zeit (z. B. 7:00–18:00), alles in „Nummernregeln“.
+• Anrufbildschirm: größere Tasten, eine Audiotaste mit Headset, alles auch quer.
+• Neues „Menü“; quer und auf Tablets Bereiche als Spalte rechts.
+• SMS-Text in Benachrichtigungen ausblendbar, „Bildschirm nicht drehen“, Schwarz mit Systemfarben, viele Korrekturen.
+</de-DE>
+<en-US>
+• Dual SIM: long-press a number to pick the SIM for calls and texts right away; block and spam rules get their own SIM and hours (e.g. 7:00–18:00), all in "Number rules".
+• Call screen: larger buttons, one audio button with a headset, everything in landscape too.
+• New "Menu"; in landscape and on tablets sections sit in a column on the right.
+• Hide SMS text in notifications, "Don't rotate screen", black background with system colors and many fixes.
+</en-US>
+<es-ES>
+• Dos SIM: al mantener pulsado un número eliges la SIM para llamar o enviar SMS; las reglas de bloqueo y spam tienen su SIM y horario (p. ej. 7:00–18:00), todo en «Reglas de números».
+• Llamada: botones más grandes, un botón de audio con auriculares y todo en horizontal.
+• Nuevo «Menú»; en horizontal y tabletas, secciones en columna a la derecha.
+• Ocultar texto de SMS en avisos, «No girar la pantalla», fondo negro con colores del sistema y muchas correcciones.
+</es-ES>
+<fi-FI>
+• Kaksi SIM-korttia: pitkä painallus numeroon antaa heti kortin valinnan puheluun ja viestiin; esto- ja roskasäännöillä oma SIM ja aika (esim. 7:00–18:00), kaikki ”Numerosäännöissä”.
+• Puhelu: isommat painikkeet, yksi äänipainike kuulokkeilla, kaikki myös vaakatasossa.
+• Uusi ”Valikko”; vaakatasossa ja tabletilla osiot sarakkeessa oikealla.
+• Viestin tekstin piilotus ilmoituksissa, ”Älä kierrä näyttöä”, musta tausta järjestelmävärein ja paljon korjauksia.
+</fi-FI>
+<fr-FR>
+• Deux SIM : un appui long sur un numéro propose la SIM pour l’appel et le SMS ; règles de blocage et de spam avec leur SIM et leurs horaires (ex. 7:00–18:00), dans « Règles des numéros ».
+• Écran d’appel : boutons plus grands, un seul bouton audio avec casque, tout aussi en paysage.
+• Nouveau « Menu » ; en paysage et sur tablette, sections en colonne à droite.
+• Texte des SMS masquable, « Ne pas pivoter l’écran », fond noir avec couleurs du système et nombreuses corrections.
+</fr-FR>
+<hi-IN>
+• दो SIM: नंबर को देर तक दबाने पर कॉल और SMS के लिए SIM तुरंत चुनें; ब्लॉक और स्पैम नियमों की अपनी SIM और समय (जैसे 7:00–18:00), सब «नंबर नियम» में।
+• कॉल स्क्रीन: बड़े बटन, हेडसेट के साथ एक ऑडियो बटन, लैंडस्केप में भी सब कुछ।
+• नया «मेनू»; लैंडस्केप और टैबलेट पर अनुभाग दाईं ओर कॉलम में।
+• सूचनाओं में SMS टेक्स्ट छिपाना, «स्क्रीन न घुमाएँ», सिस्टम रंगों के साथ काली पृष्ठभूमि और कई सुधार।
+</hi-IN>
+<hu-HU>
+• Két SIM: egy szám hosszú megnyomására azonnal választható a kártya hívásra és SMS-re; a tiltási és spamszabályok saját SIM-mel és idővel (pl. 7:00–18:00), mind a „Számszabályokban”.
+• Hívás: nagyobb gombok, egy hanggomb headsettel, minden fekvő helyzetben is.
+• Új „Menü”; fekvő helyzetben és táblagépen a részek jobb oldali oszlopban.
+• Rejthető SMS-szöveg az értesítésekben, „Ne forgassa a képernyőt”, fekete háttér rendszerszínekkel, sok javítás.
+</hu-HU>
+<id>
+• Dua SIM: tekan lama nomor untuk langsung memilih SIM untuk panggilan dan SMS; aturan blokir dan spam punya SIM dan jam sendiri (mis. 7:00–18:00), semua di "Aturan nomor".
+• Layar panggilan: tombol lebih besar, satu tombol audio dengan headset, semua fungsi juga di lanskap.
+• "Menu" baru; di lanskap dan tablet bagian berada di kolom kanan.
+• Sembunyikan teks SMS di notifikasi, "Jangan putar layar", latar hitam dengan warna sistem, dan banyak perbaikan.
+</id>
+<it-IT>
+• Due SIM: con una pressione prolungata sul numero scegli subito la SIM per chiamata e SMS; regole di blocco e spam con SIM e orari propri (es. 7:00–18:00), tutto in «Regole dei numeri».
+• Chiamata: pulsanti più grandi, un solo pulsante audio con auricolare, tutto anche in orizzontale.
+• Nuovo «Menu»; in orizzontale e su tablet sezioni in colonna a destra.
+• Testo SMS nascondibile nelle notifiche, «Non ruotare lo schermo», sfondo nero con colori di sistema e tante correzioni.
+</it-IT>
+<iw-IL>
+• שני כרטיסי SIM: לחיצה ארוכה על מספר מציעה מיד בחירת כרטיס לשיחה ול-SMS; לכללי חסימה וספאם יש SIM ושעות משלהם (למשל 7:00–18:00), הכול ב„כללי מספרים”.
+• מסך שיחה: כפתורים גדולים יותר, כפתור שמע אחד עם אוזניות, הכול גם לרוחב.
+• «תפריט» חדש; לרוחב ובטאבלט הקטעים בעמודה מימין.
+• הסתרת טקסט SMS בהתראות, „לא לסובב מסך”, רקע שחור עם צבעי המערכת ותיקונים רבים.
+</iw-IL>
+<ja-JP>
+• デュアルSIM：番号を長押しすると通話・SMSのSIMをすぐ選択。ブロックと迷惑対策のルールごとにSIMと時間帯（例：7:00–18:00）を設定でき、すべて「番号ルール」に。
+• 通話画面：ボタンを大きく、ヘッドセット接続時は音声ボタン1つ、横向きでも全機能。
+• 新しい「メニュー」。横向きとタブレットでは右側の列にセクション。
+• 通知でSMS本文を非表示、「画面を回転しない」、システムカラーでも黒背景、ほか多数の修正。
+</ja-JP>
+<ko-KR>
+• 듀얼 SIM: 번호를 길게 누르면 통화와 문자용 SIM을 바로 선택; 차단·스팸 규칙마다 SIM과 시간(예: 7:00–18:00)을 지정, 모두 '번호 규칙'에서.
+• 통화 화면: 더 큰 버튼, 헤드셋 연결 시 오디오 버튼 하나, 가로에서도 모든 기능.
+• 새 '메뉴'; 가로 모드와 태블릿에서는 섹션이 오른쪽 열에.
+• 알림에서 문자 내용 숨기기, '화면 회전 안 함', 시스템 색상에서도 검은 배경, 그리고 많은 수정.
+</ko-KR>
+<nl-NL>
+• Twee simkaarten: lang drukken op een nummer geeft direct de simkeuze voor bellen en sms; blokkeer- en spamregels met eigen sim en tijd (bijv. 7:00–18:00), alles in „Nummerregels”.
+• Belscherm: grotere knoppen, één audioknop met headset, alles ook liggend.
+• Nieuw „Menu”; liggend en op tablets secties in een kolom rechts.
+• Sms-tekst verbergen in meldingen, „Scherm niet draaien”, zwarte achtergrond met systeemkleuren en veel fixes.
+</nl-NL>
+<no-NO>
+• To SIM-kort: langt trykk på et nummer gir straks valg av kort for samtale og SMS; blokkerings- og spamregler med eget SIM og tid (f.eks. 7:00–18:00), alt i «Nummerregler».
+• Samtaleskjerm: større knapper, én lydknapp med headset, alt også liggende.
+• Ny «Meny»; liggende og på nettbrett seksjoner i en kolonne til høyre.
+• Skjul SMS-tekst i varsler, «Ikke roter skjermen», svart bakgrunn med systemfarger og mange rettelser.
+</no-NO>
+<pl-PL>
+• Dwie karty SIM: długie naciśnięcie numeru od razu daje wybór karty do połączenia i SMS; reguły blokady i spamu mają własną kartę i godziny (np. 7:00–18:00), wszystko w „Regułach numerów”.
+• Ekran połączenia: większe przyciski, jeden przycisk dźwięku ze słuchawkami, wszystko też poziomo.
+• Nowe „Menu”; poziomo i na tabletach sekcje w kolumnie po prawej.
+• Ukrywanie treści SMS w powiadomieniach, „Nie obracaj ekranu”, czarne tło z kolorami systemu i wiele poprawek.
+</pl-PL>
+<pt-BR>
+• Dois chips: toque e segure um número para escolher o chip da chamada e do SMS; regras de bloqueio e spam com chip e horário próprios (ex.: 7:00–18:00), tudo em "Regras de números".
+• Tela de chamada: botões maiores, um só botão de áudio com fone, tudo também na horizontal.
+• Novo "Menu"; na horizontal e em tablets, seções em coluna à direita.
+• Ocultar texto do SMS nas notificações, "Não girar a tela", fundo preto com cores do sistema e muitas correções.
+</pt-BR>
+<ro>
+• Două SIM-uri: apăsarea lungă pe un număr oferă imediat alegerea cartelei pentru apel și SMS; regulile de blocare și spam au SIM și orar propriu (ex. 7:00–18:00), totul în „Reguli de numere”.
+• Ecranul apelului: butoane mai mari, un singur buton audio cu căștile, totul și pe orizontală.
+• „Meniu” nou; pe orizontală și pe tablete, secțiunile într-o coloană în dreapta.
+• Text SMS ascuns în notificări, „Nu roti ecranul”, fundal negru cu culorile sistemului și multe corecturi.
+</ro>
+<sk>
+• Dve SIM: dlhé stlačenie čísla hneď ponúkne výber karty pre hovor aj SMS; pravidlá blokovania a spamu majú vlastnú SIM a čas (napr. 7:00–18:00), všetko v „Pravidlách čísel“.
+• Obrazovka hovoru: väčšie tlačidlá, zvuk jedným tlačidlom so súpravou, všetko aj naležato.
+• Nové „Menu“; naležato a na tablete sekcie v stĺpci vpravo.
+• Skrytý text SMS v upozorneniach, „Neotáčať obrazovku“, čierne pozadie s farbami systému a veľa opráv.
+</sk>
+<sv-SE>
+• Två SIM-kort: långt tryck på ett nummer ger direkt val av kort för samtal och sms; spärr- och spamregler med eget SIM och tid (t.ex. 7:00–18:00), allt i ”Nummerregler”.
+• Samtalsskärm: större knappar, en ljudknapp med headset, allt även liggande.
+• Ny ”Meny”; liggande och på surfplatta avsnitt i en kolumn till höger.
+• Dölj sms-text i aviseringar, ”Rotera inte skärmen”, svart bakgrund med systemfärger och många rättningar.
+</sv-SE>
+<th>
+• สองซิม: กดค้างที่หมายเลขเพื่อเลือกซิมสำหรับโทรและ SMS ได้ทันที กฎบล็อกและสแปมมีซิมและเวลาของตัวเอง (เช่น 7:00–18:00) ทั้งหมดอยู่ใน «กฎหมายเลข»
+• หน้าจอการโทร: ปุ่มใหญ่ขึ้น ปุ่มเสียงปุ่มเดียวเมื่อใช้หูฟัง ใช้ได้ครบแม้แนวนอน
+• «เมนู» ใหม่ แนวนอนและแท็บเล็ตแสดงส่วนต่างๆ ในคอลัมน์ขวา
+• ซ่อนข้อความ SMS ในการแจ้งเตือน «ไม่หมุนหน้าจอ» พื้นดำกับสีระบบ และแก้ไขอีกมาก
+</th>
+<tr-TR>
+• Çift SIM: bir numaraya uzun basınca arama ve SMS için SIM seçimi hemen çıkar; engelleme ve spam kurallarının kendi SIM'i ve saati var (ör. 7:00–18:00), hepsi "Numara kuralları"nda.
+• Arama ekranı: daha büyük düğmeler, kulaklıkla tek ses düğmesi, yatayda da her şey.
+• Yeni "Menü"; yatayda ve tablette bölümler sağdaki sütunda.
+• Bildirimlerde SMS metnini gizleme, "Ekranı döndürme", sistem renkleriyle siyah arka plan ve birçok düzeltme.
+</tr-TR>
+<vi>
+• Hai SIM: nhấn giữ một số để chọn ngay SIM cho cuộc gọi và SMS; quy tắc chặn và spam có SIM và giờ riêng (vd 7:00–18:00), tất cả trong "Quy tắc số".
+• Màn hình cuộc gọi: nút lớn hơn, một nút âm thanh khi dùng tai nghe, đủ chức năng cả khi ngang.
+• "Menu" mới; khi ngang và trên máy tính bảng, các mục ở cột bên phải.
+• Ẩn nội dung SMS trong thông báo, "Không xoay màn hình", nền đen với màu hệ thống và nhiều sửa lỗi.
+</vi>
+<zh-CN>
+• 双卡：长按号码即可选择通话和短信使用的 SIM 卡；拦截与骚扰规则可分别设置 SIM 卡和时段（如 7:00–18:00），都在“号码规则”中。
+• 通话界面：按钮更大，连接耳机时一个音频按钮，横屏也有全部功能。
+• 全新“菜单”；横屏和平板上分区位于右侧一列。
+• 可在通知中隐藏短信内容，“不旋转屏幕”，系统颜色下也是黑色背景，以及大量修复。
+</zh-CN>

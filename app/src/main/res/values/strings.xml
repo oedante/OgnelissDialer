@@ -484,7 +484,7 @@
     <string name="pinned_limit_reached">All %1$d slots are taken — unpin something first</string>
     <string name="pinned_move_up">Move up</string>
     <string name="pinned_move_down">Move down</string>
-    <string name="pinned_pick_title">Choose a contact to pin</string>
+    <string name="pinned_pick_title">Pin a contact</string>
     <string name="msg_blocked">Number blocked</string>
     <string name="msg_deleted_from_log">Removed from the call list</string>
     <string name="msg_undo">Undo</string>

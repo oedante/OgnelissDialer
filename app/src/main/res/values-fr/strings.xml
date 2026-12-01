@@ -453,7 +453,7 @@
     <string name="pinned_limit_reached">Les %1$d emplacements sont pris — détachez-en un d’abord</string>
     <string name="pinned_move_up">Monter</string>
     <string name="pinned_move_down">Descendre</string>
-    <string name="pinned_pick_title">Choisir un contact à épingler</string>
+    <string name="pinned_pick_title">Épingler un contact</string>
     <string name="msg_blocked">Numéro bloqué</string>
     <string name="msg_deleted_from_log">Supprimé de la liste des appels</string>
     <string name="msg_undo">Annuler</string>
