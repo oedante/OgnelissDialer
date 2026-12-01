@@ -696,15 +696,16 @@ private fun NumberLine(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val green = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
+                // Кнопки делят ширину поровну, между звонком и SMS — зазор: касание больше (автор, 2.9.32).
                 sims.forEach { sim ->
-                    SimPill(OgnelissIcons.Call, sim, green, stringResource(R.string.action_call) + " · SIM ${sim.slotIndex + 1}") {
+                    SimPill(OgnelissIcons.Call, sim, green, stringResource(R.string.action_call) + " · SIM ${sim.slotIndex + 1}", Modifier.weight(1f)) {
                         onCallSim(number.value, sim)
                     }
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(Space.s))
                 val sms = com.ogneliss.dialer.util.LocalCallAvailability.current.smsTint(scheme.primary)
                 sims.forEach { sim ->
-                    SimPill(OgnelissIcons.Message, sim, sms, stringResource(R.string.action_sms) + " · SIM ${sim.slotIndex + 1}") {
+                    SimPill(OgnelissIcons.Message, sim, sms, stringResource(R.string.action_sms) + " · SIM ${sim.slotIndex + 1}", Modifier.weight(1f)) {
                         onSmsSim(number.value, sim)
                     }
                 }
@@ -769,25 +770,31 @@ private val MESSENGER_ORDER = listOf(
 )
 private val PREVIEW_AVATAR = 52.dp
 private val PREVIEW_META_ICON = 16.dp
+private val SIM_PILL_HEIGHT = 52.dp
 
-/** Кнопка «действие с этой карты» под номером (2.9.32): значок и номер слота, касание — 48 dp. */
+/**
+ * Кнопка «действие с этой карты» под номером (2.9.32): значок и номер слота.
+ * Высота 52 dp, ширина — доля строки: автор просил площадь касания больше.
+ */
 @Composable
 private fun SimPill(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     sim: com.ogneliss.dialer.data.SimSlot,
     tint: androidx.compose.ui.graphics.Color,
     description: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Row(
-        Modifier
-            .heightIn(min = 48.dp)
+        modifier
+            .heightIn(min = SIM_PILL_HEIGHT)
             .clip(androidx.compose.foundation.shape.CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .background(tint.copy(alpha = 0.12f))
-            .padding(horizontal = Space.m),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(Space.xs))
