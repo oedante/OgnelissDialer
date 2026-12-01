@@ -136,6 +136,11 @@ data class CallLogGroup(
     val outgoingCount: Int,
     val missedCount: Int,
     val rejectedCount: Int,
+    /**
+     * Сколько последних вызовов группы подряд — пропущенные (2.9.32, обзор окон Б8; автор: «только
+     * если подряд несколько пропущенных, например „символ пропущенного 3“»). 0 или 1 — числа нет.
+     */
+    val missedStreak: Int = 0,
 
     /** Суммарная длительность всех разговоров группы. */
     val totalDurationSec: Long,

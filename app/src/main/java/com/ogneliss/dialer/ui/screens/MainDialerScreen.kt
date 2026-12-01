@@ -1335,6 +1335,7 @@ fun MainDialerScreen(
                             CallLogRow(
                                 groupPosition = groupPositionOf(index, rowsInBucket.size),
                                 row = liveRow(row),
+                                timeOnly = true,
                                 vm = vm,
                                 state = state,
                                 settings = settings,

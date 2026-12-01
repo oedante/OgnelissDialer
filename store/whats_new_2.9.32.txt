@@ -1,0 +1,108 @@
+<ru-RU>
+• Журнал: под заголовком дня — только время; несколько пропущенных подряд — числом у красной стрелки.
+• Выбор контакта для закрепления: касание выбирает, а не звонит.
+</ru-RU>
+<ar>
+• السجل: تحت عنوان اليوم الوقت فقط؛ وعدة مكالمات فائتة متتالية تظهر رقمًا بجانب السهم الأحمر.
+• اختيار جهة اتصال للتثبيت: اللمس يختار ولا يتصل.
+</ar>
+<cs-CZ>
+• Výpis: pod nadpisem dne jen čas; několik zmeškaných za sebou — číslo u červené šipky.
+• Výběr kontaktu k připnutí: klepnutí vybírá, nevolá.
+</cs-CZ>
+<da-DK>
+• Log: under dagens overskrift kun klokkeslæt; flere ubesvarede i træk vises som tal ved den røde pil.
+• Valg af kontakt til fastgørelse: tryk vælger, ringer ikke op.
+</da-DK>
+<de-DE>
+• Anrufliste: unter der Tagesüberschrift nur die Uhrzeit; mehrere verpasste Anrufe hintereinander als Zahl am roten Pfeil.
+• Kontakt zum Anheften wählen: Tippen wählt aus, statt anzurufen.
+</de-DE>
+<en-US>
+• Call log: only the time under each day heading; several missed calls in a row show a number by the red arrow.
+• Picking a contact to pin: a tap selects instead of calling.
+</en-US>
+<es-ES>
+• Registro: bajo el título del día, solo la hora; varias perdidas seguidas muestran un número junto a la flecha roja.
+• Elegir contacto para fijar: tocar selecciona, no llama.
+</es-ES>
+<fi-FI>
+• Loki: päivän otsikon alla vain kellonaika; useampi vastaamaton peräkkäin näkyy numerona punaisen nuolen vieressä.
+• Yhteystiedon valinta kiinnitykseen: napautus valitsee, ei soita.
+</fi-FI>
+<fr-FR>
+• Journal : sous l’en-tête du jour, l’heure seule ; plusieurs appels manqués d’affilée affichent un nombre près de la flèche rouge.
+• Choix d’un contact à épingler : un appui sélectionne au lieu d’appeler.
+</fr-FR>
+<hi-IN>
+• लॉग: दिन के शीर्षक के नीचे सिर्फ़ समय; लगातार कई मिस्ड कॉल लाल तीर के पास संख्या से।
+• पिन करने के लिए संपर्क चुनना: टैप चुनता है, कॉल नहीं करता।
+</hi-IN>
+<hu-HU>
+• Napló: a nap fejléce alatt csak az idő; több egymás utáni nem fogadott hívás számmal a piros nyíl mellett.
+• Névjegy kitűzéshez: a koppintás kiválaszt, nem hív.
+</hu-HU>
+<id>
+• Log: di bawah judul hari hanya jam; beberapa panggilan tak terjawab berturut-turut tampil sebagai angka di dekat panah merah.
+• Memilih kontak untuk disematkan: ketuk memilih, bukan menelepon.
+</id>
+<it-IT>
+• Registro: sotto l’intestazione del giorno solo l’ora; più chiamate perse di fila mostrano un numero accanto alla freccia rossa.
+• Scelta del contatto da fissare: il tocco seleziona invece di chiamare.
+</it-IT>
+<iw-IL>
+• יומן: מתחת לכותרת היום רק השעה; כמה שיחות שלא נענו ברצף מוצגות כמספר ליד החץ האדום.
+• בחירת איש קשר להצמדה: נגיעה בוחרת ולא מתקשרת.
+</iw-IL>
+<ja-JP>
+• 履歴：日付見出しの下は時刻のみ。不在着信が続いた場合は赤い矢印の横に件数を表示。
+• 固定する連絡先の選択：タップで発信せず選択。
+</ja-JP>
+<ko-KR>
+• 기록: 날짜 제목 아래에는 시간만, 연속 부재중 전화는 빨간 화살표 옆에 숫자로.
+• 고정할 연락처 선택: 탭하면 전화하지 않고 선택합니다.
+</ko-KR>
+<nl-NL>
+• Logboek: onder de dagkop alleen de tijd; meerdere gemiste oproepen achter elkaar als getal bij de rode pijl.
+• Contact kiezen om vast te zetten: tikken kiest in plaats van te bellen.
+</nl-NL>
+<no-NO>
+• Logg: under dagsoverskriften bare klokkeslett; flere tapte anrop på rad vises som tall ved den røde pilen.
+• Velge kontakt å feste: trykk velger i stedet for å ringe.
+</no-NO>
+<pl-PL>
+• Rejestr: pod nagłówkiem dnia tylko godzina; kilka nieodebranych z rzędu — liczba przy czerwonej strzałce.
+• Wybór kontaktu do przypięcia: dotknięcie wybiera, a nie dzwoni.
+</pl-PL>
+<pt-BR>
+• Registro: sob o título do dia, só o horário; várias perdidas seguidas mostram um número ao lado da seta vermelha.
+• Escolher contato para fixar: tocar seleciona em vez de ligar.
+</pt-BR>
+<ro>
+• Jurnal: sub titlul zilei doar ora; mai multe apeluri pierdute la rând apar ca număr lângă săgeata roșie.
+• Alegerea contactului de fixat: atingerea selectează, nu apelează.
+</ro>
+<sk>
+• Výpis: pod nadpisom dňa len čas; viac zmeškaných za sebou — číslo pri červenej šípke.
+• Výber kontaktu na pripnutie: ťuknutie vyberá, nevolá.
+</sk>
+<sv-SE>
+• Logg: under dagsrubriken bara klockslag; flera missade samtal i rad visas som siffra vid den röda pilen.
+• Välja kontakt att fästa: tryck väljer i stället för att ringa.
+</sv-SE>
+<th>
+• ประวัติ: ใต้หัวข้อวันแสดงเฉพาะเวลา สายที่ไม่ได้รับติดกันหลายสายแสดงเป็นตัวเลขข้างลูกศรสีแดง
+• เลือกรายชื่อเพื่อปักหมุด: แตะเพื่อเลือก ไม่ใช่โทร
+</th>
+<tr-TR>
+• Kayıtlar: gün başlığının altında yalnızca saat; art arda birkaç cevapsız arama kırmızı okun yanında sayıyla.
+• Sabitlenecek kişiyi seçme: dokunmak arama yapmaz, seçer.
+</tr-TR>
+<vi>
+• Nhật ký: dưới tiêu đề ngày chỉ hiện giờ; nhiều cuộc gọi nhỡ liên tiếp hiện số cạnh mũi tên đỏ.
+• Chọn liên hệ để ghim: chạm để chọn, không gọi.
+</vi>
+<zh-CN>
+• 通话记录：日期标题下只显示时间；连续多个未接来电在红色箭头旁显示数字。
+• 选择要固定的联系人：点按即选择，不会拨号。
+</zh-CN>

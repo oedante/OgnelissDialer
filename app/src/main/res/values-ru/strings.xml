@@ -450,7 +450,7 @@
     <string name="pinned_limit_reached">Все %1$d мест заняты — сначала открепите что-нибудь</string>
     <string name="pinned_move_up">Переместить выше</string>
     <string name="pinned_move_down">Переместить ниже</string>
-    <string name="pinned_pick_title">Выберите контакт для закрепления</string>
+    <string name="pinned_pick_title">Закрепить контакт</string>
     <string name="msg_blocked">Номер заблокирован</string>
     <string name="msg_deleted_from_log">Удалено из журнала</string>
     <string name="msg_undo">Отменить</string>

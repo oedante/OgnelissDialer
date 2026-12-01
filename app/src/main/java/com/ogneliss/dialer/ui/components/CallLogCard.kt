@@ -72,6 +72,8 @@ fun CallLogCard(
      * при бюджете 16 мс на кадр.
      */
     row: CallLogRowState,
+    /** Строка под заголовком дня — вместо «Сегодня, 12:48» только «12:48» (2.9.32, Б7). */
+    timeOnly: Boolean = false,
     /**
      * Звонок по нажатию на кнопку в строке.
      *
@@ -372,6 +374,16 @@ fun CallLogCard(
                                 row.lastType, MaterialTheme.colorScheme.outline, missed = row.hasMissed
                             )
                         )
+                        // 2.9.32 (Б8): несколько пропущенных подряд — число рядом со стрелкой
+                        val streak = row.group.missedStreak
+                        if (streak >= 2) {
+                            Text(
+                                streak.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(start = Space.xxs)
+                            )
+                        }
                         // Бейдж показывает НОМЕР СЛОТА, а не номер абонента:
                         // раньше сюда попадал ноль независимо от карты,
                         // и понять, с какой SIM шёл вызов, было нельзя
@@ -384,8 +396,10 @@ fun CallLogCard(
                         val duration = if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.callLogDuration) {
                             com.ogneliss.dialer.util.CallDurationText.short(row.group.durationSec)
                         } else null
+                        // 2.9.32 (Б7): под заголовком дня — только время
+                        val whenText = if (timeOnly && row.timeLabel.isNotEmpty()) row.timeLabel else row.dateLabel
                         Text(
-                            if (duration != null) "${row.dateLabel} · $duration" else row.dateLabel,
+                            if (duration != null) "$whenText · $duration" else whenText,
                             style = MaterialTheme.typography.bodySmall,
                             // Пропущенный — красная дата рядом с красной стрелкой
                             // (1.4.0): единственный цветной сигнал строки
