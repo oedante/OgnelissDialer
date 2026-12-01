@@ -851,49 +851,62 @@ private fun Bubble(
         Modifier.fillMaxWidth().padding(vertical = Space.xxs),
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start
     ) {
-        Surface(
-            color = container,
-            contentColor = onContainer,
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier
-                .widthIn(max = 320.dp)
-                .clip(MaterialTheme.shapes.large)
-                .combinedClickable(
-                    // Касание: не отправлено — повтор; MMS не загружено — скачать (2.1.0)
-                    onClick = {
-                        when {
-                            onClick != null -> onClick(message)
-                            failed -> onRetry(message)
-                            notDownloaded -> onDownload(message)
-                            else -> revealed = !revealed
-                        }
-                    },
-                    onLongClick = { onLongPress(message) },
-                    onLongClickLabel = stringResource(R.string.sms_message_actions)
-                )
-        ) {
-            Column(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
-                message.subject?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.titleSmall)
-                }
-                message.attachments.filter { it.contentType.startsWith("image/") }.forEach { image ->
-                    AsyncImage(
-                        model = image.uri,
-                        contentDescription = stringResource(R.string.sms_picture),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .padding(vertical = Space.xs)
-                            .size(220.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .clickable { onOpenImage(image.uri) }
+        /*
+         * Не отправлено — красный значок у пузыря всегда (автор, 01.12.2026: «ошибки отправки SMS
+         * нужно показывать значком всегда»). Подпись под пузырём остаётся: в ней «нажмите, чтобы
+         * повторить»; поэтому значок для TalkBack без описания — не читать дважды.
+         */
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (failed) Icon(
+                OgnelissIcons.Warning,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(end = Space.xs).size(FAILED_ICON)
+            )
+            Surface(
+                color = container,
+                contentColor = onContainer,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier
+                    .widthIn(max = 320.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .combinedClickable(
+                        // Касание: не отправлено — повтор; MMS не загружено — скачать (2.1.0)
+                        onClick = {
+                            when {
+                                onClick != null -> onClick(message)
+                                failed -> onRetry(message)
+                                notDownloaded -> onDownload(message)
+                                else -> revealed = !revealed
+                            }
+                        },
+                        onLongClick = { onLongPress(message) },
+                        onLongClickLabel = stringResource(R.string.sms_message_actions)
                     )
-                }
-                if (message.body.isNotBlank()) {
-                    // Ссылки, почта, номера и даты — нажимаются (2.5.0, MessageLinks); в режиме выбора — нет
-                    LinkedBody(message, linkColor = if (mine) onContainer else MaterialTheme.colorScheme.primary, enabled = onClick == null)
-                } else if (notDownloaded && message.subject.isNullOrBlank()) {
-                    // Пустой пузырь не читается — хотя бы «MMS»
-                    Text(stringResource(R.string.sms_mms), style = MaterialTheme.typography.bodyLarge)
+            ) {
+                Column(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
+                    message.subject?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.titleSmall)
+                    }
+                    message.attachments.filter { it.contentType.startsWith("image/") }.forEach { image ->
+                        AsyncImage(
+                            model = image.uri,
+                            contentDescription = stringResource(R.string.sms_picture),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .padding(vertical = Space.xs)
+                                .size(220.dp)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable { onOpenImage(image.uri) }
+                        )
+                    }
+                    if (message.body.isNotBlank()) {
+                        // Ссылки, почта, номера и даты — нажимаются (2.5.0, MessageLinks); в режиме выбора — нет
+                        LinkedBody(message, linkColor = if (mine) onContainer else MaterialTheme.colorScheme.primary, enabled = onClick == null)
+                    } else if (notDownloaded && message.subject.isNullOrBlank()) {
+                        // Пустой пузырь не читается — хотя бы «MMS»
+                        Text(stringResource(R.string.sms_mms), style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
             }
         }
@@ -1021,6 +1034,8 @@ private fun openMessageLink(context: android.content.Context, span: com.ogneliss
 
 /** Звёздочка избранного у времени — по высоте строки времени. */
 private val STAR_SIZE = 14.dp
+/** Значок «не отправлено» у пузыря (2.9.33). */
+private val FAILED_ICON = 20.dp
 
 /** Портрет в шапке переписки — меньше строки списка: шапка ниже. */
 private val HEADER_AVATAR = 36.dp

@@ -1224,4 +1224,5 @@
     <string name="incall_route_wired">Kopfhörer</string>
     <string name="incall_route_choose">Audioausgabe wählen</string>
     <string name="menu_add_own_number">Eigene Nummer hinzufügen</string>
+    <string name="sms_not_sent">Nicht gesendet</string>
 </resources>

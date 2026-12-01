@@ -837,6 +837,8 @@ private const val UNREAD_TINT = 0.07f
 private val UNREAD_DOT = 10.dp
 /** Точка ложится на край круга портрета, а не висит в углу квадрата. */
 private val UNREAD_DOT_INSET = 3.dp
+/** Значок «не отправлено» в строке списка (2.9.33). */
+private val FAILED_ICON = 18.dp
 
 /**
  * Строка переписки — как строка журнала (2.1.0): те же поля по плотности
@@ -982,6 +984,16 @@ private fun ThreadRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
+                // Последнее своё не ушло — красный значок всегда (автор, 01.12.2026)
+                if (thread.last.outgoing && thread.last.status == com.ogneliss.dialer.sms.Message.Status.FAILED) {
+                    Spacer(Modifier.width(Space.s))
+                    Icon(
+                        OgnelissIcons.Warning,
+                        contentDescription = stringResource(R.string.sms_not_sent),
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(FAILED_ICON)
+                    )
+                }
                 if (unread) {
                     Spacer(Modifier.width(Space.s))
                     Badge(containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary) {
