@@ -7,6 +7,8 @@ import com.ogneliss.dialer.ui.components.scrollEdgeFade
 import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,6 +74,7 @@ import com.ogneliss.dialer.ui.components.SimBadge
 import com.ogneliss.dialer.ui.components.swipe.RevealAction
 import com.ogneliss.dialer.ui.screens.LetterHeader
 import com.ogneliss.dialer.ui.screens.spokenDayLabel
+import androidx.compose.ui.graphics.compositeOver
 import com.ogneliss.dialer.ui.theme.LocalAppearance
 import java.util.Locale
 import com.ogneliss.dialer.R
@@ -829,6 +832,12 @@ fun MessagesScreen(
 /** Ключ строки ленты (MessagesViewModel.Thread.key). */
 private fun threadKey(t: MessagesViewModel.Thread): String = t.key
 
+/** Непрочитанная переписка (Б13, 2.9.33): фон `primary` 7 % и точка 10 dp — как в дизайн-системе. */
+private const val UNREAD_TINT = 0.07f
+private val UNREAD_DOT = 10.dp
+/** Точка ложится на край круга портрета, а не висит в углу квадрата. */
+private val UNREAD_DOT_INSET = 3.dp
+
 /**
  * Строка переписки — как строка журнала (2.1.0): те же поля по плотности
  * списков, фон строки и размеры. Было: своя высота 72 dp и поля экрана —
@@ -872,9 +881,17 @@ private fun ThreadRow(
             DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR
         )
     }
+    /*
+     * Непрочитанное — как в дизайн-системе (Б13, 2.9.33, обзор UI): фон `primary` 7 %, точка 10 dp
+     * на портрете, время и счётчик цветом акцента. Было: только жирное имя и красный `Badge`,
+     * который читался как ошибка.
+     */
+    val accent = MaterialTheme.colorScheme.primary
+    val rowTint = if (unread) accent.copy(alpha = UNREAD_TINT) else androidx.compose.ui.graphics.Color.Transparent
     Row(
         modifier
             .fillMaxWidth()
+            .background(rowTint)
             .padding(
                 horizontal = Space.l,
                 vertical = LocalAppearance.current.rowPadding(OgnelissTheme.surfaces.outlined)
@@ -884,18 +901,30 @@ private fun ThreadRow(
         // В режиме выбора кружок вместо портрета — как в журнале (CallLogCard)
         if (selectionActive) {
             com.ogneliss.dialer.ui.components.SelectionMark(selected)
-        } else Box(
-            // Портрет — своя цель касания: тело строки по долгому нажатию — карточки
-            if (onAvatarLongClick != null) Modifier
-                .clip(CircleShape)
-                .combinedClickable(
-                    onClick = onAvatarClick,
-                    onLongClick = onAvatarLongClick,
-                    onLongClickLabel = stringResource(R.string.a11y_avatar_select)
-                )
-            else Modifier
-        ) {
-            RowAvatar(photoUri, name = initialsFrom)
+        } else Box {
+            // Точка — снаружи круга касания: обрезка круга её прятала
+            Box(
+                // Портрет — своя цель касания: тело строки по долгому нажатию — карточки
+                if (onAvatarLongClick != null) Modifier
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        onClick = onAvatarClick,
+                        onLongClick = onAvatarLongClick,
+                        onLongClickLabel = stringResource(R.string.a11y_avatar_select)
+                    )
+                else Modifier
+            ) {
+                RowAvatar(photoUri, name = initialsFrom)
+            }
+            if (unread) Box(
+                Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = UNREAD_DOT_INSET, y = UNREAD_DOT_INSET)
+                    .size(UNREAD_DOT)
+                    .border(2.dp, rowTint.compositeOver(MaterialTheme.colorScheme.surface), CircleShape)
+                    .padding(2.dp)
+                    .background(accent, CircleShape)
+            )
         }
         Spacer(Modifier.width(Space.m))
         Column(Modifier.weight(1f)) {
@@ -929,6 +958,7 @@ private fun ThreadRow(
                 Text(
                     time,
                     style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (unread) FontWeight.SemiBold else null,
                     color = if (unread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -954,7 +984,9 @@ private fun ThreadRow(
                 )
                 if (unread) {
                     Spacer(Modifier.width(Space.s))
-                    Badge { Text(thread.unread.toString()) }
+                    Badge(containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                        Text(thread.unread.toString())
+                    }
                 }
             }
         }

@@ -510,6 +510,8 @@ private fun MessageList(
         state.queued.asReversed().forEach { queued ->
             item(key = "queued:" + queued.id) { QueuedBubble(queued, onCancelQueued, onSendQueuedNow) }
         }
+        // «Доставлено» — только под последним своим (Б12, 2.9.33); у прочих — по касанию пузыря
+        val lastOwnKey = newestFirst.firstOrNull { it is Message && it.outgoing }?.let { (it as Message).key }
         newestFirst.forEachIndexed { index, entry ->
             val date = if (entry is Message) entry.date else (entry as ConversationViewModel.CallEvent).date
             if (entry is Message) {
@@ -531,6 +533,7 @@ private fun MessageList(
                             message = entry,
                             incomingColor = incomingColor,
                             showTime = showTime,
+                            lastOwn = entry.key == lastOwnKey,
                             starred = entry.key in state.starred,
                             onLongPress = { m ->
                                 if (selection.isActive) selection.toggle(m.key) else selection.start(m.key)
@@ -806,6 +809,8 @@ private fun Bubble(
     incomingColor: Color,
     /** Время под пузырём: у идущих подряд — только под последним (2.1.3). */
     showTime: Boolean,
+    /** Последнее своё сообщение в переписке: под ним «Доставлено» (Б12, 2.9.33). */
+    lastOwn: Boolean,
     /** В избранном — звёздочка у времени (2.2.0). */
     starred: Boolean,
     onLongPress: (Message) -> Unit,
@@ -829,10 +834,15 @@ private fun Bubble(
     val time = remember(message.date) {
         DateUtils.formatDateTime(context, message.date, DateUtils.FORMAT_SHOW_TIME)
     }
-    // «Отправлено» и «Получено» не пишем: это обычное состояние, шум под каждым пузырём
+    /*
+     * «Отправлено» и «Получено» не пишем: это обычное состояние, шум под каждым пузырём.
+     * «Доставлено» (Б12, 2.9.33, обзор UI) — только под последним своим, как в Google Messages:
+     * раньше стояло под каждым своим. У прочих время и состояние — по касанию пузыря.
+     */
+    var revealed by remember(message.key) { mutableStateOf(false) }
     val statusText = when (message.status) {
         Message.Status.SENDING -> stringResource(R.string.sms_status_sending)
-        Message.Status.DELIVERED -> stringResource(R.string.sms_status_delivered)
+        Message.Status.DELIVERED -> if (lastOwn || revealed) stringResource(R.string.sms_status_delivered) else null
         Message.Status.FAILED -> stringResource(R.string.sms_status_failed)
         Message.Status.NOT_DOWNLOADED -> stringResource(R.string.sms_status_not_downloaded)
         else -> null
@@ -855,6 +865,7 @@ private fun Bubble(
                             onClick != null -> onClick(message)
                             failed -> onRetry(message)
                             notDownloaded -> onDownload(message)
+                            else -> revealed = !revealed
                         }
                     },
                     onLongClick = { onLongPress(message) },
@@ -896,7 +907,7 @@ private fun Bubble(
                 modifier = Modifier.padding(top = Space.xs)
             )
         }
-        if (showTime || statusText != null || starred) Row(
+        if (showTime || revealed || statusText != null || starred) Row(
             Modifier.padding(horizontal = Space.xs, vertical = Space.xxs),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -908,7 +919,7 @@ private fun Bubble(
                     modifier = Modifier.size(STAR_SIZE).padding(end = Space.xxs)
                 )
             }
-            if (showTime || statusText != null) Text(
+            if (showTime || revealed || statusText != null) Text(
                 listOfNotNull(time, statusText).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
                 color = when {

@@ -1,0 +1,108 @@
+<ru-RU>
+• SMS: «Доставлено» — только под последним своим сообщением; у остальных время и состояние — по касанию.
+• Непрочитанные переписки — светлым фоном, точкой на портрете и счётчиком цвета темы.
+</ru-RU>
+<ar>
+• الرسائل: «تم التسليم» تحت آخر رسالة لك فقط؛ ولغيرها يظهر الوقت والحالة باللمس.
+• المحادثات غير المقروءة: خلفية فاتحة ونقطة على الصورة وعدّاد بلون السمة.
+</ar>
+<cs-CZ>
+• SMS: „Doručeno“ jen pod vaší poslední zprávou; u ostatních čas a stav po klepnutí.
+• Nepřečtené konverzace: světlé pozadí, tečka u portrétu a počítadlo v barvě motivu.
+</cs-CZ>
+<da-DK>
+• SMS: „Leveret“ kun under din seneste besked; for de andre vises tid og status ved tryk.
+• Ulæste samtaler: lys baggrund, en prik på portrættet og tæller i temaets farve.
+</da-DK>
+<de-DE>
+• SMS: „Zugestellt“ nur unter Ihrer letzten Nachricht; bei den anderen Zeit und Status per Tippen.
+• Ungelesene Unterhaltungen: heller Hintergrund, Punkt am Profilbild und Zähler in der Designfarbe.
+</de-DE>
+<en-US>
+• SMS: "Delivered" only under your latest message; tap any other bubble to see its time and status.
+• Unread conversations: light background, a dot on the avatar and a counter in the theme color.
+</en-US>
+<es-ES>
+• SMS: «Entregado» solo bajo tu último mensaje; en los demás, la hora y el estado al tocar.
+• Conversaciones sin leer: fondo claro, un punto en el avatar y contador del color del tema.
+</es-ES>
+<fi-FI>
+• SMS: ”Toimitettu” vain viimeisimmän viestisi alla; muiden aika ja tila näkyvät napauttamalla.
+• Lukemattomat keskustelut: vaalea tausta, piste kuvassa ja laskuri teeman värillä.
+</fi-FI>
+<fr-FR>
+• SMS : « Distribué » uniquement sous votre dernier message ; pour les autres, l'heure et l'état d'un toucher.
+• Conversations non lues : fond clair, point sur l'avatar et compteur à la couleur du thème.
+</fr-FR>
+<hi-IN>
+• SMS: «डिलीवर हुआ» केवल आपके आखिरी संदेश के नीचे; बाकी का समय और स्थिति टैप करने पर।
+• अपठित बातचीत: हल्की पृष्ठभूमि, अवतार पर बिंदु और थीम रंग का काउंटर।
+</hi-IN>
+<hu-HU>
+• SMS: „Kézbesítve” csak a legutóbbi saját üzenet alatt; a többinél az idő és állapot koppintásra.
+• Olvasatlan beszélgetések: világos háttér, pont a profilképen és témaszínű számláló.
+</hu-HU>
+<id>
+• SMS: "Terkirim" hanya di bawah pesan terakhir Anda; untuk lainnya, waktu dan status dengan ketuk.
+• Percakapan belum dibaca: latar terang, titik pada avatar, dan penghitung warna tema.
+</id>
+<it-IT>
+• SMS: «Consegnato» solo sotto il tuo ultimo messaggio; per gli altri, ora e stato con un tocco.
+• Conversazioni non lette: sfondo chiaro, un punto sull'avatar e contatore nel colore del tema.
+</it-IT>
+<iw-IL>
+• SMS: "נמסר" רק מתחת להודעה האחרונה שלך; בשאר, השעה והמצב בהקשה.
+• שיחות שלא נקראו: רקע בהיר, נקודה על התמונה ומונה בצבע ערכת הנושא.
+</iw-IL>
+<ja-JP>
+• SMS：「配信済み」は自分の最新メッセージの下だけに表示。ほかはタップで時刻と状態を表示。
+• 未読の会話：淡い背景、アイコンの点、テーマ色のカウンター。
+</ja-JP>
+<ko-KR>
+• SMS: '전달됨'은 내 마지막 메시지 아래에만 표시, 나머지는 탭하면 시간과 상태 표시.
+• 읽지 않은 대화: 밝은 배경, 프로필의 점, 테마 색상 카운터.
+</ko-KR>
+<nl-NL>
+• Sms: 'Afgeleverd' alleen onder je laatste bericht; bij de andere tijd en status met een tik.
+• Ongelezen gesprekken: lichte achtergrond, een stip op de avatar en teller in themakleur.
+</nl-NL>
+<no-NO>
+• SMS: «Levert» bare under din siste melding; for de andre vises tid og status ved trykk.
+• Uleste samtaler: lys bakgrunn, en prikk på bildet og teller i temafargen.
+</no-NO>
+<pl-PL>
+• SMS: „Dostarczono” tylko pod Twoją ostatnią wiadomością; przy innych czas i stan po dotknięciu.
+• Nieprzeczytane rozmowy: jasne tło, kropka na awatarze i licznik w kolorze motywu.
+</pl-PL>
+<pt-BR>
+• SMS: "Entregue" só abaixo da sua última mensagem; nas outras, hora e status com um toque.
+• Conversas não lidas: fundo claro, ponto no avatar e contador na cor do tema.
+</pt-BR>
+<ro>
+• SMS: „Livrat” doar sub ultimul tău mesaj; la celelalte, ora și starea la atingere.
+• Conversații necitite: fundal deschis, punct pe avatar și contor în culoarea temei.
+</ro>
+<sk>
+• SMS: „Doručené“ len pod vašou poslednou správou; pri ostatných čas a stav po ťuknutí.
+• Neprečítané konverzácie: svetlé pozadie, bodka pri portréte a počítadlo vo farbe motívu.
+</sk>
+<sv-SE>
+• Sms: ”Levererat” bara under ditt senaste meddelande; för de andra visas tid och status vid tryck.
+• Olästa konversationer: ljus bakgrund, en prick på bilden och räknare i temafärgen.
+</sv-SE>
+<th>
+• SMS: "ส่งถึงแล้ว" เฉพาะใต้ข้อความล่าสุดของคุณ ส่วนข้อความอื่นแตะเพื่อดูเวลาและสถานะ
+• บทสนทนาที่ยังไม่อ่าน: พื้นหลังสีอ่อน จุดบนรูปโปรไฟล์ และตัวนับสีตามธีม
+</th>
+<tr-TR>
+• SMS: "Teslim edildi" yalnızca son mesajınızın altında; diğerlerinde saat ve durum dokununca.
+• Okunmamış sohbetler: açık arka plan, profil resminde nokta ve tema renginde sayaç.
+</tr-TR>
+<vi>
+• SMS: "Đã gửi tới" chỉ dưới tin nhắn mới nhất của bạn; tin khác chạm để xem giờ và trạng thái.
+• Cuộc trò chuyện chưa đọc: nền sáng, chấm trên ảnh đại diện và bộ đếm màu chủ đề.
+</vi>
+<zh-CN>
+• 短信：“已送达”仅显示在您最新一条消息下方；其他消息轻触即可查看时间和状态。
+• 未读会话：浅色背景、头像上的圆点和主题色计数。
+</zh-CN>
