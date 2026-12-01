@@ -510,6 +510,8 @@ private fun MessageList(
         state.queued.asReversed().forEach { queued ->
             item(key = "queued:" + queued.id) { QueuedBubble(queued, onCancelQueued, onSendQueuedNow) }
         }
+        // «Доставлено» — только под последним своим (Б12, 2.9.33); у прочих — по касанию пузыря
+        val lastOwnKey = newestFirst.firstOrNull { it is Message && it.outgoing }?.let { (it as Message).key }
         newestFirst.forEachIndexed { index, entry ->
             val date = if (entry is Message) entry.date else (entry as ConversationViewModel.CallEvent).date
             if (entry is Message) {
@@ -531,6 +533,7 @@ private fun MessageList(
                             message = entry,
                             incomingColor = incomingColor,
                             showTime = showTime,
+                            lastOwn = entry.key == lastOwnKey,
                             starred = entry.key in state.starred,
                             onLongPress = { m ->
                                 if (selection.isActive) selection.toggle(m.key) else selection.start(m.key)
@@ -806,6 +809,8 @@ private fun Bubble(
     incomingColor: Color,
     /** Время под пузырём: у идущих подряд — только под последним (2.1.3). */
     showTime: Boolean,
+    /** Последнее своё сообщение в переписке: под ним «Доставлено» (Б12, 2.9.33). */
+    lastOwn: Boolean,
     /** В избранном — звёздочка у времени (2.2.0). */
     starred: Boolean,
     onLongPress: (Message) -> Unit,
@@ -829,10 +834,15 @@ private fun Bubble(
     val time = remember(message.date) {
         DateUtils.formatDateTime(context, message.date, DateUtils.FORMAT_SHOW_TIME)
     }
-    // «Отправлено» и «Получено» не пишем: это обычное состояние, шум под каждым пузырём
+    /*
+     * «Отправлено» и «Получено» не пишем: это обычное состояние, шум под каждым пузырём.
+     * «Доставлено» (Б12, 2.9.33, обзор UI) — только под последним своим, как в Google Messages:
+     * раньше стояло под каждым своим. У прочих время и состояние — по касанию пузыря.
+     */
+    var revealed by remember(message.key) { mutableStateOf(false) }
     val statusText = when (message.status) {
         Message.Status.SENDING -> stringResource(R.string.sms_status_sending)
-        Message.Status.DELIVERED -> stringResource(R.string.sms_status_delivered)
+        Message.Status.DELIVERED -> if (lastOwn || revealed) stringResource(R.string.sms_status_delivered) else null
         Message.Status.FAILED -> stringResource(R.string.sms_status_failed)
         Message.Status.NOT_DOWNLOADED -> stringResource(R.string.sms_status_not_downloaded)
         else -> null
@@ -841,48 +851,62 @@ private fun Bubble(
         Modifier.fillMaxWidth().padding(vertical = Space.xxs),
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start
     ) {
-        Surface(
-            color = container,
-            contentColor = onContainer,
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier
-                .widthIn(max = 320.dp)
-                .clip(MaterialTheme.shapes.large)
-                .combinedClickable(
-                    // Касание: не отправлено — повтор; MMS не загружено — скачать (2.1.0)
-                    onClick = {
-                        when {
-                            onClick != null -> onClick(message)
-                            failed -> onRetry(message)
-                            notDownloaded -> onDownload(message)
-                        }
-                    },
-                    onLongClick = { onLongPress(message) },
-                    onLongClickLabel = stringResource(R.string.sms_message_actions)
-                )
-        ) {
-            Column(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
-                message.subject?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.titleSmall)
-                }
-                message.attachments.filter { it.contentType.startsWith("image/") }.forEach { image ->
-                    AsyncImage(
-                        model = image.uri,
-                        contentDescription = stringResource(R.string.sms_picture),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .padding(vertical = Space.xs)
-                            .size(220.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .clickable { onOpenImage(image.uri) }
+        /*
+         * Не отправлено — красный значок у пузыря всегда (автор, 01.12.2026: «ошибки отправки SMS
+         * нужно показывать значком всегда»). Подпись под пузырём остаётся: в ней «нажмите, чтобы
+         * повторить»; поэтому значок для TalkBack без описания — не читать дважды.
+         */
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (failed) Icon(
+                OgnelissIcons.Warning,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(end = Space.xs).size(FAILED_ICON)
+            )
+            Surface(
+                color = container,
+                contentColor = onContainer,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier
+                    .widthIn(max = 320.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .combinedClickable(
+                        // Касание: не отправлено — повтор; MMS не загружено — скачать (2.1.0)
+                        onClick = {
+                            when {
+                                onClick != null -> onClick(message)
+                                failed -> onRetry(message)
+                                notDownloaded -> onDownload(message)
+                                else -> revealed = !revealed
+                            }
+                        },
+                        onLongClick = { onLongPress(message) },
+                        onLongClickLabel = stringResource(R.string.sms_message_actions)
                     )
-                }
-                if (message.body.isNotBlank()) {
-                    // Ссылки, почта, номера и даты — нажимаются (2.5.0, MessageLinks); в режиме выбора — нет
-                    LinkedBody(message, linkColor = if (mine) onContainer else MaterialTheme.colorScheme.primary, enabled = onClick == null)
-                } else if (notDownloaded && message.subject.isNullOrBlank()) {
-                    // Пустой пузырь не читается — хотя бы «MMS»
-                    Text(stringResource(R.string.sms_mms), style = MaterialTheme.typography.bodyLarge)
+            ) {
+                Column(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
+                    message.subject?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.titleSmall)
+                    }
+                    message.attachments.filter { it.contentType.startsWith("image/") }.forEach { image ->
+                        AsyncImage(
+                            model = image.uri,
+                            contentDescription = stringResource(R.string.sms_picture),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .padding(vertical = Space.xs)
+                                .size(220.dp)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable { onOpenImage(image.uri) }
+                        )
+                    }
+                    if (message.body.isNotBlank()) {
+                        // Ссылки, почта, номера и даты — нажимаются (2.5.0, MessageLinks); в режиме выбора — нет
+                        LinkedBody(message, linkColor = if (mine) onContainer else MaterialTheme.colorScheme.primary, enabled = onClick == null)
+                    } else if (notDownloaded && message.subject.isNullOrBlank()) {
+                        // Пустой пузырь не читается — хотя бы «MMS»
+                        Text(stringResource(R.string.sms_mms), style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
             }
         }
@@ -896,7 +920,7 @@ private fun Bubble(
                 modifier = Modifier.padding(top = Space.xs)
             )
         }
-        if (showTime || statusText != null || starred) Row(
+        if (showTime || revealed || statusText != null || starred) Row(
             Modifier.padding(horizontal = Space.xs, vertical = Space.xxs),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -908,7 +932,7 @@ private fun Bubble(
                     modifier = Modifier.size(STAR_SIZE).padding(end = Space.xxs)
                 )
             }
-            if (showTime || statusText != null) Text(
+            if (showTime || revealed || statusText != null) Text(
                 listOfNotNull(time, statusText).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
                 color = when {
@@ -1010,6 +1034,8 @@ private fun openMessageLink(context: android.content.Context, span: com.ogneliss
 
 /** Звёздочка избранного у времени — по высоте строки времени. */
 private val STAR_SIZE = 14.dp
+/** Значок «не отправлено» у пузыря (2.9.33). */
+private val FAILED_ICON = 20.dp
 
 /** Портрет в шапке переписки — меньше строки списка: шапка ниже. */
 private val HEADER_AVATAR = 36.dp

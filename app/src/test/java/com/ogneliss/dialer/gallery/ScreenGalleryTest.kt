@@ -304,7 +304,8 @@ class ScreenGalleryTest {
             msg(1, a, "Привет! Ты сегодня заедешь за документами?", 190, false),
             msg(2, a, "Привет. Да, после обеда, около трёх.", 185, true),
             msg(3, a, "Отлично. Я буду на месте до шести, звони, если что-то изменится.", 180, false),
-            msg(4, a, "Хорошо, договорились.", 176, true),
+            // Не отправлено — красный значок у пузыря (2.9.33)
+            msg(4, a, "Хорошо, договорились.", 176, true).copy(status = Message.Status.FAILED),
             msg(5, a, "Код подтверждения: 482913. Никому не сообщайте его.", 120, false),
             msg(6, a, "Заеду в три пятнадцать, пробки на мосту.", 25, true),
             msg(7, a, "Жду!", 22, false, unread = true)
@@ -317,7 +318,8 @@ class ScreenGalleryTest {
             com.ogneliss.dialer.ui.conversation.MessagesViewModel.Thread(id, address, msg(100 + id, address, body, minutesAgo, outgoing, unread > 0).copy(threadId = id), unread)
         listOf(
             t(1, "+79001110001", "Жду!", 22, false, 1),
-            t(2, "+79001110002", "Спасибо, получил.", 90, true),
+            // Последнее своё не ушло — значок в строке (2.9.33)
+            t(2, "+79001110002", "Спасибо, получил.", 90, true).let { it.copy(last = it.last.copy(status = Message.Status.FAILED)) },
             t(3, "+79180827805", "Мастер будет в четверг после 18:00", 60 * 5, false),
             t(4, "Sber", "Покупка 1 250 ₽, карта *4821. Баланс 38 410 ₽", 60 * 9, false, 2),
             t(5, "+79001110008", "Перезвони, как освободишься", 60 * 30, false)
