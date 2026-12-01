@@ -3,6 +3,14 @@ package com.ogneliss.dialer.ui.screens
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.ui.components.ActionIconButton
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -524,7 +532,11 @@ fun RecordActionCards(
                     vm.chooseSim(number, action, group.displayName)
                     onDismiss()
                 }
-            } else null
+            } else null,
+            // 2.9.32 (автор): у нескольких номеров — кнопки карт под каждым номером
+            sims = outgoingSims,
+            onCallSim = { number, sim -> vm.call(number, sim.slotIndex); onDismiss() },
+            onSmsSim = { number, sim -> vm.openSmsFromSim(number, sim); onDismiss() }
         )
     }
 }
@@ -546,7 +558,11 @@ private fun ColumnScope.RecordPreview(
     onCall: (String) -> Unit,
     onSms: (String) -> Unit,
     /** Долгое нажатие на трубку или конверт номера — выбор SIM (1.8.0); null — одна карта. */
-    onChooseSim: ((String, DialerViewModel.SimAction) -> Unit)? = null
+    onChooseSim: ((String, DialerViewModel.SimAction) -> Unit)? = null,
+    /** Карты для исходящих; две и больше — у каждого из нескольких номеров свои кнопки карт (2.9.32). */
+    sims: List<com.ogneliss.dialer.data.SimSlot> = emptyList(),
+    onCallSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> },
+    onSmsSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> }
 ) {
     val scheme = MaterialTheme.colorScheme
     val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]
@@ -637,7 +653,9 @@ private fun ColumnScope.RecordPreview(
     if (numbers.size >= 2) {
         Spacer(Modifier.height(Space.s))
         OgnelissDivider()
-        numbers.forEach { number -> NumberLine(number, number.e164 == group.e164, onCall, onSms, onChooseSim) }
+        numbers.forEach { number ->
+            NumberLine(number, number.e164 == group.e164, onCall, onSms, onChooseSim, sims, onCallSim, onSmsSim)
+        }
     }
 }
 
@@ -648,10 +666,52 @@ private fun NumberLine(
     current: Boolean,
     onCall: (String) -> Unit,
     onSms: (String) -> Unit,
-    onChooseSim: ((String, DialerViewModel.SimAction) -> Unit)? = null
+    onChooseSim: ((String, DialerViewModel.SimAction) -> Unit)? = null,
+    sims: List<com.ogneliss.dialer.data.SimSlot> = emptyList(),
+    onCallSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> },
+    onSmsSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> }
 ) {
     val scheme = MaterialTheme.colorScheme
     val formatted = remember(number.value) { PhoneFormatter.format(number.value) }
+    /*
+     * НЕСКОЛЬКО НОМЕРОВ И ДВЕ SIM — ДЕРЕВОМ (2.9.32; автор: «корень — номер контакта, под ним кнопки
+     * позвонить, а рядом — написать»). Под номером: слева звонок с каждой карты, справа — SMS
+     * с каждой. Одно касание вместо «долгое нажатие → кнопка → выбор карты». Одна карта или
+     * «Карта для звонков и SMS» — прежние трубка и конверт справа от номера.
+     */
+    if (sims.size > 1) {
+        Column(Modifier.padding(top = Space.xs)) {
+            Text(
+                formatted,
+                style = MaterialTheme.typography.listName,
+                fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1
+            )
+            number.label.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = Space.xs),
+                horizontalArrangement = Arrangement.spacedBy(Space.xs),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val green = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
+                sims.forEach { sim ->
+                    SimPill(OgnelissIcons.Call, sim, green, stringResource(R.string.action_call) + " · SIM ${sim.slotIndex + 1}") {
+                        onCallSim(number.value, sim)
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                val sms = com.ogneliss.dialer.util.LocalCallAvailability.current.smsTint(scheme.primary)
+                sims.forEach { sim ->
+                    SimPill(OgnelissIcons.Message, sim, sms, stringResource(R.string.action_sms) + " · SIM ${sim.slotIndex + 1}") {
+                        onSmsSim(number.value, sim)
+                    }
+                }
+            }
+        }
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = Space.xs)
@@ -709,3 +769,28 @@ private val MESSENGER_ORDER = listOf(
 )
 private val PREVIEW_AVATAR = 52.dp
 private val PREVIEW_META_ICON = 16.dp
+
+/** Кнопка «действие с этой карты» под номером (2.9.32): значок и номер слота, касание — 48 dp. */
+@Composable
+private fun SimPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    sim: com.ogneliss.dialer.data.SimSlot,
+    tint: androidx.compose.ui.graphics.Color,
+    description: String,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .background(tint.copy(alpha = 0.12f))
+            .padding(horizontal = Space.m),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(Space.xs))
+        Text("${sim.slotIndex + 1}", style = MaterialTheme.typography.labelLarge, color = tint)
+    }
+}
