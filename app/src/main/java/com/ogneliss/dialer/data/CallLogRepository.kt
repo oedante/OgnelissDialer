@@ -140,7 +140,13 @@ class CallLogRepository @Inject constructor(
         CallLog.Calls.PHONE_ACCOUNT_ID,
         CallLog.Calls.CACHED_LOOKUP_URI,
         // 2.6.0: скрытый номер, не определён, таксофон — NumberPresentation
-        CallLog.Calls.NUMBER_PRESENTATION
+        CallLog.Calls.NUMBER_PRESENTATION,
+        /*
+         * 2.9.34 (автор: «контакт 89123456789,4567 из книги звонит нормально, а в истории без
+         * ,4567 — повторный набор просит добавочный после соединения»). Система пишет донабор
+         * отдельно от NUMBER (API 24+). Без него журнал показывал и набирал основной номер.
+         */
+        CallLog.Calls.POST_DIAL_DIGITS
     )
 
     /** Чтение одной строки курсора. Порядок колонок задан projection(). */
@@ -149,9 +155,11 @@ class CallLogRepository @Inject constructor(
         val presentation = NumberPresentation.of(if (c.isNull(9)) null else c.getInt(9), raw)
         // Скрытый номер — без номера: «-2» старых прошивок не должен стать «номером»
         val number = if (presentation.hidden) "" else raw
+        // Номер для показа и набора — с добавочным; ключ абонента (e164) — основной номер
+        val postDial = if (number.isEmpty() || c.isNull(10)) "" else c.getString(10).orEmpty()
         return CallLogEntry(
             id = c.getLong(0),
-            number = number,
+            number = number + postDial,
             e164 = if (number.isEmpty()) "" else PhoneFormatter.toE164(number),
             presentation = presentation,
             cachedName = c.getString(2),

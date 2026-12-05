@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.data
 
+import com.ogneliss.dialer.util.DialString
 import com.ogneliss.dialer.util.PhoneFormatter
 
 /**
@@ -261,7 +262,8 @@ object CallLogGrouper {
             numbers = sorted.map { it.number }
                 // Пустой номер (скрытый, 2.6.0) — не строка «Номеров»
                 .filter { it.isNotBlank() }
-                .distinctBy { PhoneFormatter.toE164(it).ifBlank { it } },
+                // Разные добавочные одного номера — разные строки (2.9.34)
+                .distinctBy { PhoneFormatter.toE164(it).ifBlank { it } + DialString.postDialSequence(it) },
             subscriptionId = latest.phoneAccountId,
             presentation = latest.presentation,
             subscriptionLabel = simLabelResolver(latest.phoneAccountId),

@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.call
 
+import com.ogneliss.dialer.util.DialString
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -46,7 +47,8 @@ object ExternalApps {
      * SMS по умолчанию, если оно его принимает; иначе без адресата — выберет система.
      */
     fun smsIntent(context: Context, number: String): Intent =
-        Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null)).apply {
+        // Добавочный («,4567») — только для звонка: SMS и мессенджеры — на основной номер (2.9.34)
+        Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", DialString.primaryNumber(number), null)).apply {
             com.ogneliss.dialer.sms.SmsRole.composeTarget(context)?.let { setPackage(it) }
         }
 
@@ -77,15 +79,18 @@ object ExternalApps {
 
     fun whatsapp(context: Context, number: String) =
         launch(context, Intent(Intent.ACTION_VIEW,
-            Uri.parse("https://wa.me/${number.filter { it.isDigit() }}")))
+            Uri.parse("https://wa.me/${chatDigits(number)}")))
 
     fun telegram(context: Context, number: String) =
         launch(context, Intent(Intent.ACTION_VIEW,
-            Uri.parse("https://t.me/+${number.filter { it.isDigit() }}")))
+            Uri.parse("https://t.me/+${chatDigits(number)}")))
 
     fun viber(context: Context, number: String) =
         launch(context, Intent(Intent.ACTION_VIEW,
-            Uri.parse("viber://chat?number=${number.filter { it.isDigit() }}")))
+            Uri.parse("viber://chat?number=${chatDigits(number)}")))
+
+    /** Цифры номера для чата — без добавочного: «89123456789,4567» → «89123456789». */
+    private fun chatDigits(number: String): String = DialString.primaryNumber(number).filter { it.isDigit() }
 
     /*
      * Max (ссылка max.ru/<номер>) убран в 2.9.8: чат по номеру у него так
