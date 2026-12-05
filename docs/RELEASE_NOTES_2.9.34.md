@@ -31,3 +31,4 @@
 ## Проверки
 - `prebuild_check`, `import_check`, `ui_roles_check`, `audit` — без замечаний; `lintDebug` — 0 ошибок.
 - Стабильность Compose: 85 / 520 / 204 — как было.
+- Полный прогон unit-тестов: 1019, падений нет.
