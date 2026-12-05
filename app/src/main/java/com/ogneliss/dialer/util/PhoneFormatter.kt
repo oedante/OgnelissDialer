@@ -93,6 +93,14 @@ object PhoneFormatter {
      */
     fun format(raw: String, region: String = defaultRegion): String {
         if (raw.isBlank()) return raw
+        /*
+         * Добавочный («89123456789,4567», 2.9.34, автор): libphonenumber запятых не понимает —
+         * основной номер форматируется, хвост донабора показывается как есть.
+         */
+        if (DialString.hasSpecialCharacters(raw)) {
+            val primary = DialString.primaryNumber(raw)
+            return (if (primary.isBlank()) "" else format(primary, region)) + DialString.postDialSequence(raw)
+        }
 
         // Ключ включает регион: один номер в разных регионах форматируется
         // по-разному, и общий ключ давал бы неверный результат
@@ -149,6 +157,8 @@ object PhoneFormatter {
      */
     fun toE164(raw: String, region: String = defaultRegion): String {
         if (raw.isBlank()) return raw
+        // Ключ абонента — основной номер без добавочного (2.9.34): тот же человек, те же правила
+        if (DialString.hasSpecialCharacters(raw)) return toE164(DialString.primaryNumber(raw), region)
 
         val key = "E|$region|$raw"
         synchronized(cacheLock) { formatCache[key] }?.let { return it }
