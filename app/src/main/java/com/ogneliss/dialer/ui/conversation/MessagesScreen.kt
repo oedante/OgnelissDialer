@@ -223,6 +223,14 @@ fun MessagesScreen(
             undo = undo
         )
     }
+    // «Удалить переписку» из «⋮» переписки (Б14): тем же путём, с «Отменить»
+    val deleteRequest = SmsThreadDelete.pending
+    LaunchedEffect(deleteRequest, state.threads) {
+        val address = deleteRequest ?: return@LaunchedEffect
+        val thread = state.threads.firstOrNull { it.address == address } ?: return@LaunchedEffect
+        SmsThreadDelete.pending = null
+        deleteThreads(listOf(thread))
+    }
     /*
      * Долгое нажатие — те же карточки действий, что в журнале (2.0.2):
      * номера с вызовом и SMS, «Позвонить», «Закрепить», «Блок», «Ещё».
@@ -1039,6 +1047,14 @@ private fun ArchiveEntryRow(count: Int, onOpen: () -> Unit) {
  * как contactAsGroup в контактах. Номер один — номер переписки: звонок
  * и мессенджер идут на него, без выбора среди номеров контакта.
  */
+/** Переписка как запись журнала по списку контактов — для «⋮» в шапке переписки (Б14). */
+internal fun threadAsGroup(address: String, contacts: List<Contact>): CallLogGroup {
+    val e164 = PhoneFormatter.toE164(address)
+    val contact = if (e164.isBlank()) null
+    else contacts.filter { c -> c.numbers.any { it.e164 == e164 } }.minByOrNull { it.displayName.lowercase() }
+    return threadAsGroup(address, contact)
+}
+
 private fun threadAsGroup(address: String, contact: Contact?): CallLogGroup {
     val e164 = PhoneFormatter.toE164(address).ifBlank { address }
     return CallLogGroup(

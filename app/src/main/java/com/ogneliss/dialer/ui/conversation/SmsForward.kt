@@ -23,3 +23,11 @@ internal object SmsForward {
     /** Взять текст для переписки и забыть: пересылка выполнена. */
     fun take(): String? = pending.also { pending = null }
 }
+
+/**
+ * «Удалить переписку» из «⋮» шапки переписки (Б14, 2.9.34): переписка закрывается, раздел SMS
+ * удаляет её тем же путём, что строка списка, — с «Отменить» в общем поле.
+ */
+internal object SmsThreadDelete {
+    var pending by mutableStateOf<String?>(null)
+}

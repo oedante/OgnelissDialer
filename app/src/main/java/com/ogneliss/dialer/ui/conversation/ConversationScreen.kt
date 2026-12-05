@@ -153,6 +153,12 @@ fun ConversationScreen(
     onCall: (String) -> Unit,
     /** Переслать текст (2.2.0): выбор получателя — в разделе SMS. */
     onForward: (String) -> Unit = {},
+    /**
+     * «⋮» в шапке (Б14, обзор UI): те же карточки действий, что у строки списка SMS — закрепить,
+     * блок, удалить переписку. Было: у буквенного отправителя («Sber») изнутри переписки — ни одного
+     * действия. null — кнопки нет (галерея без разделов).
+     */
+    threadActions: (@Composable (address: String, dismiss: () -> Unit) -> Unit)? = null,
     vm: ConversationViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -173,6 +179,7 @@ fun ConversationScreen(
     var actionsFor by remember { mutableStateOf<Message?>(null) }
     var selectTextOf by remember { mutableStateOf<Message?>(null) }
     var viewing by rememberSaveable { mutableStateOf<String?>(null) }
+    var threadActionsOpen by remember { mutableStateOf(false) }
     // 2.2.0: выбор сообщений и «Отправить позже»
     val selection = rememberSelectionState<String>()
     var scheduling by remember { mutableStateOf(false) }
@@ -265,6 +272,11 @@ fun ConversationScreen(
                         tint = com.ogneliss.dialer.util.LocalCallAvailability.current
                             .callTint(com.ogneliss.dialer.ui.theme.CallGreen)
                     )
+                }
+            }
+            if (threadActions != null) {
+                IconButton(onClick = { threadActionsOpen = true }) {
+                    Icon(OgnelissIcons.MoreVert, contentDescription = stringResource(R.string.action_more))
                 }
             }
         },
@@ -435,6 +447,7 @@ fun ConversationScreen(
         PhotoViewerDialog(uri = uri, title = state.title, onDismiss = { viewing = null })
     }
 
+    if (threadActionsOpen) threadActions?.invoke(vm.address) { threadActionsOpen = false }
 }
 
 // ── Список ───────────────────────────────────────────────────────────────────
@@ -527,12 +540,17 @@ private fun MessageList(
                 val newer = newestFirst.getOrNull(index - 1) as? Message
                 val showTime = newer == null || newer.outgoing != entry.outgoing ||
                     newer.date - entry.date > TIME_GROUP_MS || !sameDay(newer.date, entry.date)
+                // Б15: сообщения подряд — группой; тот же признак «подряд», что у времени
+                val olderMsg = newestFirst.getOrNull(index + 1) as? Message
+                val joinsOlder = olderMsg != null && olderMsg.outgoing == entry.outgoing &&
+                    entry.date - olderMsg.date <= TIME_GROUP_MS && sameDay(olderMsg.date, entry.date)
                 item(key = entry.key) {
                     SelectableRow(selection, entry.key, highlighted = entry.key == highlighted) {
                         Bubble(
                             message = entry,
                             incomingColor = incomingColor,
                             showTime = showTime,
+                            joinsOlder = joinsOlder,
                             lastOwn = entry.key == lastOwnKey,
                             starred = entry.key in state.starred,
                             onLongPress = { m ->
@@ -809,6 +827,8 @@ private fun Bubble(
     incomingColor: Color,
     /** Время под пузырём: у идущих подряд — только под последним (2.1.3). */
     showTime: Boolean,
+    /** Б15: продолжает сообщение выше (та же сторона, подряд); нижний край группы — `!showTime`. */
+    joinsOlder: Boolean = false,
     /** Последнее своё сообщение в переписке: под ним «Доставлено» (Б12, 2.9.33). */
     lastOwn: Boolean,
     /** В избранном — звёздочка у времени (2.2.0). */
@@ -847,8 +867,27 @@ private fun Bubble(
         Message.Status.NOT_DOWNLOADED -> stringResource(R.string.sms_status_not_downloaded)
         else -> null
     }
+    /*
+     * СООБЩЕНИЯ ПОДРЯД — ГРУППОЙ (Б15, 2.9.34, обзор UI; как в Google Messages). Внутри группы
+     * зазор 2 dp, между группами 8 dp; углы со своей стороны внутри группы малые, внешние —
+     * из темы (настройка «Углы» действует). Было: все пузыри одной формы через 4 dp — подряд
+     * идущие сообщения выглядели отдельными репликами.
+     */
+    val joinsNewer = !showTime
+    val big = MaterialTheme.shapes.large
+    val small = androidx.compose.foundation.shape.CornerSize(GROUP_CORNER)
+    val bubbleShape = if (mine) big.copy(
+        topEnd = if (joinsOlder) small else big.topEnd,
+        bottomEnd = if (joinsNewer) small else big.bottomEnd
+    ) else big.copy(
+        topStart = if (joinsOlder) small else big.topStart,
+        bottomStart = if (joinsNewer) small else big.bottomStart
+    )
     Column(
-        Modifier.fillMaxWidth().padding(vertical = Space.xxs),
+        Modifier.fillMaxWidth().padding(
+            top = if (joinsOlder) GROUP_GAP_HALF else Space.xs,
+            bottom = if (joinsNewer) GROUP_GAP_HALF else Space.xs
+        ),
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start
     ) {
         /*
@@ -866,10 +905,10 @@ private fun Bubble(
             Surface(
                 color = container,
                 contentColor = onContainer,
-                shape = MaterialTheme.shapes.large,
+                shape = bubbleShape,
                 modifier = Modifier
                     .widthIn(max = 320.dp)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(bubbleShape)
                     .combinedClickable(
                         // Касание: не отправлено — повтор; MMS не загружено — скачать (2.1.0)
                         onClick = {
@@ -1036,6 +1075,9 @@ private fun openMessageLink(context: android.content.Context, span: com.ogneliss
 private val STAR_SIZE = 14.dp
 /** Значок «не отправлено» у пузыря (2.9.33). */
 private val FAILED_ICON = 20.dp
+/** Б15: малый угол пузыря внутри группы и половина зазора внутри группы (2 + 2… → 2 dp). */
+private val GROUP_CORNER = 4.dp
+private val GROUP_GAP_HALF = 1.dp
 
 /** Портрет в шапке переписки — меньше строки списка: шапка ниже. */
 private val HEADER_AVATAR = 36.dp

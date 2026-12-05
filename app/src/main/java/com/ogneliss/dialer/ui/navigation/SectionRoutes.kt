@@ -2,6 +2,7 @@ package com.ogneliss.dialer.ui.navigation
 
 import com.ogneliss.dialer.settings.SwitchSetting
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -296,6 +297,34 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                 com.ogneliss.dialer.ui.conversation.SmsForward.pending = text
                 nav.popBackStack()
                 openSection(MainSection.MESSAGES)
+            },
+            // «⋮» в шапке (Б14): карточки действий, как у строки списка SMS
+            threadActions = { address, dismiss ->
+                val dialer by vm.state.collectAsStateWithLifecycle()
+                val pinnedSms by vm.smsPinned.collectAsStateWithLifecycle()
+                val group = androidx.compose.runtime.remember(address, dialer.contacts) {
+                    com.ogneliss.dialer.ui.conversation.threadAsGroup(address, dialer.contacts)
+                }
+                com.ogneliss.dialer.ui.screens.RecordActionCards(
+                    group = group,
+                    vm = vm,
+                    anchorY = null,
+                    origin = com.ogneliss.dialer.ui.screens.CardsOrigin.MESSAGES,
+                    onOpenCard = {
+                        dismiss()
+                        nav.navigate("subscriber/" + android.net.Uri.encode(group.key))
+                    },
+                    onOpenBlockLists = dismiss,
+                    onDeleteThread = {
+                        dismiss()
+                        com.ogneliss.dialer.ui.conversation.SmsThreadDelete.pending = address
+                        nav.popBackStack()
+                        openSection(MainSection.MESSAGES)
+                    },
+                    smsPinned = com.ogneliss.dialer.sms.smsPinKey(address) in pinnedSms,
+                    onToggleSmsPin = { vm.toggleSmsPin(address) },
+                    onDismiss = dismiss
+                )
             }
         )
     }

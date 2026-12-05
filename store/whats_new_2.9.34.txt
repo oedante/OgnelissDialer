@@ -1,0 +1,108 @@
+<ru-RU>
+• Переписка: «⋮» в шапке — закрепить, заблокировать, удалить, в том числе у отправителей вроде «Sber».
+• Сообщения подряд собираются в группу: меньше зазор, аккуратные углы.
+</ru-RU>
+<ar>
+• المحادثة: قائمة «⋮» في الأعلى — تثبيت وحظر وحذف، حتى للمرسلين مثل «Sber».
+• الرسائل المتتالية تُجمع في مجموعة: مسافات أصغر وزوايا أنيقة.
+</ar>
+<cs-CZ>
+• Konverzace: „⋮“ v záhlaví — připnout, blokovat, smazat, i u odesílatelů jako „Sber“.
+• Zprávy za sebou se seskupují: menší mezery, úhlednější rohy.
+</cs-CZ>
+<da-DK>
+• Samtale: „⋮“ i toppen — fastgør, bloker, slet, også for afsendere som „Sber“.
+• Beskeder i træk samles i grupper: mindre mellemrum, pænere hjørner.
+</da-DK>
+<de-DE>
+• Unterhaltung: „⋮“ oben — anheften, blockieren, löschen, auch bei Absendern wie „Sber“.
+• Aufeinanderfolgende Nachrichten werden gruppiert: kleinere Abstände, sauberere Ecken.
+</de-DE>
+<en-US>
+• Conversation: a "⋮" menu at the top — pin, block, delete, even for senders like "Sber".
+• Consecutive messages are grouped: tighter spacing and neater corners.
+</en-US>
+<es-ES>
+• Conversación: menú «⋮» arriba — fijar, bloquear, eliminar, incluso con remitentes como «Sber».
+• Los mensajes seguidos se agrupan: menos espacio y esquinas más limpias.
+</es-ES>
+<fi-FI>
+• Keskustelu: ”⋮”-valikko ylhäällä — kiinnitä, estä, poista, myös lähettäjille kuten ”Sber”.
+• Peräkkäiset viestit ryhmitellään: pienemmät välit, siistimmät kulmat.
+</fi-FI>
+<fr-FR>
+• Conversation : menu « ⋮ » en haut — épingler, bloquer, supprimer, même pour des expéditeurs comme « Sber ».
+• Les messages consécutifs sont regroupés : espacement réduit, coins plus nets.
+</fr-FR>
+<hi-IN>
+• बातचीत: ऊपर «⋮» मेनू — पिन, ब्लॉक, हटाएँ, «Sber» जैसे प्रेषकों के लिए भी।
+• लगातार संदेश समूह में दिखते हैं: कम दूरी, साफ़ कोने।
+</hi-IN>
+<hu-HU>
+• Beszélgetés: „⋮” menü fent — rögzítés, tiltás, törlés, akár „Sber”-féle feladóknál is.
+• Az egymást követő üzenetek csoportba kerülnek: kisebb térköz, szebb sarkok.
+</hu-HU>
+<id>
+• Percakapan: menu "⋮" di atas — sematkan, blokir, hapus, juga untuk pengirim seperti "Sber".
+• Pesan berurutan dikelompokkan: jarak lebih rapat, sudut lebih rapi.
+</id>
+<it-IT>
+• Conversazione: menu «⋮» in alto — fissa, blocca, elimina, anche per mittenti come «Sber».
+• I messaggi consecutivi vengono raggruppati: spazi più stretti, angoli più ordinati.
+</it-IT>
+<iw-IL>
+• שיחה: תפריט "⋮" למעלה — הצמדה, חסימה, מחיקה, גם לשולחים כמו "Sber".
+• הודעות רצופות מקובצות: רווחים קטנים יותר ופינות מסודרות.
+</iw-IL>
+<ja-JP>
+• 会話：上部に「⋮」メニュー — 固定、ブロック、削除。「Sber」のような送信者にも対応。
+• 連続したメッセージをグループ表示：間隔を詰め、角を整えました。
+</ja-JP>
+<ko-KR>
+• 대화: 상단 '⋮' 메뉴 — 고정, 차단, 삭제. 'Sber' 같은 발신자도 가능.
+• 연속된 메시지는 그룹으로 표시: 간격은 좁게, 모서리는 깔끔하게.
+</ko-KR>
+<nl-NL>
+• Gesprek: '⋮'-menu bovenaan — vastzetten, blokkeren, verwijderen, ook bij afzenders als 'Sber'.
+• Opeenvolgende berichten worden gegroepeerd: kleinere tussenruimte, nettere hoeken.
+</nl-NL>
+<no-NO>
+• Samtale: «⋮»-meny øverst — fest, blokker, slett, også for avsendere som «Sber».
+• Meldinger på rad grupperes: mindre mellomrom, penere hjørner.
+</no-NO>
+<pl-PL>
+• Rozmowa: menu „⋮” u góry — przypnij, zablokuj, usuń, także u nadawców jak „Sber”.
+• Wiadomości pod rząd są grupowane: mniejsze odstępy, staranniejsze rogi.
+</pl-PL>
+<pt-BR>
+• Conversa: menu "⋮" no topo — fixar, bloquear, excluir, até para remetentes como "Sber".
+• Mensagens seguidas são agrupadas: menos espaço e cantos mais limpos.
+</pt-BR>
+<ro>
+• Conversație: meniul „⋮” sus — fixează, blochează, șterge, chiar și la expeditori precum „Sber”.
+• Mesajele consecutive sunt grupate: spațiere mai mică, colțuri mai curate.
+</ro>
+<sk>
+• Konverzácia: „⋮“ v hlavičke — pripnúť, blokovať, odstrániť, aj pri odosielateľoch ako „Sber“.
+• Správy za sebou sa zoskupujú: menšie medzery, úhľadnejšie rohy.
+</sk>
+<sv-SE>
+• Konversation: ”⋮”-meny överst — fäst, blockera, radera, även för avsändare som ”Sber”.
+• Meddelanden i följd grupperas: mindre mellanrum, snyggare hörn.
+</sv-SE>
+<th>
+• บทสนทนา: เมนู "⋮" ด้านบน — ปักหมุด บล็อก ลบ รวมถึงผู้ส่งอย่าง "Sber"
+• ข้อความที่ต่อเนื่องกันจะจัดเป็นกลุ่ม: ระยะชิดขึ้น มุมเรียบร้อยขึ้น
+</th>
+<tr-TR>
+• Sohbet: üstte "⋮" menüsü — sabitle, engelle, sil; "Sber" gibi gönderenler için de.
+• Art arda gelen mesajlar gruplanır: daha az boşluk, daha düzgün köşeler.
+</tr-TR>
+<vi>
+• Cuộc trò chuyện: menu "⋮" ở trên cùng — ghim, chặn, xóa, kể cả người gửi như "Sber".
+• Tin nhắn liên tiếp được gom nhóm: khoảng cách gọn hơn, góc gọn gàng hơn.
+</vi>
+<zh-CN>
+• 会话：顶部新增“⋮”菜单——置顶、屏蔽、删除，“Sber”这类发件人也可用。
+• 连续消息归为一组：间距更紧凑，圆角更整齐。
+</zh-CN>
