@@ -427,6 +427,15 @@ android {
                  */
                 test.maxHeapSize = "2g"
                 /*
+                 * ПОЛНЫЙ СТЕК УПАВШЕГО ТЕСТА В ЖУРНАЛЕ (2.9.36). На CI отчётов
+                 * не сохраняем, а по умолчанию Gradle пишет одну строку
+                 * («FileSystemAlreadyExistsException at ZipFileSystemProvider.java:104») —
+                 * по ней не понять, откуда сбой, и каждая догадка стоит прогона.
+                 */
+                test.testLogging {
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
+                /*
                  * -PnoGallery — без галереи снимков (ScreenGalleryTest): быстрый
                  * прогон и проверка, не в ней ли дело, если процесс тестов падает.
                  */
