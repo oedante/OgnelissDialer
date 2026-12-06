@@ -1,8 +1,20 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.util.TextFold
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.ogneliss.dialer.ui.components.GroupPosition
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.ogneliss.dialer.ui.components.RowAvatar
+import com.ogneliss.dialer.ui.components.combinedClickableCompat
+import com.ogneliss.dialer.ui.theme.FlowUi
+import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.settings.SwipeAction
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -69,31 +81,9 @@ internal class ContactListEnv(
     val grouped: Map<Char, List<Contact>>
 )
 
-/** Раздел «Избранные» — сверху, пока не ищут и не отбирают (перенос из ContactsScreen без правок). */
+/** Раздел «Избранные» — сверху, пока не ищут и не отбирают. */
 internal fun LazyListScope.favouriteContacts(env: ContactListEnv) {
-    val vm = env.vm
-    val pickForPinning = env.pickForPinning
-    val onOpenContact = env.onOpenContact
-    val state = env.state
-    val pickContact = env.pickContact
-    var selectedContact by env.selectedContact
-    var selectedAnchorY by env.selectedAnchorY
-    val touchAnchor = env.touchAnchor
-    val settings = env.settings
-    val search = env.search
-    val contactFilter = env.contactFilter
-    val listScrolling = env.listScrolling
-    val swipeController = env.swipeController
     val favourites = env.favourites
-    val swipeTuning = env.swipeTuning
-    val reminderNumbers = env.reminderNumbers
-    val blockedNumbers = env.blockedNumbers
-    val startHint = env.startHint
-    val endHint = env.endHint
-    val swipeActionsFor = env.swipeActionsFor
-    val swipeEndActionsFor = env.swipeEndActionsFor
-    val rightMulti = env.rightMulti
-    val leftMulti = env.leftMulti
     /*
      * ИЗБРАННЫЕ ОТДЕЛЬНОЙ ГРУППОЙ СВЕРХУ.
      *
@@ -110,108 +100,143 @@ internal fun LazyListScope.favouriteContacts(env: ContactListEnv) {
     // Избранные показываются группой в начале, пока
     // не ищут и не отбирают: при поиске они мешали бы,
     // а при отборе дублировали бы результат
-    if (search.isBlank() && contactFilter == ContactFilter.ALL &&
+    if (env.search.isBlank() && env.contactFilter == ContactFilter.ALL &&
         favourites.isNotEmpty()
     ) {
         item(key = "favourites_header") {
             LetterHeader(stringResource(R.string.contacts_favourites))
         }
-        itemsIndexed(favourites, key = { _, it -> "fav_${it.id}" }) { index, contact ->
-            ContactRow(
-                groupPosition = GroupPosition.of(index, favourites.size),
-                contact = contact,
-                query = search,
-                blocked = contact.numbers.any { it.e164 in blockedNumbers },
-                hasReminder = contact.numbers.any { it.e164 in reminderNumbers },
-                swipeController = swipeController,
-                swipeKey = "fav_${contact.id}",
-                /*
-                 * Панели кнопок нет: одно действие, как
-                 * в журнале. Раньше здесь оставалась старая
-                 * система с несколькими вариантами —
-                 * поведение свайпа отличалось между экранами,
-                 * и это приходилось запоминать отдельно.
-                 */
-                startActions = if (rightMulti) swipeActionsFor(contact) else emptyList(),
-                endActions = if (leftMulti) swipeEndActionsFor(contact) else emptyList(),
-                swipeTuning = swipeTuning,
-                listScrolling = listScrolling,
-                /*
-                 * Кнопка вызова идёт тем же путём, что свайп.
-                 *
-                 * Прямой вызов звонил на ПЕРВЫЙ номер, а свайп
-                 * спрашивает, на какой, если их несколько.
-                 * Два способа сделать одно давали разное:
-                 * человек не мог предсказать, куда попадёт
-                 * звонок.
-                 *
-                 * performSwipe сам решает, нужен ли выбор
-                 * номера и SIM.
-                 */
-                onCall = {
-                    // 2.9.11: карта — как у свайпа вызова (handsetAction)
-                    vm.performSwipe(
-                        vm.handsetAction(), contactAsGroup(contact)
-                    ) { swipeController.close() }
+        /*
+         * ПОРТРЕТАМИ, А НЕ СТРОКАМИ (2.9.35, Б10, обзор контактов П2-5).
+         *
+         * Избранные были полноразмерными строками и тут же повторялись ниже
+         * по алфавиту: на первом экране «Анна Смирнова» дважды, пять избранных —
+         * пять строк по 68 dp. Google «Телефон» показывает их крупными
+         * портретами: человека узнают по лицу, и повтор строки не нужен.
+         *
+         * Сеткой, а не лентой вбок: правило UI_STYLE §8 — «перенос, а не
+         * прокрутка» (лента прячет тех, кто не поместился). Касание — карточка,
+         * удержание — карточки действий, как у строки. Трубки и свайпов
+         * у портрета нет: позвонить — касанием в карточке или из карточек
+         * по удержанию (там же выбор SIM), а в алфавитном списке строка
+         * этого человека с трубкой осталась.
+         */
+        item(key = "favourites_grid", contentType = "favourites_grid") {
+            FavouritePortraits(
+                favourites = favourites,
+                pickMode = env.pickForPinning,
+                onOpen = { contact ->
+                    // В режиме выбора нажатие возвращает контакт, а не открывает карточку
+                    if (env.pickForPinning) env.pickContact(contact) else env.onOpenContact(contact.id)
                 },
-                /*
-                 * Долгое нажатие на трубку — выбор SIM (1.8.0).
-                 * Номеров несколько — тот же выбор номера, что
-                 * у касания: в нём у каждого номера свои
-                 * кнопки карт.
-                 */
-                onCallLongPress = if (state.sims.size > 1) {
-                    {
-                        val numbers = contact.numbers
-                        if (numbers.size > 1) {
-                            vm.performSwipe(SwipeAction.CALL, contactAsGroup(contact)) { swipeController.close() }
-                        } else {
-                            numbers.firstOrNull()?.let {
-                                vm.chooseSim(it.value, DialerViewModel.SimAction.CALL, contact.displayName)
-                            }
-                        }
-                    }
-                } else null,
-                /*
-                 * Через performSwipe: он сам решает, нужен ли
-                 * выбор SIM, и закрывает панель перед диалогом.
-                 */
-                onSwipeCall = {
-                    vm.performSwipe(
-                        settings.swipeRight, contactAsGroup(contact)
-                    ) { swipeController.close() }
-                },
-                onSwipeSms = {
-                    vm.performSwipe(
-                        settings.swipeLeft, contactAsGroup(contact)
-                    ) { swipeController.close() }
-                },
-                startHint = startHint,
-                endHint = endHint,
-                onOpen = {
-                    // В режиме выбора нажатие возвращает номер,
-                    // а не открывает карточку: человек пришёл
-                    // сюда за одним действием
-                    if (pickForPinning) {
-                        pickContact(contact)
+                onLongPress = { contact ->
+                    if (env.pickForPinning) {
+                        env.pickContact(contact)
                     } else {
-                        onOpenContact(contact.id)
+                        env.selectedAnchorY.value = env.touchAnchor.screenY
+                        env.selectedContact.value = contact
                     }
-                },
-                // В режиме выбора долгое нажатие — тот же выбор
-                onLongPress = {
-                    if (pickForPinning) {
-                        pickContact(contact)
-                    } else {
-                        selectedAnchorY = touchAnchor.screenY
-                        selectedContact = contact
-                    }
-                },
-                pickMode = pickForPinning
+                }
             )
         }
     }
 }
+
+/** Избранные сеткой портретов: столбцов столько, сколько помещается по [PORTRAIT_CELL]. */
+@Composable
+private fun FavouritePortraits(
+    favourites: List<Contact>,
+    pickMode: Boolean,
+    onOpen: (Contact) -> Unit,
+    onLongPress: (Contact) -> Unit
+) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = FlowUi.groupInset, vertical = Space.xs)
+    ) {
+        // Крупный шрифт — ячейка шире: иначе фамилия обрезается до «Смирн…»
+        val cell = PORTRAIT_CELL * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val columns = (maxWidth / cell).toInt().coerceIn(PORTRAIT_MIN_COLUMNS, PORTRAIT_MAX_COLUMNS)
+        Column {
+            favourites.chunked(columns).forEach { line ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    line.forEach { contact ->
+                        FavouritePortrait(contact, pickMode, Modifier.weight(1f), onOpen, onLongPress)
+                    }
+                    // Неполный ряд — портреты на своих местах, а не растянуты
+                    repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FavouritePortrait(
+    contact: Contact,
+    pickMode: Boolean,
+    modifier: Modifier,
+    onOpen: (Contact) -> Unit,
+    onLongPress: (Contact) -> Unit
+) {
+    Column(
+        modifier
+            .clip(MaterialTheme.shapes.medium)
+            .combinedClickableCompat(
+                onClick = { onOpen(contact) },
+                onLongClick = { onLongPress(contact) },
+                onClickLabel = if (pickMode) null else stringResource(R.string.a11y_cards_open),
+                onLongClickLabel = if (pickMode) null else stringResource(R.string.a11y_record_actions)
+            )
+            .padding(horizontal = Space.xxs, vertical = Space.s),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        RowAvatar(contact.photoUri, size = PORTRAIT, name = contact.displayName)
+        Spacer(Modifier.height(Space.xs))
+        // Две строки: имя и фамилия целиком — по одному имени двух Анн не различить
+        Text(
+            contact.displayName,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Портрет избранного — крупнее аватара строки (40 dp), как у Google «Телефон». */
+private val PORTRAIT = 56.dp
+
+/** Ширина ячейки сетки: портрет и поля; на телефоне — 4–5 в ряд, при крупном шрифте — 3–4. */
+private val PORTRAIT_CELL = 80.dp
+private const val PORTRAIT_MIN_COLUMNS = 3
+private const val PORTRAIT_MAX_COLUMNS = 8
+
+/**
+ * БУКВА СТРОКИ СПИСКА — ДЛЯ ПЛАВАЮЩЕЙ БУКВЫ И БЕГУНКА (2.9.35, Б10).
+ *
+ * Ключи строк — как в letterSections: подпись буквы «header_А», контакт — его id.
+ * Избранные, выдача поиска и подвал буквы не имеют — null.
+ */
+internal fun letterForKey(grouped: Map<Char, List<Contact>>): (Any) -> String? {
+    val byId = HashMap<Long, Char>()
+    grouped.forEach { (letter, contacts) ->
+        if (letter != SEARCH_SECTION) contacts.forEach { byId[it.id] = letter }
+    }
+    return { key ->
+        when (key) {
+            is Long -> byId[key]?.toString()
+            is String -> key.removePrefix(LETTER_HEADER_KEY)
+                .takeIf { key.startsWith(LETTER_HEADER_KEY) && it.length == 1 && it[0] != SEARCH_SECTION }
+            else -> null
+        }
+    }
+}
+
+/** Начало ключа подписи буквы в списке. */
+private const val LETTER_HEADER_KEY = "header_"
 
 /** Разделы по буквам (перенос из ContactsScreen без правок). */
 internal fun LazyListScope.letterSections(env: ContactListEnv) {
@@ -241,7 +266,8 @@ internal fun LazyListScope.letterSections(env: ContactListEnv) {
         // Разделители показывают, где ты при прокрутке,
         // и не требуют прицеливания, в отличие от алфавитной
         // полоски сбоку
-        item(key = "header_$letter") {
+        // Выдача поиска — без подписи (Б9): порядок там по совпадению, не по алфавиту
+        if (letter != SEARCH_SECTION) item(key = LETTER_HEADER_KEY + letter) {
             LetterHeader(letter.toString())
         }
         itemsIndexed(contacts, key = { _, it -> it.id }) { index, contact ->
@@ -350,6 +376,9 @@ internal fun LazyListScope.letterSections(env: ContactListEnv) {
  * ContactSearch.matchesListQuery; буквы разделов — в порядке первого появления в списке,
  * «Ё» — под «Е» (sectionLetter). Обычная функция без Compose — её проверяет ContactGroupingTest.
  */
+/** Ключ единственного раздела выдачи поиска — без подписи буквы (Б9, 2.9.35). */
+internal const val SEARCH_SECTION = '\u0000'
+
 internal fun groupContacts(
     contacts: List<Contact>,
     contactSort: ContactSort,
@@ -404,6 +433,15 @@ internal fun groupContacts(
      * списке, а не в отфильтрованном — фильтр «Частые» сортирует
      * по числу звонков, и порядок букв сбился бы.
      */
+    /*
+     * ПОИСК — ОДНИМ СПИСКОМ, СНАЧАЛА НАЧАЛО ИМЕНИ (Б9, 2.9.35, обзор UI). Было: выдача по буквам
+     * книги — на «Ва» первой шла «Анна Смирнова» (совпала середина «Смирнова»), и подписи букв
+     * в выдаче ничего не сообщали. Теперь один раздел без подписи: начало имени → начало слова →
+     * внутри слова → организация, заметка, номер (TextFold.rank). Внутри ступени — порядок книги.
+     */
+    if (query.isNotEmpty()) {
+        return@run sortedMapOf(SEARCH_SECTION to filtered.sortedBy { TextFold.rank(it.displayName, query) })
+    }
     val letterOrder = HashMap<Char, Int>()
     shown.forEach { contact ->
         letterOrder.getOrPut(letters[contact.id] ?: '#') { letterOrder.size }

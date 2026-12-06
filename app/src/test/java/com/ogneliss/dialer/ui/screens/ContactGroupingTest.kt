@@ -58,10 +58,18 @@ class ContactGroupingTest {
     }
 
     @Test
-    fun `поиск по имени — только совпавшие, буквы те же`() {
+    fun `поиск по имени — только совпавшие, одним разделом без буквы`() {
         val grouped = group(search = "Бор")
-        assertEquals(listOf('Б'), grouped.keys.toList())
-        assertEquals("Борис Кузнецов", grouped.getValue('Б').single().displayName)
+        assertEquals(listOf(SEARCH_SECTION), grouped.keys.toList())
+        assertEquals("Борис Кузнецов", grouped.getValue(SEARCH_SECTION).single().displayName)
+    }
+
+    /** Б9 (2.9.35): «Ва» — сначала начало имени, затем начало слова, затем середина слова. */
+    @Test
+    fun `поиск — сначала начало имени, потом слова, потом середина`() {
+        val found = group(search = "ва").getValue(SEARCH_SECTION).map { it.displayName }
+        // «Василий» — начало имени, хотя в книге он последний; остальные — внутри слова, в порядке книги
+        assertEquals(listOf("Василий Орлов", "Анна Смирнова", "Ёлка Ивановна", "Елена Соколова"), found)
     }
 
     @Test

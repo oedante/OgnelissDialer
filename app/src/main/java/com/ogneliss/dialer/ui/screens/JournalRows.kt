@@ -120,7 +120,7 @@ internal fun rememberJournalRows(
      * другим сразу, и ветка «фильтра нет» отдаёт полный список,
      * не дожидаясь потока.
      */
-    val rows = remember(allRows, list, activeFilter, state.query, hiddenKeys) {
+    val shownRows = remember(allRows, list, activeFilter, state.query, hiddenKeys) {
         val shown = if (!activeFilter.isActive && state.query.isEmpty()) {
             allRows
         } else {
@@ -234,6 +234,25 @@ internal fun rememberJournalRows(
         }
     }
 
+
+    /*
+     * ОДИН ЧЕЛОВЕК — ОДНА СТРОКА В ВЫДАЧЕ (2.9.35, Б9, обзор журнала п. 8).
+     *
+     * При поиске над журналом идут найденные контакты, а ниже — найденные
+     * записи журнала. Человек, с которым были звонки, попадал в обе части:
+     * Анна и Григорий в выдаче по цифрам, Борис по «Бор» — дважды подряд.
+     * Над клавиатурой видно 4–5 строк, и дубли занимали половину из них.
+     *
+     * Убираем запись журнала, если её контакт уже показан выше: строка
+     * контакта стоит по качеству совпадения и показывает совпавший номер,
+     * а история звонков — в карточке. В журнальной части остаются номера
+     * без контакта и контакты, которые выше не попали.
+     */
+    val rows = remember(shownRows, contactRows, state.query) {
+        if (state.query.isEmpty() || contactRows.isEmpty()) return@remember shownRows
+        val shownIds = contactRows.mapNotNullTo(HashSet()) { it.contactId }
+        shownRows.filterNot { row -> row.contactId != null && row.contactId in shownIds }
+    }
 
     /*
      * ПЕРВЫЙ ЗАПУСК — ОДНА ПОДСКАЗКА О ЖЕСТАХ (2.7.0, обзор вида 15.11.2026).

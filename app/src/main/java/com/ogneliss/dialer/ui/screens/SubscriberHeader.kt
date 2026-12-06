@@ -687,52 +687,56 @@ internal fun CardHeader(
                  * под ним оператор и регион; отступ до разделов —
                  * обычный 8 dp, остальное даёт полоса раздела.
                  */
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    com.ogneliss.dialer.ui.components.RowAvatar(
-                        photoUri = null,
-                        size = 64.dp,
-                        name = title.takeIf { knownContactId != null }
-                    )
-                    Spacer(Modifier.width(Space.l))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            title,
-                            /*
-                             * titleLarge, а не headlineSmall: заголовки
-                             * экранов в приложении — titleLarge, имя
-                             * крупнее читалось бы отдельным приложением.
-                             */
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Start,
-                            // Где имя на экране: когда его нижний край уходит
-                            // под строку заголовка, имя появляется в ней
-                            modifier = Modifier.fillMaxWidth().onGloballyPositioned { coords ->
-                                nameBottomInRoot = coords.positionInRoot().y + coords.size.height
-                            }
-                        )
-                        /*
-                         * ОПЕРАТОР И РЕГИОН (1.7.0, автор: «карточка звонка
-                         * не из книги пустая»). Та же строка, что под номером
-                         * в журнале, по той же настройке «Оператор и регион».
-                         */
-                        organizationLine?.let { line ->
-                            Text(
-                                line,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.fillMaxWidth().padding(top = Space.xxs)
-                            )
-                        }
-                        headerInfoLine?.let { line ->
-                            Text(
-                                line,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.fillMaxWidth().padding(top = Space.xxs)
-                            )
-                        }
+                /*
+                 * Б24 (2.9.35, обзор UI; автор 30.11.2026: «крупные инициалы — да, фото оставить»):
+                 * без фото — круг 112 dp по центру, имя и строки под ним по центру, как в Google
+                 * Контактах. Было: круг 64 dp слева, имя справа — шапка мельче «лица» карточки
+                 * с фото. Обложка с фото не меняется.
+                 */
+                com.ogneliss.dialer.ui.components.RowAvatar(
+                    photoUri = null,
+                    size = PLAIN_HEADER_AVATAR,
+                    name = title.takeIf { knownContactId != null }
+                )
+                Spacer(Modifier.height(Space.m))
+                Text(
+                    title,
+                    /*
+                     * titleLarge, а не headlineSmall: заголовки
+                     * экранов в приложении — titleLarge, имя
+                     * крупнее читалось бы отдельным приложением.
+                     */
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                    // Где имя на экране: когда его нижний край уходит
+                    // под строку заголовка, имя появляется в ней
+                    modifier = Modifier.fillMaxWidth().onGloballyPositioned { coords ->
+                        nameBottomInRoot = coords.positionInRoot().y + coords.size.height
                     }
+                )
+                /*
+                 * ОПЕРАТОР И РЕГИОН (1.7.0, автор: «карточка звонка
+                 * не из книги пустая»). Та же строка, что под номером
+                 * в журнале, по той же настройке «Оператор и регион».
+                 */
+                organizationLine?.let { line ->
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = Space.xxs)
+                    )
+                }
+                headerInfoLine?.let { line ->
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = Space.xxs)
+                    )
                 }
 
                 Spacer(Modifier.height(Space.s))
@@ -861,3 +865,6 @@ private fun coverScrim(tone: Color, from: Float, to: Float): Brush {
  * высоты снимка, остальное — снизу.
  */
 private val COVER_FOCUS = androidx.compose.ui.BiasAlignment(0f, -0.7f)
+
+/** Б24: круг с буквами в шапке карточки без фото (2.9.35). */
+private val PLAIN_HEADER_AVATAR = 112.dp

@@ -1,0 +1,162 @@
+<ru-RU>
+• Поиск: сначала совпадение с начала имени, совпавшие цифры номера выделены, один человек — одна строка.
+• Контакты: при прокрутке — буква раздела и бегунок справа для быстрого перехода.
+• Избранные — портретами, а не строками.
+• Карточка без фото — крупные инициалы по центру.
+</ru-RU>
+<ar>
+• البحث: التطابق من بداية الاسم أولًا، وأرقام الهاتف المطابقة مميزة، وكل شخص في سطر واحد.
+• جهات الاتصال: أثناء التمرير — حرف القسم ومقبض على اليمين للانتقال السريع.
+• المفضلة — صور شخصية بدلًا من أسطر.
+• البطاقة بلا صورة — أحرف أولى كبيرة في المنتصف.
+</ar>
+<cs-CZ>
+• Hledání: nejdřív shoda od začátku jména, shodné číslice čísla zvýrazněny, každý člověk jen jednou.
+• Kontakty: při posouvání písmeno sekce a jezdec vpravo pro rychlý přesun.
+• Oblíbené jako portréty, ne řádky.
+• Karta bez fotky: velké iniciály uprostřed.
+</cs-CZ>
+<da-DK>
+• Søgning: match fra navnets start først, matchende cifre i nummeret fremhævet, hver person kun én gang.
+• Kontakter: ved rulning vises afsnittets bogstav og et greb til højre til hurtig navigation.
+• Favoritter som portrætter i stedet for rækker.
+• Kort uden foto: store initialer i midten.
+</da-DK>
+<de-DE>
+• Suche: Treffer am Namensanfang zuerst, passende Ziffern der Nummer hervorgehoben, jede Person nur einmal.
+• Kontakte: beim Scrollen Buchstabe des Abschnitts und Schieberegler rechts zum schnellen Springen.
+• Favoriten als Porträts statt Zeilen.
+• Karte ohne Foto: große Initialen in der Mitte.
+</de-DE>
+<en-US>
+• Search: matches at the start of a name come first, matching digits of the number are highlighted, each person appears once.
+• Contacts: while scrolling, the section letter and a thumb on the right for quick jumps.
+• Favourites as portraits instead of rows.
+• Card without a photo: large initials in the centre.
+</en-US>
+<es-ES>
+• Búsqueda: primero las coincidencias al inicio del nombre, los dígitos coincidentes del número resaltados, cada persona una sola vez.
+• Contactos: al desplazar, la letra de la sección y un control a la derecha para saltar rápido.
+• Favoritos como retratos en lugar de filas.
+• Ficha sin foto: iniciales grandes en el centro.
+</es-ES>
+<fi-FI>
+• Haku: nimen alusta osuvat ensin, numeron osuvat numerot korostettu, jokainen henkilö vain kerran.
+• Yhteystiedot: vierittäessä osion kirjain ja oikealla vierityskahva nopeaan siirtymiseen.
+• Suosikit muotokuvina rivien sijaan.
+• Kortti ilman kuvaa: suuret nimikirjaimet keskellä.
+</fi-FI>
+<fr-FR>
+• Recherche : d’abord les correspondances en début de nom, chiffres correspondants du numéro en gras, chaque personne une seule fois.
+• Contacts : pendant le défilement, la lettre de la section et un curseur à droite pour aller vite.
+• Favoris en portraits plutôt qu’en lignes.
+• Fiche sans photo : grandes initiales au centre.
+</fr-FR>
+<hi-IN>
+• खोज: नाम की शुरुआत से मेल पहले, नंबर के मिलते अंक हाइलाइट, हर व्यक्ति सिर्फ़ एक बार।
+• संपर्क: स्क्रॉल करते समय अनुभाग का अक्षर और जल्दी पहुँचने के लिए दाईं ओर स्लाइडर।
+• पसंदीदा पंक्तियों की जगह चित्रों में।
+• बिना फ़ोटो का कार्ड: बीच में बड़े आद्याक्षर।
+</hi-IN>
+<hu-HU>
+• Keresés: előbb a név elején lévő találatok, a szám egyező számjegyei kiemelve, mindenki csak egyszer.
+• Névjegyek: görgetéskor a szakasz betűje és jobb oldalt csúszka a gyors ugráshoz.
+• Kedvencek portrékként, nem sorokként.
+• Fotó nélküli kártya: nagy monogram középen.
+</hu-HU>
+<id>
+• Pencarian: kecocokan di awal nama lebih dulu, digit nomor yang cocok disorot, setiap orang hanya sekali.
+• Kontak: saat menggulir, huruf bagian dan penggeser di kanan untuk lompat cepat.
+• Favorit sebagai potret, bukan baris.
+• Kartu tanpa foto: inisial besar di tengah.
+</id>
+<it-IT>
+• Ricerca: prima le corrispondenze all’inizio del nome, cifre del numero corrispondenti evidenziate, ogni persona una sola volta.
+• Contatti: durante lo scorrimento, la lettera della sezione e un cursore a destra per saltare velocemente.
+• Preferiti come ritratti invece che righe.
+• Scheda senza foto: iniziali grandi al centro.
+</it-IT>
+<iw-IL>
+• חיפוש: התאמות בתחילת השם קודם, ספרות תואמות במספר מודגשות, כל אדם מופיע פעם אחת.
+• אנשי קשר: בזמן גלילה — אות המקטע וידית מימין למעבר מהיר.
+• מועדפים כדיוקנאות במקום שורות.
+• כרטיס בלי תמונה: ראשי תיבות גדולים במרכז.
+</iw-IL>
+<ja-JP>
+• 検索：名前の先頭で一致したものを先に表示、番号の一致した数字を強調、同じ人は1回だけ。
+• 連絡先：スクロール中にセクションの文字と、素早く移動できる右側のつまみを表示。
+• お気に入りは行ではなく顔写真で表示。
+• 写真のないカード：中央に大きなイニシャル。
+</ja-JP>
+<ko-KR>
+• 검색: 이름 처음부터 일치하는 결과 먼저, 번호의 일치하는 숫자 강조, 한 사람은 한 번만.
+• 연락처: 스크롤할 때 섹션 글자와 빠른 이동용 오른쪽 스크롤 막대 표시.
+• 즐겨찾기를 줄 대신 프로필 사진으로.
+• 사진 없는 카드: 가운데에 큰 이니셜.
+</ko-KR>
+<nl-NL>
+• Zoeken: eerst treffers aan het begin van de naam, overeenkomende cijfers van het nummer gemarkeerd, iedereen maar één keer.
+• Contacten: tijdens scrollen de letter van de sectie en rechts een schuifknop om snel te springen.
+• Favorieten als portretten in plaats van rijen.
+• Kaart zonder foto: grote initialen in het midden.
+</nl-NL>
+<no-NO>
+• Søk: treff i starten av navnet først, samsvarende sifre i nummeret uthevet, hver person bare én gang.
+• Kontakter: ved rulling vises bokstaven for delen og et grep til høyre for raske hopp.
+• Favoritter som portretter i stedet for rader.
+• Kort uten bilde: store initialer i midten.
+</no-NO>
+<pl-PL>
+• Wyszukiwanie: najpierw dopasowania od początku imienia, pasujące cyfry numeru wyróżnione, każda osoba tylko raz.
+• Kontakty: podczas przewijania litera sekcji i suwak po prawej do szybkiego przeskoku.
+• Ulubione jako portrety zamiast wierszy.
+• Karta bez zdjęcia: duże inicjały na środku.
+</pl-PL>
+<pt-BR>
+• Busca: primeiro as correspondências no início do nome, dígitos correspondentes do número destacados, cada pessoa só uma vez.
+• Contatos: ao rolar, a letra da seção e um controle à direita para pular rápido.
+• Favoritos como retratos em vez de linhas.
+• Cartão sem foto: iniciais grandes no centro.
+</pt-BR>
+<ro>
+• Căutare: întâi potrivirile de la începutul numelui, cifrele potrivite ale numărului evidențiate, fiecare persoană o singură dată.
+• Contacte: la derulare, litera secțiunii și un cursor în dreapta pentru salt rapid.
+• Favoriți ca portrete, nu rânduri.
+• Fișă fără fotografie: inițiale mari în centru.
+</ro>
+<sk>
+• Hľadanie: najprv zhoda od začiatku mena, zhodné číslice čísla zvýraznené, každý človek len raz.
+• Kontakty: pri posúvaní písmeno sekcie a posúvač vpravo na rýchly presun.
+• Obľúbené ako portréty, nie riadky.
+• Karta bez fotky: veľké iniciály v strede.
+</sk>
+<sv-SE>
+• Sökning: träffar i början av namnet först, matchande siffror i numret markerade, varje person bara en gång.
+• Kontakter: vid rullning visas avsnittets bokstav och ett reglage till höger för snabba hopp.
+• Favoriter som porträtt i stället för rader.
+• Kort utan foto: stora initialer i mitten.
+</sv-SE>
+<th>
+• ค้นหา: แสดงที่ตรงกับต้นชื่อก่อน ไฮไลต์ตัวเลขที่ตรงกันในเบอร์ และแต่ละคนแสดงครั้งเดียว
+• รายชื่อ: ขณะเลื่อนจะแสดงตัวอักษรของหมวดและแถบเลื่อนด้านขวาเพื่อข้ามอย่างรวดเร็ว
+• รายการโปรดแสดงเป็นรูปภาพแทนแถว
+• การ์ดที่ไม่มีรูป: ตัวย่อชื่อขนาดใหญ่ตรงกลาง
+</th>
+<tr-TR>
+• Arama: önce adın başındaki eşleşmeler, numaradaki eşleşen rakamlar vurgulu, her kişi yalnızca bir kez.
+• Kişiler: kaydırırken bölüm harfi ve hızlı geçiş için sağda kaydırma tutamacı.
+• Favoriler satır yerine portre olarak.
+• Fotoğrafsız kart: ortada büyük baş harfler.
+</tr-TR>
+<vi>
+• Tìm kiếm: kết quả khớp từ đầu tên lên trước, chữ số khớp của số được tô đậm, mỗi người chỉ một lần.
+• Danh bạ: khi cuộn có chữ cái của mục và thanh kéo bên phải để chuyển nhanh.
+• Mục yêu thích hiển thị bằng ảnh chân dung thay vì hàng.
+• Thẻ không có ảnh: chữ cái đầu lớn ở giữa.
+</vi>
+<zh-CN>
+• 搜索：名字开头匹配的排在前面，号码中匹配的数字加粗，每人只显示一次。
+• 联系人：滚动时显示分组字母，右侧滑块可快速跳转。
+• 收藏以头像而非列表行显示。
+• 无照片的名片：中间显示大号首字母。
+</zh-CN>

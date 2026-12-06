@@ -9,6 +9,8 @@ import com.ogneliss.dialer.settings.ContactSort
 import com.ogneliss.dialer.data.ContactNames
 import com.ogneliss.dialer.ui.components.SectionBand
 import com.ogneliss.dialer.ui.theme.Space
+import com.ogneliss.dialer.ui.components.FloatingDatePill
+import com.ogneliss.dialer.ui.components.LetterFastScroll
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
@@ -820,12 +822,40 @@ fun ContactsScreen(
                     Spacer(Modifier.height(if (settings[SwitchSetting.FAKE_CALL_BUTTON]) FAB_CLEARANCE else Space.xxl))
                 }
             }
-            // «Наверх» — при прокрутке вверх далеко от начала (1.5.7)
+            /*
+             * БУКВА И БЕГУНОК ПРИ ПРОКРУТКЕ (2.9.35, Б10, обзор контактов П2-4).
+             *
+             * Сверху по центру — буква раздела у верхнего края, тот же приём,
+             * что плавающая дата журнала (FloatingDatePill). Справа — бегунок
+             * с пузырём буквы (LetterFastScroll): тянуть его быстрее, чем
+             * листать сотни строк. Оба — только пока листают.
+             */
+            val letterOf = remember(grouped) { letterForKey(grouped) }
+            FloatingDatePill(
+                listState = listState,
+                labelForKey = letterOf,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = Space.s)
+            )
+            LetterFastScroll(
+                listState = listState,
+                labelForKey = letterOf,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    // Ниже — кнопка псевдозвонка: бегунок до неё не доходит
+                    .padding(
+                        top = Space.s,
+                        bottom = if (settings[SwitchSetting.FAKE_CALL_BUTTON]) FAB_CLEARANCE else Space.s
+                    )
+            )
+            // «Наверх» — при прокрутке вверх далеко от начала (1.5.7);
+            // 2.9.35: под плавающей буквой, как в журнале под датой
             ScrollToTopPill(
                 listState,
                 Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = Space.s)
+                    .padding(top = Space.xxl + Space.m)
             )
             }
         }
