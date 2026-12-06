@@ -729,13 +729,6 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     }
     suspend fun setSmsFolders(v: String) = edit("sms_folders", "…") { it[PrefsKeys.SMS_FOLDERS] = v }
 
-    /** Папки журнала и контактов в «Меню»: порядок и показ (2.5.0, разбор в FolderOrder). */
-    val journalFolders: Flow<String?> = data.map { it[PrefsKeys.JOURNAL_FOLDERS] }
-    val contactFolders: Flow<String?> = data.map { it[PrefsKeys.CONTACT_FOLDERS] }
-
-    suspend fun setJournalFolders(v: String) = edit("journal_folders", "…") { it[PrefsKeys.JOURNAL_FOLDERS] = v }
-
-    suspend fun setContactFolders(v: String) = edit("contact_folders", "…") { it[PrefsKeys.CONTACT_FOLDERS] = v }
     suspend fun setSmsOtpCleanup(v: OtpCleanup) {
         edit("sms_otp_cleanup", v.name) { it[PrefsKeys.SMS_OTP_CLEANUP] = v.name }
         com.ogneliss.dialer.sms.SmsSettings.putInt(context, com.ogneliss.dialer.sms.SmsSettings.KEY_OTP_HOURS, v.hours)

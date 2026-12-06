@@ -1019,7 +1019,6 @@
     <string name="widget_pinned_label">Angeheftet</string>
     <string name="widget_pinned_description">Angeheftete Nummern mit einem Tippen anrufen</string>
     <string name="widget_pinned_call">%1$s anrufen</string>
-    <string name="sms_folders_edit">Ordner anpassen</string>
     <string name="settings_font_scale">Schriftgröße</string>
     <string name="settings_value_percent">%1$s · %2$d %%</string>
     <string name="ui_scale_85" formatted="false">85 %</string>
@@ -1029,7 +1028,6 @@
     <string name="journal_folder_missed">Verpasst</string>
     <string name="journal_folder_incoming">Eingehend</string>
     <string name="journal_folder_outgoing">Ausgehend</string>
-    <string name="contacts_folder_all">Alle Kontakte</string>
     <string name="settings_incoming_banner_text_shell">Auf diesem Telefon kann das System das Banner blockieren. Erlauben Sie der App beim Einschalten Pop-up-Benachrichtigungen (Banner) in den Benachrichtigungseinstellungen. Erscheint das Banner nicht, schalten Sie dies aus: Anrufe öffnen sich im Vollbild</string>
     <string name="swipe_hint_text">Zeile nach rechts wischen – %1$s, nach links – %2$s. Bis zum Ende ziehen und loslassen</string>
     <string name="swipe_hint_ok">Verstanden</string>
@@ -1043,8 +1041,6 @@
     <string name="shortcut_sms_label">SMS an %1$s</string>
     <string name="settings_vibrate_on_connect">Vibrieren bei Annahme</string>
     <string name="settings_vibrate_on_connect_text">Kurze Vibration, wenn der Angerufene abnimmt</string>
-    <string name="journal_folders_title">Ordner der Anrufliste</string>
-    <string name="contact_folders_title">Kontaktordner</string>
     <string name="call_photo_width">Volle Breite</string>
     <string name="settings_section_icons">Eigene Symbole für SMS und Kontakte</string>
     <string name="settings_section_icons_text">Symbole in der App-Liste, für Dock oder Ordner</string>

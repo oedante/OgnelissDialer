@@ -65,8 +65,6 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
         ListDetailHost(vm = vm, nav = nav) { openCard ->
             MainDialerScreen(
                 vm = vm,
-                // Папки журнала: порядок и показ (2.5.0)
-                onOpenFolders = { nav.navigate("journal_folders") },
                 prefilledNumber = prefilledNumber,
                 prefillToken = prefillToken,
                 openDialpad = openDialpad,
@@ -138,8 +136,6 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
         ContactsScreen(
             vm = vm,
             onOpenNotes = { openSection(MainSection.NOTES) },
-            // Папки контактов: порядок и показ (2.5.0)
-            onOpenFolders = { nav.navigate("contact_folders") },
             // «Мой контакт» из меню (2.4.0) — своя карточка, как из журнала
             onOpenOwnCard = { openCard(com.ogneliss.dialer.ui.screens.OWN_CARD_KEY) },
             // Псевдозвонок с экрана контактов запускается сразу,
@@ -268,8 +264,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             // 2.2.0: найденное поиском сообщение — переписка, прокрученная к нему
             onOpenMessage = { address, key ->
                 nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(address, null, null, key).route())
-            },
-            onOpenFolders = { nav.navigate("sms_folders") }
+            }
         )
     }
 
@@ -303,7 +298,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                 val dialer by vm.state.collectAsStateWithLifecycle()
                 val pinnedSms by vm.smsPinned.collectAsStateWithLifecycle()
                 val group = androidx.compose.runtime.remember(address, dialer.contacts) {
-                    com.ogneliss.dialer.ui.conversation.threadAsGroup(address, dialer.contacts)
+                    com.ogneliss.dialer.ui.conversation.threadAsGroupInBook(address, dialer.contacts)
                 }
                 com.ogneliss.dialer.ui.screens.RecordActionCards(
                     group = group,

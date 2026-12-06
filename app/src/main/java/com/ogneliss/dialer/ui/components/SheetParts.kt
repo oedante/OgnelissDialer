@@ -237,7 +237,12 @@ fun SheetChoiceRow(
     supporting: String? = null,
     labelFont: androidx.compose.ui.text.font.FontFamily? = null,
     /** Образец перед подписью (кружок цвета темы, 2.7.0); null — только подпись. */
-    swatch: (@Composable () -> Unit)? = null
+    swatch: (@Composable () -> Unit)? = null,
+    /**
+     * Число справа (2.9.36): непрочитанные в папке SMS — как было у папок в «Меню».
+     * 0 — без числа: всего строк человеку не нужно, только то, что требует внимания.
+     */
+    count: Int = 0
 ) {
     ListItem(
         leadingContent = { androidx.compose.material3.RadioButton(selected = selected, onClick = null) },
@@ -265,6 +270,15 @@ fun SheetChoiceRow(
                 )
             }
         },
+        trailingContent = if (count > 0) {
+            {
+                Text(
+                    count.toString(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        } else null,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier
             .heightIn(min = Dimens.MIN_TOUCH_TARGET)

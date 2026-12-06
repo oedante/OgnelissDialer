@@ -166,7 +166,11 @@ internal object PrefsKeys {
     val SMS_UNDO_SEND = stringPreferencesKey("sms_undo_send")
     val SMS_OTP_CLEANUP = stringPreferencesKey("sms_otp_cleanup")
     val SMS_FOLDERS = stringPreferencesKey("sms_folders")
-    /** Порядок и показ папок журнала и контактов (2.5.0, FolderOrder) — формат как у SMS. */
+    /**
+     * Порядок и показ папок журнала и контактов (2.5.0, FolderOrder). С 2.9.36 не читаются:
+     * «Папок» в меню нет. Ключи оставлены — имя не должно достаться новой настройке,
+     * у кого-то в хранилище старое значение.
+     */
     val JOURNAL_FOLDERS = stringPreferencesKey("journal_folders")
     val CONTACT_FOLDERS = stringPreferencesKey("contact_folders")
     val NOTES_RETENTION = stringPreferencesKey("notes_retention")

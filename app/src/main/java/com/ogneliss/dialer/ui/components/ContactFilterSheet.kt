@@ -51,17 +51,24 @@ fun ContactFilterSheet(
      * отличается от остальных.
      */
     SingleChoiceSheet(
-        options = listOf(
-            ContactFilter.ALL to R.string.contacts_all,
-            ContactFilter.FAVOURITES to R.string.contacts_favourites,
-            ContactFilter.FREQUENT to R.string.contacts_filter_frequent,
-            ContactFilter.STALE_HALF_YEAR to R.string.contacts_filter_half_year,
-            ContactFilter.STALE_YEAR to R.string.contacts_filter_year,
-            ContactFilter.WITH_NOTE to R.string.filter_with_note,
-            ContactFilter.WITH_REMINDER to R.string.filter_with_reminder
-        ),
+        options = CONTACT_FILTER_OPTIONS,
         current = current,
         onSelect = onSelect,
         onDismiss = onDismiss
     )
 }
+
+/**
+ * Отборы контактов и их подписи — шторка «Фильтры» и название открытого отбора в шапке раздела.
+ * Одним списком (2.9.36): до того в ContactsScreen был свой список «папок» меню
+ * с теми же подписями — два списка одного и того же.
+ */
+internal val CONTACT_FILTER_OPTIONS: List<Pair<ContactFilter, Int>> = listOf(
+    ContactFilter.ALL to R.string.contacts_all,
+    ContactFilter.FAVOURITES to R.string.contacts_favourites,
+    ContactFilter.FREQUENT to R.string.contacts_filter_frequent,
+    ContactFilter.STALE_HALF_YEAR to R.string.contacts_filter_half_year,
+    ContactFilter.STALE_YEAR to R.string.contacts_filter_year,
+    ContactFilter.WITH_NOTE to R.string.filter_with_note,
+    ContactFilter.WITH_REMINDER to R.string.filter_with_reminder
+)

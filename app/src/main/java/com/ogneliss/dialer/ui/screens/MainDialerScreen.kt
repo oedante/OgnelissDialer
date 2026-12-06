@@ -2,8 +2,6 @@ package com.ogneliss.dialer.ui.screens
 
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.data.JournalFolder
-import com.ogneliss.dialer.ui.components.MenuFolder
-import com.ogneliss.dialer.ui.components.MenuFolderRows
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import com.ogneliss.dialer.ui.components.TopBarMenuItem
 import com.ogneliss.dialer.ui.components.scrollEdgeFade
@@ -120,8 +118,6 @@ fun MainDialerScreen(
     onOpenBlockLists: () -> Unit,
     /** Архив журнала — «Ещё» → «Архив» (2.1.0). */
     onOpenArchive: () -> Unit = {},
-    /** Порядок и показ папок журнала (2.5.0) — значок справа от «ПАПКИ» в «Меню». */
-    onOpenFolders: () -> Unit = {},
     /** «Закреплённые» — при полном списке закреплённых (2.1.0, RecordActionCards). */
     onOpenPinned: () -> Unit = {}
 ) {
@@ -862,44 +858,16 @@ fun MainDialerScreen(
                     onContacts = { menuOpen = false; onOpenSection(MainSection.CONTACTS) },
                     onHelp = { menuOpen = false; onOpenHelp() },
                     /*
-                     * «Папки» журнала (2.2.2) — как папки в меню почты и SMS:
-                     * готовые наборы фильтра (JournalFolder) и «Архив».
-                     * Свой набор условий из «Фильтров» папкой не считается —
-                     * тогда в списке ничего не выделено.
+                     * «ПАПОК» ЖУРНАЛА БОЛЬШЕ НЕТ (2.9.36; автор, 06.12.2026: «уберём раздел
+                     * „Папки“ — они полностью дублируют фильтры»). Были с 2.2.2: пропущенные,
+                     * входящие, исходящие, ждут ответа, неизвестные — те же отборы, что
+                     * в «Фильтрах». Открытый отбор по-прежнему назван в шапке (JournalFolder).
+                     * «Архив», бывший последней папкой, — строкой «Инструментов».
                      */
-                    header = {
-                        val current = JournalFolder.of(activeFilter)
-                        /*
-                         * ПАПКИ ЖУРНАЛА (2.5.0, автор: «почему в разделе Папки находятся
-                         * фильтры?» и «почему настройки панели только в SMS?»). Только
-                         * папки — виды вызовов в порядке и показе из настроек
-                         * (FolderOrder, значок справа от «ПАПКИ») — и «Архив»
-                         * последним. «Фильтры» (свой набор условий) — не папка: кнопкой
-                         * рядом с поиском внизу меню (onFilters).
-                         */
-                        val raw by vm.prefs.journalFolders.collectAsStateWithLifecycle(null)
-                        val shown = remember(raw) {
-                            FolderOrder.visible(raw, JournalFolder.entries.map { it.name }, JournalFolder.ALL.name)
-                                .mapNotNull { name -> JournalFolder.entries.firstOrNull { it.name == name } }
-                        }
-                        MenuFolderRows(
-                            title = stringResource(R.string.settings_sms_folders),
-                            folders = shown.map { f ->
-                                MenuFolder(journalFolderIcon(f), stringResource(journalFolderLabel(f)), selected = f == current) {
-                                    menuOpen = false
-                                    vm.setFilter(f.filter())
-                                }
-                            } + MenuFolder(OgnelissIcons.Archive, stringResource(R.string.archive_title)) {
-                                menuOpen = false
-                                onOpenArchive()
-                            },
-                            onEdit = { menuOpen = false; onOpenFolders() },
-                            editLabel = stringResource(R.string.sms_folders_edit)
-                        )
-                    },
-                    // Свой набор условий — кнопкой у поиска, с числом условий (2.5.0)
+                    onArchive = { menuOpen = false; onOpenArchive() },
+                    // Набор условий — кнопкой у поиска, с числом условий (2.5.0)
                     onFilters = { menuOpen = false; filtersOpen = true },
-                    filtersCount = if (activeFilter.isActive && JournalFolder.of(activeFilter) == null) activeFilter.activeCount else 0,
+                    filtersCount = if (activeFilter.isActive) activeFilter.activeCount else 0,
                     onSearch = { menuOpen = false; startSearch() }
                 )
             }
@@ -992,8 +960,8 @@ fun MainDialerScreen(
                         if (selection.isActive) OgnelissIcons.Close else OgnelissIcons.Checklist,
                         stringResource(if (selection.isActive) R.string.selection_exit else R.string.selection_start)
                     ) { if (selection.isActive) selection.clear() else selection.startEmpty() },
-                    // «Архив» — только папкой в «Меню» (2.4.0, автор: «оставим только
-                    // в панели»): одно место для одного перехода
+                    // «Архив» — только в «Меню» (2.4.0, автор: «оставим только в панели»):
+                    // одно место для одного перехода; с 2.9.36 — строкой «Инструментов»
                     // Только после подтверждения: очистка необратима и стирает
                     // и системный журнал (разбор у confirmClearLog)
                     TopBarMenuItem(

@@ -1,8 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
 import com.ogneliss.dialer.settings.SwitchSetting
-import com.ogneliss.dialer.ui.components.MenuFolder
-import com.ogneliss.dialer.ui.components.MenuFolderRows
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import com.ogneliss.dialer.ui.components.scrollEdgeFade
 import com.ogneliss.dialer.settings.ContactSort
@@ -32,7 +30,6 @@ import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
-import com.ogneliss.dialer.ui.components.FolderOrder
 import com.ogneliss.dialer.data.CallLogGroup
 import com.ogneliss.dialer.data.CallType
 import com.ogneliss.dialer.data.Contact
@@ -128,9 +125,7 @@ fun ContactsScreen(
     /** «Закреплённые» — при полном списке закреплённых (2.1.0, RecordActionCards). */
     onOpenPinned: () -> Unit = {},
     /** Своя карточка — «Мой контакт» в меню (2.4.0, как в журнале). */
-    onOpenOwnCard: () -> Unit = {},
-    /** Порядок и показ папок контактов (2.5.0) — значок справа от «ПАПКИ» в «Меню». */
-    onOpenFolders: () -> Unit = {}
+    onOpenOwnCard: () -> Unit = {}
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     // «Мой контакт» в меню — как в журнале и SMS (2.4.0)
@@ -576,11 +571,12 @@ fun ContactsScreen(
             if (!pickForPinning) SectionTopBar(
                 // Открыт отбор («Избранные», «С заметкой»…) — его название, раздел — строкой ниже
                 title = stringResource(
-                    CONTACT_FOLDERS.firstOrNull { it.first == contactFilter && contactFilter != ContactFilter.ALL }?.second
+                    com.ogneliss.dialer.ui.components.CONTACT_FILTER_OPTIONS
+                        .firstOrNull { it.first == contactFilter && contactFilter != ContactFilter.ALL }?.second
                         ?: R.string.nav_contacts
                 ),
                 subtitle = if (contactFilter != ContactFilter.ALL) stringResource(R.string.nav_contacts) else null,
-                // Поиск — в меню, отборы — папками в меню (2.4.0).
+                // Поиск и отборы — в меню (2.4.0; отборы с 2.9.36 — кнопкой «Фильтры»).
                 // 2.9.2: «Меню» и в «⋮» — его можно убрать с панели (PanelSlots)
                 onOpenMenu = { menuOpen = true }
             )
@@ -675,26 +671,13 @@ fun ContactsScreen(
                             // 2.9.2: «SMS» строкой меню, если её убрали с панели
                             onMessages = { menuOpen = false; onOpenSection(MainSection.MESSAGES) },
                             onHelp = { menuOpen = false; onOpenHelp() },
-                            // «Папки» контактов (2.2.2) — как папки в меню почты: те же отборы, что в «Фильтре».
-                            // 2.5.0: порядок и показ — из настроек, значок справа от «ПАПКИ» (FolderOrder)
-                            header = {
-                                val raw by vm.prefs.contactFolders.collectAsStateWithLifecycle(null)
-                                val shown = remember(raw) {
-                                    val names = FolderOrder.visible(raw, CONTACT_FOLDERS.map { it.first.name }, ContactFilter.ALL.name)
-                                    names.mapNotNull { name -> CONTACT_FOLDERS.firstOrNull { it.first.name == name } }
-                                }
-                                MenuFolderRows(
-                                    title = stringResource(R.string.settings_sms_folders),
-                                    folders = shown.map { (filter, labelRes, icon) ->
-                                        MenuFolder(icon, stringResource(labelRes), selected = filter == contactFilter) {
-                                            menuOpen = false
-                                            contactFilter = filter
-                                        }
-                                    },
-                                    onEdit = { menuOpen = false; onOpenFolders() },
-                                    editLabel = stringResource(R.string.sms_folders_edit)
-                                )
-                            },
+                            /*
+                             * Отборы — кнопкой «Фильтры» у поиска (2.9.36). Были «Папками» меню
+                             * (2.2.2–2.9.35) — те же варианты, что в шторке ContactFilterSheet; автор,
+                             * 06.12.2026: «уберём раздел „Папки“ — они полностью дублируют фильтры».
+                             */
+                            onFilters = { menuOpen = false; contactFiltersOpen = true },
+                            filtersCount = if (contactFilter != ContactFilter.ALL) 1 else 0,
                             onSearch = { menuOpen = false; searching = true },
                             // 2.1.0: значок «Контакты» на главный экран (SectionWidgets)
                             onPinToHome = pinToHome
@@ -948,18 +931,3 @@ internal fun contactAsGroup(contact: Contact): CallLogGroup {
         subscriptionLabel = null, subscriptionId = null
     )
 }
-
-/**
- * «Папки» контактов в меню (2.2.2): отбор, подпись и значок. Те же отборы
- * и подписи, что в окне «Фильтр» (ContactFilterSheet), — одно и то же,
- * двумя входами: из шапки и из меню, как папки и фильтр в почте.
- */
-internal val CONTACT_FOLDERS: List<Triple<ContactFilter, Int, androidx.compose.ui.graphics.vector.ImageVector>> = listOf(
-    Triple(ContactFilter.ALL, R.string.contacts_folder_all, OgnelissIcons.Contacts),
-    Triple(ContactFilter.FAVOURITES, R.string.contacts_favourites, OgnelissIcons.Star),
-    Triple(ContactFilter.FREQUENT, R.string.contacts_filter_frequent, OgnelissIcons.History),
-    Triple(ContactFilter.STALE_HALF_YEAR, R.string.contacts_filter_half_year, OgnelissIcons.Schedule),
-    Triple(ContactFilter.STALE_YEAR, R.string.contacts_filter_year, OgnelissIcons.CalendarMonth),
-    Triple(ContactFilter.WITH_NOTE, R.string.filter_with_note, OgnelissIcons.StickyNote2),
-    Triple(ContactFilter.WITH_REMINDER, R.string.filter_with_reminder, OgnelissIcons.Alarm)
-)

@@ -1028,7 +1028,6 @@
     <string name="widget_pinned_label">Закреплённые</string>
     <string name="widget_pinned_description">Звонок закреплённым в одно касание</string>
     <string name="widget_pinned_call">Позвонить: %1$s</string>
-    <string name="sms_folders_edit">Настроить папки</string>
     <string name="settings_font_scale">Размер шрифта</string>
     <string name="settings_value_percent">%1$s · %2$d %%</string>
     <string name="ui_scale_85" formatted="false">85 %</string>
@@ -1038,7 +1037,6 @@
     <string name="journal_folder_missed">Пропущенные</string>
     <string name="journal_folder_incoming">Входящие</string>
     <string name="journal_folder_outgoing">Исходящие</string>
-    <string name="contacts_folder_all">Все контакты</string>
     <string name="settings_incoming_banner_text_shell">На этом телефоне плашку может не пропустить прошивка. Включая, разрешите приложению всплывающие уведомления (баннеры) в настройках уведомлений телефона. Плашка не появляется — выключите: входящий будет на весь экран</string>
     <string name="swipe_hint_text">Проведите по строке вправо — %1$s, влево — %2$s. Доведите до конца и отпустите</string>
     <string name="swipe_hint_ok">Понятно</string>
@@ -1052,8 +1050,6 @@
     <string name="shortcut_sms_label">SMS: %1$s</string>
     <string name="settings_vibrate_on_connect">Вибрация при ответе</string>
     <string name="settings_vibrate_on_connect_text">Короткая вибрация, когда собеседник снял трубку</string>
-    <string name="journal_folders_title">Папки журнала</string>
-    <string name="contact_folders_title">Папки контактов</string>
     <string name="call_photo_width">По ширине экрана</string>
     <string name="settings_section_icons">Отдельные значки «SMS» и «Контакты»</string>
     <string name="settings_section_icons_text">Значки в списке приложений — в нижний ряд или в папку</string>

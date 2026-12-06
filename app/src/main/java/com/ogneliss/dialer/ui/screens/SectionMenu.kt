@@ -1,6 +1,5 @@
 package com.ogneliss.dialer.ui.screens
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,8 +42,13 @@ internal fun SectionMenu(
     /** Раздел, чьё это меню: его строки в «Инструментах» нет (2.9.3). */
     current: MainSection,
     onSearch: (() -> Unit)?,
-    /** Свои «папки» раздела над инструментами (отбор напоминаний по сроку); null — нет. */
-    header: (@Composable ColumnScope.() -> Unit)? = null
+    /**
+     * «Фильтры» у поиска (отбор напоминаний по сроку, 2.9.36; был «Папками» над
+     * инструментами). null — кнопки нет (заметки).
+     */
+    onFilters: (() -> Unit)? = null,
+    /** 1 — открыт отбор (метка на кнопке), 0 — «Все». */
+    filtersCount: Int = 0
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settingsState.collectAsStateWithLifecycle()
@@ -74,7 +78,8 @@ internal fun SectionMenu(
         onMessages = { onDismiss(); links.onOpenSection(MainSection.MESSAGES) },
         onContacts = { onDismiss(); links.onOpenSection(MainSection.CONTACTS) },
         onHelp = { onDismiss(); links.onOpenHelp() },
-        header = header,
-        onSearch = onSearch?.let { search -> { onDismiss(); search() } }
+        onSearch = onSearch?.let { search -> { onDismiss(); search() } },
+        onFilters = onFilters?.let { open -> { onDismiss(); open() } },
+        filtersCount = filtersCount
     )
 }

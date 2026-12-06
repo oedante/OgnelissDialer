@@ -59,10 +59,10 @@ import androidx.compose.ui.text.withStyle
  * Автор, 11.11.2026: «за референс UI возьмём Ogneliss Mail… чтобы эти два
  * приложения были полностью похожи по UI и организации элементов и данных».
  * В почте правая кнопка нижней панели — «Меню»: панель выезжает справа,
- * сверху — «Папки» списком, ниже — «Избранное» плитками. Здесь то же:
- * • [header] — «Папки» раздела SMS (в журнале и контактах папок нет);
- * • плитки — «Инструменты» и «Приложение», прижаты к низу: под большим
- *   пальцем, как «Избранное» в почте.
+ * сверху — «Папки» списком, ниже — «Избранное» плитками. Здесь было то же,
+ * но с 2.9.36 «Папок» в меню нет (автор, 06.12.2026: «уберём раздел „Папки“ —
+ * они полностью дублируют фильтры»): отбор списка — кнопкой «Фильтры» у поиска
+ * во всех разделах, «Архив» — строкой «Инструментов» ([onArchive]).
  *
  * Было (2.1.0–2.2.0): шторка снизу с тремя группами плиток. Группа «Список»
  * (поиск, фильтры, выбор, архив, очистка журнала) переехала в шапку раздела
@@ -104,20 +104,24 @@ internal fun OverflowMenu(
      * widget/SectionWidgets. null — пункта нет (журнал; лаунчер не умеет).
      */
     onPinToHome: (() -> Unit)? = null,
-    /** Своё над плитками (2.2.0): «Папки» раздела SMS. null — только плитки. */
-    header: (@Composable ColumnScope.() -> Unit)? = null,
+    /**
+     * «Архив» раздела (журнал, SMS) — последней строкой «Инструментов» (2.9.36). Был
+     * папкой «Архив» в «Папках» (2.4.0, автор: «оставим только в панели»); «Папок» больше
+     * нет, а вход в архив в панели остаётся. null — строки нет.
+     */
+    onArchive: (() -> Unit)? = null,
     /**
      * «Поиск» — строкой-пилюлей в самом верху панели (2.4.0, автор: «перенесём
      * в боковую панель поиск»). Было: значок в шапке раздела. null — нет.
      */
     onSearch: (() -> Unit)? = null,
     /**
-     * «Фильтры» — кнопкой у поиска внизу (2.5.0, автор: «почему в разделе Папки
-     * находятся фильтры?»): свой набор условий — не папка. null — нет (у SMS
-     * и контактов своих фильтров нет: их отборы — сами папки).
+     * «Фильтры» — кнопкой у поиска (2.5.0, тогда только в журнале). С 2.9.36 — во всех
+     * разделах со списком: отборы контактов, папки SMS и срок напоминаний, бывшие
+     * «Папками» меню, открываются шторкой выбора отсюда. null — кнопки нет.
      */
     onFilters: (() -> Unit)? = null,
-    /** Сколько условий фильтра включено — число на кнопке; 0 — без числа. */
+    /** Сколько условий фильтра включено — число на кнопке; 0 — без числа (выбран «Все»). */
     filtersCount: Int = 0
 ) {
     /*
@@ -147,6 +151,7 @@ internal fun OverflowMenu(
     )
     val settingsLabel = stringResource(R.string.nav_settings)
     val helpLabel = stringResource(R.string.faq_title)
+    val archive = onArchive?.let { MenuFolder(OgnelissIcons.Archive, stringResource(R.string.archive_title), onClick = it) }
 
     // Разделы справа (2.9.6): «Меню» — кнопка в шапке, и панель выезжает сверху, от неё
     EndDrawer(onDismiss = onDismiss, fromTop = com.ogneliss.dialer.ui.components.LocalSideRail.current != null) {
@@ -156,11 +161,8 @@ internal fun OverflowMenu(
          * надо перенести вниз», «почему настройки панели только в SMS?», «вид
          * отличается от остального приложения».
          *
-         * Сверху вниз:
-         * • «Папки» — только папки; значок «Настроить папки» — у всех трёх
-         *   разделов (порядок и показ: SMS — SmsFoldersScreen, журнал и
-         *   контакты — MenuFoldersScreen);
-         * • «Инструменты» — строками, как папки (были белые плитки, каких
+         * Сверху вниз (с 2.9.36 — без «Папок», разбор у OverflowMenu):
+         * • «Инструменты» — строками (были белые плитки, каких
          *   в приложении больше нигде нет);
          * • внизу, у большого пальца и кнопки «Меню», — приложение: настройки,
          *   справка, тема, значок на главный экран — значками с подписью, как
@@ -197,8 +199,10 @@ internal fun OverflowMenu(
                     }
                 }
             }
+            // «Архив» — последним: не инструмент из настройки порядка, а вход раздела (2.9.36)
+            archive?.let(::add)
         }
-        // Значок «настроить» у «Инструментов» — как у «Папок» (корень даёт переход)
+        // Значок «настроить» у «Инструментов» (корень даёт переход)
         val openTools = LocalOpenMenuTools.current
         // Разделы справа (2.9.6): пункты «⋮» шапки — частью «Действия», меню — сверху
         val listActions = sideRail?.listActions.orEmpty()
@@ -238,6 +242,18 @@ internal fun OverflowMenu(
         // В режиме колонки справа «Мой контакт» — на самой колонке (2.9.8), в меню не повторяем
         val showOwn = sideRail == null && onOwnNumber != null &&
             MenuTool.OWN_CONTACT in MenuTool.visible(settings.menuTools)
+        /*
+         * НЕ ПОМЕЩАЕТСЯ — ТЕСНЕЕ (2.9.36, автор: «правая панель не помещается»). Если содержимое
+         * листается, меню один раз переходит в тесный вид (LocalMenuCompact: подписи 32 dp,
+         * строки 44 dp, шапка и поиск с меньшими полями). Обратно не возвращается, пока открыто:
+         * иначе, поместившись, оно снова стало бы просторным и не поместилось бы — дрожало бы.
+         */
+        val menuScroll = rememberScrollState()
+        var compact by remember { mutableStateOf(false) }
+        LaunchedEffect(menuScroll.maxValue) { if (menuScroll.maxValue > 0) compact = true }
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.ogneliss.dialer.ui.components.LocalMenuCompact provides compact
+        ) {
         Column(Modifier.fillMaxWidth()) {
             if (showOwn && onOwnNumber != null) {
                 OwnContactHeader(ownNumber, ownPhotoUri) { onDismiss(); onOwnNumber() }
@@ -252,23 +268,21 @@ internal fun OverflowMenu(
                     if (onFilters != null) FiltersButton(filtersCount, onFilters)
                 }
             }
-            Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())) {
-                if (header != null) header()
+            Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(menuScroll)) {
                 /*
                  * «Действия» (2.9.6): в режиме колонки справа «⋮» шапки объединён
                  * с «Меню» (автор: «кнопку меню перенести наверх и объединить с
-                 * „Ещё“») — его пункты здесь, после папок. Пункт закрывает меню.
+                 * „Ещё“») — его пункты здесь, первыми. Пункт закрывает меню.
+                 * «Инструментов» в меню тогда нет (они на колонке) — «Архив» здесь же.
                  */
-                if (listActions.isNotEmpty()) {
-                    MenuActionRows(
-                        stringResource(R.string.menu_section_actions),
-                        listActions.map { item ->
-                            MenuFolder(item.icon, item.label, destructive = item.destructive) {
-                                onDismiss()
-                                item.onClick()
-                            }
-                        }
-                    )
+                val actions = listActions.map { item ->
+                    MenuFolder(item.icon, item.label, destructive = item.destructive) {
+                        onDismiss()
+                        item.onClick()
+                    }
+                } + listOfNotNull(archive.takeIf { sideRail != null })
+                if (actions.isNotEmpty()) {
+                    MenuActionRows(stringResource(R.string.menu_section_actions), actions)
                 }
                 // Разделы справа (2.9.8): инструменты — на колонке, здесь их нет
                 if (sideRail == null) {
@@ -285,6 +299,7 @@ internal fun OverflowMenu(
                 MenuActionRows(stringResource(R.string.menu_section_app), app)
                 Spacer(Modifier.height(Space.s))
             }
+        }
         }
     }
 }
@@ -380,13 +395,15 @@ internal fun ownPhotoUriOf(ownNumber: String, contacts: List<com.ogneliss.dialer
 @Composable
 private fun OwnContactHeader(ownNumber: String, photoUri: String?, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    // Тесное меню (2.9.36) — поля по вертикали вдвое меньше
+    val compact = com.ogneliss.dialer.ui.components.LocalMenuCompact.current
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.s, vertical = Space.xs)
+            .padding(horizontal = Space.s, vertical = if (compact) Space.xxs else Space.xs)
             .clip(MaterialTheme.shapes.large)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .padding(horizontal = Space.m, vertical = Space.s),
+            .padding(horizontal = Space.m, vertical = if (compact) Space.xs else Space.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val photo = photoUri?.takeIf { it.isNotBlank() }
@@ -424,7 +441,11 @@ internal fun SearchPill(label: String, onSearch: () -> Unit, modifier: Modifier 
         shape = androidx.compose.foundation.shape.CircleShape,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.m, vertical = Space.s)
+            // Тесное меню (2.9.36) — поля по вертикали меньше; высота пилюли та же (48 dp)
+            .padding(
+                horizontal = Space.m,
+                vertical = if (com.ogneliss.dialer.ui.components.LocalMenuCompact.current) Space.xs else Space.s
+            )
             .clip(androidx.compose.foundation.shape.CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSearch)
     ) {
@@ -550,7 +571,7 @@ private val DRAWER_CORNER = 28.dp
  * с подписью внизу).
  */
 
-/** Название «папки» журнала (2.2.2) — для меню и шапки раздела. */
+/** Название «папки» журнала (2.2.2) — для шапки раздела (с 2.9.36 «Папок» в меню нет). */
 internal fun journalFolderLabel(folder: com.ogneliss.dialer.data.JournalFolder): Int = when (folder) {
     com.ogneliss.dialer.data.JournalFolder.ALL -> R.string.journal_folder_all
     com.ogneliss.dialer.data.JournalFolder.MISSED -> R.string.journal_folder_missed
@@ -560,20 +581,6 @@ internal fun journalFolderLabel(folder: com.ogneliss.dialer.data.JournalFolder):
     com.ogneliss.dialer.data.JournalFolder.UNKNOWN -> R.string.filter_unknown
 }
 
-/** Все папки журнала для экрана порядка и показа (2.5.0): ключ, название, значок. */
-internal fun journalFolderItems(): List<Triple<String, Int, androidx.compose.ui.graphics.vector.ImageVector>> =
-    com.ogneliss.dialer.data.JournalFolder.entries.map { Triple(it.name, journalFolderLabel(it), journalFolderIcon(it)) }
-
-/** Значок «папки» журнала — те же значки типов вызовов, что в строках. */
-internal fun journalFolderIcon(folder: com.ogneliss.dialer.data.JournalFolder): androidx.compose.ui.graphics.vector.ImageVector =
-    when (folder) {
-        com.ogneliss.dialer.data.JournalFolder.ALL -> OgnelissIcons.History
-        com.ogneliss.dialer.data.JournalFolder.MISSED -> OgnelissIcons.CallMissed
-        com.ogneliss.dialer.data.JournalFolder.AWAITING -> OgnelissIcons.PhoneCallback
-        com.ogneliss.dialer.data.JournalFolder.INCOMING -> OgnelissIcons.CallReceived
-        com.ogneliss.dialer.data.JournalFolder.OUTGOING -> OgnelissIcons.CallMade
-        com.ogneliss.dialer.data.JournalFolder.UNKNOWN -> OgnelissIcons.PersonOff
-    }
 
 
 

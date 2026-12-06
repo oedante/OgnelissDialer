@@ -1049,7 +1049,6 @@
     <string name="widget_pinned_label">Pinned</string>
     <string name="widget_pinned_description">Call pinned numbers with one tap</string>
     <string name="widget_pinned_call">Call %1$s</string>
-    <string name="sms_folders_edit">Edit folders</string>
     <string name="settings_font_scale">Font size</string>
     <string name="settings_value_percent">%1$s · %2$d%%</string>
     <string name="ui_scale_85" formatted="false">85%</string>
@@ -1059,7 +1058,6 @@
     <string name="journal_folder_missed">Missed</string>
     <string name="journal_folder_incoming">Incoming</string>
     <string name="journal_folder_outgoing">Outgoing</string>
-    <string name="contacts_folder_all">All contacts</string>
     <string name="settings_incoming_banner_text_shell">On this phone the system may block the banner. If you turn it on, allow pop-up notifications (banners) for the app in the phone’s notification settings. If the banner doesn’t appear, turn this off: incoming calls will open full screen</string>
     <string name="swipe_hint_text">Swipe a row right — %1$s, left — %2$s. Drag it all the way and release</string>
     <string name="swipe_hint_ok">Got it</string>
@@ -1073,8 +1071,6 @@
     <string name="shortcut_sms_label">SMS to %1$s</string>
     <string name="settings_vibrate_on_connect">Vibrate when answered</string>
     <string name="settings_vibrate_on_connect_text">A short vibration when the person you call picks up</string>
-    <string name="journal_folders_title">Call log folders</string>
-    <string name="contact_folders_title">Contact folders</string>
     <string name="call_photo_width">Full width</string>
     <string name="settings_section_icons">Separate SMS and Contacts icons</string>
     <string name="settings_section_icons_text">Icons in the app list — put them in the dock or a folder</string>

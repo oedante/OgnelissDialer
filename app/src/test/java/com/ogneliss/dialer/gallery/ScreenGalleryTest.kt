@@ -565,43 +565,35 @@ class ScreenGalleryTest {
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
                 onMessages = {}, onContacts = {},
                 onHelp = {},
-                header = {
-                    com.ogneliss.dialer.ui.components.MenuFolderRows(
-                        title = androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.settings_sms_folders),
-                        folders = com.ogneliss.dialer.data.JournalFolder.entries.map { f ->
-                            com.ogneliss.dialer.ui.components.MenuFolder(
-                                com.ogneliss.dialer.ui.screens.journalFolderIcon(f),
-                                androidx.compose.ui.res.stringResource(com.ogneliss.dialer.ui.screens.journalFolderLabel(f)),
-                                selected = f == com.ogneliss.dialer.data.JournalFolder.ALL
-                            ) {}
-                        } + com.ogneliss.dialer.ui.components.MenuFolder(
-                            com.ogneliss.dialer.ui.theme.OgnelissIcons.Archive,
-                            androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.archive_title)
-                        ) {},
-                        onEdit = {},
-                        editLabel = androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.sms_folders_edit)
-                    )
-                },
-                onFilters = {}, onSearch = {}
+                // 2.9.36: «Папок» нет — фильтры у поиска (2 условия), «Архив» в «Инструментах»
+                onArchive = {},
+                onFilters = {}, filtersCount = 2, onSearch = {}
             )
             }
         },
-        // 2.8.7: «Меню» SMS — папки и «Архив» последним (автор: «в боковой панели такого пункта нет»)
+        // 2.9.36: «Меню» SMS — без «Папок»: «Фильтры» у поиска (открыта папка), «Архив» в «Инструментах»
         Shot("menu_sms", dialog = true) { vm ->
             val settings = vm.settingsState.collectAsState().value
             com.ogneliss.dialer.ui.screens.OverflowMenu(
                 expanded = true, onDismiss = {}, settings = settings,
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
                 onHelp = {},
-                header = {
-                    com.ogneliss.dialer.ui.conversation.SmsFolderRows(
-                        folders = com.ogneliss.dialer.sms.SmsFolder.entries,
-                        current = com.ogneliss.dialer.sms.SmsFolder.ALL,
-                        unread = mapOf(com.ogneliss.dialer.sms.SmsFolder.UNREAD to 2),
-                        onSelect = {}, onEdit = {}, onArchive = {}
-                    )
-                },
+                onArchive = {},
+                onFilters = {}, filtersCount = 1,
                 onSearch = {}
+            )
+        },
+        // 2.9.36: папки SMS — шторкой «Фильтры», с числом непрочитанных
+        Shot("sheet_sms_folders", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.conversation.SmsFolderSheet(
+                folders = com.ogneliss.dialer.sms.SmsFolder.entries,
+                current = com.ogneliss.dialer.sms.SmsFolder.ALL,
+                unread = mapOf(
+                    com.ogneliss.dialer.sms.SmsFolder.PERSONAL to 1,
+                    com.ogneliss.dialer.sms.SmsFolder.UNKNOWN to 1,
+                    com.ogneliss.dialer.sms.SmsFolder.UNREAD to 2
+                ),
+                onSelect = {}, onDismiss = {}
             )
         },
         Shot("sheet_filters", dialog = true) { _ ->
@@ -626,15 +618,6 @@ class ScreenGalleryTest {
         Shot("about") { _ -> com.ogneliss.dialer.ui.screens.AboutScreen(onBack = {}, onOpenLegal = {}) },
         Shot("external_lookup") { vm -> com.ogneliss.dialer.ui.screens.ExternalLookupScreen(vm = vm, onBack = {}) },
         Shot("legal_privacy") { _ -> com.ogneliss.dialer.ui.screens.LegalScreen(document = com.ogneliss.dialer.ui.screens.LegalDocument.PRIVACY, onBack = {}) },
-        Shot("menu_folders") { _ ->
-            com.ogneliss.dialer.ui.screens.MenuFoldersScreen(
-                title = androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.settings_sms_folders),
-                folders = com.ogneliss.dialer.data.JournalFolder.entries.map {
-                    Triple(it.name, com.ogneliss.dialer.ui.screens.journalFolderLabel(it), com.ogneliss.dialer.ui.screens.journalFolderIcon(it))
-                },
-                raw = null, onSave = {}, onBack = {}
-            )
-        },
         Shot("permissions") { _ -> com.ogneliss.dialer.ui.screens.PermissionsSettingsScreen(isDefaultDialer = false, onRequestDefaultDialer = { false }, onBack = {}) },
         Shot("speed_dial") { vm -> com.ogneliss.dialer.ui.screens.SpeedDialScreen(vm = vm, onBack = {}) },
         // 2.9.9: «Колонка справа» — порядок и показ (первый — у кнопки действия)

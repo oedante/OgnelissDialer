@@ -150,8 +150,6 @@ fun MessagesScreen(
     onOpenBlockLists: () -> Unit,
     /** Найденное поиском сообщение (2.2.0): адрес и Message.key. */
     onOpenMessage: (String, String) -> Unit = { address, _ -> onOpenConversation(address) },
-    /** Порядок и показ папок (2.2.0): долгое нажатие на вкладки. */
-    onOpenFolders: () -> Unit = {},
     messagesVm: MessagesViewModel = hiltViewModel()
 ) {
     // Переписки — свой ViewModel; книга и настройки — общие с журналом
@@ -343,6 +341,17 @@ fun MessagesScreen(
             if (f == SmsFolder.STARRED || f == SmsFolder.ALL || f == SmsFolder.BLOCKED) 0
             else activeThreads.count { t -> t.unread > 0 && SmsFolders.matches(f, t.address, contactOf(t.address) != null, t.unread) }
         }
+    }
+    // Папки — шторкой «Фильтры» из меню (2.9.36; были «Папками» меню, разбор у SmsFolderSheet)
+    var foldersOpen by remember { mutableStateOf(false) }
+    if (foldersOpen) {
+        SmsFolderSheet(
+            folders = visibleFolders,
+            current = folder,
+            unread = folderUnread,
+            onSelect = { selection.clear(); folderName = it.name },
+            onDismiss = { foldersOpen = false }
+        )
     }
     // Папка — только у общего списка; в архиве и при поиске — все переписки
     val inFolder = if (showArchive || query.isNotBlank() || folder == SmsFolder.ALL) null else folder
@@ -536,7 +545,8 @@ fun MessagesScreen(
                     else com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context)
                 },
                 onOpenSection = onOpenSection,
-                filterActive = false,
+                // Открыта папка — метка на «Меню», как у фильтра журнала и контактов (2.9.36)
+                filterActive = folder != SmsFolder.ALL,
                 onDialpad = onOpenDialpad,
                 searching = searching,
                 searchQuery = query,
@@ -576,21 +586,16 @@ fun MessagesScreen(
                         onHelp = { menuOpen = false; onOpenHelp() },
                         // 2.1.0: значок «SMS» со счётчиком на главный экран (SectionWidgets)
                         onPinToHome = pinToHome,
-                        // Папки (2.2.0) — над плитками, как «Папки» в меню почты.
-                        // 2.8.7: и «Архив» последним — тогда папки есть всегда, даже
-                        // если в настройках оставлена одна «Все»
-                        header = if (state.isDefaultSms) {
-                            {
-                                SmsFolderRows(
-                                    folders = visibleFolders,
-                                    current = folder,
-                                    unread = folderUnread,
-                                    onSelect = { menuOpen = false; selection.clear(); folderName = it.name },
-                                    onEdit = { menuOpen = false; onOpenFolders() },
-                                    onArchive = { menuOpen = false; selection.clear(); showArchive = true }
-                                )
-                            }
+                        /*
+                         * Папки — шторкой «Фильтры» у поиска (2.9.36; были «Папками» меню
+                         * с 2.2.0), «Архив» — строкой «Инструментов» (2.8.7 — последней папкой).
+                         * Без роли SMS списка нет — нет ни фильтров, ни архива.
+                         */
+                        onArchive = if (state.isDefaultSms) {
+                            { menuOpen = false; selection.clear(); showArchive = true }
                         } else null,
+                        onFilters = if (state.isDefaultSms) { { menuOpen = false; foldersOpen = true } } else null,
+                        filtersCount = if (folder != SmsFolder.ALL) 1 else 0,
                         onSearch = if (state.isDefaultSms) { { menuOpen = false; searching = true } } else null
                     )
                 }
@@ -1043,18 +1048,22 @@ private fun ArchiveEntryRow(count: Int, onOpen: () -> Unit) {
 }
 
 /**
- * Переписка как запись журнала — для действий свайпа (performSwipe),
- * как contactAsGroup в контактах. Номер один — номер переписки: звонок
- * и мессенджер идут на него, без выбора среди номеров контакта.
+ * Переписка как запись журнала по списку контактов — для «⋮» в шапке переписки (Б14).
+ * Своё имя, а не перегрузка threadAsGroup (2.9.36): prebuild_check считает одноимённые
+ * функции файла возможным дубликатом.
  */
-/** Переписка как запись журнала по списку контактов — для «⋮» в шапке переписки (Б14). */
-internal fun threadAsGroup(address: String, contacts: List<Contact>): CallLogGroup {
+internal fun threadAsGroupInBook(address: String, contacts: List<Contact>): CallLogGroup {
     val e164 = PhoneFormatter.toE164(address)
     val contact = if (e164.isBlank()) null
     else contacts.filter { c -> c.numbers.any { it.e164 == e164 } }.minByOrNull { it.displayName.lowercase() }
     return threadAsGroup(address, contact)
 }
 
+/**
+ * Переписка как запись журнала — для действий свайпа (performSwipe),
+ * как contactAsGroup в контактах. Номер один — номер переписки: звонок
+ * и мессенджер идут на него, без выбора среди номеров контакта.
+ */
 private fun threadAsGroup(address: String, contact: Contact?): CallLogGroup {
     val e164 = PhoneFormatter.toE164(address).ifBlank { address }
     return CallLogGroup(
