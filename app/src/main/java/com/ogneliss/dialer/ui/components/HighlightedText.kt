@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -13,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import com.ogneliss.dialer.t9.T9Engine
+import com.ogneliss.dialer.util.DialDigits
 import com.ogneliss.dialer.util.TextFold
 
 /**
@@ -56,16 +58,7 @@ fun HighlightedName(
      */
     maxLines: Int = 1
 ) {
-    val text: AnnotatedString = remember(name, query) {
-        val range = highlightRange(name, query) ?: return@remember AnnotatedString(name)
-        buildAnnotatedString {
-            append(name.substring(0, range.first))
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                append(name.substring(range.first, range.last + 1))
-            }
-            append(name.substring(range.last + 1))
-        }
-    }
+    val text: AnnotatedString = remember(name, query) { boldRange(name, highlightRange(name, query)) }
 
     Text(
         text,
@@ -94,6 +87,9 @@ internal fun highlightRange(name: String, query: String): IntRange? {
     }
     val digits = query.filter { it.isDigit() }
     if (digits.isEmpty()) return null
+    // 2.9.35 (Б9): заголовок без букв — это номер (неизвестный абонент): T9 считал
+    // конец по числу цифр, не пропуская пробелы и дефисы, и выделял не тот кусок
+    if (name.none { it.isLetter() }) return numberHighlightRange(name, query)
     val start = T9Engine.matchIndex(digits, name)
     if (start < 0) return null
     val end = (start + digits.length).coerceAtMost(name.length)
@@ -106,45 +102,77 @@ internal fun highlightRange(name: String, query: String): IntRange? {
  * Отличается от имени: в номере ищется подстрока цифр, а не соответствие
  * буквам. Пользователь может искать по середине номера — «1122» найдёт
  * 8 (967) 111-22-33, и подсветить нужно именно эту часть.
+ *
+ * 2.9.35 (Б9, обзор журнала п. 8): функция была, но строка номера в журнале
+ * оставалась обычным Text — набор «90011100» находил контакт по номеру, а что
+ * совпало, видно не было. Теперь номер найденного контакта выделяется ею.
  */
 @Composable
 fun HighlightedNumber(
     formatted: String,
     query: String,
     modifier: Modifier = Modifier,
-    style: TextStyle = LocalTextStyle.current
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified
 ) {
-    val digits = remember(query) { query.filter { it.isDigit() } }
+    val text: AnnotatedString = remember(formatted, query) {
+        boldRange(formatted, numberHighlightRange(formatted, query))
+    }
 
-    val text: AnnotatedString = remember(formatted, digits) {
-        if (digits.isEmpty()) return@remember AnnotatedString(formatted)
+    Text(
+        text,
+        modifier = modifier,
+        style = style,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
 
-        // Ищем в «голых» цифрах, а подсвечиваем в отформатированной строке.
-        // Поэтому нужно сопоставить позиции: разделители сдвигают индексы
-        val bare = StringBuilder()
-        val positionMap = ArrayList<Int>(formatted.length)
-        formatted.forEachIndexed { index, ch ->
-            if (ch.isDigit()) {
-                bare.append(ch)
-                positionMap.add(index)
-            }
-        }
+/**
+ * Какие знаки номера подсветить; null — ничего (2.9.35, Б9: вынесено
+ * из HighlightedNumber, чтобы проверять тестом и звать из highlightRange).
+ *
+ * Ищем в «голых» цифрах, а подсвечиваем в отформатированной строке:
+ * разделители сдвигают позиции, поэтому они сопоставляются.
+ *
+ * Не нашлось как набрано — ищем значащую часть (DialDigits.significant):
+ * поиск считает «8 961…» и «+7 961…» одним номером (DialDigits.matches),
+ * и подсветка обязана находить то же, по чему строка попала в выдачу.
+ */
+internal fun numberHighlightRange(formatted: String, query: String): IntRange? {
+    if (TextFold.isTextQuery(query)) return null
+    val digits = DialDigits.digits(query)
+    if (digits.isEmpty()) return null
 
-        val bareStart = bare.indexOf(digits)
-        if (bareStart < 0) return@remember AnnotatedString(formatted)
-
-        val startInFormatted = positionMap[bareStart]
-        val endInFormatted = positionMap
-            .getOrElse(bareStart + digits.length - 1) { positionMap.last() } + 1
-
-        buildAnnotatedString {
-            append(formatted.substring(0, startInFormatted))
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                append(formatted.substring(startInFormatted, endInFormatted))
-            }
-            append(formatted.substring(endInFormatted))
+    val bare = StringBuilder()
+    val positions = ArrayList<Int>(formatted.length)
+    formatted.forEachIndexed { index, ch ->
+        if (ch.isDigit()) {
+            bare.append(ch)
+            positions.add(index)
         }
     }
 
-    Text(text, modifier = modifier, style = style)
+    var found = digits
+    var start = bare.indexOf(found)
+    if (start < 0) {
+        found = DialDigits.significant(digits)
+        if (found.isEmpty()) return null
+        start = bare.indexOf(found)
+    }
+    if (start < 0) return null
+    return positions[start]..positions[start + found.length - 1]
+}
+
+/** Строка с выделенным куском; без куска — как есть. */
+private fun boldRange(text: String, range: IntRange?): AnnotatedString {
+    if (range == null) return AnnotatedString(text)
+    return buildAnnotatedString {
+        append(text.substring(0, range.first))
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+            append(text.substring(range.first, range.last + 1))
+        }
+        append(text.substring(range.last + 1))
+    }
 }

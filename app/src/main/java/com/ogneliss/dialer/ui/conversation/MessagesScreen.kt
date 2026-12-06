@@ -932,7 +932,7 @@ private fun ThreadRow(
                     .offset(x = UNREAD_DOT_INSET, y = UNREAD_DOT_INSET)
                     .size(UNREAD_DOT)
                     .border(2.dp, rowTint.compositeOver(MaterialTheme.colorScheme.surface), CircleShape)
-                    .padding(2.dp)
+                    .padding(Space.xxs)
                     .background(accent, CircleShape)
             )
         }

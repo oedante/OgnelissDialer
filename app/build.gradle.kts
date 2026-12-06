@@ -138,8 +138,8 @@ android {
          * («сменить на 1.0.0», «rc — release candidate») — приложение давно
          * в магазине, и она сбивала с толку.
          */
-        versionCode = 129
-        versionName = "2.9.34"
+        versionCode = 130
+        versionName = "2.9.35"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

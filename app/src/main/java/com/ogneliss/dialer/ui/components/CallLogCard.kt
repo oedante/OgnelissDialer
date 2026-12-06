@@ -357,12 +357,12 @@ fun CallLogCard(
                      * видно, какой именно номер совпал.
                      */
                     if (row.count == 0) {
-                        Text(
+                        // 2.9.35 (Б9): совпавшие цифры номера — жирным, как совпадение в имени
+                        HighlightedNumber(
                             row.formattedNumber,
+                            query = searchQuery,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(

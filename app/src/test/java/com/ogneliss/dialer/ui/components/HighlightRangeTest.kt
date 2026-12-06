@@ -58,18 +58,8 @@ class HighlightRangeTest {
         assertEquals(null, nameRange("Андрей", "999"))
     }
 
-    /** Повторяет сопоставление позиций из HighlightedNumber. */
-    private fun numberRange(formatted: String, digits: String): IntRange? {
-        val bare = StringBuilder()
-        val positions = ArrayList<Int>()
-        formatted.forEachIndexed { i, ch ->
-            if (ch.isDigit()) { bare.append(ch); positions.add(i) }
-        }
-        val start = bare.indexOf(digits)
-        if (start < 0) return null
-        val end = positions.getOrElse(start + digits.length - 1) { positions.last() } + 1
-        return positions[start] until end
-    }
+    /** Подсветка номера — сама numberHighlightRange (2.9.35: вынесена из HighlightedNumber). */
+    private fun numberRange(formatted: String, digits: String): IntRange? = numberHighlightRange(formatted, digits)
 
     @Test
     fun `подсветка в номере учитывает разделители`() {
@@ -130,4 +120,26 @@ class HighlightRangeTest {
         assertEquals(null, highlightRange("Андрей", "  "))
     }
 
+    // ── Б9 (2.9.35): номер найден по «8…», а показан как «+7…» ─────────────
+
+    @Test
+    fun `набор через 8 выделяет номер, показанный через плюс 7`() {
+        val formatted = "+7 912 345-67-89"
+        val range = numberHighlightRange(formatted, "8912345")
+        assertTrue("Ожидалось выделение", range != null)
+        assertEquals("912345", formatted.substring(range!!.first, range.last + 1).filter { it.isDigit() })
+    }
+
+    @Test
+    fun `заголовок-номер выделяется по цифрам, а не по T9`() {
+        // Неизвестный абонент: вместо имени — номер с пробелами и дефисами
+        val title = "+7 900 111-00-01"
+        val range = highlightRange(title, "1110001")
+        assertEquals("1110001", title.substring(range!!.first, range.last + 1).filter { it.isDigit() })
+    }
+
+    @Test
+    fun `поиск буквами номер не выделяет`() {
+        assertEquals(null, numberHighlightRange("+7 900 111-00-01", "анна"))
+    }
 }
