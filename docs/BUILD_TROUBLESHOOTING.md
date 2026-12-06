@@ -312,10 +312,20 @@ by peer»: процесс тестов умер целиком, а не упал
 
 ## Сборка падает на файле, которого нет в архиве (архив распакован поверх старой папки)
 
+```
+e: …/ui/screens/AboutScreen.kt:151:45 Unresolved reference 'about_licenses_hint'.
+e: …/ui/screens/AboutScreen.kt:166:12 Redeclaration: enum class LegalDocument
+e: …/ui/screens/LegalDocument.kt:15:12 Redeclaration: enum class LegalDocument
+```
+
+(06.12.2026, сборка 2.10.0 у автора: `AboutScreen.kt` убран в 2.9.38 — `LegalDocument`
+переехал в свой файл, строка `about_licenses_hint` удалена.) Признак тот же у любой
+версии: ошибка в файле, которого нет в архиве, — «Unresolved reference» или «Redeclaration».
+
 **Причина.** Распаковка архива поверх папки прежней версии заменяет и добавляет файлы,
 но не удаляет убранные из проекта — они остаются и попадают в сборку. 23.10 так вернулась
-шторка 1.5.6 (`ContactActionSheet.kt`, `RELEASE_NOTES_1.6.0.md`); в 2.10.0 убран
-`call/CallAudioRoutes.kt`.
+шторка 1.5.6 (`ContactActionSheet.kt`, `RELEASE_NOTES_1.6.0.md`); после 2.9.33 убраны
+`ui/screens/AboutScreen.kt` (2.9.38) и `call/CallAudioRoutes.kt` (2.10.0).
 
 **Что делать (с 06.12.2026).** После распаковки, из папки проекта:
 
