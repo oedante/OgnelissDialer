@@ -24,6 +24,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
@@ -64,6 +65,8 @@ import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 @Composable
 fun BottomControlPanel(
     expanded: Boolean,
+    /** Ход жеста «Назад» (2.9.38, Б3): клавиши уменьшаются к краю, пока палец ведёт. */
+    dialpadBackProgress: () -> Float = { 0f },
     query: String,
     /** Заметка о набранном номере: показывается строкой над клавишами. */
     noteHint: String? = null,
@@ -332,7 +335,11 @@ fun BottomControlPanel(
                 visible = expanded,
                 // Сбоку — всё место под строкой номера: ряды клавиш делят
                 // его поровну (Dialpad с fillHeight)
-                modifier = if (side) Modifier.weight(1f) else Modifier,
+                modifier = (if (side) Modifier.weight(1f) else Modifier).predictiveBackScale(
+                    dialpadBackProgress,
+                    // Снизу — к нижнему краю, сбоку — к правому
+                    if (side) TransformOrigin(1f, 0.5f) else TransformOrigin(0.5f, 1f)
+                ),
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
@@ -862,7 +869,7 @@ private fun SectionButton(
     rowLabels: List<String> = emptyList()
 ) {
     LabeledIconButton(
-        icon = target.icon,
+        icon = target.icon(selected = current == target),
         labelRes = target.labelRes,
         onClick = { onOpenSection(target) },
         selected = current == target,

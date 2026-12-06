@@ -71,9 +71,10 @@ fun SettingsCategoryScreen(
     onAction: (String) -> Unit
 ) {
     val ctx = LocalContext.current
+    val fromGooglePlay = remember { InstallSource.isGooglePlay(ctx) }
     // Без Google Play «Оценить» не показывается (2.1.0): разбор у SettingsRegistry.shown
     val allEntries = remember(category) {
-        SettingsRegistry.shown(SettingsRegistry.byCategory(category), InstallSource.isGooglePlay(ctx))
+        SettingsRegistry.shown(SettingsRegistry.byCategory(category), fromGooglePlay)
     }
 
     /*
@@ -318,11 +319,19 @@ fun SettingsCategoryScreen(
                         summary = summary,
                         dangerous = entry.dangerous,
                         icon = rowIcon,
-                        onClick = {
-                            when {
-                                entry.dangerous -> pendingDangerous = entry
-                                kind.key == "sim_labels" -> editingSimLabels = true
-                                else -> onAction(kind.key)
+                        opensScreen = kind.key in SettingsRegistry.OPENS_SCREEN,
+                        /*
+                         * «Версия» не из Google Play — только сведения (2.9.38, Б22).
+                         * Вела на второй экран «О приложении» с другим списком тех же
+                         * документов; тот экран убран, а номер версии и так в подписи.
+                         */
+                        onClick = if (kind.key == "version" && !fromGooglePlay) null else {
+                            {
+                                when {
+                                    entry.dangerous -> pendingDangerous = entry
+                                    kind.key == "sim_labels" -> editingSimLabels = true
+                                    else -> onAction(kind.key)
+                                }
                             }
                         }
                     )
@@ -369,6 +378,29 @@ fun SettingsCategoryScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Spacer(Modifier.height(Space.s))
+
+            /*
+             * «О ПРИЛОЖЕНИИ» — ОДИН СПИСОК (2.9.38, обзор окон Б22).
+             *
+             * Было два: этот раздел (документы на сайте) и отдельный экран
+             * «О приложении» с теми же документами в другом порядке, со встроенным
+             * текстом, — туда попадали, когда браузер не открылся. Человек видел
+             * два разных «О приложении». Стало: один раздел; без браузера документ
+             * открывается встроенным текстом сразу (SettingsCategoryHost), а главное,
+             * что было на том экране, — «нет доступа в интернет» — здесь, сверху.
+             */
+            if (category == SettingsCategory.ABOUT) {
+                OgnelissPanel(color = MaterialTheme.colorScheme.primaryContainer) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Icon(com.ogneliss.dialer.ui.theme.OgnelissIcons.WifiOff, contentDescription = null)
+                        Spacer(Modifier.width(Space.m))
+                        Text(
+                            stringResource(R.string.about_no_internet),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
 
             renderEntries(entries)
 

@@ -653,7 +653,6 @@ class ScreenGalleryTest {
 
     /** 2.7.5: экраны, которых в галерее не было. */
     private val screenShots: List<Shot> = listOf(
-        Shot("about") { _ -> com.ogneliss.dialer.ui.screens.AboutScreen(onBack = {}, onOpenLegal = {}) },
         Shot("external_lookup") { vm -> com.ogneliss.dialer.ui.screens.ExternalLookupScreen(vm = vm, onBack = {}) },
         Shot("legal_privacy") { _ -> com.ogneliss.dialer.ui.screens.LegalScreen(document = com.ogneliss.dialer.ui.screens.LegalDocument.PRIVACY, onBack = {}) },
         Shot("permissions") { _ -> com.ogneliss.dialer.ui.screens.PermissionsSettingsScreen(isDefaultDialer = false, onRequestDefaultDialer = { false }, onBack = {}) },
@@ -1001,7 +1000,8 @@ class ScreenGalleryTest {
         only = setOf(
             "journal", "contacts", "card_plain", "settings_home", "settings_calls", "notes", "contact_edit", "sheet_filters", "menu",
             // 2.7.5: журнал с записями, переписка, список SMS, окно с полями, «О приложении»
-            "sms_chat", "sms_list", "dialog_note", "about",
+            // 2.9.38: «О приложении» — раздел настроек (второй экран убран, Б22)
+            "sms_chat", "sms_list", "dialog_note", "settings_about", "settings_system",
             // 2.7.7: окно псевдозвонка — кнопки переносятся, «Закрыть» не столбиком
             "journal_fakecall", "journal_dialpad"
         )

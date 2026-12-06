@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.ogneliss.dialer.ui.adaptive.LayoutMode
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import com.ogneliss.dialer.ui.screens.SubscriberScreen
+import com.ogneliss.dialer.ui.components.predictiveBackScale
 
 /**
  * Правая половина, пока запись не выбрана: значок на месте будущей
@@ -79,6 +80,8 @@ internal fun ListDetailHost(
     val listDetail = enabled && (window.mode == LayoutMode.TABLET ||
         (window.mode == LayoutMode.FOLDABLE && window.widthDp >= LIST_DETAIL_MIN_WIDTH_DP))
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    // «Назад» за пальцем (2.9.38, Б3): обработчик — ниже обеих панелей, ход — карточке
+    val back = com.ogneliss.dialer.ui.components.rememberPredictiveBackProgress()
 
     val openCard: (String) -> Unit = { key ->
         if (listDetail) selectedKey = key
@@ -105,13 +108,20 @@ internal fun ListDetailHost(
                         // key(): у каждого абонента своё состояние карточки —
                         // прокрутка, открытые диалоги
                         androidx.compose.runtime.key(key) {
-                            SubscriberScreen(
-                                groupKey = key,
-                                vm = vm,
-                                onOpenBlockLists = { nav.navigate("blocklists") },
-                                onBack = { selectedKey = null },
-                                showBack = false
-                            )
+                            Box(
+                                Modifier.predictiveBackScale(
+                                    back.reader,
+                                    androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+                                )
+                            ) {
+                                SubscriberScreen(
+                                    groupKey = key,
+                                    vm = vm,
+                                    onOpenBlockLists = { nav.navigate("blocklists") },
+                                    onBack = { selectedKey = null },
+                                    showBack = false
+                                )
+                            }
                         }
                     }
                 }
@@ -124,7 +134,7 @@ internal fun ListDetailHost(
          * оставалась. Объявлен после обеих панелей — спрашивается раньше обработчиков списка
          * (выбор, поиск, «наверх»), как на телефоне.
          */
-        androidx.activity.compose.BackHandler(enabled = selectedKey != null) { selectedKey = null }
+        com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = selectedKey != null) { selectedKey = null }
     }
 }
 

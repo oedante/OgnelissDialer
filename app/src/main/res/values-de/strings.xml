@@ -22,7 +22,6 @@
     <string name="a11y_expand_category">Bereich %1$s öffnen</string>
     <string name="a11y_setting_off">Aus</string>
     <string name="a11y_setting_on">Ein</string>
-    <string name="about_licenses_hint">In der App verwendete Open-Source-Komponenten</string>
     <string name="about_no_internet">Ogneliss hat keine Internetberechtigung. Das können Sie in den Details der installierten App selbst nachprüfen — Ihre Anrufliste, Kontakte und Notizen bleiben auf diesem Gerät.</string>
     <string name="action_add_contact">Zu Kontakten</string>
     <string name="action_block">Nummer sperren</string>
@@ -1245,4 +1244,5 @@
     <string name="rule_time_to">Bis</string>
     <string name="clock_mode_input">Uhrzeit mit Ziffern eingeben</string>
     <string name="clock_mode_dial">Uhrzeit auf dem Zifferblatt wählen</string>
+    <string name="permission_state_missing">Nicht erteilt</string>
 </resources>

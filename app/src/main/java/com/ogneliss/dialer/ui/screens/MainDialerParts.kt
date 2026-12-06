@@ -483,6 +483,8 @@ private fun EndDrawer(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        // «Назад» за пальцем (2.9.38, Б3): панель уменьшается к правому краю, пока жест идёт
+        val back = com.ogneliss.dialer.ui.components.rememberPredictiveBack(enabled = true, onBack = onDismiss)
         ScaledWindow {
             Box(
                 Modifier
@@ -518,6 +520,10 @@ private fun EndDrawer(
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
                             .then(if (fromTop) Modifier.wrapContentHeight() else Modifier.fillMaxHeight())
                             .drawerWidth()
+                            .predictiveBackScale(
+                                back,
+                                androidx.compose.ui.graphics.TransformOrigin(1f, if (fromTop) 0f else 0.5f)
+                            )
                             // Касание по панели её не закрывает
                             .clickable(
                                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },

@@ -239,7 +239,7 @@ internal fun SideSectionRail(
                     items.asReversed().forEach { item ->
                         val section = item.section
                         when {
-                            section != null -> RailCell(item.icon, item.railLabelRes, item.labelRes, selected = section == current) {
+                            section != null -> RailCell(section.icon(selected = section == current), item.railLabelRes, item.labelRes, selected = section == current) {
                                 if (section != current) onOpenSection(section)
                             }
                             item == com.ogneliss.dialer.ui.screens.RailItem.OWN_CONTACT ->

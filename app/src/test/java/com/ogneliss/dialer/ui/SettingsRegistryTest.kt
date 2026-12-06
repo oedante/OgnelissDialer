@@ -229,4 +229,16 @@ class SettingsRegistryTest {
             )
         }
     }
+
+    /**
+     * «›» у строк, которые открывают экран (2.9.38, обзор Б21): каждый ключ
+     * списка — действие из реестра. Переименовали действие — стрелка
+     * не должна молча пропасть.
+     */
+    @Test
+    fun `стрелка только у существующих действий`() {
+        val actions = SettingsRegistry.entries.mapNotNull { (it.kind as? SettingKind.Action)?.key }.toSet()
+        val unknown = SettingsRegistry.OPENS_SCREEN - actions
+        assertTrue("Нет таких действий в реестре: $unknown", unknown.isEmpty())
+    }
 }

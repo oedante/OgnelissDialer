@@ -33,7 +33,6 @@
     <string name="a11y_expand_category">Open section %1$s</string>
     <string name="a11y_setting_off">Off</string>
     <string name="a11y_setting_on">On</string>
-    <string name="about_licenses_hint">Open source components used in the app</string>
     <string name="about_no_internet">Ogneliss has no internet permission. You can verify this yourself in the installed app details — your call log, contacts and notes stay on this device.</string>
     <string name="action_add_contact">Add to contacts</string>
     <string name="action_block">Block number</string>
@@ -1275,4 +1274,5 @@
     <string name="rule_time_to">To</string>
     <string name="clock_mode_input">Enter time with digits</string>
     <string name="clock_mode_dial">Pick time on the dial</string>
+    <string name="permission_state_missing">Not granted</string>
 </resources>
