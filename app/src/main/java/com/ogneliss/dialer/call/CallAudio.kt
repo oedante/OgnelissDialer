@@ -64,13 +64,16 @@ internal object CallAudioModel {
     const val TYPE_SPEAKER = 4
     const val TYPE_STREAMING = 5
 
+    /** CallAudioState.ROUTE_STREAMING — константа Android 14, своя копия по той же причине. */
+    const val ROUTE_STREAMING = 16
+
     /** Маршрут по типу конечной точки; неизвестный тип — null. */
     fun routeOf(type: Int): Int? = when (type) {
         TYPE_EARPIECE -> CallAudioState.ROUTE_EARPIECE
         TYPE_BLUETOOTH -> CallAudioState.ROUTE_BLUETOOTH
         TYPE_WIRED_HEADSET -> CallAudioState.ROUTE_WIRED_HEADSET
         TYPE_SPEAKER -> CallAudioState.ROUTE_SPEAKER
-        TYPE_STREAMING -> CallAudioState.ROUTE_STREAMING
+        TYPE_STREAMING -> ROUTE_STREAMING
         else -> null
     }
 
@@ -109,7 +112,7 @@ internal object CallAudioModel {
             CallAudioState.ROUTE_BLUETOOTH -> listOf(TYPE_BLUETOOTH)
             CallAudioState.ROUTE_WIRED_HEADSET -> listOf(TYPE_WIRED_HEADSET)
             CallAudioState.ROUTE_SPEAKER -> listOf(TYPE_SPEAKER)
-            CallAudioState.ROUTE_STREAMING -> listOf(TYPE_STREAMING)
+            ROUTE_STREAMING -> listOf(TYPE_STREAMING)
             else -> emptyList()
         }
         return types.firstNotNullOfOrNull { t -> available.firstOrNull { it.type == t } }

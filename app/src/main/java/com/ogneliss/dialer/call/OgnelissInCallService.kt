@@ -242,7 +242,6 @@ class OgnelissInCallService : InCallService() {
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
         CallManager.service = this
-        CallManager.audioRouter = audioRouter
         CallManager.add(call)
 
         /*
@@ -703,7 +702,6 @@ class OgnelissInCallService : InCallService() {
          */
         if (CallManager.calls.value.isEmpty()) {
             CallManager.service = null
-            CallManager.audioRouter = null
             CallForegroundService.stop(this)
         } else {
             refreshNotificationFor(CallManager.primary)

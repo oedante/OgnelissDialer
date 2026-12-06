@@ -25,6 +25,7 @@ class CallAudioModelTest {
         assertEquals(CallEndpoint.TYPE_WIRED_HEADSET, CallAudioModel.TYPE_WIRED_HEADSET)
         assertEquals(CallEndpoint.TYPE_SPEAKER, CallAudioModel.TYPE_SPEAKER)
         assertEquals(CallEndpoint.TYPE_STREAMING, CallAudioModel.TYPE_STREAMING)
+        assertEquals(CallAudioState.ROUTE_STREAMING, CallAudioModel.ROUTE_STREAMING)
     }
 
     @Test

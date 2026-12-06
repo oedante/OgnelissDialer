@@ -525,9 +525,11 @@ object CallManager {
 
     /**
      * Звук: выбор источника и переключение — у сервиса (CallAudioRouter, 2.10.0).
-     * Ставится и снимается вместе с service.
+     * Берётся у service, а не хранится отдельно: вторая статическая ссылка на объект
+     * с сервисом внутри — лишний повод для предупреждения об утечке (разбор у service).
      */
-    internal var audioRouter: CallAudioRouter? = null
+    private val audioRouter: CallAudioRouter?
+        get() = (service as? OgnelissInCallService)?.audioRouter
 
     /**
      * Переключение маршрута звука (CallAudioState.ROUTE_*). С 2.10.0 на Android 14+ —
