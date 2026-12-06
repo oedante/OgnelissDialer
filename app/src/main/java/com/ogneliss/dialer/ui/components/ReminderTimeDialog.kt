@@ -1,15 +1,12 @@
 package com.ogneliss.dialer.ui.components
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -17,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
@@ -206,38 +202,29 @@ private fun ReminderDatePicker(target: Long, onPick: (Long) -> Unit, onDismiss: 
 /**
  * Часы (2.4.0): 12- или 24-часовой формат — как в системе. Прошедшее
  * время сегодня — то же время завтра (notInPast), как и было.
+ * 2.9.37 (обзор окон Б19): общее окно часов с вводом цифрами — ClockPickerDialog.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReminderTimePicker(target: Long, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
     val start = remember(target) { Calendar.getInstance().apply { timeInMillis = target } }
-    val state = rememberTimePickerState(
+    ClockPickerDialog(
         initialHour = start.get(Calendar.HOUR_OF_DAY),
         initialMinute = start.get(Calendar.MINUTE),
-        is24Hour = DateFormat.is24HourFormat(context)
-    )
-    PickerDialog(
-        onDismissRequest = onDismiss,
-        confirmLabel = stringResource(R.string.contact_edit_pick),
-        onConfirm = {
+        onPick = { hour, minute ->
             onPick(
                 notInPast(
                     Calendar.getInstance().apply {
                         timeInMillis = target
-                        set(Calendar.HOUR_OF_DAY, state.hour)
-                        set(Calendar.MINUTE, state.minute)
+                        set(Calendar.HOUR_OF_DAY, hour)
+                        set(Calendar.MINUTE, minute)
                         set(Calendar.SECOND, 0)
                         set(Calendar.MILLISECOND, 0)
                     }.timeInMillis
                 )
             )
         },
-        dismissLabel = stringResource(R.string.nav_cancel)
-    ) {
-        // Часы уже календаря: по краям — воздух, как в окне часов Material
-        TimePicker(state = state, modifier = Modifier.padding(start = Space.l, end = Space.l, top = Space.l))
-    }
+        onDismiss = onDismiss
+    )
 }
 
 /**

@@ -264,6 +264,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Keyboard": {
+  "symbol": "keyboard",
+  "filled": false,
+  "autoMirror": false
+ },
  "KeyboardArrowDown": {
   "symbol": "keyboard_arrow_down",
   "filled": false,

@@ -259,12 +259,10 @@ fun DangerousSettingDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(); onDismiss() }) {
-                Text(confirmText)
-            }
+            DialogConfirmButton(confirmText, onClick = { onConfirm(); onDismiss() })
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         }
     )
 }

@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.Space
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,7 +61,7 @@ fun SpeedDialPickerDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.speed_dial_assign, digit),
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         },
         content = {
             Column {

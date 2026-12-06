@@ -806,6 +806,20 @@ class ScreenGalleryTest {
                 displayName = "Анна Смирнова", initialMillis = tomorrowMorning, onSave = {}, onDismiss = {}
             )
         },
+        // Часы (2.9.37, обзор окон Б19): циферблат и ввод цифрами — кнопка слева внизу
+        Shot("dialog_clock", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.ClockPickerDialog(
+                initialHour = 7, initialMinute = 5, onPick = { _, _ -> }, onDismiss = {}
+            )
+        },
+        Shot("dialog_clock_input", dialog = true, act = { _ ->
+            rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.clock_mode_input))[0].performClick()
+            settle(500)
+        }) { _ ->
+            com.ogneliss.dialer.ui.components.ClockPickerDialog(
+                initialHour = 7, initialMinute = 5, onPick = { _, _ -> }, onDismiss = {}
+            )
+        },
         Shot("dialog_post_call", dialog = true) { _ ->
             com.ogneliss.dialer.ui.screens.PostCallSheet(
                 number = "+79180827805", displayName = null, durationSec = 75, isKnownContact = false,

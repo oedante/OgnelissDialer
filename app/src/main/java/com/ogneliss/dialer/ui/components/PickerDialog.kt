@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +52,11 @@ internal fun PickerDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     dismissLabel: String,
+    /**
+     * Кнопка слева внизу, напротив «Отмена» и «Выбрать» (2.9.37, Б19): у часов —
+     * переключатель «циферблат / ввод цифрами», как у окна часов Material.
+     */
+    leadingAction: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     // Ширину задаёт содержимое (календарь — 360 dp), а не платформа:
@@ -67,17 +72,27 @@ internal fun PickerDialog(
             ) {
                 Column(verticalArrangement = Arrangement.SpaceBetween) {
                     // Содержимое уступает место кнопкам на низком экране
-                    Box(Modifier.weight(1f, fill = false)) {
+                    // По центру (2.9.37): строка кнопок теперь во всю ширину окна (слева —
+                    // переключатель часов), и часы, которые уже календаря, иначе липли к левому краю
+                    Box(Modifier.weight(1f, fill = false).align(Alignment.CenterHorizontally)) {
                         Column(content = content)
                     }
+                    /*
+                     * «Выбрать» — заливкой, «Отмена» — текстом (2.9.37, обзор окон Б18):
+                     * как в окнах-карточках и OgnelissDialog — кнопки окон одни на всё
+                     * приложение (DialogButtons.kt). Было: обе текстом.
+                     */
                     Row(
                         Modifier
-                            .align(Alignment.End)
-                            .padding(end = Space.s, bottom = Space.s),
-                        horizontalArrangement = Arrangement.spacedBy(Space.s)
+                            .fillMaxWidth()
+                            .padding(start = Space.s, end = Space.l, bottom = Space.m),
+                        horizontalArrangement = Arrangement.spacedBy(Space.xs),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = onDismissRequest) { Text(dismissLabel) }
-                        TextButton(onClick = onConfirm) { Text(confirmLabel) }
+                        leadingAction?.invoke()
+                        Spacer(Modifier.weight(1f))
+                        DialogTextButton(dismissLabel, onClick = onDismissRequest)
+                        DialogConfirmButton(confirmLabel, onClick = onConfirm)
                     }
                 }
             }

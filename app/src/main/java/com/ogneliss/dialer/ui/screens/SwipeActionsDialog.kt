@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.Space
 
 import androidx.compose.foundation.layout.Box
@@ -19,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -108,14 +109,14 @@ fun SwipeActionsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            DialogConfirmButton(stringResource(R.string.action_save), onClick = {
                 vm.setChoice(settingKey, (chosen.firstOrNull() ?: SwipeAction.NONE).key)
                 vm.setSwipeExtraFor(settingKey, chosen.drop(1))
                 onDismiss()
-            }) { Text(stringResource(R.string.action_save)) }
+            })
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         }
     )
 }

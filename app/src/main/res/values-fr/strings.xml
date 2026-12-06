@@ -163,8 +163,8 @@
     <string name="quick_reply_meeting">En réunion</string>
     <string name="reminder_title">Rappeler : %1$s</string>
     <string name="rule_add">Ajouter</string>
-    <string name="rule_add_allow">Toujours autoriser</string>
-    <string name="rule_add_block">Toujours bloquer</string>
+    <string name="rule_add_allow">Autoriser</string>
+    <string name="rule_add_block">Bloquer</string>
     <string name="rule_comment">Note (facultatif)</string>
     <string name="rule_comment_hint">Démarchage, livreur, cabinet médical…</string>
     <string name="rule_number_or_mask">Numéro ou modèle</string>
@@ -1241,4 +1241,8 @@
     <string name="keywords_dialpad_height">clavier, pavé numérique, hauteur, taille, touches, plus haut, plus bas</string>
     <string name="faq_q_call_bubble">Comment revenir à l’appel depuis une autre app ?</string>
     <string name="faq_a_call_bubble">Pendant un appel, un bouton rond avec le minuteur reste par-dessus les autres apps : touchez-le pour revenir à l’appel, faites-le glisser pour le déplacer. Il faut l’autorisation « Afficher par-dessus d’autres applis » — activer %1$s ouvre la page système correspondante. Sans elle, passez par la notification d’appel. Le bouton n’apparaît pas tant que le téléphone sonne seulement, ni quand l’app elle-même est ouverte.</string>
+    <string name="rule_time_from">De</string>
+    <string name="rule_time_to">À</string>
+    <string name="clock_mode_input">Saisir l\'heure en chiffres</string>
+    <string name="clock_mode_dial">Choisir l\'heure sur le cadran</string>
 </resources>

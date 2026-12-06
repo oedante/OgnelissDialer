@@ -20,8 +20,8 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.RuleSim
 import com.ogneliss.dialer.data.RuleTime
 import com.ogneliss.dialer.settings.ThemeMode
-import com.ogneliss.dialer.ui.screens.RuleSimChips
-import com.ogneliss.dialer.ui.screens.RuleTimeChips
+import com.ogneliss.dialer.ui.screens.RuleSimChoice
+import com.ogneliss.dialer.ui.screens.RuleTimeChoice
 import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
 import com.ogneliss.dialer.ui.theme.Space
 import org.junit.Assert.assertTrue
@@ -39,9 +39,10 @@ import java.io.File
  *
  * Само окно правила (AddRuleDialog) под Robolectric не снимается: Compose с ним не
  * приходит в покой, и так было и до 2.9.22 (проверено на окне без выбора SIM). Новое
- * в окне — заголовок «Для какой SIM» и чипы; они снимаются здесь отдельно, в том же
+ * в окне — заголовок «Для какой SIM» и выбор; они снимаются здесь отдельно, в том же
  * виде: rule_sim_<выбор>.png в build/gallery. Так же — «Когда действует» (RuleTime):
- * rule_time_<выбор>.png.
+ * rule_time_<выбор>.png. С 2.9.37 (обзор окон Б16–Б17) выбор — сегментированной кнопкой,
+ * время — полями «С» и «До».
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,11 +65,11 @@ class RuleDialogGalleryTest {
     }
 
     private fun shot(name: String, selected: RuleSim, mode: ThemeMode = ThemeMode.LIGHT) =
-        capture("rule_sim_$name", mode, R.string.rule_sim_title) { RuleSimChips(selected, onSelect = {}) }
+        capture("rule_sim_$name", mode, R.string.rule_sim_title) { RuleSimChoice(selected, onSelect = {}) }
 
     private fun timeShot(name: String, time: RuleTime?, mode: ThemeMode = ThemeMode.LIGHT) =
         capture("rule_time_$name", mode, R.string.rule_time_title) {
-            RuleTimeChips(time, onAlways = {}, onWindow = {}, onPickFrom = {}, onPickTo = {})
+            RuleTimeChoice(time, onAlways = {}, onWindow = {}, onPickFrom = {}, onPickTo = {})
         }
 
     private fun capture(file: String, mode: ThemeMode, titleRes: Int, chips: @Composable () -> Unit) {

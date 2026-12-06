@@ -17,8 +17,16 @@ import com.ogneliss.dialer.data.NumberRule
 import com.ogneliss.dialer.data.RuleSim
 import com.ogneliss.dialer.data.RuleTime
 import com.ogneliss.dialer.data.RulePattern
+import com.ogneliss.dialer.ui.components.ClockPickerDialog
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.components.OgnelissDialog
-import com.ogneliss.dialer.ui.components.PickerDialog
+import com.ogneliss.dialer.ui.components.SegmentedChoice
+import com.ogneliss.dialer.ui.components.SimIcon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.foundation.rememberScrollState
@@ -80,12 +88,18 @@ fun AddRuleDialog(
      */
     OgnelissDialog(
         onDismissRequest = onDismiss,
+        /*
+         * «Блокировать» / «Пропускать» (2.9.37, обзор окон Б17). Было «Всегда блокировать»:
+         * с выбором «По времени» ниже заголовок спорил с самим правилом — «всегда, но с 9 до 18».
+         */
         title = stringResource(
             if (kind == RuleKind.ALLOW) R.string.rule_add_allow
             else R.string.rule_add_block
         ),
         confirmButton = {
-            TextButton(
+            // Главное действие — заливкой, как во всех окнах (2.9.37, Б18, DialogButtons.kt)
+            DialogConfirmButton(
+                stringResource(R.string.nav_save),
                 enabled = isValid,
                 onClick = {
                     (parsed as? RulePattern.Result.Valid)?.let {
@@ -95,10 +109,10 @@ fun AddRuleDialog(
                     }
                     onDismiss()
                 }
-            ) { Text(stringResource(R.string.nav_save)) }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         },
         content = {
             // 2.9.22: с выбором карты и времени окно выше — на низком экране прокручивается
@@ -139,11 +153,10 @@ fun AddRuleDialog(
 
                 /*
                  * ДЛЯ КАКОЙ SIM (2.9.22, просьба автора: правило списка — для обеих
-                 * карт, только первой или только второй; разбор в RuleSim). Чипами,
-                 * как период в фильтрах журнала: выбор одного из трёх, видно сразу
-                 * все. С одной картой выбора нет — правило действует на неё; но если
-                 * у правила уже своя карта (вторую вынули), выбор виден, чтобы его
-                 * можно было вернуть к «Обе SIM».
+                 * карт, только первой или только второй; разбор в RuleSim). С одной
+                 * картой выбора нет — правило действует на неё; но если у правила уже
+                 * своя карта (вторую вынули), выбор виден, чтобы его можно было вернуть
+                 * к «Обе SIM». 2.9.37 (Б16): сегментированной кнопкой, как «Когда действует».
                  */
                 if (simCount > 1 || sim != RuleSim.BOTH) {
                     Spacer(Modifier.height(Space.m))
@@ -153,14 +166,14 @@ fun AddRuleDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(Space.xs))
-                    RuleSimChips(sim, onSelect = { sim = it })
+                    RuleSimChoice(sim, onSelect = { sim = it })
                 }
 
                 /*
                  * КОГДА ДЕЙСТВУЕТ (2.9.22, просьба автора: «включение правил по времени
                  * суток, например с 7:00 по 18:00»; разбор в RuleTime). «Всегда» или
-                 * «По времени»; у второго — промежуток «9:00 – 18:00», касание начала
-                 * или конца открывает часы.
+                 * «По времени»; у второго — два поля «С» и «До» (2.9.37, Б17: было
+                 * «9:00 – 18:00» двумя чипами в ряд с выбором), касание поля открывает часы.
                  * Новое правило — «Всегда», как все правила до 2.9.22.
                  */
                 Spacer(Modifier.height(Space.m))
@@ -170,7 +183,7 @@ fun AddRuleDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(Space.xs))
-                RuleTimeChips(
+                RuleTimeChoice(
                     time = time,
                     onAlways = { time = null },
                     onWindow = { time = time ?: RuleTime.DEFAULT },
@@ -184,10 +197,12 @@ fun AddRuleDialog(
     val window = time
     val from = pickingFrom
     if (window != null && from != null) {
-        RuleTimePicker(
-            initialMinute = if (from) window.fromMinute else window.toMinute,
-            onPick = { minute ->
-                time = if (from) window.copy(fromMinute = minute) else window.copy(toMinute = minute)
+        val minute = if (from) window.fromMinute else window.toMinute
+        ClockPickerDialog(
+            initialHour = minute / 60,
+            initialMinute = minute % 60,
+            onPick = { h, m ->
+                time = if (from) window.copy(fromMinute = h * 60 + m) else window.copy(toMinute = h * 60 + m)
                 pickingFrom = null
             },
             onDismiss = { pickingFrom = null }
@@ -196,59 +211,84 @@ fun AddRuleDialog(
 }
 
 /**
- * «Всегда · По времени» и, у второго, промежуток «9:00 – 18:00» — время правила (2.9.22).
- * Касание начала или конца открывает часы ([onPickFrom], [onPickTo]). Одним рядом с переносом,
- * как выбор SIM: на узком окне или с крупным шрифтом промежуток уходит на строку ниже целиком.
+ * «Всегда | По времени» и, у второго, поля «С» и «До» — время правила (2.9.22; вид — 2.9.37,
+ * обзор окон Б16–Б17). Касание поля открывает часы ([onPickFrom], [onPickTo]).
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun RuleTimeChips(
+internal fun RuleTimeChoice(
     time: RuleTime?,
     onAlways: () -> Unit,
     onWindow: () -> Unit,
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit
 ) {
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        ChoiceChip(stringResource(R.string.rule_time_always), selected = time == null, onClick = onAlways)
-        ChoiceChip(stringResource(R.string.rule_time_window), selected = time != null, onClick = onWindow)
-        if (time != null) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Space.s),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-            ) {
-                TimeChip(ruleMinuteLabel(time.fromMinute), onPickFrom)
-                Text("–")
-                TimeChip(ruleMinuteLabel(time.toMinute), onPickTo)
-            }
+    SegmentedChoice(
+        options = listOf(false, true),
+        selected = time != null,
+        onSelect = { byTime -> if (byTime) onWindow() else onAlways() },
+        label = { byTime ->
+            stringResource(if (byTime) R.string.rule_time_window else R.string.rule_time_always)
+        }
+    )
+    if (time != null) {
+        Spacer(Modifier.height(Space.s))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            TimeField(
+                label = stringResource(R.string.rule_time_from),
+                value = ruleMinuteLabel(time.fromMinute),
+                onClick = onPickFrom,
+                modifier = Modifier.weight(1f)
+            )
+            TimeField(
+                label = stringResource(R.string.rule_time_to),
+                value = ruleMinuteLabel(time.toMinute),
+                onClick = onPickTo,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
 
-/** Чип выбора одного из двух — с галочкой у выбранного, как «Обе SIM». */
+/**
+ * Поле времени «С 9:00» (2.9.37, Б17): видом как поле ввода (OgnelissTextField — заливка,
+ * пилюля, подпись сверху), но не печатает — касание открывает часы. Своё, а не TextField
+ * только для чтения: такое поле забирает касание себе и ставит курсор вместо часов.
+ */
 @Composable
-private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
+private fun TimeField(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
         onClick = onClick,
-        label = { Text(label) },
-        leadingIcon = if (selected) {
-            { Icon(OgnelissIcons.Check, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline)) }
-        } else null
-    )
+        shape = com.ogneliss.dialer.ui.theme.OgnelissShapeTokens.dialKey,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = modifier
+            .heightIn(min = TIME_FIELD_HEIGHT)
+            .semantics(mergeDescendants = true) { role = Role.Button }
+    ) {
+        Row(
+            Modifier.padding(horizontal = Space.l, vertical = Space.s),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+                Text(value, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+            }
+            Icon(
+                OgnelissIcons.Schedule,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(FlowUi.iconSizeInline)
+            )
+        }
+    }
 }
 
-/** Начало или конец промежутка: значок часов, касание открывает выбор времени. */
-@Composable
-private fun TimeChip(label: String, onClick: () -> Unit) {
-    AssistChip(
-        onClick = onClick,
-        label = { Text(label) },
-        leadingIcon = {
-            Icon(OgnelissIcons.Schedule, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
-        }
-    )
-}
+/** Высота поля времени — как у однострочного поля ввода Material. */
+private val TIME_FIELD_HEIGHT = 56.dp
 
 /**
  * Минута суток — в формате часов телефона, 12 или 24 часа (2.9.22): «9:00», «18:00»
@@ -276,76 +316,30 @@ internal fun formatRuleMinute(
 }
 
 /**
- * Часы для начала или конца промежутка (2.9.22): окно приложения с часами Material,
- * как у напоминания (ReminderTimeDialog) — тема, акцент и масштаб приложения.
+ * «Обе SIM | SIM 1 | SIM 2» — карта правила (2.9.22; сегментированной кнопкой — 2.9.37, Б16).
+ * У карты — значок её цвета, как в журнале; у «Обе SIM» — галочка, когда выбрана.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RuleTimePicker(initialMinute: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val state = rememberTimePickerState(
-        initialHour = initialMinute / 60,
-        initialMinute = initialMinute % 60,
-        is24Hour = android.text.format.DateFormat.is24HourFormat(context)
-    )
-    PickerDialog(
-        onDismissRequest = onDismiss,
-        confirmLabel = stringResource(R.string.contact_edit_pick),
-        onConfirm = { onPick(state.hour * 60 + state.minute) },
-        dismissLabel = stringResource(R.string.nav_cancel)
-    ) {
-        TimePicker(state = state, modifier = Modifier.padding(start = Space.l, end = Space.l, top = Space.l))
-    }
-}
-
-/** «Обе SIM · SIM 1 · SIM 2» — выбор карты правила (2.9.22). */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-internal fun RuleSimChips(selected: RuleSim, onSelect: (RuleSim) -> Unit) {
-    androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s)
-    ) {
-        RuleSim.entries.forEach { option ->
-            val slot = when (option) {
-                RuleSim.BOTH -> null
-                RuleSim.SIM1 -> 0
-                RuleSim.SIM2 -> 1
-            }
-            androidx.compose.material3.FilterChip(
-                selected = selected == option,
-                onClick = { onSelect(option) },
-                label = {
-                    Text(
-                        stringResource(
-                            when (option) {
-                                RuleSim.BOTH -> R.string.rule_sim_both
-                                RuleSim.SIM1 -> R.string.rule_sim_1
-                                RuleSim.SIM2 -> R.string.rule_sim_2
-                            }
-                        )
-                    )
-                },
-                // Карта — значком её цвета, как в журнале; у «Обе SIM» — галочка при выборе
-                leadingIcon = when {
-                    slot != null -> {
-                        {
-                            com.ogneliss.dialer.ui.components.SimIcon(
-                                slot, Modifier.size(com.ogneliss.dialer.ui.theme.FlowUi.iconSizeInline)
-                            )
-                        }
-                    }
-                    selected == option -> {
-                        {
-                            androidx.compose.material3.Icon(
-                                com.ogneliss.dialer.ui.theme.OgnelissIcons.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(com.ogneliss.dialer.ui.theme.FlowUi.iconSizeInline)
-                            )
-                        }
-                    }
-                    else -> null
+internal fun RuleSimChoice(selected: RuleSim, onSelect: (RuleSim) -> Unit) {
+    SegmentedChoice(
+        options = RuleSim.entries,
+        selected = selected,
+        onSelect = onSelect,
+        label = { option ->
+            stringResource(
+                when (option) {
+                    RuleSim.BOTH -> R.string.rule_sim_both
+                    RuleSim.SIM1 -> R.string.rule_sim_1
+                    RuleSim.SIM2 -> R.string.rule_sim_2
                 }
             )
+        },
+        icon = { option, isSelected ->
+            when (option) {
+                RuleSim.BOTH -> SegmentedButtonDefaults.Icon(isSelected)
+                RuleSim.SIM1 -> SimIcon(0, Modifier.size(FlowUi.iconSizeInline))
+                RuleSim.SIM2 -> SimIcon(1, Modifier.size(FlowUi.iconSizeInline))
+            }
         }
-    }
+    )
 }

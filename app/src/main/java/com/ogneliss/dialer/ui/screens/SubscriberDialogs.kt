@@ -6,6 +6,7 @@ package com.ogneliss.dialer.ui.screens
  * Изменяемое состояние приходит объектом State — тела перенесены без правок.
  */
 
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.call.ExternalApps
 import com.ogneliss.dialer.ui.theme.Space
@@ -79,9 +80,7 @@ internal fun CardStatsSheet(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showStats = false }) {
-                    Text(stringResource(R.string.nav_close))
-                }
+                DialogTextButton(stringResource(R.string.nav_close), onClick = { showStats = false })
             }
         )
     }

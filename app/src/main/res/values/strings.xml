@@ -183,8 +183,8 @@
     <string name="quick_reply_meeting">In a meeting</string>
     <string name="reminder_title">Call back: %1$s</string>
     <string name="rule_add">Add</string>
-    <string name="rule_add_allow">Always allow</string>
-    <string name="rule_add_block">Always block</string>
+    <string name="rule_add_allow">Allow</string>
+    <string name="rule_add_block">Block</string>
     <string name="rule_comment">Note (optional)</string>
     <string name="rule_comment_hint">Cold calls, courier, clinic…</string>
     <string name="rule_number_or_mask">Number or pattern</string>
@@ -1271,4 +1271,8 @@
     <string name="keywords_dialpad_height">keypad, dialpad, keyboard, height, size, keys, taller, lower</string>
     <string name="faq_q_call_bubble">How do I get back to a call from another app?</string>
     <string name="faq_a_call_bubble">During a call, a round button with the timer stays over other apps: tap it to return to the call, drag it to move it aside. It needs the “Display over other apps” permission — turning on %1$s opens the system page to allow it. Without it, use the call notification. The button isn’t shown while the phone is only ringing or while the app itself is open.</string>
+    <string name="rule_time_from">From</string>
+    <string name="rule_time_to">To</string>
+    <string name="clock_mode_input">Enter time with digits</string>
+    <string name="clock_mode_dial">Pick time on the dial</string>
 </resources>

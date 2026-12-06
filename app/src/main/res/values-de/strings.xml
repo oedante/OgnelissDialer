@@ -165,8 +165,8 @@
     <string name="quick_reply_meeting">Bin in einer Besprechung</string>
     <string name="reminder_title">Zurückrufen: %1$s</string>
     <string name="rule_add">Hinzufügen</string>
-    <string name="rule_add_allow">Immer durchlassen</string>
-    <string name="rule_add_block">Immer sperren</string>
+    <string name="rule_add_allow">Durchlassen</string>
+    <string name="rule_add_block">Sperren</string>
     <string name="rule_comment">Notiz (optional)</string>
     <string name="rule_comment_hint">Kaltakquise, Kurier, Praxis…</string>
     <string name="rule_number_or_mask">Nummer oder Muster</string>
@@ -1241,4 +1241,8 @@
     <string name="keywords_dialpad_height">Tastatur, Wähltastatur, Höhe, Größe, Tasten, höher, niedriger</string>
     <string name="faq_q_call_bubble">Wie komme ich aus einer anderen App zum Anruf zurück?</string>
     <string name="faq_a_call_bubble">Während eines Anrufs bleibt über anderen Apps eine runde Taste mit Timer: Tippen führt zum Anruf zurück, durch Ziehen lässt sie sich verschieben. Sie braucht die Berechtigung „Über anderen Apps einblenden“ — beim Einschalten von %1$s öffnet sich die Systemseite dafür. Ohne sie geht es über die Anrufbenachrichtigung. Solange es nur klingelt und wenn die App selbst offen ist, gibt es die Taste nicht.</string>
+    <string name="rule_time_from">Von</string>
+    <string name="rule_time_to">Bis</string>
+    <string name="clock_mode_input">Uhrzeit mit Ziffern eingeben</string>
+    <string name="clock_mode_dial">Uhrzeit auf dem Zifferblatt wählen</string>
 </resources>

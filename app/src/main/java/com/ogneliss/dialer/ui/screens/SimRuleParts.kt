@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -35,7 +37,9 @@ import com.ogneliss.dialer.ui.components.GroupedRow
 import com.ogneliss.dialer.ui.components.OgnelissDialog
 import com.ogneliss.dialer.ui.components.OgnelissListRow
 import com.ogneliss.dialer.ui.components.OgnelissTextField
-import com.ogneliss.dialer.ui.components.SheetChoiceRow
+import com.ogneliss.dialer.ui.components.SegmentedChoice
+import com.ogneliss.dialer.ui.theme.FlowUi
+import androidx.compose.foundation.layout.size
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.SimColors
 import com.ogneliss.dialer.ui.theme.Space
@@ -124,9 +128,8 @@ private fun simTitle(slot: Int, sims: List<SimSlot>): String {
  *
  * ── Карта ──────────────────────────────────────────────────────────────────
  * Обе карты — всегда, даже если вставлена одна: правило переживает время, когда
- * карта вынута. Строки выбора — общие строки шторок (SheetChoiceRow): кружок
- * выбора в приложении один (scripts/ui_roles_check.py, правило 9); перед
- * подписью — значок карты в её цвете, как в журнале.
+ * карта вынута. Выбор — сегментированной кнопкой (2.9.37, Б16; до того — строки
+ * шторки с кружком); перед подписью — значок карты в её цвете, как в журнале.
  */
 @Composable
 internal fun SimRuleDialog(
@@ -145,12 +148,10 @@ internal fun SimRuleDialog(
         onDismissRequest = onDismiss,
         title = stringResource(if (initial == null) R.string.sim_rule_new else R.string.sim_rule_edit),
         confirmButton = {
-            TextButton(enabled = valid, onClick = { onSave(SimRule(mask.trim(), slot)) }) {
-                Text(stringResource(R.string.nav_save))
-            }
+            DialogConfirmButton(stringResource(R.string.nav_save), enabled = valid, onClick = { onSave(SimRule(mask.trim(), slot)) })
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         },
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -188,14 +189,22 @@ internal fun SimRuleDialog(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                listOf(0, 1).forEach { s ->
-                    SheetChoiceRow(
-                        selected = slot == s,
-                        label = simTitle(s, sims),
-                        onClick = { slot = s },
-                        swatch = { Icon(OgnelissIcons.SimCard, contentDescription = null, tint = SimColors.of(s)) }
-                    )
-                }
+                // 2.9.37 (обзор окон Б16): сегментированной кнопкой, как карта и время
+                // в окне правила номера; было — строками с кружком
+                SegmentedChoice(
+                    options = listOf(0, 1),
+                    selected = slot,
+                    onSelect = { slot = it },
+                    label = { s -> simTitle(s, sims) },
+                    icon = { s, _ ->
+                        Icon(
+                            OgnelissIcons.SimCard,
+                            contentDescription = null,
+                            tint = SimColors.of(s),
+                            modifier = Modifier.size(FlowUi.iconSizeInline)
+                        )
+                    }
+                )
             }
         }
     )

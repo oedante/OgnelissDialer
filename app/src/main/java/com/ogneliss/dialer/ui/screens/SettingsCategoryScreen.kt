@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.theme.Space
@@ -436,7 +438,7 @@ fun SettingsCategoryScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirmButton(stringResource(R.string.settings_reset_section_action), onClick = {
                     changedEntries.forEach { entry ->
                         when (val k = entry.kind) {
                             is SettingKind.Switch -> vm.setSwitch(k.key, defaults.switchValue(k.key))
@@ -447,14 +449,10 @@ fun SettingsCategoryScreen(
                         }
                     }
                     confirmReset = false
-                }) {
-                    Text(stringResource(R.string.settings_reset_section_action))
-                }
+                })
             },
             dismissButton = {
-                TextButton(onClick = { confirmReset = false }) {
-                    Text(stringResource(R.string.nav_cancel))
-                }
+                DialogTextButton(stringResource(R.string.nav_cancel), onClick = { confirmReset = false })
             }
         )
     }

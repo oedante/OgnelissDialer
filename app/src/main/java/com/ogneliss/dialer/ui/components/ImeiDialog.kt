@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -59,22 +58,22 @@ internal fun ImeiDialog(imeis: List<String>, onDismiss: () -> Unit) {
         },
         confirmButton = {
             if (imeis.isEmpty()) {
-                TextButton(onClick = {
+                DialogConfirmButton(stringResource(R.string.imei_open_about), onClick = {
                     onDismiss()
                     runCatching {
                         context.startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
-                }) { Text(stringResource(R.string.imei_open_about)) }
+                })
             } else {
-                TextButton(onClick = {
+                DialogConfirmButton(stringResource(R.string.action_copy), onClick = {
                     context.getSystemService(ClipboardManager::class.java)
                         ?.setPrimaryClip(ClipData.newPlainText("IMEI", imeis.joinToString("\n")))
                     onDismiss()
-                }) { Text(stringResource(R.string.action_copy)) }
+                })
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_close)) }
+            DialogTextButton(stringResource(R.string.nav_close), onClick = onDismiss)
         }
     )
 }
