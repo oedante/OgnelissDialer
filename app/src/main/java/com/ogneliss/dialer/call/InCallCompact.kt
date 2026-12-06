@@ -15,7 +15,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.verticalScroll
 import com.ogneliss.dialer.ui.theme.Space
 import androidx.compose.foundation.rememberScrollState
-import android.telecom.CallAudioState
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -121,7 +120,7 @@ internal fun InCallControlsBlock(
     call: Call?,
     secondary: Call?,
     state: Int,
-    audioState: CallAudioState?,
+    audioState: CallAudio?,
     onManualAudioChange: () -> Unit,
     onToggleDialpad: () -> Unit
 ) {

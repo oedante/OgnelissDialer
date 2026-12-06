@@ -141,9 +141,6 @@ internal fun OverflowMenu(
     if (!expanded) return
 
     val fakeCallLabel = stringResource(R.string.fake_call_title)
-    val ownLabel = stringResource(
-        if (ownNumber.isBlank()) R.string.menu_my_number_unknown else R.string.menu_my_contact
-    )
     val notesLabel = stringResource(R.string.nav_notes)
     val remindersLabel = stringResource(R.string.nav_reminders)
     val themeLabel = stringResource(

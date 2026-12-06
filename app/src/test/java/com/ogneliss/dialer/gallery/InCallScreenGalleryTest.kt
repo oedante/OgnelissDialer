@@ -20,6 +20,8 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.ogneliss.dialer.R
+import com.ogneliss.dialer.call.AudioOutput
+import com.ogneliss.dialer.call.CallAudio
 import com.ogneliss.dialer.call.CallManager
 import com.ogneliss.dialer.call.InCallActivity
 import org.junit.After
@@ -84,7 +86,7 @@ class InCallScreenGalleryTest {
      * экран закрывается сразу), потом [action] — нажатия; шторки поверх окна —
      * отдельными снимками _1, _2.
      */
-    private fun shot(name: String, vararg calls: Call, audio: CallAudioState? = null, action: () -> Unit = {}) {
+    private fun shot(name: String, vararg calls: Call, audio: CallAudio? = null, action: () -> Unit = {}) {
         calls.forEach { CallManager.add(it); added += it }
         CallManager.updateAudio(audio)
         val scenario = ActivityScenario.launch(InCallActivity::class.java)
@@ -130,12 +132,18 @@ class InCallScreenGalleryTest {
         rule.onNodeWithText(context.getString(textRes), useUnmergedTree = true).performClick()
     }
 
-    private val headset = CallAudioState(
-        false, CallAudioState.ROUTE_BLUETOOTH,
-        CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER or CallAudioState.ROUTE_BLUETOOTH
+    // Звук — своя модель с 2.10.0 (CallAudio): гарнитуры по именам, одна без имени — «Гарнитура»
+    private val headset = CallAudio(
+        route = CallAudioState.ROUTE_BLUETOOTH,
+        supportedRouteMask = CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER or CallAudioState.ROUTE_BLUETOOTH,
+        isMuted = false,
+        bluetooth = listOf(AudioOutput("car", "Автомобиль"), AudioOutput("buds", null)),
+        activeBluetoothKey = "car"
     )
-    private val earpiece = CallAudioState(
-        false, CallAudioState.ROUTE_EARPIECE, CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER
+    private val earpiece = CallAudio(
+        route = CallAudioState.ROUTE_EARPIECE,
+        supportedRouteMask = CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER,
+        isMuted = false
     )
     private val holdCaps = Call.Details.CAPABILITY_HOLD or Call.Details.CAPABILITY_SUPPORT_HOLD or
         Call.Details.CAPABILITY_MUTE
@@ -157,8 +165,9 @@ class InCallScreenGalleryTest {
         shot("active_note", active(), audio = earpiece) { click(R.string.incall_note_add) }
         // 2.9.30 (этап 7, Б4): гарнитура — одна кнопка «куда идёт звук» с меню вместо «Динамик» + «Гарнитура»
         shot("audio_route", active(), audio = headset)
+        // 2.10.0: на кнопке — имя гарнитуры, в которую идёт звук; в меню вторая без имени — «Гарнитура»
         shot("audio_route_menu", active(), audio = headset) {
-            rule.onNodeWithText(context.getString(R.string.incall_bluetooth), useUnmergedTree = true).performClick()
+            rule.onNodeWithText("Автомобиль", useUnmergedTree = true).performClick()
         }
         shot("holding", held("hold", "+79001110001"))
         shot("waiting", active(), ringing("wait", "+79002220002"), audio = earpiece)

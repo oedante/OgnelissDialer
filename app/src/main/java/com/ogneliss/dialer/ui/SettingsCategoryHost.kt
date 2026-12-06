@@ -197,9 +197,9 @@ private fun runSettingAction(
             when {
                 activity == null -> Unit
                 request != null -> runCatching {
-                    // Ответ и разбор отказа — MainActivity.onActivityResult (RoleAccess)
+                    // Ответ и разбор отказа — у MainActivity (RoleRequests, 2.10.0: Activity Result API)
                     com.ogneliss.dialer.util.RoleAccess.markRequested()
-                    activity.startActivityForResult(request, com.ogneliss.dialer.sms.SmsRole.REQUEST_CODE)
+                    (activity as? com.ogneliss.dialer.util.RoleRequests)?.requestSmsRole(request)
                 }
                 else -> com.ogneliss.dialer.util.DefaultDialer.openSystemDefaultApps(activity)
             }

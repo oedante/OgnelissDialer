@@ -3,6 +3,7 @@ package com.ogneliss.dialer.log
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.DisconnectCause
+import com.ogneliss.dialer.call.CallAudio
 import com.ogneliss.dialer.call.CallDetailsCompat
 
 /**
@@ -29,7 +30,7 @@ import com.ogneliss.dialer.call.CallDetailsCompat
  */
 object CallDiagnostics {
 
-    fun logEnded(call: Call, audio: CallAudioState?) {
+    fun logEnded(call: Call, audio: CallAudio?) {
         val details = call.details ?: return
         val outgoing = CallDetailsCompat.isOutgoing(details, call)
         val connect = details.connectTimeMillis
@@ -45,11 +46,15 @@ object CallDiagnostics {
         )
     }
 
-    /** Смена вывода звука во время вызова. */
-    fun logRoute(state: CallAudioState) {
+    /**
+     * Смена вывода звука во время вызова. «через CallEndpoint» — модель собрана из
+     * конечных точек Android 14 (2.10.0): по журналу видно, какой путь работает на телефоне.
+     */
+    fun logRoute(state: CallAudio) {
+        val source = if (state.viaEndpoints) ", через CallEndpoint" else ""
         Logger.i(
             "Audio",
-            "Звук: ${routeName(state.route)} (доступно: ${routeMaskNames(state.supportedRouteMask)})"
+            "Звук: ${routeName(state.route)} (доступно: ${routeMaskNames(state.supportedRouteMask)}$source)"
         )
     }
 

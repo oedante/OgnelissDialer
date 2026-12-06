@@ -4,6 +4,7 @@ import com.ogneliss.dialer.log.Logger
 import android.provider.Settings
 import android.net.Uri
 import android.app.Activity
+import androidx.activity.result.ActivityResultLauncher
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
@@ -15,8 +16,6 @@ import android.telecom.TelecomManager
  * Android 10+ — RoleManager, ниже — ACTION_CHANGE_DEFAULT_DIALER.
  */
 object DefaultDialer {
-
-    const val REQUEST_CODE = 4201
 
     /** Метка для журнала: по ней отбирают записи при разборе проблем. */
     private const val TAG = "DefaultDialer"
@@ -48,10 +47,12 @@ object DefaultDialer {
      * Теперь при неудаче открывается системный экран приложений
      * по умолчанию: длиннее, но приводит к цели.
      *
+     * @param launcher приёмник ответа у MainActivity (2.10.0: Activity Result API вместо
+     *         startActivityForResult с кодом 4201): разбор отказа — там же
      * @return true, если открылся диалог роли; false, если пришлось
      *         уйти в настройки — интерфейс тогда подскажет, что делать
      */
-    fun request(activity: Activity): Boolean {
+    fun request(activity: Activity, launcher: ActivityResultLauncher<Intent>): Boolean {
         if (isDefault(activity)) return true
 
         val launched = runCatching {
@@ -63,9 +64,7 @@ object DefaultDialer {
 
                 // Время запроса — чтобы отличить «окно не показалось» от отказа (RoleAccess)
                 RoleAccess.markRequested()
-                activity.startActivityForResult(
-                    rm.createRequestRoleIntent(RoleManager.ROLE_DIALER), REQUEST_CODE
-                )
+                launcher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_DIALER))
                 true
             } else {
                 val intent = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER)
@@ -80,7 +79,7 @@ object DefaultDialer {
                     return@runCatching false
                 }
                 RoleAccess.markRequested()
-                activity.startActivityForResult(intent, REQUEST_CODE)
+                launcher.launch(intent)
                 true
             }
         }.getOrElse {

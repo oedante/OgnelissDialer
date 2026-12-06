@@ -83,7 +83,7 @@ Google Play оставляет полноэкранные уведомления
     ограниченные настройки».
   - Отказ в SEND_SMS при такой установке разбирается так же.
   - Код: `util/RoleAccess.kt`, `RoleHelpDialog`,
-    `MainActivity.onActivityResult`.
+    `MainActivity.onRoleResult` (до 2.10.0 — `onActivityResult`).
   - Из Google Play (и других магазинов, ставящих сеансом
     PackageInstaller) ограничения нет.
 - **Окно роли не показалось** (выбор уже дважды отклоняли или оболочка

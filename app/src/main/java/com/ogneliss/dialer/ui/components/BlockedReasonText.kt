@@ -37,8 +37,9 @@ object BlockedReasonText {
         val reason = reasonRes(entry.reason)?.let { context.getString(it) }
 
         // Причина не у каждого решения: NO_RULE_MATCHED и подобные
-        // означают «правило не сработало», и объяснять там нечего
-        return if (reason != null) "$prefix — $reason" else prefix
+        // означают «правило не сработало», и объяснять там нечего.
+        // Перед тире — неразрывный пробел (2.10.0, обзор А16): тире не уходит в начало строки
+        return if (reason != null) "$prefix\u00A0— $reason" else prefix
     }
 
     /**
