@@ -61,7 +61,7 @@ private const val CONSENT_VERSION = 2
 private val CONSENT_CHANGES = mapOf(2 to R.string.consent_changes_v2)
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests {
 
     /**
      * Первый осмысленный кадр готов.
@@ -403,7 +403,7 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.screenTag("permission_wizard")) {
                             PermissionWizardScreen(
                                 isDefaultDialer = isDefault,
-                                onRequestDefaultDialer = { DefaultDialer.request(this@MainActivity) },
+                                onRequestDefaultDialer = { DefaultDialer.request(this@MainActivity, dialerRoleLauncher) },
                                 onOpenSystemSettings = {
                                     DefaultDialer.openSystemDefaultApps(this@MainActivity)
                                 },
@@ -416,7 +416,7 @@ class MainActivity : ComponentActivity() {
                         permissionsJustGranted = permissionsJustGranted,
                         onPermissionsHandled = { permissionsJustGranted = false },
                         isDefaultDialer = isDefault,
-                        onRequestDefault = { DefaultDialer.request(this@MainActivity) },
+                        onRequestDefault = { DefaultDialer.request(this@MainActivity, dialerRoleLauncher) },
                         onOpenSystemSettings = {
                             DefaultDialer.openSystemDefaultApps(this@MainActivity)
                         },
@@ -557,9 +557,6 @@ class MainActivity : ComponentActivity() {
      * Поэтому объект не private: константы читает CallbackReminder.
      */
     companion object {
-        /** Запрос уведомлений после выдачи роли SMS (2.0.0). */
-        private const val NOTIFICATIONS_REQUEST = 4203
-
         /** Открыть карточку абонента: намерение из уведомления. */
         const val ACTION_OPEN_CARD = "com.ogneliss.dialer.OPEN_CARD"
         const val EXTRA_CARD_NUMBER = "card_number"
@@ -590,44 +587,63 @@ class MainActivity : ComponentActivity() {
     private var roleHelp by mutableStateOf<com.ogneliss.dialer.util.RoleAccess.Help?>(null)
 
     /*
-     * Окна ролей запускаются через startActivityForResult из разных мест
-     * (мастер, «Разрешения», полоса в журнале, настройки сообщений) —
-     * ответ приходит сюда, и разбор отказа один на всех.
+     * ОКНА РОЛЕЙ И РАЗРЕШЕНИЙ — ЧЕРЕЗ ACTIVITY RESULT API (2.10.0, техдолг).
+     *
+     * Было: startActivityForResult с кодами 4201, 4202, 4204 из разных мест (мастер,
+     * полоса в журнале, настройки сообщений) и один разбор в onActivityResult, уведомления —
+     * requestPermissions с кодом 4203; всё это устарело в androidx.activity. Стало: у каждого
+     * окна свой зарегистрированный приёмник, разбор ответа — один на всех (onRoleResult).
+     * Приёмники — полями: регистрировать можно только до показа окна.
      */
-    @Deprecated("Окна ролей запускаются startActivityForResult — ответ здесь")
-    @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        val smsRequest = requestCode == com.ogneliss.dialer.sms.SmsRole.REQUEST_CODE ||
-            requestCode == com.ogneliss.dialer.sms.SmsRole.AUTO_REQUEST_CODE
-        // RESULT_OK — система подтвердила роль, даже если её проверка отстаёт
-        val granted = resultCode == RESULT_OK || when {
-            requestCode == DefaultDialer.REQUEST_CODE -> DefaultDialer.isDefault(this)
-            smsRequest -> com.ogneliss.dialer.sms.SmsRole.isDefault(this)
-            else -> return
+    private enum class RoleRequest { DIALER, SMS, SMS_AUTO }
+
+    private val dialerRoleLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            onRoleResult(RoleRequest.DIALER, it.resultCode)
         }
+    private val smsRoleLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            onRoleResult(RoleRequest.SMS, it.resultCode)
+        }
+    private val smsAutoRoleLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            onRoleResult(RoleRequest.SMS_AUTO, it.resultCode)
+        }
+
+    /** Уведомления после выдачи роли SMS (2.0.0): ответ не разбирается — тихий интерфейс. */
+    private val notificationsLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** Роль SMS по просьбе человека — из настроек и «Вопросов и ответов» (RoleRequests). */
+    override fun requestSmsRole(request: Intent) = smsRoleLauncher.launch(request)
+
+    private fun onRoleResult(kind: RoleRequest, resultCode: Int) {
+        val smsRequest = kind != RoleRequest.DIALER
+        // RESULT_OK — система подтвердила роль, даже если её проверка отстаёт
+        val granted = resultCode == RESULT_OK || if (smsRequest) {
+            com.ogneliss.dialer.sms.SmsRole.isDefault(this)
+        } else DefaultDialer.isDefault(this)
         if (smsRequest) {
             com.ogneliss.dialer.log.Logger.i("SmsRole", com.ogneliss.dialer.sms.SmsRole.diagnostics(this))
         }
         when {
             // Сразу за ролью телефона — роль SMS (решение автора, 2.0.0; 2.1.0 — не при RCS)
-            granted && requestCode == DefaultDialer.REQUEST_CODE -> requestSmsRoleOnce()
+            granted && kind == RoleRequest.DIALER -> requestSmsRoleOnce()
             /*
              * 2.1.0: отказ в роли, которую человек не просил (окно после роли
              * телефона), — не объясняется окном: человек сам отказался или
              * система не показала — пропустить и записать (правило автора:
              * не показывать объяснений). Объяснение — только когда просил он сам.
              */
-            !granted && requestCode == com.ogneliss.dialer.sms.SmsRole.AUTO_REQUEST_CODE ->
+            !granted && kind == RoleRequest.SMS_AUTO ->
                 com.ogneliss.dialer.log.Logger.i("SmsRole", "Роль SMS без просьбы человека не выдана — пропущено")
             !granted -> roleHelp = com.ogneliss.dialer.util.RoleAccess.helpAfterDenied(this)
             smsRequest -> {
-                // Канал «Сообщения» — сразу, до первого SMS (SmsHealth). Проверка роли:
-                // код 4202 занят ещё и окном роли определителя (call/ScreeningRoleInfo)
+                // Канал «Сообщения» — сразу, до первого SMS (SmsHealth), если роль действительно наша
                 if (com.ogneliss.dialer.sms.SmsRole.isDefault(this)) com.ogneliss.dialer.sms.SmsHealth.onRoleGranted(this)
                 // Приложение SMS без уведомлений — входящие пришли бы молча
                 if (com.ogneliss.dialer.sms.SmsRole.needsNotificationPermission(this)) {
-                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), NOTIFICATIONS_REQUEST)
+                    runCatching { notificationsLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
                 }
             }
         }
@@ -649,7 +665,7 @@ class MainActivity : ComponentActivity() {
      * Messages, диалер молча выключил бы человеку RCS. Там окно не
      * показывается и не отмечается показанным — сменит человек приложение
      * SMS на другое, предложим тогда. Роль по просьбе — «Вести SMS
-     * в Ogneliss» в разделе SMS. Код запроса свой (AUTO_REQUEST_CODE):
+     * в Ogneliss» в разделе SMS. Приёмник свой (smsAutoRoleLauncher):
      * отказ здесь не объясняется окном.
      */
     private fun requestSmsRoleOnce() {
@@ -660,8 +676,7 @@ class MainActivity : ComponentActivity() {
         com.ogneliss.dialer.sms.SmsSettings.markRolePromptDone(this)
         runCatching {
             com.ogneliss.dialer.util.RoleAccess.markRequested()
-            @Suppress("DEPRECATION")
-            startActivityForResult(request, com.ogneliss.dialer.sms.SmsRole.AUTO_REQUEST_CODE)
+            smsAutoRoleLauncher.launch(request)
         }.onFailure { com.ogneliss.dialer.log.Logger.w("SmsRole", "Окно роли SMS не открылось — пропущено", it) }
     }
 

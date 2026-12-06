@@ -33,7 +33,7 @@
     <string name="a11y_expand_category">Open section %1$s</string>
     <string name="a11y_setting_off">Off</string>
     <string name="a11y_setting_on">On</string>
-    <string name="about_no_internet">Ogneliss has no internet permission. You can verify this yourself in the installed app details — your call log, contacts and notes stay on this device.</string>
+    <string name="about_no_internet">Ogneliss has no internet permission. You can verify this yourself in the installed app details — your call log, contacts and notes stay on this device.</string>
     <string name="action_add_contact">Add to contacts</string>
     <string name="action_block">Block number</string>
     <string name="action_unblock">Unblock number</string>
@@ -74,7 +74,7 @@
     <string name="confirm_block_unknown">Couriers, clinics, schools and banks call from numbers that are not in your contacts. They will stop reaching you. Add exceptions to the allow list first.</string>
     <string name="confirm_delete_contact_text">The contact will be removed from every account it is stored in, including Google. This cannot be undone from the phone.</string>
     <string name="confirm_delete_contact_title">Delete this contact?</string>
-    <string name="confirm_delete_contact_pinned">This contact is pinned to the top of the call log — it will be unpinned too.</string>
+    <string name="confirm_delete_contact_pinned">This contact is pinned to the top of the call log — it will be unpinned too.</string>
     <string name="confirm_enable">Enable</string>
     <string name="confirm_reset">All settings return to their defaults. Notes, tags and lists are kept.</string>
     <string name="confirm_title">Are you sure?</string>
@@ -173,7 +173,7 @@
     <string name="postcall_remind_30">Remind in 30 min</string>
     <string name="postcall_remind_tomorrow">Tomorrow</string>
     <string name="predial_call_anyway">Call anyway</string>
-    <string name="predial_premium">This is a premium-rate number. A minute can cost hundreds of roubles. A missed call from such a number is a common scam — the caller counts on you dialling back.</string>
+    <string name="predial_premium">This is a premium-rate number. A minute can cost hundreds of roubles. A missed call from such a number is a common scam — the caller counts on you dialling back.</string>
     <string name="predial_title">Check the number</string>
     <string name="quick_reply_action">Decline with a message</string>
     <string name="quick_reply_busy">Busy right now, will call back</string>
@@ -291,7 +291,7 @@
     <string name="settings_theme_preset_text">Background tone and accent, as in Ogneliss Mail</string>
     <!-- 1.9.0: оформление как в Ogneliss Mail -->
     <string name="settings_corner_size">Corner rounding</string>
-    <string name="settings_corner_size_text">Cards, dialogs and sheets — sharper or softer, as in Ogneliss Mail</string>
+    <string name="settings_corner_size_text">Cards, dialogs and sheets — sharper or softer, as in Ogneliss Mail</string>
     <string name="corner_size_small">Small</string>
     <string name="corner_size_medium">Medium</string>
     <string name="corner_size_large">Large</string>
@@ -349,7 +349,7 @@
     <string name="spam_layer_active">Active</string>
     <string name="spam_layer_inactive">Off</string>
     <string name="spam_layer_other_app_none">No other caller ID app is installed.</string>
-    <string name="spam_layer_other_app_text">%1$s holds the caller ID role and filters calls before Ogneliss does. Both work together — you do not have to choose.</string>
+    <string name="spam_layer_other_app_text">%1$s holds the caller ID role and filters calls before Ogneliss does. Both work together — you do not have to choose.</string>
     <string name="spam_layer_rules">Your rules</string>
     <string name="spam_layer_rules_text">Allow list, block list and tags. %1$d rules active.</string>
     <string name="spam_layer_system">Android block list</string>
@@ -443,7 +443,7 @@
 
     <!-- Consent -->
     <string name="consent_title">Before we start, please read two short documents</string>
-    <string name="consent_privacy_summary">Ogneliss has no internet permission. Your call log, contacts and notes never leave this device — you can verify that yourself in the installed app details.</string>
+    <string name="consent_privacy_summary">Ogneliss has no internet permission. Your call log, contacts and notes never leave this device — you can verify that yourself in the installed app details.</string>
     <string name="consent_privacy_hint">What data the app touches and where it stays</string>
     <string name="consent_checkbox">I have read and accept the Privacy Policy and the Terms of Use</string>
     <string name="consent_accept">Accept and continue</string>
@@ -480,7 +480,7 @@
     <string name="pinned_empty">Nothing pinned yet</string>
     <string name="pinned_add">Pin a contact</string>
     <string name="pinned_slots_left">%1$d slots left</string>
-    <string name="pinned_limit_reached">All %1$d slots are taken — unpin something first</string>
+    <string name="pinned_limit_reached">All %1$d slots are taken — unpin something first</string>
     <string name="pinned_move_up">Move up</string>
     <string name="pinned_move_down">Move down</string>
     <string name="pinned_pick_title">Pin a contact</string>
@@ -525,7 +525,6 @@
     <string name="action_unblock_short">Unblock</string>
     <string name="subscriber_qr">Share via QR code</string>
     <string name="qr_content_description">QR code with contact details</string>
-    <string name="menu_my_number_unknown">Number not set</string>
     <string name="my_number_title">My phone number</string>
     <string name="my_number_detect">Try to detect</string>
     <string name="action_save">Save</string>
@@ -625,7 +624,7 @@
     <string name="settings_ui_scale">Interface scale</string>
     <string name="settings_ui_scale_text">“Auto” shrinks the interface on narrow screens and with large text so that buttons and lines fit. Now: %1$d%%</string>
     <string name="ui_scale_auto">Auto</string>
-    <string name="ui_scale_auto_now">Auto — now %1$d%%</string>
+    <string name="ui_scale_auto_now">Auto — now %1$d%%</string>
     <string name="ui_scale_90" formatted="false">90%</string>
     <string name="ui_scale_100" formatted="false">100%</string>
     <string name="ui_scale_110" formatted="false">110%</string>
@@ -694,7 +693,7 @@
     <string name="incall_slide_hint">Slide right to answer, left to decline</string>
     <!-- 1.5.8: настройки — «Дополнительно», отметка изменённых, «Вернуть как было» -->
     <string name="settings_reset_section">Restore defaults</string>
-    <string name="settings_reset_section_text">Changed: %1$d — back to the default values</string>
+    <string name="settings_reset_section_text">Changed: %1$d — back to the default values</string>
     <string name="settings_reset_section_confirm">Restore the default values in “%1$s”? Changed settings: %2$d. Other sections, notes and lists stay as they are.</string>
     <string name="settings_reset_section_action">Restore</string>
     <string name="a11y_setting_changed">changed</string>
@@ -729,33 +728,33 @@
     <string name="faq_section_calls">Calls</string>
     <string name="faq_section_about">About the app</string>
     <string name="faq_q_default">How do I make Ogneliss Dialer my default phone app?</string>
-    <string name="faq_a_default">On first launch the app offers to become the default phone app. If you declined, open %1$s and choose Ogneliss under “Phone” — the name varies slightly between phones. Your call log and contacts stay as they are: Android keeps them, not the app, so nothing is lost if you switch back. If the app was installed from an APK file and Android says “Restricted setting”, open App info → ⋮ → “Allow restricted settings” first.</string>
+    <string name="faq_a_default">On first launch the app offers to become the default phone app. If you declined, open %1$s and choose Ogneliss under “Phone” — the name varies slightly between phones. Your call log and contacts stay as they are: Android keeps them, not the app, so nothing is lost if you switch back. If the app was installed from an APK file and Android says “Restricted setting”, open App info → ⋮ → “Allow restricted settings” first.</string>
     <string name="faq_q_internet">Why doesn’t the app have internet access?</string>
-    <string name="faq_a_internet">So that your data cannot leave the phone. Without the internet permission the app cannot send anything — not the call log, not contacts, not notes; you can see this in the installed app details. The operator and region of an unknown number come from a directory inside the app, and whether to show them is up to you: %1$s. For a mobile number the region is where it was issued, not where the caller is; operator and region come from the Russian registry, in other countries only the operator is shown, and not for every number.</string>
+    <string name="faq_a_internet">So that your data cannot leave the phone. Without the internet permission the app cannot send anything — not the call log, not contacts, not notes; you can see this in the installed app details. The operator and region of an unknown number come from a directory inside the app, and whether to show them is up to you: %1$s. For a mobile number the region is where it was issued, not where the caller is; operator and region come from the Russian registry, in other countries only the operator is shown, and not for every number.</string>
     <string name="faq_q_transfer">How do I move notes and lists to a new phone?</string>
-    <string name="faq_a_transfer">Usually they move by themselves: if you copy data from your old phone while setting up the new one (by cable or Wi‑Fi), your notes, tags, block and allow lists, reminders, drafts and settings come along. Scheduled SMS don’t move — the old phone will send them. The app saves nothing to the cloud, so without such a copy use a file: %1$s, and on the new phone %2$s — the data is added to what is already there. The call log and contacts are moved by Android and your account.</string>
+    <string name="faq_a_transfer">Usually they move by themselves: if you copy data from your old phone while setting up the new one (by cable or Wi‑Fi), your notes, tags, block and allow lists, reminders, drafts and settings come along. Scheduled SMS don’t move — the old phone will send them. The app saves nothing to the cloud, so without such a copy use a file: %1$s, and on the new phone %2$s — the data is added to what is already there. The call log and contacts are moved by Android and your account.</string>
     <string name="faq_q_switch">How do I switch sections and set up the bottom bar?</string>
-    <string name="faq_a_switch">With the buttons on the bottom bar: Call log, SMS, Contacts — and Notes and Reminders if you put them on the bar. Which sections are on the bar, in what order and where it is (at the bottom or as a column on the right): %1$s. All sections are also in the Menu; switch off what you don\'t need with the icon next to “Tools”. You can also swipe along the bar: left for the next section, right for the previous one. SMS and Contacts can also have their own icons in the app list: %2$s. The app icon then opens the call log.</string>
+    <string name="faq_a_switch">With the buttons on the bottom bar: Call log, SMS, Contacts — and Notes and Reminders if you put them on the bar. Which sections are on the bar, in what order and where it is (at the bottom or as a column on the right): %1$s. All sections are also in the Menu; switch off what you don\'t need with the icon next to “Tools”. You can also swipe along the bar: left for the next section, right for the previous one. SMS and Contacts can also have their own icons in the app list: %2$s. The app icon then opens the call log.</string>
     <string name="faq_q_search">How do I find a contact by name?</string>
-    <string name="faq_a_search">With the “Search” button on the bottom bar. In the call log it searches names, numbers and notes; in contacts, names. The dial pad searches with digits too — by number and by T9, in Cyrillic and Latin at once.</string>
+    <string name="faq_a_search">With the “Search” button on the bottom bar. In the call log it searches names, numbers and notes; in contacts, names. The dial pad searches with digits too — by number and by T9, in Cyrillic and Latin at once.</string>
     <string name="faq_q_undo">I deleted a call log entry by mistake. Can I get it back?</string>
-    <string name="faq_a_undo">Yes, if you act right away. After deleting, “Removed from the call list” with an “Undo” button appears at the bottom for a few seconds — tap it while the message is shown. After that the entries are removed from the phone’s system call log too and cannot be restored. Clearing the whole call log from the menu cannot be undone, which is why the app asks first.</string>
+    <string name="faq_a_undo">Yes, if you act right away. After deleting, “Removed from the call list” with an “Undo” button appears at the bottom for a few seconds — tap it while the message is shown. After that the entries are removed from the phone’s system call log too and cannot be restored. Clearing the whole call log from the menu cannot be undone, which is why the app asks first.</string>
     <string name="faq_q_spam">How do I block spam and unwanted numbers?</string>
-    <string name="faq_a_spam">Long-press an entry → “Block”: the number goes to the block list and can no longer get through. In the same place, under “More”, there is the “Spam” tag: such numbers can’t get through either, and the tag is shown in the call log and on the call screen. Number masks, hidden and unknown numbers and an allow list of exceptions are in %1$s. Blocking numbers not in contacts also stops couriers, clinics and schools: add them to the allow list first. With two SIMs, the rules can be your own for each: “Rules apply to” → “Own rules for each SIM”, then “Rules for SIM 2” — e.g. block unknown numbers on a personal SIM and only spam on a work one. Each white- or black-list rule has its own SIM (both, only SIM 1 or only SIM 2) and time: always or by time of day, e.g. from 7:00 to 18:00 — tap the rule to change it.</string>
-    <string name="faq_q_slide">How do I answer calls by sliding — or get the buttons back?</string>
-    <string name="faq_a_slide">%1$s. “Tap” gives two ordinary buttons. With “Slide” you move the button: right to answer, left to decline — so a call is not answered or rejected by accident while you take the phone out of your pocket. With TalkBack, calls are always answered with buttons.</string>
+    <string name="faq_a_spam">Long-press an entry → “Block”: the number goes to the block list and can no longer get through. In the same place, under “More”, there is the “Spam” tag: such numbers can’t get through either, and the tag is shown in the call log and on the call screen. Number masks, hidden and unknown numbers and an allow list of exceptions are in %1$s. Blocking numbers not in contacts also stops couriers, clinics and schools: add them to the allow list first. With two SIMs, the rules can be your own for each: “Rules apply to” → “Own rules for each SIM”, then “Rules for SIM 2” — e.g. block unknown numbers on a personal SIM and only spam on a work one. Each white- or black-list rule has its own SIM (both, only SIM 1 or only SIM 2) and time: always or by time of day, e.g. from 7:00 to 18:00 — tap the rule to change it.</string>
+    <string name="faq_q_slide">How do I answer calls by sliding — or get the buttons back?</string>
+    <string name="faq_a_slide">%1$s. “Tap” gives two ordinary buttons. With “Slide” you move the button: right to answer, left to decline — so a call is not answered or rejected by accident while you take the phone out of your pocket. With TalkBack, calls are always answered with buttons.</string>
     <string name="faq_q_sim">How do I choose the SIM card for a call?</string>
-    <string name="faq_a_sim">Long-press any call or SMS button — in the call log, contacts, a contact card — and choose the card for that action. The app remembers the card chosen for a number and offers it again next time (%1$s). To tell the cards apart, name them: %2$s. To call without being asked, set rules (%3$s): by how the number starts (+7 495 → SIM 1; * is any digit), by region or operator from the numbering plan (Краснодар* — both the city and the region; region names are in Russian, as in the plan; Beeline, MTS). A card chosen by hand or remembered for the number wins over rules; the more precise rule wins. Region and operator are those the number was issued to: a number moved to another operator follows the old one.</string>
+    <string name="faq_a_sim">Long-press any call or SMS button — in the call log, contacts, a contact card — and choose the card for that action. The app remembers the card chosen for a number and offers it again next time (%1$s). To tell the cards apart, name them: %2$s. To call without being asked, set rules (%3$s): by how the number starts (+7 495 → SIM 1; * is any digit), by region or operator from the numbering plan (Краснодар* — both the city and the region; region names are in Russian, as in the plan; Beeline, MTS). A card chosen by hand or remembered for the number wins over rules; the more precise rule wins. Region and operator are those the number was issued to: a number moved to another operator follows the old one.</string>
     <string name="faq_q_missed">Missed calls only appear when I open the app. What can I do?</string>
-    <string name="faq_a_missed">Most likely the system puts the app to sleep to save battery. Allow it to work in the background — %1$s — and missed calls will appear right away.</string>
+    <string name="faq_a_missed">Most likely the system puts the app to sleep to save battery. Allow it to work in the background — %1$s — and missed calls will appear right away.</string>
     <string name="faq_q_incoming">The call screen does not appear for incoming calls. What can I do?</string>
-    <string name="faq_a_incoming">Some phones — Xiaomi, Redmi, POCO, vivo, OPPO, realme, OnePlus — do not let apps show windows over the lock screen or from the background by default. Open %1$s and allow showing on the lock screen and pop-up windows in the background. On Huawei, Honor, Tecno and Infinix also allow auto-start. Until then you can answer from the call notification. With “Incoming call as a banner” on, the banner appears only while you use the phone; on a locked or dark screen the call is always full screen.</string>
+    <string name="faq_a_incoming">Some phones — Xiaomi, Redmi, POCO, vivo, OPPO, realme, OnePlus — do not let apps show windows over the lock screen or from the background by default. Open %1$s and allow showing on the lock screen and pop-up windows in the background. On Huawei, Honor, Tecno and Infinix also allow auto-start. Until then you can answer from the call notification. With “Incoming call as a banner” on, the banner appears only while you use the phone; on a locked or dark screen the call is always full screen.</string>
     <string name="faq_q_recording">Can I record calls?</string>
-    <string name="faq_a_recording">No. On Android 10 and later the system gives third-party apps no access to call audio, and working around this breaks Google Play rules. If your phone records calls, that is a feature built in by the manufacturer — it works regardless of the dialer you use.</string>
+    <string name="faq_a_recording">No. On Android 10 and later the system gives third-party apps no access to call audio, and working around this breaks Google Play rules. If your phone records calls, that is a feature built in by the manufacturer — it works regardless of the dialer you use.</string>
     <string name="faq_q_work">Can I use the app at work? Where is the source code?</string>
-    <string name="faq_a_work">Yes. The app’s code is open under the Apache License 2.0: you may use it for any lawful purpose, including work and business. You may also share the APK and your own versions — together with the license text and the NOTICE file; the name and icon stay with the original. The source code is on GitHub.</string>
+    <string name="faq_a_work">Yes. The app’s code is open under the Apache License 2.0: you may use it for any lawful purpose, including work and business. You may also share the APK and your own versions — together with the license text and the NOTICE file; the name and icon stay with the original. The source code is on GitHub.</string>
     <string name="faq_q_contact">How do I report a bug or suggest an idea?</string>
-    <string name="faq_a_contact">Write to oedante@gmail.com. If something doesn’t work right, attach the technical log — %1$s: numbers and names in it are masked.</string>
+    <string name="faq_a_contact">Write to oedante@gmail.com. If something doesn’t work right, attach the technical log — %1$s: numbers and names in it are masked.</string>
     <!-- 1.6.2: имена контактов — формат и сортировка -->
     <string name="settings_contact_name_format">Name format</string>
     <string name="settings_contact_name_format_text">In contacts, the call log, the contact card and on the call screen</string>
@@ -768,7 +767,7 @@
     <string name="keywords_contact_names">surname last name family name first name order alphabet sort format</string>
     <!-- 1.6.2: вопрос об изменении контакта и порядке имени -->
     <string name="faq_q_names">How do I edit a contact or show the last name first?</string>
-    <string name="faq_a_names">To edit a contact, long-press an entry or a contact → “Edit”, or open the card → “More” → “Edit contact”: name, numbers, email, work, birthday, note and photo are changed right in the app. Addresses and groups — “Open in system Contacts” in the editor menu. Name order — %1$s, sorting by last name — %2$s. Names saved in parts are reordered; for a name typed as one line, the phone book treats the last word as the last name.</string>
+    <string name="faq_a_names">To edit a contact, long-press an entry or a contact → “Edit”, or open the card → “More” → “Edit contact”: name, numbers, email, work, birthday, note and photo are changed right in the app. Addresses and groups — “Open in system Contacts” in the editor menu. Name order — %1$s, sorting by last name — %2$s. Names saved in parts are reordered; for a name typed as one line, the phone book treats the last word as the last name.</string>
     <!-- 1.7.0: карточка номера не из книги -->
     <string name="subscriber_add_to_existing">Add number to a contact</string>
     <!-- 1.7.0: свой редактор контактов, выбор SIM долгим нажатием -->
@@ -864,26 +863,26 @@
     <string name="settings_quiet_hours_text">Unknown callers ring silently at set hours</string>
     <string name="keywords_quiet_hours">night sleep silent do not disturb quiet unknown</string>
     <string name="quiet_hours_off">Off</string>
-    <string name="quiet_hours_22_08">10 PM – 8 AM</string>
-    <string name="quiet_hours_23_07">11 PM – 7 AM</string>
+    <string name="quiet_hours_22_08">10 PM – 8 AM</string>
+    <string name="quiet_hours_23_07">11 PM – 7 AM</string>
     <string name="quiet_hours_always">All day</string>
     <string name="block_reason_quiet_hours">quiet hours</string>
     <string name="quiet_call_notification">Incoming call · quiet hours</string>
     <!-- Имя от оператора — маркировка звонков (1.8.0) -->
     <string name="cnap_source">from your carrier</string>
     <string name="cnap_source_line">From your carrier</string>
-    <string name="cnap_source_named">%s — from your carrier</string>
+    <string name="cnap_source_named">%s — from your carrier</string>
     <!-- Вопросы и ответы 1.8.0: автодозвон, тихие часы, имя от оператора, памятка -->
     <string name="faq_q_redial">How do I get through when the line is busy?</string>
     <string name="faq_a_redial">After “Busy” or “No answer”, the call screen offers “Keep trying”: the app dials the number again after a pause, as many times as set (%2$s). To redial without asking, choose “Right away” in %1$s. Emergency and short service numbers are never redialed, and “End call” always stops it.</string>
     <string name="faq_q_quiet">Can I avoid hearing night calls from unknown numbers?</string>
-    <string name="faq_a_quiet">Yes: %1$s. During those hours such a call comes in silently and doesn’t wake the screen; in the morning it’s in the call log marked “Silenced — quiet hours”. If the same number calls again within 15 minutes, the phone rings. Contacts and numbers on the allow list always ring.</string>
+    <string name="faq_a_quiet">Yes: %1$s. During those hours such a call comes in silently and doesn’t wake the screen; in the morning it’s in the call log marked “Silenced — quiet hours”. If the same number calls again within 15 minutes, the phone rings. Contacts and numbers on the allow list always ring.</string>
     <string name="faq_q_speaker">How do I get the speaker on automatically?</string>
     <string name="faq_a_speaker">Put the phone down during a call and the speaker turns on; pick it up and it switches back. Turn it on here: %1$s. It does nothing with a headset or after you switch audio yourself.</string>
     <string name="faq_q_operator_name">Why does a number show a company name “from your carrier”?</string>
-    <string name="faq_a_operator_name">Many organizations call with a label: the carrier sends the company name along with the number (in Russia this is required since 1 September 2025). The app shows it on the call screen and keeps it for the call log and the contact card — for numbers not in your contacts. The name comes from the network, not from the app: your contacts and notes always take priority.</string>
+    <string name="faq_a_operator_name">Many organizations call with a label: the carrier sends the company name along with the number (in Russia this is required since 1 September 2025). The app shows it on the call screen and keeps it for the call log and the contact card — for numbers not in your contacts. The name comes from the network, not from the app: your contacts and notes always take priority.</string>
     <string name="faq_q_scam">What is the fraud reminder during a call?</string>
-    <string name="faq_a_scam">If a call with an unknown number lasts over two minutes, the call screen reminds you once: never share SMS codes, card details or passwords. The app doesn’t listen to the call and doesn’t know who’s on the line — the rule holds for any call. Turn it off here: %1$s.</string>
+    <string name="faq_a_scam">If a call with an unknown number lasts over two minutes, the call screen reminds you once: never share SMS codes, card details or passwords. The app doesn’t listen to the call and doesn’t know who’s on the line — the rule holds for any call. Turn it off here: %1$s.</string>
 
     <!-- Сообщения (2.0.0) -->
     <string name="sms_attach_picture">Add picture</string>
@@ -913,8 +912,8 @@
     <string name="sms_send_failed">Message not sent</string>
     <string name="sms_sim_default">Default SIM</string>
     <string name="sms_status_delivered">Delivered</string>
-    <string name="sms_status_failed">Not sent — tap to retry</string>
-    <string name="sms_status_not_downloaded">MMS not downloaded — tap to download</string>
+    <string name="sms_status_failed">Not sent — tap to retry</string>
+    <string name="sms_status_not_downloaded">MMS not downloaded — tap to download</string>
     <string name="sms_status_sending">Sending…</string>
     <string name="sms_you">You: %1$s</string>
     <string name="settings_group_messages">SMS app</string>
@@ -927,9 +926,9 @@
     <!-- Вопросы о сообщениях (2.0.0) -->
     <string name="faq_section_messages">Messages</string>
     <string name="faq_q_sms">Can I send and receive SMS in the dialer?</string>
-    <string name="faq_a_sms">Yes. When the dialer is your default SMS app (%1$s), conversations, incoming SMS and pictures (MMS) are right here, in the SMS section of the bottom bar, with the same swipes as in the call log; the call log stays calls only. When another app handles SMS, the “Message” buttons simply open the conversation there — nothing to set up. On a phone with an RCS app (Google Messages, Samsung Messages) the dialer does not ask for the SMS role by itself: RCS chat works only in that app and turns off when another app takes SMS. To stop, choose another SMS app at any time — the dialer stops reading messages right away. If you turn on “Messengers for any number”, “Message” also offers WhatsApp, Telegram and Viber for numbers not in contacts; Telegram opens a chat only if the person allows being found by number.</string>
+    <string name="faq_a_sms">Yes. When the dialer is your default SMS app (%1$s), conversations, incoming SMS and pictures (MMS) are right here, in the SMS section of the bottom bar, with the same swipes as in the call log; the call log stays calls only. When another app handles SMS, the “Message” buttons simply open the conversation there — nothing to set up. On a phone with an RCS app (Google Messages, Samsung Messages) the dialer does not ask for the SMS role by itself: RCS chat works only in that app and turns off when another app takes SMS. To stop, choose another SMS app at any time — the dialer stops reading messages right away. If you turn on “Messengers for any number”, “Message” also offers WhatsApp, Telegram and Viber for numbers not in contacts; Telegram opens a chat only if the person allows being found by number.</string>
     <string name="faq_q_codes">How do I paste a code from an SMS?</string>
-    <string name="faq_a_codes">When a message contains a verification code, the notification gets a “Copy 123456” button, and the conversation shows the same button under the message. The code goes to the clipboard marked as sensitive, and your keyboard offers to paste it with one tap. Filling the code into another app automatically is done by your keyboard or autofill service (for example, Gboard or Autofill with Google) — that keeps working with the dialer as your SMS app. The code is found on the phone: the dialer has no internet access. Long-press a message to copy the whole text, a phone number from it, or select any part.</string>
+    <string name="faq_a_codes">When a message contains a verification code, the notification gets a “Copy 123456” button, and the conversation shows the same button under the message. The code goes to the clipboard marked as sensitive, and your keyboard offers to paste it with one tap. Filling the code into another app automatically is done by your keyboard or autofill service (for example, Gboard or Autofill with Google) — that keeps working with the dialer as your SMS app. The code is found on the phone: the dialer has no internet access. Long-press a message to copy the whole text, a phone number from it, or select any part.</string>
 
     <!-- Роли и проверка на прошивках (2.0.0) -->
     <string name="role_restricted_title">Android restricted this setting</string>
@@ -1058,7 +1057,7 @@
     <string name="journal_folder_incoming">Incoming</string>
     <string name="journal_folder_outgoing">Outgoing</string>
     <string name="settings_incoming_banner_text_shell">On this phone the system may block the banner. If you turn it on, allow pop-up notifications (banners) for the app in the phone’s notification settings. If the banner doesn’t appear, turn this off: incoming calls will open full screen</string>
-    <string name="swipe_hint_text">Swipe a row right — %1$s, left — %2$s. Drag it all the way and release</string>
+    <string name="swipe_hint_text">Swipe a row right — %1$s, left — %2$s. Drag it all the way and release</string>
     <string name="swipe_hint_ok">Got it</string>
     <string name="sms_queue_unsent">Scheduled SMS not sent</string>
     <string name="sms_queue_maybe_unsent">Scheduled SMS may not have been sent</string>
@@ -1072,7 +1071,7 @@
     <string name="settings_vibrate_on_connect_text">A short vibration when the person you call picks up</string>
     <string name="call_photo_width">Full width</string>
     <string name="settings_section_icons">Separate SMS and Contacts icons</string>
-    <string name="settings_section_icons_text">Icons in the app list — put them in the dock or a folder</string>
+    <string name="settings_section_icons_text">Icons in the app list — put them in the dock or a folder</string>
     <string name="keywords_section_icons">icon shortcut separate app list dock folder launcher home screen sms contacts phone</string>
     <string name="number_payphone">Payphone</string>
     <string name="card_block_hidden">Block private numbers</string>
@@ -1143,11 +1142,11 @@
     <string name="bar_center_create">Create</string>
     <string name="settings_panel_slots">Bottom bar</string>
     <string name="settings_panel_slots_text">Which sections are on the bar and where it is: bottom or right</string>
-    <string name="panel_slots_help">Four places on both sides of the center button: keypad, Write or Create — it always stays in the middle. Call log is always on the bar, you can only move it. All sections are also in the Menu (what it shows — below); without its own place, the Menu opens from ⋮ at the top.</string>
+    <string name="panel_slots_help">Four places on both sides of the center button: keypad, Write or Create — it always stays in the middle. Call log is always on the bar, you can only move it. All sections are also in the Menu (what it shows — below); without its own place, the Menu opens from ⋮ at the top.</string>
     <string name="panel_slots_hint">Tap a place to choose a section</string>
     <string name="panel_slot_pick">Section in this place</string>
     <string name="panel_slot_swap">Will swap places</string>
-    <string name="panel_slot_journal_stays">Call log is always on the bar — you can swap it with another section</string>
+    <string name="panel_slot_journal_stays">Call log is always on the bar — you can swap it with another section</string>
     <string name="panel_slots_reset">Reset to default</string>
     <string name="panel_slot_cd">Place %1$d: %2$s</string>
     <string name="keywords_panel_slots">bottom bar, panel, buttons, sections, order, menu, navigation, notes, reminders</string>
@@ -1242,8 +1241,8 @@
     <string name="settings_number_rules_text">Allow and block lists, SIM for outgoing calls</string>
     <string name="keywords_number_rules">allow list block list whitelist blacklist block allow rules sim outgoing pattern prefix</string>
     <plurals name="stats_coverage">
-        <item quantity="one">Counted over the last %1$d day — that is how far the system call log goes back.</item>
-        <item quantity="other">Counted over the last %1$d days — that is how far the system call log goes back.</item>
+        <item quantity="one">Counted over the last %1$d day — that is how far the system call log goes back.</item>
+        <item quantity="other">Counted over the last %1$d days — that is how far the system call log goes back.</item>
     </plurals>
     <string name="incall_route_phone">Phone</string>
     <string name="incall_route_wired">Headphones</string>
@@ -1269,7 +1268,7 @@
     <string name="settings_dialpad_height">Keypad height</string>
     <string name="keywords_dialpad_height">keypad, dialpad, keyboard, height, size, keys, taller, lower</string>
     <string name="faq_q_call_bubble">How do I get back to a call from another app?</string>
-    <string name="faq_a_call_bubble">During a call, a round button with the timer stays over other apps: tap it to return to the call, drag it to move it aside. It needs the “Display over other apps” permission — turning on %1$s opens the system page to allow it. Without it, use the call notification. The button isn’t shown while the phone is only ringing or while the app itself is open.</string>
+    <string name="faq_a_call_bubble">During a call, a round button with the timer stays over other apps: tap it to return to the call, drag it to move it aside. It needs the “Display over other apps” permission — turning on %1$s opens the system page to allow it. Without it, use the call notification. The button isn’t shown while the phone is only ringing or while the app itself is open.</string>
     <string name="rule_time_from">From</string>
     <string name="rule_time_to">To</string>
     <string name="clock_mode_input">Enter time with digits</string>

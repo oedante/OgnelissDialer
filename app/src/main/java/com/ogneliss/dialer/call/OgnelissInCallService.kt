@@ -4,7 +4,10 @@ import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.log.CallDiagnostics
 import android.content.Intent
 import android.telecom.Call
+import android.os.Build
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
+import androidx.annotation.RequiresApi
 import android.telecom.InCallService
 import com.ogneliss.dialer.log.Logger
 import kotlinx.coroutines.CoroutineScope
@@ -105,6 +108,9 @@ class OgnelissInCallService : InCallService() {
     @Volatile private var incomingBannerKnown = false
     /** «Вибрация при ответе» (2.5.0, Prefs.vibrateOnConnect) — копия, как у автодозвона. */
     @Volatile private var vibrateOnConnect = true
+
+    /** Звук разговора: источник (Android 14+ или старый) и переключение (2.10.0). */
+    internal val audioRouter = CallAudioRouter(this)
 
     override fun onCreate() {
         super.onCreate()
@@ -236,6 +242,7 @@ class OgnelissInCallService : InCallService() {
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
         CallManager.service = this
+        CallManager.audioRouter = audioRouter
         CallManager.add(call)
 
         /*
@@ -696,6 +703,7 @@ class OgnelissInCallService : InCallService() {
          */
         if (CallManager.calls.value.isEmpty()) {
             CallManager.service = null
+            CallManager.audioRouter = null
             CallForegroundService.stop(this)
         } else {
             refreshNotificationFor(CallManager.primary)
@@ -726,30 +734,38 @@ class OgnelissInCallService : InCallService() {
     }
 
     /*
-     * УСТАРЕВШИЙ МЕТОД ОСТАЁТСЯ НАМЕРЕННО.
+     * ЗВУК РАЗГОВОРА (2.10.0, техдолг: CallEndpoint на Android 14+).
      *
-     * ── Почему не переходим на новый ───────────────────────────────────────
-     * Замена — onCallEndpointChanged — появилась в Android 14. Наш minSdk
-     * 26: на телефонах старше система вызовет только этот метод,
-     * и без него звук не переключится вовсе.
+     * Было: только onCallAudioStateChanged — с Android 14 устаревший; переход откладывался
+     * до подъёма minSdk. Стало: на 14+ — конечные точки (три колбэка ниже), на 8–13 — по-
+     * старому; какой источник брать и как переключать — в CallAudioRouter. Старый колбэк
+     * остаётся и на 14+: запасной, если прошивка не присылает конечных точек.
      *
-     * Правильный переход означает две реализации сразу и выбор
-     * по версии — работа с проверкой на устройствах обеих эпох.
-     * Пока метод работает везде, менять его перед релизом незачем.
-     *
-     * @Deprecated здесь — не признак заброшенности, а требование
-     * компилятора: переопределяя устаревшее, надо это признать.
-     */
-    /*
-     * Метод объявлен устаревшим начиная с Android 14, но остаётся
-     * единственным способом узнать маршрут звука на API 26–33.
-     * Подавление точечное: убрать его можно будет вместе с подъёмом
-     * minSdk до 34.
+     * @Deprecated здесь — не признак заброшенности, а требование компилятора: переопределяя
+     * устаревшее, надо это признать. Убрать — вместе с подъёмом minSdk до 34.
      */
     @Suppress("DEPRECATION")
     @Deprecated("Replaced by onCallEndpointChanged in Android 14, still needed for API 26-33")
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {
         super.onCallAudioStateChanged(audioState)
-        CallManager.updateAudio(audioState)
+        audioRouter.onLegacyState(audioState)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {
+        super.onCallEndpointChanged(callEndpoint)
+        audioRouter.onEndpointChanged(callEndpoint)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
+        super.onAvailableCallEndpointsChanged(availableEndpoints)
+        audioRouter.onAvailableEndpointsChanged(availableEndpoints)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    override fun onMuteStateChanged(isMuted: Boolean) {
+        super.onMuteStateChanged(isMuted)
+        audioRouter.onMuteStateChanged(isMuted)
     }
 }

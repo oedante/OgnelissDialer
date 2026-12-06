@@ -18,8 +18,9 @@ object CallManager {
     private val _calls = MutableStateFlow<List<Call>>(emptyList())
     val calls: StateFlow<List<Call>> = _calls
 
-    private val _audioState = MutableStateFlow<CallAudioState?>(null)
-    val audioState: StateFlow<CallAudioState?> = _audioState
+    /** Звук разговора — своя модель (2.10.0): разбор источников в CallAudioRouter. */
+    private val _audioState = MutableStateFlow<CallAudio?>(null)
+    val audioState: StateFlow<CallAudio?> = _audioState
 
     /** Инкремент при любом изменении состояния — заставляет Compose перерисоваться. */
     private val _revision = MutableStateFlow(0)
@@ -224,7 +225,7 @@ object CallManager {
         _revision.value++
     }
 
-    internal fun updateAudio(state: CallAudioState?) {
+    internal fun updateAudio(state: CallAudio?) {
         /*
          * Смена вывода звука — в журнал приложения (1.2.4). Вопрос
          * «вызов сбросился в наушниках — приложение виновато?» по логу
@@ -523,34 +524,28 @@ object CallManager {
     fun setMuted(muted: Boolean) { service?.setMuted(muted) }
 
     /**
-     * Переключение маршрута звука.
-     *
-     * @Suppress("DEPRECATION") — про setAudioRoute. Замена,
-     * requestCallEndpointChange, появилась в API 34 и требует другой
-     * модели: не «маршрут», а объект конечной точки, который надо
-     * получить из колбэка. Переписывать стоит вместе с подъёмом minSdk,
-     * а не ради снятия предупреждения.
+     * Звук: выбор источника и переключение — у сервиса (CallAudioRouter, 2.10.0).
+     * Ставится и снимается вместе с service.
      */
-    @Suppress("DEPRECATION")
-    fun setAudioRoute(route: Int) { service?.setAudioRoute(route) }
+    internal var audioRouter: CallAudioRouter? = null
+
+    /**
+     * Переключение маршрута звука (CallAudioState.ROUTE_*). С 2.10.0 на Android 14+ —
+     * через конечные точки (requestCallEndpointChange), на 8–13 — как раньше,
+     * setAudioRoute: разбор в CallAudioRouter.
+     */
+    fun setAudioRoute(route: Int) { audioRouter?.selectRoute(route) }
 
     /**
      * Звук — на эту гарнитуру Bluetooth (2.9.30, Б4: меню «куда идёт звук» с гарнитурами
-     * по именам). API 28+; ниже — как раньше, маршрутом ROUTE_BLUETOOTH (Telecom выберет сам).
-     * Устарело в API 34 вместе с setAudioRoute — разбор выше, переход на CallEndpoint отложен.
+     * по именам). Ключ — из CallAudio.bluetooth.
      */
-    fun requestBluetooth(device: android.bluetooth.BluetoothDevice) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            @Suppress("DEPRECATION") service?.requestBluetoothAudio(device)
-        } else setAudioRoute(CallAudioState.ROUTE_BLUETOOTH)
-    }
+    fun selectBluetooth(key: String) { audioRouter?.selectBluetooth(key) }
 
     val isMuted: Boolean get() = _audioState.value?.isMuted == true
-    val isSpeakerOn: Boolean
-        get() = _audioState.value?.route == CallAudioState.ROUTE_SPEAKER
+    val isSpeakerOn: Boolean get() = _audioState.value?.speakerOn == true
     val isBluetoothAvailable: Boolean
-        get() = (_audioState.value?.supportedRouteMask ?: 0) and
-            CallAudioState.ROUTE_BLUETOOTH != 0
+        get() = _audioState.value?.supports(CallAudioState.ROUTE_BLUETOOTH) == true
 
     /** «Завершить и ответить»: сколько ждать завершения текущего. */
     private const val RELEASE_ANSWER_TIMEOUT_MS = 2_000L

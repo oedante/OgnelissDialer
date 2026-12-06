@@ -72,6 +72,22 @@ for folder in sorted(os.listdir(RES)):
     for k in sorted(set(translated) - set(en)):
         problems[f'Есть в {lang}, нет в базовой локали'].append(k)
 
+# Пробел перед тире — неразрывный (2.10.0, обзор интерфейса А16). Обычный пробел
+# даёт перенос перед тире, и строка начинается с «— …». Проверяем текст строк
+# всех локалей, комментарии XML — нет
+for folder in sorted(os.listdir(RES)):
+    if folder != 'values' and not folder.startswith('values-'):
+        continue
+    for name in ('strings.xml', 'plurals.xml'):
+        path = os.path.join(RES, folder, name)
+        if not os.path.exists(path):
+            continue
+        text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
+        for m in re.finditer(r'<(?:string|item)\b[^>]*>([^<]*)</(?:string|item)>', text):
+            if re.search(r'[ \t\n][—–]', m.group(1)):
+                problems['Обычный пробел перед тире (нужен неразрывный)'].append(
+                    f'{folder}/{name}: {m.group(1)[:50]}')
+
 # Захардкоженные строки кириллицей в UI-коде
 for f in kt_files():
     rel = os.path.relpath(f, SRC)

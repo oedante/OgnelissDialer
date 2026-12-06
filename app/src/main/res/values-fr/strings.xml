@@ -20,7 +20,7 @@
     <string name="a11y_expand_category">Ouvrir la section %1$s</string>
     <string name="a11y_setting_off">Désactivé</string>
     <string name="a11y_setting_on">Activé</string>
-    <string name="about_no_internet">Ogneliss n’a pas l’autorisation d’accès à Internet. Vous pouvez le vérifier vous-même dans les détails de l’application installée — votre journal d’appels, vos contacts et vos notes restent sur cet appareil.</string>
+    <string name="about_no_internet">Ogneliss n’a pas l’autorisation d’accès à Internet. Vous pouvez le vérifier vous-même dans les détails de l’application installée — votre journal d’appels, vos contacts et vos notes restent sur cet appareil.</string>
     <string name="action_add_contact">Ajouter aux contacts</string>
     <string name="action_block">Bloquer le numéro</string>
     <string name="action_unblock">Débloquer le numéro</string>
@@ -54,7 +54,7 @@
     <string name="confirm_block_unknown">Les livreurs, les cabinets médicaux, les écoles et les banques appellent depuis des numéros absents de vos contacts. Ils ne pourront plus vous joindre. Ajoutez d’abord vos exceptions à la liste blanche.</string>
     <string name="confirm_delete_contact_text">Le contact sera supprimé de tous les comptes où il est enregistré, y compris Google. Cette action est irréversible depuis le téléphone.</string>
     <string name="confirm_delete_contact_title">Supprimer ce contact ?</string>
-    <string name="confirm_delete_contact_pinned">Ce contact est épinglé en haut du journal — il en sera aussi retiré.</string>
+    <string name="confirm_delete_contact_pinned">Ce contact est épinglé en haut du journal — il en sera aussi retiré.</string>
     <string name="confirm_enable">Activer</string>
     <string name="confirm_reset">Tous les réglages reviennent à leurs valeurs par défaut. Les notes, les étiquettes et les listes sont conservées.</string>
     <string name="confirm_title">Confirmer ?</string>
@@ -271,7 +271,7 @@
     <string name="settings_theme_preset_text">Teinte du fond et accent, comme dans Ogneliss Mail</string>
     <!-- 1.9.0: оформление как в Ogneliss Mail -->
     <string name="settings_corner_size">Arrondi des coins</string>
-    <string name="settings_corner_size_text">Cartes, fenêtres et panneaux — plus nets ou plus doux, comme dans Ogneliss Mail</string>
+    <string name="settings_corner_size_text">Cartes, fenêtres et panneaux — plus nets ou plus doux, comme dans Ogneliss Mail</string>
     <string name="corner_size_small">Petit</string>
     <string name="corner_size_medium">Moyen</string>
     <string name="corner_size_large">Grand</string>
@@ -329,7 +329,7 @@
     <string name="spam_layer_active">Actif</string>
     <string name="spam_layer_inactive">Désactivé</string>
     <string name="spam_layer_other_app_none">Aucune autre application d’identification n’est installée.</string>
-    <string name="spam_layer_other_app_text">%1$s détient le rôle d’identification et filtre les appels avant Ogneliss. Les deux fonctionnent ensemble — vous n’avez pas à choisir.</string>
+    <string name="spam_layer_other_app_text">%1$s détient le rôle d’identification et filtre les appels avant Ogneliss. Les deux fonctionnent ensemble — vous n’avez pas à choisir.</string>
     <string name="spam_layer_rules">Vos règles</string>
     <string name="spam_layer_rules_text">Liste d’exceptions, liste de blocage et étiquettes. %1$d règles actives.</string>
     <string name="spam_layer_system">Liste de blocage Android</string>
@@ -412,7 +412,7 @@
     <string name="incall_note_hint">Livraison mardi après seize heures…</string>
     <string name="action_add_note">Écrire une note</string>
     <string name="consent_title">Avant de commencer, veuillez lire deux courts documents</string>
-    <string name="consent_privacy_summary">Ogneliss n’a pas l’autorisation d’accès à Internet. Votre journal d’appels, vos contacts et vos notes ne quittent jamais cet appareil — vous pouvez le vérifier vous-même dans les détails de l’application installée.</string>
+    <string name="consent_privacy_summary">Ogneliss n’a pas l’autorisation d’accès à Internet. Votre journal d’appels, vos contacts et vos notes ne quittent jamais cet appareil — vous pouvez le vérifier vous-même dans les détails de l’application installée.</string>
     <string name="consent_privacy_hint">Quelles données l’application touche et où elles restent</string>
     <string name="consent_checkbox">J’ai lu et j’accepte la politique de confidentialité et les conditions d’utilisation</string>
     <string name="consent_accept">Accepter et continuer</string>
@@ -449,7 +449,7 @@
     <string name="pinned_empty">Rien d’épinglé</string>
     <string name="pinned_add">Épingler un contact</string>
     <string name="pinned_slots_left">%1$d emplacements restants</string>
-    <string name="pinned_limit_reached">Les %1$d emplacements sont pris — détachez-en un d’abord</string>
+    <string name="pinned_limit_reached">Les %1$d emplacements sont pris — détachez-en un d’abord</string>
     <string name="pinned_move_up">Monter</string>
     <string name="pinned_move_down">Descendre</string>
     <string name="pinned_pick_title">Épingler un contact</string>
@@ -494,7 +494,6 @@
     <string name="action_unblock_short">Débloquer</string>
     <string name="subscriber_qr">Partager par QR code</string>
     <string name="qr_content_description">QR code avec les coordonnées du contact</string>
-    <string name="menu_my_number_unknown">Numéro non renseigné</string>
     <string name="my_number_title">Mon numéro de téléphone</string>
     <string name="my_number_detect">Essayer de détecter</string>
     <string name="action_save">Enregistrer</string>
@@ -593,7 +592,7 @@
     <string name="settings_ui_scale">Échelle de l’interface</string>
     <string name="settings_ui_scale_text">« Auto » réduit l’interface sur les écrans étroits et avec un grand texte pour que les boutons et les lignes tiennent. Actuellement : %1$d %%</string>
     <string name="ui_scale_auto">Auto</string>
-    <string name="ui_scale_auto_now">Auto — actuellement %1$d %%</string>
+    <string name="ui_scale_auto_now">Auto — actuellement %1$d %%</string>
     <string name="ui_scale_90" formatted="false">90 %</string>
     <string name="ui_scale_100" formatted="false">100 %</string>
     <string name="ui_scale_110" formatted="false">110 %</string>
@@ -663,7 +662,7 @@
     <string name="incall_slide_hint">Glissez à droite pour répondre, à gauche pour refuser</string>
     <!-- 1.5.8: настройки — «Дополнительно», отметка изменённых, «Вернуть как было» -->
     <string name="settings_reset_section">Rétablir les valeurs par défaut</string>
-    <string name="settings_reset_section_text">Modifiés : %1$d — revenir aux valeurs par défaut</string>
+    <string name="settings_reset_section_text">Modifiés : %1$d — revenir aux valeurs par défaut</string>
     <string name="settings_reset_section_confirm">Rétablir les valeurs par défaut de « %1$s » ? Réglages modifiés : %2$d. Les autres sections, les notes et les listes ne changent pas.</string>
     <string name="settings_reset_section_action">Rétablir</string>
     <string name="a11y_setting_changed">modifié</string>
@@ -698,33 +697,33 @@
     <string name="faq_section_calls">Appels</string>
     <string name="faq_section_about">À propos de l’application</string>
     <string name="faq_q_default">Comment faire d’Ogneliss Dialer l’application Téléphone par défaut ?</string>
-    <string name="faq_a_default">Au premier lancement, l’application propose de devenir l’application Téléphone par défaut. Si vous avez refusé, ouvrez %1$s et choisissez Ogneliss sous « Téléphone » — l’intitulé varie un peu selon les appareils. Le journal d’appels et les contacts restent tels quels : c’est Android qui les conserve, pas l’application, et rien n’est perdu si vous revenez à l’ancienne. Si l\'application a été installée depuis un fichier APK et qu\'Android affiche « Paramètre restreint », ouvrez d\'abord Infos sur l\'appli → ⋮ → « Autoriser les paramètres restreints ».</string>
+    <string name="faq_a_default">Au premier lancement, l’application propose de devenir l’application Téléphone par défaut. Si vous avez refusé, ouvrez %1$s et choisissez Ogneliss sous « Téléphone » — l’intitulé varie un peu selon les appareils. Le journal d’appels et les contacts restent tels quels : c’est Android qui les conserve, pas l’application, et rien n’est perdu si vous revenez à l’ancienne. Si l\'application a été installée depuis un fichier APK et qu\'Android affiche « Paramètre restreint », ouvrez d\'abord Infos sur l\'appli → ⋮ → « Autoriser les paramètres restreints ».</string>
     <string name="faq_q_internet">Pourquoi l’application n’a-t-elle pas accès à Internet ?</string>
-    <string name="faq_a_internet">Pour que vos données ne puissent pas quitter le téléphone. Sans l’autorisation d’accès à Internet, l’application ne peut rien envoyer — ni le journal, ni les contacts, ni les notes ; vous pouvez le vérifier dans les détails de l’application installée. L’opérateur et la région d’un numéro inconnu viennent d’un annuaire intégré à l’application, et c’est vous qui décidez de les afficher : %1$s. Pour un mobile, c’est la région d’attribution, pas le lieu de l’appelant ; l’opérateur et la région viennent du registre russe, ailleurs seul l’opérateur est affiché, et pas pour tous les numéros.</string>
+    <string name="faq_a_internet">Pour que vos données ne puissent pas quitter le téléphone. Sans l’autorisation d’accès à Internet, l’application ne peut rien envoyer — ni le journal, ni les contacts, ni les notes ; vous pouvez le vérifier dans les détails de l’application installée. L’opérateur et la région d’un numéro inconnu viennent d’un annuaire intégré à l’application, et c’est vous qui décidez de les afficher : %1$s. Pour un mobile, c’est la région d’attribution, pas le lieu de l’appelant ; l’opérateur et la région viennent du registre russe, ailleurs seul l’opérateur est affiché, et pas pour tous les numéros.</string>
     <string name="faq_q_transfer">Comment transférer les notes et les listes sur un nouveau téléphone ?</string>
-    <string name="faq_a_transfer">En général, elles suivent d’elles-mêmes : si vous copiez les données de l’ancien téléphone en configurant le nouveau (par câble ou Wi‑Fi), notes, étiquettes, listes de blocage et d’exceptions, rappels, brouillons et réglages sont transférés. Les SMS programmés ne le sont pas — l’ancien téléphone les enverra. L’application n’enregistre rien dans le cloud ; sans cette copie, passez donc par un fichier : %1$s, puis sur le nouveau téléphone %2$s — les données s’ajoutent à celles déjà présentes. Le journal d’appels et les contacts sont transférés par Android et votre compte.</string>
+    <string name="faq_a_transfer">En général, elles suivent d’elles-mêmes : si vous copiez les données de l’ancien téléphone en configurant le nouveau (par câble ou Wi‑Fi), notes, étiquettes, listes de blocage et d’exceptions, rappels, brouillons et réglages sont transférés. Les SMS programmés ne le sont pas — l’ancien téléphone les enverra. L’application n’enregistre rien dans le cloud ; sans cette copie, passez donc par un fichier : %1$s, puis sur le nouveau téléphone %2$s — les données s’ajoutent à celles déjà présentes. Le journal d’appels et les contacts sont transférés par Android et votre compte.</string>
     <string name="faq_q_switch">Comment passer d’une section à l’autre et régler la barre du bas ?</string>
-    <string name="faq_a_switch">Avec les boutons de la barre du bas : Journal, SMS, Contacts – et Notes et Rappels si vous les placez dans la barre. Quelles sections sont dans la barre, dans quel ordre et où elle se trouve (en bas ou en colonne à droite) : %1$s. Toutes les sections sont aussi dans le menu ; masquez l’inutile avec l’icône près de « Outils ». Vous pouvez aussi glisser le long de la barre : à gauche vers la section suivante, à droite vers la précédente. SMS et Contacts peuvent avoir leurs propres icônes dans la liste des applications : %2$s. L’icône de l’application ouvre alors le journal.</string>
+    <string name="faq_a_switch">Avec les boutons de la barre du bas : Journal, SMS, Contacts – et Notes et Rappels si vous les placez dans la barre. Quelles sections sont dans la barre, dans quel ordre et où elle se trouve (en bas ou en colonne à droite) : %1$s. Toutes les sections sont aussi dans le menu ; masquez l’inutile avec l’icône près de « Outils ». Vous pouvez aussi glisser le long de la barre : à gauche vers la section suivante, à droite vers la précédente. SMS et Contacts peuvent avoir leurs propres icônes dans la liste des applications : %2$s. L’icône de l’application ouvre alors le journal.</string>
     <string name="faq_q_search">Comment trouver un contact par son nom ?</string>
-    <string name="faq_a_search">Avec le bouton « Recherche » de la barre du bas. Dans le journal, il cherche par nom, numéro et note ; dans les contacts, par nom. Le clavier cherche aussi avec des chiffres — par numéro et en T9, en cyrillique et en latin à la fois.</string>
+    <string name="faq_a_search">Avec le bouton « Recherche » de la barre du bas. Dans le journal, il cherche par nom, numéro et note ; dans les contacts, par nom. Le clavier cherche aussi avec des chiffres — par numéro et en T9, en cyrillique et en latin à la fois.</string>
     <string name="faq_q_undo">J’ai supprimé une entrée du journal par erreur. Peut-on la récupérer ?</string>
-    <string name="faq_a_undo">Oui, si vous réagissez tout de suite. Après la suppression, « Supprimé de la liste des appels » s’affiche en bas pendant quelques secondes avec le bouton « Annuler » — appuyez dessus tant que le message est visible. Ensuite, les entrées sont aussi supprimées du journal système du téléphone et ne peuvent plus être restaurées. Effacer tout le journal depuis le menu est définitif : c’est pourquoi l’application demande d’abord confirmation.</string>
+    <string name="faq_a_undo">Oui, si vous réagissez tout de suite. Après la suppression, « Supprimé de la liste des appels » s’affiche en bas pendant quelques secondes avec le bouton « Annuler » — appuyez dessus tant que le message est visible. Ensuite, les entrées sont aussi supprimées du journal système du téléphone et ne peuvent plus être restaurées. Effacer tout le journal depuis le menu est définitif : c’est pourquoi l’application demande d’abord confirmation.</string>
     <string name="faq_q_spam">Comment bloquer le spam et les numéros indésirables ?</string>
-    <string name="faq_a_spam">Appui long sur une entrée → « Bloquer » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
-    <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
-    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons.</string>
+    <string name="faq_a_spam">Appui long sur une entrée → « Bloquer » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
+    <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
+    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons.</string>
     <string name="faq_q_sim">Comment choisir la carte SIM pour un appel ?</string>
-    <string name="faq_a_sim">Appuyez longuement sur n’importe quel bouton d’appel ou de SMS — dans le journal, les contacts, une fiche — et choisissez la carte pour cette action. L’application retient la carte choisie pour un numéro et la propose de nouveau la fois suivante (%1$s). Pour ne pas confondre les cartes, nommez-les : %2$s. Pour appeler sans question, définissez des règles (%3$s) : selon le début du numéro (+7 495 → SIM 1 ; * remplace un chiffre), selon la région ou l’opérateur du plan de numérotation (Краснодар* — la ville et la région ; régions en russe, comme dans le plan ; Beeline, MTS). Une carte choisie à la main ou retenue pour le numéro passe avant les règles ; parmi les règles, la plus précise. La région et l’opérateur sont ceux d’attribution : un numéro porté chez un autre opérateur suit l’ancien.</string>
+    <string name="faq_a_sim">Appuyez longuement sur n’importe quel bouton d’appel ou de SMS — dans le journal, les contacts, une fiche — et choisissez la carte pour cette action. L’application retient la carte choisie pour un numéro et la propose de nouveau la fois suivante (%1$s). Pour ne pas confondre les cartes, nommez-les : %2$s. Pour appeler sans question, définissez des règles (%3$s) : selon le début du numéro (+7 495 → SIM 1 ; * remplace un chiffre), selon la région ou l’opérateur du plan de numérotation (Краснодар* — la ville et la région ; régions en russe, comme dans le plan ; Beeline, MTS). Une carte choisie à la main ou retenue pour le numéro passe avant les règles ; parmi les règles, la plus précise. La région et l’opérateur sont ceux d’attribution : un numéro porté chez un autre opérateur suit l’ancien.</string>
     <string name="faq_q_missed">Les appels manqués n’apparaissent qu’à l’ouverture de l’application. Que faire ?</string>
-    <string name="faq_a_missed">Le système met probablement l’application en veille pour économiser la batterie. Autorisez-la à fonctionner en arrière-plan — %1$s — et les appels manqués s’afficheront aussitôt.</string>
+    <string name="faq_a_missed">Le système met probablement l’application en veille pour économiser la batterie. Autorisez-la à fonctionner en arrière-plan — %1$s — et les appels manqués s’afficheront aussitôt.</string>
     <string name="faq_q_incoming">L’écran d’appel ne s’affiche pas lors d’un appel entrant. Que faire ?</string>
-    <string name="faq_a_incoming">Certains téléphones — Xiaomi, Redmi, POCO, vivo, OPPO, realme, OnePlus — n’autorisent pas par défaut les applications à afficher des fenêtres sur l’écran de verrouillage ou depuis l’arrière-plan. Ouvrez %1$s et autorisez l’affichage sur l’écran de verrouillage et les fenêtres pop-up en arrière-plan. Sur Huawei, Honor, Tecno et Infinix, autorisez aussi le démarrage automatique. En attendant, vous pouvez répondre depuis la notification d’appel. Avec « Appel entrant en bannière », la bannière n’apparaît que pendant l’utilisation du téléphone ; écran verrouillé ou éteint, l’appel s’affiche toujours en plein écran.</string>
+    <string name="faq_a_incoming">Certains téléphones — Xiaomi, Redmi, POCO, vivo, OPPO, realme, OnePlus — n’autorisent pas par défaut les applications à afficher des fenêtres sur l’écran de verrouillage ou depuis l’arrière-plan. Ouvrez %1$s et autorisez l’affichage sur l’écran de verrouillage et les fenêtres pop-up en arrière-plan. Sur Huawei, Honor, Tecno et Infinix, autorisez aussi le démarrage automatique. En attendant, vous pouvez répondre depuis la notification d’appel. Avec « Appel entrant en bannière », la bannière n’apparaît que pendant l’utilisation du téléphone ; écran verrouillé ou éteint, l’appel s’affiche toujours en plein écran.</string>
     <string name="faq_q_recording">Peut-on enregistrer les appels ?</string>
-    <string name="faq_a_recording">Non. Depuis Android 10, le système ne donne pas aux applications tierces l’accès à l’audio des appels, et contourner cette règle enfreint les règles de Google Play. Si votre téléphone enregistre les appels, c’est une fonction intégrée par le constructeur — elle fonctionne quelle que soit l’application Téléphone choisie.</string>
+    <string name="faq_a_recording">Non. Depuis Android 10, le système ne donne pas aux applications tierces l’accès à l’audio des appels, et contourner cette règle enfreint les règles de Google Play. Si votre téléphone enregistre les appels, c’est une fonction intégrée par le constructeur — elle fonctionne quelle que soit l’application Téléphone choisie.</string>
     <string name="faq_q_work">Peut-on utiliser l’application au travail ? Où est le code source ?</string>
-    <string name="faq_a_work">Oui. Le code de l’application est ouvert sous licence Apache 2.0 : vous pouvez l’utiliser à toute fin légale, y compris au travail et en entreprise. Vous pouvez aussi diffuser l’APK et vos propres versions — avec le texte de la licence et le fichier NOTICE ; le nom et l’icône restent réservés à l’original. Le code source est sur GitHub.</string>
+    <string name="faq_a_work">Oui. Le code de l’application est ouvert sous licence Apache 2.0 : vous pouvez l’utiliser à toute fin légale, y compris au travail et en entreprise. Vous pouvez aussi diffuser l’APK et vos propres versions — avec le texte de la licence et le fichier NOTICE ; le nom et l’icône restent réservés à l’original. Le code source est sur GitHub.</string>
     <string name="faq_q_contact">Comment signaler un bug ou proposer une idée ?</string>
-    <string name="faq_a_contact">Écrivez à oedante@gmail.com. Si quelque chose ne fonctionne pas, joignez le journal technique — %1$s : les numéros et les noms y sont masqués.</string>
+    <string name="faq_a_contact">Écrivez à oedante@gmail.com. Si quelque chose ne fonctionne pas, joignez le journal technique — %1$s : les numéros et les noms y sont masqués.</string>
     <!-- 1.6.2: имена контактов — формат и сортировка -->
     <string name="settings_contact_name_format">Format du nom</string>
     <string name="settings_contact_name_format_text">Dans les contacts, le journal, la fiche et l’écran d’appel</string>
@@ -737,7 +736,7 @@
     <string name="keywords_contact_names">nom prénom nom de famille ordre tri alphabet format</string>
     <!-- 1.6.2: вопрос об изменении контакта и порядке имени -->
     <string name="faq_q_names">Comment modifier un contact ou afficher le nom de famille en premier ?</string>
-    <string name="faq_a_names">Pour modifier un contact : appui long sur une entrée ou un contact → « Modifier », ou fiche → « Plus » → « Modifier le contact ». Nom, numéros, e-mail, travail, anniversaire, note et photo se modifient directement dans l’appli ; adresses et groupes — « Ouvrir dans Contacts du système » dans le menu de l’éditeur. Ordre du nom — %1$s, tri par nom — %2$s. Les noms enregistrés en parties sont réordonnés ; pour un nom saisi sur une seule ligne, le carnet prend le dernier mot pour le nom de famille.</string>
+    <string name="faq_a_names">Pour modifier un contact : appui long sur une entrée ou un contact → « Modifier », ou fiche → « Plus » → « Modifier le contact ». Nom, numéros, e-mail, travail, anniversaire, note et photo se modifient directement dans l’appli ; adresses et groupes — « Ouvrir dans Contacts du système » dans le menu de l’éditeur. Ordre du nom — %1$s, tri par nom — %2$s. Les noms enregistrés en parties sont réordonnés ; pour un nom saisi sur une seule ligne, le carnet prend le dernier mot pour le nom de famille.</string>
     <!-- 1.7.0: карточка номера не из книги -->
     <string name="subscriber_add_to_existing">Ajouter le numéro à un contact</string>
     <!-- 1.7.0: свой редактор контактов, выбор SIM долгим нажатием -->
@@ -841,18 +840,18 @@
     <!-- Имя от оператора — маркировка звонков (1.8.0) -->
     <string name="cnap_source">selon l’opérateur</string>
     <string name="cnap_source_line">Selon l’opérateur</string>
-    <string name="cnap_source_named">%s — selon l’opérateur</string>
+    <string name="cnap_source_named">%s — selon l’opérateur</string>
     <!-- Вопросы и ответы 1.8.0: автодозвон, тихие часы, имя от оператора, памятка -->
     <string name="faq_q_redial">Comment joindre quelqu’un si c’est occupé ?</string>
     <string name="faq_a_redial">Après « Occupé » ou « Pas de réponse », l’écran d’appel propose « Réessayer » : l’application rappelle le numéro après une pause, autant de fois que réglé (%2$s). Pour rappeler sans demander, choisissez « Tout de suite » : %1$s. Les numéros d’urgence et les numéros courts ne sont jamais rappelés, et « Raccrocher » arrête toujours.</string>
     <string name="faq_q_quiet">Puis-je ne pas entendre les appels nocturnes d’inconnus ?</string>
-    <string name="faq_a_quiet">Oui : %1$s. Pendant ces heures, un tel appel arrive sans sonnerie et n’allume pas l’écran ; le matin, il figure au journal avec « Silencieux — heures calmes ». Si le même numéro rappelle dans les 15 minutes, le téléphone sonne. Les contacts et les numéros de la liste d’exceptions sonnent toujours.</string>
+    <string name="faq_a_quiet">Oui : %1$s. Pendant ces heures, un tel appel arrive sans sonnerie et n’allume pas l’écran ; le matin, il figure au journal avec « Silencieux — heures calmes ». Si le même numéro rappelle dans les 15 minutes, le téléphone sonne. Les contacts et les numéros de la liste d’exceptions sonnent toujours.</string>
     <string name="faq_q_speaker">Comment activer le haut-parleur automatiquement ?</string>
     <string name="faq_a_speaker">Posez le téléphone pendant un appel et le haut-parleur s’active ; reprenez-le et le son revient à l’écouteur. À activer ici : %1$s. Sans effet avec une oreillette ou si vous changez la sortie vous-même.</string>
     <string name="faq_q_operator_name">Pourquoi un numéro affiche-t-il un nom « selon l’opérateur » ?</string>
-    <string name="faq_a_operator_name">Beaucoup d’organisations appellent avec un nom : l’opérateur transmet le nom de l’entreprise avec le numéro (en Russie, c’est obligatoire depuis le 1er septembre 2025). L’application l’affiche sur l’écran d’appel et le garde pour le journal et la fiche — pour les numéros absents de vos contacts. Le nom vient du réseau, pas de l’application : vos contacts et vos notes priment toujours.</string>
+    <string name="faq_a_operator_name">Beaucoup d’organisations appellent avec un nom : l’opérateur transmet le nom de l’entreprise avec le numéro (en Russie, c’est obligatoire depuis le 1er septembre 2025). L’application l’affiche sur l’écran d’appel et le garde pour le journal et la fiche — pour les numéros absents de vos contacts. Le nom vient du réseau, pas de l’application : vos contacts et vos notes priment toujours.</string>
     <string name="faq_q_scam">Qu’est-ce que le rappel anti-arnaque pendant un appel ?</string>
-    <string name="faq_a_scam">Si un appel avec un numéro inconnu dure plus de deux minutes, l’écran d’appel rappelle une fois : ne communiquez jamais de codes SMS, de données de carte ni de mots de passe. L’application n’écoute pas l’appel et ne sait pas qui est au bout du fil — la règle vaut pour tout appel. Pour le désactiver : %1$s.</string>
+    <string name="faq_a_scam">Si un appel avec un numéro inconnu dure plus de deux minutes, l’écran d’appel rappelle une fois : ne communiquez jamais de codes SMS, de données de carte ni de mots de passe. L’application n’écoute pas l’appel et ne sait pas qui est au bout du fil — la règle vaut pour tout appel. Pour le désactiver : %1$s.</string>
 
     <!-- Сообщения (2.0.0) -->
     <string name="sms_attach_picture">Ajouter une image</string>
@@ -882,8 +881,8 @@
     <string name="sms_send_failed">Message non envoyé</string>
     <string name="sms_sim_default">SIM par défaut</string>
     <string name="sms_status_delivered">Distribué</string>
-    <string name="sms_status_failed">Non envoyé — touchez pour réessayer</string>
-    <string name="sms_status_not_downloaded">MMS non téléchargé — touchez pour télécharger</string>
+    <string name="sms_status_failed">Non envoyé — touchez pour réessayer</string>
+    <string name="sms_status_not_downloaded">MMS non téléchargé — touchez pour télécharger</string>
     <string name="sms_status_sending">Envoi…</string>
     <string name="sms_you">Vous : %1$s</string>
     <string name="settings_group_messages">Application SMS</string>
@@ -896,9 +895,9 @@
     <!-- Вопросы о сообщениях (2.0.0) -->
     <string name="faq_section_messages">Messages</string>
     <string name="faq_q_sms">Puis-je envoyer et recevoir des SMS dans le composeur ?</string>
-    <string name="faq_a_sms">Oui. Quand le composeur est votre appli SMS par défaut (%1$s), les conversations, les SMS reçus et les images (MMS) sont ici même, dans la section « SMS » de la barre du bas, avec les mêmes balayages que dans le journal ; le journal reste réservé aux appels. Quand une autre appli gère les SMS, les boutons « Message » ouvrent simplement la conversation dans celle-ci — rien à régler. Sur un téléphone avec une appli RCS (Google Messages, Samsung Messages), le composeur ne demande pas le rôle SMS de lui-même : les discussions RCS ne fonctionnent que dans cette appli et se désactivent si une autre appli prend les SMS. Pour revenir en arrière, choisissez une autre appli SMS à tout moment : le composeur cesse aussitôt de lire les messages. Si vous activez « Messageries pour tout numéro », « Message » propose aussi WhatsApp, Telegram et Viber pour les numéros absents des contacts ; Telegram n’ouvre la discussion que si la personne autorise la recherche par numéro.</string>
+    <string name="faq_a_sms">Oui. Quand le composeur est votre appli SMS par défaut (%1$s), les conversations, les SMS reçus et les images (MMS) sont ici même, dans la section « SMS » de la barre du bas, avec les mêmes balayages que dans le journal ; le journal reste réservé aux appels. Quand une autre appli gère les SMS, les boutons « Message » ouvrent simplement la conversation dans celle-ci — rien à régler. Sur un téléphone avec une appli RCS (Google Messages, Samsung Messages), le composeur ne demande pas le rôle SMS de lui-même : les discussions RCS ne fonctionnent que dans cette appli et se désactivent si une autre appli prend les SMS. Pour revenir en arrière, choisissez une autre appli SMS à tout moment : le composeur cesse aussitôt de lire les messages. Si vous activez « Messageries pour tout numéro », « Message » propose aussi WhatsApp, Telegram et Viber pour les numéros absents des contacts ; Telegram n’ouvre la discussion que si la personne autorise la recherche par numéro.</string>
     <string name="faq_q_codes">Comment coller un code reçu par SMS ?</string>
-    <string name="faq_a_codes">Quand un message contient un code de vérification, la notification affiche un bouton « Copier 123456 », et la conversation montre le même bouton sous le message. Le code est placé dans le presse-papiers en tant que donnée sensible, et votre clavier propose de le coller d\'une touche. Le remplissage automatique dans une autre appli est assuré par votre clavier ou votre service de saisie automatique (par exemple Gboard ou la saisie automatique Google) — cela continue de fonctionner avec le composeur comme appli SMS. Le code est détecté sur le téléphone : le composeur n\'a pas accès à Internet. Un appui long sur un message permet de copier tout le texte, un numéro qu\'il contient ou d\'en sélectionner une partie.</string>
+    <string name="faq_a_codes">Quand un message contient un code de vérification, la notification affiche un bouton « Copier 123456 », et la conversation montre le même bouton sous le message. Le code est placé dans le presse-papiers en tant que donnée sensible, et votre clavier propose de le coller d\'une touche. Le remplissage automatique dans une autre appli est assuré par votre clavier ou votre service de saisie automatique (par exemple Gboard ou la saisie automatique Google) — cela continue de fonctionner avec le composeur comme appli SMS. Le code est détecté sur le téléphone : le composeur n\'a pas accès à Internet. Un appui long sur un message permet de copier tout le texte, un numéro qu\'il contient ou d\'en sélectionner une partie.</string>
 
     <!-- Роли и проверка на прошивках (2.0.0) -->
     <string name="role_restricted_title">Android a restreint ce paramètre</string>
@@ -1027,7 +1026,7 @@
     <string name="journal_folder_incoming">Entrants</string>
     <string name="journal_folder_outgoing">Sortants</string>
     <string name="settings_incoming_banner_text_shell">Sur ce téléphone, le système peut bloquer la bannière. En l’activant, autorisez les notifications pop-up (bannières) de l’appli dans les réglages de notifications. Si la bannière n’apparaît pas, désactivez : l’appel s’ouvrira en plein écran</string>
-    <string name="swipe_hint_text">Glissez une ligne à droite — %1$s, à gauche — %2$s. Tirez jusqu’au bout et relâchez</string>
+    <string name="swipe_hint_text">Glissez une ligne à droite — %1$s, à gauche — %2$s. Tirez jusqu’au bout et relâchez</string>
     <string name="swipe_hint_ok">Compris</string>
     <string name="sms_queue_unsent">SMS programmé non envoyé</string>
     <string name="sms_queue_maybe_unsent">Le SMS programmé n’est peut-être pas parti</string>
@@ -1112,7 +1111,7 @@
     <string name="bar_center_create">Créer</string>
     <string name="settings_panel_slots">Barre du bas</string>
     <string name="settings_panel_slots_text">Quelles sections sont dans la barre, et où : en bas ou à droite</string>
-    <string name="panel_slots_help">Quatre emplacements de part et d’autre du bouton central – clavier, « Écrire » ou « Créer » : il reste toujours au milieu. Le « Journal » est toujours dans la barre, on peut seulement le déplacer. Toutes les sections sont aussi dans le menu (ce qu’il affiche : plus bas) ; sans emplacement, le menu s’ouvre depuis « ⋮ » en haut.</string>
+    <string name="panel_slots_help">Quatre emplacements de part et d’autre du bouton central – clavier, « Écrire » ou « Créer » : il reste toujours au milieu. Le « Journal » est toujours dans la barre, on peut seulement le déplacer. Toutes les sections sont aussi dans le menu (ce qu’il affiche : plus bas) ; sans emplacement, le menu s’ouvre depuis « ⋮ » en haut.</string>
     <string name="panel_slots_hint">Touchez un emplacement pour choisir une section</string>
     <string name="panel_slot_pick">Section à cet emplacement</string>
     <string name="panel_slot_swap">Échangeront leurs places</string>
@@ -1211,9 +1210,9 @@
     <string name="settings_number_rules_text">Listes blanche et noire, SIM des appels sortants</string>
     <string name="keywords_number_rules">liste blanche liste noire bloquer autoriser règles sim sortants modèle</string>
     <plurals name="stats_coverage">
-        <item quantity="one">Calculé sur %1$d jour — c’est la profondeur du journal système.</item>
-        <item quantity="many">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
-        <item quantity="other">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
+        <item quantity="one">Calculé sur %1$d jour — c’est la profondeur du journal système.</item>
+        <item quantity="many">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
+        <item quantity="other">Calculé sur les %1$d derniers jours — c’est la profondeur du journal système.</item>
     </plurals>
     <string name="incall_route_phone">Téléphone</string>
     <string name="incall_route_wired">Écouteurs</string>
@@ -1239,7 +1238,7 @@
     <string name="settings_dialpad_height">Hauteur du clavier</string>
     <string name="keywords_dialpad_height">clavier, pavé numérique, hauteur, taille, touches, plus haut, plus bas</string>
     <string name="faq_q_call_bubble">Comment revenir à l’appel depuis une autre app ?</string>
-    <string name="faq_a_call_bubble">Pendant un appel, un bouton rond avec le minuteur reste par-dessus les autres apps : touchez-le pour revenir à l’appel, faites-le glisser pour le déplacer. Il faut l’autorisation « Afficher par-dessus d’autres applis » — activer %1$s ouvre la page système correspondante. Sans elle, passez par la notification d’appel. Le bouton n’apparaît pas tant que le téléphone sonne seulement, ni quand l’app elle-même est ouverte.</string>
+    <string name="faq_a_call_bubble">Pendant un appel, un bouton rond avec le minuteur reste par-dessus les autres apps : touchez-le pour revenir à l’appel, faites-le glisser pour le déplacer. Il faut l’autorisation « Afficher par-dessus d’autres applis » — activer %1$s ouvre la page système correspondante. Sans elle, passez par la notification d’appel. Le bouton n’apparaît pas tant que le téléphone sonne seulement, ni quand l’app elle-même est ouverte.</string>
     <string name="rule_time_from">De</string>
     <string name="rule_time_to">À</string>
     <string name="clock_mode_input">Saisir l\'heure en chiffres</string>

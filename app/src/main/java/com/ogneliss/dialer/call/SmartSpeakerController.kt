@@ -105,7 +105,7 @@ class SmartSpeakerController(
     /**
      * Вызывается при изменении состояния вызова и аудиомаршрута.
      */
-    fun updateCallState(call: Call?, audioState: CallAudioState?) {
+    fun updateCallState(call: Call?, audioState: CallAudio?) {
         callActive = call != null && CallDetailsCompat.state(call) == Call.STATE_ACTIVE
         val route = audioState?.route
         val pending = pendingRoute

@@ -35,7 +35,7 @@ import com.ogneliss.dialer.R
 
 @Composable
 internal fun ControlsRow(
-    audioState: CallAudioState?,
+    audioState: CallAudio?,
     /**
      * Уведомление о ручном переключении звука.
      *
@@ -62,10 +62,9 @@ internal fun ControlsRow(
     onAddCall: () -> Unit = {}
 ) {
     val muted = audioState?.isMuted == true
-    val speaker = audioState?.route == CallAudioState.ROUTE_SPEAKER
-    val mask = audioState?.supportedRouteMask ?: 0
-    val btAvailable = mask and CallAudioState.ROUTE_BLUETOOTH != 0
-    val wiredAvailable = mask and CallAudioState.ROUTE_WIRED_HEADSET != 0
+    val speaker = audioState?.speakerOn == true
+    val btAvailable = audioState?.supports(CallAudioState.ROUTE_BLUETOOTH) == true
+    val wiredAvailable = audioState?.supports(CallAudioState.ROUTE_WIRED_HEADSET) == true
     /*
      * ЗВУК — ОДНОЙ КНОПКОЙ С МЕНЮ (2.9.30, этап 7, обзор окон Б4).
      * Было: «Динамик» и шестая плитка «Гарнитура» — две кнопки на один маршрут; выключение
@@ -156,28 +155,34 @@ internal fun ControlsGrid(perRow: Int, tiles: List<@Composable (Modifier) -> Uni
  */
 @Composable
 private fun AudioRouteTile(
-    audioState: CallAudioState?,
+    audioState: CallAudio?,
     onManualAudioChange: () -> Unit,
     modifier: Modifier
 ) {
     var open by remember { mutableStateOf(false) }
-    val context = androidx.compose.ui.platform.LocalContext.current
     val route = audioState?.route ?: CallAudioState.ROUTE_EARPIECE
-    val mask = audioState?.supportedRouteMask ?: 0
     val headset = stringResource(R.string.incall_bluetooth)
-    val activeDevice = CallAudioRoutes.activeBluetooth(audioState)
+    // Имена гарнитур — уже в модели (2.10.0): на Android 14+ из конечной точки, ниже — по разрешению
+    val devices = audioState?.bluetooth.orEmpty()
+    val activeKey = audioState?.activeBluetoothKey
     val (icon, label) = when (route) {
         CallAudioState.ROUTE_SPEAKER -> OgnelissIcons.VolumeUp to stringResource(R.string.incall_speaker)
         CallAudioState.ROUTE_BLUETOOTH ->
-            OgnelissIcons.Bluetooth to (activeDevice?.let { CallAudioRoutes.name(context, it) } ?: headset)
+            OgnelissIcons.Bluetooth to (devices.firstOrNull { it.key == activeKey }?.name ?: headset)
         CallAudioState.ROUTE_WIRED_HEADSET -> OgnelissIcons.Headphones to stringResource(R.string.incall_route_wired)
         else -> OgnelissIcons.PhoneAndroid to stringResource(R.string.incall_route_phone)
     }
     Box(modifier, contentAlignment = Alignment.TopCenter) {
+        /*
+         * Во всю ячейку, как соседние кнопки (2.10.0). Было: по ширине круга — подпись шире
+         * него («Автомобиль», имя гарнитуры) обрезалась с обеих сторон, а нажимался только круг
+         * с подписью, а не вся ячейка (Б5).
+         */
         ToggleTile(
             active = route == CallAudioState.ROUTE_SPEAKER,
             icon = icon,
             label = label,
+            modifier = Modifier.fillMaxWidth(),
             toggle = false,
             clickLabel = stringResource(R.string.incall_route_choose)
         ) { open = true }
@@ -195,12 +200,12 @@ private fun AudioRouteTile(
                     modifier = Modifier.heightIn(min = FlowUi.menuItemHeight)
                 )
             }
-            if (mask and CallAudioState.ROUTE_EARPIECE != 0) {
+            if (audioState?.supports(CallAudioState.ROUTE_EARPIECE) == true) {
                 item(stringResource(R.string.incall_route_phone), OgnelissIcons.PhoneAndroid, route == CallAudioState.ROUTE_EARPIECE) {
                     CallManager.setAudioRoute(CallAudioState.ROUTE_EARPIECE)
                 }
             }
-            if (mask and CallAudioState.ROUTE_WIRED_HEADSET != 0) {
+            if (audioState?.supports(CallAudioState.ROUTE_WIRED_HEADSET) == true) {
                 item(stringResource(R.string.incall_route_wired), OgnelissIcons.Headphones, route == CallAudioState.ROUTE_WIRED_HEADSET) {
                     CallManager.setAudioRoute(CallAudioState.ROUTE_WIRED_HEADSET)
                 }
@@ -209,15 +214,14 @@ private fun AudioRouteTile(
                 CallManager.setAudioRoute(CallAudioState.ROUTE_SPEAKER)
             }
             // Гарнитуры — по именам (Android 9+); имени нет или список недоступен — одной строкой
-            val devices = CallAudioRoutes.bluetoothDevices(audioState)
             if (devices.isNotEmpty()) {
                 devices.forEach { device ->
                     item(
-                        CallAudioRoutes.name(context, device) ?: headset, OgnelissIcons.Bluetooth,
-                        route == CallAudioState.ROUTE_BLUETOOTH && device == activeDevice
-                    ) { CallManager.requestBluetooth(device) }
+                        device.name ?: headset, OgnelissIcons.Bluetooth,
+                        route == CallAudioState.ROUTE_BLUETOOTH && device.key == activeKey
+                    ) { CallManager.selectBluetooth(device.key) }
                 }
-            } else if (mask and CallAudioState.ROUTE_BLUETOOTH != 0) {
+            } else if (audioState?.supports(CallAudioState.ROUTE_BLUETOOTH) == true) {
                 item(headset, OgnelissIcons.Bluetooth, route == CallAudioState.ROUTE_BLUETOOTH) {
                     CallManager.setAudioRoute(CallAudioState.ROUTE_BLUETOOTH)
                 }
@@ -299,7 +303,11 @@ internal fun ToggleTile(
         if (labels) {
             Spacer(Modifier.height(Space.s))
             // labelMedium: подпись под значком — тот же стиль, что у подписей в нижней панели журнала
-            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
+            // Длинное имя гарнитуры (2.10.0) — многоточием на второй строке, а не обрезкой
+            Text(
+                label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
         }
     }
 }

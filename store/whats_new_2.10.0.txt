@@ -1,0 +1,216 @@
+<ru-RU>
+• Во время разговора — кнопка вызова поверх других приложений.
+• Контакты: фильтр по адресным книгам, буква и бегунок при прокрутке, избранные — портретами.
+• Поиск: сначала совпадения с начала имени, цифры номера выделены; поиск в настройках.
+• Переписка: «⋮» в шапке, сообщения подряд — группой.
+• Окна, кнопки и часы — в одном стиле.
+• Android 14+: звук в разговоре — новым системным способом, имя гарнитуры — без разрешения Bluetooth; «Назад» — за пальцем.
+</ru-RU>
+<ar>
+• أثناء المكالمة يظهر زر المكالمة فوق التطبيقات الأخرى.
+• جهات الاتصال: تصفية حسب دفتر العناوين، حرف القسم ومقبض التمرير، المفضلة كصور.
+• البحث: التطابق من بداية الاسم أولًا، وأرقام الرقم المطابقة مميزة؛ بحث في الإعدادات.
+• المحادثة: قائمة «⋮» في الأعلى، والرسائل المتتالية مجمّعة.
+• النوافذ والأزرار والساعة بنمط واحد.
+• Android 14+: صوت المكالمة بالطريقة الجديدة للنظام، واسم السماعة دون إذن Bluetooth؛ «رجوع» يتبع الإصبع.
+</ar>
+<cs-CZ>
+• Během hovoru je nad ostatními aplikacemi tlačítko hovoru.
+• Kontakty: filtr podle adresářů, písmeno a posuvník při posouvání, oblíbené jako portréty.
+• Hledání: nejdřív shoda od začátku jména, shodné číslice zvýrazněné; hledání v nastavení.
+• Konverzace: nabídka „⋮“ nahoře, zprávy po sobě ve skupině.
+• Okna, tlačítka a hodiny v jednom stylu.
+• Android 14+: zvuk hovoru novým systémovým způsobem, název sluchátek bez oprávnění Bluetooth; Zpět sleduje prst.
+</cs-CZ>
+<da-DK>
+• Under et opkald vises en opkaldsknap over andre apps.
+• Kontakter: filter efter adressebog, bogstav og rullehåndtag, favoritter som portrætter.
+• Søgning: træf fra navnets start først, matchende cifre fremhævet; søgning i indstillinger.
+• Samtale: "⋮"-menu øverst, beskeder i træk samles i grupper.
+• Vinduer, knapper og ur i samme stil.
+• Android 14+: opkaldslyd via systemets nye metode, headsetnavn uden Bluetooth-tilladelse; Tilbage følger fingeren.
+</da-DK>
+<de-DE>
+• Während eines Anrufs schwebt eine Anruftaste über anderen Apps.
+• Kontakte: Filter nach Adressbuch, Buchstabe und Scrollgriff, Favoriten als Porträts.
+• Suche: Treffer am Namensanfang zuerst, passende Ziffern hervorgehoben; Suche in Einstellungen.
+• Unterhaltung: „⋮“-Menü oben, aufeinanderfolgende Nachrichten gruppiert.
+• Fenster, Tasten und Uhr im gleichen Stil.
+• Android 14+: Anrufton über die neue Systemschnittstelle, Headset-Name ohne Bluetooth-Berechtigung; Zurück folgt dem Finger.
+</de-DE>
+<en-US>
+• During a call, a call button floats over other apps.
+• Contacts: filter by address book, section letter and scroll thumb, favourites as portraits.
+• Search: matches at the start of a name first, matching digits highlighted; search in settings.
+• Conversation: "⋮" menu at the top, consecutive messages grouped.
+• Dialogs, buttons and clock in one style.
+• Android 14+: call audio via the new system API, headset names without the Bluetooth permission; Back follows your finger.
+</en-US>
+<es-ES>
+• Durante una llamada, un botón de llamada flota sobre otras apps.
+• Contactos: filtro por libreta, letra y barra al desplazar, favoritos como retratos.
+• Búsqueda: primero el inicio del nombre, dígitos coincidentes resaltados; búsqueda en ajustes.
+• Conversación: menú «⋮» arriba, mensajes seguidos agrupados.
+• Ventanas, botones y reloj con un mismo estilo.
+• Android 14+: audio de llamada con el nuevo método del sistema, nombre del auricular sin permiso Bluetooth; Atrás sigue al dedo.
+</es-ES>
+<fi-FI>
+• Puhelun aikana puhelupainike näkyy muiden sovellusten päällä.
+• Yhteystiedot: suodatus osoitekirjan mukaan, kirjain ja vierityskahva, suosikit kuvina.
+• Haku: nimen alusta osuvat ensin, osuvat numerot korostettuina; haku asetuksissa.
+• Keskustelu: ”⋮”-valikko ylhäällä, peräkkäiset viestit ryhmänä.
+• Ikkunat, painikkeet ja kello samaa tyyliä.
+• Android 14+: puhelun ääni järjestelmän uudella tavalla, kuulokkeiden nimi ilman Bluetooth-lupaa; Takaisin seuraa sormea.
+</fi-FI>
+<fr-FR>
+• Pendant un appel, un bouton d'appel flotte au-dessus des autres apps.
+• Contacts : filtre par carnet d'adresses, lettre et curseur, favoris en portraits.
+• Recherche : début du nom d'abord, chiffres correspondants surlignés ; recherche dans les réglages.
+• Conversation : menu « ⋮ » en haut, messages successifs groupés.
+• Fenêtres, boutons et horloge dans un même style.
+• Android 14+ : son d'appel via la nouvelle API système, nom du casque sans autorisation Bluetooth ; Retour suit le doigt.
+</fr-FR>
+<hi-IN>
+• कॉल के दौरान दूसरे ऐप्स के ऊपर कॉल बटन दिखता है।
+• संपर्क: पता पुस्तिका से फ़िल्टर, स्क्रॉल पर अक्षर और स्लाइडर, पसंदीदा तस्वीरों के रूप में।
+• खोज: नाम की शुरुआत से मिलान पहले, मिलते अंक हाइलाइट; सेटिंग में खोज।
+• बातचीत: ऊपर «⋮» मेनू, लगातार संदेश एक समूह में।
+• विंडो, बटन और घड़ी एक ही शैली में।
+• Android 14+: कॉल की आवाज़ सिस्टम के नए तरीके से, हेडसेट का नाम Bluetooth अनुमति के बिना; «वापस» उंगली के साथ।
+</hi-IN>
+<hu-HU>
+• Hívás közben a többi alkalmazás fölött hívásgomb látszik.
+• Névjegyek: szűrés címjegyzék szerint, betű és görgetősáv, kedvencek portréként.
+• Keresés: előbb a név elején egyezők, az egyező számjegyek kiemelve; keresés a beállításokban.
+• Beszélgetés: „⋮” menü felül, az egymást követő üzenetek csoportban.
+• Ablakok, gombok és óra egységes stílusban.
+• Android 14+: hívás hangja a rendszer új módján, headset neve Bluetooth-engedély nélkül; a Vissza követi az ujjat.
+</hu-HU>
+<id>
+• Saat panggilan, tombol panggilan melayang di atas aplikasi lain.
+• Kontak: filter menurut buku alamat, huruf dan penggulir, favorit sebagai potret.
+• Pencarian: kecocokan awal nama lebih dulu, digit yang cocok disorot; pencarian di setelan.
+• Percakapan: menu "⋮" di atas, pesan berurutan dikelompokkan.
+• Jendela, tombol, dan jam dalam satu gaya.
+• Android 14+: audio panggilan lewat cara baru sistem, nama headset tanpa izin Bluetooth; Kembali mengikuti jari.
+</id>
+<it-IT>
+• Durante una chiamata, un pulsante resta sopra le altre app.
+• Contatti: filtro per rubrica, lettera e cursore, preferiti come ritratti.
+• Ricerca: prima l'inizio del nome, cifre corrispondenti evidenziate; ricerca nelle impostazioni.
+• Conversazione: menu «⋮» in alto, messaggi consecutivi raggruppati.
+• Finestre, pulsanti e orologio in un unico stile.
+• Android 14+: audio col nuovo metodo di sistema, nome dell'auricolare senza permesso Bluetooth; Indietro segue il dito.
+</it-IT>
+<iw-IL>
+• במהלך שיחה מופיע לחצן שיחה מעל אפליקציות אחרות.
+• אנשי קשר: סינון לפי פנקס כתובות, אות ומחוון בגלילה, מועדפים כתמונות.
+• חיפוש: התאמות מתחילת השם קודם, ספרות תואמות מודגשות; חיפוש בהגדרות.
+• שיחה: תפריט „⋮” למעלה, הודעות רצופות בקבוצה.
+• חלונות, לחצנים ושעון בסגנון אחד.
+• Android 14+: שמע השיחה בדרך החדשה של המערכת, שם האוזניות ללא הרשאת Bluetooth; „חזרה” עוקבת אחרי האצבע.
+</iw-IL>
+<ja-JP>
+• 通話中は他のアプリの上に通話ボタンを表示。
+• 連絡先：アドレス帳で絞り込み、スクロール時に頭文字とつまみ、お気に入りは写真で表示。
+• 検索：名前の先頭一致を優先、一致した数字を強調、設定内も検索可能。
+• 会話：上部に「⋮」メニュー、連続したメッセージはまとめて表示。
+• ダイアログ、ボタン、時計のデザインを統一。
+• Android 14 以降：通話音声をシステムの新しい方式で切り替え、ヘッドセット名は Bluetooth 権限なしで表示、「戻る」は指に追従。
+</ja-JP>
+<ko-KR>
+• 통화 중 다른 앱 위에 통화 버튼 표시.
+• 연락처: 주소록별 필터, 스크롤 시 글자와 스크롤 막대, 즐겨찾기는 사진으로.
+• 검색: 이름 앞부분 일치 우선, 일치하는 숫자 강조, 설정 검색.
+• 대화: 상단 '⋮' 메뉴, 연속 메시지는 묶어서 표시.
+• 창, 버튼, 시계를 같은 스타일로.
+• Android 14 이상: 통화 오디오를 시스템의 새 방식으로, 헤드셋 이름은 블루투스 권한 없이 표시, '뒤로'는 손가락을 따라감.
+</ko-KR>
+<nl-NL>
+• Tijdens een gesprek zweeft een belknop boven andere apps.
+• Contacten: filter op adresboek, letter en schuifbalk bij scrollen, favorieten als portretten.
+• Zoeken: eerst treffers aan het begin van de naam, cijfers gemarkeerd; zoeken in instellingen.
+• Gesprek: "⋮"-menu bovenaan, opeenvolgende berichten gegroepeerd.
+• Vensters, knoppen en klok in één stijl.
+• Android 14+: gespreksgeluid via de nieuwe systeemmethode, headsetnaam zonder Bluetooth-toestemming; Terug volgt je vinger.
+</nl-NL>
+<no-NO>
+• Under en samtale svever en anropsknapp over andre apper.
+• Kontakter: filter etter adressebok, bokstav og rullehåndtak, favoritter som portretter.
+• Søk: treff fra starten av navnet først, samsvarende sifre uthevet; søk i innstillinger.
+• Samtale: «⋮»-meny øverst, meldinger på rad samles i grupper.
+• Vinduer, knapper og klokke i samme stil.
+• Android 14+: samtalelyd via systemets nye metode, hodesettnavn uten Bluetooth-tillatelse; Tilbake følger fingeren.
+</no-NO>
+<pl-PL>
+• Podczas rozmowy nad innymi aplikacjami jest przycisk połączenia.
+• Kontakty: filtr według książek adresowych, litera i suwak przy przewijaniu, ulubione jako portrety.
+• Wyszukiwanie: najpierw zgodność od początku nazwy, cyfry wyróżnione; szukanie w ustawieniach.
+• Rozmowa: menu „⋮” u góry, kolejne wiadomości w grupie.
+• Okna, przyciski i zegar w jednym stylu.
+• Android 14+: dźwięk rozmowy nowym sposobem systemu, nazwa słuchawek bez uprawnienia Bluetooth; Wstecz podąża za palcem.
+</pl-PL>
+<pt-BR>
+• Durante a chamada, um botão de chamada flutua sobre outros apps.
+• Contatos: filtro por agenda, letra e barra ao rolar, favoritos como retratos.
+• Busca: primeiro o início do nome, dígitos correspondentes destacados; busca nas configurações.
+• Conversa: menu "⋮" no topo, mensagens seguidas agrupadas.
+• Janelas, botões e relógio no mesmo estilo.
+• Android 14+: áudio da chamada pelo novo método do sistema, nome do fone sem permissão de Bluetooth; Voltar segue o dedo.
+</pt-BR>
+<ro>
+• În timpul apelului, un buton de apel plutește peste alte aplicații.
+• Contacte: filtru după agendă, literă și cursor la derulare, favorite ca portrete.
+• Căutare: întâi potrivirile de la începutul numelui, cifrele potrivite evidențiate; căutare în setări.
+• Conversație: meniu „⋮” sus, mesajele consecutive grupate.
+• Ferestre, butoane și ceas în același stil.
+• Android 14+: sunetul apelului prin noua metodă a sistemului, numele căștilor fără permisiune Bluetooth; Înapoi urmează degetul.
+</ro>
+<sk>
+• Počas hovoru je nad ostatnými aplikáciami tlačidlo hovoru.
+• Kontakty: filter podľa adresárov, písmeno a posúvač pri posúvaní, obľúbené ako portréty.
+• Hľadanie: najprv zhoda od začiatku mena, zhodné číslice zvýraznené; hľadanie v nastaveniach.
+• Konverzácia: ponuka „⋮“ hore, správy za sebou v skupine.
+• Okná, tlačidlá a hodiny v jednom štýle.
+• Android 14+: zvuk hovoru novým systémovým spôsobom, názov slúchadiel bez povolenia Bluetooth; Späť sleduje prst.
+</sk>
+<sv-SE>
+• Under ett samtal svävar en samtalsknapp över andra appar.
+• Kontakter: filter efter adressbok, bokstav och rullreglage, favoriter som porträtt.
+• Sök: träffar i början av namnet först, matchande siffror markerade; sök i inställningar.
+• Konversation: ”⋮”-meny överst, meddelanden i följd grupperas.
+• Fönster, knappar och klocka i samma stil.
+• Android 14+: samtalsljud via systemets nya metod, headsetnamn utan Bluetooth-behörighet; Tillbaka följer fingret.
+</sv-SE>
+<th>
+• ระหว่างการโทร ปุ่มการโทรจะลอยอยู่เหนือแอปอื่น
+• รายชื่อ: กรองตามสมุดที่อยู่ ตัวอักษรและแถบเลื่อนขณะเลื่อน รายการโปรดเป็นรูป
+• ค้นหา: ตรงกับต้นชื่อขึ้นก่อน ตัวเลขที่ตรงถูกเน้น; ค้นหาในการตั้งค่า
+• การสนทนา: เมนู "⋮" ด้านบน ข้อความต่อเนื่องรวมเป็นกลุ่ม
+• หน้าต่าง ปุ่ม และนาฬิกาในสไตล์เดียวกัน
+• Android 14 ขึ้นไป: เสียงสายผ่านวิธีใหม่ของระบบ ชื่อหูฟังไม่ต้องใช้สิทธิ์บลูทูธ; "กลับ" ตามนิ้ว
+</th>
+<tr-TR>
+• Arama sırasında diğer uygulamaların üzerinde arama düğmesi durur.
+• Kişiler: adres defterine göre filtre, kaydırırken harf ve kaydırma tutamacı, favoriler portre olarak.
+• Arama: önce adın başıyla eşleşenler, eşleşen rakamlar vurgulu; ayarlarda arama.
+• Sohbet: üstte "⋮" menüsü, art arda gelen mesajlar gruplu.
+• Pencereler, düğmeler ve saat tek stilde.
+• Android 14+: arama sesi sistemin yeni yöntemiyle, kulaklık adı Bluetooth izni olmadan; Geri parmağı izler.
+</tr-TR>
+<vi>
+• Trong cuộc gọi, nút cuộc gọi nổi trên các ứng dụng khác.
+• Danh bạ: lọc theo sổ địa chỉ, chữ cái và thanh cuộn khi cuộn, mục yêu thích dạng ảnh.
+• Tìm kiếm: khớp đầu tên trước, chữ số khớp được tô sáng; tìm trong cài đặt.
+• Hội thoại: menu "⋮" ở trên, tin nhắn liên tiếp được gộp nhóm.
+• Cửa sổ, nút và đồng hồ cùng một kiểu.
+• Android 14+: âm thanh cuộc gọi qua cách mới của hệ thống, tên tai nghe không cần quyền Bluetooth; Quay lại theo ngón tay.
+</vi>
+<zh-CN>
+• 通话时，通话按钮悬浮在其他应用上方。
+• 联系人：按通讯录筛选，滚动时显示字母和滑块，收藏以头像显示。
+• 搜索：名字开头匹配优先，匹配的数字高亮；可搜索设置。
+• 对话：顶部“⋮”菜单，连续消息分组显示。
+• 对话框、按钮和时钟风格统一。
+• Android 14 及以上：通话音频改用系统新方式，耳机名称无需蓝牙权限即可显示；“返回”跟随手指。
+</zh-CN>

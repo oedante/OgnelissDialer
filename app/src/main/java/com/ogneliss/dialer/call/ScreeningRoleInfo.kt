@@ -136,31 +136,9 @@ object ScreeningRoleInfo {
             .distinct()
     }.getOrDefault(emptyList())
 
-    /**
-     * Запрос роли определителя. Отдельный от роли диалера запрос —
-     * пользователь может дать одну и не дать другую.
-     */
-    fun requestScreeningRole(activity: android.app.Activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
-        val rm = activity.getSystemService(RoleManager::class.java) ?: return
-        if (!rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) return
-        if (rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) return
-        runCatching {
-            activity.startActivityForResult(
-                rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), REQUEST_CODE
-            )
-        }.onFailure { com.ogneliss.dialer.log.Logger.w("ScreeningRole", "Окно роли определителя не открылось", it) }
-    }
-
     /*
-     * СВОЙ КОД ЗАПРОСА (2.1.0).
-     *
-     * Было: 4202 — тот же код, что у роли SMS (SmsRole.REQUEST_CODE).
-     * Ответ приходит в MainActivity.onActivityResult, и отказ в роли
-     * определителя разбирался как отказ в роли SMS: подсказка про SMS,
-     * лишние записи в журнале. Стало: отдельный код вне ряда 42xx
-     * (4201 — телефон, 4202 и соседние — SMS, 4203 — уведомления):
-     * MainActivity его не разбирает.
+     * requestScreeningRole и код 4301 убраны в 2.10.0 (переход на Activity Result API):
+     * вызовов у функции не было, а держать её — значит держать устаревший
+     * startActivityForResult.
      */
-    const val REQUEST_CODE = 4301
 }

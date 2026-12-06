@@ -10,7 +10,6 @@ package com.ogneliss.dialer.call
 
 import com.ogneliss.dialer.ui.theme.Space
 import android.telecom.Call
-import android.telecom.CallAudioState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -57,7 +56,7 @@ internal fun InCallScreen(
      * экран пересобирался с нуля, теряя портрет и текст заметки.
      */
     revision: Int,
-    audioState: CallAudioState?,
+    audioState: CallAudio?,
     contactsRepo: com.ogneliss.dialer.data.ContactsRepository,
     /** Область приложения: переживает закрытие экрана вызова. */
     appScope: kotlinx.coroutines.CoroutineScope,
