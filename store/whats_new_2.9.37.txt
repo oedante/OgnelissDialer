@@ -1,0 +1,135 @@
+<ru-RU>
+• Окна: главная кнопка («Сохранить», «Выбрать») — заливкой, «Отмена» — текстом.
+• Правило номера: SIM и «Всегда / По времени» — сегментированной кнопкой, время — полями «С» и «До».
+• Часы: циферблат или ввод цифрами.
+</ru-RU>
+<ar>
+• النوافذ: الزر الرئيسي («حفظ»، «اختيار») ممتلئ، و«إلغاء» نصي.
+• قاعدة الرقم: الشريحة و«دائمًا / حسب الوقت» بزر مقسّم، والوقت بحقلي «من» و«إلى».
+• الساعة: قرص أو إدخال بالأرقام.
+</ar>
+<cs-CZ>
+• Okna: hlavní tlačítko („Uložit“, „Vybrat“) je plné, „Zrušit“ textové.
+• Pravidlo čísla: SIM a „Vždy / Podle času“ segmentovaným tlačítkem, čas poli „Od“ a „Do“.
+• Hodiny: ciferník nebo zadání číslicemi.
+</cs-CZ>
+<da-DK>
+• Dialoger: hovedknappen ("Gem", "Vælg") er udfyldt, "Annuller" er tekst.
+• Nummerregel: SIM og "Altid / Efter tid" med segmenteret knap, tid med felterne "Fra" og "Til".
+• Ur: urskive eller indtastning med cifre.
+</da-DK>
+<de-DE>
+• Dialoge: Hauptschaltfläche („Speichern“, „Auswählen“) gefüllt, „Abbrechen“ als Text.
+• Nummernregel: SIM und „Immer / Nach Uhrzeit“ als Segmentschaltfläche, Zeit mit den Feldern „Von“ und „Bis“.
+• Uhr: Zifferblatt oder Eingabe mit Ziffern.
+</de-DE>
+<en-US>
+• Dialogs: the main button ("Save", "Select") is filled, "Cancel" is text.
+• Number rule: SIM and "Always / By time" as a segmented button, time with "From" and "To" fields.
+• Clock: dial or typing digits.
+</en-US>
+<es-ES>
+• Ventanas: el botón principal («Guardar», «Elegir») va relleno; «Cancelar», como texto.
+• Regla de número: SIM y «Siempre / Por horario» con botón segmentado; la hora, con los campos «Desde» y «Hasta».
+• Reloj: esfera o escribir las cifras.
+</es-ES>
+<fi-FI>
+• Ikkunat: pääpainike (”Tallenna”, ”Valitse”) on täytetty, ”Peruuta” tekstinä.
+• Numerosääntö: SIM ja ”Aina / Ajan mukaan” segmenttipainikkeella, aika kentillä ”Alkaen” ja ”Asti”.
+• Kello: kellotaulu tai numeroilla kirjoitus.
+</fi-FI>
+<fr-FR>
+• Fenêtres : le bouton principal (« Enregistrer », « Choisir ») est plein, « Annuler » en texte.
+• Règle de numéro : SIM et « Toujours / Selon l'heure » en bouton segmenté, heure avec les champs « De » et « À ».
+• Horloge : cadran ou saisie des chiffres.
+</fr-FR>
+<hi-IN>
+• विंडो: मुख्य बटन («सहेजें», «चुनें») भरा हुआ, «रद्द करें» टेक्स्ट में।
+• नंबर नियम: SIM और «हमेशा / समय के अनुसार» सेगमेंटेड बटन से, समय «से» और «तक» फ़ील्ड से।
+• घड़ी: डायल या अंकों से टाइप करें।
+</hi-IN>
+<hu-HU>
+• Ablakok: a fő gomb („Mentés”, „Kiválasztás”) kitöltött, a „Mégse” szöveges.
+• Számszabály: SIM és „Mindig / Időszakban” szegmentált gombbal, az idő „Ettől” és „Eddig” mezővel.
+• Óra: számlap vagy beírás számjegyekkel.
+</hu-HU>
+<id>
+• Jendela: tombol utama ("Simpan", "Pilih") terisi, "Batal" berupa teks.
+• Aturan nomor: SIM dan "Selalu / Menurut waktu" dengan tombol bersegmen, waktu dengan kolom "Dari" dan "Sampai".
+• Jam: dial atau ketik angka.
+</id>
+<it-IT>
+• Finestre: il pulsante principale («Salva», «Scegli») è pieno, «Annulla» è testuale.
+• Regola numero: SIM e «Sempre / In orario» con pulsante segmentato, orario con i campi «Dalle» e «Alle».
+• Orologio: quadrante o inserimento delle cifre.
+</it-IT>
+<iw-IL>
+• חלונות: הכפתור הראשי („שמירה”, „בחירה”) מלא, „ביטול” כטקסט.
+• כלל מספר: SIM ו„תמיד / לפי שעה” בכפתור מפולח, השעה בשדות „מ־” ו„עד”.
+• שעון: חוגה או הקלדת ספרות.
+</iw-IL>
+<ja-JP>
+• ダイアログ：メインのボタン（「保存」「選択」）は塗りつぶし、「キャンセル」はテキスト。
+• 番号ルール：SIM と「常に／時間指定」はセグメントボタン、時刻は「開始」「終了」の欄で。
+• 時計：ダイヤルまたは数字入力。
+</ja-JP>
+<ko-KR>
+• 창: 주 버튼('저장', '선택')은 채움, '취소'는 텍스트.
+• 번호 규칙: SIM과 '항상 / 시간대'는 세그먼트 버튼, 시간은 '시작'과 '종료' 칸으로.
+• 시계: 다이얼 또는 숫자 입력.
+</ko-KR>
+<nl-NL>
+• Vensters: de hoofdknop ("Opslaan", "Kiezen") is gevuld, "Annuleren" is tekst.
+• Nummerregel: SIM en "Altijd / Op tijd" met een gesegmenteerde knop, tijd met de velden "Van" en "Tot".
+• Klok: wijzerplaat of cijfers typen.
+</nl-NL>
+<no-NO>
+• Vinduer: hovedknappen («Lagre», «Velg») er fylt, «Avbryt» er tekst.
+• Nummerregel: SIM og «Alltid / Etter tid» med segmentert knapp, tid med feltene «Fra» og «Til».
+• Klokke: urskive eller skriv inn sifre.
+</no-NO>
+<pl-PL>
+• Okna: główny przycisk („Zapisz”, „Wybierz”) jest wypełniony, „Anuluj” tekstowy.
+• Reguła numeru: SIM i „Zawsze / Według godzin” przyciskiem segmentowym, czas polami „Od” i „Do”.
+• Zegar: tarcza lub wpisywanie cyfr.
+</pl-PL>
+<pt-BR>
+• Janelas: o botão principal ("Salvar", "Escolher") é preenchido, "Cancelar" em texto.
+• Regra de número: SIM e "Sempre / Por horário" com botão segmentado, horário com os campos "De" e "Até".
+• Relógio: mostrador ou digitação dos números.
+</pt-BR>
+<ro>
+• Ferestre: butonul principal („Salvează”, „Alege”) este plin, „Anulează” este text.
+• Regula numărului: SIM și „Mereu / După oră” cu buton segmentat, ora cu câmpurile „De la” și „Până la”.
+• Ceas: cadran sau introducerea cifrelor.
+</ro>
+<sk>
+• Okná: hlavné tlačidlo („Uložiť“, „Vybrať“) je plné, „Zrušiť“ textové.
+• Pravidlo čísla: SIM a „Vždy / Podľa času“ segmentovaným tlačidlom, čas poľami „Od“ a „Do“.
+• Hodiny: ciferník alebo zadanie číslicami.
+</sk>
+<sv-SE>
+• Fönster: huvudknappen (”Spara”, ”Välj”) är fylld, ”Avbryt” är text.
+• Nummerregel: SIM och ”Alltid / Efter tid” med segmenterad knapp, tid med fälten ”Från” och ”Till”.
+• Klocka: urtavla eller skriv siffror.
+</sv-SE>
+<th>
+• หน้าต่าง: ปุ่มหลัก ("บันทึก", "เลือก") เป็นแบบเติมสี "ยกเลิก" เป็นข้อความ
+• กฎหมายเลข: SIM และ "เสมอ / ตามเวลา" เป็นปุ่มแบ่งส่วน เวลาใช้ช่อง "จาก" และ "ถึง"
+• นาฬิกา: หน้าปัดหรือพิมพ์ตัวเลข
+</th>
+<tr-TR>
+• Pencereler: ana düğme ("Kaydet", "Seç") dolgulu, "İptal" metin olarak.
+• Numara kuralı: SIM ve "Her zaman / Saate göre" bölümlü düğmeyle, saat "Başlangıç" ve "Bitiş" alanlarıyla.
+• Saat: kadran veya rakamla giriş.
+</tr-TR>
+<vi>
+• Cửa sổ: nút chính ("Lưu", "Chọn") được tô nền, "Hủy" dạng chữ.
+• Quy tắc số: SIM và "Luôn luôn / Theo giờ" bằng nút phân đoạn, giờ bằng ô "Từ" và "Đến".
+• Đồng hồ: mặt số hoặc nhập bằng chữ số.
+</vi>
+<zh-CN>
+• 对话框：主按钮（“保存”“选择”）为填充样式，“取消”为文字按钮。
+• 号码规则：SIM 卡和“始终 / 按时间”改为分段按钮，时间用“从”和“到”两个字段。
+• 时钟：表盘或输入数字。
+</zh-CN>
