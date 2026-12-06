@@ -53,4 +53,4 @@
 - Стабильность Compose: 85 / 523 / 204 (было 85 / 520 / 204). +3 непропускаемых — лямбды:
   элемент сетки избранных в списке (держит `ContactListEnv`), содержимое сетки и появление бегунка.
   Сами `FavouritePortraits`, `FavouritePortrait`, `LetterFastScroll` пропускаемые. Порог обновлён.
-- Полный прогон unit-тестов: см. ниже.
+- Полный прогон unit-тестов: 1023, падений нет (`HighlightRangeTest` +3, `ContactGroupingTest` +1).
