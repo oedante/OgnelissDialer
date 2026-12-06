@@ -356,6 +356,14 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_accessibility,
             advanced = true
         ),
+        // 2.9.36: форум, oleg_p — «отдельная настройка высоты клавиатуры, лучше бесступенчато»
+        SettingEntry(
+            com.ogneliss.dialer.settings.DialpadHeight.KEY, SettingsCategory.APPEARANCE,
+            R.string.settings_dialpad_height, null,
+            SettingKind.Slider(com.ogneliss.dialer.settings.DialpadHeight.KEY),
+            keywordsRes = R.string.keywords_dialpad_height,
+            advanced = true
+        ),
         SettingEntry(
             "button_labels", SettingsCategory.APPEARANCE,
             R.string.settings_button_labels, R.string.settings_button_labels_text,
@@ -822,6 +830,22 @@ object SettingsRegistry {
             SettingKind.Switch(SwitchSetting.CALL_LOG_DURATION),
             keywordsRes = R.string.keywords_call_log_duration,
             groupRes = R.string.settings_group_log_view
+        ),
+        // 2.9.36: форум, oleg_p — номер и «сколько прошло» в строке журнала; по умолчанию выкл.
+        SettingEntry(
+            "call_log_number", SettingsCategory.CALL_LOG,
+            R.string.settings_call_log_number, R.string.settings_call_log_number_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_NUMBER),
+            keywordsRes = R.string.keywords_call_log_number,
+            groupRes = R.string.settings_group_log_view
+        ),
+        SettingEntry(
+            "call_log_age", SettingsCategory.CALL_LOG,
+            R.string.settings_call_log_age, R.string.settings_call_log_age_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_AGE),
+            keywordsRes = R.string.keywords_call_log_age,
+            groupRes = R.string.settings_group_log_view,
+            advanced = true
         ),
         SettingEntry(
             "sort_order", SettingsCategory.CALL_LOG,

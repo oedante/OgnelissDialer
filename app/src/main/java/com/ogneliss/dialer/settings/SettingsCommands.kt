@@ -231,6 +231,9 @@ class SettingsCommands @Inject constructor(
     /** Размер текста SMS (2.8.5): 0,8…1,6, только текст сообщений в переписке. */
     suspend fun setSmsTextScale(value: Float) = prefs.setSmsTextScale(value)
 
+    /** Высота клавиатуры набора (2.9.36): 0,8…1,4, без шагов — DialpadHeight. */
+    suspend fun setDialpadHeight(value: Float) = prefs.setDialpadHeight(value)
+
     /**
      * Выбранное сейчас значение настройки с выбором — то, что сравнивает шторка.
      * 2.9.15: однотипные — по описанию (Choices), здесь — особые.

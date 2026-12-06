@@ -1236,4 +1236,20 @@
     <string name="settings_call_bubble">Кнопка вызова поверх приложений</string>
     <string name="settings_call_bubble_text">Кнопка с таймером поверх других приложений во время разговора</string>
     <string name="keywords_call_bubble">плавающая кнопка пузырь поверх других приложений вернуться к вызову таймер</string>
+    <string name="grouping_by_contact_day">Вызовы абонента по дням</string>
+    <string name="settings_call_log_number">Номер в строке</string>
+    <string name="settings_call_log_number_text">У контактов — номер, с которого звонили</string>
+    <string name="keywords_call_log_number">журнал, номер, номер телефона, показывать номер, с какого номера</string>
+    <string name="settings_call_log_age">Сколько прошло с вызова</string>
+    <string name="settings_call_log_age_text">Рядом с датой: «2 ч 15 мин назад»</string>
+    <string name="keywords_call_log_age">журнал, назад, прошло, сколько прошло, давно, последний звонок</string>
+    <string name="call_age_now">только что</string>
+    <string name="call_age_minutes">%1$d мин назад</string>
+    <string name="call_age_hours">%1$d ч %2$d мин назад</string>
+    <string name="call_age_days_hours">%1$d дн %2$d ч назад</string>
+    <string name="call_age_days">%1$d дн назад</string>
+    <string name="settings_dialpad_height">Высота клавиатуры</string>
+    <string name="keywords_dialpad_height">клавиатура, набор, высота, размер, клавиши, выше, ниже</string>
+    <string name="faq_q_call_bubble">Как вернуться к разговору из другого приложения?</string>
+    <string name="faq_a_call_bubble">Во время разговора поверх других приложений остаётся круглая кнопка с таймером: касание возвращает к вызову, а перетащив, её можно отодвинуть. Ей нужно разрешение «Поверх других приложений» — включение пункта %1$s открывает системную страницу, где его выдают. Без разрешения вернуться можно через уведомление вызова. Пока телефон только звонит и когда открыто само приложение, кнопки нет.</string>
 </resources>

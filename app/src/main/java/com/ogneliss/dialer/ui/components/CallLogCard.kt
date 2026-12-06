@@ -392,14 +392,47 @@ fun CallLogCard(
                             SimBadge(slot)
                         }
                         Spacer(Modifier.width(6.dp))
+                        /*
+                         * НОМЕР В СТРОКЕ (2.9.36; форум, oleg_p: «некоторые абоненты звонят
+                         * с разных номеров, и мне важно сразу видеть, с каких именно; сейчас
+                         * для этого приходится открывать контакт»). По настройке, по умолчанию
+                         * выкл. Номер последнего вызова строки — рядом со стрелкой, до даты:
+                         * не помещается строка — сокращается дата, а не номер. Там, где номер
+                         * и есть заголовок (незнакомый без заметки) или его нет (скрытый), —
+                         * не повторяем.
+                         */
+                        val showNumber = com.ogneliss.dialer.ui.theme.LocalAppearance.current.callLogNumber &&
+                            row.formattedNumber.isNotBlank() && row.formattedNumber != row.title &&
+                            !row.group.presentation.hidden
+                        if (showNumber) {
+                            HighlightedNumber(
+                                row.formattedNumber,
+                                query = searchQuery,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                " · ",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         // 2.9.8: длительность последнего разговора — по настройке (CallDurationText)
                         val duration = if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.callLogDuration) {
                             com.ogneliss.dialer.util.CallDurationText.short(row.group.durationSec)
                         } else null
+                        /*
+                         * 2.9.36: «2 ч 15 мин назад» — по настройке «Сколько прошло с вызова»
+                         * (CallAge). Перед временем: включивший её ищет глазами именно это,
+                         * а не помещается строка — сокращается конец (время и длительность).
+                         */
+                        val age = LocalCallAgeNow.current?.let { now ->
+                            row.group.lastDate.takeIf { it > 0 }?.let { callAgeLabel(now, it) }
+                        }
                         // 2.9.32 (Б7): под заголовком дня — только время
                         val whenText = if (timeOnly && row.timeLabel.isNotEmpty()) row.timeLabel else row.dateLabel
                         Text(
-                            if (duration != null) "$whenText · $duration" else whenText,
+                            listOfNotNull(age, whenText, duration).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             // Пропущенный — красная дата рядом с красной стрелкой
                             // (1.4.0): единственный цветной сигнал строки

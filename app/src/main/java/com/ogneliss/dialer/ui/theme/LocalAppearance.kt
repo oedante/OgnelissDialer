@@ -61,11 +61,22 @@ data class Appearance(
      */
     val coloredCallArrows: Boolean = true,
     /** Длительность разговора рядом с датой в журнале (2.9.8): разбор в Prefs.callLogDuration. */
-    val callLogDuration: Boolean = false
+    val callLogDuration: Boolean = false,
+    /** Номер в строке журнала у контактов (2.9.36, форум, oleg_p): разбор в CallLogCard. */
+    val callLogNumber: Boolean = false,
+    /** Высота клавиатуры набора (2.9.36, форум, oleg_p): множитель — DialpadHeight. */
+    val dialKeyScale: Float = 1f
 ) {
-    /** Высота клавиши с учётом режима крупных кнопок. */
+    /**
+     * Высота клавиши: «Крупные кнопки» и «Высота клавиатуры» (2.9.36). Не ниже 48 dp —
+     * меньше палец не попадает; не выше 100 dp — четыре ряда и кнопка вызова
+     * помещаются над журналом и на небольшом экране.
+     */
     val dialKeyHeight: Dp
-        get() = if (largeButtons) Dimens.dialKeyHeightLarge else Dimens.dialKeyHeight
+        get() {
+            val base = if (largeButtons) Dimens.dialKeyHeightLarge else Dimens.dialKeyHeight
+            return (base * dialKeyScale).coerceIn(DIAL_KEY_MIN, maxOf(base, DIAL_KEY_MAX))
+        }
 
     val callButtonHeight: Dp
         get() = if (largeButtons) Dimens.callButtonHeightLarge else Dimens.callButtonHeight
@@ -99,3 +110,6 @@ data class Appearance(
  * поэтому превью и тесты работают без обёртки.
  */
 val LocalAppearance = compositionLocalOf { Appearance() }
+
+private val DIAL_KEY_MIN = 48.dp
+private val DIAL_KEY_MAX = 100.dp

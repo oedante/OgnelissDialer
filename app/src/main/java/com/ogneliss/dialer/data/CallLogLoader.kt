@@ -334,6 +334,7 @@ class CallLogLoader @Inject constructor(
         val mode = when (settings.groupingMode.first()) {
             GroupingMode.CONSECUTIVE -> CallLogGrouper.Mode.CONSECUTIVE
             GroupingMode.BY_CONTACT -> CallLogGrouper.Mode.BY_CONTACT
+            GroupingMode.BY_CONTACT_DAY -> CallLogGrouper.Mode.BY_CONTACT_DAY
             GroupingMode.NONE -> CallLogGrouper.Mode.NONE
         }
 
@@ -369,6 +370,12 @@ class CallLogLoader @Inject constructor(
          * Тогда остаются числа по страницам: неточные, но лучше нулей.
          */
         if (totals.isEmpty()) return@withContext groups
+        /*
+         * «Абонент за день» (2.9.36): строка — вызовы одного дня, и число в ней —
+         * за этот день. Итоги по всему журналу его бы подменили; дни целиком
+         * загружены, кроме, может быть, самого старого на краю страницы.
+         */
+        if (mode == CallLogGrouper.Mode.BY_CONTACT_DAY) return@withContext groups
 
         groups.map { g ->
             val t = totals[g.e164] ?: return@map g

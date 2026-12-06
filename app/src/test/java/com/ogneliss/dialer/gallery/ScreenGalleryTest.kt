@@ -466,6 +466,29 @@ class ScreenGalleryTest {
             runBlocking { Prefs(rule.activity.applicationContext).set(com.ogneliss.dialer.settings.SwitchSetting.COLORED_CALL_ARROWS, false) }
             settle(600)
         }, content = journalContent),
+        /*
+         * 2.9.36 (форум, oleg_p): номер у контактов, «сколько прошло с вызова» и длительность
+         * в строке журнала. Журнал здесь — без корня (RootScreen), поэтому оформление
+         * и «сейчас» задаём сами; «сейчас» — через 2 ч 15 мин после свежего вызова.
+         */
+        Shot("journal_number_age") { vm ->
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.ogneliss.dialer.ui.theme.LocalAppearance provides com.ogneliss.dialer.ui.theme.Appearance(
+                    callLogNumber = true, callLogDuration = true
+                ),
+                com.ogneliss.dialer.ui.components.LocalCallAgeNow provides
+                    ((log.maxOfOrNull { it.lastDate } ?: 0L) + (2 * 60 + 15) * 60_000L)
+            ) { journalContent(vm) }
+        },
+        // 2.9.36: «Высота клавиатуры» 130 % — клавиши выше, чем на снимке journal_dialpad
+        Shot("journal_dialpad_tall", act = { _ ->
+            rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.dialpad_show))[0].performClick()
+            settle(500)
+        }) { vm ->
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.ogneliss.dialer.ui.theme.LocalAppearance provides com.ogneliss.dialer.ui.theme.Appearance(dialKeyScale = 1.3f)
+            ) { journalContent(vm) }
+        },
         // Меню «⋮» шапки журнала — выпадающее окно (popup), а не шторка
         Shot("journal_menu_top", popup = true, act = { _ ->
             rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.topbar_list_actions))[0].performClick()

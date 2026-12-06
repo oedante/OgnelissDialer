@@ -25,6 +25,12 @@ import com.ogneliss.dialer.util.PhoneFormatter
  *   отсортированный по времени последнего контакта. Удобно, когда важно
  *   «с кем я общался недавно», а не «что происходило по порядку».
  *
+ * BY_CONTACT_DAY (2.9.36; форум, oleg_p: «в группировку добавить, кроме абонента,
+ * ещё и дату, а то вся группировка собирается в один день»):
+ *   как BY_CONTACT, но в пределах календарного дня: звонки человека за понедельник —
+ *   одна строка под «понедельником», за пятницу — другая под «пятницей». Было
+ *   (BY_CONTACT): все звонки сливались в строку под днём последнего.
+ *
  * ── Что считается одним абонентом ──────────────────────────────────────────
  * Если номер привязан к контакту — группируем по КОНТАКТУ. У человека
  * может быть три номера, и звонки с них должны попадать в одну карточку.
@@ -42,6 +48,8 @@ object CallLogGrouper {
         CONSECUTIVE,
         /** Все вызовы абонента в одной карточке. */
         BY_CONTACT,
+        /** Вызовы абонента за каждый день — своей карточкой (2.9.36). */
+        BY_CONTACT_DAY,
         /** Без группировки: каждый вызов отдельной строкой. */
         NONE
     }
@@ -64,13 +72,21 @@ object CallLogGrouper {
         mode: Mode = Mode.CONSECUTIVE,
         separateBySim: Boolean = true,
         simLabelResolver: (String?) -> String? = { null },
-        contactIdByNumber: Map<String, Long> = emptyMap()
+        contactIdByNumber: Map<String, Long> = emptyMap(),
+        /** День вызова по его времени — для BY_CONTACT_DAY; в тестах — свой часовой пояс. */
+        dayOf: (Long) -> Long = ::localDay
     ): List<CallLogGroup> = when (mode) {
         Mode.NONE -> entries.map { toGroup(listOf(it), simLabelResolver) }
         Mode.CONSECUTIVE ->
             groupConsecutive(entries, separateBySim, simLabelResolver, contactIdByNumber)
-        Mode.BY_CONTACT -> groupByContact(entries, simLabelResolver, contactIdByNumber)
+        Mode.BY_CONTACT -> groupByContact(entries, simLabelResolver, contactIdByNumber) { "" }
+        Mode.BY_CONTACT_DAY ->
+            groupByContact(entries, simLabelResolver, contactIdByNumber) { dayOf(it.date).toString() }
     }
+
+    /** Номер дня по местному времени телефона: смена дня — в полночь, как у заголовков дней. */
+    fun localDay(millis: Long): Long =
+        java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
 
     /**
      * Ключ абонента для ОБЪЕДИНЕНИЯ записей.
@@ -192,9 +208,11 @@ object CallLogGrouper {
     private fun groupByContact(
         entries: List<CallLogEntry>,
         simLabelResolver: (String?) -> String?,
-        contactIdByNumber: Map<String, Long>
+        contactIdByNumber: Map<String, Long>,
+        /** Добавка к ключу абонента: «» — все вызовы вместе, день — по дням (2.9.36). */
+        bucketOf: (CallLogEntry) -> String
     ): List<CallLogGroup> = entries
-        .groupBy { subscriberKey(it, contactIdByNumber) }
+        .groupBy { subscriberKey(it, contactIdByNumber) + "@" + bucketOf(it) }
         .map { (_, list) -> toGroup(list, simLabelResolver, contactIdByNumber) }
         // Сортировка по последнему вызову: карточка поднимается наверх
         // при новом звонке, даже если предыдущий был давно

@@ -92,9 +92,13 @@ class SettingsPart @Inject constructor(
 
     override fun setSmsTextScale(value: Float) = viewModelScope.launch { settingsCommands.setSmsTextScale(value) }
 
-    /** Ползунок настроек по ключу (2.8.5): размер шрифта или размер текста SMS. */
-    override fun setSlider(key: String, value: Float) =
-        if (key == "sms_text_scale") setSmsTextScale(value) else setFontScale(value)
+    /** Ползунок настроек по ключу (2.8.5): размер шрифта, текста SMS, высота клавиатуры (2.9.36). */
+    override fun setSlider(key: String, value: Float) = when (key) {
+        "sms_text_scale" -> setSmsTextScale(value)
+        com.ogneliss.dialer.settings.DialpadHeight.KEY ->
+            viewModelScope.launch { settingsCommands.setDialpadHeight(value) }
+        else -> setFontScale(value)
+    }
 
     /** «Свой снимок» для фона вызова (2.7.4): сохранить выбранное в окне выбора фото. */
     override fun setCallBackground(key: String, uri: android.net.Uri) = viewModelScope.launch {

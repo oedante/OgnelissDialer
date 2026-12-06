@@ -336,6 +336,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     /** Размер шрифта (2.2.1): множитель поверх системного, 0,8…1,6. */
     val fontScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.FONT_SCALE] ?: FontScale.DEFAULT) }
     val smsTextScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.SMS_TEXT_SCALE] ?: FontScale.DEFAULT) }
+    val dialpadHeight: Flow<Float> = data.map { DialpadHeight.clamp(it[PrefsKeys.DIALPAD_HEIGHT] ?: DialpadHeight.DEFAULT) }
 
     /** Фото звонящего на экране вызова (1.5.5): разбор в CallPhotoStyle. */
     val callPhotoStyle: Flow<CallPhotoStyle> = data.map { CallPhotoStyle.from(it[PrefsKeys.CALL_PHOTO_STYLE]) }
@@ -675,6 +676,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         edit("font_scale", v) { it[PrefsKeys.FONT_SCALE] = FontScale.clamp(v) }
     suspend fun setSmsTextScale(v: Float) =
         edit("sms_text_scale", v) { it[PrefsKeys.SMS_TEXT_SCALE] = FontScale.clamp(v) }
+    suspend fun setDialpadHeight(v: Float) =
+        edit(DialpadHeight.KEY, v) { it[PrefsKeys.DIALPAD_HEIGHT] = DialpadHeight.clamp(v) }
     suspend fun setUiScale(v: UiScale) =
         edit("ui_scale", v.name) { it[PrefsKeys.UI_SCALE] = v.name }
     suspend fun setCallPhotoStyle(v: CallPhotoStyle) =

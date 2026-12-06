@@ -385,6 +385,57 @@ class CallLogGrouperTest {
         assertEquals(7L, group.contactId)
     }
 
+    /*
+     * 2.9.36 (форум, oleg_p: «в группировку добавить, кроме абонента, ещё и дату,
+     * а то вся группировка собирается в один день»). День — по часовому поясу
+     * теста, чтобы проверка не зависела от пояса машины.
+     */
+    private val day = 86_400_000L
+    private val utcDay: (Long) -> Long = { it / day }
+
+    @Test
+    fun `по дням — звонки абонента за разные дни отдельными строками`() {
+        val entries = listOf(
+            entry(number = "+7900A", date = 2 * day + 5_000),
+            entry(number = "+7900B", date = 2 * day + 4_000),
+            entry(number = "+7900A", date = 2 * day + 1_000),
+            entry(number = "+7900A", date = day + 3_000),
+            entry(number = "+7900A", type = CallType.MISSED, date = 3_000)
+        )
+        val groups = CallLogGrouper.group(entries, CallLogGrouper.Mode.BY_CONTACT_DAY, dayOf = utcDay)
+
+        assertEquals(listOf("+7900A", "+7900B", "+7900A", "+7900A"), groups.map { it.number })
+        assertEquals(listOf(2, 1, 1, 1), groups.map { it.count })
+        // Каждая строка — под своим днём: последний вызов строки — в её дне
+        assertEquals(listOf(2L, 2L, 1L, 0L), groups.map { utcDay(it.lastDate) })
+        assertEquals(CallType.MISSED, groups.last().lastType)
+        assertEquals(groups.size, groups.map { it.key }.toSet().size)
+    }
+
+    @Test
+    fun `по дням — контакт с двумя номерами за день одной строкой`() {
+        val entries = listOf(
+            // Номера вымышленные; полные — список номеров строки сводит их по E.164
+            entry(number = "+79000000001", date = day + 5_000),
+            entry(number = "+79000000002", date = day + 1_000)
+        )
+        val map = mapOf("+79000000001" to 3L, "+79000000002" to 3L)
+        val group = CallLogGrouper.group(
+            entries, CallLogGrouper.Mode.BY_CONTACT_DAY, contactIdByNumber = map, dayOf = utcDay
+        ).single()
+        assertEquals(2, group.count)
+        assertEquals(listOf("+79000000001", "+79000000002"), group.numbers)
+    }
+
+    @Test
+    fun `все вызовы абонента — по-прежнему одной строкой за все дни`() {
+        val entries = listOf(
+            entry(number = "+7900A", date = 2 * day),
+            entry(number = "+7900A", date = day)
+        )
+        assertEquals(1, CallLogGrouper.group(entries, CallLogGrouper.Mode.BY_CONTACT, dayOf = utcDay).size)
+    }
+
     @Test
     fun `короткий номер не сравнивается по хвосту`() {
         assertEquals(null, CallLogGrouper.tailKey("12345"))

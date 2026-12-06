@@ -169,11 +169,12 @@ object Choices {
     // ── Журнал ──────────────────────────────────────────────────────────────
     val GROUPING = ChoiceSetting(
         "grouping", R.string.settings_grouping,
-        listOf(GroupingMode.CONSECUTIVE, GroupingMode.BY_CONTACT, GroupingMode.NONE),
+        listOf(GroupingMode.CONSECUTIVE, GroupingMode.BY_CONTACT, GroupingMode.BY_CONTACT_DAY, GroupingMode.NONE),
         labelRes = {
             when (it) {
                 GroupingMode.CONSECUTIVE -> R.string.grouping_consecutive
                 GroupingMode.BY_CONTACT -> R.string.grouping_by_contact
+                GroupingMode.BY_CONTACT_DAY -> R.string.grouping_by_contact_day
                 GroupingMode.NONE -> R.string.grouping_none
             }
         },

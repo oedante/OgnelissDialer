@@ -88,7 +88,9 @@ class SwitchSettingTest {
         val added = mapOf(
             "call_notification_number_type" to true, "lock_portrait" to false,
             // 2.9.36: кнопка вызова поверх приложений (CallBubble)
-            "call_bubble" to true
+            "call_bubble" to true,
+            // 2.9.36: номер и «сколько прошло» в строке журнала
+            "call_log_number" to false, "call_log_age" to false
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15)

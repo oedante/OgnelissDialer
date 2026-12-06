@@ -133,6 +133,8 @@ internal object PrefsKeys {
     val FONT_SCALE = floatPreferencesKey("font_scale")
     /** Размер текста SMS в переписке (2.8.5), отдельно от размера шрифта приложения. */
     val SMS_TEXT_SCALE = floatPreferencesKey("sms_text_scale")
+    /** Высота клавиатуры набора (2.9.36), множитель высоты клавиши — DialpadHeight. */
+    val DIALPAD_HEIGHT = floatPreferencesKey("dialpad_height")
     // 2.2.2: подсказка о свайпах в журнале показана
     val SWIPE_HINT_DONE = booleanPreferencesKey("swipe_hint_done")
     val GROUPING_MODE = stringPreferencesKey("grouping_mode")

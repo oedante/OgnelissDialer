@@ -277,7 +277,17 @@ fun SettingsCategoryScreen(
                     }
 
                     // Размер шрифта (2.2.1) — ползунком на месте, как в настройках почты
-                    is SettingKind.Slider -> FontScaleRow(
+                    is SettingKind.Slider -> if (kind.key == com.ogneliss.dialer.settings.DialpadHeight.KEY) FontScaleRow(
+                        // 2.9.36: высота клавиатуры — без шагов (форум, oleg_p: «лучше бесступенчато»)
+                        icon = rowIcon,
+                        title = title,
+                        value = sliderValue(kind.key, state),
+                        changed = isChanged(entry),
+                        range = com.ogneliss.dialer.settings.DialpadHeight.MIN..com.ogneliss.dialer.settings.DialpadHeight.MAX,
+                        steps = 0,
+                        clamp = com.ogneliss.dialer.settings.DialpadHeight::clamp,
+                        onChange = { vm.setSlider(kind.key, it) }
+                    ) else FontScaleRow(
                         icon = rowIcon,
                         title = title,
                         value = sliderValue(kind.key, state),
@@ -525,9 +535,21 @@ private fun FontScaleRow(
     title: String,
     value: Float,
     changed: Boolean,
+    range: ClosedFloatingPointRange<Float> = com.ogneliss.dialer.settings.FontScale.MIN..com.ogneliss.dialer.settings.FontScale.MAX,
+    steps: Int = com.ogneliss.dialer.settings.FontScale.STEPS,
+    clamp: (Float) -> Float = com.ogneliss.dialer.settings.FontScale::clamp,
     onChange: (Float) -> Unit
 ) {
-    val percent = Math.round(value * 100)
+    /*
+     * Без шагов (высота клавиатуры, 2.9.36) значение меняется на каждом кадре
+     * перетаскивания: записывать его каждый раз — десятки записей настроек
+     * и перерисовок всего приложения в секунду. Пока тянут — значение здесь,
+     * записывается, когда отпустили; новое из настроек сменяет его.
+     */
+    var dragged by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(value) { dragged = null }
+    val shown = dragged ?: value
+    val percent = Math.round(shown * 100)
     androidx.compose.foundation.layout.Column(
         Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s)
     ) {
@@ -543,10 +565,11 @@ private fun FontScaleRow(
             if (changed) com.ogneliss.dialer.ui.components.ChangedDot()
         }
         androidx.compose.material3.Slider(
-            value = value,
-            onValueChange = { onChange(com.ogneliss.dialer.settings.FontScale.clamp(it)) },
-            valueRange = com.ogneliss.dialer.settings.FontScale.MIN..com.ogneliss.dialer.settings.FontScale.MAX,
-            steps = com.ogneliss.dialer.settings.FontScale.STEPS
+            value = shown,
+            onValueChange = { if (steps > 0) onChange(clamp(it)) else dragged = clamp(it) },
+            onValueChangeFinished = { if (steps == 0) dragged?.let(onChange) },
+            valueRange = range,
+            steps = steps
         )
     }
 }
@@ -600,5 +623,8 @@ private fun UiScaleRow(
 }
 
 /** Значение ползунка по ключу (2.8.5): размер шрифта или размер текста SMS. */
-private fun sliderValue(key: String, state: com.ogneliss.dialer.ui.SettingsState): Float =
-    if (key == "sms_text_scale") state.smsTextScale else state.fontScale
+private fun sliderValue(key: String, state: com.ogneliss.dialer.ui.SettingsState): Float = when (key) {
+    "sms_text_scale" -> state.smsTextScale
+    com.ogneliss.dialer.settings.DialpadHeight.KEY -> state.dialpadHeight
+    else -> state.fontScale
+}

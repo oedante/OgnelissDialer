@@ -249,9 +249,13 @@ fun RootScreen(
             buttonLabels = settings[SwitchSetting.BUTTON_LABELS],
             listDensity = settings.listDensity,
             coloredCallArrows = settings[SwitchSetting.COLORED_CALL_ARROWS],
-            callLogDuration = settings[SwitchSetting.CALL_LOG_DURATION]
+            callLogDuration = settings[SwitchSetting.CALL_LOG_DURATION],
+            callLogNumber = settings[SwitchSetting.CALL_LOG_NUMBER],
+            dialKeyScale = settings.dialpadHeight
         )
     }
+    // 2.9.36: «Сколько прошло с вызова» — часы с шагом в минуту, только когда настройка включена
+    val callAgeNow = com.ogneliss.dialer.ui.components.rememberCallAgeNow(settings[SwitchSetting.CALL_LOG_AGE])
 
     // 2.8.0: картинки вместо фото (AvatarPictures) — для всех списков и карточек
     val avatarPictures = remember(settings.avatarNoPhoto, settings.avatarUnknown, settings.avatarScope) {
@@ -265,6 +269,7 @@ fun RootScreen(
     }
     CompositionLocalProvider(
         LocalAppearance provides appearance,
+        com.ogneliss.dialer.ui.components.LocalCallAgeNow provides callAgeNow,
         com.ogneliss.dialer.ui.components.LocalAvatarPictures provides avatarPictures,
         com.ogneliss.dialer.ui.components.LocalPanelSlots provides panelSlots,
         // «Настроить инструменты» в меню любого раздела (2.9.3, MenuTool)

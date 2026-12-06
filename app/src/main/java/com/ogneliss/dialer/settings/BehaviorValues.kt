@@ -226,8 +226,12 @@ enum class ContactSort {
 /**
  * Режим группировки журнала. Значения совпадают с CallLogGrouper.Mode.
  * Хранится строкой, поэтому имена менять нельзя.
+ *
+ * BY_CONTACT_DAY (2.9.36; форум, oleg_p: «в группировку вызовов добавить, кроме
+ * абонента, ещё и дату, а то вся группировка собирается в один день») — вызовы
+ * абонента одной строкой за каждый день.
  */
-enum class GroupingMode { CONSECUTIVE, BY_CONTACT, NONE }
+enum class GroupingMode { CONSECUTIVE, BY_CONTACT, BY_CONTACT_DAY, NONE }
 
 /** Порядок результатов T9-поиска. */
 enum class SortOrder { RELEVANCE, RECENCY, FREQUENCY, ALPHABET }
