@@ -82,10 +82,19 @@ fun SettingsCategoryScreen(
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     val hasBattery = remember(allEntries) { allEntries.any { it.id == "battery" } }
     var batteryAllowed by remember { mutableStateOf(hasBattery && AppPermissions.isIgnoringBatteryOptimizations(ctx)) }
-    DisposableEffect(lifecycle, hasBattery) {
+    /*
+     * «Кнопка вызова поверх приложений» (2.9.36) включена только вместе с разрешением
+     * «Поверх других приложений»: без него кнопки нет, и пункт так и показан —
+     * выключенным. Включение ведёт в системное окно разрешения; вернулись —
+     * перечитываем, как «Работу в фоне».
+     */
+    val hasBubble = remember(allEntries) { allEntries.any { it.id == SwitchSetting.CALL_BUBBLE.key } }
+    var overlayAllowed by remember { mutableStateOf(hasBubble && AppPermissions.canDrawOverlays(ctx)) }
+    DisposableEffect(lifecycle, hasBattery, hasBubble) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (hasBattery && event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                batteryAllowed = AppPermissions.isIgnoringBatteryOptimizations(ctx)
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                if (hasBattery) batteryAllowed = AppPermissions.isIgnoringBatteryOptimizations(ctx)
+                if (hasBubble) overlayAllowed = AppPermissions.canDrawOverlays(ctx)
             }
         }
         lifecycle.addObserver(observer)
@@ -248,7 +257,8 @@ fun SettingsCategoryScreen(
                 ) {
                 when (val kind = entry.kind) {
                     is SettingKind.Switch -> {
-                        val checked = state.switchValue(kind.key)
+                        val needsOverlay = kind.setting == SwitchSetting.CALL_BUBBLE
+                        val checked = state.switchValue(kind.key) && (!needsOverlay || overlayAllowed)
                         SettingsSwitchRow(
                             title = title,
                             summary = summary,
@@ -259,12 +269,25 @@ fun SettingsCategoryScreen(
                         ) { newValue ->
                             // Подтверждение только при включении опасной настройки
                             if (newValue && entry.dangerous) pendingDangerous = entry
-                            else vm.setSwitch(kind.key, newValue)
+                            else {
+                                vm.setSwitch(kind.key, newValue)
+                                if (newValue && needsOverlay && !overlayAllowed) AppPermissions.requestOverlay(ctx)
+                            }
                         }
                     }
 
                     // Размер шрифта (2.2.1) — ползунком на месте, как в настройках почты
-                    is SettingKind.Slider -> FontScaleRow(
+                    is SettingKind.Slider -> if (kind.key == com.ogneliss.dialer.settings.DialpadHeight.KEY) FontScaleRow(
+                        // 2.9.36: высота клавиатуры — без шагов (форум, oleg_p: «лучше бесступенчато»)
+                        icon = rowIcon,
+                        title = title,
+                        value = sliderValue(kind.key, state),
+                        changed = isChanged(entry),
+                        range = com.ogneliss.dialer.settings.DialpadHeight.MIN..com.ogneliss.dialer.settings.DialpadHeight.MAX,
+                        steps = 0,
+                        clamp = com.ogneliss.dialer.settings.DialpadHeight::clamp,
+                        onChange = { vm.setSlider(kind.key, it) }
+                    ) else FontScaleRow(
                         icon = rowIcon,
                         title = title,
                         value = sliderValue(kind.key, state),
@@ -512,9 +535,21 @@ private fun FontScaleRow(
     title: String,
     value: Float,
     changed: Boolean,
+    range: ClosedFloatingPointRange<Float> = com.ogneliss.dialer.settings.FontScale.MIN..com.ogneliss.dialer.settings.FontScale.MAX,
+    steps: Int = com.ogneliss.dialer.settings.FontScale.STEPS,
+    clamp: (Float) -> Float = com.ogneliss.dialer.settings.FontScale::clamp,
     onChange: (Float) -> Unit
 ) {
-    val percent = Math.round(value * 100)
+    /*
+     * Без шагов (высота клавиатуры, 2.9.36) значение меняется на каждом кадре
+     * перетаскивания: записывать его каждый раз — десятки записей настроек
+     * и перерисовок всего приложения в секунду. Пока тянут — значение здесь,
+     * записывается, когда отпустили; новое из настроек сменяет его.
+     */
+    var dragged by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(value) { dragged = null }
+    val shown = dragged ?: value
+    val percent = Math.round(shown * 100)
     androidx.compose.foundation.layout.Column(
         Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s)
     ) {
@@ -530,10 +565,11 @@ private fun FontScaleRow(
             if (changed) com.ogneliss.dialer.ui.components.ChangedDot()
         }
         androidx.compose.material3.Slider(
-            value = value,
-            onValueChange = { onChange(com.ogneliss.dialer.settings.FontScale.clamp(it)) },
-            valueRange = com.ogneliss.dialer.settings.FontScale.MIN..com.ogneliss.dialer.settings.FontScale.MAX,
-            steps = com.ogneliss.dialer.settings.FontScale.STEPS
+            value = shown,
+            onValueChange = { if (steps > 0) onChange(clamp(it)) else dragged = clamp(it) },
+            onValueChangeFinished = { if (steps == 0) dragged?.let(onChange) },
+            valueRange = range,
+            steps = steps
         )
     }
 }
@@ -587,5 +623,8 @@ private fun UiScaleRow(
 }
 
 /** Значение ползунка по ключу (2.8.5): размер шрифта или размер текста SMS. */
-private fun sliderValue(key: String, state: com.ogneliss.dialer.ui.SettingsState): Float =
-    if (key == "sms_text_scale") state.smsTextScale else state.fontScale
+private fun sliderValue(key: String, state: com.ogneliss.dialer.ui.SettingsState): Float = when (key) {
+    "sms_text_scale" -> state.smsTextScale
+    com.ogneliss.dialer.settings.DialpadHeight.KEY -> state.dialpadHeight
+    else -> state.fontScale
+}

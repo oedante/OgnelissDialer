@@ -49,8 +49,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.components.ListPanel
 import com.ogneliss.dialer.ui.components.MainSection
-import com.ogneliss.dialer.ui.components.MenuFolder
-import com.ogneliss.dialer.ui.components.MenuFolderRows
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import androidx.activity.compose.BackHandler
 import com.ogneliss.dialer.ui.theme.CallGreen
@@ -184,16 +182,25 @@ internal fun RemindersScreen(
     }
 
     /*
-     * ОТБОР ПО СРОКУ — ПАПКАМИ В «МЕНЮ» (2.9.2), как отборы контактов и папки
-     * журнала и SMS. Было (2.7.0–2.9.1): значок фильтра в шапке и шторка
-     * выбора — единственная шапка со своим значком; теперь шапка — как у всех
-     * разделов (название и «⋮»), открытый отбор — названием в шапке.
+     * ОТБОР ПО СРОКУ — КНОПКОЙ «ФИЛЬТРЫ» В «МЕНЮ» (2.9.36), как в журнале, контактах
+     * и SMS. Было: 2.7.0–2.9.1 — значок фильтра в шапке и шторка выбора; 2.9.2–2.9.35 —
+     * «Папками» меню (автор, 06.12.2026: «уберём раздел „Папки“ — они полностью дублируют
+     * фильтры»). Шапка — как у всех разделов (название и «⋮»), открытый отбор — названием.
      */
     val dayFolders = listOf(
-        Triple(0, R.string.contacts_all, OgnelissIcons.Alarm),
-        Triple(1, R.string.reminders_filter_today, OgnelissIcons.Schedule),
-        Triple(7, R.string.reminders_filter_week, OgnelissIcons.CalendarMonth)
+        0 to R.string.contacts_all,
+        1 to R.string.reminders_filter_today,
+        7 to R.string.reminders_filter_week
     )
+    var daysOpen by remember { mutableStateOf(false) }
+    if (daysOpen) {
+        com.ogneliss.dialer.ui.components.SingleChoiceSheet(
+            options = dayFolders,
+            current = days,
+            onSelect = { days = it },
+            onDismiss = { daysOpen = false }
+        )
+    }
 
     editing?.let { reminder ->
         ReminderTimeDialog(
@@ -250,17 +257,8 @@ internal fun RemindersScreen(
                     SectionMenu(
                         vm, menuOpen, { menuOpen = false }, links, MainSection.REMINDERS,
                         onSearch = { searching = true },
-                        header = {
-                            MenuFolderRows(
-                                title = stringResource(R.string.settings_sms_folders),
-                                folders = dayFolders.map { (value, labelRes, icon) ->
-                                    MenuFolder(icon, stringResource(labelRes), selected = value == days) {
-                                        menuOpen = false
-                                        days = value
-                                    }
-                                }
-                            )
-                        }
+                        onFilters = { daysOpen = true },
+                        filtersCount = if (days != 0) 1 else 0
                     )
                 }
             )

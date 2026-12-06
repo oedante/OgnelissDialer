@@ -1049,7 +1049,6 @@
     <string name="widget_pinned_label">Pinned</string>
     <string name="widget_pinned_description">Call pinned numbers with one tap</string>
     <string name="widget_pinned_call">Call %1$s</string>
-    <string name="sms_folders_edit">Edit folders</string>
     <string name="settings_font_scale">Font size</string>
     <string name="settings_value_percent">%1$s · %2$d%%</string>
     <string name="ui_scale_85" formatted="false">85%</string>
@@ -1059,7 +1058,6 @@
     <string name="journal_folder_missed">Missed</string>
     <string name="journal_folder_incoming">Incoming</string>
     <string name="journal_folder_outgoing">Outgoing</string>
-    <string name="contacts_folder_all">All contacts</string>
     <string name="settings_incoming_banner_text_shell">On this phone the system may block the banner. If you turn it on, allow pop-up notifications (banners) for the app in the phone’s notification settings. If the banner doesn’t appear, turn this off: incoming calls will open full screen</string>
     <string name="swipe_hint_text">Swipe a row right — %1$s, left — %2$s. Drag it all the way and release</string>
     <string name="swipe_hint_ok">Got it</string>
@@ -1073,8 +1071,6 @@
     <string name="shortcut_sms_label">SMS to %1$s</string>
     <string name="settings_vibrate_on_connect">Vibrate when answered</string>
     <string name="settings_vibrate_on_connect_text">A short vibration when the person you call picks up</string>
-    <string name="journal_folders_title">Call log folders</string>
-    <string name="contact_folders_title">Contact folders</string>
     <string name="call_photo_width">Full width</string>
     <string name="settings_section_icons">Separate SMS and Contacts icons</string>
     <string name="settings_section_icons_text">Icons in the app list — put them in the dock or a folder</string>
@@ -1255,4 +1251,24 @@
     <string name="incall_route_choose">Choose audio output</string>
     <string name="menu_add_own_number">Add your number</string>
     <string name="sms_not_sent">Not sent</string>
+    <string name="contacts_books">Address books</string>
+    <string name="settings_call_bubble">Call button over apps</string>
+    <string name="settings_call_bubble_text">A button with the timer over other apps during a call</string>
+    <string name="keywords_call_bubble">floating bubble overlay draw over other apps return to call button timer</string>
+    <string name="grouping_by_contact_day">Calls per person, by day</string>
+    <string name="settings_call_log_number">Number in the row</string>
+    <string name="settings_call_log_number_text">For contacts, the number they called from</string>
+    <string name="keywords_call_log_number">call log, number, phone number, show number, which number</string>
+    <string name="settings_call_log_age">Time since the call</string>
+    <string name="settings_call_log_age_text">Next to the date: “2 h 15 min ago”</string>
+    <string name="keywords_call_log_age">call log, ago, elapsed, time since, how long ago, last call</string>
+    <string name="call_age_now">just now</string>
+    <string name="call_age_minutes">%1$d min ago</string>
+    <string name="call_age_hours">%1$d h %2$d min ago</string>
+    <string name="call_age_days_hours">%1$d d %2$d h ago</string>
+    <string name="call_age_days">%1$d d ago</string>
+    <string name="settings_dialpad_height">Keypad height</string>
+    <string name="keywords_dialpad_height">keypad, dialpad, keyboard, height, size, keys, taller, lower</string>
+    <string name="faq_q_call_bubble">How do I get back to a call from another app?</string>
+    <string name="faq_a_call_bubble">During a call, a round button with the timer stays over other apps: tap it to return to the call, drag it to move it aside. It needs the “Display over other apps” permission — turning on %1$s opens the system page to allow it. Without it, use the call notification. The button isn’t shown while the phone is only ringing or while the app itself is open.</string>
 </resources>

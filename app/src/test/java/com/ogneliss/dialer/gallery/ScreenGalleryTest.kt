@@ -466,6 +466,29 @@ class ScreenGalleryTest {
             runBlocking { Prefs(rule.activity.applicationContext).set(com.ogneliss.dialer.settings.SwitchSetting.COLORED_CALL_ARROWS, false) }
             settle(600)
         }, content = journalContent),
+        /*
+         * 2.9.36 (форум, oleg_p): номер у контактов, «сколько прошло с вызова» и длительность
+         * в строке журнала. Журнал здесь — без корня (RootScreen), поэтому оформление
+         * и «сейчас» задаём сами; «сейчас» — через 2 ч 15 мин после свежего вызова.
+         */
+        Shot("journal_number_age") { vm ->
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.ogneliss.dialer.ui.theme.LocalAppearance provides com.ogneliss.dialer.ui.theme.Appearance(
+                    callLogNumber = true, callLogDuration = true
+                ),
+                com.ogneliss.dialer.ui.components.LocalCallAgeNow provides
+                    ((log.maxOfOrNull { it.lastDate } ?: 0L) + (2 * 60 + 15) * 60_000L)
+            ) { journalContent(vm) }
+        },
+        // 2.9.36: «Высота клавиатуры» 130 % — клавиши выше, чем на снимке journal_dialpad
+        Shot("journal_dialpad_tall", act = { _ ->
+            rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.dialpad_show))[0].performClick()
+            settle(500)
+        }) { vm ->
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.ogneliss.dialer.ui.theme.LocalAppearance provides com.ogneliss.dialer.ui.theme.Appearance(dialKeyScale = 1.3f)
+            ) { journalContent(vm) }
+        },
         // Меню «⋮» шапки журнала — выпадающее окно (popup), а не шторка
         Shot("journal_menu_top", popup = true, act = { _ ->
             rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.topbar_list_actions))[0].performClick()
@@ -565,43 +588,50 @@ class ScreenGalleryTest {
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
                 onMessages = {}, onContacts = {},
                 onHelp = {},
-                header = {
-                    com.ogneliss.dialer.ui.components.MenuFolderRows(
-                        title = androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.settings_sms_folders),
-                        folders = com.ogneliss.dialer.data.JournalFolder.entries.map { f ->
-                            com.ogneliss.dialer.ui.components.MenuFolder(
-                                com.ogneliss.dialer.ui.screens.journalFolderIcon(f),
-                                androidx.compose.ui.res.stringResource(com.ogneliss.dialer.ui.screens.journalFolderLabel(f)),
-                                selected = f == com.ogneliss.dialer.data.JournalFolder.ALL
-                            ) {}
-                        } + com.ogneliss.dialer.ui.components.MenuFolder(
-                            com.ogneliss.dialer.ui.theme.OgnelissIcons.Archive,
-                            androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.archive_title)
-                        ) {},
-                        onEdit = {},
-                        editLabel = androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.sms_folders_edit)
-                    )
-                },
-                onFilters = {}, onSearch = {}
+                // 2.9.36: «Папок» нет — фильтры у поиска (2 условия), «Архив» в «Инструментах»
+                onArchive = {},
+                onFilters = {}, filtersCount = 2, onSearch = {}
             )
             }
         },
-        // 2.8.7: «Меню» SMS — папки и «Архив» последним (автор: «в боковой панели такого пункта нет»)
+        // 2.9.36: «Меню» SMS — без «Папок»: «Фильтры» у поиска (открыта папка), «Архив» в «Инструментах»
         Shot("menu_sms", dialog = true) { vm ->
             val settings = vm.settingsState.collectAsState().value
             com.ogneliss.dialer.ui.screens.OverflowMenu(
                 expanded = true, onDismiss = {}, settings = settings,
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
                 onHelp = {},
-                header = {
-                    com.ogneliss.dialer.ui.conversation.SmsFolderRows(
-                        folders = com.ogneliss.dialer.sms.SmsFolder.entries,
-                        current = com.ogneliss.dialer.sms.SmsFolder.ALL,
-                        unread = mapOf(com.ogneliss.dialer.sms.SmsFolder.UNREAD to 2),
-                        onSelect = {}, onEdit = {}, onArchive = {}
-                    )
-                },
+                onArchive = {},
+                onFilters = {}, filtersCount = 1,
                 onSearch = {}
+            )
+        },
+        // 2.9.36: папки SMS — шторкой «Фильтры», с числом непрочитанных
+        Shot("sheet_sms_folders", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.conversation.SmsFolderSheet(
+                folders = com.ogneliss.dialer.sms.SmsFolder.entries,
+                current = com.ogneliss.dialer.sms.SmsFolder.ALL,
+                unread = mapOf(
+                    com.ogneliss.dialer.sms.SmsFolder.PERSONAL to 1,
+                    com.ogneliss.dialer.sms.SmsFolder.UNKNOWN to 1,
+                    com.ogneliss.dialer.sms.SmsFolder.UNREAD to 2
+                ),
+                onSelect = {}, onDismiss = {}
+            )
+        },
+        // 2.9.36: фильтр контактов — отбор и адресные книги флажками с числом (форум, eXense)
+        Shot("sheet_contact_filters", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.ContactFilterSheet(
+                current = com.ogneliss.dialer.data.ContactFilter.ALL,
+                onSelect = {}, onDismiss = {},
+                books = listOf(
+                    com.ogneliss.dialer.data.ContactBook("g", "anna.smirnova@gmail.com", 214),
+                    com.ogneliss.dialer.data.ContactBook("dav", "DAVx⁵ · Nextcloud", 37),
+                    com.ogneliss.dialer.data.ContactBook("wa", "WhatsApp", 96),
+                    com.ogneliss.dialer.data.ContactBook("device", "Телефон", 12),
+                    com.ogneliss.dialer.data.ContactBook("sim", "SIM", 5)
+                ),
+                hiddenBooks = setOf("wa", "sim")
             )
         },
         Shot("sheet_filters", dialog = true) { _ ->
@@ -626,15 +656,6 @@ class ScreenGalleryTest {
         Shot("about") { _ -> com.ogneliss.dialer.ui.screens.AboutScreen(onBack = {}, onOpenLegal = {}) },
         Shot("external_lookup") { vm -> com.ogneliss.dialer.ui.screens.ExternalLookupScreen(vm = vm, onBack = {}) },
         Shot("legal_privacy") { _ -> com.ogneliss.dialer.ui.screens.LegalScreen(document = com.ogneliss.dialer.ui.screens.LegalDocument.PRIVACY, onBack = {}) },
-        Shot("menu_folders") { _ ->
-            com.ogneliss.dialer.ui.screens.MenuFoldersScreen(
-                title = androidx.compose.ui.res.stringResource(com.ogneliss.dialer.R.string.settings_sms_folders),
-                folders = com.ogneliss.dialer.data.JournalFolder.entries.map {
-                    Triple(it.name, com.ogneliss.dialer.ui.screens.journalFolderLabel(it), com.ogneliss.dialer.ui.screens.journalFolderIcon(it))
-                },
-                raw = null, onSave = {}, onBack = {}
-            )
-        },
         Shot("permissions") { _ -> com.ogneliss.dialer.ui.screens.PermissionsSettingsScreen(isDefaultDialer = false, onRequestDefaultDialer = { false }, onBack = {}) },
         Shot("speed_dial") { vm -> com.ogneliss.dialer.ui.screens.SpeedDialScreen(vm = vm, onBack = {}) },
         // 2.9.9: «Колонка справа» — порядок и показ (первый — у кнопки действия)

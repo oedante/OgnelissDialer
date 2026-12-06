@@ -1,6 +1,5 @@
 package com.ogneliss.dialer.data
 
-import android.accounts.AccountManager
 import android.content.ContentProviderOperation
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -46,73 +45,14 @@ class ContactEditRepository @Inject constructor(
 
     private companion object {
         const val TAG = "ContactEdit"
-        const val GOOGLE = "com.google"
-
-        /** Мессенджеры — по типу аккаунта, для подписи «что здесь не меняется». */
-        val SOURCE_NAMES = mapOf(
-            "com.whatsapp" to "WhatsApp",
-            "com.whatsapp.w4b" to "WhatsApp Business",
-            "org.telegram.messenger" to "Telegram",
-            "com.viber.voip" to "Viber",
-            "ru.oneme.app" to "MAX"
-        )
-
         /** Сторона фото для запасного пути (строка Photo с миниатюрой). */
         const val THUMB_FALLBACK_PX = 256
     }
 
     // ── Какие записи можно менять ────────────────────────────────────────────
+    // Правила — ContactAccountRules (2.9.36: общие с фильтром «Адресные книги»)
 
-    /**
-     * Аккаунты, которые синхронизируют контакты и ПРИНИМАЮТ правки
-     * (supportsUploading), и аккаунты без синхронизации («Телефон») — да.
-     * Синхронизация без выгрузки (WhatsApp, Telegram) — нет: мессенджер
-     * перезапишет запись при следующей синхронизации. SIM — нет: на карте
-     * помещаются имя и один номер, остальное потерялось бы молча.
-     */
-    private class AccountRules(
-        val readOnly: Set<String>,
-        val synced: Set<String>,
-        /** Типы, у которых есть приложение-владелец аккаунта (2.8.5). */
-        val owned: Set<String> = emptySet()
-    ) {
-        fun isSim(type: String?) = type?.contains("sim", ignoreCase = true) == true
-        fun isWritable(type: String?) = !isSim(type) && (type == null || type !in readOnly)
-        /*
-         * 2.8.5 (форум: «видит только телефон, контакты из DAVx не видит»): тип,
-         * у которого есть приложение-владелец (DAVx⁵, Xiaomi, почта), — свой
-         * источник, даже если адаптер синхронизации не виден. Было: всё, чего
-         * нет среди видимых адаптеров, считалось «Телефоном» и сливалось в одну
-         * строку «Телефон».
-         */
-        fun kind(type: String?): ContactAccount.Kind = when {
-            type == GOOGLE -> ContactAccount.Kind.GOOGLE
-            type == null -> ContactAccount.Kind.DEVICE
-            type in synced || type in owned -> ContactAccount.Kind.OTHER
-            else -> ContactAccount.Kind.DEVICE
-        }
-        /** Куда класть новые строки: Google, другой синхронизируемый, «Телефон». */
-        fun rank(type: String?) = when (kind(type)) {
-            ContactAccount.Kind.GOOGLE -> 0
-            ContactAccount.Kind.OTHER -> 1
-            ContactAccount.Kind.DEVICE -> 2
-        }
-    }
-
-    private fun rules(): AccountRules = runCatching {
-        val adapters = ContentResolver.getSyncAdapterTypes()
-            .filter { it.authority == ContactsContract.AUTHORITY }
-        AccountRules(
-            readOnly = adapters.filter { !it.supportsUploading() }.mapTo(HashSet()) { it.accountType },
-            synced = adapters.filter { it.supportsUploading() }.mapTo(HashSet()) { it.accountType },
-            owned = runCatching {
-                AccountManager.get(context).authenticatorTypes.mapTo(HashSet()) { it.type }
-            }.getOrDefault(emptySet())
-        )
-    }.getOrElse {
-        Logger.w(TAG, "Не удалось прочитать адаптеры синхронизации", it)
-        AccountRules(emptySet(), setOf(GOOGLE))
-    }
+    private fun rules(): ContactAccountRules = ContactAccountRules.read(context)
 
     // ── Чтение ───────────────────────────────────────────────────────────────
 
@@ -230,7 +170,8 @@ class ContactEditRepository @Inject constructor(
             .map { raw ->
                 when {
                     rules.isSim(raw.type) -> "SIM"
-                    else -> SOURCE_NAMES[raw.type] ?: authenticatorLabel(raw.type) ?: raw.type.orEmpty()
+                    else -> ContactAccountRules.SOURCE_NAMES[raw.type]
+                        ?: ContactAccountRules.authenticatorLabel(context, raw.type) ?: raw.type.orEmpty()
                 }
             }
             .filter { it.isNotBlank() }
@@ -290,7 +231,7 @@ class ContactEditRepository @Inject constructor(
                     label = when (kind) {
                         ContactAccount.Kind.GOOGLE -> name ?: "Google"
                         ContactAccount.Kind.DEVICE -> device
-                        ContactAccount.Kind.OTHER -> listOfNotNull(authenticatorLabel(type), name)
+                        ContactAccount.Kind.OTHER -> listOfNotNull(ContactAccountRules.authenticatorLabel(context, type), name)
                             .distinct().joinToString(" · ").ifBlank { type.orEmpty() }
                     },
                     kind = kind
@@ -303,15 +244,6 @@ class ContactEditRepository @Inject constructor(
         found.filter { it.kind == ContactAccount.Kind.GOOGLE }.sortedBy { it.label } +
             found.filter { it.kind == ContactAccount.Kind.OTHER }.sortedBy { it.label } +
             deviceAccount
-    }
-
-    /** Название сервиса аккаунта: «Samsung account», «Exchange»… — без разрешений. */
-    private fun authenticatorLabel(type: String?): String? = type?.let { wanted ->
-        runCatching {
-            val auth = AccountManager.get(context).authenticatorTypes.firstOrNull { it.type == wanted }
-                ?: return@runCatching null
-            context.packageManager.getResourcesForApplication(auth.packageName).getString(auth.labelId)
-        }.getOrNull()
     }
 
     // ── Запись ───────────────────────────────────────────────────────────────

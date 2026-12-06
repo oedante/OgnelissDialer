@@ -1,7 +1,6 @@
 package com.ogneliss.dialer.ui.navigation
 
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import com.ogneliss.dialer.ui.components.toSection
@@ -133,29 +132,11 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
         com.ogneliss.dialer.ui.conversation.SmsFoldersScreen(onBack = { nav.popBackStack() })
     }
 
-    // Папки журнала и контактов (2.5.0): порядок и показ — как у SMS (MenuFoldersScreen)
-    composable("journal_folders") {
-        val raw by vm.prefs.journalFolders.collectAsStateWithLifecycle(null)
-        val folderScope = rememberCoroutineScope()
-        com.ogneliss.dialer.ui.screens.MenuFoldersScreen(
-            title = stringResource(R.string.journal_folders_title),
-            folders = com.ogneliss.dialer.ui.screens.journalFolderItems(),
-            raw = raw,
-            onSave = { v -> folderScope.launch { vm.prefs.setJournalFolders(v) } },
-            onBack = { nav.popBackStack() }
-        )
-    }
-    composable("contact_folders") {
-        val raw by vm.prefs.contactFolders.collectAsStateWithLifecycle(null)
-        val folderScope = rememberCoroutineScope()
-        com.ogneliss.dialer.ui.screens.MenuFoldersScreen(
-            title = stringResource(R.string.contact_folders_title),
-            folders = com.ogneliss.dialer.ui.screens.CONTACT_FOLDERS.map { (f, label, icon) -> Triple(f.name, label, icon) },
-            raw = raw,
-            onSave = { v -> folderScope.launch { vm.prefs.setContactFolders(v) } },
-            onBack = { nav.popBackStack() }
-        )
-    }
+    /*
+     * Папки журнала и контактов (2.5.0–2.9.35): порядок и показ — экраны убраны вместе
+     * с «Папками» меню (2.9.36: дублировали фильтры). Порядок папок SMS — в настройках SMS:
+     * по нему идут варианты шторки «Фильтры» в SMS.
+     */
 
     composable("swipe_tuning") {
         SwipeTuningScreen(vm = vm, onBack = { nav.popBackStack() })

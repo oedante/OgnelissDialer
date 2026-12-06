@@ -133,6 +133,8 @@ internal object PrefsKeys {
     val FONT_SCALE = floatPreferencesKey("font_scale")
     /** Размер текста SMS в переписке (2.8.5), отдельно от размера шрифта приложения. */
     val SMS_TEXT_SCALE = floatPreferencesKey("sms_text_scale")
+    /** Высота клавиатуры набора (2.9.36), множитель высоты клавиши — DialpadHeight. */
+    val DIALPAD_HEIGHT = floatPreferencesKey("dialpad_height")
     // 2.2.2: подсказка о свайпах в журнале показана
     val SWIPE_HINT_DONE = booleanPreferencesKey("swipe_hint_done")
     val GROUPING_MODE = stringPreferencesKey("grouping_mode")
@@ -166,9 +168,15 @@ internal object PrefsKeys {
     val SMS_UNDO_SEND = stringPreferencesKey("sms_undo_send")
     val SMS_OTP_CLEANUP = stringPreferencesKey("sms_otp_cleanup")
     val SMS_FOLDERS = stringPreferencesKey("sms_folders")
-    /** Порядок и показ папок журнала и контактов (2.5.0, FolderOrder) — формат как у SMS. */
+    /**
+     * Порядок и показ папок журнала и контактов (2.5.0, FolderOrder). С 2.9.36 не читаются:
+     * «Папок» в меню нет. Ключи оставлены — имя не должно достаться новой настройке,
+     * у кого-то в хранилище старое значение.
+     */
     val JOURNAL_FOLDERS = stringPreferencesKey("journal_folders")
     val CONTACT_FOLDERS = stringPreferencesKey("contact_folders")
+    /** 2.9.36: скрытые адресные книги в контактах — ключи ContactBooks (разбор там же). */
+    val HIDDEN_CONTACT_BOOKS = stringSetPreferencesKey("hidden_contact_books")
     val NOTES_RETENTION = stringPreferencesKey("notes_retention")
     val NOTES_RETENTION_SCOPE = stringPreferencesKey("notes_retention_scope")
     /** Тихие часы для незнакомых (1.8.0): разбор в call/QuietHours.kt. */

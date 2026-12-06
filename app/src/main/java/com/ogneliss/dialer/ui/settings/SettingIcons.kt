@@ -29,6 +29,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "corner_size" -> OgnelissIcons.RadioButtonUnchecked
     "list_density" -> OgnelissIcons.List
     "large_buttons" -> OgnelissIcons.TouchApp
+    "dialpad_height" -> OgnelissIcons.Dialpad
     "button_labels" -> OgnelissIcons.Edit
     "contact_name_format" -> OgnelissIcons.Person
     "contact_sort" -> OgnelissIcons.FilterList
@@ -77,6 +78,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "widget_shape" -> OgnelissIcons.AddToHomeScreen
     // Вызовы
     "incoming_banner" -> OgnelissIcons.Notifications
+    "call_bubble" -> OgnelissIcons.Call
     "answer_mode" -> OgnelissIcons.TouchApp
     "swap_answer" -> OgnelissIcons.SwapCalls
     // 2.9.16: «Не поворачивать экран»
@@ -87,6 +89,8 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "section_icons" -> OgnelissIcons.AddToHomeScreen
     "colored_call_arrows" -> OgnelissIcons.CallReceived
     "call_log_duration" -> OgnelissIcons.Schedule
+    "call_log_number" -> OgnelissIcons.Dialpad
+    "call_log_age" -> OgnelissIcons.History
     "start_section" -> OgnelissIcons.OpenInNew
     "call_hide_contact_number" -> OgnelissIcons.Lock
     "call_status_labels" -> OgnelissIcons.Info

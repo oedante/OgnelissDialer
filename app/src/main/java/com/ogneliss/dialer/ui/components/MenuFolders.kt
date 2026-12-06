@@ -16,6 +16,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,48 +32,15 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
 import androidx.compose.foundation.layout.ColumnScope
 
-/**
- * «ПАПКИ» В МЕНЮ РАЗДЕЛА — как «Папки» в меню Ogneliss Mail (2.2.1 — SMS,
- * 2.2.2 — журнал и контакты).
- *
- * Автор, 12.11.2026: «а что в панель уходит в журнале звонков и
- * в контактах?» — то же, что в почте и в SMS: список того, что можно
- * открыть в этом разделе. Журнал — пропущенные, входящие, исходящие…
- * (JournalFolder), контакты — избранные, частые, с заметкой… (ContactFilter).
- *
- * Подпись раздела и под ней карточка со строками (2.7.5; было — строки
- * прямо на странице меню). Строка — значок, название и число
- * (непрочитанные); открытая — заливкой и цветом акцента. [onEdit] — значок справа от подписи
- * (порядок и показ папок), как «настроить» у «Избранного» почты.
- *
- * ── Плотнее и одинаково во всех разделах (2.4.0) ───────────────────────────
- * Автор, по снимкам меню журнала, SMS и контактов: «слишком много пустого
- * места и всегда разное расположение элементов». Подпись — MenuBand
- * постоянной высоты: значок «настроить» у SMS больше не сдвигает строки
- * вниз; строка папки — 48 dp (было 52).
+/*
+ * «ПАПКИ» В МЕНЮ РАЗДЕЛА (MenuFolderRows, 2.2.1–2.9.35) убраны в 2.9.36. Автор, 06.12.2026:
+ * «уберём раздел „Папки“ — они полностью дублируют фильтры». Отборы журнала, контактов,
+ * SMS и напоминаний — кнопкой «Фильтры» у поиска в меню; «Архив» — строкой «Инструментов».
+ * Строки меню ниже (MenuFolder, FolderRow) — для «Инструментов», «Действий» и «Приложения».
  */
-@Composable
-internal fun MenuFolderRows(
-    title: String,
-    folders: List<MenuFolder>,
-    onEdit: (() -> Unit)? = null,
-    editLabel: String? = null
-) {
-    Column(Modifier.fillMaxWidth()) {
-        MenuBand(
-            title,
-            // «Настроить папки» — ползунки, как «настроить избранное» в почте
-            // (2.7.4, автор: шестерёнку путали с «Настройками» внизу меню)
-            action = onEdit?.let { edit -> { TuneButton(edit, editLabel) } }
-        )
-        // 2.9.31, «Меню» В4 (автор, 30.11.2026): без белых карточек на сером — один фон,
-        // выбранная папка — «пилюлей» (FolderRow)
-        MenuRowsColumn { folders.forEach { folder -> FolderRow(folder) } }
-    }
-}
 
 /**
- * Подпись части меню («Папки», «Инструменты») — одной высоты, со значком
+ * Подпись части меню («Инструменты», «Приложение») — одной высоты, со значком
  * действия справа или без: части меню стоят на одних и тех же местах
  * во всех разделах.
  */
@@ -89,7 +57,7 @@ internal fun MenuBand(title: String, action: (@Composable () -> Unit)? = null) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(BAND_HEIGHT)
+            .height(if (LocalMenuCompact.current) BAND_HEIGHT_COMPACT else BAND_HEIGHT)
             // Подпись — вровень со значками строк (поле столбца + поле строки; 2.9.31: без карточек)
             .padding(start = Space.s + Space.l, end = Space.xs),
         verticalAlignment = Alignment.CenterVertically
@@ -101,6 +69,21 @@ internal fun MenuBand(title: String, action: (@Composable () -> Unit)? = null) {
 
 /** Высота подписи части меню — как у кнопки-значка справа (48 dp). */
 private val BAND_HEIGHT = 48.dp
+
+/** Подпись в тесном меню (2.9.36): касание значка «настроить» остаётся 48 dp — выходит за подпись. */
+private val BAND_HEIGHT_COMPACT = 32.dp
+
+/*
+ * ТЕСНОЕ МЕНЮ (2.9.36; автор, 06.12.2026, снимки: «правая панель не помещается» — «Тёмная тема»
+ * и «Вопросы и ответы» уходили за край, верх листался под поиском).
+ *
+ * Меню пробует обычный вид (строки и подписи по 48 dp); если на экране не хватает высоты —
+ * листается, — оно один раз переходит в тесный вид: подписи частей 32 dp, строки 44 dp
+ * (как строки карточек настроек). Высокому экрану достаётся прежний просторный вид; на низком,
+ * лёжа или при крупном шрифте, если не хватит и тесного, меню листается, как раньше.
+ * Задаёт EndDrawer (MainDialerParts) по прокрутке своего содержимого.
+ */
+internal val LocalMenuCompact = staticCompositionLocalOf { false }
 
 /** Папка меню: значок, название, число справа (0 — не показывается), открыта ли, действие. */
 internal class MenuFolder(
@@ -219,7 +202,7 @@ private fun FolderRow(folder: MenuFolder, role: Role = Role.Tab) {
             .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(role = role, onClick = folder.onClick)
             .semantics { if (role == Role.Tab) selected = on }
-            .heightIn(min = ROW_HEIGHT)
+            .heightIn(min = if (LocalMenuCompact.current) ROW_HEIGHT_COMPACT else ROW_HEIGHT)
             .padding(horizontal = Space.l),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -258,8 +241,11 @@ private fun FolderRow(folder: MenuFolder, role: Role = Role.Tab) {
     }
 }
 
-/** Высота строки (2.7.5): 44 dp, как строки в карточках настроек (было 48, ещё раньше 52). */
+/** Высота строки: 48 dp (2.7.5–2.9.30 — 44 dp, как строки карточек настроек; ещё раньше 52). */
 private val ROW_HEIGHT = 48.dp
+
+/** Строка тесного меню (2.9.36, LocalMenuCompact) — как строка карточки настроек. */
+private val ROW_HEIGHT_COMPACT = 44.dp
 
 /** Значок строки — 22 dp: под bodyMedium 24 dp выглядели крупнее текста. */
 private val ICON_SIZE = 22.dp

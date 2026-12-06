@@ -30,8 +30,7 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.db.StarredSmsEntity
 import com.ogneliss.dialer.sms.Message
 import com.ogneliss.dialer.sms.SmsFolder
-import com.ogneliss.dialer.ui.components.MenuFolder
-import com.ogneliss.dialer.ui.components.MenuFolderRows
+import com.ogneliss.dialer.ui.components.SingleChoiceSheet
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.ogneliss.dialer.ui.theme.FlowUi
@@ -39,45 +38,29 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
 
 /**
- * ПАПКИ SMS В ШТОРКЕ «ЕЩЁ» (2.2.0) — как «Папки» в меню Ogneliss Mail
- * (автор, 11.11.2026: «за референс UI возьмём Ogneliss Mail»).
+ * ПАПКИ SMS — ШТОРКОЙ «ФИЛЬТРЫ» (2.9.36).
  *
- * Было в первой версии: вкладки строкой над панелью. В почте папки — список
- * над «Избранным» в меню, которое открывается нижней кнопкой: там же,
- * у пальца, и без лишней строки над списком всегда. Строка папки — значок,
- * название и число непрочитанных; открытая — заливкой, как выбранный
- * раздел. Значок справа от подписи — порядок и показ (SmsFoldersScreen).
+ * Были «Папками» в «Меню» (2.2.0–2.9.35, как в Ogneliss Mail). Автор, 06.12.2026:
+ * «уберём раздел „Папки“ — они полностью дублируют фильтры»; у SMS своих фильтров
+ * не было, и автор выбрал: «фильтр, как везде» — кнопка «Фильтры» у поиска в меню,
+ * в шторке — выбор одной папки. Порядок и показ — по-прежнему из настроек SMS
+ * (SmsFoldersScreen); число непрочитанных — справа, как было у папок. «Архив» —
+ * не папка, а вход: строкой «Инструментов» меню (OverflowMenu.onArchive).
  */
 @Composable
-internal fun SmsFolderRows(
+internal fun SmsFolderSheet(
     folders: List<SmsFolder>,
     current: SmsFolder,
     unread: Map<SmsFolder, Int>,
     onSelect: (SmsFolder) -> Unit,
-    onEdit: () -> Unit,
-    /**
-     * «Архив» последней строкой (2.8.7, автор: «в SMS папка „Архив“ только
-     * в пункте сверху, а в боковой панели такого пункта нет»). Как в журнале
-     * (MainDialerScreen, папки меню): не папка из настроек порядка, а вход
-     * в архив, поэтому всегда последним и без числа.
-     */
-    onArchive: (() -> Unit)? = null
+    onDismiss: () -> Unit
 ) {
-    MenuFolderRows(
-        title = stringResource(R.string.settings_sms_folders),
-        folders = folders.map { folder ->
-            MenuFolder(
-                icon = smsFolderIcon(folder),
-                label = stringResource(smsFolderLabel(folder)),
-                count = unread[folder] ?: 0,
-                selected = folder == current,
-                onClick = { onSelect(folder) }
-            )
-        } + listOfNotNull(
-            onArchive?.let { MenuFolder(OgnelissIcons.Archive, stringResource(R.string.archive_title), onClick = it) }
-        ),
-        onEdit = onEdit,
-        editLabel = stringResource(R.string.sms_folders_edit)
+    SingleChoiceSheet(
+        options = folders.map { it to smsFolderLabel(it) },
+        current = current,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+        countOf = { unread[it] ?: 0 }
     )
 }
 

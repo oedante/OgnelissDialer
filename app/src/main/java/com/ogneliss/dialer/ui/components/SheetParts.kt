@@ -219,6 +219,48 @@ fun SheetSwitchRow(
 }
 
 /**
+ * СТРОКА С ФЛАЖКОМ — несколько вариантов сразу (2.9.36, «Адресные книги» в фильтре
+ * контактов). Форма — как у [SheetChoiceRow]: флажок на месте кружка, подпись, число
+ * справа. Число — справочное (сколько контактов в книге), поэтому цветом подписи,
+ * а не акцента. Нажатие по всей строке; TalkBack читает строку одним элементом
+ * с состоянием (toggleable + Role.Checkbox).
+ */
+@Composable
+fun SheetCheckRow(
+    label: String,
+    checked: Boolean,
+    onToggle: (Boolean) -> Unit,
+    count: Int = 0,
+    /** false — снять нельзя (последняя видимая книга): иначе список стал бы пустым. */
+    enabled: Boolean = true
+) {
+    ListItem(
+        leadingContent = { androidx.compose.material3.Checkbox(checked = checked, onCheckedChange = null, enabled = enabled) },
+        headlineContent = {
+            Text(label, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        },
+        trailingContent = if (count > 0) {
+            {
+                Text(
+                    count.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else null,
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier
+            .heightIn(min = Dimens.MIN_TOUCH_TARGET)
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Checkbox,
+                onValueChange = onToggle
+            )
+    )
+}
+
+/**
  * Строка выбора одного варианта из нескольких — для шторок фильтров.
  * Внутри SheetGroup, как строки действий: одна форма для всех шторок.
  *
@@ -237,7 +279,12 @@ fun SheetChoiceRow(
     supporting: String? = null,
     labelFont: androidx.compose.ui.text.font.FontFamily? = null,
     /** Образец перед подписью (кружок цвета темы, 2.7.0); null — только подпись. */
-    swatch: (@Composable () -> Unit)? = null
+    swatch: (@Composable () -> Unit)? = null,
+    /**
+     * Число справа (2.9.36): непрочитанные в папке SMS — как было у папок в «Меню».
+     * 0 — без числа: всего строк человеку не нужно, только то, что требует внимания.
+     */
+    count: Int = 0
 ) {
     ListItem(
         leadingContent = { androidx.compose.material3.RadioButton(selected = selected, onClick = null) },
@@ -265,6 +312,15 @@ fun SheetChoiceRow(
                 )
             }
         },
+        trailingContent = if (count > 0) {
+            {
+                Text(
+                    count.toString(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        } else null,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier
             .heightIn(min = Dimens.MIN_TOUCH_TARGET)

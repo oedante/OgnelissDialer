@@ -336,6 +336,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     /** Размер шрифта (2.2.1): множитель поверх системного, 0,8…1,6. */
     val fontScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.FONT_SCALE] ?: FontScale.DEFAULT) }
     val smsTextScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.SMS_TEXT_SCALE] ?: FontScale.DEFAULT) }
+    val dialpadHeight: Flow<Float> = data.map { DialpadHeight.clamp(it[PrefsKeys.DIALPAD_HEIGHT] ?: DialpadHeight.DEFAULT) }
 
     /** Фото звонящего на экране вызова (1.5.5): разбор в CallPhotoStyle. */
     val callPhotoStyle: Flow<CallPhotoStyle> = data.map { CallPhotoStyle.from(it[PrefsKeys.CALL_PHOTO_STYLE]) }
@@ -675,6 +676,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         edit("font_scale", v) { it[PrefsKeys.FONT_SCALE] = FontScale.clamp(v) }
     suspend fun setSmsTextScale(v: Float) =
         edit("sms_text_scale", v) { it[PrefsKeys.SMS_TEXT_SCALE] = FontScale.clamp(v) }
+    suspend fun setDialpadHeight(v: Float) =
+        edit(DialpadHeight.KEY, v) { it[PrefsKeys.DIALPAD_HEIGHT] = DialpadHeight.clamp(v) }
     suspend fun setUiScale(v: UiScale) =
         edit("ui_scale", v.name) { it[PrefsKeys.UI_SCALE] = v.name }
     suspend fun setCallPhotoStyle(v: CallPhotoStyle) =
@@ -729,13 +732,6 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     }
     suspend fun setSmsFolders(v: String) = edit("sms_folders", "…") { it[PrefsKeys.SMS_FOLDERS] = v }
 
-    /** Папки журнала и контактов в «Меню»: порядок и показ (2.5.0, разбор в FolderOrder). */
-    val journalFolders: Flow<String?> = data.map { it[PrefsKeys.JOURNAL_FOLDERS] }
-    val contactFolders: Flow<String?> = data.map { it[PrefsKeys.CONTACT_FOLDERS] }
-
-    suspend fun setJournalFolders(v: String) = edit("journal_folders", "…") { it[PrefsKeys.JOURNAL_FOLDERS] = v }
-
-    suspend fun setContactFolders(v: String) = edit("contact_folders", "…") { it[PrefsKeys.CONTACT_FOLDERS] = v }
     suspend fun setSmsOtpCleanup(v: OtpCleanup) {
         edit("sms_otp_cleanup", v.name) { it[PrefsKeys.SMS_OTP_CLEANUP] = v.name }
         com.ogneliss.dialer.sms.SmsSettings.putInt(context, com.ogneliss.dialer.sms.SmsSettings.KEY_OTP_HOURS, v.hours)
@@ -750,6 +746,17 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
 
     suspend fun setConsentVersion(v: Int) =
         edit("consent_version", v) { it[PrefsKeys.CONSENT_VERSION] = v }
+
+    /**
+     * Скрытые адресные книги в контактах (2.9.36, ContactBooks): хранятся скрытые, а не
+     * видимые — новая книга видна сразу. Ключи содержат адреса аккаунтов — в журнал
+     * пишется только их число.
+     */
+    val hiddenContactBooks: Flow<Set<String>> =
+        data.map { it[PrefsKeys.HIDDEN_CONTACT_BOOKS] ?: emptySet() }
+
+    suspend fun setHiddenContactBooks(v: Set<String>) =
+        edit("hidden_contact_books", v.size) { it[PrefsKeys.HIDDEN_CONTACT_BOOKS] = v }
 
     suspend fun setExternalLookupIds(v: Set<String>) =
         edit("external_lookup_ids", v.size) { it[PrefsKeys.EXTERNAL_LOOKUP_IDS] = v }

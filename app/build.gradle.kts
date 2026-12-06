@@ -138,8 +138,8 @@ android {
          * («сменить на 1.0.0», «rc — release candidate») — приложение давно
          * в магазине, и она сбивала с толку.
          */
-        versionCode = 130
-        versionName = "2.9.35"
+        versionCode = 131
+        versionName = "2.9.36"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -426,6 +426,15 @@ android {
                  * по куче плюс память вне кучи — тесно даже для 32 ГБ.
                  */
                 test.maxHeapSize = "2g"
+                /*
+                 * ПОЛНЫЙ СТЕК УПАВШЕГО ТЕСТА В ЖУРНАЛЕ (2.9.36). На CI отчётов
+                 * не сохраняем, а по умолчанию Gradle пишет одну строку
+                 * («FileSystemAlreadyExistsException at ZipFileSystemProvider.java:104») —
+                 * по ней не понять, откуда сбой, и каждая догадка стоит прогона.
+                 */
+                test.testLogging {
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
                 /*
                  * -PnoGallery — без галереи снимков (ScreenGalleryTest): быстрый
                  * прогон и проверка, не в ней ли дело, если процесс тестов падает.

@@ -152,6 +152,11 @@ object Faq {
                     "speaker", R.string.faq_q_speaker, R.string.faq_a_speaker,
                     listOf(FaqLink.Setting("smart_speaker"))
                 ),
+                // 2.9.36: кнопка вызова поверх приложений (CallBubble) — где разрешение и когда её нет
+                FaqItem(
+                    "call_bubble", R.string.faq_q_call_bubble, R.string.faq_a_call_bubble,
+                    listOf(FaqLink.Setting("call_bubble"))
+                ),
                 FaqItem("operator_name", R.string.faq_q_operator_name, R.string.faq_a_operator_name),
                 FaqItem(
                     "scam", R.string.faq_q_scam, R.string.faq_a_scam,

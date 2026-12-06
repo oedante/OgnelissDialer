@@ -2,4 +2,9 @@
 <resources>
     <!-- Подложка ярлыка псевдозвонка: цвет кнопки «Ответить», CallGreen -->
     <color name="shortcut_fake_call_bg">#FF2E7D32</color>
+    <!-- Кнопка вызова поверх приложений (2.9.36, CallBubble): зелёный разговора, как «Ответить» -->
+    <color name="call_bubble_bg">#FF2E7D32</color>
+    <color name="call_bubble_on">#FFFFFFFF</color>
+    <!-- Подложка таймера под кнопкой: читается и на светлом, и на тёмном чужом экране -->
+    <color name="call_bubble_timer_bg">#E6202124</color>
 </resources>

@@ -356,6 +356,14 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_accessibility,
             advanced = true
         ),
+        // 2.9.36: форум, oleg_p — «отдельная настройка высоты клавиатуры, лучше бесступенчато»
+        SettingEntry(
+            com.ogneliss.dialer.settings.DialpadHeight.KEY, SettingsCategory.APPEARANCE,
+            R.string.settings_dialpad_height, null,
+            SettingKind.Slider(com.ogneliss.dialer.settings.DialpadHeight.KEY),
+            keywordsRes = R.string.keywords_dialpad_height,
+            advanced = true
+        ),
         SettingEntry(
             "button_labels", SettingsCategory.APPEARANCE,
             R.string.settings_button_labels, R.string.settings_button_labels_text,
@@ -597,6 +605,10 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_during_call
         ),
         /*
+         * Кнопка вызова поверх приложений (2.9.36; форум, oleg_p). Включена только
+         * вместе с разрешением «Поверх других приложений» — SettingsCategoryScreen.
+         */
+        /*
          * Входящий поверх приложений (2.1.0, вопрос пользователя 07.11.2026):
          * на весь экран (как было) или плашкой сверху, пока телефон
          * разблокирован. Разбор — OgnelissInCallService.
@@ -609,17 +621,31 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_during_call
         ),
         SettingEntry(
+            "call_bubble", SettingsCategory.CALLS,
+            R.string.settings_call_bubble, R.string.settings_call_bubble_text,
+            SettingKind.Switch(SwitchSetting.CALL_BUBBLE),
+            keywordsRes = R.string.keywords_call_bubble,
+            groupRes = R.string.settings_group_during_call
+        ),
+        SettingEntry(
             "smart_speaker", SettingsCategory.CALLS,
             R.string.settings_smart_speaker, R.string.settings_smart_speaker_text,
             SettingKind.Switch(SwitchSetting.SMART_SPEAKER),
             groupRes = R.string.settings_group_during_call,
             advanced = true
         ),
+        /*
+         * 2.9.36: в «Расширенные». В «Вызовах» встала «Кнопка вызова поверх
+         * приложений» (нужна всем, и разрешение для неё выдают в самом пункте),
+         * а основных пунктов в разделе не больше восьми. Гасить экран у уха —
+         * включено с первого дня, выключают его единицы.
+         */
         SettingEntry(
             "proximity_screen_off", SettingsCategory.CALLS,
             R.string.settings_proximity, R.string.settings_proximity_text,
             SettingKind.Switch(SwitchSetting.PROXIMITY_SCREEN_OFF),
-            groupRes = R.string.settings_group_during_call
+            groupRes = R.string.settings_group_during_call,
+            advanced = true
         ),
         SettingEntry(
             "post_call", SettingsCategory.CALLS,
@@ -804,6 +830,22 @@ object SettingsRegistry {
             SettingKind.Switch(SwitchSetting.CALL_LOG_DURATION),
             keywordsRes = R.string.keywords_call_log_duration,
             groupRes = R.string.settings_group_log_view
+        ),
+        // 2.9.36: форум, oleg_p — номер и «сколько прошло» в строке журнала; по умолчанию выкл.
+        SettingEntry(
+            "call_log_number", SettingsCategory.CALL_LOG,
+            R.string.settings_call_log_number, R.string.settings_call_log_number_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_NUMBER),
+            keywordsRes = R.string.keywords_call_log_number,
+            groupRes = R.string.settings_group_log_view
+        ),
+        SettingEntry(
+            "call_log_age", SettingsCategory.CALL_LOG,
+            R.string.settings_call_log_age, R.string.settings_call_log_age_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_AGE),
+            keywordsRes = R.string.keywords_call_log_age,
+            groupRes = R.string.settings_group_log_view,
+            advanced = true
         ),
         SettingEntry(
             "sort_order", SettingsCategory.CALL_LOG,

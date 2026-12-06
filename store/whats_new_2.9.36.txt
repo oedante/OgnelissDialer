@@ -1,0 +1,162 @@
+<ru-RU>
+• Во время разговора поверх других приложений — кнопка вызова: касание возвращает к звонку.
+• Контакты: фильтр по адресным книгам (Google, DAVx⁵, SIM…) с числом контактов.
+• «Меню» помещается на экран; «Папки» заменены кнопкой «Фильтры».
+• По желанию: номер в строке журнала, сколько прошло с вызова, высота клавиатуры, группировка по дням.
+</ru-RU>
+<ar>
+• أثناء المكالمة يطفو زر المكالمة فوق التطبيقات الأخرى — المسه للعودة.
+• جهات الاتصال: تصفية حسب دفتر العناوين (Google وDAVx⁵ وSIM…) مع عدد جهات الاتصال.
+• القائمة تتسع الآن للشاشة؛ استُبدلت «المجلدات» بزر «عوامل التصفية».
+• اختياري: الرقم في سطر السجل، والوقت منذ المكالمة، وارتفاع لوحة الأرقام، والتجميع حسب اليوم.
+</ar>
+<cs-CZ>
+• Během hovoru plave nad ostatními aplikacemi tlačítko hovoru — klepnutím se vrátíte.
+• Kontakty: filtr podle adresářů (Google, DAVx⁵, SIM…) s počtem kontaktů.
+• Nabídka se vejde na obrazovku; „Složky“ nahradilo tlačítko „Filtry“.
+• Volitelně: číslo v řádku záznamu hovorů, čas od hovoru, výška klávesnice, seskupení podle dnů.
+</cs-CZ>
+<da-DK>
+• Under et opkald svæver en opkaldsknap over andre apps – tryk for at vende tilbage.
+• Kontakter: filtrér efter adressebog (Google, DAVx⁵, SIM…) med antal kontakter.
+• Menuen passer nu på skærmen; "Mapper" er erstattet af knappen "Filtre".
+• Valgfrit: nummer i opkaldslisten, tid siden opkaldet, tastaturhøjde, gruppering pr. dag.
+</da-DK>
+<de-DE>
+• Während eines Anrufs schwebt eine Anruftaste über anderen Apps – antippen, um zurückzukehren.
+• Kontakte: Filter nach Adressbuch (Google, DAVx⁵, SIM…) mit Anzahl der Kontakte.
+• Das Menü passt jetzt auf den Bildschirm; „Ordner“ wurde durch die Taste „Filter“ ersetzt.
+• Optional: Nummer in der Anrufliste, Zeit seit dem Anruf, Tastaturhöhe, Gruppierung nach Tagen.
+</de-DE>
+<en-US>
+• During a call, a call button floats over other apps — tap it to return.
+• Contacts: filter by address book (Google, DAVx⁵, SIM…) with contact counts.
+• The menu now fits the screen; “Folders” is replaced by the “Filters” button.
+• Optional: number in call log rows, time since the call, keypad height, grouping by day.
+</en-US>
+<es-ES>
+• Durante una llamada, un botón flota sobre otras apps: tócalo para volver.
+• Contactos: filtro por libreta de direcciones (Google, DAVx⁵, SIM…) con el número de contactos.
+• El menú ahora cabe en la pantalla; «Carpetas» se sustituye por el botón «Filtros».
+• Opcional: número en el registro, tiempo desde la llamada, altura del teclado, agrupar por día.
+</es-ES>
+<fi-FI>
+• Puhelun aikana puhelupainike kelluu muiden sovellusten päällä – palaa puheluun napauttamalla.
+• Yhteystiedot: suodatus osoitekirjan mukaan (Google, DAVx⁵, SIM…) yhteystietojen määrineen.
+• Valikko mahtuu nyt näytölle; ”Kansiot” korvattiin ”Suodattimet”-painikkeella.
+• Valinnaisesti: numero puheluhistoriassa, aika puhelusta, näppäimistön korkeus, ryhmittely päivittäin.
+</fi-FI>
+<fr-FR>
+• Pendant un appel, un bouton flotte par-dessus les autres apps : touchez-le pour revenir.
+• Contacts : filtre par carnet d’adresses (Google, DAVx⁵, SIM…) avec le nombre de contacts.
+• Le menu tient désormais à l’écran ; « Dossiers » remplacé par le bouton « Filtres ».
+• En option : numéro dans le journal, temps écoulé depuis l’appel, hauteur du clavier, regroupement par jour.
+</fr-FR>
+<hi-IN>
+• कॉल के दौरान कॉल बटन दूसरे ऐप्स के ऊपर रहता है — लौटने के लिए टैप करें।
+• संपर्क: पता पुस्तिका (Google, DAVx⁵, SIM…) के अनुसार फ़िल्टर, संपर्कों की संख्या के साथ।
+• मेनू अब स्क्रीन में समा जाता है; "फ़ोल्डर" की जगह "फ़िल्टर" बटन।
+• वैकल्पिक: कॉल लॉग में नंबर, कॉल के बाद बीता समय, कीपैड की ऊँचाई, दिन के अनुसार समूह।
+</hi-IN>
+<hu-HU>
+• Hívás közben egy hívásgomb lebeg a többi alkalmazás fölött – koppintson rá a visszatéréshez.
+• Névjegyek: szűrés címjegyzék szerint (Google, DAVx⁵, SIM…) a névjegyek számával.
+• A menü most elfér a képernyőn; a „Mappák” helyett a „Szűrők” gomb.
+• Választható: szám a hívásnaplóban, a hívás óta eltelt idő, billentyűzetmagasság, napi csoportosítás.
+</hu-HU>
+<id>
+• Selama panggilan, tombol panggilan mengambang di atas aplikasi lain — ketuk untuk kembali.
+• Kontak: filter menurut buku alamat (Google, DAVx⁵, SIM…) dengan jumlah kontak.
+• Menu kini muat di layar; "Folder" diganti tombol "Filter".
+• Opsional: nomor di log panggilan, waktu sejak panggilan, tinggi keypad, pengelompokan per hari.
+</id>
+<it-IT>
+• Durante una chiamata, un pulsante resta sopra le altre app: toccalo per tornare.
+• Contatti: filtro per rubrica (Google, DAVx⁵, SIM…) con il numero di contatti.
+• Il menu ora sta nello schermo; «Cartelle» sostituite dal pulsante «Filtri».
+• Facoltativo: numero nel registro, tempo trascorso dalla chiamata, altezza del tastierino, raggruppamento per giorno.
+</it-IT>
+<iw-IL>
+• במהלך שיחה, כפתור שיחה צף מעל אפליקציות אחרות — הקישו כדי לחזור.
+• אנשי קשר: סינון לפי פנקס כתובות (Google, DAVx⁵, SIM…) עם מספר אנשי הקשר.
+• התפריט נכנס עכשיו למסך; "תיקיות" הוחלפו בכפתור "מסננים".
+• אופציונלי: מספר בשורת היומן, הזמן שעבר מהשיחה, גובה המקלדת, קיבוץ לפי יום.
+</iw-IL>
+<ja-JP>
+• 通話中は他のアプリの上に通話ボタンが表示され、タップで通話に戻れます。
+• 連絡先：アドレス帳（Google、DAVx⁵、SIM…）ごとに件数付きで絞り込み。
+• メニューが画面に収まるように。「フォルダ」は「フィルタ」ボタンに。
+• オプション：履歴に番号、通話からの経過時間、キーパッドの高さ、日ごとのグループ化。
+</ja-JP>
+<ko-KR>
+• 통화 중 다른 앱 위에 통화 버튼이 떠 있어 탭하면 통화로 돌아갑니다.
+• 연락처: 주소록(Google, DAVx⁵, SIM…)별 필터와 연락처 수.
+• 메뉴가 화면에 들어맞습니다. '폴더'는 '필터' 버튼으로 바뀌었습니다.
+• 선택 사항: 통화 기록의 번호, 통화 후 경과 시간, 키패드 높이, 날짜별 묶기.
+</ko-KR>
+<nl-NL>
+• Tijdens een gesprek zweeft een belknop boven andere apps — tik om terug te gaan.
+• Contacten: filter op adresboek (Google, DAVx⁵, SIM…) met aantal contacten.
+• Het menu past nu op het scherm; 'Mappen' is vervangen door de knop 'Filters'.
+• Optioneel: nummer in de oproeplijst, tijd sinds het gesprek, toetsenbordhoogte, groeperen per dag.
+</nl-NL>
+<no-NO>
+• Under en samtale svever en anropsknapp over andre apper – trykk for å gå tilbake.
+• Kontakter: filtrer etter adressebok (Google, DAVx⁵, SIM…) med antall kontakter.
+• Menyen får nå plass på skjermen; «Mapper» er erstattet av knappen «Filtre».
+• Valgfritt: nummer i anropsloggen, tid siden anropet, tastaturhøyde, gruppering per dag.
+</no-NO>
+<pl-PL>
+• W trakcie rozmowy nad innymi aplikacjami unosi się przycisk połączenia — dotknij, by wrócić.
+• Kontakty: filtr według książek adresowych (Google, DAVx⁵, SIM…) z liczbą kontaktów.
+• Menu mieści się teraz na ekranie; „Foldery” zastąpił przycisk „Filtry”.
+• Opcjonalnie: numer w rejestrze połączeń, czas od połączenia, wysokość klawiatury, grupowanie według dni.
+</pl-PL>
+<pt-BR>
+• Durante uma chamada, um botão flutua sobre outros apps — toque para voltar.
+• Contatos: filtro por catálogo de endereços (Google, DAVx⁵, SIM…) com o número de contatos.
+• O menu agora cabe na tela; "Pastas" foi substituído pelo botão "Filtros".
+• Opcional: número no registro de chamadas, tempo desde a chamada, altura do teclado, agrupamento por dia.
+</pt-BR>
+<ro>
+• În timpul unui apel, un buton plutește deasupra altor aplicații — atingeți-l pentru a reveni.
+• Contacte: filtru după agendă (Google, DAVx⁵, SIM…) cu numărul de contacte.
+• Meniul încape acum pe ecran; „Dosare” a fost înlocuit de butonul „Filtre”.
+• Opțional: numărul în jurnalul de apeluri, timpul de la apel, înălțimea tastaturii, gruparea pe zile.
+</ro>
+<sk>
+• Počas hovoru pláva nad ostatnými aplikáciami tlačidlo hovoru — klepnutím sa vrátite.
+• Kontakty: filter podľa adresárov (Google, DAVx⁵, SIM…) s počtom kontaktov.
+• Ponuka sa zmestí na obrazovku; „Priečinky“ nahradilo tlačidlo „Filtre“.
+• Voliteľne: číslo v zázname hovorov, čas od hovoru, výška klávesnice, zoskupenie podľa dní.
+</sk>
+<sv-SE>
+• Under ett samtal svävar en samtalsknapp över andra appar – tryck för att gå tillbaka.
+• Kontakter: filtrera efter adressbok (Google, DAVx⁵, SIM…) med antal kontakter.
+• Menyn får nu plats på skärmen; ”Mappar” har ersatts av knappen ”Filter”.
+• Valfritt: nummer i samtalsloggen, tid sedan samtalet, knappsatsens höjd, gruppering per dag.
+</sv-SE>
+<th>
+• ระหว่างสาย ปุ่มโทรจะลอยอยู่เหนือแอปอื่น — แตะเพื่อกลับไปที่สาย
+• รายชื่อ: กรองตามสมุดที่อยู่ (Google, DAVx⁵, SIM…) พร้อมจำนวนรายชื่อ
+• เมนูพอดีกับหน้าจอแล้ว "โฟลเดอร์" ถูกแทนที่ด้วยปุ่ม "ตัวกรอง"
+• ตัวเลือก: หมายเลขในบันทึกการโทร เวลาที่ผ่านไปตั้งแต่โทร ความสูงแป้นกด จัดกลุ่มตามวัน
+</th>
+<tr-TR>
+• Görüşme sırasında diğer uygulamaların üzerinde bir arama düğmesi durur; geri dönmek için dokunun.
+• Kişiler: adres defterine göre filtre (Google, DAVx⁵, SIM…), kişi sayısıyla.
+• Menü artık ekrana sığıyor; "Klasörler" yerine "Filtreler" düğmesi geldi.
+• İsteğe bağlı: arama kaydında numara, aramadan beri geçen süre, tuş takımı yüksekliği, güne göre gruplama.
+</tr-TR>
+<vi>
+• Trong cuộc gọi, nút gọi nổi trên các ứng dụng khác — chạm để quay lại.
+• Danh bạ: lọc theo sổ địa chỉ (Google, DAVx⁵, SIM…) kèm số liên hệ.
+• Menu nay vừa màn hình; "Thư mục" được thay bằng nút "Bộ lọc".
+• Tùy chọn: số trong nhật ký cuộc gọi, thời gian từ cuộc gọi, chiều cao bàn phím, nhóm theo ngày.
+</vi>
+<zh-CN>
+• 通话时，通话按钮悬浮在其他应用之上，点按即可返回通话。
+• 联系人：按通讯录（Google、DAVx⁵、SIM…）筛选，并显示联系人数量。
+• 菜单现在可完整显示；“文件夹”改为“筛选”按钮。
+• 可选：通话记录中显示号码、距通话已过时间、拨号键盘高度、按天分组。
+</zh-CN>

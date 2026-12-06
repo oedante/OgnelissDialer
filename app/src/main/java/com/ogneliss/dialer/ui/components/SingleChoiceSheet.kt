@@ -50,7 +50,9 @@ fun <T> SingleChoiceSheet(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
     /** Заголовок шторки. По умолчанию — «Фильтры». */
-    titleRes: Int = R.string.filter_title
+    titleRes: Int = R.string.filter_title,
+    /** Число справа у варианта (2.9.36: непрочитанные в папке SMS); 0 — без числа. */
+    countOf: (T) -> Int = { 0 }
 ) {
     /*
      * Шторка раскрывается сразу полностью.
@@ -75,6 +77,7 @@ fun <T> SingleChoiceSheet(
                         SheetChoiceRow(
                             selected = current == value,
                             label = stringResource(labelRes),
+                            count = countOf(value),
                             onClick = {
                                 onSelect(value)
                                 onDismiss()

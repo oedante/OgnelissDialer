@@ -132,6 +132,14 @@ class OgnelissInCallService : InCallService() {
         }
         // Уведомление разговора — за текущей линией (2.4.3, разбор у followCurrentLine)
         serviceScope.launch { CallManager.revision.collect { followCurrentLine() } }
+        // 2.9.36: кнопка вызова поверх приложений — за настройкой и за вызовами (CallBubble)
+        serviceScope.launch {
+            prefs.flow(SwitchSetting.CALL_BUBBLE).collect {
+                CallBubble.enabled = it
+                CallBubble.update(this@OgnelissInCallService)
+            }
+        }
+        serviceScope.launch { CallManager.revision.collect { CallBubble.update(this@OgnelissInCallService) } }
     }
 
     /*
@@ -189,6 +197,8 @@ class OgnelissInCallService : InCallService() {
 
     override fun onDestroy() {
         serviceScope.cancel()
+        // Вызовов нет — кнопки поверх приложений тоже (2.9.36)
+        CallBubble.hide(this)
         super.onDestroy()
     }
 
