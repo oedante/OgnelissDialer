@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +50,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -438,7 +438,7 @@ fun ConversationScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { selectTextOf = null }) { Text(stringResource(R.string.nav_close)) }
+                DialogTextButton(stringResource(R.string.nav_close), onClick = { selectTextOf = null })
             }
         )
     }

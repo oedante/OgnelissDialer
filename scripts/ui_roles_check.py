@@ -41,6 +41,10 @@
    шторкой снизу (2.7.0, решение владельца: «шторка снизу не всегда удобна;
    где используется выбор по долгому нажатию и всплывающая форма (журнал,
    контакты, SMS) — оставить, остальное поменять на шторку»).
+10. Кнопки окна — DialogConfirmButton (главное действие, заливкой)
+   и DialogTextButton («Отмена», «Закрыть») из ui/components/DialogButtons.kt:
+   в confirmButton окна нет голой TextButton( или Button( (2.9.37, обзор окон
+   Б18: «Сохранить» было в одних окнах заливкой, в других — текстом).
 
 Запуск: python3 scripts/ui_roles_check.py  (код выхода 1 — есть замечания)
 """
@@ -190,6 +194,22 @@ TEXT_FIELD = re.compile(r"(?<![\w])(OutlinedTextField|TextField)\(")
 # Кружок выбора — только в шторке выбора (правило 9)
 RADIO_ALLOWED = {"ui/components/SheetParts.kt"}
 RADIO = re.compile(r"(?<![\w])RadioButton\(")
+# Кнопки окна — общие (правило 10): содержимое confirmButton = { … }
+CONFIRM_SLOT = re.compile(r"confirmButton\s*=\s*\{")
+RAW_BUTTON = re.compile(r"(?<![\w.])(TextButton|Button)\(")
+
+
+def slot_body(text: str, start: int) -> str:
+    """Текст блока { … }, который открывается на позиции start (без учёта строк и комментариев)."""
+    depth = 0
+    for i in range(start, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start:i + 1]
+    return text[start:]
 
 for path in sorted(ROOT.rglob("*.kt")):
     rel = str(path.relative_to(ROOT))
@@ -206,6 +226,11 @@ for path in sorted(ROOT.rglob("*.kt")):
         for m in code_matches(text, RADIO):
             line = text.count("\n", 0, m.start()) + 1
             problems.append(f"{rel}:{line}: RadioButton — выбор одного варианта шторкой (SingleChoiceSheet, ChoiceSheet + SheetChoiceRow)")
+    for m in CONFIRM_SLOT.finditer(text):
+        body = slot_body(text, m.end() - 1)
+        for b in RAW_BUTTON.finditer(body):
+            line = text.count("\n", 0, m.end() - 1 + b.start()) + 1
+            problems.append(f"{rel}:{line}: {b.group(1)} в confirmButton — DialogConfirmButton или DialogTextButton (DialogButtons.kt)")
 
 if problems:
     print("=" * 70)

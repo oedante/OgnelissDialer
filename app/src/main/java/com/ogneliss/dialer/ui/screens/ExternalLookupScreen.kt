@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.GroupedRow
@@ -174,15 +176,13 @@ fun ExternalLookupScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirmButton(stringResource(R.string.confirm_enable), onClick = {
                     vm.setLookupProvider(provider.id, true)
                     confirming = null
-                }) { Text(stringResource(R.string.confirm_enable)) }
+                })
             },
             dismissButton = {
-                TextButton(onClick = { confirming = null }) {
-                    Text(stringResource(R.string.nav_cancel))
-                }
+                DialogTextButton(stringResource(R.string.nav_cancel), onClick = { confirming = null })
             }
         )
     }

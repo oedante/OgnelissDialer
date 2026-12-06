@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.Space
 
 import androidx.compose.foundation.layout.*
@@ -45,13 +47,13 @@ fun SimLabelsDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.settings_sim_labels),
         confirmButton = {
-            TextButton(onClick = {
+            DialogConfirmButton(stringResource(R.string.nav_save), onClick = {
                 drafts.forEach { (slot, label) -> onSave(slot, label) }
                 onDismiss()
-            }) { Text(stringResource(R.string.nav_save)) }
+            })
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         },
         content = {
             Column {

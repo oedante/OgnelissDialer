@@ -205,25 +205,46 @@ fun ChangedDot(modifier: Modifier = Modifier) {
 
 private val CHANGED_DOT = 6.dp
 
-/** Строка-действие: экспорт, очистка, переход. */
+/**
+ * Строка-действие: экспорт, очистка, переход.
+ *
+ * [opensScreen] (2.9.38, обзор Б21): строка открывает экран внутри приложения
+ * («Правила номеров», «Быстрый набор», «Разрешения») — справа «›», как
+ * у карточек разделов. Было: переход выглядел так же, как действие на месте
+ * («Сохранить журнал», «Удалить всё»), и человек не знал, что нажатие
+ * уведёт его со страницы. Без «›» — действие на месте, окно или другое
+ * приложение (браузер, системные настройки).
+ *
+ * [onClick] = null — строка только со сведениями («Версия» не из Google Play).
+ */
 @Composable
 fun SettingsActionRow(
     title: String,
     summary: String?,
     dangerous: Boolean = false,
     icon: ImageVector? = null,
-    onClick: () -> Unit
+    opensScreen: Boolean = false,
+    onClick: (() -> Unit)?
 ) {
     OgnelissListRow(
         headline = title,
         supporting = summary,
         // У разрушительного действия и значок красный — как заголовок
         leading = icon?.let { { SettingLeadingIcon(it, if (dangerous) BlockRed else null) } },
+        trailing = if (opensScreen) {
+            { Icon(OgnelissIcons.KeyboardArrowRight, contentDescription = null) }
+        } else {
+            null
+        },
         // Красный у разрушительных действий — тот же цвет, что
         // у блокировки: разбор в Color.kt
         headlineColor = if (dangerous) BlockRed else null,
         onClick = onClick,
-        modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button }
+        modifier = if (onClick != null) {
+            Modifier.semantics(mergeDescendants = true) { role = Role.Button }
+        } else {
+            Modifier.semantics(mergeDescendants = true) {}
+        }
     )
 }
 
@@ -259,12 +280,10 @@ fun DangerousSettingDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(); onDismiss() }) {
-                Text(confirmText)
-            }
+            DialogConfirmButton(confirmText, onClick = { onConfirm(); onDismiss() })
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         }
     )
 }

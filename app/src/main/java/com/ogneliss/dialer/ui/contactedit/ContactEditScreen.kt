@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.contactedit
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import android.graphics.BitmapFactory
 import android.provider.ContactsContract.CommonDataKinds.Email
@@ -280,12 +282,10 @@ fun ContactEditScreen(
             title = stringResource(R.string.contact_edit_discard_title),
             content = { Text(stringResource(R.string.contact_edit_discard_text)) },
             confirmButton = {
-                TextButton(onClick = { confirmDiscard = false; onClose() }) {
-                    Text(stringResource(R.string.contact_edit_discard), color = MaterialTheme.colorScheme.error)
-                }
+                DialogConfirmButton(stringResource(R.string.contact_edit_discard), onClick = { confirmDiscard = false; onClose() }, destructive = true)
             },
             dismissButton = {
-                TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.contact_edit_keep_editing)) }
+                DialogTextButton(stringResource(R.string.contact_edit_keep_editing), onClick = { confirmDiscard = false })
             }
         )
     }

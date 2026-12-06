@@ -10,7 +10,6 @@
     <string name="a11y_expand_category">Открыть раздел %1$s</string>
     <string name="a11y_setting_off">Выключено</string>
     <string name="a11y_setting_on">Включено</string>
-    <string name="about_licenses_hint">Компоненты с открытым исходным кодом</string>
     <string name="about_no_internet">У Ogneliss нет разрешения на доступ в интернет. Это можно проверить самостоятельно в свойствах установленного приложения — журнал вызовов, контакты и заметки остаются на этом устройстве.</string>
     <string name="action_add_contact">В контакты</string>
     <string name="action_block">Заблокировать номер</string>
@@ -153,8 +152,8 @@
     <string name="quick_reply_meeting">На совещании</string>
     <string name="reminder_title">Перезвонить: %1$s</string>
     <string name="rule_add">Добавить</string>
-    <string name="rule_add_allow">Всегда пропускать</string>
-    <string name="rule_add_block">Всегда блокировать</string>
+    <string name="rule_add_allow">Пропускать</string>
+    <string name="rule_add_block">Блокировать</string>
     <string name="rule_comment">Пометка (необязательно)</string>
     <string name="rule_comment_hint">Холодные обзвоны, курьер, поликлиника…</string>
     <string name="rule_number_or_mask">Номер или шаблон</string>
@@ -1252,4 +1251,9 @@
     <string name="keywords_dialpad_height">клавиатура, набор, высота, размер, клавиши, выше, ниже</string>
     <string name="faq_q_call_bubble">Как вернуться к разговору из другого приложения?</string>
     <string name="faq_a_call_bubble">Во время разговора поверх других приложений остаётся круглая кнопка с таймером: касание возвращает к вызову, а перетащив, её можно отодвинуть. Ей нужно разрешение «Поверх других приложений» — включение пункта %1$s открывает системную страницу, где его выдают. Без разрешения вернуться можно через уведомление вызова. Пока телефон только звонит и когда открыто само приложение, кнопки нет.</string>
+    <string name="rule_time_from">С</string>
+    <string name="rule_time_to">До</string>
+    <string name="clock_mode_input">Ввести время цифрами</string>
+    <string name="clock_mode_dial">Выбрать время на циферблате</string>
+    <string name="permission_state_missing">Не выдано</string>
 </resources>

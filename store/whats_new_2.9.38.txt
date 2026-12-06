@@ -1,0 +1,162 @@
+<ru-RU>
+• Поиск в настройках: клавиатура сразу, «ё» = «е», найденное — жирным.
+• «›» у пунктов, которые открывают экран; одно «О приложении»; в «Разрешениях» нажимается вся строка.
+• Открытый раздел на панели — залитым значком.
+• Жест «Назад»: «Меню» и клавиатура уменьшаются за пальцем (Android 14+).
+</ru-RU>
+<ar>
+• البحث في الإعدادات: تظهر لوحة المفاتيح فورًا، والنتائج بخط عريض.
+• «›» بجانب العناصر التي تفتح شاشة؛ «حول التطبيق» واحدة؛ في «الأذونات» يُلمس السطر كله.
+• القسم المفتوح في الشريط بأيقونة ممتلئة.
+• إيماءة «رجوع»: «القائمة» ولوحة الأرقام تتقلصان مع الإصبع (Android 14+).
+</ar>
+<cs-CZ>
+• Hledání v nastavení: klávesnice hned, nalezené tučně.
+• „›“ u položek, které otevírají obrazovku; jedno „O aplikaci“; v „Oprávněních“ se dotýká celý řádek.
+• Otevřená sekce na panelu má vyplněnou ikonu.
+• Gesto Zpět: „Menu“ a klávesnice se zmenšují za prstem (Android 14+).
+</cs-CZ>
+<da-DK>
+• Søgning i indstillinger: tastaturet åbner straks, fund vises med fed.
+• "›" ved punkter, der åbner en skærm; én "Om appen"; i "Tilladelser" kan hele rækken trykkes.
+• Den åbne sektion på panelet har et udfyldt ikon.
+• Tilbage-bevægelse: "Menu" og tastaturet skrumper med fingeren (Android 14+).
+</da-DK>
+<de-DE>
+• Suche in den Einstellungen: Tastatur sofort, Treffer fett.
+• „›“ bei Einträgen, die einen Bildschirm öffnen; ein „Über die App“; bei „Berechtigungen“ ist die ganze Zeile antippbar.
+• Geöffneter Bereich in der Leiste mit gefülltem Symbol.
+• Zurück-Geste: „Menü“ und Wähltastatur schrumpfen mit dem Finger (Android 14+).
+</de-DE>
+<en-US>
+• Settings search: keyboard opens right away, matches in bold.
+• "›" on items that open a screen; a single "About"; in "Permissions" the whole row is tappable.
+• The open section on the bar has a filled icon.
+• Back gesture: "Menu" and the dialpad shrink with your finger (Android 14+).
+</en-US>
+<es-ES>
+• Búsqueda en ajustes: el teclado se abre al instante y lo encontrado va en negrita.
+• «›» en las opciones que abren una pantalla; un solo «Acerca de»; en «Permisos» se toca toda la fila.
+• La sección abierta en la barra tiene el icono relleno.
+• Gesto Atrás: «Menú» y el teclado se encogen con el dedo (Android 14+).
+</es-ES>
+<fi-FI>
+• Asetusten haku: näppäimistö heti, osumat lihavoituina.
+• ”›” kohdissa, jotka avaavat näkymän; yksi ”Tietoja”; ”Käyttöoikeuksissa” koko rivi on kosketettava.
+• Avoin osio palkissa näkyy täytettynä kuvakkeena.
+• Takaisin-ele: ”Valikko” ja näppäimistö pienenevät sormen mukana (Android 14+).
+</fi-FI>
+<fr-FR>
+• Recherche dans les réglages : clavier immédiat, résultats en gras.
+• « › » sur les éléments qui ouvrent un écran ; un seul « À propos » ; dans « Autorisations », toute la ligne est cliquable.
+• La section ouverte de la barre a une icône pleine.
+• Geste Retour : « Menu » et le clavier rétrécissent sous le doigt (Android 14+).
+</fr-FR>
+<hi-IN>
+• सेटिंग में खोज: कीबोर्ड तुरंत खुलता है, मिला हुआ बोल्ड में।
+• स्क्रीन खोलने वाले आइटम पर «›»; एक ही «ऐप के बारे में»; «अनुमतियाँ» में पूरी पंक्ति टैप होती है।
+• पैनल पर खुला अनुभाग भरे आइकन से।
+• वापस जेस्चर: «मेनू» और कीपैड उंगली के साथ छोटे होते हैं (Android 14+)।
+</hi-IN>
+<hu-HU>
+• Keresés a beállításokban: azonnal nyílik a billentyűzet, a találat félkövér.
+• „›” a képernyőt nyitó elemeknél; egyetlen „Névjegy”; az „Engedélyek” között az egész sor koppintható.
+• A panelen a megnyitott rész kitöltött ikonnal látszik.
+• Vissza kézmozdulat: a „Menü” és a billentyűzet az ujjal együtt zsugorodik (Android 14+).
+</hu-HU>
+<id>
+• Pencarian di setelan: keyboard langsung muncul, hasil dicetak tebal.
+• "›" pada item yang membuka layar; satu "Tentang"; di "Izin" seluruh baris bisa disentuh.
+• Bagian yang terbuka di panel memakai ikon terisi.
+• Gestur Kembali: "Menu" dan papan tombol mengecil mengikuti jari (Android 14+).
+</id>
+<it-IT>
+• Ricerca nelle impostazioni: tastiera subito, risultati in grassetto.
+• «›» sulle voci che aprono una schermata; un solo «Informazioni»; in «Autorizzazioni» si tocca tutta la riga.
+• La sezione aperta nella barra ha l'icona piena.
+• Gesto Indietro: «Menu» e tastierino si rimpiccioliscono col dito (Android 14+).
+</it-IT>
+<iw-IL>
+• חיפוש בהגדרות: המקלדת נפתחת מיד, התוצאות מודגשות.
+• „›” ליד פריטים שפותחים מסך; „אודות” אחד; ב„הרשאות” כל השורה לחיצה.
+• המקטע הפתוח בסרגל מסומן בסמל מלא.
+• מחוות „חזרה”: „תפריט” ולוח המקשים מתכווצים עם האצבע (Android 14+).
+</iw-IL>
+<ja-JP>
+• 設定の検索：すぐにキーボードが開き、一致部分は太字。
+• 画面を開く項目に「›」、「アプリについて」は 1 つに、「権限」は行全体をタップ可能。
+• パネルで開いているセクションは塗りつぶしアイコン。
+• 「戻る」ジェスチャー：「メニュー」とダイヤルパッドが指に合わせて縮小（Android 14 以降）。
+</ja-JP>
+<ko-KR>
+• 설정 검색: 키보드가 바로 열리고 찾은 부분은 굵게.
+• 화면을 여는 항목에 '›', '앱 정보'는 하나로, '권한'은 행 전체를 탭.
+• 패널에서 열린 섹션은 채워진 아이콘.
+• 뒤로 제스처: '메뉴'와 키패드가 손가락을 따라 작아짐(Android 14 이상).
+</ko-KR>
+<nl-NL>
+• Zoeken in instellingen: toetsenbord direct, gevonden tekst vet.
+• "›" bij items die een scherm openen; één "Over"; bij "Rechten" is de hele rij aantikbaar.
+• De open sectie op de balk heeft een gevuld pictogram.
+• Terug-gebaar: "Menu" en het toetsenblok krimpen mee met je vinger (Android 14+).
+</nl-NL>
+<no-NO>
+• Søk i innstillinger: tastaturet åpnes med en gang, treff i fet skrift.
+• «›» ved punkter som åpner en skjerm; én «Om appen»; i «Tillatelser» kan hele raden trykkes.
+• Den åpne delen på panelet har fylt ikon.
+• Tilbake-bevegelse: «Meny» og tastaturet krymper med fingeren (Android 14+).
+</no-NO>
+<pl-PL>
+• Wyszukiwanie w ustawieniach: klawiatura od razu, znalezione pogrubione.
+• „›” przy pozycjach, które otwierają ekran; jedno „O aplikacji”; w „Uprawnieniach” dotyka się cały wiersz.
+• Otwarta sekcja na pasku ma wypełnioną ikonę.
+• Gest Wstecz: „Menu” i klawiatura zmniejszają się za palcem (Android 14+).
+</pl-PL>
+<pt-BR>
+• Busca nas configurações: teclado na hora, resultado em negrito.
+• "›" nos itens que abrem uma tela; um só "Sobre"; em "Permissões" a linha inteira é tocável.
+• A seção aberta na barra tem ícone preenchido.
+• Gesto Voltar: "Menu" e o teclado encolhem com o dedo (Android 14+).
+</pt-BR>
+<ro>
+• Căutare în setări: tastatura apare imediat, rezultatele îngroșat.
+• „›” la elementele care deschid un ecran; un singur „Despre”; în „Permisiuni” se atinge tot rândul.
+• Secțiunea deschisă din bară are pictograma plină.
+• Gestul Înapoi: „Meniu” și tastatura se micșorează după deget (Android 14+).
+</ro>
+<sk>
+• Hľadanie v nastaveniach: klávesnica hneď, nájdené tučne.
+• „›“ pri položkách, ktoré otvárajú obrazovku; jedno „O aplikácii“; v „Povoleniach“ sa dotýka celý riadok.
+• Otvorená sekcia na paneli má vyplnenú ikonu.
+• Gesto Späť: „Menu“ a klávesnica sa zmenšujú za prstom (Android 14+).
+</sk>
+<sv-SE>
+• Sök i inställningar: tangentbordet öppnas direkt, träffar i fetstil.
+• ”›” vid poster som öppnar en skärm; ett enda ”Om appen”; i ”Behörigheter” är hela raden tryckbar.
+• Den öppna sektionen i fältet har fylld ikon.
+• Tillbaka-gest: ”Meny” och knappsatsen krymper med fingret (Android 14+).
+</sv-SE>
+<th>
+• ค้นหาในการตั้งค่า: แป้นพิมพ์เปิดทันที คำที่พบเป็นตัวหนา
+• "›" ที่รายการซึ่งเปิดหน้าจอ; "เกี่ยวกับ" เหลือหนึ่งเดียว; ใน "สิทธิ์" แตะได้ทั้งแถว
+• ส่วนที่เปิดอยู่บนแถบใช้ไอคอนแบบเติมสี
+• ท่าทาง "กลับ": "เมนู" และแป้นกดหดตามนิ้ว (Android 14 ขึ้นไป)
+</th>
+<tr-TR>
+• Ayarlarda arama: klavye hemen açılır, bulunanlar kalın.
+• Ekran açan öğelerde "›"; tek bir "Hakkında"; "İzinler"de satırın tamamına dokunulur.
+• Paneldeki açık bölüm dolu simgeyle gösterilir.
+• Geri hareketi: "Menü" ve tuş takımı parmakla birlikte küçülür (Android 14+).
+</tr-TR>
+<vi>
+• Tìm trong cài đặt: bàn phím mở ngay, kết quả in đậm.
+• "›" ở mục mở màn hình; chỉ một "Giới thiệu"; trong "Quyền" chạm được cả hàng.
+• Mục đang mở trên thanh có biểu tượng tô đầy.
+• Cử chỉ Quay lại: "Menu" và bàn phím số thu nhỏ theo ngón tay (Android 14+).
+</vi>
+<zh-CN>
+• 设置搜索：键盘立即弹出，匹配内容加粗。
+• 会打开新页面的项目带“›”；只保留一个“关于”；“权限”中整行可点按。
+• 面板上当前打开的版块显示为实心图标。
+• 返回手势：“菜单”和拨号键盘随手指缩小（Android 14 及以上）。
+</zh-CN>

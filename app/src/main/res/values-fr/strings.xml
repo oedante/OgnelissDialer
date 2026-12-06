@@ -20,7 +20,6 @@
     <string name="a11y_expand_category">Ouvrir la section %1$s</string>
     <string name="a11y_setting_off">Désactivé</string>
     <string name="a11y_setting_on">Activé</string>
-    <string name="about_licenses_hint">Composants open source utilisés dans l’application</string>
     <string name="about_no_internet">Ogneliss n’a pas l’autorisation d’accès à Internet. Vous pouvez le vérifier vous-même dans les détails de l’application installée — votre journal d’appels, vos contacts et vos notes restent sur cet appareil.</string>
     <string name="action_add_contact">Ajouter aux contacts</string>
     <string name="action_block">Bloquer le numéro</string>
@@ -163,8 +162,8 @@
     <string name="quick_reply_meeting">En réunion</string>
     <string name="reminder_title">Rappeler : %1$s</string>
     <string name="rule_add">Ajouter</string>
-    <string name="rule_add_allow">Toujours autoriser</string>
-    <string name="rule_add_block">Toujours bloquer</string>
+    <string name="rule_add_allow">Autoriser</string>
+    <string name="rule_add_block">Bloquer</string>
     <string name="rule_comment">Note (facultatif)</string>
     <string name="rule_comment_hint">Démarchage, livreur, cabinet médical…</string>
     <string name="rule_number_or_mask">Numéro ou modèle</string>
@@ -1241,4 +1240,9 @@
     <string name="keywords_dialpad_height">clavier, pavé numérique, hauteur, taille, touches, plus haut, plus bas</string>
     <string name="faq_q_call_bubble">Comment revenir à l’appel depuis une autre app ?</string>
     <string name="faq_a_call_bubble">Pendant un appel, un bouton rond avec le minuteur reste par-dessus les autres apps : touchez-le pour revenir à l’appel, faites-le glisser pour le déplacer. Il faut l’autorisation « Afficher par-dessus d’autres applis » — activer %1$s ouvre la page système correspondante. Sans elle, passez par la notification d’appel. Le bouton n’apparaît pas tant que le téléphone sonne seulement, ni quand l’app elle-même est ouverte.</string>
+    <string name="rule_time_from">De</string>
+    <string name="rule_time_to">À</string>
+    <string name="clock_mode_input">Saisir l\'heure en chiffres</string>
+    <string name="clock_mode_dial">Choisir l\'heure sur le cadran</string>
+    <string name="permission_state_missing">Non accordée</string>
 </resources>

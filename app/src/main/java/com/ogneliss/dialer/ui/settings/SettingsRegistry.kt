@@ -1457,4 +1457,16 @@ object SettingsRegistry {
 
     /** Пункты, которым без Google Play некуда вести. */
     private val STORE_ONLY = setOf("rate_app")
+
+    /**
+     * Действия, которые открывают экран внутри приложения (2.9.38, обзор Б21):
+     * у их строки справа «›». Остальные действия делают дело на месте,
+     * открывают окно или другое приложение — без «›».
+     * Тест SettingsRegistryTest: каждый ключ — действие из реестра.
+     */
+    val OPENS_SCREEN: Set<String> = setOf(
+        "block_list", "spam_overview", "speed_dial", "sms_folders", "panel_slots",
+        "stats", "swipe_tuning", "sim_rules", "spam_sim2", "pinned",
+        "external_lookup", "permissions", "fake_call_number"
+    )
 }

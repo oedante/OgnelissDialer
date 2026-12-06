@@ -1,10 +1,10 @@
 package com.ogneliss.dialer.call
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import android.telecom.Call
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -64,7 +64,7 @@ internal fun SimSelectDialog(call: Call, simRepo: SimRepository) {
         title = stringResource(R.string.sim_chooser_title),
         confirmButton = {
             // Отмена выбора — отмена вызова: без SIM ему некуда идти
-            TextButton(onClick = { call.disconnect() }) { Text(stringResource(R.string.nav_cancel)) }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = { call.disconnect() })
         }
     ) {
         if (options.isNotEmpty()) {
@@ -92,14 +92,10 @@ internal fun PostDialDialog(wait: CallManager.PostDialWait) {
         onDismissRequest = {},
         title = stringResource(R.string.incall_postdial_title),
         confirmButton = {
-            TextButton(onClick = { CallManager.continuePostDial(true) }) {
-                Text(stringResource(R.string.incall_postdial_send, wait.remaining))
-            }
+            DialogConfirmButton(stringResource(R.string.incall_postdial_send, wait.remaining), onClick = { CallManager.continuePostDial(true) })
         },
         dismissButton = {
-            TextButton(onClick = { CallManager.continuePostDial(false) }) {
-                Text(stringResource(R.string.nav_cancel))
-            }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = { CallManager.continuePostDial(false) })
         }
     ) {}
 }

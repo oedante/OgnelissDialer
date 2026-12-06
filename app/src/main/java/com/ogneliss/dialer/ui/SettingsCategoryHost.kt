@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.ogneliss.dialer.ui.screens.LegalDocument
 import com.ogneliss.dialer.ui.screens.SettingsCategoryScreen
 import com.ogneliss.dialer.ui.screens.SettingReveal
 import com.ogneliss.dialer.ui.settings.SettingsCategory
@@ -242,26 +243,32 @@ private fun runSettingAction(
          * из приложения. Без сети человек всё
          * равно должен их прочитать.
          */
+        /*
+         * 2.9.38 (обзор Б22): запасной путь — сразу встроенный текст того же
+         * документа. Было — второй экран «О приложении» со своим списком,
+         * где документ надо было искать ещё раз.
+         */
         "privacy" -> openDocument(
             context, com.ogneliss.dialer.util.AppLinks.PRIVACY
-        ) { nav.navigate("about") }
+        ) { nav.navigate("legal/${LegalDocument.PRIVACY.name}") }
 
         "terms" -> openDocument(
             context, com.ogneliss.dialer.util.AppLinks.TERMS
-        ) { nav.navigate("about") }
+        ) { nav.navigate("legal/${LegalDocument.TERMS.name}") }
 
         // Лицензия Apache 2.0 и исходный код (1.5.7)
         "license" -> openDocument(
             context, com.ogneliss.dialer.util.AppLinks.LICENSE
-        ) { nav.navigate("about") }
+        ) { nav.navigate("legal/${LegalDocument.LICENSE.name}") }
 
+        // Без браузера — текст лицензии: в нём адрес исходного кода
         "source_code" -> openDocument(
             context, com.ogneliss.dialer.util.AppLinks.SOURCE_CODE
-        ) { nav.navigate("about") }
+        ) { nav.navigate("legal/${LegalDocument.LICENSE.name}") }
 
         "licenses" -> openDocument(
             context, com.ogneliss.dialer.util.AppLinks.LICENSES
-        ) { nav.navigate("about") }
+        ) { nav.navigate("legal/${LegalDocument.LICENSES.name}") }
 
         /*
          * «Версия» ведёт в магазин.
@@ -270,10 +277,9 @@ private fun runSettingAction(
          * пункта, а нажимают на него обычно
          * за обновлением или чтобы оставить отзыв.
          *
-         * Если Google Play на устройстве нет
-         * (а его нет на части прошивок), открывается
-         * прежний экран «О приложении» —
-         * openDocument сам вызовет запасной путь.
+         * Не из Google Play — строка только со
+         * сведениями (2.9.38, SettingsCategoryScreen):
+         * второго экрана «О приложении» больше нет.
          */
         /*
          * Выбор «звонящего» — тот же экран,
@@ -288,25 +294,15 @@ private fun runSettingAction(
          * 2.1.0: магазин — только у установленного из Google Play
          * (InstallSource). «Оценить» без него не показывается вовсе
          * (SettingsRegistry.shown); было — сообщение «Google Play
-         * недоступен». «Версия» без магазина — сразу «О приложении».
+         * недоступен». «Версия» без магазина — строка без нажатия (2.9.38).
+         * Магазин не открылся (нет ни Google Play, ни браузера) — молча:
+         * номер версии и так в подписи.
          */
-        "rate_app" -> openDocument(
+        "rate_app", "version" -> openDocument(
             context,
             "https://play.google.com/store/apps/details" +
                 "?id=com.ogneliss.dialer"
-        ) { nav.navigate("about") }
-
-        "version" -> {
-            if (com.ogneliss.dialer.util.InstallSource.isGooglePlay(context)) {
-                openDocument(
-                    context,
-                    "https://play.google.com/store/apps/details" +
-                        "?id=com.ogneliss.dialer"
-                ) { nav.navigate("about") }
-            } else {
-                nav.navigate("about")
-            }
-        }
+        ) {}
 
         else -> vm.handleSettingsAction(key)
     }
@@ -369,7 +365,7 @@ internal fun handleFaqLink(
         // Лицензия — встроенным текстом: ответ не должен уводить на сайт
         is FaqLink.Document -> nav.navigate("legal/${link.document.name}")
         FaqLink.SourceCode -> openDocument(context, com.ogneliss.dialer.util.AppLinks.SOURCE_CODE) {
-            nav.navigate("about")
+            nav.navigate("legal/${LegalDocument.LICENSE.name}")
         }
         FaqLink.Mail -> vm.openEmail(com.ogneliss.dialer.util.AppLinks.SUPPORT_EMAIL)
     }

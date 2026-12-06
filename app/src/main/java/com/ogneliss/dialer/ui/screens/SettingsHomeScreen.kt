@@ -15,6 +15,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.ogneliss.dialer.util.TextFold
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.components.OgnelissListRow
@@ -72,15 +76,20 @@ fun SettingsHomeScreen(
         val summary = entry.summaryRes?.let { stringResource(it) }.orEmpty()
         val keywords = entry.keywordsRes?.let { stringResource(it) }.orEmpty()
         val category = stringResource(entry.category.titleRes)
-        entry to "$title $summary $keywords $category".lowercase()
+        entry to "$title $summary $keywords $category"
     }
 
     val index = remember(indexEntries) { indexEntries.toMap() }
 
+    /*
+     * Сравнение — TextFold (2.9.37, обзор окон Б20): без регистра и с «ё» = «е», как поиск
+     * в журнале и контактах. Было lowercase() и contains: «уведомлен» находил, а «звонок
+     * с ещё одной» по «еще» — нет.
+     */
     val results = remember(query, index) {
-        val q = query.trim().lowercase()
+        val q = query.trim()
         if (q.length < 2) emptyList()
-        else index.filter { (_, text) -> text.contains(q) }.keys.toList()
+        else index.filter { (_, text) -> TextFold.contains(text, q) }.keys.toList()
     }
 
     /*
@@ -92,18 +101,25 @@ fun SettingsHomeScreen(
      * «Вопросы и ответы». По словам «помощь», «вопросы» находится сам экран.
      */
     val faqIndex = Faq.items.map { faq ->
-        faq to "${stringResource(faq.question)} ${faqAnswerText(faq)}".lowercase()
+        faq to "${stringResource(faq.question)} ${faqAnswerText(faq)}"
     }
-    val faqScreenText = "${stringResource(R.string.faq_title)} ${stringResource(R.string.faq_keywords)}".lowercase()
+    val faqScreenText = "${stringResource(R.string.faq_title)} ${stringResource(R.string.faq_keywords)}"
     val faqResults = remember(query, faqIndex) {
-        val q = query.trim().lowercase()
+        val q = query.trim()
         if (q.length < 2) emptyList()
-        else faqIndex.filter { (_, text) -> text.contains(q) }.map { it.first }
+        else faqIndex.filter { (_, text) -> TextFold.contains(text, q) }.map { it.first }
     }
     val faqScreenFound = remember(query, faqScreenText) {
-        val q = query.trim().lowercase()
-        q.length >= 2 && faqScreenText.contains(q)
+        val q = query.trim()
+        q.length >= 2 && TextFold.contains(faqScreenText, q)
     }
+
+    /*
+     * Клавиатура — сразу (2.9.37, Б20): касание лупы и есть просьба искать. Было: поле
+     * появлялось в шапке, но без фокуса, и его приходилось нажимать второй раз.
+     */
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(searching) { if (searching) searchFocus.requestFocus() }
 
     /*
      * Каркас — общий (2.7.0): было своё Scaffold + TopAppBar, и шапка
@@ -129,7 +145,7 @@ fun SettingsHomeScreen(
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                             imeAction = ImeAction.Search
                         ),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().focusRequester(searchFocus)
                     )
                 }
             } else null,
@@ -164,8 +180,9 @@ fun SettingsHomeScreen(
                         item { Spacer(Modifier.height(Space.s)) }
                         itemsIndexed(results, key = { _, e -> e.id }) { index, entry ->
                             GroupedRow(GroupPosition.of(index, results.size), dividerStart = Space.l) {
-                                OgnelissListRow(
-                                    headline = stringResource(entry.titleRes),
+                                FoundRow(
+                                    title = stringResource(entry.titleRes),
+                                    query = query,
                                     // Показываем, в какой категории лежит настройка —
                                     // иначе пользователь найдёт её, но не запомнит где.
                                     // 2.8.6: дополнительная — «Расширенные настройки · раздел»
@@ -195,8 +212,9 @@ fun SettingsHomeScreen(
                                         if (index > 0 || faqScreenFound) {
                                             RowDivider(Modifier.padding(start = 56.dp))
                                         }
-                                        OgnelissListRow(
-                                            headline = stringResource(faq.question),
+                                        FoundRow(
+                                            title = stringResource(faq.question),
+                                            query = query,
                                             leading = { Icon(OgnelissIcons.Help, contentDescription = null) },
                                             onClick = { onOpenFaq(faq.id) }
                                         )
@@ -308,3 +326,33 @@ internal val HOME_GROUPS: List<Pair<Int?, List<SettingsCategory>>> = listOf(
         SettingsCategory.ADVANCED
     )
 )
+
+/**
+ * Найденная настройка или вопрос (2.9.37, обзор окон Б20): совпавшая часть названия — жирным,
+ * как найденное в журнале и контактах (HighlightedName, TextFold: без регистра, «ё» = «е»).
+ * Нашлось по описанию или ключевым словам — название без выделения. Запрос из одних цифр
+ * не выделяется: HighlightedName понял бы его как набор T9 и выделил бы буквы невпопад.
+ * Название — до двух строк: вопрос из «Вопросов и ответов» длиннее пункта настроек.
+ */
+@Composable
+private fun FoundRow(
+    title: String,
+    query: String,
+    onClick: () -> Unit,
+    supporting: String? = null,
+    leading: (@Composable () -> Unit)? = null
+) {
+    val q = query.trim()
+    com.ogneliss.dialer.ui.components.OgnelissRowLayout(
+        headline = {
+            com.ogneliss.dialer.ui.components.HighlightedName(
+                title,
+                query = if (TextFold.isTextQuery(q)) q else "",
+                maxLines = 2
+            )
+        },
+        supporting = supporting?.let { { Text(it) } },
+        leading = leading,
+        modifier = Modifier.clickable(onClick = onClick)
+    )
+}

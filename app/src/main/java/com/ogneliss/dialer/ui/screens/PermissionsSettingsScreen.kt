@@ -3,6 +3,7 @@ package com.ogneliss.dialer.ui.screens
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -10,6 +11,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.components.GroupPosition
@@ -233,6 +237,12 @@ private enum class Status { GRANTED, MISSING, UNKNOWN }
 /**
  * Строка: отметка состояния, название и кнопка. Выдано — кнопки нет;
  * проверить нельзя (автозапуск, vivo) — кнопка всегда, без отметки.
+ *
+ * 2.9.38 (обзор Б21): нажимается вся строка, а не только слово «Выдать»
+ * справа — в него попадали со второго раза, особенно одной рукой. Справа
+ * осталась подпись действия цветом акцента: видно, что строка делает.
+ * TalkBack читает строку одним целым: название, состояние («Выдано»,
+ * «Не выдано»; было — отметка без слов у невыданного) и действие.
  */
 @Composable
 private fun PermissionRow(
@@ -243,12 +253,18 @@ private fun PermissionRow(
     action: String,
     onAction: () -> Unit
 ) {
+    val state = when (status) {
+        Status.GRANTED -> stringResource(R.string.wizard_granted)
+        Status.MISSING -> stringResource(R.string.permission_state_missing)
+        Status.UNKNOWN, null -> null
+    }
+    val clickable = status != Status.GRANTED
     ListItem(
         leadingContent = {
             when (status) {
                 Status.GRANTED -> Icon(
                     OgnelissIcons.CheckCircle,
-                    contentDescription = stringResource(R.string.wizard_granted),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Status.MISSING, Status.UNKNOWN -> Icon(
@@ -263,10 +279,25 @@ private fun PermissionRow(
         },
         headlineContent = { Text(title) },
         trailingContent = {
-            if (status != Status.GRANTED) {
-                TextButton(onClick = onAction) { Text(action) }
+            if (clickable) {
+                Text(
+                    action,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         },
-        modifier = Modifier.heightIn(min = Dimens.MIN_TOUCH_TARGET)
+        modifier = Modifier
+            .heightIn(min = Dimens.MIN_TOUCH_TARGET)
+            .then(
+                if (clickable) {
+                    Modifier.clickable(onClickLabel = action, role = Role.Button, onClick = onAction)
+                } else {
+                    Modifier
+                }
+            )
+            .semantics(mergeDescendants = true) {
+                if (state != null) stateDescription = state
+            }
     )
 }

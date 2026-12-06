@@ -3,7 +3,6 @@ package com.ogneliss.dialer.ui.components
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -39,12 +38,10 @@ fun RoleHelpDialog(help: RoleAccess.Help, onDismiss: () -> Unit) {
         title = stringResource(R.string.role_restricted_title),
         content = { Text(stringResource(R.string.role_restricted_text)) },
         confirmButton = {
-            TextButton(onClick = {
+            DialogConfirmButton(stringResource(R.string.role_restricted_open), onClick = {
                 onDismiss()
                 RoleAccess.openAppInfo(context)
-            }) {
-                Text(stringResource(R.string.role_restricted_open))
-            }
+            })
         }
     )
 }

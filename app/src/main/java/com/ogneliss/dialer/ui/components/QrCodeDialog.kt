@@ -78,9 +78,7 @@ fun QrCodeDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.nav_close))
-            }
+            DialogTextButton(stringResource(R.string.nav_close), onClick = onDismiss)
         }
     )
 }

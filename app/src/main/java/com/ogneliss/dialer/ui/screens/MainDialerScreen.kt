@@ -621,19 +621,25 @@ fun MainDialerScreen(
     }
 
 
-    BackHandler(
-        enabled = selection.isActive || searching || state.query.isNotEmpty() || dialpadExpanded
-    ) {
+    val listBack = selection.isActive || searching || state.query.isNotEmpty()
+    BackHandler(enabled = listBack) {
         when {
             selection.isActive -> selection.clear()
             // 2.9.26: поиск — одним нажатием, вместе с запросом (closeSearch), как в контактах
             searching -> closeSearch()
             // Сначала очищаем набранное, потом закрываем клавиатуру:
             // два нажатия «назад» вместо одного, зато шаги обратимы
-            state.query.isNotEmpty() -> vm.onQueryChange("")
-            else -> dialpadExpanded = false
+            else -> vm.onQueryChange("")
         }
     }
+    /*
+     * Клавиатура закрывается за пальцем (2.9.38, обзор Б3): последний шаг «Назад» —
+     * отдельным обработчиком с ходом жеста (rememberPredictiveBack). Условия
+     * не пересекаются с обработчиком выше, поэтому порядок объявления не важен.
+     */
+    val dialpadBack = com.ogneliss.dialer.ui.components.rememberPredictiveBack(
+        enabled = dialpadExpanded && !listBack
+    ) { dialpadExpanded = false }
 
 
 
@@ -707,6 +713,7 @@ fun MainDialerScreen(
             rail = rail,
             dialKeyHeight = keyHeight,
             expanded = dialpadExpanded,
+            dialpadBackProgress = dialpadBack,
             query = state.query,
             /*
              * Заметка о набранном номере.

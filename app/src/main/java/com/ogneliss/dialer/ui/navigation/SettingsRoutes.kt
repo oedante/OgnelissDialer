@@ -12,7 +12,6 @@ import com.ogneliss.dialer.ui.adaptive.LayoutMode
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import com.ogneliss.dialer.ui.screens.SettingReveal
 import com.ogneliss.dialer.ui.screens.SettingsHomeScreen
-import com.ogneliss.dialer.ui.screens.AboutScreen
 import com.ogneliss.dialer.ui.screens.PermissionsSettingsScreen
 import com.ogneliss.dialer.ui.screens.LegalDocument
 import com.ogneliss.dialer.ui.screens.LegalScreen
@@ -126,13 +125,6 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
             onRequestDefaultDialer = onRequestDefault,
             onOpenSystemSettings = onOpenSystemSettings,
             onBack = { nav.popBackStack() }
-        )
-    }
-
-    composable("about") {
-        AboutScreen(
-            onBack = { nav.popBackStack() },
-            onOpenLegal = { doc -> nav.navigate("legal/${doc.name}") }
         )
     }
 

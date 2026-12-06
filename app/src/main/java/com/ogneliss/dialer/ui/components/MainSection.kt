@@ -35,6 +35,25 @@ enum class MainSection(val route: String, @StringRes val labelRes: Int) {
         }
 
     /**
+     * Значок открытого раздела — залитый (2.9.38, обзор Б23). Было: открытый
+     * отличался только цветом и подложкой, а цвет различают не все (и не на
+     * всяком экране). Залитый значок — правило навигации Material: «где я»
+     * видно и без цвета. У «Журнала» залитого вида нет (значок — линия часов
+     * со стрелкой): его по-прежнему отмечают подложка и цвет.
+     */
+    val selectedIcon: ImageVector
+        get() = when (this) {
+            JOURNAL -> OgnelissIcons.History
+            MESSAGES -> OgnelissIcons.TextsmsFilled
+            CONTACTS -> OgnelissIcons.PersonFilled
+            NOTES -> OgnelissIcons.StickyNote2Filled
+            REMINDERS -> OgnelissIcons.AlarmFilled
+        }
+
+    /** Значок для места на панели: открытый раздел — залитым. */
+    fun icon(selected: Boolean): ImageVector = if (selected) selectedIcon else icon
+
+    /**
      * Соседний список — куда переключает касание кнопки: из журнала
      * в контакты, отовсюду остального — в журнал.
      */

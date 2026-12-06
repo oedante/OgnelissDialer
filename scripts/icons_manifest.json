@@ -24,6 +24,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "AlarmFilled": {
+  "symbol": "alarm",
+  "filled": true,
+  "autoMirror": false
+ },
  "Archive": {
   "symbol": "archive",
   "filled": false,
@@ -264,6 +269,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Keyboard": {
+  "symbol": "keyboard",
+  "filled": false,
+  "autoMirror": false
+ },
  "KeyboardArrowDown": {
   "symbol": "keyboard_arrow_down",
   "filled": false,
@@ -357,6 +367,11 @@
  "PersonAdd": {
   "symbol": "person_add",
   "filled": false,
+  "autoMirror": false
+ },
+ "PersonFilled": {
+  "symbol": "person",
+  "filled": true,
   "autoMirror": false
  },
  "PersonOff": {
@@ -499,6 +514,11 @@
   "filled": false,
   "autoMirror": true
  },
+ "StickyNote2Filled": {
+  "symbol": "sticky_note_2",
+  "filled": true,
+  "autoMirror": false
+ },
  "SwapCalls": {
   "symbol": "swap_calls",
   "filled": false,
@@ -522,6 +542,11 @@
  "Textsms": {
   "symbol": "sms",
   "filled": false,
+  "autoMirror": false
+ },
+ "TextsmsFilled": {
+  "symbol": "sms",
+  "filled": true,
   "autoMirror": false
  },
  "TouchApp": {

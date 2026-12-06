@@ -653,7 +653,6 @@ class ScreenGalleryTest {
 
     /** 2.7.5: экраны, которых в галерее не было. */
     private val screenShots: List<Shot> = listOf(
-        Shot("about") { _ -> com.ogneliss.dialer.ui.screens.AboutScreen(onBack = {}, onOpenLegal = {}) },
         Shot("external_lookup") { vm -> com.ogneliss.dialer.ui.screens.ExternalLookupScreen(vm = vm, onBack = {}) },
         Shot("legal_privacy") { _ -> com.ogneliss.dialer.ui.screens.LegalScreen(document = com.ogneliss.dialer.ui.screens.LegalDocument.PRIVACY, onBack = {}) },
         Shot("permissions") { _ -> com.ogneliss.dialer.ui.screens.PermissionsSettingsScreen(isDefaultDialer = false, onRequestDefaultDialer = { false }, onBack = {}) },
@@ -804,6 +803,20 @@ class ScreenGalleryTest {
         Shot("dialog_reminder_time", dialog = true) { _ ->
             com.ogneliss.dialer.ui.components.ReminderTimeDialog(
                 displayName = "Анна Смирнова", initialMillis = tomorrowMorning, onSave = {}, onDismiss = {}
+            )
+        },
+        // Часы (2.9.37, обзор окон Б19): циферблат и ввод цифрами — кнопка слева внизу
+        Shot("dialog_clock", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.ClockPickerDialog(
+                initialHour = 7, initialMinute = 5, onPick = { _, _ -> }, onDismiss = {}
+            )
+        },
+        Shot("dialog_clock_input", dialog = true, act = { _ ->
+            rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.clock_mode_input))[0].performClick()
+            settle(500)
+        }) { _ ->
+            com.ogneliss.dialer.ui.components.ClockPickerDialog(
+                initialHour = 7, initialMinute = 5, onPick = { _, _ -> }, onDismiss = {}
             )
         },
         Shot("dialog_post_call", dialog = true) { _ ->
@@ -987,7 +1000,8 @@ class ScreenGalleryTest {
         only = setOf(
             "journal", "contacts", "card_plain", "settings_home", "settings_calls", "notes", "contact_edit", "sheet_filters", "menu",
             // 2.7.5: журнал с записями, переписка, список SMS, окно с полями, «О приложении»
-            "sms_chat", "sms_list", "dialog_note", "about",
+            // 2.9.38: «О приложении» — раздел настроек (второй экран убран, Б22)
+            "sms_chat", "sms_list", "dialog_note", "settings_about", "settings_system",
             // 2.7.7: окно псевдозвонка — кнопки переносятся, «Закрыть» не столбиком
             "journal_fakecall", "journal_dialpad"
         )

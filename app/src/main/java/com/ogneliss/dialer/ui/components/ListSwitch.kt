@@ -143,7 +143,7 @@ internal fun ListSwitchButton(
                     .background(OgnelissTheme.surfaces.navIndicator),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(current.icon, contentDescription = null)
+                Icon(current.selectedIcon, contentDescription = null)
             }
             // Соседний — маленький кружок: туда переключает касание
             Box(
@@ -246,7 +246,7 @@ private fun SectionChip(section: MainSection, selected: Boolean, onClick: () -> 
                 .padding(start = Space.m, end = Space.l),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(section.icon, contentDescription = null)
+            Icon(section.icon(selected), contentDescription = null)
             Spacer(Modifier.width(Space.m))
             Text(
                 stringResource(section.labelRes),

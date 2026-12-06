@@ -7,6 +7,8 @@ package com.ogneliss.dialer.ui.screens
  * состояние приходит объектом State — тела перенесены без правок.
  */
 
+import com.ogneliss.dialer.ui.components.DialogConfirmButton
+import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,20 +54,13 @@ internal fun ClearLogConfirm(
             title = stringResource(R.string.log_clear_confirm_title),
             content = { Text(stringResource(R.string.log_clear_confirm_text)) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirmButton(stringResource(R.string.log_clear_confirm_action), onClick = {
                     confirmClearLog = false
                     vm.clearLog()
-                }) {
-                    Text(
-                        stringResource(R.string.log_clear_confirm_action),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+                }, destructive = true)
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearLog = false }) {
-                    Text(stringResource(R.string.nav_cancel))
-                }
+                DialogTextButton(stringResource(R.string.nav_cancel), onClick = { confirmClearLog = false })
             }
         )
     }
@@ -289,20 +284,16 @@ internal fun FakeCallSheet(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { fakeCallOpen = false }) {
-                    Text(stringResource(R.string.nav_close))
-                }
+                DialogTextButton(stringResource(R.string.nav_close), onClick = { fakeCallOpen = false })
             },
             dismissButton = {
                 // Отмена назначенного: пока он не сработал, его надо
                 // как-то снять, и другого места для этого нет
-                TextButton(onClick = {
+                DialogTextButton(stringResource(R.string.fake_call_cancel), onClick = {
                     FakeCall.cancel(context)
                     vm.forgetFakeCall()
                     fakeCallOpen = false
-                }) {
-                    Text(stringResource(R.string.fake_call_cancel))
-                }
+                })
             }
         )
     }
@@ -483,16 +474,14 @@ internal fun PreDialWarningDialog(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirmButton(stringResource(R.string.predial_call_anyway), onClick = {
                     pendingCall?.let { (number, slot) -> vm.callFromDialpad(number, slot) }
                     pendingWarning = null
                     pendingCall = null
-                }) { Text(stringResource(R.string.predial_call_anyway)) }
+                })
             },
             dismissButton = {
-                TextButton(onClick = { pendingWarning = null; pendingCall = null }) {
-                    Text(stringResource(R.string.nav_cancel))
-                }
+                DialogTextButton(stringResource(R.string.nav_cancel), onClick = { pendingWarning = null; pendingCall = null })
             }
         )
     }

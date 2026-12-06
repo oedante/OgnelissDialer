@@ -14,11 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +29,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.OgnelissTheme
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -163,12 +160,9 @@ internal fun CardButtons(
     ) {
         extra?.invoke(this)
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = onDismiss) { Text(dismissLabel) }
-        Button(
-            onClick = onConfirm,
-            enabled = confirmEnabled,
-            shape = OgnelissShapeTokens.callButton
-        ) { Text(confirmLabel) }
+        // Кнопки — общие для всех окон (2.9.37, обзор окон Б18, DialogButtons.kt)
+        DialogTextButton(dismissLabel, onClick = onDismiss)
+        DialogConfirmButton(confirmLabel, onClick = onConfirm, enabled = confirmEnabled)
     }
 }
 

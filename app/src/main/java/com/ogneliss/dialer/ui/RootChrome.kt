@@ -209,19 +209,19 @@ internal fun AppNavigationRail(
     onNavigate: (String) -> Unit
 ) {
     // 2.9.3: все разделы, как на нижней панели — «SMS» здесь не было с 2.0.0
-    val items = MainSection.entries.map { Triple(it.route, it.icon, it.labelRes) }
-
     NavigationRail(
         containerColor = PanelColors.panel()
     ) {
         Spacer(Modifier.weight(1f))
-        items.forEach { (route, icon, label) ->
+        MainSection.entries.forEach { section ->
+            val route = section.route
             val selected = currentRoute == route || currentRoute.startsWith("$route?")
             NavigationRailItem(
                 selected = selected,
                 onClick = { if (!selected) onNavigate(route) },
-                icon = { Icon(icon, contentDescription = null) },
-                label = { Text(stringResource(label)) }
+                // 2.9.38 (Б23): открытый раздел — залитым значком
+                icon = { Icon(section.icon(selected), contentDescription = null) },
+                label = { Text(stringResource(section.labelRes)) }
             )
         }
         Spacer(Modifier.weight(1f))

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,17 +55,10 @@ fun DeleteContactDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    stringResource(R.string.action_delete_contact),
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
+            DialogConfirmButton(stringResource(R.string.action_delete_contact), onClick = onConfirm, destructive = true)
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.nav_cancel))
-            }
+            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         }
     )
 }
