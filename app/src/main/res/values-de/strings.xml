@@ -1222,4 +1222,7 @@
     <string name="menu_add_own_number">Eigene Nummer hinzufügen</string>
     <string name="sms_not_sent">Nicht gesendet</string>
     <string name="contacts_books">Adressbücher</string>
+    <string name="settings_call_bubble">Anruftaste über Apps</string>
+    <string name="settings_call_bubble_text">Taste mit Timer über anderen Apps während eines Anrufs</string>
+    <string name="keywords_call_bubble">schwebend Blase Overlay über anderen Apps zurück zum Anruf Taste Timer</string>
 </resources>

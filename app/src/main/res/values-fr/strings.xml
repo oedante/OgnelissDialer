@@ -1222,4 +1222,7 @@
     <string name="menu_add_own_number">Ajouter votre numéro</string>
     <string name="sms_not_sent">Non envoyé</string>
     <string name="contacts_books">Carnets d’adresses</string>
+    <string name="settings_call_bubble">Bouton d’appel par-dessus les apps</string>
+    <string name="settings_call_bubble_text">Bouton avec minuteur par-dessus les autres apps pendant un appel</string>
+    <string name="keywords_call_bubble">flottant bulle superposition par-dessus autres apps retour appel bouton minuteur</string>
 </resources>

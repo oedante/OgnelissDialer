@@ -412,6 +412,8 @@ class InCallActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         IncomingScreen.onStarted()
+        // Экран вызова виден — кнопка поверх приложений не нужна (2.9.36, CallBubble)
+        CallBubble.screen(this, CallBubble.SCREEN_CALL, true)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -421,6 +423,7 @@ class InCallActivity : ComponentActivity() {
 
     override fun onStop() {
         IncomingScreen.onHidden(this)
+        CallBubble.screen(this, CallBubble.SCREEN_CALL, false)
         super.onStop()
     }
 

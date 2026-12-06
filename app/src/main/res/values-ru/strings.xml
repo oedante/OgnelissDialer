@@ -1233,4 +1233,7 @@
     <string name="menu_add_own_number">Добавить свой номер</string>
     <string name="sms_not_sent">Не отправлено</string>
     <string name="contacts_books">Адресные книги</string>
+    <string name="settings_call_bubble">Кнопка вызова поверх приложений</string>
+    <string name="settings_call_bubble_text">Кнопка с таймером поверх других приложений во время разговора</string>
+    <string name="keywords_call_bubble">плавающая кнопка пузырь поверх других приложений вернуться к вызову таймер</string>
 </resources>

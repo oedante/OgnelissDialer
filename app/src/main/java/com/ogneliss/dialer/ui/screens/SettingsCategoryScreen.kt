@@ -82,10 +82,19 @@ fun SettingsCategoryScreen(
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     val hasBattery = remember(allEntries) { allEntries.any { it.id == "battery" } }
     var batteryAllowed by remember { mutableStateOf(hasBattery && AppPermissions.isIgnoringBatteryOptimizations(ctx)) }
-    DisposableEffect(lifecycle, hasBattery) {
+    /*
+     * «Кнопка вызова поверх приложений» (2.9.36) включена только вместе с разрешением
+     * «Поверх других приложений»: без него кнопки нет, и пункт так и показан —
+     * выключенным. Включение ведёт в системное окно разрешения; вернулись —
+     * перечитываем, как «Работу в фоне».
+     */
+    val hasBubble = remember(allEntries) { allEntries.any { it.id == SwitchSetting.CALL_BUBBLE.key } }
+    var overlayAllowed by remember { mutableStateOf(hasBubble && AppPermissions.canDrawOverlays(ctx)) }
+    DisposableEffect(lifecycle, hasBattery, hasBubble) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (hasBattery && event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                batteryAllowed = AppPermissions.isIgnoringBatteryOptimizations(ctx)
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                if (hasBattery) batteryAllowed = AppPermissions.isIgnoringBatteryOptimizations(ctx)
+                if (hasBubble) overlayAllowed = AppPermissions.canDrawOverlays(ctx)
             }
         }
         lifecycle.addObserver(observer)
@@ -248,7 +257,8 @@ fun SettingsCategoryScreen(
                 ) {
                 when (val kind = entry.kind) {
                     is SettingKind.Switch -> {
-                        val checked = state.switchValue(kind.key)
+                        val needsOverlay = kind.setting == SwitchSetting.CALL_BUBBLE
+                        val checked = state.switchValue(kind.key) && (!needsOverlay || overlayAllowed)
                         SettingsSwitchRow(
                             title = title,
                             summary = summary,
@@ -259,7 +269,10 @@ fun SettingsCategoryScreen(
                         ) { newValue ->
                             // Подтверждение только при включении опасной настройки
                             if (newValue && entry.dangerous) pendingDangerous = entry
-                            else vm.setSwitch(kind.key, newValue)
+                            else {
+                                vm.setSwitch(kind.key, newValue)
+                                if (newValue && needsOverlay && !overlayAllowed) AppPermissions.requestOverlay(ctx)
+                            }
                         }
                     }
 

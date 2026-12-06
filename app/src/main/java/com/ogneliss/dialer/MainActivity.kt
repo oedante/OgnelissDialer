@@ -475,6 +475,20 @@ class MainActivity : ComponentActivity() {
     private var intentToken by mutableStateOf(0)
 
     /*
+     * 2.9.36: в приложении есть своя полоса «Вернуться к вызову» (RootScreen) —
+     * кнопка поверх приложений здесь лишняя и закрывала бы список (CallBubble).
+     */
+    override fun onStart() {
+        super.onStart()
+        com.ogneliss.dialer.call.CallBubble.screen(this, com.ogneliss.dialer.call.CallBubble.SCREEN_MAIN, true)
+    }
+
+    override fun onStop() {
+        com.ogneliss.dialer.call.CallBubble.screen(this, com.ogneliss.dialer.call.CallBubble.SCREEN_MAIN, false)
+        super.onStop()
+    }
+
+    /*
      * Открыли приложение — пропущенные увидены: счётчик на значке
      * и уведомление убираются (MissedCallsNotifier.clear).
      */

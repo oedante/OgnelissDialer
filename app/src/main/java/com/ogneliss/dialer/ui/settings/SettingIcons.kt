@@ -77,6 +77,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "widget_shape" -> OgnelissIcons.AddToHomeScreen
     // Вызовы
     "incoming_banner" -> OgnelissIcons.Notifications
+    "call_bubble" -> OgnelissIcons.Call
     "answer_mode" -> OgnelissIcons.TouchApp
     "swap_answer" -> OgnelissIcons.SwapCalls
     // 2.9.16: «Не поворачивать экран»

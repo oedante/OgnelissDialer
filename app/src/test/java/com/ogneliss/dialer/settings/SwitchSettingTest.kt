@@ -85,7 +85,11 @@ class SwitchSettingTest {
         // Плашку входящего — отдельно: умолчание зависит от прошивки (IncomingCallAccess)
         assertEquals("incoming_banner", SwitchSetting.INCOMING_BANNER.prefKey.name)
         // Новые после 2.9.13 — со своими умолчаниями
-        val added = mapOf("call_notification_number_type" to true, "lock_portrait" to false)
+        val added = mapOf(
+            "call_notification_number_type" to true, "lock_portrait" to false,
+            // 2.9.36: кнопка вызова поверх приложений (CallBubble)
+            "call_bubble" to true
+        )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15)
         listOf("merge_calls").forEach { assertEquals(it, null, SwitchSetting.of(it)) }

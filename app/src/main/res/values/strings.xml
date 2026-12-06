@@ -1252,4 +1252,7 @@
     <string name="menu_add_own_number">Add your number</string>
     <string name="sms_not_sent">Not sent</string>
     <string name="contacts_books">Address books</string>
+    <string name="settings_call_bubble">Call button over apps</string>
+    <string name="settings_call_bubble_text">A button with the timer over other apps during a call</string>
+    <string name="keywords_call_bubble">floating bubble overlay draw over other apps return to call button timer</string>
 </resources>

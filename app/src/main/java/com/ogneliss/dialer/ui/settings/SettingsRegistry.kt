@@ -597,6 +597,10 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_during_call
         ),
         /*
+         * Кнопка вызова поверх приложений (2.9.36; форум, oleg_p). Включена только
+         * вместе с разрешением «Поверх других приложений» — SettingsCategoryScreen.
+         */
+        /*
          * Входящий поверх приложений (2.1.0, вопрос пользователя 07.11.2026):
          * на весь экран (как было) или плашкой сверху, пока телефон
          * разблокирован. Разбор — OgnelissInCallService.
@@ -609,17 +613,31 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_during_call
         ),
         SettingEntry(
+            "call_bubble", SettingsCategory.CALLS,
+            R.string.settings_call_bubble, R.string.settings_call_bubble_text,
+            SettingKind.Switch(SwitchSetting.CALL_BUBBLE),
+            keywordsRes = R.string.keywords_call_bubble,
+            groupRes = R.string.settings_group_during_call
+        ),
+        SettingEntry(
             "smart_speaker", SettingsCategory.CALLS,
             R.string.settings_smart_speaker, R.string.settings_smart_speaker_text,
             SettingKind.Switch(SwitchSetting.SMART_SPEAKER),
             groupRes = R.string.settings_group_during_call,
             advanced = true
         ),
+        /*
+         * 2.9.36: в «Расширенные». В «Вызовах» встала «Кнопка вызова поверх
+         * приложений» (нужна всем, и разрешение для неё выдают в самом пункте),
+         * а основных пунктов в разделе не больше восьми. Гасить экран у уха —
+         * включено с первого дня, выключают его единицы.
+         */
         SettingEntry(
             "proximity_screen_off", SettingsCategory.CALLS,
             R.string.settings_proximity, R.string.settings_proximity_text,
             SettingKind.Switch(SwitchSetting.PROXIMITY_SCREEN_OFF),
-            groupRes = R.string.settings_group_during_call
+            groupRes = R.string.settings_group_during_call,
+            advanced = true
         ),
         SettingEntry(
             "post_call", SettingsCategory.CALLS,
