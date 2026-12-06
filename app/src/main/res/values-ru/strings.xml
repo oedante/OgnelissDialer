@@ -1232,4 +1232,5 @@
     <string name="incall_route_choose">Выбрать, куда идёт звук</string>
     <string name="menu_add_own_number">Добавить свой номер</string>
     <string name="sms_not_sent">Не отправлено</string>
+    <string name="contacts_books">Адресные книги</string>
 </resources>

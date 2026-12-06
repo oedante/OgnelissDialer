@@ -1,8 +1,14 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
+import com.ogneliss.dialer.data.ContactBook
 import com.ogneliss.dialer.data.ContactFilter
 
 /**
@@ -27,8 +33,55 @@ import com.ogneliss.dialer.data.ContactFilter
 fun ContactFilterSheet(
     current: ContactFilter,
     onSelect: (ContactFilter) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /**
+     * Адресные книги со счётом (2.9.36, ContactBooks). Меньше двух — части «Адресные
+     * книги» нет: выбирать не из чего, и шторка остаётся прежней.
+     */
+    books: List<ContactBook> = emptyList(),
+    hiddenBooks: Set<String> = emptySet(),
+    /** Книга [key] показана (true) или скрыта (false). */
+    onBookShown: (key: String, shown: Boolean) -> Unit = { _, _ -> }
 ) {
+    /*
+     * АДРЕСНЫЕ КНИГИ (2.9.36; форум, eXense: «все контакты из всех книг в одной куче»).
+     * Под отбором — книги флажками, с числом контактов, как в Fossify: книг можно
+     * оставить несколько, в отличие от отбора. Отбор, как и раньше, выбирается касанием
+     * и закрывает шторку; флажки — нет: книги снимают по нескольку. Последнюю видимую
+     * книгу снять нельзя — иначе пустой список без объяснения.
+     */
+    if (books.size >= 2) {
+        val visibleCount = books.count { it.key !in hiddenBooks }
+        ChoiceSheet(title = stringResource(R.string.filter_title), onDismiss = onDismiss) {
+            // Книг бывает много (почта, мессенджеры, SIM) — листается, заголовок на месте
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                ListSheetGroup {
+                    CONTACT_FILTER_OPTIONS.forEachIndexed { index, (value, labelRes) ->
+                        SheetChoiceRow(
+                            selected = current == value,
+                            label = stringResource(labelRes),
+                            onClick = { onSelect(value); onDismiss() }
+                        )
+                        if (index < CONTACT_FILTER_OPTIONS.lastIndex) SheetDivider()
+                    }
+                }
+                ListSheetGroup(title = stringResource(R.string.contacts_books)) {
+                    books.forEachIndexed { index, book ->
+                        val shown = book.key !in hiddenBooks
+                        SheetCheckRow(
+                            label = book.label,
+                            checked = shown,
+                            count = book.count,
+                            enabled = !shown || visibleCount > 1,
+                            onToggle = { onBookShown(book.key, it) }
+                        )
+                        if (index < books.lastIndex) SheetDivider()
+                    }
+                }
+            }
+        }
+        return
+    }
     /*
      * ПАНЕЛЬ РАСКРЫВАЕТСЯ СРАЗУ ПОЛНОСТЬЮ.
      *

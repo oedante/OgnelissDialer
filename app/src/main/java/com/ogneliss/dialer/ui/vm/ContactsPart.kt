@@ -35,6 +35,15 @@ interface ContactsActions {
     fun addNumberToExistingContact(number: String)
     fun editContact(contactId: Long)
     fun pinContactShortcut(name: String, number: String, e164: String): Boolean
+
+    /**
+     * Адресные книги контактов [contacts] со счётом (2.9.36, фильтр «Адресные книги»):
+     * подписи — из последнего чтения книги (ContactsRepository.bookLabels).
+     */
+    fun contactBooks(contacts: List<Contact>): List<ContactBook>
+
+    /** Показать ([shown]) или скрыть книгу [key] в контактах (2.9.36). */
+    fun setContactBookShown(key: String, shown: Boolean): Job
 }
 
 // @Stable — разбор у VmContext (2.9.17)
@@ -47,8 +56,18 @@ class ContactsPart @Inject constructor(
     private val pinned: PinnedController,
     /** Закрепления — снять у удалённого контакта. */
     private val pinnedPart: PinnedPart,
+    /** Скрытые адресные книги (2.9.36). */
+    private val prefs: com.ogneliss.dialer.settings.Prefs,
     ctx: VmContext
 ) : VmPart(ctx), ContactsActions {
+    override fun contactBooks(contacts: List<Contact>): List<ContactBook> =
+        ContactBooks.list(contacts, contactsRepo.bookLabels)
+
+    override fun setContactBookShown(key: String, shown: Boolean) = viewModelScope.launch {
+        val hidden = prefs.hiddenContactBooks.first()
+        prefs.setHiddenContactBooks(if (shown) hidden - key else hidden + key)
+    }
+
     /** Снятие избранного или удаление нескольких контактов сразу. */
     override fun deleteContacts(contactIds: Collection<Long>) = viewModelScope.launch {
         // Тот же путь, что у одного контакта: с закреплёнными (1.3.4)

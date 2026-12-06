@@ -596,6 +596,21 @@ class ScreenGalleryTest {
                 onSelect = {}, onDismiss = {}
             )
         },
+        // 2.9.36: фильтр контактов — отбор и адресные книги флажками с числом (форум, eXense)
+        Shot("sheet_contact_filters", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.ContactFilterSheet(
+                current = com.ogneliss.dialer.data.ContactFilter.ALL,
+                onSelect = {}, onDismiss = {},
+                books = listOf(
+                    com.ogneliss.dialer.data.ContactBook("g", "anna.smirnova@gmail.com", 214),
+                    com.ogneliss.dialer.data.ContactBook("dav", "DAVx⁵ · Nextcloud", 37),
+                    com.ogneliss.dialer.data.ContactBook("wa", "WhatsApp", 96),
+                    com.ogneliss.dialer.data.ContactBook("device", "Телефон", 12),
+                    com.ogneliss.dialer.data.ContactBook("sim", "SIM", 5)
+                ),
+                hiddenBooks = setOf("wa", "sim")
+            )
+        },
         Shot("sheet_filters", dialog = true) { _ ->
             com.ogneliss.dialer.ui.components.FilterSheet(
                 filter = com.ogneliss.dialer.data.CallLogFilter(), simCount = 2, onFilterChange = {}, matchCount = 12, onDismiss = {}

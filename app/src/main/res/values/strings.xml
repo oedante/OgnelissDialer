@@ -1251,4 +1251,5 @@
     <string name="incall_route_choose">Choose audio output</string>
     <string name="menu_add_own_number">Add your number</string>
     <string name="sms_not_sent">Not sent</string>
+    <string name="contacts_books">Address books</string>
 </resources>

@@ -173,6 +173,8 @@ internal object PrefsKeys {
      */
     val JOURNAL_FOLDERS = stringPreferencesKey("journal_folders")
     val CONTACT_FOLDERS = stringPreferencesKey("contact_folders")
+    /** 2.9.36: скрытые адресные книги в контактах — ключи ContactBooks (разбор там же). */
+    val HIDDEN_CONTACT_BOOKS = stringSetPreferencesKey("hidden_contact_books")
     val NOTES_RETENTION = stringPreferencesKey("notes_retention")
     val NOTES_RETENTION_SCOPE = stringPreferencesKey("notes_retention_scope")
     /** Тихие часы для незнакомых (1.8.0): разбор в call/QuietHours.kt. */

@@ -208,7 +208,13 @@ data class Contact(
      */
     val company: String = "",
     val department: String = "",
-    val jobTitle: String = ""
+    val jobTitle: String = "",
+    /**
+     * АДРЕСНЫЕ КНИГИ КОНТАКТА (2.9.36) — ключи ContactBooks.keyOf его записей: Google,
+     * «Телефон», DAVx⁵, WhatsApp… Для фильтра «Адресные книги» в контактах. Пусто —
+     * не известны (кэш, как у организации, без них) — фильтр контакт не прячет.
+     */
+    val books: Set<String> = emptySet()
 ) {
     /**
      * Организация одной строкой: «Газпромбанк, ведущий специалист». Отдел

@@ -117,6 +117,8 @@ class ContactsRepository @Inject constructor(
         val parts = loadNameParts()
 
         val starredIds = loadStarredIds()
+        // 2.9.36: книги контактов — для фильтра «Адресные книги» (разбор у ContactBooks)
+        val books = loadBooks()
 
         meta.map { (id, m) ->
             Contact(
@@ -137,11 +139,68 @@ class ContactsRepository @Inject constructor(
                     .takeIf { it != m.first }.orEmpty(),
                 company = orgs[id]?.company.orEmpty(),
                 department = orgs[id]?.department.orEmpty(),
-                jobTitle = orgs[id]?.title.orEmpty()
+                jobTitle = orgs[id]?.title.orEmpty(),
+                books = books[id].orEmpty()
             )
         }.also { list ->
             Logger.i("Contacts", "Контактов: ${list.size}, с формой «Фамилия Имя»: ${list.count { it.nameAlt.isNotEmpty() }}")
         }
+    }
+
+    /**
+     * Подписи книг последнего чтения: ключ ContactBooks → «Телефон», адрес Google,
+     * «DAVx⁵ · Nextcloud», «WhatsApp», «SIM 1». Обновляются вместе со списком (loadAll),
+     * так что к новому списку контактов подписи уже готовы.
+     */
+    @Volatile
+    var bookLabels: Map<String, String> = emptyMap()
+        private set
+
+    /**
+     * КНИГИ КОНТАКТОВ (2.9.36): по каждой записи книги — её аккаунт. Запрос дешёвый —
+     * три столбца RawContacts без данных. Ошибка — пусто: фильтр тогда никого не прячет.
+     * Имена аккаунтов (адреса почты) в журнал не пишутся — только число книг.
+     */
+    private fun loadBooks(): Map<Long, Set<String>> = runCatching {
+        val rules = ContactAccountRules.read(context)
+        val out = HashMap<Long, MutableSet<String>>()
+        val labels = HashMap<String, String>()
+        context.contentResolver.query(
+            ContactsContract.RawContacts.CONTENT_URI,
+            arrayOf(
+                ContactsContract.RawContacts.CONTACT_ID,
+                ContactsContract.RawContacts.ACCOUNT_TYPE,
+                ContactsContract.RawContacts.ACCOUNT_NAME
+            ),
+            "${ContactsContract.RawContacts.DELETED} = 0", null, null
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val type = c.getString(1)
+                val name = c.getString(2)
+                val key = ContactBooks.keyOf(rules, type, name)
+                out.getOrPut(c.getLong(0)) { HashSet() } += key
+                if (key !in labels) labels[key] = bookLabel(rules, key, type, name)
+            }
+        }
+        // Несколько SIM — «SIM 1», «SIM 2» по порядку ключей: имена записей SIM у прошивок
+        // служебные («primary.sim.account_name»), показывать их нельзя
+        val sims = labels.keys.filter(ContactBooks::isSim).sorted()
+        if (sims.size > 1) sims.forEachIndexed { i, key -> labels[key] = "SIM ${i + 1}" }
+        bookLabels = labels
+        Logger.d("Contacts", "Адресных книг: ${labels.size}")
+        out
+    }.getOrElse {
+        Logger.w("Contacts", "Книги контактов не прочитаны — фильтр по книгам не работает", it)
+        emptyMap()
+    }
+
+    private fun bookLabel(rules: ContactAccountRules, key: String, type: String?, name: String?): String = when {
+        key == ContactBooks.DEVICE -> context.getString(com.ogneliss.dialer.R.string.contact_account_device)
+        ContactBooks.isSim(key) -> "SIM"
+        type == ContactAccountRules.GOOGLE -> name ?: "Google"
+        else -> ContactAccountRules.SOURCE_NAMES[type]
+            ?: listOfNotNull(ContactAccountRules.authenticatorLabel(context, type), name?.takeIf { it.isNotBlank() })
+                .distinct().joinToString(" · ").ifBlank { type.orEmpty() }
     }
 
     /**

@@ -208,11 +208,27 @@ fun ContactsScreen(
     var contactFilter by remember { mutableStateOf(ContactFilter.ALL) }
     var contactFiltersOpen by remember { mutableStateOf(false) }
 
+    /*
+     * АДРЕСНЫЕ КНИГИ (2.9.36, разбор у ContactBooks): скрытые книги хранятся в настройках
+     * и, в отличие от отбора, переживают выход из раздела — WhatsApp или SIM прячут один
+     * раз. Список, избранные и поиск раздела — только из видимых книг. Журнал, набор
+     * и карточки по-прежнему знают всю книгу: имя звонящего из скрытой книги не пропадает.
+     */
+    val hiddenBooks by vm.prefs.hiddenContactBooks.collectAsStateWithLifecycle(emptySet())
+    val books = remember(state.contacts) { vm.contactBooks(state.contacts) }
+    val booksHidden = com.ogneliss.dialer.data.ContactBooks.hiddenAmong(books, hiddenBooks)
+    val shownContacts = remember(state.contacts, hiddenBooks) {
+        com.ogneliss.dialer.data.ContactBooks.visible(state.contacts, hiddenBooks)
+    }
+
     if (contactFiltersOpen) {
         ContactFilterSheet(
             current = contactFilter,
             onSelect = { contactFilter = it },
-            onDismiss = { contactFiltersOpen = false }
+            onDismiss = { contactFiltersOpen = false },
+            books = books,
+            hiddenBooks = hiddenBooks,
+            onBookShown = { key, shown -> vm.setContactBookShown(key, shown) }
         )
     }
     /*
@@ -290,8 +306,8 @@ fun ContactsScreen(
      */
     val nameFormat = settings.contactNameFormat
     val contactSort = settings.contactSort
-    val favourites = remember(state.contacts, nameFormat, contactSort) {
-        state.contacts.filter { it.starred }
+    val favourites = remember(shownContacts, nameFormat, contactSort) {
+        shownContacts.filter { it.starred }
             .let { starred -> if (contactSort == ContactSort.FAMILY) ContactNames.sortedByFamily(starred) else starred }
             .map { ContactNames.present(it, nameFormat) }
     }
@@ -465,13 +481,14 @@ fun ContactsScreen(
      */
     val grouped by produceState(
         initialValue = sortedMapOf<Char, List<Contact>>(),
-        state.contacts, contactFilter, callStats, search, state.notes, reminderNumbers,
+        shownContacts, contactFilter, callStats, search, state.notes, reminderNumbers,
         nameFormat, contactSort
     ) {
         value = withContext(Dispatchers.Default) {
-            // 2.9.25: разбор — groupContacts (ContactsList.kt), обычная функция
+            // 2.9.25: разбор — groupContacts (ContactsList.kt), обычная функция.
+            // 2.9.36: из видимых адресных книг (shownContacts)
             groupContacts(
-                state.contacts, contactSort, nameFormat, contactFilter, callStats, search, state.notes, reminderNumbers
+                shownContacts, contactSort, nameFormat, contactFilter, callStats, search, state.notes, reminderNumbers
             )
         }
     }
@@ -628,7 +645,7 @@ fun ContactsScreen(
                         OgnelissIcons.PersonAdd, R.string.action_create_contact, R.string.bar_center_create
                     ) { vm.createContact("") },
                     onOpenSection = onOpenSection,
-                    filterActive = contactFilter != ContactFilter.ALL,
+                    filterActive = contactFilter != ContactFilter.ALL || booksHidden > 0,
                     onDialpad = onOpenDialpad,
                     searching = searching,
                     searchQuery = search,
@@ -677,7 +694,8 @@ fun ContactsScreen(
                              * 06.12.2026: «уберём раздел „Папки“ — они полностью дублируют фильтры».
                              */
                             onFilters = { menuOpen = false; contactFiltersOpen = true },
-                            filtersCount = if (contactFilter != ContactFilter.ALL) 1 else 0,
+                            // Отбор и скрытые книги — по условию, как число условий у журнала
+                            filtersCount = (if (contactFilter != ContactFilter.ALL) 1 else 0) + booksHidden,
                             onSearch = { menuOpen = false; searching = true },
                             // 2.1.0: значок «Контакты» на главный экран (SectionWidgets)
                             onPinToHome = pinToHome
@@ -736,7 +754,7 @@ fun ContactsScreen(
              * Та же ошибка была в журнале вызовов, см. MainDialerScreen.
              */
             if (grouped.isEmpty() && search.isBlank() && contactFilter == ContactFilter.ALL &&
-                (state.loading || state.contacts.isNotEmpty())
+                (state.loading || shownContacts.isNotEmpty())
             ) {
                 CallLogSkeleton()
             }

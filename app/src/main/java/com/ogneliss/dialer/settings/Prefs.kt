@@ -744,6 +744,17 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     suspend fun setConsentVersion(v: Int) =
         edit("consent_version", v) { it[PrefsKeys.CONSENT_VERSION] = v }
 
+    /**
+     * Скрытые адресные книги в контактах (2.9.36, ContactBooks): хранятся скрытые, а не
+     * видимые — новая книга видна сразу. Ключи содержат адреса аккаунтов — в журнал
+     * пишется только их число.
+     */
+    val hiddenContactBooks: Flow<Set<String>> =
+        data.map { it[PrefsKeys.HIDDEN_CONTACT_BOOKS] ?: emptySet() }
+
+    suspend fun setHiddenContactBooks(v: Set<String>) =
+        edit("hidden_contact_books", v.size) { it[PrefsKeys.HIDDEN_CONTACT_BOOKS] = v }
+
     suspend fun setExternalLookupIds(v: Set<String>) =
         edit("external_lookup_ids", v.size) { it[PrefsKeys.EXTERNAL_LOOKUP_IDS] = v }
     suspend fun setOnboardingDone(v: Boolean) =
