@@ -14,6 +14,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import com.ogneliss.dialer.ui.theme.Dimens
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import com.ogneliss.dialer.ui.theme.CallGreen
@@ -56,9 +60,12 @@ import com.ogneliss.dialer.ui.theme.LocalAppearance
  * перетягивать внимание с содержимого на себя.
  *
  * ── Что показано и в каком порядке ─────────────────────────────────────────
- * Имя крупно, номер и время мельче под ним. Справа — время последнего
- * вызова и счётчики. Пропущенные выделены цветом ошибки: это
- * единственное, что человек ищет в журнале взглядом.
+ * Слева — о человеке: имя, под ним заметка, номер (по настройке) и подпись
+ * определителя. Справа, на месте прежней трубки, — о последнем вызове
+ * (LastCallInfo; просьба автора, 07.12.2026): время, под ним стрелка, SIM и длительность.
+ * Касание времени — звонок, остальной строки — карточка абонента.
+ * Пропущенные выделены цветом ошибки: это единственное, что человек
+ * ищет в журнале взглядом.
  */
 @Composable
 fun CallLogCard(
@@ -75,13 +82,13 @@ fun CallLogCard(
     /** Строка под заголовком дня — вместо «Сегодня, 12:48» только «12:48» (2.9.32, Б7). */
     timeOnly: Boolean = false,
     /**
-     * Звонок по нажатию на кнопку в строке.
+     * Звонок по нажатию на время последнего вызова справа (07.12.2026; до этого —
+     * на трубку). У строки без звонков (найденный контакт) — трубкой, как было.
      *
-     * null — кнопки нет. Так, например, в списке найденных контактов,
-     * где строка целиком означает «открыть карточку».
+     * null — время не нажимается, касание идёт строке (карточка абонента).
      */
     onCall: ((CallLogRowState) -> Unit)? = null,
-    /** Долгое нажатие на трубку — выбор SIM (1.8.0); null — одна карта. */
+    /** Долгое нажатие на время (трубку) — выбор SIM (1.8.0); null — одна карта. */
     onCallLongPress: ((CallLogRowState) -> Unit)? = null,
     searchQuery: String,
     selected: Boolean,
@@ -319,11 +326,16 @@ fun CallLogCard(
                     }
 
                     /*
-                     * Заметка отдельной строкой.
+                     * Заметка — сразу под именем, до двух строк.
                      *
                      * Курсив отличает её от имени: это пометка человека,
                      * а не название из телефонной книги, и смешивать их
                      * в одинаковом начертании было бы обманчиво.
+                     *
+                     * Две строки, а не одна (07.12.2026, просьба автора): тип
+                     * вызова, SIM и время ушли вправо, на место трубки
+                     * (LastCallInfo), и место под именем теперь у заметки.
+                     * Длину по-прежнему ограничивает NoteDisplay (48 знаков).
                      */
                     row.noteLine?.let { noteText ->
                         Text(
@@ -331,16 +343,11 @@ fun CallLogCard(
                             style = MaterialTheme.typography.bodySmall,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
 
-                    Spacer(Modifier.height(Space.xxs))
-
-                    // Вторая строка: направление, SIM, номер. Всё мелко
-                    // и одним цветом — это справочная информация,
-                    // а не то, что ищут взглядом
                     /*
                      * КОНТАКТ БЕЗ ЗВОНКОВ — НОМЕР ВМЕСТО СТРЕЛКИ.
                      *
@@ -354,92 +361,32 @@ fun CallLogCard(
                      *
                      * У такой строки показываем номер: при поиске по цифрам
                      * это и есть то, ради чего строка попала в список, —
-                     * видно, какой именно номер совпал.
+                     * видно, какой именно номер совпал. Блока последнего
+                     * вызова справа у неё нет — там трубка, как раньше.
                      */
-                    if (row.count == 0) {
+                    /*
+                     * НОМЕР В СТРОКЕ (2.9.36; форум, oleg_p: «некоторые абоненты звонят
+                     * с разных номеров, и мне важно сразу видеть, с каких именно; сейчас
+                     * для этого приходится открывать контакт»). По настройке, по умолчанию
+                     * выкл. Номер последнего вызова строки. С 07.12.2026 — слева, под
+                     * именем и заметкой: он о человеке, а справа — о вызове. Там, где
+                     * номер и есть заголовок (незнакомый без заметки) или его нет
+                     * (скрытый), — не повторяем.
+                     */
+                    val numberInRow = LocalAppearance.current.callLogNumber
+                    val showNumber = row.count == 0 || (
+                        numberInRow &&
+                            row.formattedNumber.isNotBlank() && row.formattedNumber != row.title &&
+                            !row.group.presentation.hidden
+                        )
+                    if (showNumber) {
+                        Spacer(Modifier.height(Space.xxs))
                         // 2.9.35 (Б9): совпавшие цифры номера — жирным, как совпадение в имени
                         HighlightedNumber(
                             row.formattedNumber,
                             query = searchQuery,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            typeIcon(row.lastType),
-                            contentDescription = null,
-                            modifier = Modifier.size(FlowUi.iconSizeSmall),
-                            // 2.7.0: цвет по типу — callArrowTint (настройка «Цветные стрелки вызовов»)
-                            tint = com.ogneliss.dialer.ui.theme.callArrowTint(
-                                row.lastType, MaterialTheme.colorScheme.outline, missed = row.hasMissed
-                            )
-                        )
-                        // 2.9.32 (Б8): несколько пропущенных подряд — число рядом со стрелкой
-                        val streak = row.group.missedStreak
-                        if (streak >= 2) {
-                            Text(
-                                streak.toString(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(start = Space.xxs)
-                            )
-                        }
-                        // Бейдж показывает НОМЕР СЛОТА, а не номер абонента:
-                        // раньше сюда попадал ноль независимо от карты,
-                        // и понять, с какой SIM шёл вызов, было нельзя
-                        row.simSlotIndex?.let { slot ->
-                            Spacer(Modifier.width(Space.xs))
-                            SimBadge(slot)
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        /*
-                         * НОМЕР В СТРОКЕ (2.9.36; форум, oleg_p: «некоторые абоненты звонят
-                         * с разных номеров, и мне важно сразу видеть, с каких именно; сейчас
-                         * для этого приходится открывать контакт»). По настройке, по умолчанию
-                         * выкл. Номер последнего вызова строки — рядом со стрелкой, до даты:
-                         * не помещается строка — сокращается дата, а не номер. Там, где номер
-                         * и есть заголовок (незнакомый без заметки) или его нет (скрытый), —
-                         * не повторяем.
-                         */
-                        val showNumber = com.ogneliss.dialer.ui.theme.LocalAppearance.current.callLogNumber &&
-                            row.formattedNumber.isNotBlank() && row.formattedNumber != row.title &&
-                            !row.group.presentation.hidden
-                        if (showNumber) {
-                            HighlightedNumber(
-                                row.formattedNumber,
-                                query = searchQuery,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                " · ",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        // 2.9.8: длительность последнего разговора — по настройке (CallDurationText)
-                        val duration = if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.callLogDuration) {
-                            com.ogneliss.dialer.util.CallDurationText.short(row.group.durationSec)
-                        } else null
-                        /*
-                         * 2.9.36: «2 ч 15 мин назад» — по настройке «Сколько прошло с вызова»
-                         * (CallAge). Перед временем: включивший её ищет глазами именно это,
-                         * а не помещается строка — сокращается конец (время и длительность).
-                         */
-                        val age = LocalCallAgeNow.current?.let { now ->
-                            row.group.lastDate.takeIf { it > 0 }?.let { callAgeLabel(now, it) }
-                        }
-                        // 2.9.32 (Б7): под заголовком дня — только время
-                        val whenText = if (timeOnly && row.timeLabel.isNotEmpty()) row.timeLabel else row.dateLabel
-                        Text(
-                            listOfNotNull(age, whenText, duration).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            // Пропущенный — красная дата рядом с красной стрелкой
-                            // (1.4.0): единственный цветной сигнал строки
-                            color = if (row.hasMissed) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -556,25 +503,45 @@ fun CallLogCard(
                  */
 
                 /*
-                 * КНОПКА ВЫЗОВА В СТРОКЕ.
+                 * СПРАВА — ПОСЛЕДНИЙ ВЫЗОВ, А НЕ ТРУБКА (07.12.2026, просьба автора).
                  *
                  * ══════════════════════════════════════════════════════════
-                 * ЗАЧЕМ, ЕСЛИ ЕСТЬ СВАЙП
+                 * БЫЛО
                  * ══════════════════════════════════════════════════════════
-                 * Свайп остаётся и работает как раньше. Но о нём знают
-                 * не все: жест ничем себя не выдаёт, а подсказку при
-                 * первом запуске видят один раз и забывают.
+                 * Справа — зелёная трубка (кнопка вызова для тех, кто не знает
+                 * о свайпе), а тип вызова, SIM, время и длительность — мелкой
+                 * строкой под именем. Трубка одна и та же в каждой строке
+                 * и ничего не сообщала; под именем не оставалось места заметке.
                  *
-                 * Кнопка видна всегда. Тому, кто освоил свайп, она
-                 * не мешает — он ей просто не пользуется.
+                 * ══════════════════════════════════════════════════════════
+                 * СТАЛО
+                 * ══════════════════════════════════════════════════════════
+                 * На месте трубки — сведения о последнем вызове (LastCallInfo).
+                 * Звонок остался там же: касание времени звонит, долгое —
+                 * выбор SIM, остальная строка открывает карточку. Свайп —
+                 * как был.
                  *
-                 * ── Почему не мешает выбору и долгому нажатию ──────────────
-                 * В режиме множественного выбора кнопка скрыта: там
-                 * нажатие означает «отметить», и звонок посреди выбора
-                 * был бы неприятной неожиданностью.
+                 * ── Когда время не звонит ─────────────────────────────────
+                 * В режиме выбора касание означает «отметить», и звонок
+                 * посреди выбора был бы неприятной неожиданностью; у скрытого
+                 * номера (2.6.0) звонить некуда. В обоих случаях блок только
+                 * показывает, а касание уходит строке.
+                 *
+                 * Строка без звонков (найденный контакт) показывать справа
+                 * нечего — у неё трубка, как раньше.
                  */
-                // Номер скрыт (2.6.0) — звонить некуда: кнопки нет, как у системного диалера
-                if (!selectionActive && onCall != null && !row.group.presentation.hidden) {
+                val callable = !selectionActive && onCall != null && !row.group.presentation.hidden
+                if (row.count > 0) {
+                    Spacer(Modifier.width(Space.xs))
+                    val callNow: (() -> Unit)? = if (callable) onCall?.let { call -> { call(row) } } else null
+                    val chooseSim: (() -> Unit)? = if (callable) onCallLongPress?.let { long -> { long(row) } } else null
+                    LastCallInfo(
+                        row = row,
+                        timeOnly = timeOnly,
+                        onCall = callNow,
+                        onCallLongPress = chooseSim
+                    )
+                } else if (callable && onCall != null) {
                     Spacer(Modifier.width(Space.xs))
 
                     // Долгое нажатие — выбор SIM (1.8.0), как у всех кнопок звонка
@@ -588,6 +555,130 @@ fun CallLogCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * ПОСЛЕДНИЙ ВЫЗОВ В СТРОКЕ ЖУРНАЛА — СПРАВА, НА МЕСТЕ ТРУБКИ (07.12.2026).
+ *
+ * Две строки, прижатые вправо:
+ *
+ *       13:56          ← время; у закреплённых — с датой: «30 нояб., 18:26»
+ *    ↙ ▢1 0:17         ← тип, пропущенные подряд, SIM, длительность
+ *
+ * Время — первой строкой и крупнее остального: по нему ищут глазами
+ * и по нему нажимают. Пропущенный — красные время и стрелка, как раньше
+ * (1.4.0). Длительность — по настройке (2.9.8), как была; «2 ч 15 мин
+ * назад» (2.9.36, «Сколько прошло с вызова») — третьей строкой, тише
+ * остального: она нужна тем, кто её включил, и не должна раздвигать блок
+ * для остальных.
+ *
+ * ── Нажатие ────────────────────────────────────────────────────────────────
+ * [onCall] — звонок тем же путём, что трубка и свайп (CallLogRow → performSwipe);
+ * [onCallLongPress] — выбор SIM. Область — весь блок, от 48 dp в высоту
+ * (Dimens.MIN_TOUCH_TARGET), рябь — по его скруглённому прямоугольнику,
+ * чтобы было видно, что нажалось именно время, а не строка. TalkBack читает
+ * блок кнопкой «Позвонить: имя». [onCall] null — блок не нажимается.
+ */
+@Composable
+private fun LastCallInfo(
+    row: CallLogRowState,
+    timeOnly: Boolean,
+    onCall: (() -> Unit)?,
+    onCallLongPress: (() -> Unit)?
+) {
+    val scheme = MaterialTheme.colorScheme
+    // 2.9.32 (Б7): под заголовком дня — только время
+    val whenText = if (timeOnly && row.timeLabel.isNotEmpty()) row.timeLabel else row.dateLabel
+    // 2.9.8: длительность последнего разговора — по настройке (CallDurationText)
+    val duration = if (LocalAppearance.current.callLogDuration) {
+        com.ogneliss.dialer.util.CallDurationText.short(row.group.durationSec)
+    } else null
+    // 2.9.36: «2 ч 15 мин назад» — по настройке «Сколько прошло с вызова» (CallAge)
+    val age = LocalCallAgeNow.current?.let { now ->
+        row.group.lastDate.takeIf { it > 0 }?.let { callAgeLabel(now, it) }
+    }
+    val callDescription = stringResource(R.string.a11y_call_number, row.title)
+    val chooseSimLabel = stringResource(R.string.a11y_choose_sim)
+    val press = when {
+        onCall == null -> Modifier
+        onCallLongPress != null -> Modifier.combinedClickableCompat(
+            onClick = onCall,
+            onLongClick = onCallLongPress,
+            onLongClickLabel = chooseSimLabel
+        )
+        else -> Modifier.clickable(onClick = onCall)
+    }
+    Column(
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .heightIn(min = Dimens.MIN_TOUCH_TARGET)
+            .clip(MaterialTheme.shapes.small)
+            .then(press)
+            .then(
+                if (onCall == null) Modifier
+                else Modifier.semantics {
+                    role = Role.Button
+                    contentDescription = callDescription
+                }
+            )
+            .padding(horizontal = Space.s, vertical = Space.xs)
+    ) {
+        Text(
+            whenText,
+            style = MaterialTheme.typography.bodyMedium,
+            // Пропущенный — красное время рядом с красной стрелкой (1.4.0):
+            // единственный цветной сигнал строки
+            color = if (row.hasMissed) scheme.error else scheme.onSurfaceVariant,
+            maxLines = 1
+        )
+        Spacer(Modifier.height(Space.xxs))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                typeIcon(row.lastType),
+                contentDescription = null,
+                modifier = Modifier.size(FlowUi.iconSizeSmall),
+                // 2.7.0: цвет по типу — callArrowTint (настройка «Цветные стрелки вызовов»)
+                tint = com.ogneliss.dialer.ui.theme.callArrowTint(
+                    row.lastType, scheme.outline, missed = row.hasMissed
+                )
+            )
+            // 2.9.32 (Б8): несколько пропущенных подряд — число рядом со стрелкой
+            val streak = row.group.missedStreak
+            if (streak >= 2) {
+                Text(
+                    streak.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = scheme.error,
+                    modifier = Modifier.padding(start = Space.xxs)
+                )
+            }
+            // Бейдж показывает НОМЕР СЛОТА, а не номер абонента:
+            // раньше сюда попадал ноль независимо от карты,
+            // и понять, с какой SIM шёл вызов, было нельзя
+            row.simSlotIndex?.let { slot ->
+                Spacer(Modifier.width(Space.xs))
+                SimBadge(slot)
+            }
+            duration?.let { text ->
+                Spacer(Modifier.width(Space.xs))
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+        }
+        age?.let { text ->
+            Text(
+                text,
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.outline,
+                maxLines = 1
+            )
         }
     }
 }

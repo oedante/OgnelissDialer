@@ -704,7 +704,8 @@ internal fun CallLogRow(
         row = row,
         timeOnly = timeOnly,
         /*
-         * Кнопка вызова в строке.
+         * Звонок из строки: касание времени последнего вызова справа
+         * (07.12.2026; до этого — зелёная трубка на том же месте).
          *
          * Тот же путь, что у свайпа: через onNeedNumberPicker, если
          * у абонента несколько номеров. Иначе кнопка звонила бы
@@ -725,7 +726,7 @@ internal fun CallLogRow(
              */
             vm.performSwipe(vm.handsetAction(), group) { swipeController.close() }
         },
-        // Долгое нажатие на трубку — выбор SIM для этого номера (1.8.0)
+        // Долгое нажатие на время (трубку) — выбор SIM для этого номера (1.8.0)
         onCallLongPress = if (state.sims.size > 1) {
             { r -> vm.chooseSim(r.number, DialerViewModel.SimAction.CALL, r.title) }
         } else null,
