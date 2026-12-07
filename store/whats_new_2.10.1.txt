@@ -1,0 +1,108 @@
+<ru-RU>
+• Журнал: справа вместо трубки — время, тип и SIM последнего вызова (и длительность, если она включена). Касание времени — звонок, строки — карточка абонента; долгое нажатие на время — выбор SIM.
+• Заметка к номеру — сразу под именем, до двух строк.
+</ru-RU>
+<ar>
+• السجل: بدل سماعة الهاتف في نهاية السطر يظهر وقت آخر مكالمة ونوعها وشريحة SIM (ومدتها إن كانت مفعّلة). المس الوقت للاتصال، والسطر لفتح البطاقة؛ الضغط المطوّل على الوقت لاختيار SIM.
+• ملاحظتك عن الرقم تظهر الآن تحت الاسم مباشرة، حتى سطرين.
+</ar>
+<cs-CZ>
+• Záznam hovorů: místo sluchátka vpravo je čas, typ a SIM posledního hovoru (a délka, je-li zapnutá). Klepnutím na čas zavoláte, na řádek otevřete kartu; podržením času vyberete SIM.
+• Poznámka k číslu je hned pod jménem, až na dva řádky.
+</cs-CZ>
+<da-DK>
+• Opkaldsliste: i stedet for røret til højre vises tid, type og SIM for seneste opkald (og varighed, hvis den er slået til). Tryk på tiden for at ringe, på rækken for kortet; hold på tiden for at vælge SIM.
+• Noten til et nummer står lige under navnet, op til to linjer.
+</da-DK>
+<de-DE>
+• Anrufliste: Statt des Hörers rechts stehen Uhrzeit, Art und SIM des letzten Anrufs (und die Dauer, falls aktiviert). Uhrzeit antippen – anrufen, Zeile antippen – Karte öffnen; Uhrzeit gedrückt halten – SIM wählen.
+• Die Notiz zur Nummer steht direkt unter dem Namen, bis zu zwei Zeilen.
+</de-DE>
+<en-US>
+• Call log: the handset on the right is replaced by the last call's time, type and SIM (and duration, if enabled). Tap the time to call, the row to open the card; long-press the time to choose a SIM.
+• Your note for a number now sits right under the name, up to two lines.
+</en-US>
+<es-ES>
+• Registro: en lugar del auricular a la derecha, la hora, el tipo y la SIM de la última llamada (y la duración, si está activada). Toca la hora para llamar y la fila para abrir la ficha; mantén pulsada la hora para elegir SIM.
+• La nota del número aparece justo bajo el nombre, hasta en dos líneas.
+</es-ES>
+<fi-FI>
+• Puheluhistoria: luurin tilalla oikealla näkyvät viimeisen puhelun aika, tyyppi ja SIM (ja kesto, jos se on päällä). Napauta aikaa soittaaksesi, riviä avataksesi kortin; pidä aikaa painettuna valitaksesi SIM.
+• Numeron muistiinpano näkyy heti nimen alla, enintään kahdella rivillä.
+</fi-FI>
+<fr-FR>
+• Journal : à la place du combiné à droite, l’heure, le type et la SIM du dernier appel (et la durée, si elle est activée). Touchez l’heure pour appeler, la ligne pour ouvrir la fiche ; appui long sur l’heure pour choisir la SIM.
+• La note du numéro s’affiche juste sous le nom, sur deux lignes au plus.
+</fr-FR>
+<hi-IN>
+• कॉल लॉग: दाईं ओर हैंडसेट की जगह अब आख़िरी कॉल का समय, प्रकार और SIM (और अवधि, अगर चालू हो)। कॉल के लिए समय पर टैप करें, कार्ड के लिए पंक्ति पर; SIM चुनने के लिए समय को दबाकर रखें।
+• नंबर का नोट अब नाम के ठीक नीचे, दो पंक्तियों तक।
+</hi-IN>
+<hu-HU>
+• Hívásnapló: a jobb oldali kagyló helyén az utolsó hívás ideje, típusa és SIM-je (és hossza, ha be van kapcsolva). Az időre koppintva hív, a sorra koppintva megnyílik a kártya; az időt nyomva tartva SIM választható.
+• A számhoz írt jegyzet közvetlenül a név alatt, legfeljebb két sorban.
+</hu-HU>
+<id>
+• Log panggilan: ikon telepon di kanan diganti waktu, jenis, dan SIM panggilan terakhir (serta durasi, jika diaktifkan). Ketuk waktu untuk menelepon, ketuk baris untuk membuka kartu; tekan lama waktu untuk memilih SIM.
+• Catatan untuk nomor kini tepat di bawah nama, hingga dua baris.
+</id>
+<it-IT>
+• Registro: al posto della cornetta a destra, ora, tipo e SIM dell’ultima chiamata (e la durata, se attivata). Tocca l’ora per chiamare, la riga per aprire la scheda; tieni premuta l’ora per scegliere la SIM.
+• La nota del numero è subito sotto il nome, fino a due righe.
+</it-IT>
+<iw-IL>
+• יומן: במקום השפופרת בסוף השורה מוצגים השעה, הסוג וה-SIM של השיחה האחרונה (ומשך השיחה, אם הוא מופעל). הקישו על השעה כדי להתקשר, על השורה כדי לפתוח את הכרטיס; לחיצה ארוכה על השעה — בחירת SIM.
+• ההערה למספר מופיעה ממש מתחת לשם, עד שתי שורות.
+</iw-IL>
+<ja-JP>
+• 履歴：右側の受話器の代わりに、最後の通話の時刻・種類・SIM（設定で通話時間も）を表示。時刻をタップで発信、行をタップでカードを開き、時刻を長押しでSIMを選択。
+• 番号のメモは名前のすぐ下に最大2行で表示。
+</ja-JP>
+<ko-KR>
+• 통화 기록: 오른쪽 수화기 대신 마지막 통화의 시간, 유형, SIM(설정 시 통화 시간도)이 표시됩니다. 시간을 탭하면 전화, 행을 탭하면 카드, 시간을 길게 누르면 SIM 선택.
+• 번호 메모가 이름 바로 아래 최대 두 줄로 표시됩니다.
+</ko-KR>
+<nl-NL>
+• Oproeplijst: in plaats van de hoorn rechts staan nu tijd, type en simkaart van het laatste gesprek (en de duur, als die aan staat). Tik op de tijd om te bellen, op de regel voor de kaart; houd de tijd ingedrukt om een simkaart te kiezen.
+• De notitie bij een nummer staat direct onder de naam, tot twee regels.
+</nl-NL>
+<no-NO>
+• Anropslogg: i stedet for røret til høyre vises tid, type og SIM for siste anrop (og varighet, hvis den er slått på). Trykk på tiden for å ringe, på raden for å åpne kortet; hold på tiden for å velge SIM.
+• Notatet til et nummer står rett under navnet, opptil to linjer.
+</no-NO>
+<pl-PL>
+• Rejestr połączeń: zamiast słuchawki po prawej — godzina, typ i SIM ostatniego połączenia (oraz czas trwania, jeśli włączony). Dotknij godziny, by zadzwonić, wiersza — by otworzyć kartę; przytrzymaj godzinę, by wybrać SIM.
+• Notatka do numeru jest tuż pod nazwą, do dwóch wierszy.
+</pl-PL>
+<pt-BR>
+• Registro de chamadas: no lugar do fone à direita, horário, tipo e SIM da última chamada (e a duração, se ativada). Toque no horário para ligar, na linha para abrir o cartão; toque e segure o horário para escolher o SIM.
+• A nota do número aparece logo abaixo do nome, em até duas linhas.
+</pt-BR>
+<ro>
+• Jurnal de apeluri: în locul receptorului din dreapta — ora, tipul și SIM-ul ultimului apel (și durata, dacă este activată). Atingeți ora pentru a apela, rândul pentru fișă; țineți apăsat pe oră pentru a alege SIM-ul.
+• Nota pentru număr apare chiar sub nume, pe cel mult două rânduri.
+</ro>
+<sk>
+• Záznam hovorov: namiesto slúchadla vpravo je čas, typ a SIM posledného hovoru (a dĺžka, ak je zapnutá). Klepnutím na čas zavoláte, na riadok otvoríte kartu; podržaním času vyberiete SIM.
+• Poznámka k číslu je hneď pod menom, najviac na dva riadky.
+</sk>
+<sv-SE>
+• Samtalslogg: i stället för luren till höger visas tid, typ och SIM för det senaste samtalet (och längd, om den är påslagen). Tryck på tiden för att ringa, på raden för att öppna kortet; håll ned tiden för att välja SIM.
+• Anteckningen till ett nummer står direkt under namnet, upp till två rader.
+</sv-SE>
+<th>
+• บันทึกการโทร: แทนที่หูโทรศัพท์ด้านขวาด้วยเวลา ประเภท และ SIM ของการโทรครั้งล่าสุด (และระยะเวลา หากเปิดไว้) แตะเวลาเพื่อโทร แตะแถวเพื่อเปิดการ์ด กดเวลาค้างไว้เพื่อเลือก SIM
+• โน้ตของหมายเลขแสดงใต้ชื่อทันที สูงสุดสองบรรทัด
+</th>
+<tr-TR>
+• Arama kaydı: sağdaki ahize yerine son aramanın saati, türü ve SIM’i (açıksa süresi de). Aramak için saate, kartı açmak için satıra dokunun; SIM seçmek için saate uzun basın.
+• Numaraya ait not artık adın hemen altında, en fazla iki satır.
+</tr-TR>
+<vi>
+• Nhật ký cuộc gọi: thay ống nghe bên phải là thời gian, loại và SIM của cuộc gọi gần nhất (và thời lượng, nếu đã bật). Chạm vào thời gian để gọi, chạm vào dòng để mở thẻ; nhấn giữ thời gian để chọn SIM.
+• Ghi chú của số nằm ngay dưới tên, tối đa hai dòng.
+</vi>
+<zh-CN>
+• 通话记录：右侧的听筒改为显示最近一次通话的时间、类型和 SIM 卡（开启后还显示时长）。点按时间即可拨打，点按该行打开卡片；长按时间可选择 SIM 卡。
+• 号码备注现在显示在名字正下方，最多两行。
+</zh-CN>
