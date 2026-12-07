@@ -531,6 +531,10 @@ fun CallLogCard(
                  * нечего — у неё трубка, как раньше.
                  */
                 val callable = !selectionActive && onCall != null && !row.group.presentation.hidden
+                // «Позвонить: имя» — одна на строку, для блока времени и для трубки: второй
+                // вызов stringResource с аргументом добавлял неустойчивый аргумент (массив
+                // vararg) в метриках Compose
+                val callDescription = stringResource(R.string.a11y_call_number, row.title)
                 if (row.count > 0) {
                     Spacer(Modifier.width(Space.xs))
                     val callNow: (() -> Unit)? = if (callable) onCall?.let { call -> { call(row) } } else null
@@ -538,6 +542,7 @@ fun CallLogCard(
                     LastCallInfo(
                         row = row,
                         timeOnly = timeOnly,
+                        callDescription = callDescription,
                         onCall = callNow,
                         onCallLongPress = chooseSim
                     )
@@ -547,7 +552,7 @@ fun CallLogCard(
                     // Долгое нажатие — выбор SIM (1.8.0), как у всех кнопок звонка
                     ActionIconButton(
                         icon = OgnelissIcons.Call,
-                        contentDescription = stringResource(R.string.a11y_call_number, row.title),
+                        contentDescription = callDescription,
                         tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
                         onClick = { onCall(row) },
                         onLongClick = onCallLongPress?.let { long -> { long(row) } },
@@ -585,6 +590,8 @@ fun CallLogCard(
 private fun LastCallInfo(
     row: CallLogRowState,
     timeOnly: Boolean,
+    /** «Позвонить: имя» — подпись кнопки для TalkBack. */
+    callDescription: String,
     onCall: (() -> Unit)?,
     onCallLongPress: (() -> Unit)?
 ) {
@@ -599,7 +606,6 @@ private fun LastCallInfo(
     val age = LocalCallAgeNow.current?.let { now ->
         row.group.lastDate.takeIf { it > 0 }?.let { callAgeLabel(now, it) }
     }
-    val callDescription = stringResource(R.string.a11y_call_number, row.title)
     val chooseSimLabel = stringResource(R.string.a11y_choose_sim)
     val press = when {
         onCall == null -> Modifier
