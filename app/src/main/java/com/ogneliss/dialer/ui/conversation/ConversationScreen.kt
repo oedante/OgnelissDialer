@@ -1200,6 +1200,8 @@ private fun ComposeBar(
                     onValueChange = onDraft,
                     placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
                     maxLines = 6,
+                    // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
+                    keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
                     /*
                      * 2.8.9 (автор: «панель ввода текста в смс тоже должна зависеть
                      * от настроек скругления»): форма темы shapes.medium, как у

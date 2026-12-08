@@ -72,6 +72,8 @@ fun NoteEditorDialog(
                 onValueChange = { note = it },
                 placeholder = stringResource(R.string.postcall_note_hint),
                 singleLine = false,
+                // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
+                keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = Space.l, end = Space.l, top = Space.l),

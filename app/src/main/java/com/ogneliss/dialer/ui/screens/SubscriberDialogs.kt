@@ -96,18 +96,19 @@ internal fun CardQrSheet(
 ) {
     var showQr by showQrState
     if (showQr) {
+        /*
+         * Контакт ищется здесь, а не берётся из cardContact:
+         * тот объявлен ниже по файлу, когда уже известен контакт
+         * карточки, а окно QR-кода живёт выше. Поиск по номеру
+         * дешёвый и выполняется один раз при открытии окна.
+         */
+        val contact = ownContact ?: state.contacts.firstOrNull { it.id == group.contactId }
+            ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164)
         QrCodeDialog(
             name = group.displayName ?: PhoneFormatter.format(group.number),
-            numbers = group.numbers,
-            /*
-             * Почта ищется здесь, а не берётся из cardContact:
-             * тот объявлен ниже по файлу, когда уже известен контакт
-             * карточки, а окно QR-кода живёт выше. Поиск по номеру
-             * дешёвый и выполняется один раз при открытии окна.
-             */
-            emails = (ownContact ?: state.contacts.firstOrNull { it.id == group.contactId }
-                ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164))
-                ?.emails.orEmpty(),
+            // Все номера контакта, а не только номера строки журнала (08.12.2026, cardNumbersOf)
+            numbers = cardNumbersOf(contact, group.numbers),
+            emails = contact?.emails.orEmpty(),
             onDismiss = { showQr = false }
         )
     }

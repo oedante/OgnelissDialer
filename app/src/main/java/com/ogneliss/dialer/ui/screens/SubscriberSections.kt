@@ -53,6 +53,8 @@ internal fun LazyListScope.cardNumbersSection(
     group: CallLogGroup,
     hiddenNumber: Boolean,
     cardContact: com.ogneliss.dialer.data.Contact?,
+    /** Все номера контакта и номера строки журнала (cardNumbersOf, 08.12.2026). */
+    numbers: List<String>,
     touchAnchor: com.ogneliss.dialer.ui.components.TouchAnchor,
     numberCardsState: MutableState<NumberCardsTarget?>,
     numberCardsAnchorState: MutableState<Float?>,
@@ -134,7 +136,11 @@ internal fun LazyListScope.cardNumbersSection(
          * и не под последней: там уже есть край панели, и вторая
          * граница рядом выглядит как ошибка вёрстки.
          */
-        group.numbers.forEachIndexed { index, number ->
+        /*
+         * ВСЕ НОМЕРА КОНТАКТА (08.12.2026): было group.numbers — только номера
+         * вызовов строки журнала, при неполной группировке — один. Разбор у cardNumbersOf.
+         */
+        numbers.forEachIndexed { index, number ->
             if (index > 0) RowDivider()
 
             /*

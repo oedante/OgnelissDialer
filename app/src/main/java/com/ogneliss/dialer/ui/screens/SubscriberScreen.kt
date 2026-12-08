@@ -160,6 +160,34 @@ private fun groupFromContact(contact: com.ogneliss.dialer.data.Contact): CallLog
     )
 }
 
+/**
+ * НОМЕРА КАРТОЧКИ — ВСЕ НОМЕРА КОНТАКТА (08.12.2026, жалобы пользователей: «в журнале
+ * у сохранённого контакта видны не все номера, а только тот, с которого поступил вызов,
+ * особенно если группировка не полная»).
+ *
+ * Было: раздел «Номера», QR-код и «Поделиться» брали номера группы журнала
+ * (CallLogGroup.numbers) — только те, с которых были вызовы этой строки. При группировке
+ * «Подряд идущие» и «Вызовы абонента по дням» в строке обычно один номер, при «Все вызовы
+ * абонента» — те, с которых хоть раз звонили. Остальных номеров контакта карточка из журнала
+ * не показывала; из контактов (groupFromContact) — показывала все.
+ *
+ * Стало: номера контакта в порядке книги, за ними номера группы, которых в контакте нет
+ * (номер убрали из контакта, а вызовы с него остались в журнале). Повтор — тот же номер
+ * в E.164 (или те же последние десять цифр) с тем же добавочным: разные добавочные одного
+ * номера — разные строки, как в группе журнала (2.9.34).
+ */
+internal fun cardNumbersOf(
+    contact: com.ogneliss.dialer.data.Contact?,
+    groupNumbers: List<String>
+): List<String> =
+    (contact?.numbers?.map { it.value }.orEmpty() + groupNumbers)
+        .filter { it.isNotBlank() }
+        .distinctBy { number ->
+            val e164 = PhoneFormatter.toE164(number)
+            (com.ogneliss.dialer.data.CallLogGrouper.tailKey(e164) ?: e164.ifBlank { number }) +
+                com.ogneliss.dialer.util.DialString.postDialSequence(number)
+        }
+
 // Одна аннотация на оба API: повторять @OptIn нельзя
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -512,6 +540,8 @@ fun SubscriberScreen(
         // «Мой контакт» — собранный из всех источников (почта, даты — тоже)
         ownContact ?: state.contacts.firstOrNull { it.id == knownContactId }
     }
+    /** Номера карточки: все номера контакта и номера строки журнала (разбор у cardNumbersOf). */
+    val cardNumbers = remember(cardContact, group.numbers) { cardNumbersOf(cardContact, group.numbers) }
 
     /*
      * «Поделиться» текстом — общее для ряда кнопок и меню: у номера
@@ -526,7 +556,7 @@ fun SubscriberScreen(
             // Читаемый текст, а не vCard: получатель видит имя и номера,
             // а не служебную разметку. vCard остаётся в QR-коде,
             // где его читает камера
-            text = ContactQr.plainText(name, group.numbers, cardContact?.emails.orEmpty()),
+            text = ContactQr.plainText(name, cardNumbers, cardContact?.emails.orEmpty()),
             subject = name,
             chooserTitle = shareTitle
         )
@@ -1204,7 +1234,7 @@ fun SubscriberScreen(
                  */
 
                 cardNumbersSection(
-                    vm = vm, group = group, hiddenNumber = hiddenNumber, cardContact = cardContact, touchAnchor = touchAnchor, numberCardsState = numberCardsState, numberCardsAnchorState = numberCardsAnchorState, multiSim = multiSim, title = title
+                    vm = vm, group = group, hiddenNumber = hiddenNumber, cardContact = cardContact, numbers = cardNumbers, touchAnchor = touchAnchor, numberCardsState = numberCardsState, numberCardsAnchorState = numberCardsAnchorState, multiSim = multiSim, title = title
                 )
 
                 cardNoteSection(

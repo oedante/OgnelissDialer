@@ -44,6 +44,23 @@ jobs:
       - name: Статический анализ (Android Lint)
         run: ./gradlew lintDebug -Pcompose.metrics=true
 
+      # ФАЙЛЫ ANDROID ДЛЯ ROBOLECTRIC — В КЭШ (08.12.2026).
+      # Тесты-снимки при первом запуске качают с Maven Central образы Android
+      # (android-all-instrumented, по одному на версию SDK) в ~/.m2, а «Кэш Gradle»
+      # хранит только ~/.gradle: каждый прогон качал их заново. 07.12 и 08.12.2026
+      # Maven Central ответил «429 Too Many Requests» — 148 тестов падали, не начавшись.
+      # Ключ — версия Robolectric из app/build.gradle.kts: новая версия — новые образы.
+      - name: Версия Robolectric
+        id: robolectric
+        run: |
+          echo "version=$(grep -o 'org.robolectric:robolectric:[0-9.]*' app/build.gradle.kts | cut -d: -f3)" >> "$GITHUB_OUTPUT"
+
+      - name: Кэш образов Android для Robolectric
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-${{ steps.robolectric.outputs.version }}
+
       - name: Юнит-тесты
         run: ./gradlew testDebugUnitTest -Pcompose.metrics=true
 
