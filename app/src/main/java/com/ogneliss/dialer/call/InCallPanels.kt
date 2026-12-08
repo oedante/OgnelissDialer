@@ -128,6 +128,8 @@ internal fun InCallNoteField(
              */
             minLines = 4,
             maxLines = 6,
+            // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
+            keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester)

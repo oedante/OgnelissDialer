@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
@@ -125,3 +126,14 @@ fun OgnelissTextField(
 
 /** Рамка поля при вводе. */
 private val FOCUS_BORDER = 1.5.dp
+
+/**
+ * КЛАВИАТУРА ДЛЯ ТЕКСТА ФРАЗАМИ — заглавная в начале предложения (08.12.2026,
+ * автор: «ввод смс с маленькой буквы»).
+ *
+ * Строка SMS и заметки (во время разговора, после звонка, в карточке) — обычный
+ * текст, а KeyboardOptions по умолчанию не включает заглавную: клавиатура
+ * начинала сообщение со строчной. Поиск, номера, правила и названия — без
+ * неё, как были; имена в редакторе контакта — своя настройка (Words).
+ */
+val SentenceKeyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
