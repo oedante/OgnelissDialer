@@ -1,0 +1,108 @@
+<ru-RU>
+• Карточка абонента из журнала показывает все номера контакта, а не только тот, с которого звонили.
+• SMS и заметки начинаются с заглавной буквы.
+</ru-RU>
+<ar>
+• بطاقة جهة الاتصال المفتوحة من السجل تعرض الآن كل أرقام جهة الاتصال، لا الرقم الذي جاءت منه المكالمة فقط.
+• الرسائل القصيرة والملاحظات تبدأ بحرف كبير في اللغات التي تستخدمه.
+</ar>
+<cs-CZ>
+• Karta otevřená ze záznamu hovorů ukazuje všechna čísla kontaktu, ne jen to, ze kterého se volalo.
+• SMS a poznámky začínají velkým písmenem.
+</cs-CZ>
+<da-DK>
+• Kortet, der åbnes fra opkaldslisten, viser alle kontaktens numre, ikke kun det, der blev ringet fra.
+• SMS’er og noter starter med stort bogstav.
+</da-DK>
+<de-DE>
+• Die Karte aus der Anrufliste zeigt alle Nummern des Kontakts, nicht nur die, von der angerufen wurde.
+• SMS und Notizen beginnen mit einem Großbuchstaben.
+</de-DE>
+<en-US>
+• The card opened from the call log shows all of the contact's numbers, not just the one the call came from.
+• SMS and notes start with a capital letter.
+</en-US>
+<es-ES>
+• La ficha abierta desde el registro muestra todos los números del contacto, no solo el de la llamada.
+• Los SMS y las notas empiezan con mayúscula.
+</es-ES>
+<fi-FI>
+• Puheluhistoriasta avattu kortti näyttää kaikki yhteystiedon numerot, ei vain sitä, josta soitettiin.
+• Tekstiviestit ja muistiinpanot alkavat isolla kirjaimella.
+</fi-FI>
+<fr-FR>
+• La fiche ouverte depuis le journal affiche tous les numéros du contact, et pas seulement celui de l’appel.
+• Les SMS et les notes commencent par une majuscule.
+</fr-FR>
+<hi-IN>
+• कॉल लॉग से खुलने वाला कार्ड अब संपर्क के सभी नंबर दिखाता है, सिर्फ़ वह नहीं जिससे कॉल आई थी।
+• SMS और नोट अंग्रेज़ी जैसी भाषाओं में बड़े अक्षर से शुरू होते हैं।
+</hi-IN>
+<hu-HU>
+• A hívásnaplóból megnyitott kártya a névjegy összes számát mutatja, nem csak azt, amelyikről hívtak.
+• Az SMS-ek és a jegyzetek nagybetűvel kezdődnek.
+</hu-HU>
+<id>
+• Kartu yang dibuka dari log panggilan kini menampilkan semua nomor kontak, bukan hanya nomor asal panggilan.
+• SMS dan catatan diawali huruf kapital.
+</id>
+<it-IT>
+• La scheda aperta dal registro mostra tutti i numeri del contatto, non solo quello della chiamata.
+• SMS e note iniziano con la lettera maiuscola.
+</it-IT>
+<iw-IL>
+• הכרטיס שנפתח מהיומן מציג את כל המספרים של איש הקשר, ולא רק את המספר שממנו התקבלה השיחה.
+• הודעות SMS והערות מתחילות באות גדולה בשפות שבהן יש כאלה.
+</iw-IL>
+<ja-JP>
+• 履歴から開いたカードに、通話した番号だけでなく連絡先のすべての番号を表示。
+• SMSとメモの書き出しが大文字に（英語など）。
+</ja-JP>
+<ko-KR>
+• 통화 기록에서 연 카드에 통화한 번호만이 아니라 연락처의 모든 번호가 표시됩니다.
+• SMS와 메모가 대문자로 시작됩니다(영어 등).
+</ko-KR>
+<nl-NL>
+• De kaart die je vanuit de oproeplijst opent, toont alle nummers van het contact, niet alleen het nummer van het gesprek.
+• Sms’jes en notities beginnen met een hoofdletter.
+</nl-NL>
+<no-NO>
+• Kortet som åpnes fra anropsloggen, viser alle kontaktens numre, ikke bare det det ble ringt fra.
+• SMS-er og notater starter med stor bokstav.
+</no-NO>
+<pl-PL>
+• Karta otwierana z rejestru połączeń pokazuje wszystkie numery kontaktu, a nie tylko ten, z którego dzwoniono.
+• SMS-y i notatki zaczynają się wielką literą.
+</pl-PL>
+<pt-BR>
+• O cartão aberto pelo registro de chamadas mostra todos os números do contato, não só o da chamada.
+• SMS e notas começam com letra maiúscula.
+</pt-BR>
+<ro>
+• Fișa deschisă din jurnalul de apeluri arată toate numerele contactului, nu doar pe cel de pe care s-a sunat.
+• SMS-urile și notele încep cu majusculă.
+</ro>
+<sk>
+• Karta otvorená zo záznamu hovorov ukazuje všetky čísla kontaktu, nielen to, z ktorého sa volalo.
+• SMS a poznámky začínajú veľkým písmenom.
+</sk>
+<sv-SE>
+• Kortet som öppnas från samtalsloggen visar alla kontaktens nummer, inte bara det som samtalet kom från.
+• Sms och anteckningar börjar med stor bokstav.
+</sv-SE>
+<th>
+• การ์ดที่เปิดจากบันทึกการโทรแสดงทุกหมายเลขของรายชื่อ ไม่ใช่แค่หมายเลขที่โทรเข้ามา
+• SMS และโน้ตขึ้นต้นด้วยตัวพิมพ์ใหญ่ (ในภาษาอังกฤษและภาษาอื่นที่มี)
+</th>
+<tr-TR>
+• Arama kaydından açılan kart, yalnızca aramanın geldiği numarayı değil, kişinin tüm numaralarını gösterir.
+• SMS’ler ve notlar büyük harfle başlar.
+</tr-TR>
+<vi>
+• Thẻ mở từ nhật ký cuộc gọi hiển thị mọi số của liên hệ, không chỉ số đã gọi.
+• SMS và ghi chú bắt đầu bằng chữ hoa.
+</vi>
+<zh-CN>
+• 从通话记录打开的卡片会显示联系人的全部号码，而不只是来电的那个号码。
+• 短信和备注以大写字母开头（英文等语言）。
+</zh-CN>
