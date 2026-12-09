@@ -65,6 +65,34 @@ class CallLinesTest {
         assertEquals(listOf("мама"), CallLines.topLevel(lines).map { it.key })
     }
 
+    // ── Завершён, а Telecom не снял (2.10.3) ───────────────────────────────
+
+    @Test
+    fun `собеседник сбросил, а вызов остался в списке — текущего нет, убрать есть что`() {
+        // Экран «Вызов завершён»: «Завершить» должна убрать именно этот вызов
+        val lines = listOf(Line("курьер", Call.STATE_DISCONNECTED))
+        assertNull(CallLines.primary(lines))
+        assertEquals(listOf("курьер"), CallLines.ended(lines))
+    }
+
+    @Test
+    fun `завершающийся не убирается — сеть ещё кладёт трубку`() {
+        val lines = listOf(Line("уходит", Call.STATE_DISCONNECTING), active("мама"))
+        assertTrue(CallLines.ended(lines).isEmpty())
+    }
+
+    @Test
+    fun `из конференции убираются и сама она, и участники — живые остаются`() {
+        val lines = listOf(
+            Line("конференция", Call.STATE_DISCONNECTED, conference = true),
+            Line("мама", Call.STATE_DISCONNECTED, hasParent = true),
+            Line("работа", Call.STATE_DISCONNECTED, hasParent = true),
+            ringing("курьер")
+        )
+        assertEquals(listOf("конференция", "мама", "работа"), CallLines.ended(lines))
+        assertEquals("курьер", CallLines.primary(lines)?.key)
+    }
+
     // ── Второй входящий во время разговора ─────────────────────────────────
 
     @Test

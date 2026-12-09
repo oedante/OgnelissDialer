@@ -45,10 +45,17 @@ object CallManager {
 
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
-            // «Завершить и ответить» (2.3.0): ответ — когда прежний вызов действительно завершён
-            if (state == Call.STATE_DISCONNECTED) answerAfterRelease(call)
+            if (state == Call.STATE_DISCONNECTED) {
+                // «Завершить и ответить» (2.3.0): ответ — когда прежний вызов действительно завершён
+                answerAfterRelease(call)
+                watchRemoval(call)
+            }
             _revision.value++
         }
+
+        // Последний колбэк вызова: onCallRemoved должен прийти следом (2.10.3, watchRemoval)
+        override fun onCallDestroyed(call: Call) { watchRemoval(call) }
+
         override fun onDetailsChanged(call: Call, details: Call.Details) { _revision.value++ }
         override fun onChildrenChanged(call: Call, children: MutableList<Call>) { _revision.value++ }
 
@@ -209,6 +216,39 @@ object CallManager {
         call.registerCallback(callback)
         _calls.value = _calls.value + call
         _revision.value++
+        // Пришёл уже завершённым — колбэков у него не будет: Telecom не принимает подписку (2.10.3)
+        if (CallDetailsCompat.state(call) == Call.STATE_DISCONNECTED) watchRemoval(call)
+    }
+
+    /*
+     * ЗАВЕРШЁН, А onCallRemoved НЕ ПРИШЁЛ (2.10.3, форум: после сброса
+     * собеседником экран «Вызов завершён» не закрывался, а уведомление
+     * вызова висело в шторке, пока его не удалят вручную).
+     *
+     * Всё, что делается в конце вызова, — итоги, журнал, закрытие экрана,
+     * снятие уведомления — держалось на одном onCallRemoved. Telecom шлёт
+     * его сразу за «завершён», но не всегда: если служба уже отпущена
+     * (onUnbind — Telecom отпускает её через пару секунд после конца
+     * последнего вызова, и главный поток мог не успеть), колбэк уходит
+     * в пустоту. Поэтому каждый завершённый вызов проверяется ещё раз
+     * через [REMOVAL_GRACE_MS]: всё ещё в списке — конец разбирается так
+     * же, как в onCallRemoved (OgnelissInCallService.endCall). Обычный
+     * путь успевает задолго до проверки, и тогда она ничего не делает.
+     */
+    private const val REMOVAL_GRACE_MS = 1_500L
+
+    private fun watchRemoval(call: Call) {
+        main.postDelayed({
+            if (call !in _calls.value || CallDetailsCompat.state(call) != Call.STATE_DISCONNECTED) return@postDelayed
+            Logger.w("Call", "Telecom не снял завершённый вызов — убираю сам")
+            release(call)
+        }, REMOVAL_GRACE_MS)
+    }
+
+    /** Убрать завершённый вызов самим: конец разбирает служба, а без неё — только из списка. */
+    private fun release(call: Call) {
+        val owner = service as? OgnelissInCallService
+        if (owner != null) owner.endCall(call) else remove(call)
     }
 
     /** Telecom сообщил, можно ли сейчас добавить вызов (InCallService.onCanAddCallChanged). */
@@ -294,7 +334,22 @@ object CallManager {
     }
     fun hangup() {
         Logger.i("Call", "Завершён из приложения")
-        primary?.disconnect()
+        val current = primary
+        if (current != null) {
+            current.disconnect()
+            return
+        }
+        /*
+         * Живого вызова нет, а экран вызова открыт (2.10.3): в списке остались
+         * завершённые — Telecom их не снял (watchRemoval). Было: «Завершить»
+         * здесь ничего не делала. Стало: убирает их — экран закрывается,
+         * уведомление снимается.
+         */
+        val stuck = CallLines.ended(lines)
+        if (stuck.isNotEmpty()) {
+            Logger.w("Call", "«Завершить» без живого вызова — убираю завершённые: ${stuck.size}")
+            stuck.forEach { release(it) }
+        }
     }
 
     // ── Второй входящий ─────────────────────────────────────────────────────

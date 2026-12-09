@@ -201,11 +201,41 @@ class OgnelissInCallService : InCallService() {
         )
     }
 
+    /*
+     * TELECOM ОТПУСКАЕТ СЛУЖБУ (2.10.3, форум: после сброса собеседником
+     * экран «Вызов завершён» не закрывался, уведомление вызова висело).
+     *
+     * Отпущенная служба больше не узнаёт о вызовах: Phone.destroy() помечает
+     * оставшиеся завершёнными, а onCallRemoved для них не приходит. Обычно
+     * к этому моменту список пуст. Не пуст — значит, конец вызова до нас
+     * не дошёл: завершённые разбираются как в onCallRemoved, а живые (служба
+     * отпущена посреди разговора — например, звонилкой по умолчанию стало
+     * другое приложение) просто убираются: вызов идёт дальше, но уже не у нас.
+     * Состояния — до super: после него завершёнными помечены все.
+     */
+    override fun onUnbind(intent: Intent?): Boolean {
+        val ended = CallLines.ended(CallManager.calls.value.map { Line(it, CallDetailsCompat.state(it)) }).toSet()
+        val result = super.onUnbind(intent)
+        releaseLeftovers(ended)
+        return result
+    }
+
     override fun onDestroy() {
+        // Ссылка на остановленную службу — команды экрана вызова уходили бы в никуда
+        releaseLeftovers(emptySet())
+        if (CallManager.service === this) CallManager.service = null
         serviceScope.cancel()
         // Вызовов нет — кнопки поверх приложений тоже (2.9.36)
         CallBubble.hide(this)
         super.onDestroy()
+    }
+
+    /** Вызовы, оставшиеся в списке без службы: [ended] — завершённые, у них итоги как обычно. */
+    private fun releaseLeftovers(ended: Set<Call>) {
+        val left = CallManager.calls.value
+        if (left.isEmpty()) return
+        Logger.w(TAG, "Служба уходит, а в списке вызовов: ${left.size} (завершённых ${left.count { it in ended }}) — убираю")
+        left.forEach { endCall(it, over = it in ended) }
     }
 
     /*
@@ -595,6 +625,46 @@ class OgnelissInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
+        endCall(call)
+    }
+
+    /**
+     * Конец вызова: итоги, журнал, автодозвон, снятие с экрана и из уведомления.
+     *
+     * Обычно — из onCallRemoved; когда Telecom о конце не сообщил — из
+     * CallManager (watchRemoval, «Завершить» без живого вызова) и onUnbind
+     * (2.10.3). Вызов, которого уже нет в списке, второй раз не разбирается:
+     * запоздавший onCallRemoved после такой уборки только проверит, пора ли
+     * снять уведомление. [over] = false — вызов не закончился, а ушёл
+     * из-под службы: итогов нет, только уборка.
+     */
+    internal fun endCall(call: Call, over: Boolean = true) {
+        if (call in CallManager.calls.value) {
+            if (over) sumUp(call)
+            CallManager.remove(call)
+            // Звонков больше нет — подсветку и отметки входящего снимаем (1.8.1)
+            IncomingScreen.forget(call)
+        }
+        outgoingCalls.remove(call)
+
+        /*
+         * Отдельное уведомление больше не снимаем: его нет.
+         *
+         * Единственное уведомление вызова принадлежит переднему сервису
+         * и уходит вместе с ним — ниже, когда закончился последний
+         * вызов. Снять его отдельно значило бы остановить сервис
+         * раньше времени.
+         */
+        if (CallManager.calls.value.isEmpty()) {
+            if (CallManager.service === this) CallManager.service = null
+            CallForegroundService.stop(this)
+        } else {
+            refreshNotificationFor(CallManager.primary)
+        }
+    }
+
+    /** Итоги закончившегося вызова — до удаления из списка: автодозвону это важно (см. ниже). */
+    private fun sumUp(call: Call) {
         // Кто и почему завершил, куда шёл звук — разбор в CallDiagnostics
         CallDiagnostics.logEnded(call, CallManager.audioState.value)
         val details = call.details
@@ -688,24 +758,6 @@ class OgnelissInCallService : InCallService() {
             cause = cause,
             otherCalls = CallManager.calls.value.any { it != call }
         )
-        CallManager.remove(call)
-        // Звонков больше нет — подсветку и отметки входящего снимаем (1.8.1)
-        IncomingScreen.forget(call)
-
-        /*
-         * Отдельное уведомление больше не снимаем: его нет.
-         *
-         * Единственное уведомление вызова принадлежит переднему сервису
-         * и уходит вместе с ним — ниже, когда закончился последний
-         * вызов. Снять его отдельно значило бы остановить сервис
-         * раньше времени.
-         */
-        if (CallManager.calls.value.isEmpty()) {
-            CallManager.service = null
-            CallForegroundService.stop(this)
-        } else {
-            refreshNotificationFor(CallManager.primary)
-        }
     }
 
     /*
