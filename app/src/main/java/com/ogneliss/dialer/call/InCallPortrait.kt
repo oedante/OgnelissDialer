@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.Dp
 /**
  * Стоя, верх экрана: портрет (или место под фото по ширине), имя, оператор, SIM,
  * состояние вызова, плашка второй линии (2.9.19: вынесено из InCallScreen). Размеры
- * верха и подписей нужны InCallScreen — от них сторона фото по ширине (photoTopSide).
+ * верха и подписей нужны InCallScreen — от них высота фото по ширине (photoTopHeight).
  */
 // trackPortrait и trackName — не модификатор самой функции, а слежение за портретом
 // и именем: от них расходятся волны живого фона (AmbientFocus). Правило lint об имени
@@ -62,7 +62,7 @@ internal fun ColumnScope.PortraitCaller(
     photoBackground: Boolean,
     customText: Color?,
     photoTop: Boolean,
-    photoSide: Dp,
+    photoHeight: Dp,
     statusBarTop: Dp,
     showPortrait: Boolean,
     largePortrait: Boolean,
@@ -94,7 +94,7 @@ internal fun ColumnScope.PortraitCaller(
             // 1.5.6: всё место над панелью — портрету и подписям;
             // размер портрета считается от него (AdaptivePortraitColumn)
             .weight(1f)
-            // 2.6.0: от этой высоты — сторона фото по ширине (photoTopSide)
+            // 2.6.0: от этой высоты — высота фото по ширине (photoTopHeight)
             .onSizeChanged { onTopAreaSize(it.height) }
             .fillMaxWidth()
             // Места меньше, чем подписям, — они обрезаются здесь,
@@ -132,8 +132,8 @@ internal fun ColumnScope.PortraitCaller(
          * место под ним. Имя начинается на нижней полосе фото, где оно
          * уже растворилось в фоне (PHOTO_TOP_OVERLAP).
          */
-        if (photoTop && photoSide > 0.dp) {
-            Spacer(Modifier.height((photoSide - statusBarTop - Space.xl - PHOTO_TOP_OVERLAP).coerceAtLeast(0.dp)))
+        if (photoTop && photoHeight > 0.dp) {
+            Spacer(Modifier.height((photoHeight - statusBarTop - Space.xl - PHOTO_TOP_OVERLAP).coerceAtLeast(0.dp)))
         }
         AdaptivePortraitColumn(
             portrait = if (showPortrait) {

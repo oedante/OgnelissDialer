@@ -462,14 +462,14 @@ internal fun FakeCallScreen(
     // Живой фон — по тем же состояниям, что у настоящего вызова
     val ambient = bgLayer == CallBackgroundLayer.AMBIENT
     val bare = ambient || customLayer || (bareControls && !photoBackground)
-    // Сторона фото по ширине — как у настоящего вызова (photoTopSide)
+    // Высота фото по ширине — как у настоящего вызова (photoTopHeight)
     var topAreaPx by remember { mutableIntStateOf(0) }
     var identityPx by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val callDensity = androidx.compose.ui.platform.LocalDensity.current
     val statusBarTop = with(callDensity) { WindowInsets.safeDrawing.getTop(callDensity).toDp() }
-    val photoSide = if (!photoTop) 0.dp else with(callDensity) {
-        photoTopSide(
+    val photoHeight = if (!photoTop) 0.dp else with(callDensity) {
+        photoTopHeight(
             screenWidth = maxWidth,
             topArea = topAreaPx.toDp(),
             statusBar = statusBarTop,
@@ -493,7 +493,7 @@ internal fun FakeCallScreen(
     // Как у настоящего вызова: панели нет над живым и ровным фоном (1.6.2)
     if (customLayer) customBg?.let { CallCustomBackground(it.image) }
     else if ((bare && !ambient) || photoTop) PlainCallBackground()
-    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoSide)
+    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight)
     if (!bare) NavBarUnderPanel()
     Surface(
         Modifier.fillMaxSize().safeDrawingPadding(),
@@ -522,8 +522,8 @@ internal fun FakeCallScreen(
                     portraitFocus = AmbientFocus(bounds.center, if (squarePortrait) half * 1.25f else half)
                 }
                 // Место под фото по ширине — как у настоящего вызова (2.6.0)
-                if (photoTop && photoSide > 0.dp) {
-                    Spacer(Modifier.height((photoSide - statusBarTop - Space.xl - PHOTO_TOP_OVERLAP).coerceAtLeast(0.dp)))
+                if (photoTop && photoHeight > 0.dp) {
+                    Spacer(Modifier.height((photoHeight - statusBarTop - Space.xl - PHOTO_TOP_OVERLAP).coerceAtLeast(0.dp)))
                 }
                 AdaptivePortraitColumn(
                     portrait = if (showPortrait) {

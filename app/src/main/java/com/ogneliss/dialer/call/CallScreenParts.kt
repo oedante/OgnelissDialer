@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.BoxScope
 import android.app.Activity
@@ -75,26 +75,35 @@ internal fun CallPhotoBackground(photoUri: String) {
 }
 
 /**
- * ФОТО ПО ШИРИНЕ ЭКРАНА, ЦЕЛИКОМ (2.6.0, CallPhotoStyle.WIDTH — форум,
+ * ФОТО ПО ШИРИНЕ ЭКРАНА (2.6.0, CallPhotoStyle.WIDTH — форум,
  * oleg_p: «на весь экран значительная часть изображения съедается»).
  *
- * Квадрат со стороной [side] сверху, до самого края экрана и под строкой
- * состояния: фото контакта квадратное, и в квадрате оно видно целиком.
+ * Сверху, от края до края экрана и под строкой состояния, высотой [height].
  * Сверху — лёгкое затемнение под часы и значки (как у фото на весь экран),
  * снизу фото плавно уходит в цвет страницы: края нет, и имя под ним стоит
  * на ровном фоне, в цветах темы. Фон страницы рисует PlainCallBackground —
- * здесь только фото. Сторону считает экран вызова (photoTopSide): ширина
- * экрана, но не больше, чем оставляют имя и кнопки, — на низком экране
- * квадрат меньше и стоит по центру.
+ * здесь только фото. Высоту считает экран вызова (photoTopHeight).
+ *
+ * ВСЕГДА ВО ВСЮ ШИРИНУ (2.10.3, форум, qwertuk: «первая картинка — когда
+ * я набираю номер, а вторая — когда на той стороне берут трубку. Картинка
+ * так должна уменьшаться при ответе?»; «и такая же маленькая картинка при
+ * входящем»). Было: квадрат со стороной «ширина экрана, но не выше места
+ * над кнопками». Пока идёт набор, кнопок мало, и квадрат вставал во всю
+ * ширину; при ответе добавлялся второй ряд кнопок, у входящего — ползунок
+ * ответа, и квадрат сжимался до двух третей ширины посередине — выбранное
+ * «по ширине экрана» на деле не выполнялось. Стало: ширина всегда экранная,
+ * а когда высоты не хватает на квадрат, фото обрезается сверху и снизу
+ * поровну (ContentScale.Crop): у фото контакта лицо обычно в середине.
  */
 @Composable
-internal fun BoxScope.CallPhotoTop(photoUri: String, side: Dp) {
-    if (side <= 0.dp) return
+internal fun BoxScope.CallPhotoTop(photoUri: String, height: Dp) {
+    if (height <= 0.dp) return
     val page = MaterialTheme.colorScheme.surface
     Box(
         Modifier
             .align(Alignment.TopCenter)
-            .size(side)
+            .fillMaxWidth()
+            .height(height)
     ) {
         AsyncImage(
             model = photoUri,
@@ -128,14 +137,15 @@ internal val PHOTO_TOP_OVERLAP = 24.dp
 internal val PHOTO_TOP_MIN = 120.dp
 
 /**
- * Сторона фото «по ширине» (2.6.0): ширина экрана [screenWidth], но не
- * больше места над кнопками. [topArea] — высота верхней части экрана
- * под строкой состояния (над кнопками), [statusBar] — высота строки
- * состояния (фото уходит под неё), [identity] — высота имени и подписей,
- * [gap] — отступ под ними. Меньше [min] — фото не показывается: имя
- * важнее.
+ * Высота фото «по ширине» (2.6.0; до 2.10.3 — сторона квадрата): ширина
+ * экрана [screenWidth] — фото квадратное и видно целиком, — но не больше
+ * места над кнопками. [topArea] — высота верхней части экрана под строкой
+ * состояния (над кнопками), [statusBar] — высота строки состояния (фото
+ * уходит под неё), [identity] — высота имени и подписей, [gap] — отступ
+ * под ними. Меньше [min] — фото не показывается: имя важнее. Ширина фото —
+ * всегда экранная (CallPhotoTop).
  */
-internal fun photoTopSide(
+internal fun photoTopHeight(
     screenWidth: Dp,
     topArea: Dp,
     statusBar: Dp,

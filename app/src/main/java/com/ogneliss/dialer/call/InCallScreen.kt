@@ -265,8 +265,8 @@ internal fun InCallScreen(
     // контраста (1.6.2, разбор у LocalControlsOnAmbient); над своим снимком — тоже
     val bare = ambient || customLayer || (bareControls && !photoBackground)
     /*
-     * Сторона фото по ширине (2.6.0, photoTopSide): ширина экрана, но не
-     * больше, чем оставляют имя и кнопки. Высоты верхней части и подписей
+     * Высота фото по ширине (2.6.0, photoTopHeight): ширина экрана, но не
+     * больше, чем оставляют имя и кнопки; ширина — всегда экранная (2.10.3). Высоты верхней части и подписей
      * приходят после первого измерения — до него фото нет (один кадр).
      */
     var topAreaPx by remember { mutableIntStateOf(0) }
@@ -274,8 +274,8 @@ internal fun InCallScreen(
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val callDensity = LocalDensity.current
     val statusBarTop = with(callDensity) { WindowInsets.safeDrawing.getTop(callDensity).toDp() }
-    val photoSide = if (!photoTop) 0.dp else with(callDensity) {
-        photoTopSide(
+    val photoHeight = if (!photoTop) 0.dp else with(callDensity) {
+        photoTopHeight(
             screenWidth = maxWidth,
             topArea = topAreaPx.toDp(),
             statusBar = statusBarTop,
@@ -297,7 +297,7 @@ internal fun InCallScreen(
     // Ровный фон без панели — до краёв экрана (1.6.2); под фото по ширине — тоже
     if (customLayer) customBg?.let { CallCustomBackground(it.image) }
     else if ((bare && !ambient) || photoTop) PlainCallBackground()
-    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoSide)
+    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight)
     // Полоса цвета панели под навигацией — только когда есть панель
     // (разбор у LocalControlsOnAmbient)
     if (!bare) NavBarUnderPanel()
@@ -440,7 +440,7 @@ internal fun InCallScreen(
             // --- Верх: кто звонит ---
             PortraitCaller(
                 caller = caller, photoBackground = photoBackground, customText = customText,
-                photoTop = photoTop, photoSide = photoSide, statusBarTop = statusBarTop,
+                photoTop = photoTop, photoHeight = photoHeight, statusBarTop = statusBarTop,
                 showPortrait = showPortrait, largePortrait = largePortrait, squarePortrait = squarePortrait,
                 trackPortrait = trackPortrait, trackName = trackName, simSlot = simSlot, simName = simName,
                 redialSession = redialSession, redialAttempt = redialAttempt, state = state, call = call,

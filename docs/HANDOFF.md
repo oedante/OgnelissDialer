@@ -546,7 +546,7 @@ ON_RESUME) → `LocalPanelSlots` → `ActionRow`. Центр — `LabeledIconBut
   `ContactSearch.orgMatchesText`, T9 — с начала слова; экран «Контакты» —
   `ContactSearch.matchesListQuery` (имя, организация, заметка, номер); организация —
   в строке выдачи и в карточке.
-- Фото «По ширине экрана»: `CallPhotoStyle.WIDTH`, `CallPhotoTop`, `photoTopSide`
+- Фото «По ширине экрана»: `CallPhotoStyle.WIDTH`, `CallPhotoTop`, `photoTopHeight`
   (вызов и псевдозвонок).
 - «Контакты»: поле поиска в нижней панели всегда (`ListPanel.onOpenSearch`,
   `PanelSearchButton`); пилюля над списком убрана.
