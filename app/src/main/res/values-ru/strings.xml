@@ -227,7 +227,7 @@
     <string name="settings_section_system">Настройки Android</string>
     <string name="settings_section_system_summary">Звук, уведомления, батарея, роли приложений</string>
     <string name="settings_section_gestures">Панель и жесты</string>
-    <string name="settings_section_gestures_summary">Нижняя панель, запуск, свайпы, вибрация</string>
+    <string name="settings_section_gestures_summary">Нижняя панель, запуск, свайпы, ярлыки, вибрация</string>
     <string name="settings_section_spam">Защита от спама</string>
     <string name="settings_section_spam_summary">Чёрный и белый списки, метки</string>
     <string name="settings_show_photo">Показывать фото контактов</string>

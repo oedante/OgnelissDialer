@@ -237,7 +237,7 @@
     <string name="settings_section_system">Réglages Android</string>
     <string name="settings_section_system_summary">Son, notifications, batterie, applis par défaut</string>
     <string name="settings_section_gestures">Barre et gestes</string>
-    <string name="settings_section_gestures_summary">Barre du bas, démarrage, balayages, vibration</string>
+    <string name="settings_section_gestures_summary">Barre, démarrage, balayages, raccourcis, vibration</string>
     <string name="settings_section_spam">Protection contre le spam</string>
     <string name="settings_section_spam_summary">Liste de blocage, exceptions, étiquettes</string>
     <string name="settings_show_photo">Afficher les photos des contacts</string>

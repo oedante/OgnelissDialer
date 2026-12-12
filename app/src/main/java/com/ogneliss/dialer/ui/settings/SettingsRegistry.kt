@@ -453,11 +453,13 @@ object SettingsRegistry {
          * Здесь, в «Отклике», рядом с вибрацией клавиш: в «Звонках» уже четырнадцать
          * настроек — больше читают прокруткой (SettingsRegistryTest).
          */
+        // 2.10.3: в «Расширенные» — место в основном разделе отдано «Ярлыкам» (решение автора)
         SettingEntry(
             "vibrate_on_connect", SettingsCategory.GESTURES,
             R.string.settings_vibrate_on_connect, R.string.settings_vibrate_on_connect_text,
             SettingKind.Switch(SwitchSetting.VIBRATE_ON_CONNECT),
-            groupRes = R.string.settings_group_feedback
+            groupRes = R.string.settings_group_feedback,
+            advanced = true
         ),
         SettingEntry(
             "panel_swipe_nav", SettingsCategory.GESTURES,
@@ -497,14 +499,15 @@ object SettingsRegistry {
         /*
          * 2.6.0, форум: отдельные значки «SMS» и «Контакты» в списке приложений —
          * в док и в папку (разбор в widget/SectionIcons.kt).
+         * 2.10.3 (форум, ismailoff1984 просил ярлыки, а они были — в «Расширенных», не
+         * нашли; автор: «ярлыки сделаю очевидными»): «Ярлыки», в основном разделе.
          */
         SettingEntry(
             "section_icons", SettingsCategory.GESTURES,
             R.string.settings_section_icons, R.string.settings_section_icons_text,
             SettingKind.Switch(SwitchSetting.SECTION_ICONS),
             keywordsRes = R.string.keywords_section_icons,
-            groupRes = R.string.settings_group_home_screen,
-            advanced = true
+            groupRes = R.string.settings_group_home_screen
         ),
 
         // ── SIM-карты ──────────────────────────────────────────────────────

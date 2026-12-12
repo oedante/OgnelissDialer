@@ -239,7 +239,7 @@
     <string name="settings_section_system">Android-Einstellungen</string>
     <string name="settings_section_system_summary">Ton, Benachrichtigungen, Akku, Standard-Apps</string>
     <string name="settings_section_gestures">Leiste und Gesten</string>
-    <string name="settings_section_gestures_summary">Untere Leiste, Start, Wischen, Vibration</string>
+    <string name="settings_section_gestures_summary">Leiste, Start, Wischen, Verknüpfungen, Vibration</string>
     <string name="settings_section_spam">Spamschutz</string>
     <string name="settings_section_spam_summary">Sperrliste, Ausnahmen, Markierungen</string>
     <string name="settings_show_photo">Kontaktfotos anzeigen</string>

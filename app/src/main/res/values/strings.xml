@@ -257,7 +257,7 @@
     <string name="settings_section_system">Android settings</string>
     <string name="settings_section_system_summary">Sound, notifications, battery, default apps</string>
     <string name="settings_section_gestures">Bar and gestures</string>
-    <string name="settings_section_gestures_summary">Bottom bar, startup, swipes, vibration</string>
+    <string name="settings_section_gestures_summary">Bottom bar, startup, swipes, shortcuts, vibration</string>
     <string name="settings_section_spam">Spam protection</string>
     <string name="settings_section_spam_summary">Block list, allow list, tags</string>
     <string name="settings_show_photo">Show contact photos</string>
