@@ -199,6 +199,8 @@ internal fun ColumnScope.PortraitCaller(
 @Composable
 internal fun PortraitControlsPanel(
     bare: Boolean,
+    /** Кнопки прямо на фото на весь экран, без панели (2.10.3, разбор у onPhotoControls). */
+    onPhoto: Boolean,
     customControls: Color?,
     showDialpad: Boolean,
     showNote: Boolean,
@@ -219,6 +221,7 @@ internal fun PortraitControlsPanel(
     landscape: Boolean,
     swapAnswer: Boolean
 ) {
+    OnPhotoColors(onPhoto, controls = true) {
     Surface(
         shape = OgnelissShapeTokens.bottomPanel,
         // Цвет нижней панели — общий с журналом (PanelColors, 1.4.0):
@@ -230,7 +233,8 @@ internal fun PortraitControlsPanel(
         contentColor = customControls ?: MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth()
     ) {
-    CompositionLocalProvider(LocalControlsOnAmbient provides bare) {
+    // На фото — без ободков и теней: «стеклу» тень под ним просвечивала бы пятном
+    CompositionLocalProvider(LocalControlsOnAmbient provides (bare && !onPhoto)) {
     Column(
         // На всю ширину панели: иначе узкое содержимое ушло бы влево
         Modifier.fillMaxWidth().padding(top = Space.l, start = FlowUi.contentPadding, end = FlowUi.contentPadding),
@@ -382,6 +386,7 @@ internal fun PortraitControlsPanel(
     }
     } // LocalControlsOnAmbient
     } // панель управления
+    } // OnPhotoColors
 }
 
 

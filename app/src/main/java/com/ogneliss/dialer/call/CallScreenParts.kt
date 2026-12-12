@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.BoxScope
 import android.app.Activity
@@ -174,6 +175,8 @@ internal fun OnPhotoColors(
      * белый или почти чёрный по яркости снимка (customCallTextColor).
      */
     text: Color = Color.White,
+    /** Кнопки разговора прямо на фото (2.10.3): разбор ниже, у [onPhotoControls]. */
+    controls: Boolean = false,
     content: @Composable () -> Unit
 ) {
     if (!enabled) {
@@ -184,21 +187,22 @@ internal fun OnPhotoColors(
     // Под тёмным текстом плашки светлые, под белым — затемнение, как было
     val darkText = text.luminance() < 0.5f
     val veil = if (darkText) Color.White else Color.Black
+    val onPhoto = scheme.copy(
+        onSurface = text,
+        onSurfaceVariant = text.copy(alpha = 0.85f),
+        outline = text.copy(alpha = 0.75f),
+        primary = text,
+        /*
+         * Плашки («Соединение…») — затемнение, а не светлый контейнер
+         * темы (05.10.2026, скриншот автора): белый текст на светлой
+         * плашке поверх фото был почти не виден.
+         */
+        surfaceContainerHighest = veil.copy(alpha = if (darkText) 0.55f else 0.40f),
+        surfaceContainerHigh = veil.copy(alpha = if (darkText) 0.50f else 0.35f),
+        surfaceContainer = veil.copy(alpha = if (darkText) 0.45f else 0.30f)
+    )
     MaterialTheme(
-        colorScheme = scheme.copy(
-            onSurface = text,
-            onSurfaceVariant = text.copy(alpha = 0.85f),
-            outline = text.copy(alpha = 0.75f),
-            primary = text,
-            /*
-             * Плашки («Соединение…») — затемнение, а не светлый контейнер
-             * темы (05.10.2026, скриншот автора): белый текст на светлой
-             * плашке поверх фото был почти не виден.
-             */
-            surfaceContainerHighest = veil.copy(alpha = if (darkText) 0.55f else 0.40f),
-            surfaceContainerHigh = veil.copy(alpha = if (darkText) 0.50f else 0.35f),
-            surfaceContainer = veil.copy(alpha = if (darkText) 0.45f else 0.30f)
-        ),
+        colorScheme = if (controls) onPhotoControls(onPhoto, text, darkText) else onPhoto,
         shapes = MaterialTheme.shapes,
         typography = MaterialTheme.typography
     ) {
@@ -209,6 +213,66 @@ internal fun OnPhotoColors(
         )
     }
 }
+
+/*
+ * КНОПКИ РАЗГОВОРА ПРЯМО НА ФОТО (2.10.3, форум: в режиме «На весь экран»
+ * изображение должно полностью заменять фон).
+ *
+ * Было: под кнопками — панель цвета темы, и нижнюю половину фото она
+ * закрывала. Стало: панели нет, фото — до самого низа, под кнопками его
+ * мягко затемняет CallControlsScrim. На тёмном фото цвета темы не годятся:
+ * подписи и значки светлой темы тёмные, а белые круглые клавиши с тёмным
+ * значком после подмены onSurface на белый стали бы белыми с белым. Поэтому
+ * кнопки — «стеклянные», как на экранах вызова с фото у других звонилок:
+ * выключенная — полупрозрачный светлый круг с белым значком, включённая —
+ * белый круг с тёмным значком; карточки (второй вызов, конференция,
+ * дорожка ответа, поле заметки) — тоже полупрозрачные, текст белый.
+ * surface прозрачная: по её яркости PanelColors выбирает клавиши тёмной
+ * темы (surfaceContainerHighest), а они здесь — стекло.
+ */
+private fun onPhotoControls(base: androidx.compose.material3.ColorScheme, text: Color, darkText: Boolean) = base.copy(
+    onPrimary = if (darkText) Color.White else Color.Black,
+    outlineVariant = text.copy(alpha = 0.35f),
+    surface = Color.Transparent,
+    surfaceContainerLowest = text.copy(alpha = GLASS_ALPHA),
+    surfaceContainerLow = text.copy(alpha = GLASS_ALPHA),
+    surfaceContainer = text.copy(alpha = GLASS_ALPHA),
+    surfaceContainerHigh = text.copy(alpha = GLASS_ALPHA),
+    surfaceContainerHighest = text.copy(alpha = GLASS_ALPHA),
+    secondaryContainer = text.copy(alpha = GLASS_ALPHA),
+    onSecondaryContainer = text
+)
+
+/** Плотность «стекла» кнопок на фото: круг виден на затемнении, фото сквозь него — тоже. */
+private const val GLASS_ALPHA = 0.22f
+
+/**
+ * Затемнение под кнопками над фото на весь экран (2.10.3, разбор у
+ * [onPhotoControls]): от верхнего края места кнопок [top] — плавный вход
+ * на [CONTROLS_SCRIM_FADE], ниже ровно, до самого низа экрана, под
+ * навигацией тоже. Вместе с затемнением самого фото (CallPhotoBackground)
+ * под подписями кнопок — около двух третей чёрного: белый текст с тенью
+ * читается и на светлом снимке, а фото всё ещё видно.
+ */
+@Composable
+internal fun BoxScope.CallControlsScrim(top: Dp) {
+    val fade = with(androidx.compose.ui.platform.LocalDensity.current) { CONTROLS_SCRIM_FADE.toPx() }
+    Box(
+        Modifier
+            .matchParentSize()
+            .padding(top = top)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.Transparent, Color.Black.copy(alpha = CONTROLS_SCRIM_ALPHA)),
+                    startY = 0f,
+                    endY = fade
+                )
+            )
+    )
+}
+
+private val CONTROLS_SCRIM_FADE = 64.dp
+private const val CONTROLS_SCRIM_ALPHA = 0.55f
 
 /**
  * ТЕКСТ ПОВЕРХ СНИМКА (2.7.6): цвет текста, когда под ним фото на весь экран
@@ -294,8 +358,9 @@ internal fun customCallControlsColor(bg: CustomCallBackground?): Color? {
  * вы это сделали с экраном живого звонка»): серая полоса на чёрном
  * выглядела заплаткой. Белые кнопки на светлом ровном фоне держатся
  * тем же ободком и тенью, что и над живым фоном. Панель осталась только
- * под фото на весь экран — без неё на снимке терялись бы подписи —
- * и в высококонтрастной теме, где границы важнее вида.
+ * в высококонтрастной теме, где границы важнее вида. Под фото на весь
+ * экран она была до 2.10.3 — теперь там кнопки прямо на фото, «стеклянные»,
+ * без ободков (разбор у onPhotoControls).
  *
  * ── Чем кнопки держатся на фоне ────────────────────────────────────────────
  * Белая кнопка на почти белом фоне — 1,05 : 1, её не видно. Поэтому над
@@ -322,7 +387,15 @@ private val AMBIENT_EDGE_RING = 1.dp
  * как было.
  */
 @Composable
-internal fun LightStatusIconsOnPhoto(enabled: Boolean) {
+internal fun LightStatusIconsOnPhoto(
+    enabled: Boolean,
+    /**
+     * И кнопки навигации ◁ ○ □ (2.10.3): кнопки разговора прямо на фото
+     * без панели — внизу тоже затемнённое фото, а в светлой теме значки
+     * навигации тёмные.
+     */
+    navigation: Boolean = false
+) {
     val view = LocalView.current
     DisposableEffect(enabled) {
         val window = (view.context as? Activity)?.window
@@ -333,6 +406,15 @@ internal fun LightStatusIconsOnPhoto(enabled: Boolean) {
             // before получен через controller?. — раз он не null, Kotlin знает,
             // что и controller не null (предупреждение компилятора 05.10)
             if (before != null) controller.isAppearanceLightStatusBars = before
+        }
+    }
+    DisposableEffect(navigation) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val before = controller?.isAppearanceLightNavigationBars
+        if (navigation) controller?.isAppearanceLightNavigationBars = false
+        onDispose {
+            if (before != null) controller.isAppearanceLightNavigationBars = before
         }
     }
 }
