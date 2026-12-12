@@ -74,3 +74,10 @@ internal enum class MenuTool(@StringRes val labelRes: Int) {
  * null — значка нет (снимки галереи, превью).
  */
 internal val LocalOpenMenuTools = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/**
+ * Открыть пункт настроек по id и подсветить его (2.10.3) — даёт корень (RootScreen),
+ * как и [LocalOpenMenuTools]. Нужен меню «SMS» и «Контактов»: пункт «Значки «SMS»
+ * и «Контакты»» ведёт к их настройке в «Расширенных». null — пункта нет.
+ */
+internal val LocalRevealSetting = staticCompositionLocalOf<((String) -> Unit)?> { null }

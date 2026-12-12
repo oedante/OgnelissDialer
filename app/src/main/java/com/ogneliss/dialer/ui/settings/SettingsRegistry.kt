@@ -304,6 +304,18 @@ object SettingsRegistry {
             SettingKind.Slider("font_scale"),
             keywordsRes = R.string.keywords_accessibility
         ),
+        /*
+         * 2.10.3, форум, ismailoff1984: «нужен отдельный размер шрифта для имён… одна
+         * крутилка меняет всё»; имена должны читаться с метра, в машине. Только имена
+         * в списках — подписи под ними, меню и кнопки остаются по «Размеру шрифта».
+         * В основном «Оформлении», рядом с ним: его ищут там же.
+         */
+        SettingEntry(
+            com.ogneliss.dialer.settings.ListNameScale.KEY, SettingsCategory.APPEARANCE,
+            R.string.settings_list_name_scale, R.string.settings_list_name_scale_text,
+            SettingKind.Slider(com.ogneliss.dialer.settings.ListNameScale.KEY),
+            keywordsRes = R.string.keywords_list_name_scale
+        ),
         SettingEntry(
             "ui_scale", SettingsCategory.APPEARANCE,
             // Пояснение — под вариантами, с подстановкой «Сейчас: N %» (UiScaleRow)
@@ -839,6 +851,14 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_call_log_number,
             groupRes = R.string.settings_group_log_view
         ),
+        // 2.10.3, форум, ismailoff1984: «в стандартной звонилке жирным только пропущенные»
+        SettingEntry(
+            "call_log_missed_bold", SettingsCategory.CALL_LOG,
+            R.string.settings_call_log_missed_bold, R.string.settings_call_log_missed_bold_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_MISSED_BOLD),
+            keywordsRes = R.string.keywords_call_log_missed_bold,
+            groupRes = R.string.settings_group_log_view
+        ),
         SettingEntry(
             "call_log_age", SettingsCategory.CALL_LOG,
             R.string.settings_call_log_age, R.string.settings_call_log_age_text,
@@ -868,6 +888,13 @@ object SettingsRegistry {
             R.string.settings_show_photo, null,
             SettingKind.Switch(SwitchSetting.SHOW_PHOTO)
         ),
+        // 2.10.3, форум, oleg_p: «размер фотографий в журнале вызовов и контактах»
+        SettingEntry(
+            com.ogneliss.dialer.settings.ListPhotoScale.KEY, SettingsCategory.CONTACTS,
+            R.string.settings_list_photo_scale, R.string.settings_list_photo_scale_text,
+            SettingKind.Slider(com.ogneliss.dialer.settings.ListPhotoScale.KEY),
+            keywordsRes = R.string.keywords_list_photo_scale
+        ),
         /*
          * Имена контактов (1.6.2): отзыв в Google Play — «сортировку
          * по фамилии»; автор — «предлагать пользователю выбор, как
@@ -894,6 +921,14 @@ object SettingsRegistry {
             R.string.settings_contact_sort, R.string.settings_contact_sort_text,
             SettingKind.Choice("contact_sort"),
             keywordsRes = R.string.keywords_contact_names
+        ),
+        // 2.10.3, форум, qwertuk: «возможность отключить отображение избранного в „Контактах“»
+        SettingEntry(
+            "contacts_favourites", SettingsCategory.CONTACTS,
+            R.string.settings_contacts_favourites, R.string.settings_contacts_favourites_text,
+            SettingKind.Switch(SwitchSetting.CONTACTS_FAVOURITES),
+            keywordsRes = R.string.keywords_contacts_favourites,
+            groupRes = R.string.settings_group_at_hand
         ),
         SettingEntry(
             "pinned", SettingsCategory.CONTACTS,

@@ -65,7 +65,19 @@ data class Appearance(
     /** Номер в строке журнала у контактов (2.9.36, форум, oleg_p): разбор в CallLogCard. */
     val callLogNumber: Boolean = false,
     /** Высота клавиатуры набора (2.9.36, форум, oleg_p): множитель — DialpadHeight. */
-    val dialKeyScale: Float = 1f
+    val dialKeyScale: Float = 1f,
+    /**
+     * Размер имён в списках (2.10.3; форум, ismailoff1984): множитель Typography.listName
+     * поверх общего размера шрифта. Разбор — ListNameScale.
+     */
+    val nameScale: Float = 1f,
+    /** Размер фото в списках (2.10.3; форум, oleg_p): множитель [avatarSize]. */
+    val photoScale: Float = 1f,
+    /**
+     * Пропущенные — жирным (2.10.3; форум, ismailoff1984): в журнале имя пропущенного
+     * полужирное, остальные — обычным начертанием. Выключено — все Medium, как было.
+     */
+    val missedBold: Boolean = false
 ) {
     /**
      * Высота клавиши: «Крупные кнопки» и «Высота клавиатуры» (2.9.36). Не ниже 48 dp —
@@ -81,13 +93,19 @@ data class Appearance(
     val callButtonHeight: Dp
         get() = if (largeButtons) Dimens.callButtonHeightLarge else Dimens.callButtonHeight
 
-    /** Аватар в строке списка: крупные кнопки — крупный, иначе по плотности. */
+    /**
+     * Аватар в строке списка: крупные кнопки — крупный, иначе по плотности;
+     * 2.10.3 — и по «Размеру фото в списках» ([photoScale]).
+     */
     val avatarSize: Dp
-        get() = when {
-            largeButtons -> Dimens.avatarSizeLarge
-            listDensity == ListDensity.COMPACT -> 36.dp
-            listDensity == ListDensity.COMFORTABLE -> 52.dp
-            else -> Dimens.avatarSize
+        get() {
+            val base = when {
+                largeButtons -> Dimens.avatarSizeLarge
+                listDensity == ListDensity.COMPACT -> 36.dp
+                listDensity == ListDensity.COMFORTABLE -> 52.dp
+                else -> Dimens.avatarSize
+            }
+            return base * photoScale
         }
 
     /**

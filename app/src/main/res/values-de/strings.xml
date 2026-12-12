@@ -955,6 +955,7 @@
     <string name="settings_incoming_banner_text">Anruf als Banner oben, solange Sie das Telefon nutzen</string>
     <string name="keywords_incoming_banner">Popup kompakt kleines Fenster oben Benachrichtigung Vollbild eingehend</string>
     <string name="menu_pin_home">Auf den Startbildschirm</string>
+    <string name="menu_section_icons">Symbole für SMS und Kontakte</string>
     <string name="widget_sms_description">SMS-Symbol mit Anzahl ungelesener Nachrichten</string>
     <string name="widget_contacts_description">Öffnet „Kontakte“ in Ogneliss Dialer</string>
     <string name="menu_section_tools">Werkzeuge</string>
@@ -1040,8 +1041,8 @@
     <string name="settings_vibrate_on_connect">Vibrieren bei Annahme</string>
     <string name="settings_vibrate_on_connect_text">Kurze Vibration, wenn der Angerufene abnimmt</string>
     <string name="call_photo_width">Volle Breite</string>
-    <string name="settings_section_icons">Eigene Symbole für SMS und Kontakte</string>
-    <string name="settings_section_icons_text">Symbole in der App-Liste, für Dock oder Ordner</string>
+    <string name="settings_section_icons">Verknüpfungen für SMS und Kontakte</string>
+    <string name="settings_section_icons_text">Eigene Symbole in der App-Liste – für Startbildschirm, Dock oder Ordner</string>
     <string name="keywords_section_icons">symbol verknüpfung eigene app-liste dock ordner launcher startbildschirm sms kontakte telefon</string>
     <string name="number_payphone">Münztelefon</string>
     <string name="card_block_hidden">Unterdrückte Nummern blockieren</string>
@@ -1227,6 +1228,19 @@
     <string name="settings_call_log_number">Nummer in der Zeile</string>
     <string name="settings_call_log_number_text">Bei Kontakten die Nummer, von der angerufen wurde</string>
     <string name="keywords_call_log_number">Anrufliste, Nummer, Telefonnummer, Nummer anzeigen, welche Nummer</string>
+    <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
+    <string name="settings_list_name_scale">Namensgröße in Listen</string>
+    <string name="settings_list_name_scale_text">Nur Namen in Anrufliste, Kontakten und SMS – der Rest folgt der Schriftgröße</string>
+    <string name="keywords_list_name_scale">namen, namensgröße, große namen, schrift, textgröße, anrufliste, kontakte, sehen, auto</string>
+    <string name="settings_list_photo_scale">Fotogröße in Listen</string>
+    <string name="settings_list_photo_scale_text">Kontaktfotos in Anrufliste, Kontakten und SMS</string>
+    <string name="keywords_list_photo_scale">foto, avatar, bild, größe, größer, kleiner, anrufliste, kontakte</string>
+    <string name="settings_contacts_favourites">Favoriten über den Kontakten</string>
+    <string name="settings_contacts_favourites_text">Die Favoritenreihe oben in Kontakte; die Sterne bleiben</string>
+    <string name="keywords_contacts_favourites">favoriten, stern, favoriten ausblenden, kontakte</string>
+    <string name="settings_call_log_missed_bold">Verpasste Anrufe fett</string>
+    <string name="settings_call_log_missed_bold_text">Namen verpasster Anrufe fett, die übrigen normal</string>
+    <string name="keywords_call_log_missed_bold">verpasst, fett, anrufliste, hervorheben, unbeantwortet, schrift</string>
     <string name="settings_call_log_age">Zeit seit dem Anruf</string>
     <string name="settings_call_log_age_text">Neben dem Datum: „vor 2 Std. 15 Min.“</string>
     <string name="keywords_call_log_age">Anrufliste, vor, vergangen, seit, wie lange her, letzter Anruf</string>

@@ -90,6 +90,8 @@ class PrefsKeysTest {
         "LANGUAGE" to "String:language",
         "LAST_SECTION" to "String:last_section",
         "LIST_DENSITY" to "String:list_density",
+        "LIST_NAME_SCALE" to "Float:list_name_scale",
+        "LIST_PHOTO_SCALE" to "Float:list_photo_scale",
         "MENU_TOOLS" to "String:menu_tools",
         "NOTES_RETENTION" to "String:notes_retention",
         "NOTES_RETENTION_SCOPE" to "String:notes_retention_scope",

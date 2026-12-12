@@ -92,11 +92,15 @@ class SettingsPart @Inject constructor(
 
     override fun setSmsTextScale(value: Float) = viewModelScope.launch { settingsCommands.setSmsTextScale(value) }
 
-    /** Ползунок настроек по ключу (2.8.5): размер шрифта, текста SMS, высота клавиатуры (2.9.36). */
+    /** Ползунок настроек по ключу (2.8.5): размер шрифта, текста SMS, высота клавиатуры (2.9.36), имён и фото в списках (2.10.3). */
     override fun setSlider(key: String, value: Float) = when (key) {
         "sms_text_scale" -> setSmsTextScale(value)
         com.ogneliss.dialer.settings.DialpadHeight.KEY ->
             viewModelScope.launch { settingsCommands.setDialpadHeight(value) }
+        com.ogneliss.dialer.settings.ListNameScale.KEY ->
+            viewModelScope.launch { settingsCommands.setListNameScale(value) }
+        com.ogneliss.dialer.settings.ListPhotoScale.KEY ->
+            viewModelScope.launch { settingsCommands.setListPhotoScale(value) }
         else -> setFontScale(value)
     }
 

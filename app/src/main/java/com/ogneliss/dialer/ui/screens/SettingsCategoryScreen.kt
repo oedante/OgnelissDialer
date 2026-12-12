@@ -652,9 +652,11 @@ private fun UiScaleRow(
     }
 }
 
-/** Значение ползунка по ключу (2.8.5): размер шрифта или размер текста SMS. */
+/** Значение ползунка по ключу (2.8.5): размер шрифта, текста SMS, высота клавиатуры, имён и фото в списках. */
 private fun sliderValue(key: String, state: com.ogneliss.dialer.ui.SettingsState): Float = when (key) {
     "sms_text_scale" -> state.smsTextScale
     com.ogneliss.dialer.settings.DialpadHeight.KEY -> state.dialpadHeight
+    com.ogneliss.dialer.settings.ListNameScale.KEY -> state.listNameScale
+    com.ogneliss.dialer.settings.ListPhotoScale.KEY -> state.listPhotoScale
     else -> state.fontScale
 }

@@ -1,6 +1,8 @@
 package com.ogneliss.dialer.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.font.Font
@@ -161,9 +163,25 @@ val OgnelissTypography = BaseTypography.copy(
  *
  * 2.2.1: масштаб считается как в почте — и имя то же, что у неё:
  * 14 sp Medium (titleSmall), без пересчёта через свой масштаб.
+ *
+ * 2.10.3: × «Размер имён в списках» (Appearance.nameScale; форум, ismailoff1984 — имена
+ * должны читаться с метра, в машине, а общий «Размер шрифта» увеличивает всё). Поэтому
+ * свойство читает LocalAppearance — и берётся только при отрисовке.
  */
 val Typography.listName: TextStyle
-    get() = titleMedium.copy(fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp)
+    @Composable
+    @ReadOnlyComposable
+    get() {
+        val scale = LocalAppearance.current.nameScale
+        return titleMedium.copy(
+            fontSize = LIST_NAME_SIZE * scale,
+            lineHeight = LIST_NAME_LINE * scale,
+            letterSpacing = 0.1.sp
+        )
+    }
+
+private val LIST_NAME_SIZE = 14.sp
+private val LIST_NAME_LINE = 20.sp
 
 /**
  * ШРИФТ ИНТЕРФЕЙСА НА ВЫБОР (1.9.0, как «Шрифт интерфейса» Ogneliss Mail).

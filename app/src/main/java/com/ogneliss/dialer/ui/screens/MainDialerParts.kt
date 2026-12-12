@@ -6,6 +6,7 @@ import com.ogneliss.dialer.ui.theme.listName
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.FlowUi
+import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.settings.ThemeMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -201,6 +202,7 @@ internal fun OverflowMenu(
         }
         // Значок «настроить» у «Инструментов» (корень даёт переход)
         val openTools = LocalOpenMenuTools.current
+        val revealSetting = LocalRevealSetting.current
         // Разделы справа (2.9.6): пункты «⋮» шапки — частью «Действия», меню — сверху
         val listActions = sideRail?.listActions.orEmpty()
         // Постоянные — первыми, необязательный («на главный экран») — последним,
@@ -216,6 +218,19 @@ internal fun OverflowMenu(
                 )
             )
             if (onPinToHome != null) add(MenuFolder(OgnelissIcons.AddToHomeScreen, stringResource(R.string.menu_pin_home), onClick = onPinToHome))
+            /*
+             * «Значки «SMS» и «Контакты»» (2.10.3; форум, ismailoff1984 просил отдельные
+             * ярлыки, а они давно есть — в «Расширенных», их не нашли). В меню этих двух
+             * разделов, пока значки не включены: ведёт к настройке и подсвечивает её.
+             */
+            if (onPinToHome != null && revealSetting != null && !settings[SwitchSetting.SECTION_ICONS]) {
+                add(
+                    MenuFolder(OgnelissIcons.PhoneAndroid, stringResource(R.string.menu_section_icons)) {
+                        onDismiss()
+                        revealSetting(SECTION_ICONS_ENTRY)
+                    }
+                )
+            }
         }
         /*
          * ПАНЕЛЬ ПО ВЫСОТЕ СОДЕРЖИМОГО (2.9.2, автор выбрал второй из двух снимков:
@@ -933,3 +948,6 @@ internal fun FakeCallTileText(label: String) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+/** Пункт настроек отдельных значков разделов (SettingsRegistry, SwitchSetting.SECTION_ICONS). */
+private const val SECTION_ICONS_ENTRY = "section_icons"

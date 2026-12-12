@@ -53,6 +53,9 @@ data class SettingsState(
     val smsTextScale: Float = 1f,
     /** Высота клавиатуры набора (2.9.36), множитель высоты клавиши — DialpadHeight. */
     val dialpadHeight: Float = 1f,
+    /** Размер имён и фото в списках (2.10.3), множители 0,8…1,6 — ListNameScale. */
+    val listNameScale: Float = 1f,
+    val listPhotoScale: Float = 1f,
     /** Цветовая тема, как в Ogneliss Mail (1.8.4). */
     val themePreset: com.ogneliss.dialer.settings.ThemePreset = com.ogneliss.dialer.settings.ThemePreset.CLASSIC,
     // 1.9.0: оформление как в Ogneliss Mail
