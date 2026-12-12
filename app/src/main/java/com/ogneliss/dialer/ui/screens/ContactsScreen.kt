@@ -306,8 +306,14 @@ fun ContactsScreen(
      */
     val nameFormat = settings.contactNameFormat
     val contactSort = settings.contactSort
-    val favourites = remember(shownContacts, nameFormat, contactSort) {
-        shownContacts.filter { it.starred }
+    /*
+     * 2.10.3 (форум, qwertuk): блок «Избранные» вверху можно выключить — тогда он пуст
+     * и не рисуется (ContactsList). Звёздочки и отбор «Избранные» в фильтрах — как были.
+     */
+    val showFavourites = settings[SwitchSetting.CONTACTS_FAVOURITES]
+    val favourites: List<Contact> = remember(shownContacts, nameFormat, contactSort, showFavourites) {
+        if (!showFavourites) emptyList()
+        else shownContacts.filter { it.starred }
             .let { starred -> if (contactSort == ContactSort.FAMILY) ContactNames.sortedByFamily(starred) else starred }
             .map { ContactNames.present(it, nameFormat) }
     }

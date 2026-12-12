@@ -227,7 +227,7 @@
     <string name="settings_section_system">Настройки Android</string>
     <string name="settings_section_system_summary">Звук, уведомления, батарея, роли приложений</string>
     <string name="settings_section_gestures">Панель и жесты</string>
-    <string name="settings_section_gestures_summary">Нижняя панель, запуск, свайпы, вибрация</string>
+    <string name="settings_section_gestures_summary">Нижняя панель, запуск, свайпы, ярлыки, вибрация</string>
     <string name="settings_section_spam">Защита от спама</string>
     <string name="settings_section_spam_summary">Чёрный и белый списки, метки</string>
     <string name="settings_show_photo">Показывать фото контактов</string>
@@ -964,6 +964,7 @@
     <string name="settings_incoming_banner_text">Вызов плашкой сверху, пока телефоном пользуются</string>
     <string name="keywords_incoming_banner">всплывающее компактное маленькое окно плашка сверху уведомление весь экран входящий</string>
     <string name="menu_pin_home">На главный экран</string>
+    <string name="menu_section_icons">Значки «SMS» и «Контакты»</string>
     <string name="widget_sms_description">Значок SMS с числом непрочитанных</string>
     <string name="widget_contacts_description">Открывает «Контакты» в Ogneliss Dialer</string>
     <string name="menu_section_tools">Инструменты</string>
@@ -1049,8 +1050,8 @@
     <string name="settings_vibrate_on_connect">Вибрация при ответе</string>
     <string name="settings_vibrate_on_connect_text">Короткая вибрация, когда собеседник снял трубку</string>
     <string name="call_photo_width">По ширине экрана</string>
-    <string name="settings_section_icons">Отдельные значки «SMS» и «Контакты»</string>
-    <string name="settings_section_icons_text">Значки в списке приложений — в нижний ряд или в папку</string>
+    <string name="settings_section_icons">Ярлыки «SMS» и «Контакты»</string>
+    <string name="settings_section_icons_text">Значки в списке приложений — на рабочий стол, в нижний ряд, в папку</string>
     <string name="keywords_section_icons">значок ярлык иконка отдельный список приложений док нижний ряд папка лаунчер рабочий стол смс контакты телефон</string>
     <string name="number_payphone">Таксофон</string>
     <string name="card_block_hidden">Блокировать скрытые номера</string>
@@ -1238,6 +1239,19 @@
     <string name="settings_call_log_number">Номер в строке</string>
     <string name="settings_call_log_number_text">У контактов — номер, с которого звонили</string>
     <string name="keywords_call_log_number">журнал, номер, номер телефона, показывать номер, с какого номера</string>
+    <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
+    <string name="settings_list_name_scale">Размер имён в списках</string>
+    <string name="settings_list_name_scale_text">Только имена в журнале, контактах и SMS, остальной текст не меняется</string>
+    <string name="keywords_list_name_scale">имена, размер имён, крупные имена, шрифт, размер текста, журнал, контакты, зрение, машина</string>
+    <string name="settings_list_photo_scale">Размер фото в списках</string>
+    <string name="settings_list_photo_scale_text">Фото контактов в журнале, контактах и SMS</string>
+    <string name="keywords_list_photo_scale">фото, аватар, картинка, размер, крупнее, мельче, журнал, контакты</string>
+    <string name="settings_contacts_favourites">Избранные над контактами</string>
+    <string name="settings_contacts_favourites_text">Ряд избранных вверху «Контактов»; звёздочки остаются</string>
+    <string name="keywords_contacts_favourites">избранное, избранные, звёздочка, скрыть избранное, контакты</string>
+    <string name="settings_call_log_missed_bold">Пропущенные — жирным</string>
+    <string name="settings_call_log_missed_bold_text">Имена пропущенных — полужирным, остальные — обычным шрифтом</string>
+    <string name="keywords_call_log_missed_bold">пропущенные, жирный, полужирный, журнал, выделить, неотвеченные, шрифт</string>
     <string name="settings_call_log_age">Сколько прошло с вызова</string>
     <string name="settings_call_log_age_text">Рядом с датой: «2 ч 15 мин назад»</string>
     <string name="keywords_call_log_age">журнал, назад, прошло, сколько прошло, давно, последний звонок</string>

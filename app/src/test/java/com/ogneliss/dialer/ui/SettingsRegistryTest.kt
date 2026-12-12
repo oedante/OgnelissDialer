@@ -173,7 +173,9 @@ class SettingsRegistryTest {
         val main = listOf(
             "theme", "font_scale", "language", "answer_mode", "swap_answer", "incoming_banner",
             "sms_default_app", "sms_notifications_off", "sms_text_scale", "block_list", "sim_rules",
-            "backup_export", "backup_import", "permissions", "battery"
+            "backup_export", "backup_import", "permissions", "battery",
+            // 2.10.3: имена с метра (форум, ismailoff1984) — рядом с «Размером шрифта»
+            "list_name_scale"
         )
         main.forEach { id ->
             assertTrue("'$id' должен быть в основном разделе", SettingsRegistry.byId(id)?.advanced == false)

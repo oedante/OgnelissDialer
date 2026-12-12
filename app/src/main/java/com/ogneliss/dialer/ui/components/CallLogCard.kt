@@ -298,7 +298,7 @@ fun CallLogCard(
                         query = searchQuery,
                         // Имя — Medium, 1.7.0: полужирное (1.5.6, как в списке писем
                         // Mail) делало журнал тяжёлым; размер — как у почты (1.8.4)
-                        style = MaterialTheme.typography.listName,
+                        style = callLogNameStyle(MaterialTheme.typography.listName, row.hasMissed),
                         modifier = Modifier.weight(1f, fill = false)
                     )
 
@@ -937,3 +937,19 @@ private val AVATAR_RING_WIDTH = 1.dp
 
 /** Доля цвета контейнера в заливке аватара (1.7.0): 60 % — на 40 % светлее. */
 private const val AVATAR_FILL_ALPHA = 0.6f
+
+/**
+ * ИМЯ В СТРОКЕ ЖУРНАЛА — «ПРОПУЩЕННЫЕ ЖИРНЫМ» (2.10.3; форум, ismailoff1984: «в стандартной
+ * звонилке жирным только пропущенные… а у вас все имена выглядят жирными, пропущенные
+ * отмечены лишь розовой датой»). Включено — имя пропущенного или отклонённого
+ * (CallLogRow.hasMissed, та же метка, что красит дату) полужирное, остальные — обычным
+ * начертанием: разница видна боковым зрением. Выключено — все Medium, как было.
+ */
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun callLogNameStyle(base: androidx.compose.ui.text.TextStyle, missed: Boolean): androidx.compose.ui.text.TextStyle =
+    if (!LocalAppearance.current.missedBold) base
+    else base.copy(
+        fontWeight = if (missed) androidx.compose.ui.text.font.FontWeight.Bold
+        else androidx.compose.ui.text.font.FontWeight.Normal
+    )

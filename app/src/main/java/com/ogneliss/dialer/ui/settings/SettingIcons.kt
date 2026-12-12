@@ -34,6 +34,11 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "contact_name_format" -> OgnelissIcons.Person
     "contact_sort" -> OgnelissIcons.FilterList
     "show_photo" -> OgnelissIcons.Image
+    // 2.10.3: размер имён и фото в списках, «Избранное» в контактах, пропущенные жирным
+    "list_name_scale" -> OgnelissIcons.Contacts
+    "list_photo_scale" -> OgnelissIcons.PersonFilled
+    "contacts_favourites" -> OgnelissIcons.Star
+    "call_log_missed_bold" -> OgnelissIcons.CallMissed
     // SIM
     "sim_labels" -> OgnelissIcons.SimCard
     "sim_rules" -> OgnelissIcons.CallSplit

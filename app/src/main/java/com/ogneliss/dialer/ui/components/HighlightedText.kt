@@ -58,7 +58,12 @@ fun HighlightedName(
      */
     maxLines: Int = 1
 ) {
-    val text: AnnotatedString = remember(name, query) { boldRange(name, highlightRange(name, query)) }
+    /*
+     * Имя и так полужирное («Пропущенные — жирным», 2.10.3) — совпадение ещё толще,
+     * иначе в такой строке его не видно.
+     */
+    val weight = if ((style.fontWeight ?: FontWeight.Normal) >= FontWeight.Bold) FontWeight.Black else FontWeight.Bold
+    val text: AnnotatedString = remember(name, query, weight) { boldRange(name, highlightRange(name, query), weight) }
 
     Text(
         text,
@@ -166,11 +171,11 @@ internal fun numberHighlightRange(formatted: String, query: String): IntRange? {
 }
 
 /** Строка с выделенным куском; без куска — как есть. */
-private fun boldRange(text: String, range: IntRange?): AnnotatedString {
+private fun boldRange(text: String, range: IntRange?, weight: FontWeight = FontWeight.Bold): AnnotatedString {
     if (range == null) return AnnotatedString(text)
     return buildAnnotatedString {
         append(text.substring(0, range.first))
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+        withStyle(SpanStyle(fontWeight = weight)) {
             append(text.substring(range.first, range.last + 1))
         }
         append(text.substring(range.last + 1))

@@ -234,6 +234,10 @@ class SettingsCommands @Inject constructor(
     /** Высота клавиатуры набора (2.9.36): 0,8…1,4, без шагов — DialpadHeight. */
     suspend fun setDialpadHeight(value: Float) = prefs.setDialpadHeight(value)
 
+    /** Размер имён и фото в списках (2.10.3): 0,8…1,6 — ListNameScale. */
+    suspend fun setListNameScale(value: Float) = prefs.setListNameScale(value)
+    suspend fun setListPhotoScale(value: Float) = prefs.setListPhotoScale(value)
+
     /**
      * Выбранное сейчас значение настройки с выбором — то, что сравнивает шторка.
      * 2.9.15: однотипные — по описанию (Choices), здесь — особые.

@@ -458,18 +458,20 @@ internal fun FakeCallScreen(
     val customText = if (customLayer) customCallTextColor(customBg) else null
     // 2.8.1: подписи под кнопками разговора — по яркости низа снимка
     val customControls = if (customLayer) customCallControlsColor(customBg) else null
-    LightStatusIconsOnPhoto(photoBackground || photoTop || customText == Color.White)
     // Живой фон — по тем же состояниям, что у настоящего вызова
     val ambient = bgLayer == CallBackgroundLayer.AMBIENT
-    val bare = ambient || customLayer || (bareControls && !photoBackground)
-    // Сторона фото по ширине — как у настоящего вызова (photoTopSide)
+    // Как у настоящего вызова: над фото на весь экран панели тоже нет (2.10.3)
+    val bare = ambient || customLayer || bareControls
+    val controlsOnPhoto = photoBackground && bare
+    LightStatusIconsOnPhoto(photoBackground || photoTop || customText == Color.White, navigation = controlsOnPhoto)
+    // Высота фото по ширине — как у настоящего вызова (photoTopHeight)
     var topAreaPx by remember { mutableIntStateOf(0) }
     var identityPx by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val callDensity = androidx.compose.ui.platform.LocalDensity.current
     val statusBarTop = with(callDensity) { WindowInsets.safeDrawing.getTop(callDensity).toDp() }
-    val photoSide = if (!photoTop) 0.dp else with(callDensity) {
-        photoTopSide(
+    val photoHeight = if (!photoTop) 0.dp else with(callDensity) {
+        photoTopHeight(
             screenWidth = maxWidth,
             topArea = topAreaPx.toDp(),
             statusBar = statusBarTop,
@@ -479,6 +481,7 @@ internal fun FakeCallScreen(
         )
     }
     if (photoBackground) CallPhotoBackground(photoUri.orEmpty())
+    if (controlsOnPhoto && topAreaPx > 0) CallControlsScrim(top = statusBarTop + with(callDensity) { topAreaPx.toDp() })
     if (ambient) {
         CallAmbientBackground(
             when {
@@ -492,8 +495,8 @@ internal fun FakeCallScreen(
     }
     // Как у настоящего вызова: панели нет над живым и ровным фоном (1.6.2)
     if (customLayer) customBg?.let { CallCustomBackground(it.image) }
-    else if ((bare && !ambient) || photoTop) PlainCallBackground()
-    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoSide)
+    else if ((bare && !ambient && !photoBackground) || photoTop) PlainCallBackground()
+    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight)
     if (!bare) NavBarUnderPanel()
     Surface(
         Modifier.fillMaxSize().safeDrawingPadding(),
@@ -522,8 +525,8 @@ internal fun FakeCallScreen(
                     portraitFocus = AmbientFocus(bounds.center, if (squarePortrait) half * 1.25f else half)
                 }
                 // Место под фото по ширине — как у настоящего вызова (2.6.0)
-                if (photoTop && photoSide > 0.dp) {
-                    Spacer(Modifier.height((photoSide - statusBarTop - Space.xl - PHOTO_TOP_OVERLAP).coerceAtLeast(0.dp)))
+                if (photoTop && photoHeight > 0.dp) {
+                    Spacer(Modifier.height((photoHeight - statusBarTop - Space.xl - PHOTO_TOP_OVERLAP).coerceAtLeast(0.dp)))
                 }
                 AdaptivePortraitColumn(
                     portrait = if (showPortrait) {
@@ -589,6 +592,7 @@ internal fun FakeCallScreen(
             }
             } // OnPhotoColors
 
+            OnPhotoColors(controlsOnPhoto, controls = true) {
             Surface(
                 shape = OgnelissShapeTokens.bottomPanel,
                 // Как у настоящего вызова: общий цвет нижней панели (1.4.0),
@@ -598,7 +602,7 @@ internal fun FakeCallScreen(
                 contentColor = customControls ?: MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth()
             ) {
-            CompositionLocalProvider(LocalControlsOnAmbient provides bare) {
+            CompositionLocalProvider(LocalControlsOnAmbient provides (bare && !controlsOnPhoto)) {
             Column(
                 Modifier.fillMaxWidth().padding(top = Space.l, start = FlowUi.contentPadding, end = FlowUi.contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -704,6 +708,7 @@ internal fun FakeCallScreen(
             }
             } // LocalControlsOnAmbient
             } // панель
+            } // OnPhotoColors
         }
     }
     } // Box с фото

@@ -304,8 +304,10 @@ internal fun ToggleTile(
             Spacer(Modifier.height(Space.s))
             // labelMedium: подпись под значком — тот же стиль, что у подписей в нижней панели журнала
             // Длинное имя гарнитуры (2.10.0) — многоточием на второй строке, а не обрезкой
+            // На фото на весь экран — с тенью, как имя и номер (2.10.3, callTextShadow)
             Text(
-                label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
+                label, style = MaterialTheme.typography.labelMedium.copy(shadow = callTextShadow()),
+                textAlign = TextAlign.Center,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }

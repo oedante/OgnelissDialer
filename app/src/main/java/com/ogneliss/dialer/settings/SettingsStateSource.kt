@@ -73,6 +73,9 @@ class SettingsStateSource @Inject constructor(
         .combine(prefs.fontScale) { a, v -> a.copy(fontScale = v) }
         .combine(prefs.smsTextScale) { a, v -> a.copy(smsTextScale = v) }
         .combine(prefs.dialpadHeight) { a, v -> a.copy(dialpadHeight = v) }
+        // 2.10.3: размер имён и фото в списках (форум, ismailoff1984, oleg_p)
+        .combine(prefs.listNameScale) { a, v -> a.copy(listNameScale = v) }
+        .combine(prefs.listPhotoScale) { a, v -> a.copy(listPhotoScale = v) }
         .combine(prefs.themePreset) { a, v -> a.copy(themePreset = v) }
         // 1.9.0: свой акцент, скругление, плотность, шрифт — как в Ogneliss Mail
         .combine(prefs.accentColor) { a, v -> a.copy(accentColor = v) }
@@ -171,6 +174,8 @@ class SettingsStateSource @Inject constructor(
             fontScale = a.fontScale,
             smsTextScale = a.smsTextScale,
             dialpadHeight = a.dialpadHeight,
+            listNameScale = a.listNameScale,
+            listPhotoScale = a.listPhotoScale,
             themePreset = a.themePreset,
             accentColor = a.accentColor,
             cornerSize = a.cornerSize,
@@ -229,6 +234,8 @@ class SettingsStateSource @Inject constructor(
         val fontScale: Float = 1f,
         val smsTextScale: Float = 1f,
         val dialpadHeight: Float = 1f,
+        val listNameScale: Float = 1f,
+        val listPhotoScale: Float = 1f,
         val themePreset: ThemePreset = ThemePreset.CLASSIC,
         val accentColor: Int? = null,
         val cornerSize: CornerSize = CornerSize.MEDIUM,

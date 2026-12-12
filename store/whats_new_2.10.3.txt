@@ -1,0 +1,216 @@
+<ru-RU>
+• Экран и уведомление вызова больше не зависают, когда собеседник сбросил звонок.
+• Фото «По ширине экрана» — во всю ширину и при ответе, и у входящего.
+• Фото «На весь экран» — до самого низа, кнопки прямо на фото.
+• Отдельный размер имён и фото в списках; пропущенные в журнале можно выделять жирным.
+• Ряд «Избранные» вверху контактов можно скрыть.
+• Ярлыки «SMS» и «Контакты» — в «Панели и жестах» и в меню этих разделов.
+</ru-RU>
+<ar>
+• لم تعد شاشة المكالمة وإشعارها يعلقان بعد أن ينهي الطرف الآخر المكالمة.
+• الصورة بعرض الشاشة تبقى بالعرض الكامل عند الرد وفي المكالمات الواردة.
+• الصورة بملء الشاشة تمتد حتى الأسفل، والأزرار فوق الصورة.
+• حجم مستقل للأسماء والصور في القوائم، ويمكن عرض المكالمات الفائتة بخط عريض.
+• يمكن إخفاء صف المفضلة أعلى جهات الاتصال.
+• اختصارات الرسائل وجهات الاتصال أسهل في الإيجاد: في الإعدادات وفي قائمة هذين القسمين.
+</ar>
+<cs-CZ>
+• Obrazovka a oznámení hovoru už nezůstávají viset, když druhá strana zavěsí.
+• Fotka přes celou šířku zůstává taková i po přijetí a u příchozích hovorů.
+• Fotka přes celou obrazovku sahá až dolů, tlačítka jsou přímo na ní.
+• Vlastní velikost jmen a fotek v seznamech; zmeškané hovory lze zobrazit tučně.
+• Řadu oblíbených nahoře v Kontaktech lze skrýt.
+• Zkratky SMS a Kontaktů se snáz najdou: v nastavení a v nabídce těchto sekcí.
+</cs-CZ>
+<da-DK>
+• Opkaldsskærmen og opkaldsnotifikationen hænger ikke længere, når den anden part lægger på.
+• Foto i fuld bredde forbliver i fuld bredde, når du svarer, og ved indgående opkald.
+• Foto i fuld skærm går helt ned til bunden med knapperne oven på fotoet.
+• Egen størrelse til navne og fotos i lister; ubesvarede opkald kan vises med fed.
+• Rækken med favoritter øverst i Kontakter kan skjules.
+• Genveje til SMS og Kontakter er lettere at finde: i indstillingerne og i menuen i disse sektioner.
+</da-DK>
+<de-DE>
+• Anrufbildschirm und -benachrichtigung hängen nicht mehr, wenn die Gegenseite auflegt.
+• Foto „Volle Breite“ bleibt auch beim Annehmen und bei eingehenden Anrufen so breit.
+• Foto „Vollbild“ reicht bis unten, die Schaltflächen liegen auf dem Foto.
+• Eigene Größe für Namen und Fotos in Listen; verpasste Anrufe auf Wunsch fett.
+• Die Favoritenreihe oben in Kontakte lässt sich ausblenden.
+• Verknüpfungen für SMS und Kontakte: in „Leiste und Gesten“ und im Menü dieser Bereiche.
+</de-DE>
+<en-US>
+• The call screen and notification no longer get stuck after the other person hangs up.
+• “Full width” photo stays full width when you answer and on incoming calls.
+• “Full screen” photo reaches the bottom of the screen, with the buttons on the photo.
+• Separate size for names and photos in lists; missed calls can be shown in bold.
+• The favourites row at the top of Contacts can be hidden.
+• SMS and Contacts shortcuts: in “Bar and gestures” and in the menu of these sections.
+</en-US>
+<es-ES>
+• La pantalla y la notificación de llamada ya no se quedan colgadas cuando el otro cuelga.
+• La foto a todo el ancho se mantiene así al contestar y en las llamadas entrantes.
+• La foto a pantalla completa llega hasta abajo, con los botones sobre la foto.
+• Tamaño propio para nombres y fotos en las listas; las perdidas pueden verse en negrita.
+• La fila de favoritos de Contactos se puede ocultar.
+• Accesos directos de SMS y Contactos: en los ajustes y en el menú de esas secciones.
+</es-ES>
+<fi-FI>
+• Puhelunäkymä ja puheluilmoitus eivät enää jää jumiin, kun toinen osapuoli katkaisee puhelun.
+• Koko leveyden kuva pysyy koko levyisenä myös vastattaessa ja saapuvissa puheluissa.
+• Koko näytön kuva ulottuu alareunaan asti, ja painikkeet ovat kuvan päällä.
+• Nimille ja kuville oma koko luetteloissa; vastaamattomat voi näyttää lihavoituina.
+• Yhteystietojen yläreunan suosikkirivin voi piilottaa.
+• Tekstiviestien ja yhteystietojen pikakuvakkeet: asetuksissa ja näiden osioiden valikossa.
+</fi-FI>
+<fr-FR>
+• L’écran et la notification d’appel ne restent plus bloqués quand l’autre raccroche.
+• La photo « Pleine largeur » reste en pleine largeur à la réponse et pour les appels entrants.
+• La photo « Plein écran » descend jusqu’en bas, boutons posés sur la photo.
+• Taille à part pour les noms et photos des listes ; appels manqués en gras au choix.
+• La rangée de favoris en haut de Contacts peut être masquée.
+• Raccourcis SMS et Contacts : dans « Barre et gestes » et dans le menu de ces sections.
+</fr-FR>
+<hi-IN>
+• सामने वाले के कॉल काटने के बाद कॉल स्क्रीन और कॉल सूचना अब अटकी नहीं रहती।
+• पूरी चौड़ाई वाली फ़ोटो कॉल उठाने पर और आने वाली कॉल में भी पूरी चौड़ाई में रहती है।
+• पूरी स्क्रीन वाली फ़ोटो नीचे तक जाती है, बटन फ़ोटो के ऊपर ही रहते हैं।
+• सूचियों में नामों और फ़ोटो का अलग आकार; छूटी कॉल बोल्ड में दिखाई जा सकती हैं।
+• संपर्कों में सबसे ऊपर पसंदीदा की पंक्ति छिपाई जा सकती है।
+• SMS और संपर्क के शॉर्टकट अब आसानी से मिलते हैं: सेटिंग्स में और इन अनुभागों के मेनू में।
+</hi-IN>
+<hu-HU>
+• A hívásképernyő és a hívásértesítés már nem ragad be, amikor a másik fél bontja a hívást.
+• A teljes szélességű fotó fogadáskor és bejövő hívásnál is teljes szélességű marad.
+• A teljes képernyős fotó egészen az aljáig ér, a gombok a fotón vannak.
+• Külön méret a nevekhez és fotókhoz a listákban; a nem fogadott hívások félkövéren is megjeleníthetők.
+• A Névjegyek tetején lévő kedvencek sora elrejthető.
+• Az SMS és a Névjegyek parancsikonjai: a beállításokban és e részek menüjében.
+</hu-HU>
+<id>
+• Layar dan notifikasi panggilan tidak lagi tertahan setelah lawan bicara menutup telepon.
+• Foto selebar layar tetap selebar layar saat menjawab dan pada panggilan masuk.
+• Foto layar penuh kini sampai ke bawah layar, dengan tombol di atas foto.
+• Ukuran tersendiri untuk nama dan foto di daftar; panggilan tak terjawab bisa ditebalkan.
+• Baris favorit di atas Kontak bisa disembunyikan.
+• Pintasan SMS dan Kontak lebih mudah ditemukan: di pengaturan dan di menu bagian tersebut.
+</id>
+<it-IT>
+• La schermata e la notifica di chiamata non restano più bloccate quando l’altro riattacca.
+• La foto a tutta larghezza resta tale anche alla risposta e nelle chiamate in arrivo.
+• La foto a schermo intero arriva fino in fondo, con i pulsanti sopra la foto.
+• Dimensione separata per nomi e foto negli elenchi; le chiamate perse possono essere in grassetto.
+• La riga dei preferiti in Contatti si può nascondere.
+• Scorciatoie SMS e Contatti: nelle impostazioni e nel menu di queste sezioni.
+</it-IT>
+<iw-IL>
+• מסך השיחה וההתראה שלה כבר לא נתקעים אחרי שהצד השני מנתק.
+• תמונה ברוחב מלא נשארת ברוחב מלא גם במענה ובשיחות נכנסות.
+• תמונה במסך מלא מגיעה עד לתחתית, והכפתורים מונחים על התמונה.
+• גודל נפרד לשמות ולתמונות ברשימות; אפשר להציג שיחות שלא נענו בגופן מודגש.
+• אפשר להסתיר את שורת המועדפים בראש אנשי הקשר.
+• קיצורי הדרך ל-SMS ולאנשי הקשר קלים יותר למציאה: בהגדרות ובתפריט של המקטעים האלה.
+</iw-IL>
+<ja-JP>
+• 相手が通話を切った後、通話画面と通話通知が残らなくなりました。
+• 横幅いっぱいの写真は、応答時と着信時も横幅いっぱいに表示されます。
+• 全画面の写真は画面の下端まで広がり、ボタンは写真の上に表示されます。
+• リストの名前と写真のサイズを個別に変更できます。不在着信を太字で表示することもできます。
+• 連絡先の上部にあるお気に入りの列を非表示にできます。
+• SMS と連絡先のショートカットが見つけやすくなりました（設定と各セクションのメニュー）。
+</ja-JP>
+<ko-KR>
+• 상대방이 전화를 끊은 뒤 통화 화면과 통화 알림이 더 이상 남아 있지 않습니다.
+• 가로 전체 사진이 전화를 받을 때와 수신 전화에서도 가로 전체로 표시됩니다.
+• 전체 화면 사진이 화면 아래까지 이어지고, 버튼은 사진 위에 놓입니다.
+• 목록의 이름과 사진 크기를 따로 조절할 수 있고, 부재중 전화를 굵게 표시할 수 있습니다.
+• 연락처 위쪽의 즐겨찾기 줄을 숨길 수 있습니다.
+• SMS와 연락처 바로가기를 더 쉽게 찾을 수 있습니다: 설정과 각 섹션의 메뉴에서.
+</ko-KR>
+<nl-NL>
+• Het belscherm en de belmelding blijven niet meer hangen als de ander ophangt.
+• De foto over de volle breedte blijft zo bij opnemen en bij inkomende oproepen.
+• De foto op volledig scherm loopt door tot onderaan, met de knoppen op de foto.
+• Eigen grootte voor namen en foto’s in lijsten; gemiste oproepen kunnen vet worden getoond.
+• De rij favorieten boven in Contacten kan worden verborgen.
+• Snelkoppelingen voor sms en Contacten: in de instellingen en in het menu van die onderdelen.
+</nl-NL>
+<no-NO>
+• Samtaleskjermen og samtalevarselet henger ikke lenger igjen etter at den andre har lagt på.
+• Bilde i full bredde forblir i full bredde når du svarer og ved innkommende anrop.
+• Bilde i fullskjerm går helt ned til bunnen, med knappene på bildet.
+• Egen størrelse for navn og bilder i lister; tapte anrop kan vises i fet skrift.
+• Raden med favoritter øverst i Kontakter kan skjules.
+• Snarveier til SMS og Kontakter er lettere å finne: i innstillingene og i menyen for disse delene.
+</no-NO>
+<pl-PL>
+• Ekran i powiadomienie połączenia nie zawieszają się już, gdy rozmówca się rozłączy.
+• Zdjęcie na całą szerokość zostaje takie także po odebraniu i przy połączeniach przychodzących.
+• Zdjęcie na pełnym ekranie sięga do samego dołu, przyciski leżą na zdjęciu.
+• Osobny rozmiar imion i zdjęć na listach; nieodebrane można wyróżnić pogrubieniem.
+• Rząd ulubionych na górze Kontaktów można ukryć.
+• Skróty SMS i Kontaktów łatwiej znaleźć: w ustawieniach i w menu tych sekcji.
+</pl-PL>
+<pt-BR>
+• A tela e a notificação de chamada não ficam mais travadas quando a outra pessoa desliga.
+• A foto em largura total continua assim ao atender e nas chamadas recebidas.
+• A foto em tela cheia vai até embaixo, com os botões sobre a foto.
+• Tamanho próprio para nomes e fotos nas listas; chamadas perdidas podem aparecer em negrito.
+• A fileira de favoritos em Contatos pode ser ocultada.
+• Atalhos de SMS e Contatos mais fáceis de achar: nas configurações e no menu dessas seções.
+</pt-BR>
+<ro>
+• Ecranul și notificarea apelului nu mai rămân blocate când celălalt închide.
+• Fotografia pe toată lățimea rămâne așa și la răspuns, și la apelurile primite.
+• Fotografia pe tot ecranul ajunge până jos, cu butoanele peste fotografie.
+• Mărime separată pentru nume și fotografii în liste; apelurile pierdute pot fi afișate îngroșat.
+• Rândul de favorite din partea de sus a Contactelor poate fi ascuns.
+• Comenzile rapide SMS și Contacte se găsesc mai ușor: în setări și în meniul acestor secțiuni.
+</ro>
+<sk>
+• Obrazovka a upozornenie hovoru už nezostávajú visieť, keď druhá strana zloží.
+• Fotka na celú šírku zostáva taká aj po prijatí a pri prichádzajúcich hovoroch.
+• Fotka na celú obrazovku siaha až dole, tlačidlá sú priamo na nej.
+• Vlastná veľkosť mien a fotiek v zoznamoch; zmeškané hovory možno zobraziť tučne.
+• Rad obľúbených hore v Kontaktoch sa dá skryť.
+• Skratky SMS a Kontaktov sa ľahšie nájdu: v nastaveniach a v ponuke týchto sekcií.
+</sk>
+<sv-SE>
+• Samtalsskärmen och samtalsaviseringen fastnar inte längre när den andra parten lägger på.
+• Foto i full bredd förblir i full bredd när du svarar och vid inkommande samtal.
+• Foto i helskärm når ända ner till botten, med knapparna på fotot.
+• Egen storlek för namn och foton i listor; missade samtal kan visas i fetstil.
+• Raden med favoriter överst i Kontakter kan döljas.
+• Genvägar till SMS och Kontakter är lättare att hitta: i inställningarna och i menyn för dessa avsnitt.
+</sv-SE>
+<th>
+• หน้าจอและการแจ้งเตือนการโทรไม่ค้างอีกต่อไปเมื่ออีกฝ่ายวางสาย
+• รูปแบบเต็มความกว้างยังคงเต็มความกว้างเมื่อรับสายและเมื่อมีสายเรียกเข้า
+• รูปแบบเต็มหน้าจอยาวลงไปถึงด้านล่าง โดยมีปุ่มอยู่บนรูป
+• ปรับขนาดชื่อและรูปในรายการแยกกันได้ และแสดงสายที่ไม่ได้รับเป็นตัวหนาได้
+• ซ่อนแถวรายการโปรดด้านบนของรายชื่อติดต่อได้
+• ทางลัด SMS และรายชื่อติดต่อหาง่ายขึ้น ทั้งในการตั้งค่าและในเมนูของส่วนเหล่านั้น
+</th>
+<tr-TR>
+• Karşı taraf kapattığında arama ekranı ve arama bildirimi artık takılı kalmıyor.
+• Tam genişlikte fotoğraf, cevaplarken ve gelen aramalarda da tam genişlikte kalıyor.
+• Tam ekran fotoğraf ekranın en altına kadar uzanıyor, düğmeler fotoğrafın üzerinde.
+• Listelerdeki adlar ve fotoğraflar için ayrı boyut; cevapsız aramalar kalın gösterilebilir.
+• Kişiler'in üstündeki favoriler satırı gizlenebilir.
+• SMS ve Kişiler kısayolları daha kolay bulunuyor: ayarlarda ve bu bölümlerin menüsünde.
+</tr-TR>
+<vi>
+• Màn hình và thông báo cuộc gọi không còn bị treo khi người kia gác máy.
+• Ảnh rộng toàn màn hình vẫn giữ toàn chiều rộng khi trả lời và với cuộc gọi đến.
+• Ảnh toàn màn hình kéo xuống tận đáy, các nút nằm ngay trên ảnh.
+• Cỡ riêng cho tên và ảnh trong danh sách; cuộc gọi nhỡ có thể in đậm.
+• Có thể ẩn hàng mục yêu thích ở đầu Danh bạ.
+• Lối tắt SMS và Danh bạ dễ tìm hơn: trong cài đặt và trong menu của các mục này.
+</vi>
+<zh-CN>
+• 对方挂断后，通话界面和通话通知不再停留。
+• “全宽”照片在接听时和来电时也保持全宽显示。
+• “全屏”照片一直延伸到屏幕底部，按钮直接显示在照片上。
+• 列表中的姓名和照片可单独调整大小；未接来电可以加粗显示。
+• 可以隐藏联系人顶部的收藏行。
+• 短信和联系人的快捷方式更容易找到：在设置和这两个部分的菜单中。
+</zh-CN>

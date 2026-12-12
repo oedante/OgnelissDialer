@@ -256,26 +256,32 @@ internal fun InCallScreen(
     val customText = if (customLayer) customCallTextColor(customBg) else null
     // 2.8.1: подписи под кнопками разговора — по яркости низа снимка
     val customControls = if (customLayer) customCallControlsColor(customBg) else null
-    // Светлые значки строки состояния — над фото и над снимком с белым текстом
-    LightStatusIconsOnPhoto(photoBackground || photoTop || customText == Color.White)
     // Живой фон — когда нет фото на весь экран: фото само и есть фон.
     // У фото по ширине — тоже нет: волны от квадрата во всю ширину некуда пускать
     val ambient = bgLayer == CallBackgroundLayer.AMBIENT
-    // Без панели под кнопками — везде, кроме фото на весь экран и высокого
-    // контраста (1.6.2, разбор у LocalControlsOnAmbient); над своим снимком — тоже
-    val bare = ambient || customLayer || (bareControls && !photoBackground)
+    // Без панели под кнопками — везде, кроме высокого контраста (1.6.2, разбор
+    // у LocalControlsOnAmbient); над своим снимком — тоже; над фото на весь
+    // экран — с 2.10.3 (форум: фото должно полностью заменять фон)
+    val bare = ambient || customLayer || bareControls
+    // Кнопки прямо на фото: светлые, на затемнении (разбор у onPhotoControls)
+    val controlsOnPhoto = photoBackground && bare
+    // Светлые значки строки состояния — над фото и над снимком с белым текстом;
+    // навигации — когда кнопки прямо на фото (2.10.3)
+    LightStatusIconsOnPhoto(photoBackground || photoTop || customText == Color.White, navigation = controlsOnPhoto)
     /*
-     * Сторона фото по ширине (2.6.0, photoTopSide): ширина экрана, но не
-     * больше, чем оставляют имя и кнопки. Высоты верхней части и подписей
-     * приходят после первого измерения — до него фото нет (один кадр).
+     * Высота фото по ширине (2.6.0, photoTopHeight): ширина экрана, но не
+     * больше, чем оставляют имя и кнопки; ширина — всегда экранная (2.10.3).
+     * Высоты верхней части и подписей приходят после первого измерения —
+     * до него фото нет (один кадр). От высоты верхней части — и затемнение
+     * под кнопками над фото на весь экран (CallControlsScrim).
      */
     var topAreaPx by remember { mutableIntStateOf(0) }
     var identityPx by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val callDensity = LocalDensity.current
     val statusBarTop = with(callDensity) { WindowInsets.safeDrawing.getTop(callDensity).toDp() }
-    val photoSide = if (!photoTop) 0.dp else with(callDensity) {
-        photoTopSide(
+    val photoHeight = if (!photoTop) 0.dp else with(callDensity) {
+        photoTopHeight(
             screenWidth = maxWidth,
             topArea = topAreaPx.toDp(),
             statusBar = statusBarTop,
@@ -285,6 +291,8 @@ internal fun InCallScreen(
         )
     }
     if (photoBackground) CallPhotoBackground(photoUri.orEmpty())
+    // Место кнопок — от низа верхней части (topAreaPx); до первого измерения его нет
+    if (controlsOnPhoto && topAreaPx > 0) CallControlsScrim(top = statusBarTop + with(callDensity) { topAreaPx.toDp() })
     // Во весь экран, под строкой состояния тоже — как обои
     if (ambient) {
         CallAmbientBackground(
@@ -294,10 +302,11 @@ internal fun InCallScreen(
             focus = { if (showPortrait) portraitFocus else nameFocus }
         )
     }
-    // Ровный фон без панели — до краёв экрана (1.6.2); под фото по ширине — тоже
+    // Ровный фон без панели — до краёв экрана (1.6.2); под фото по ширине — тоже.
+    // Над фото на весь экран — нет: фото и есть фон (2.10.3)
     if (customLayer) customBg?.let { CallCustomBackground(it.image) }
-    else if ((bare && !ambient) || photoTop) PlainCallBackground()
-    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoSide)
+    else if ((bare && !ambient && !photoBackground) || photoTop) PlainCallBackground()
+    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight)
     // Полоса цвета панели под навигацией — только когда есть панель
     // (разбор у LocalControlsOnAmbient)
     if (!bare) NavBarUnderPanel()
@@ -440,7 +449,7 @@ internal fun InCallScreen(
             // --- Верх: кто звонит ---
             PortraitCaller(
                 caller = caller, photoBackground = photoBackground, customText = customText,
-                photoTop = photoTop, photoSide = photoSide, statusBarTop = statusBarTop,
+                photoTop = photoTop, photoHeight = photoHeight, statusBarTop = statusBarTop,
                 showPortrait = showPortrait, largePortrait = largePortrait, squarePortrait = squarePortrait,
                 trackPortrait = trackPortrait, trackName = trackName, simSlot = simSlot, simName = simName,
                 redialSession = redialSession, redialAttempt = redialAttempt, state = state, call = call,
@@ -450,7 +459,8 @@ internal fun InCallScreen(
 
             // --- Низ: управление — в нижней панели, как в журнале (1.3.4) ---
             PortraitControlsPanel(
-                bare = bare, customControls = customControls, showDialpad = showDialpad, showNote = showNote,
+                bare = bare, onPhoto = controlsOnPhoto, customControls = customControls,
+                showDialpad = showDialpad, showNote = showNote,
                 onToggleNote = { showNote = !showNote }, onQuickReply = { showQuickReply = true },
                 dtmfBlock = dtmfBlock, controlsBlock = controlsBlock, memo = memo, revision = revision,
                 call = call, contactsRepo = contactsRepo, state = state, redialSession = redialSession,

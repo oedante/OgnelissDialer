@@ -337,6 +337,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     val fontScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.FONT_SCALE] ?: FontScale.DEFAULT) }
     val smsTextScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.SMS_TEXT_SCALE] ?: FontScale.DEFAULT) }
     val dialpadHeight: Flow<Float> = data.map { DialpadHeight.clamp(it[PrefsKeys.DIALPAD_HEIGHT] ?: DialpadHeight.DEFAULT) }
+    /** Размер имён и фото в списках (2.10.3): разбор у ListNameScale. */
+    val listNameScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.LIST_NAME_SCALE] ?: FontScale.DEFAULT) }
+    val listPhotoScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.LIST_PHOTO_SCALE] ?: FontScale.DEFAULT) }
 
     /** Фото звонящего на экране вызова (1.5.5): разбор в CallPhotoStyle. */
     val callPhotoStyle: Flow<CallPhotoStyle> = data.map { CallPhotoStyle.from(it[PrefsKeys.CALL_PHOTO_STYLE]) }
@@ -678,6 +681,10 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         edit("sms_text_scale", v) { it[PrefsKeys.SMS_TEXT_SCALE] = FontScale.clamp(v) }
     suspend fun setDialpadHeight(v: Float) =
         edit(DialpadHeight.KEY, v) { it[PrefsKeys.DIALPAD_HEIGHT] = DialpadHeight.clamp(v) }
+    suspend fun setListNameScale(v: Float) =
+        edit(ListNameScale.KEY, v) { it[PrefsKeys.LIST_NAME_SCALE] = FontScale.clamp(v) }
+    suspend fun setListPhotoScale(v: Float) =
+        edit(ListPhotoScale.KEY, v) { it[PrefsKeys.LIST_PHOTO_SCALE] = FontScale.clamp(v) }
     suspend fun setUiScale(v: UiScale) =
         edit("ui_scale", v.name) { it[PrefsKeys.UI_SCALE] = v.name }
     suspend fun setCallPhotoStyle(v: CallPhotoStyle) =

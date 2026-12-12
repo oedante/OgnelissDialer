@@ -237,7 +237,7 @@
     <string name="settings_section_system">Réglages Android</string>
     <string name="settings_section_system_summary">Son, notifications, batterie, applis par défaut</string>
     <string name="settings_section_gestures">Barre et gestes</string>
-    <string name="settings_section_gestures_summary">Barre du bas, démarrage, balayages, vibration</string>
+    <string name="settings_section_gestures_summary">Barre, démarrage, balayages, raccourcis, vibration</string>
     <string name="settings_section_spam">Protection contre le spam</string>
     <string name="settings_section_spam_summary">Liste de blocage, exceptions, étiquettes</string>
     <string name="settings_show_photo">Afficher les photos des contacts</string>
@@ -954,6 +954,7 @@
     <string name="settings_incoming_banner_text">Appel en bannière en haut pendant l’utilisation</string>
     <string name="keywords_incoming_banner">fenêtre compacte petite en haut notification plein écran entrant</string>
     <string name="menu_pin_home">Sur l’écran d’accueil</string>
+    <string name="menu_section_icons">Icônes SMS et Contacts</string>
     <string name="widget_sms_description">Icône SMS avec le nombre de messages non lus</string>
     <string name="widget_contacts_description">Ouvre « Contacts » dans Ogneliss Dialer</string>
     <string name="menu_section_tools">Outils</string>
@@ -1039,8 +1040,8 @@
     <string name="settings_vibrate_on_connect">Vibrer à la réponse</string>
     <string name="settings_vibrate_on_connect_text">Brève vibration quand votre correspondant décroche</string>
     <string name="call_photo_width">Pleine largeur</string>
-    <string name="settings_section_icons">Icônes SMS et Contacts séparées</string>
-    <string name="settings_section_icons_text">Icônes dans la liste des applications, pour le dock ou un dossier</string>
+    <string name="settings_section_icons">Raccourcis SMS et Contacts</string>
+    <string name="settings_section_icons_text">Icônes séparées dans la liste des applis, pour l’accueil, le dock ou un dossier</string>
     <string name="keywords_section_icons">icône raccourci séparée liste des applications dock dossier lanceur écran d’accueil sms contacts téléphone</string>
     <string name="number_payphone">Cabine téléphonique</string>
     <string name="card_block_hidden">Bloquer les numéros masqués</string>
@@ -1227,6 +1228,19 @@
     <string name="settings_call_log_number">Numéro dans la ligne</string>
     <string name="settings_call_log_number_text">Pour les contacts, le numéro de l’appel</string>
     <string name="keywords_call_log_number">journal, numéro, numéro de téléphone, afficher le numéro, quel numéro</string>
+    <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
+    <string name="settings_list_name_scale">Taille des noms dans les listes</string>
+    <string name="settings_list_name_scale_text">Seulement les noms du journal, des contacts et des SMS</string>
+    <string name="keywords_list_name_scale">noms, taille des noms, grands noms, police, taille du texte, journal, contacts, vue, voiture</string>
+    <string name="settings_list_photo_scale">Taille des photos dans les listes</string>
+    <string name="settings_list_photo_scale_text">Photos des contacts dans le journal, les contacts et les SMS</string>
+    <string name="keywords_list_photo_scale">photo, avatar, image, taille, plus grand, plus petit, journal, contacts</string>
+    <string name="settings_contacts_favourites">Favoris au-dessus des contacts</string>
+    <string name="settings_contacts_favourites_text">La rangée de favoris en haut de Contacts ; les étoiles restent</string>
+    <string name="keywords_contacts_favourites">favoris, étoile, masquer les favoris, contacts</string>
+    <string name="settings_call_log_missed_bold">Appels manqués en gras</string>
+    <string name="settings_call_log_missed_bold_text">Noms des appels manqués en gras, les autres en normal</string>
+    <string name="keywords_call_log_missed_bold">manqué, gras, journal, mettre en évidence, sans réponse, police</string>
     <string name="settings_call_log_age">Temps écoulé depuis l’appel</string>
     <string name="settings_call_log_age_text">À côté de la date : « il y a 2 h 15 min »</string>
     <string name="keywords_call_log_age">journal, il y a, écoulé, depuis, combien de temps, dernier appel</string>
