@@ -1,6 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
-import com.ogneliss.dialer.ui.theme.ScaledWindow
+import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.listName
 
@@ -19,7 +19,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
@@ -151,8 +150,8 @@ internal fun OverflowMenu(
     val helpLabel = stringResource(R.string.faq_title)
     val archive = onArchive?.let { MenuFolder(OgnelissIcons.Archive, stringResource(R.string.archive_title), onClick = it) }
 
-    // Разделы справа (2.9.6): «Меню» — кнопка в шапке, и панель выезжает сверху, от неё
-    EndDrawer(onDismiss = onDismiss, fromTop = com.ogneliss.dialer.ui.components.LocalSideRail.current != null) {
+    // 2.10.4: шторкой снизу при любом расположении панели (разбор у MenuSheet)
+    MenuSheet(onDismiss = onDismiss) {
         /*
          * МЕНЮ — КАК ОСТАЛЬНОЕ ПРИЛОЖЕНИЕ (2.5.0). Автор, по снимкам меню журнала,
          * SMS и контактов: «почему в разделе Папки находятся фильтры?», «поиск
@@ -292,7 +291,10 @@ internal fun OverflowMenu(
                         onDismiss()
                         item.onClick()
                     }
-                } + listOfNotNull(archive.takeIf { sideRail != null })
+                } + listOfNotNull(
+                    // 2.10.4: «Архив» уже есть в «⋮» SMS — второй строкой не повторяем (снимок автора)
+                    archive.takeIf { sideRail != null && listActions.none { it.icon == OgnelissIcons.Archive } }
+                )
                 if (actions.isNotEmpty()) {
                     MenuActionRows(stringResource(R.string.menu_section_actions), actions)
                 }
@@ -477,109 +479,42 @@ internal fun SearchPill(label: String, onSearch: () -> Unit, modifier: Modifier 
 }
 
 /**
- * Панель у правого края — как выдвижное меню почты (endDrawer); с 2.9.2 по высоте
- * содержимого и прижата к низу (было — во всю высоту):
- * выезжает справа, остальной экран затемнён, касание по затемнению или
- * «Назад» закрывает. Ширина — как у почты: не шире 360 dp и не шире 86 %
- * экрана (слева остаётся полоса списка — видно, куда вернёшься).
+ * «МЕНЮ» — ШТОРКОЙ СНИЗУ (2.10.4; автор, 12.12.2026: «панель меню не очень удобна
+ * в использовании. Может сделаем её шторкой снизу?»).
+ *
+ * Было (2.2.1–2.10.3): панель у правого края, как выдвижное меню почты, — во всю высоту
+ * или, в режиме колонки справа, сверху от кнопки в шапке. До верхних строк было далеко
+ * пальцем, а в режиме колонки панель ещё и закрывала саму колонку.
+ *
+ * Стало: шторка снизу во всю ширину (на планшете — не шире 640 dp, по центру), как
+ * «Фильтры» и выбор в настройках: открывается сразу целиком, закрывается касанием
+ * по затемнению, «Назад» или движением вниз. Содержимое прежнее — «Мой контакт»,
+ * поиск с «Фильтрами», «Действия», «Инструменты», «Приложение»; длинное листается,
+ * поиск и шапка остаются на месте.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EndDrawer(
+private fun MenuSheet(
     onDismiss: () -> Unit,
-    /** Прижать к верху (2.9.6, режим колонки: «Меню» — в шапке); иначе — к низу, к кнопке «Меню» панели. */
-    fromTop: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shown = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
-    androidx.compose.ui.window.Dialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        sheetState = sheetState,
+        // Фон прежней панели (2.9.31, «Меню» В4): один, без карточек
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentWindowInsets = { WindowInsets.navigationBars }
     ) {
-        // «Назад» за пальцем (2.9.38, Б3): панель уменьшается к правому краю, пока жест идёт
-        val back = com.ogneliss.dialer.ui.components.rememberPredictiveBack(enabled = true, onBack = onDismiss)
-        ScaledWindow {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                        indication = null,
-                        onClickLabel = stringResource(R.string.nav_close),
-                        onClick = onDismiss
-                    ),
-                // 2.9.2: панель по высоте содержимого, прижата к низу — к кнопке «Меню»;
-                // 2.9.6: в режиме колонки — к верху, к кнопке «Меню» в шапке
-                contentAlignment = if (fromTop) Alignment.TopEnd else Alignment.BottomEnd
+        ScaledSheetContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.ogneliss.dialer.ui.theme.LocalPageTone provides com.ogneliss.dialer.ui.theme.PageTone.TINTED
             ) {
-                androidx.compose.animation.AnimatedVisibility(
-                    visibleState = shown,
-                    enter = androidx.compose.animation.slideInHorizontally { it }
-                ) {
-                    Surface(
-                        /*
-                         * Серо-голубая страница, как у настроек (2.7.5, вариант «А»):
-                         * на ней белые карточки частей меню. Было — цвет шторки.
-                         */
-                        // 2.9.31 («Меню» В4): один фон панели без карточек — surfaceContainerLow
-                        // (2.7.5–2.9.30: серо-голубая страница с белыми карточками)
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        // Во всю высоту — скруглены оба левых угла (2.9.31); в режиме колонки,
-                        // от кнопки в шапке, — по высоте содержимого, как было (2.9.6)
-                        shape = if (fromTop) androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = DRAWER_CORNER)
-                        else androidx.compose.foundation.shape.RoundedCornerShape(topStart = DRAWER_CORNER, bottomStart = DRAWER_CORNER),
-                        modifier = Modifier
-                            // Высокое меню не заходит под строку состояния
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                            .then(if (fromTop) Modifier.wrapContentHeight() else Modifier.fillMaxHeight())
-                            .drawerWidth()
-                            .predictiveBackScale(
-                                back,
-                                androidx.compose.ui.graphics.TransformOrigin(1f, if (fromTop) 0f else 0.5f)
-                            )
-                            // Касание по панели её не закрывает
-                            .clickable(
-                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                                indication = null,
-                                onClick = {}
-                            )
-                    ) {
-                        androidx.compose.runtime.CompositionLocalProvider(
-                            com.ogneliss.dialer.ui.theme.LocalPageTone provides com.ogneliss.dialer.ui.theme.PageTone.TINTED
-                        ) {
-                            Column(
-                                Modifier.windowInsetsPadding(
-                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
-                                ),
-                                content = content
-                            )
-                        }
-                    }
-                }
+                Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding), content = content)
             }
         }
     }
 }
-
-/** Ширина меню: доля экрана и предел — как у выдвижного меню почты. */
-private const val DRAWER_WIDTH_FRACTION = 0.86f
-private val DRAWER_MAX_WIDTH = 360.dp
-
-/*
- * Ширина меню — меньшая из доли экрана и предела (2.9.29, этап 7, обзор окон А3).
- *
- * Было `.fillMaxWidth(0.86f).widthIn(max = 360.dp)`: первая часть задаёт ширину точно,
- * и предел после неё уже ничего не меняет. На телефоне это незаметно (0,86 × 393 = 338 dp),
- * а на планшете меню занимало ~1100 dp, лёжа — ~750 dp.
- */
-private fun Modifier.drawerWidth(): Modifier = layout { measurable, constraints ->
-    val width = minOf((constraints.maxWidth * DRAWER_WIDTH_FRACTION).toInt(), DRAWER_MAX_WIDTH.roundToPx())
-        .coerceAtLeast(constraints.minWidth)
-    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-}
-
-/** Скругление выезжающего края — радиус шторки (28 dp). */
-private val DRAWER_CORNER = 28.dp
 
 /*
  * ПЛИТКИ МЕНЮ (2.2.1–2.4.1, `tile_grid.dart` почты) убраны в 2.5.0: белые

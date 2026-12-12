@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +28,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
@@ -160,60 +163,149 @@ fun SimChoiceOverlay(
     }
 }
 
+/** Номер в карточке номеров (2.10.4): на что звонить и что о нём сказать. */
+@Immutable
+data class CardNumber(
+    /** Номер как в книге или журнале — на него звонят и пишут. */
+    val value: String,
+    /** Тип номера из книги: «Мобильный», «Рабочий»; null — нет. */
+    val label: String?,
+    /** Оператор номера по плану нумерации — для метки «тот же оператор»; null — меток нет. */
+    val operator: String?,
+    /** Номер этой записи: при нескольких номерах — жирнее, видно, с какого был звонок. */
+    val current: Boolean = false
+)
+
 /**
- * КАРТЫ СРАЗУ В КАРТОЧКАХ ДЕЙСТВИЙ (2.9.28).
+ * НОМЕРА И КАРТЫ — ОДНОЙ КАРТОЧКОЙ ПО ДОЛГОМУ НАЖАТИЮ (2.10.4).
  *
- * Автор, 30.11.2026: «При долгом нажатии на номер в карточке абонента или в контактах
- * сначала появляется плашка с быстрыми действиями, а при долгом нажатии на кнопку уже
- * выбор, с какой SIM звонить. Для пользователей это долго, они хотят при долгом нажатии
- * на номер получать окно, с какой SIM звонить или писать SMS».
+ * Автор, 12.12.2026 (снимки): «при удержании появляется разный вид панелей в зависимости
+ * от количества номеров. Нужно привести к одному виду с сохранением функционала».
  *
- * При двух картах карточки действий (номер в карточке контакта, запись журнала, контакта,
- * переписки) показывают под карточкой «кто» эту — строки карт, как в выборе SIM выше:
- * строка целиком звонит с этой карты (зелёная трубка справа), конверт рядом — пишет с неё.
- * «Позвонить» и «SMS» из ряда быстрых действий тогда убраны — их заменяют строки. Одна
- * карта или выбрана «Карта для звонков и SMS» — этой карточки нет, ряд прежний.
+ * Было (2.9.28–2.10.3) три вида:
+ *   - один номер, две SIM — строки карт под карточкой «кто» (SimActionsCard);
+ *   - несколько номеров, две SIM — номера списком в самой карточке «кто», под каждым
+ *     четыре кнопки-«пилюли»: трубка 1, трубка 2, конверт 1, конверт 2 (NumberLine, SimPill);
+ *   - одна SIM — «Позвонить» и «SMS» в ряду быстрых действий, а несколько номеров —
+ *     с трубкой и конвертом в карточке «кто».
  *
- * Метка «тот же оператор» — второй строкой под картой, а не справа: справа теперь две кнопки.
+ * Стало — одна карточка между «кто» и рядом действий, при любом числе номеров и карт.
+ * Каждая строка устроена одинаково: слева что (карта или номер), справа синий конверт
+ * (своя кнопка 48 dp) и зелёная трубка; касание строки — звонок.
+ *   - Две карты и больше: на каждую карту — строка «SIM N · оператор» со своим номером
+ *     и меткой «тот же оператор». Номеров несколько — над строками каждого номера его
+ *     подпись: номер и тип.
+ *   - Одна карта (или выбрана «Карта для звонков и SMS»): на каждый номер — строка
+ *     с номером и типом. Долгое нажатие на строку или конверт — выбор SIM, если карт
+ *     в телефоне больше одной (как было у «Позвонить» и «SMS» в ряду).
+ *   - Номер один и он уже заголовок карточки «кто» (номер не из книги) — подписи номера
+ *     нет: строка показывает карту, с которой уйдёт звонок.
+ * «Позвонить» и «SMS» из ряда быстрых действий убраны везде — их заменяют строки.
+ * Номер скрыт — карточки нет: звонить и писать некуда.
  */
 @Composable
-fun SimActionsCard(
+fun NumbersActionsCard(
+    numbers: List<CardNumber>,
+    /** Подписывать номера: false — номер один и он уже заголовок карточки «кто». */
+    showNumbers: Boolean,
+    /** Карты для исходящих (SimCallPlan.outgoing): две и больше — строка на каждую. */
     sims: List<SimSlot>,
-    /** Оператор номера по плану нумерации — для метки «тот же оператор»; null — меток нет. */
-    numberOperator: String?,
     /** Можно ли писать (CallAvailability.canSms): нельзя — конверт серый и не нажимается. */
     canSms: Boolean,
-    onCall: (SimSlot) -> Unit,
-    onSms: (SimSlot) -> Unit
+    /** Звонок: [SimSlot] — со строки карты; null — как обычно (настройки, запомненная карта). */
+    onCall: (number: String, sim: SimSlot?) -> Unit,
+    onSms: (number: String, sim: SimSlot?) -> Unit,
+    /** Долгое нажатие на строку номера — выбор SIM; null — карта в телефоне одна. */
+    onChooseSim: ((number: String, action: DialerViewModel.SimAction) -> Unit)?
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val green = if (dark) Green80 else CallGreen
     val blue = if (dark) Blue80 else MessageBlue
-    val sameOperator = remember(sims, numberOperator) {
-        sims.filter { OperatorMatch.same(it.carrier, it.label, numberOperator) }.map { it.slotIndex }.toSet()
-    }
+    val several = numbers.size > 1
     ActionCard {
         Column(Modifier.padding(vertical = Space.s)) {
-            sims.forEach { sim ->
-                SimActionRow(
-                    sim = sim,
-                    same = sim.slotIndex in sameOperator,
-                    green = green,
-                    blue = blue,
-                    canSms = canSms,
-                    onCall = { onCall(sim) },
-                    onSms = { onSms(sim) }
-                )
+            numbers.forEachIndexed { index, number ->
+                if (index > 0) OgnelissDivider(Modifier.padding(horizontal = Space.l, vertical = Space.xs))
+                val formatted = remember(number.value) { PhoneFormatter.format(number.value) }
+                val bold = several && number.current
+                val choose = onChooseSim
+                when {
+                    sims.size > 1 -> {
+                        if (showNumbers) NumberCaption(formatted, number.label, bold)
+                        sims.forEach { sim ->
+                            SimActionRow(
+                                sim = sim,
+                                same = OperatorMatch.same(sim.carrier, sim.label, number.operator),
+                                green = green,
+                                blue = blue,
+                                canSms = canSms,
+                                onCall = { onCall(number.value, sim) },
+                                onSms = { onSms(number.value, sim) }
+                            )
+                        }
+                    }
+                    // Одна карта, номер не из книги: строка показывает карту, с которой уйдёт звонок
+                    !showNumbers && sims.isNotEmpty() -> SimActionRow(
+                        sim = sims.first(),
+                        same = OperatorMatch.same(sims.first().carrier, sims.first().label, number.operator),
+                        green = green,
+                        blue = blue,
+                        canSms = canSms,
+                        onCall = { onCall(number.value, null) },
+                        onSms = { onSms(number.value, null) },
+                        onCallLong = choose?.let { pick -> { pick(number.value, DialerViewModel.SimAction.CALL) } },
+                        onSmsLong = choose?.let { pick -> { pick(number.value, DialerViewModel.SimAction.SMS) } }
+                    )
+                    else -> NumberSimRow(
+                        slot = null,
+                        title = formatted,
+                        bold = bold,
+                        subtitle = number.label,
+                        same = false,
+                        green = green,
+                        blue = blue,
+                        canSms = canSms,
+                        smsDescription = stringResource(R.string.action_sms) + " " + formatted,
+                        onCall = { onCall(number.value, null) },
+                        onSms = { onSms(number.value, null) },
+                        onCallLong = choose?.let { pick -> { pick(number.value, DialerViewModel.SimAction.CALL) } },
+                        onSmsLong = choose?.let { pick -> { pick(number.value, DialerViewModel.SimAction.SMS) } }
+                    )
+                }
             }
         }
     }
 }
 
-/**
- * Строка карты с двумя действиями. Строка целиком — звонок (для TalkBack — «Позвонить»,
- * слот, подпись и номер читаются одной фразой); конверт — отдельная кнопка 48 dp
- * со своей подписью «SMS · SIM N».
- */
+/** Подпись номера над строками его карт: номер и тип; для TalkBack — заголовок. */
+@Composable
+private fun NumberCaption(formatted: String, label: String?, bold: Boolean) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = Space.l, end = Space.l, top = Space.xs, bottom = Space.xxs)
+            .semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            formatted,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1
+        )
+        label?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                " · $it",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** Строка карты: «SIM N · оператор», свой номер карты, метка «тот же оператор». */
 @Composable
 private fun SimActionRow(
     sim: SimSlot,
@@ -222,37 +314,97 @@ private fun SimActionRow(
     blue: Color,
     canSms: Boolean,
     onCall: () -> Unit,
-    onSms: () -> Unit
+    onSms: () -> Unit,
+    onCallLong: (() -> Unit)? = null,
+    onSmsLong: (() -> Unit)? = null
+) {
+    val slotName = "SIM ${sim.slotIndex + 1}"
+    val second = sim.label.takeIf { it.isNotBlank() && it != slotName } ?: sim.carrier
+    NumberSimRow(
+        slot = sim.slotIndex,
+        title = listOfNotNull(slotName, second).joinToString(" · "),
+        bold = false,
+        subtitle = sim.number?.takeIf { it.isNotBlank() }?.let { PhoneFormatter.format(it) },
+        same = same,
+        green = green,
+        blue = blue,
+        canSms = canSms,
+        smsDescription = "SMS · $slotName",
+        onCall = onCall,
+        onSms = onSms,
+        onCallLong = onCallLong,
+        onSmsLong = onSmsLong
+    )
+}
+
+/**
+ * Строка с двумя действиями — одна на все случаи (2.10.4). Строка целиком — звонок
+ * (для TalkBack — «Позвонить», текст строки читается одной фразой); конверт — отдельная
+ * кнопка 48 dp со своей подписью. Долгое нажатие на строку и конверт — выбор SIM, если задано.
+ */
+@Composable
+private fun NumberSimRow(
+    /** Слот карты для плашки слева; null — плашки нет (строка номера). */
+    slot: Int?,
+    title: String,
+    bold: Boolean,
+    subtitle: String?,
+    same: Boolean,
+    green: Color,
+    blue: Color,
+    canSms: Boolean,
+    smsDescription: String,
+    onCall: () -> Unit,
+    onSms: () -> Unit,
+    onCallLong: (() -> Unit)?,
+    onSmsLong: (() -> Unit)?
 ) {
     val scheme = MaterialTheme.colorScheme
     val surfaces = OgnelissTheme.surfaces
-    val slotName = "SIM ${sim.slotIndex + 1}"
-    val second = sim.label.takeIf { it.isNotBlank() && it != slotName } ?: sim.carrier
+    val callLabel = stringResource(R.string.action_call)
+    val smsLabel = stringResource(R.string.action_sms)
+    val chooseLabel = stringResource(R.string.a11y_choose_sim)
+    val chooseSmsLabel = stringResource(R.string.a11y_choose_sim_sms)
+    val rowClick = if (onCallLong != null) {
+        Modifier.combinedClickableCompat(onCall, onCallLong, callLabel, chooseLabel)
+    } else {
+        Modifier.clickable(onClickLabel = callLabel, role = Role.Button, onClick = onCall)
+    }
+    val smsClick = when {
+        !canSms -> Modifier.clickable(enabled = false, onClickLabel = smsLabel, role = Role.Button, onClick = onSms)
+        onSmsLong != null -> Modifier.combinedClickableCompat(onSms, onSmsLong, smsLabel, chooseSmsLabel)
+        else -> Modifier.clickable(onClickLabel = smsLabel, role = Role.Button, onClick = onSms)
+    }
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = Space.s)
             .clip(MaterialTheme.shapes.large)
-            .clickable(onClickLabel = stringResource(R.string.action_call), role = Role.Button, onClick = onCall)
+            .then(rowClick)
             .semantics(mergeDescendants = true) {}
             .heightIn(min = ROW_MIN)
             .padding(start = Space.s, end = Space.xs, top = Space.s, bottom = Space.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SlotBadge(sim.slotIndex, surfaces.card)
-        Spacer(Modifier.width(Space.m))
+        if (slot != null) {
+            SlotBadge(slot, surfaces.card)
+            Spacer(Modifier.width(Space.m))
+        }
         Column(Modifier.weight(1f)) {
             Text(
-                listOfNotNull(slotName, second).joinToString(" · "),
+                title,
                 style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (bold) FontWeight.SemiBold else null,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            sim.number?.takeIf { it.isNotBlank() }?.let { own ->
+            subtitle?.takeIf { it.isNotBlank() }?.let {
                 Text(
-                    PhoneFormatter.format(own),
+                    it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             if (same) {
@@ -269,13 +421,8 @@ private fun SimActionRow(
             Modifier
                 .size(TOUCH)
                 .clip(CircleShape)
-                .clickable(
-                    enabled = canSms,
-                    onClickLabel = stringResource(R.string.action_sms),
-                    role = Role.Button,
-                    onClick = onSms
-                )
-                .semantics { contentDescription = "SMS · $slotName" },
+                .then(smsClick)
+                .semantics { contentDescription = smsDescription },
             contentAlignment = Alignment.Center
         ) {
             val tint = if (canSms) blue else scheme.outline
