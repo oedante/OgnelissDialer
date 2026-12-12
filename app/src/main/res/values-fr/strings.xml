@@ -1041,7 +1041,7 @@
     <string name="settings_vibrate_on_connect_text">Brève vibration quand votre correspondant décroche</string>
     <string name="call_photo_width">Pleine largeur</string>
     <string name="settings_section_icons">Raccourcis SMS et Contacts</string>
-    <string name="settings_section_icons_text">Icônes séparées dans la liste des applications : pour l’écran d’accueil, le dock ou un dossier</string>
+    <string name="settings_section_icons_text">Icônes séparées dans la liste des applis, pour l’accueil, le dock ou un dossier</string>
     <string name="keywords_section_icons">icône raccourci séparée liste des applications dock dossier lanceur écran d’accueil sms contacts téléphone</string>
     <string name="number_payphone">Cabine téléphonique</string>
     <string name="card_block_hidden">Bloquer les numéros masqués</string>
@@ -1230,7 +1230,7 @@
     <string name="keywords_call_log_number">journal, numéro, numéro de téléphone, afficher le numéro, quel numéro</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Taille des noms dans les listes</string>
-    <string name="settings_list_name_scale_text">Seulement les noms du journal, des contacts et des SMS ; le reste suit la taille de police</string>
+    <string name="settings_list_name_scale_text">Seulement les noms du journal, des contacts et des SMS</string>
     <string name="keywords_list_name_scale">noms, taille des noms, grands noms, police, taille du texte, journal, contacts, vue, voiture</string>
     <string name="settings_list_photo_scale">Taille des photos dans les listes</string>
     <string name="settings_list_photo_scale_text">Photos des contacts dans le journal, les contacts et les SMS</string>

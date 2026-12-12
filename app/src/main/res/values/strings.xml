@@ -1072,7 +1072,7 @@
     <string name="settings_vibrate_on_connect_text">A short vibration when the person you call picks up</string>
     <string name="call_photo_width">Full width</string>
     <string name="settings_section_icons">SMS and Contacts shortcuts</string>
-    <string name="settings_section_icons_text">Separate icons in the app list — for the home screen, the dock or a folder</string>
+    <string name="settings_section_icons_text">Separate icons in the app list — for the home screen, dock or a folder</string>
     <string name="keywords_section_icons">icon shortcut separate app list dock folder launcher home screen sms contacts phone</string>
     <string name="number_payphone">Payphone</string>
     <string name="card_block_hidden">Block private numbers</string>
@@ -1260,7 +1260,7 @@
     <string name="keywords_call_log_number">call log, number, phone number, show number, which number</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Name size in lists</string>
-    <string name="settings_list_name_scale_text">Only names in the call log, contacts and SMS — the rest follows Font size</string>
+    <string name="settings_list_name_scale_text">Names in the call log, contacts and SMS; the rest follows Font size</string>
     <string name="keywords_list_name_scale">names, name size, large names, font, text size, call log, contacts, vision, car</string>
     <string name="settings_list_photo_scale">Photo size in lists</string>
     <string name="settings_list_photo_scale_text">Contact photos in the call log, contacts and SMS</string>
