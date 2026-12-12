@@ -2,21 +2,11 @@ package com.ogneliss.dialer.ui.screens
 
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.theme.listName
-import com.ogneliss.dialer.ui.components.ActionIconButton
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -30,11 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
@@ -46,7 +34,6 @@ import com.ogneliss.dialer.data.CallType
 import com.ogneliss.dialer.data.Contact
 import com.ogneliss.dialer.data.ContactMessengers
 import com.ogneliss.dialer.data.NumberNote
-import com.ogneliss.dialer.data.PhoneNumber
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.data.SpamMarkType
 import com.ogneliss.dialer.settings.SettingsCommands
@@ -56,7 +43,6 @@ import com.ogneliss.dialer.ui.components.ActionCardsOverlay
 import com.ogneliss.dialer.ui.components.CardAction
 import com.ogneliss.dialer.ui.components.CardActionSection
 import com.ogneliss.dialer.ui.components.DeleteContactDialog
-import com.ogneliss.dialer.ui.components.OgnelissDivider
 import com.ogneliss.dialer.ui.components.ReminderDialog
 import com.ogneliss.dialer.ui.components.ReminderTimeDialog
 import com.ogneliss.dialer.ui.components.RowAvatar
@@ -64,7 +50,6 @@ import com.ogneliss.dialer.ui.components.rememberActionHaptics
 import com.ogneliss.dialer.ui.components.rememberNumberInfoLabels
 import com.ogneliss.dialer.ui.components.swipe.RevealActionFactory
 import com.ogneliss.dialer.ui.theme.BlockRed
-import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.NoteTeal
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
@@ -89,18 +74,18 @@ enum class CardsOrigin { LOG, CONTACTS, MESSAGES }
  * ActionCardsOverlay; здесь — что именно показать для записи журнала
  * и для контакта.
  *
- * ── Карточка записи показывает все номера контакта ─────────────────────────
+ * ── Все номера контакта ────────────────────────────────────────────────────
  * Отзыв valmikk (4PDA, 21.10): «в контекстное меню в журнале при долгом
  * тапе на контакт добавить карточку контакта (при наличии двух номеров)».
- * У контакта с несколькими номерами под именем — список номеров с кнопками
- * вызова и SMS: позвонить на домашний из записи о звонке с мобильного
- * можно, не открывая карточку. Нажатие на карточку записи открывает
- * полную карточку абонента.
+ * Позвонить на домашний из записи о звонке с мобильного можно, не открывая
+ * карточку. С 2.10.4 номера — не в карточке «кто», а своей карточкой под ней
+ * (NumbersActionsCard): один вид при любом числе номеров и карт. Нажатие
+ * на карточку «кто» открывает полную карточку абонента.
  *
  * ── Быстрые действия ───────────────────────────────────────────────────────
- * Журнал: позвонить, SMS, напомнить, блок — те же, что были в шторке.
- * Контакты: позвонить, SMS, избранное, напомнить — блок для человека
- * из книги нужен реже, он в разделе «Номер».
+ * Журнал и SMS: напомнить, блок. Контакты: избранное, напомнить — блок для
+ * человека из книги нужен реже, он в разделе «Номер». «Позвонить» и «SMS»
+ * с 2.10.4 — строки карточки номеров.
  *
  * ── Подтверждения ──────────────────────────────────────────────────────────
  * Удаление контакта открывает окно поверх карточек (CardAction.keepOpen):
@@ -251,24 +236,6 @@ fun RecordActionCards(
 
     // ── Действия ───────────────────────────────────────────────────────────
     val scheme = MaterialTheme.colorScheme
-    // Долгое нажатие на «Позвонить» и «SMS» — выбор SIM (1.8.0); одна карта — нет
-    val multiSim = state.sims.size > 1
-    val who = group.displayName ?: PhoneFormatter.format(group.number)
-    val call = CardAction(
-        OgnelissIcons.Call, stringResource(R.string.action_call),
-        onClick = { vm.call(group.number) },
-        tint = Color.White, container = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
-        onLongClick = if (multiSim) { { vm.chooseSim(group.number, DialerViewModel.SimAction.CALL, who) } } else null,
-        longClickLabel = stringResource(R.string.a11y_choose_sim)
-    )
-    val sms = CardAction(
-        OgnelissIcons.Message, stringResource(R.string.action_sms),
-        onClick = { vm.openSms(group.number) },
-        // 2.1.0: писать нельзя — значок серый (CallAvailability)
-        tint = if (com.ogneliss.dialer.util.LocalCallAvailability.current.canSms) null else scheme.outline,
-        onLongClick = if (multiSim) { { vm.chooseSim(group.number, DialerViewModel.SimAction.SMS, who) } } else null,
-        longClickLabel = stringResource(R.string.a11y_choose_sim_sms)
-    )
     val remind = CardAction(
         OgnelissIcons.Alarm, stringResource(R.string.action_remind_short),
         onClick = { reminderOpen = true },
@@ -319,23 +286,45 @@ fun RecordActionCards(
     )
 
     /*
-     * 2.9.28: при двух картах они — сразу в карточках (SimActionsCard): строка карты звонит,
-     * конверт пишет. «Позвонить» и «SMS» в ряду тогда не нужны — на их месте следующие
-     * действия. Карты — те же, что в выборе SIM: «Карта для звонков и SMS» оставляет одну,
-     * и ряд прежний. Разбор — у SimActionsCard.
+     * НОМЕРА И КАРТЫ — ОДНОЙ КАРТОЧКОЙ (2.10.4, автор: «разный вид панелей в зависимости
+     * от количества номеров. Нужно привести к одному виду»). Под карточкой «кто» —
+     * NumbersActionsCard при любом числе номеров и карт: строка звонит, конверт пишет.
+     * «Позвонить» и «SMS» в ряду поэтому нет нигде. Разбор — у NumbersActionsCard.
      */
     val outgoingSims = remember(state.sims, settings.outgoingSim) {
         com.ogneliss.dialer.data.SimCallPlan.outgoing(state.sims, settings.outgoingSim.slot)
     }
-    // У контакта с несколькими номерами строк карт нет: непонятно, на какой номер они звонят.
-    // Там у каждого номера в карточке «кто» свои кнопки, долгое нажатие на них — выбор SIM
-    val severalNumbers = (contact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }?.size ?: 0) >= 2
-    val simRows = !hiddenNumber && !severalNumbers && outgoingSims.size > 1
-    val callSms = if (simRows) emptyList() else listOf(call, sms)
+    // Все номера контакта — как было в карточке «кто» (отзыв valmikk); один — номер записи
+    val bookNumbers = remember(contact) {
+        contact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
+    }
+    val cardNumbers = remember(bookNumbers, group.number, group.e164, state.numberInfo) {
+        if (bookNumbers.size >= 2) {
+            bookNumbers.map { n ->
+                com.ogneliss.dialer.ui.components.CardNumber(
+                    value = n.value,
+                    label = n.label.takeIf { it.isNotBlank() },
+                    operator = state.numberInfo[n.e164]?.operatorHint,
+                    current = n.e164 == group.e164
+                )
+            }
+        } else {
+            listOf(
+                com.ogneliss.dialer.ui.components.CardNumber(
+                    value = group.number,
+                    label = bookNumbers.firstOrNull { it.e164 == group.e164 }?.label?.takeIf { it.isNotBlank() },
+                    operator = state.numberInfo[group.e164]?.operatorHint,
+                    current = true
+                )
+            )
+        }
+    }
+    // Номер подписывается, если он не заголовок карточки «кто» (номер из книги или их несколько)
+    val showNumbers = cardNumbers.size > 1 || (contact?.displayName ?: group.displayName) != null
     val quick = when {
         hiddenNumber -> listOf(blockHidden)
-        origin == CardsOrigin.CONTACTS -> callSms + listOfNotNull(favourite, remind)
-        else -> callSms + listOf(remind, block)
+        origin == CardsOrigin.CONTACTS -> listOfNotNull(favourite, remind)
+        else -> listOf(remind, block)
     }
 
     // ── Разделы «Ещё» ─────────────────────────────────────────────────────
@@ -509,34 +498,36 @@ fun RecordActionCards(
         sections = sections,
         onPreviewClick = onOpenCard,
         previewDescription = stringResource(R.string.a11y_cards_open),
-        simCard = if (simRows) { close ->
-            com.ogneliss.dialer.ui.components.SimActionsCard(
+        simCard = if (hiddenNumber) null else { close ->
+            com.ogneliss.dialer.ui.components.NumbersActionsCard(
+                numbers = cardNumbers,
+                showNumbers = showNumbers,
                 sims = outgoingSims,
-                numberOperator = state.numberInfo[group.e164]?.operatorHint,
                 canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms,
-                onCall = { sim -> vm.call(group.number, sim.slotIndex); close() },
-                onSms = { sim -> vm.openSmsFromSim(group.number, sim); close() }
+                onCall = { number, sim ->
+                    if (sim != null) vm.call(number, sim.slotIndex) else vm.call(number)
+                    close()
+                },
+                onSms = { number, sim ->
+                    if (sim != null) vm.openSmsFromSim(number, sim) else vm.openSms(number)
+                    close()
+                },
+                // Выбор SIM открывается своими карточками — эти гаснут (1.8.0)
+                onChooseSim = if (state.sims.size > 1) {
+                    { number, action ->
+                        vm.chooseSim(number, action, group.displayName)
+                        close()
+                    }
+                } else null
             )
-        } else null
+        }
     ) {
         RecordPreview(
             group = group,
             contact = contact,
             note = state.notes[group.e164],
             infoLine = infoLabels.infoSummary(state.numberInfo[group.e164]),
-            showCallInfo = origin == CardsOrigin.LOG && group.lastDate > 0,
-            onCall = { number -> vm.call(number); onDismiss() },
-            onSms = { number -> vm.openSms(number); onDismiss() },
-            onChooseSim = if (state.sims.size > 1) {
-                { number, action ->
-                    vm.chooseSim(number, action, group.displayName)
-                    onDismiss()
-                }
-            } else null,
-            // 2.9.32 (автор): у нескольких номеров — кнопки карт под каждым номером
-            sims = outgoingSims,
-            onCallSim = { number, sim -> vm.call(number, sim.slotIndex); onDismiss() },
-            onSmsSim = { number, sim -> vm.openSmsFromSim(number, sim); onDismiss() }
+            showCallInfo = origin == CardsOrigin.LOG && group.lastDate > 0
         )
     }
 }
@@ -544,9 +535,8 @@ fun RecordActionCards(
 /**
  * КАРТОЧКА ЗАПИСИ: КТО ЭТО.
  *
- * Портрет, имя, номер с подписью, последний звонок, оператор и регион,
- * заметка. У контакта с несколькими номерами — все номера списком,
- * каждый со своими кнопками (отзыв valmikk).
+ * Портрет, имя, последний звонок, оператор и регион, заметка. Номера с 2.10.4 — не здесь,
+ * а карточкой ниже (NumbersActionsCard): у одного и нескольких номеров один вид.
  */
 @Composable
 private fun ColumnScope.RecordPreview(
@@ -554,22 +544,11 @@ private fun ColumnScope.RecordPreview(
     contact: Contact?,
     note: NumberNote?,
     infoLine: String?,
-    showCallInfo: Boolean,
-    onCall: (String) -> Unit,
-    onSms: (String) -> Unit,
-    /** Долгое нажатие на трубку или конверт номера — выбор SIM (1.8.0); null — одна карта. */
-    onChooseSim: ((String, DialerViewModel.SimAction) -> Unit)? = null,
-    /** Карты для исходящих; две и больше — у каждого из нескольких номеров свои кнопки карт (2.9.32). */
-    sims: List<com.ogneliss.dialer.data.SimSlot> = emptyList(),
-    onCallSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> },
-    onSmsSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> }
+    showCallInfo: Boolean
 ) {
     val scheme = MaterialTheme.colorScheme
     val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]
         ?: java.util.Locale.getDefault()
-    val numbers = remember(contact) {
-        contact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
-    }
     val previewContext = androidx.compose.ui.platform.LocalContext.current
     // Номер скрыт (2.6.0) — подпись вместо пустоты
     val formatted = remember(group.number, group.presentation) {
@@ -577,7 +556,6 @@ private fun ColumnScope.RecordPreview(
         else PhoneFormatter.format(group.number)
     }
     val title = contact?.displayName ?: group.displayName ?: formatted
-    val ownLabel = numbers.firstOrNull { it.e164 == group.e164 }?.label?.takeIf { it.isNotBlank() }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         RowAvatar(contact?.photoUri ?: group.photoUri, size = PREVIEW_AVATAR, name = contact?.displayName)
@@ -590,16 +568,7 @@ private fun ColumnScope.RecordPreview(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            // Номер под именем — когда он один; несколько — списком ниже
-            if (title != formatted && numbers.size < 2) {
-                Text(
-                    listOfNotNull(formatted, ownLabel).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            // Номер под именем — с 2.10.4 в карточке номеров (NumbersActionsCard)
             if (showCallInfo) {
                 val missed = group.lastType == CallType.MISSED
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -649,109 +618,6 @@ private fun ColumnScope.RecordPreview(
             )
         }
     }
-
-    if (numbers.size >= 2) {
-        Spacer(Modifier.height(Space.s))
-        OgnelissDivider()
-        numbers.forEach { number ->
-            NumberLine(number, number.e164 == group.e164, onCall, onSms, onChooseSim, sims, onCallSim, onSmsSim)
-        }
-    }
-}
-
-/** Номер контакта с кнопками вызова и SMS. */
-@Composable
-private fun NumberLine(
-    number: PhoneNumber,
-    current: Boolean,
-    onCall: (String) -> Unit,
-    onSms: (String) -> Unit,
-    onChooseSim: ((String, DialerViewModel.SimAction) -> Unit)? = null,
-    sims: List<com.ogneliss.dialer.data.SimSlot> = emptyList(),
-    onCallSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> },
-    onSmsSim: (String, com.ogneliss.dialer.data.SimSlot) -> Unit = { _, _ -> }
-) {
-    val scheme = MaterialTheme.colorScheme
-    val formatted = remember(number.value) { PhoneFormatter.format(number.value) }
-    /*
-     * НЕСКОЛЬКО НОМЕРОВ И ДВЕ SIM — ДЕРЕВОМ (2.9.32; автор: «корень — номер контакта, под ним кнопки
-     * позвонить, а рядом — написать»). Под номером: слева звонок с каждой карты, справа — SMS
-     * с каждой. Одно касание вместо «долгое нажатие → кнопка → выбор карты». Одна карта или
-     * «Карта для звонков и SMS» — прежние трубка и конверт справа от номера.
-     */
-    if (sims.size > 1) {
-        Column(Modifier.padding(top = Space.xs)) {
-            Text(
-                formatted,
-                style = MaterialTheme.typography.listName,
-                fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1
-            )
-            number.label.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = Space.xs),
-                horizontalArrangement = Arrangement.spacedBy(Space.xs),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val green = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
-                // Кнопки делят ширину поровну, между звонком и SMS — зазор: касание больше (автор, 2.9.32).
-                sims.forEach { sim ->
-                    SimPill(OgnelissIcons.Call, sim, green, stringResource(R.string.action_call) + " · SIM ${sim.slotIndex + 1}", Modifier.weight(1f)) {
-                        onCallSim(number.value, sim)
-                    }
-                }
-                Spacer(Modifier.width(Space.s))
-                val sms = com.ogneliss.dialer.util.LocalCallAvailability.current.smsTint(scheme.primary)
-                sims.forEach { sim ->
-                    SimPill(OgnelissIcons.Message, sim, sms, stringResource(R.string.action_sms) + " · SIM ${sim.slotIndex + 1}", Modifier.weight(1f)) {
-                        onSmsSim(number.value, sim)
-                    }
-                }
-            }
-        }
-        return
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(top = Space.xs)
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                formatted,
-                // Как номер в строке журнала (2.0.0: было bodyLarge, 17 sp)
-                style = MaterialTheme.typography.listName,
-                // Номер этой записи — жирнее: видно, с какого был звонок
-                fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1
-            )
-            number.label.takeIf { it.isNotBlank() }?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 1
-                )
-            }
-        }
-        ActionIconButton(
-            icon = OgnelissIcons.Call,
-            contentDescription = stringResource(R.string.a11y_call_number, formatted),
-            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
-            onClick = { onCall(number.value) },
-            onLongClick = onChooseSim?.let { choose -> { choose(number.value, DialerViewModel.SimAction.CALL) } },
-            onLongClickLabel = stringResource(R.string.a11y_choose_sim)
-        )
-        ActionIconButton(
-            icon = OgnelissIcons.Message,
-            contentDescription = stringResource(R.string.action_sms) + " " + formatted,
-            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.smsTint(scheme.onSurfaceVariant),
-            onClick = { onSms(number.value) },
-            onLongClick = onChooseSim?.let { choose -> { choose(number.value, DialerViewModel.SimAction.SMS) } },
-            onLongClickLabel = stringResource(R.string.a11y_choose_sim_sms)
-        )
-    }
 }
 
 private fun previewTypeIcon(type: CallType) = when (type) {
@@ -770,34 +636,3 @@ private val MESSENGER_ORDER = listOf(
 )
 private val PREVIEW_AVATAR = 52.dp
 private val PREVIEW_META_ICON = 16.dp
-private val SIM_PILL_HEIGHT = 52.dp
-
-/**
- * Кнопка «действие с этой карты» под номером (2.9.32): значок и номер слота.
- * Высота 52 dp, ширина — доля строки: автор просил площадь касания больше.
- */
-@Composable
-private fun SimPill(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    sim: com.ogneliss.dialer.data.SimSlot,
-    tint: androidx.compose.ui.graphics.Color,
-    description: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier
-            .heightIn(min = SIM_PILL_HEIGHT)
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = description }
-            .background(tint.copy(alpha = 0.12f))
-            .padding(horizontal = Space.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(Space.xs))
-        Text("${sim.slotIndex + 1}", style = MaterialTheme.typography.labelLarge, color = tint)
-    }
-}
