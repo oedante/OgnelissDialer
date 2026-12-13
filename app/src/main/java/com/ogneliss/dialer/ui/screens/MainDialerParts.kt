@@ -266,7 +266,7 @@ internal fun OverflowMenu(
             com.ogneliss.dialer.ui.components.LocalMenuCompact provides compact
         ) {
         Column(Modifier.fillMaxWidth()) {
-            if (showOwn && onOwnNumber != null) {
+            if (showOwn) {  // showOwn уже включает onOwnNumber != null
                 OwnContactHeader(ownNumber, ownPhotoUri) { onDismiss(); onOwnNumber() }
             }
             if (onSearch != null || onFilters != null) {

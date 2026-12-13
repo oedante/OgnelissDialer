@@ -43,12 +43,14 @@ class PrefsKeysTest {
         assertEquals(names.size, names.toSet().size)
     }
 
+    // Рефлексия отдаёт тип из Preferences.Key<Int> обёрткой java.lang.Integer —
+    // это и есть Int::class.javaObjectType (писать java.lang.Integer в Kotlin не советуют)
     private fun typeName(type: Type): String = when (type) {
         is ParameterizedType -> (type.rawType as Class<*>).simpleName
-        java.lang.Integer::class.java -> "Int"
-        java.lang.Long::class.java -> "Long"
-        java.lang.Boolean::class.java -> "Boolean"
-        java.lang.Float::class.java -> "Float"
+        Int::class.javaObjectType -> "Int"
+        Long::class.javaObjectType -> "Long"
+        Boolean::class.javaObjectType -> "Boolean"
+        Float::class.javaObjectType -> "Float"
         else -> (type as Class<*>).simpleName
     }
 
