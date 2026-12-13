@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
@@ -463,19 +464,17 @@ internal class GlassBeat(
 @Composable
 private fun rememberWallpaperColors(): List<Int> {
     val context = LocalContext.current
-    val system = remember(context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            runCatching {
-                listOf(
-                    android.R.color.system_accent1_500,
-                    android.R.color.system_accent3_500,
-                    android.R.color.system_accent2_500
-                ).map { context.getColor(it) }
-            }.getOrNull()
-        } else null
-    }
-    val read by produceState(initialValue = emptyList<Int>(), context, system) {
-        if (system != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return@produceState
+    // Ресурсы системы — через colorResource: он следит за конфигурацией (смена обоев и темы)
+    val system = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        listOf(
+            colorResource(android.R.color.system_accent1_500),
+            colorResource(android.R.color.system_accent3_500),
+            colorResource(android.R.color.system_accent2_500)
+        ).map { it.toArgb() }
+    } else null
+    val fromSystem = system != null
+    val read by produceState(initialValue = emptyList<Int>(), context, fromSystem) {
+        if (fromSystem || Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return@produceState
         value = withContext(Dispatchers.IO) {
             runCatching {
                 WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.let { c ->
