@@ -23,12 +23,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -314,7 +316,11 @@ internal fun GlassAmbientBackground(
     )
 }
 
-/** Цвета стеклянного фона: страница, три тона света, ореол и кольца. */
+/**
+ * Цвета стеклянного фона: страница, три тона света, ореол и кольца.
+ * @Immutable: массив тонов собирает GlassColors.of и больше не меняет.
+ */
+@Immutable
 internal class GlassTones(val page: Int, val lights: IntArray, val glow: Int, val ring: Int)
 
 /**
@@ -473,9 +479,11 @@ private fun rememberWallpaperColors(): List<Int> {
         ).map { it.toArgb() }
     } else null
     val fromSystem = system != null
-    val read by produceState(initialValue = emptyList<Int>(), context, fromSystem) {
-        if (fromSystem || Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return@produceState
-        value = withContext(Dispatchers.IO) {
+    // Не produceState: его начальный список и Context — неустойчивые аргументы (проверка стабильности)
+    var read by remember { mutableStateOf(emptyList<Int>()) }
+    LaunchedEffect(fromSystem) {
+        if (fromSystem || Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return@LaunchedEffect
+        read = withContext(Dispatchers.IO) {
             runCatching {
                 WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.let { c ->
                     listOfNotNull(c.primaryColor, c.secondaryColor, c.tertiaryColor).map { it.toArgb() }
