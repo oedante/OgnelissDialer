@@ -40,7 +40,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.ogneliss.dialer.ui.components.Motion
-import com.ogneliss.dialer.ui.components.rememberPhotoSwatches
 import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.PhotoPalette
 import com.ogneliss.dialer.ui.theme.ThemePresetMath
@@ -125,7 +124,10 @@ enum class AmbientMood { INCOMING, CONNECTING, ACTIVE, HOLDING, ENDED }
  * ОБЛИК ЖИВОГО ФОНА (2.9.5, автор: «может попробуем сделать экран в светлой
  * и тёмной теме с пламенем и лисой и анимацией волн?»).
  *
- * • [THEME] — как было с 1.8.4: тоны снимка звонящего или темы.
+ * • [THEME] — с 2.10.5 «Стекло и свет» (GlassAmbient.kt): стеклянные формы
+ *   и жидкий свет в цветах обоев, кольца в такт вибрации звонка. Имя значения
+ *   прежнее (было «Цвета темы и фото», 1.8.4): так оно записано в настройках,
+ *   и выбравшие облик по умолчанию получают новый без переноса.
  * • [FLAME] — цвета значка приложения: графитовый фон (в светлой теме —
  *   тёплый светлый), золото пламени в полях и волнах. Без фото над именем —
  *   эмблема «пламя с лисой» (та же, что на значке), волны расходятся от неё,
@@ -140,7 +142,7 @@ enum class AmbientMood { INCOMING, CONNECTING, ACTIVE, HOLDING, ENDED }
  */
 enum class AmbientStyle { THEME, FLAME, ABSTRACT, SUNSET, NIGHT }
 
-/** Облик живого фона для экрана вызова; по умолчанию — как было (THEME). */
+/** Облик живого фона для экрана вызова; по умолчанию — «Стекло и свет» (THEME). */
 val LocalAmbientStyle = androidx.compose.runtime.staticCompositionLocalOf { AmbientStyle.THEME }
 
 /** Настроение фона по состоянию вызова Telecom. */
@@ -168,7 +170,9 @@ data class AmbientFocus(
     val center: Offset,
     val radius: Float,
     /** У фокуса есть край — портрет: волна рождается у края и видна сразу. */
-    val edge: Boolean = true
+    val edge: Boolean = true,
+    /** Портрет круглый — вокруг него стеклянный ободок («Стекло и свет», 2.10.5). */
+    val round: Boolean = true
 )
 
 @Composable
@@ -176,48 +180,50 @@ fun CallAmbientBackground(
     mood: AmbientMood,
     modifier: Modifier = Modifier,
     /**
-     * Фото звонящего (1.8.4): фон в цветах его снимка. null — в цветах темы
-     * (фото нет или оно на весь экран — тогда живого фона и так нет).
-     */
-    photoUri: String? = null,
-    /**
      * Портрет, от которого расходятся волны. Лямбда, а не значение:
      * читается в кадре, и сдвиг портрета (ответ на вызов меняет высоту
      * блока) не пересобирает экран, а только перерисовывает фон.
      */
-    focus: () -> AmbientFocus? = { null }
+    focus: () -> AmbientFocus? = { null },
+    /**
+     * Начало звонка (uptimeMillis, CallManager.addedAt): от него такт колец
+     * «Стекла и света» — вместе с вибрацией. null — с появления экрана.
+     */
+    beatOrigin: Long? = null
 ) {
+    // Облик со своими цветами (2.9.5 «Пламя», 2.9.10 и другие); null — «Стекло и свет»
+    val palette = AmbientPalettes.of(LocalAmbientStyle.current)
+    /*
+     * 2.10.5: облик по умолчанию — «Стекло и свет» (GlassAmbient.kt), вместо полей
+     * в цветах темы и снимка (владелец: «смотрится очень просто»). Ниже — прежняя
+     * анимация полей и волн, теперь только для обликов со своими цветами.
+     */
+    if (palette == null) {
+        GlassAmbientBackground(mood, modifier, focus, beatOrigin)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
-    // Облик со своими цветами (2.9.5 «Пламя», 2.9.10 и другие); null — тоны темы и снимка
-    val palette = AmbientPalettes.of(LocalAmbientStyle.current)
-    val flame = palette?.emblem == true
+    val flame = palette.emblem
     // Страница — цвета облика, а не темы
-    val page = palette?.page(dark) ?: scheme.background.toArgb()
+    val page = palette.page(dark)
     val textMain = scheme.onSurface.toArgb()
     val textMuted = scheme.onSurfaceVariant.toArgb()
-    val accent = scheme.primary.toArgb()
 
     /*
-     * ТОНЫ: из снимка или из темы, по состоянию вызова. Снимок читается
-     * не в главном потоке; пока он читается — тоны темы, потом плавно
-     * переходят в тоны снимка.
+     * ТОНЫ облика по состоянию вызова. До 2.10.5 здесь же были тоны снимка
+     * звонящего и темы (облик «Цвета темы и фото») — его место заняло «Стекло».
      */
-    val photoSwatches = rememberPhotoSwatches(photoUri.takeIf { palette == null })
-    val fromPhoto = photoSwatches != null
-    val tones = remember(photoSwatches, accent, dark, textMain, textMuted, mood, palette) {
+    val tones = remember(dark, textMain, textMuted, mood, palette) {
         val texts = intArrayOf(textMain, textMuted)
-        val base = PhotoPalette.ambientTones(
-            // Облик — свои образцы (разбор цветов — AmbientPalettes); иначе снимок или тема
-            palette?.swatches(dark) ?: photoSwatches ?: PhotoPalette.themeSwatches(accent),
-            dark, texts
-        )
+        // Свои образцы облика — разбор цветов в AmbientPalettes
+        val base = PhotoPalette.ambientTones(palette.swatches(dark), dark, texts)
         PhotoPalette.moodTones(
             base,
             active = mood == AmbientMood.ACTIVE,
             holding = mood == AmbientMood.HOLDING,
             // Облик в разговоре не зеленеет: остаётся в своих цветах, только тише
-            fromPhoto = fromPhoto || palette != null,
+            fromPhoto = true,
             greenHue = CALL_GREEN_HUE,
             dark = dark,
             texts = texts
@@ -226,12 +232,12 @@ fun CallAmbientBackground(
     val ringTarget = remember(tones, dark, palette, mood) {
         when {
             // Волны в цвете облика (у «Пламени» — золотые); на удержании — серые, как фон
-            palette != null && mood != AmbientMood.HOLDING -> palette.ring(dark)
+            mood != AmbientMood.HOLDING -> palette.ring(dark)
             else -> PhotoPalette.ringTone(tones[0], dark)
         }
     }
     val haloTarget = remember(tones, dark, textMain, textMuted, palette, mood) {
-        if (palette != null && mood != AmbientMood.HOLDING) {
+        if (mood != AmbientMood.HOLDING) {
             // Свечение — в цвете облика (у «Пламени» в тёмной — приглушённое, чтобы не бурело)
             palette.glow(dark)
         } else PhotoPalette.haloTone(tones[0], dark, intArrayOf(textMain, textMuted))
@@ -693,7 +699,7 @@ private class AmbientArt(dark: Boolean) {
  * на долях радиуса [stops], радиус 1 — размер и место задаёт матрица.
  * Пересоздаётся только при смене цвета.
  */
-private class ToneShader(private val profile: FloatArray, private val stops: FloatArray) {
+internal class ToneShader(private val profile: FloatArray, private val stops: FloatArray) {
     private var color = 0
     private var shader: RadialGradient? = null
 
@@ -712,7 +718,7 @@ private class ToneShader(private val profile: FloatArray, private val stops: Flo
 }
 
 /** Плавная ступенька 0 → 1 между [from] и [to] (как smoothstep в шейдерах). */
-private fun smoothstep(from: Float, to: Float, x: Float): Float {
+internal fun smoothstep(from: Float, to: Float, x: Float): Float {
     val k = ((x - from) / (to - from)).coerceIn(0f, 1f)
     return k * k * (3f - 2f * k)
 }
@@ -804,7 +810,7 @@ private const val EMBLEM_MIN_WIDTH = 0.18f
  * переключением — человек может включить её посреди звонка.
  */
 @Composable
-private fun rememberPowerSaveMode(): Boolean {
+internal fun rememberPowerSaveMode(): Boolean {
     val context = LocalContext.current
     val power = remember(context) { context.getSystemService(android.os.PowerManager::class.java) }
     val state = remember { androidx.compose.runtime.mutableStateOf(power?.isPowerSaveMode == true) }

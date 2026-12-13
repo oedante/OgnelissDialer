@@ -238,7 +238,7 @@ internal fun InCallScreen(
         val bounds = coords.boundsInRoot()
         // У квадрата волна начинается у углов, а не у середины стороны
         val half = bounds.width / 2f
-        portraitFocus = AmbientFocus(bounds.center, if (squarePortrait) half * SQUARE_FOCUS else half)
+        portraitFocus = AmbientFocus(bounds.center, if (squarePortrait) half * SQUARE_FOCUS else half, round = !squarePortrait)
     }
     /*
      * 2.7.4: свой снимок вместо живого фона и ровной заливки — отдельный
@@ -297,9 +297,9 @@ internal fun InCallScreen(
     if (ambient) {
         CallAmbientBackground(
             ambientMoodOf(state),
-            // В цветах снимка звонящего (1.8.4), если портрет на экране
-            photoUri = photoUri.takeIf { showPortrait },
-            focus = { if (showPortrait) portraitFocus else nameFocus }
+            focus = { if (showPortrait) portraitFocus else nameFocus },
+            // Такт колец — от начала звонка: тогда же Telecom включает вибрацию (2.10.5)
+            beatOrigin = CallManager.addedAt(call)
         )
     }
     // Ровный фон без панели — до краёв экрана (1.6.2); под фото по ширине — тоже.

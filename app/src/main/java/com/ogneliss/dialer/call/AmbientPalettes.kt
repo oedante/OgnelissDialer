@@ -33,7 +33,7 @@ internal class AmbientPalette(
 
 internal object AmbientPalettes {
 
-    /** Цвета облика; null — «Цвета темы и фото» (тоны снимка или темы, как было). */
+    /** Цвета облика; null — «Стекло и свет» (2.10.5, GlassAmbient.kt: цвета обоев). */
     fun of(style: AmbientStyle): AmbientPalette? = when (style) {
         AmbientStyle.THEME -> null
         AmbientStyle.FLAME -> FLAME

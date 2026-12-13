@@ -196,6 +196,19 @@ object CallManager {
         return runCatching { call.children.any { it in incomingCalls } }.getOrDefault(false)
     }
 
+    /*
+     * КОГДА ВЫЗОВ ПОЯВИЛСЯ (2.10.5, живой фон «Стекло и свет»: кольца пульсируют
+     * в такт вибрации звонка). Telecom начинает звонить и вибрировать в тот же миг,
+     * когда отдаёт вызов службе (onCallAdded → [add]); экран вызова открывается
+     * позже, на долю секунды. Такт фона отсчитывается отсюда, а не от экрана.
+     * Время — uptimeMillis: часы на стене могут перевести посреди звонка.
+     */
+    private val addedAt: MutableMap<Call, Long> =
+        java.util.Collections.synchronizedMap(java.util.WeakHashMap())
+
+    /** Когда вызов пришёл в приложение (uptimeMillis); null — не через [add]. */
+    fun addedAt(call: Call?): Long? = call?.let { addedAt[it] }
+
     private fun rememberDirection(call: Call) {
         val incoming = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             when (call.details.callDirection) {
@@ -212,6 +225,7 @@ object CallManager {
     }
 
     internal fun add(call: Call) {
+        addedAt[call] = android.os.SystemClock.uptimeMillis()
         runCatching { rememberDirection(call) }
         call.registerCallback(callback)
         _calls.value = _calls.value + call

@@ -1157,10 +1157,10 @@
     <string name="imei_unavailable">Die IMEI gibt Android nur der System-Telefon-App und der Standard-SMS-App. Sie finden sie in den Telefoneinstellungen unter „Über das Telefon“.</string>
     <string name="imei_open_about">Über das Telefon</string>
     <string name="settings_call_ambient_style">Aussehen des Live-Hintergrunds</string>
-    <string name="settings_call_ambient_style_text">Farben von Design und Foto oder Flamme mit Fuchs</string>
-    <string name="call_ambient_theme">Farben von Design und Foto</string>
+    <string name="settings_call_ambient_style_text">Glas und fließendes Licht in Farben des Hintergrunds oder Flamme mit Fuchs</string>
+    <string name="call_ambient_theme">Glas und Licht</string>
     <string name="call_ambient_flame">Flamme und Fuchs</string>
-    <string name="keywords_call_ambient_style">Anrufbildschirm, Hintergrund, Animation, Wellen, Flamme, Fuchs, Logo, Aussehen, abstrakt, Sonnenuntergang, Nacht</string>
+    <string name="keywords_call_ambient_style">Anrufbildschirm, Hintergrund, Animation, Wellen, Flamme, Fuchs, Logo, Aussehen, abstrakt, Sonnenuntergang, Nacht, Glas, Licht, Hintergrundbild, Material You, Ringe, Puls</string>
     <string name="menu_section_actions">Aktionen</string>
     <string name="settings_section_contacts">Kontakte</string>
     <string name="settings_section_contacts_summary">Fotos, Namen, Sortierung, Angeheftete</string>
