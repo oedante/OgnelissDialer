@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.navigation.NavBackStackEntry
 
 /**
  * ПЕРЕХОДЫ МЕЖДУ ЭКРАНАМИ.
@@ -64,27 +65,59 @@ object Motion {
 
     const val SLOW_MS = 750
 
+    /*
+     * ПЕРЕХОД МЕЖДУ РАЗДЕЛАМИ — ВСЕГДА РАСТВОРЕНИЕМ (2.10.5, владелец: «где-то
+     * сдвиг, где-то появление. Лучше оставить только появление»).
+     *
+     * Было: растворение выбиралось по маршрутам концов перехода (isSectionList).
+     * Мимо него шли два случая: вход в журнал — у «dialer» своего входа нет, брался
+     * сдвиг по умолчанию; и раздел, вернувшийся к открытой в нём переписке или
+     * карточке (restoreState), — у вложенного экрана свой сдвиг. Стало:
+     * SectionNavigator.open отмечает экран, с которого уходят, и любой переход
+     * от него — растворением, какой бы маршрут ни пришёл на смену.
+     *
+     * Метка — id записи стека. Снимать её незачем: к этой записи можно вернуться
+     * только следующим переходом раздела, а он ставит свою метку.
+     */
+    private var sectionSwitchFrom: String? = null
+
+    /** Уход в другой раздел (SectionNavigator.open): переход от записи [fromEntryId] — растворением. */
+    fun markSectionSwitch(fromEntryId: String?) {
+        sectionSwitchFrom = fromEntryId
+    }
+
+    /** Уход с записи [entryId] — переход между разделами (проверка — SectionNavigatorTest). */
+    internal fun isSectionSwitchFrom(entryId: String?): Boolean =
+        entryId != null && entryId == sectionSwitchFrom
+
+    private fun AnimatedContentTransitionScope<*>.isSectionSwitch(): Boolean =
+        isSectionSwitchFrom((initialState as? NavBackStackEntry)?.id)
+
     /** Переход вглубь: новый экран приходит справа. */
     val enterForward: AnimatedContentTransitionScope<*>.() -> EnterTransition = {
-        slideInHorizontally(tween(ENTER_MS)) { fullWidth -> fullWidth / 4 } +
+        if (isSectionSwitch()) fadeIn(tween(ENTER_MS))
+        else slideInHorizontally(tween(ENTER_MS)) { fullWidth -> fullWidth / 4 } +
             fadeIn(tween(ENTER_MS))
     }
 
     val exitForward: AnimatedContentTransitionScope<*>.() -> ExitTransition = {
         // Предыдущий экран отходит НЕ на всю ширину, а на четверть:
         // так видно, что он остался позади, а не исчез
-        slideOutHorizontally(tween(EXIT_MS)) { fullWidth -> -fullWidth / 4 } +
+        if (isSectionSwitch()) fadeOut(tween(EXIT_MS))
+        else slideOutHorizontally(tween(EXIT_MS)) { fullWidth -> -fullWidth / 4 } +
             fadeOut(tween(EXIT_MS))
     }
 
     /** Возврат: движение зеркальное. */
     val enterBackward: AnimatedContentTransitionScope<*>.() -> EnterTransition = {
-        slideInHorizontally(tween(ENTER_MS)) { fullWidth -> -fullWidth / 4 } +
+        if (isSectionSwitch()) fadeIn(tween(ENTER_MS))
+        else slideInHorizontally(tween(ENTER_MS)) { fullWidth -> -fullWidth / 4 } +
             fadeIn(tween(ENTER_MS))
     }
 
     val exitBackward: AnimatedContentTransitionScope<*>.() -> ExitTransition = {
-        slideOutHorizontally(tween(EXIT_MS)) { fullWidth -> fullWidth / 4 } +
+        if (isSectionSwitch()) fadeOut(tween(EXIT_MS))
+        else slideOutHorizontally(tween(EXIT_MS)) { fullWidth -> fullWidth / 4 } +
             fadeOut(tween(EXIT_MS))
     }
 

@@ -3,6 +3,7 @@ package com.ogneliss.dialer.ui
 import androidx.compose.runtime.MutableState
 import androidx.navigation.NavController
 import com.ogneliss.dialer.ui.components.MainSection
+import com.ogneliss.dialer.ui.components.Motion
 
 /**
  * РАЗДЕЛЫ И «НАЗАД» (2.9.9).
@@ -44,6 +45,8 @@ internal class SectionNavigator(
             nav.popBackStack(routePattern(section), inclusive = false)
             return
         }
+        // Переход между разделами — только растворением, что бы ни открылось (2.10.5, Motion)
+        Motion.markSectionSwitch(nav.currentBackStackEntry?.id)
         nav.navigate(section.route) {
             popUpTo(routePattern(from)) { inclusive = true; saveState = true }
             launchSingleTop = true
