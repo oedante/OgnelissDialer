@@ -24,17 +24,25 @@ object AvatarPalette {
         Color(0xFF8A7424), Color(0xFF37789A), Color(0xFF7D6456)
     )
 
+    /** Сколько тонов — выбор цвета группы SMS (2.10.4). */
+    val count: Int get() = tones.size
+
+    /** Тон по номеру — цвет группы SMS (2.10.4); номер вне палитры — по кругу. */
+    fun toneAt(index: Int): Color = tones[Math.floorMod(index, tones.size)]
+
+    /** Заливка круга и цвет значка для тона [base] — как у портрета с буквами. */
+    fun colorsOf(base: Color, dark: Boolean, highContrast: Boolean, surface: Color): Pair<Color, Color> = when {
+        highContrast -> base to Color.White
+        dark -> lerp(surface, base, 0.42f) to lerp(base, Color.White, 0.62f)
+        else -> lerp(Color.White, base, 0.16f) to lerp(base, Color.Black, 0.25f)
+    }
+
     /** Тон для имени (или номера) — постоянный для одного ключа. */
     fun tone(key: String): Color = tones[Math.floorMod(key.trim().lowercase().hashCode(), tones.size)]
 
     /** Заливка круга и цвет букв. */
     fun colors(key: String, dark: Boolean, highContrast: Boolean, surface: Color): Pair<Color, Color> {
-        val base = tone(key)
-        return when {
-            highContrast -> base to Color.White
-            dark -> lerp(surface, base, 0.42f) to lerp(base, Color.White, 0.62f)
-            else -> lerp(Color.White, base, 0.16f) to lerp(base, Color.Black, 0.25f)
-        }
+        return colorsOf(tone(key), dark, highContrast, surface)
     }
 
     /**

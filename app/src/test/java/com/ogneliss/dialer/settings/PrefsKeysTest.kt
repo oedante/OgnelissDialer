@@ -109,6 +109,7 @@ class PrefsKeysTest {
         "SIM_RULES" to "String:sim_rules",
         "SMS_ARCHIVED" to "String:sms_archived",
         "SMS_FOLDERS" to "String:sms_folders",
+        "SMS_GROUPS" to "String:sms_groups",
         "SMS_HIDE_TEXT" to "Boolean:sms_hide_text",
         "SMS_OTP_CLEANUP" to "String:sms_otp_cleanup",
         "SMS_PINNED" to "String:sms_pinned",

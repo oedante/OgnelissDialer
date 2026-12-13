@@ -23,7 +23,9 @@ data class ConversationRequest(
     val body: String?,
     val subId: Int?,
     /** Сообщение, к которому прокрутить (2.2.0, найденное поиском): Message.key. */
-    val messageKey: String? = null
+    val messageKey: String? = null,
+    /** Из уведомления о входящем (2.10.4): участника группы — в ленту группы. */
+    val incoming: Boolean = false
 ) {
     /** Маршрут экрана переписки (RootScreen). */
     fun route(): String = buildString {
@@ -39,6 +41,9 @@ data class ConversationRequest(
         const val ARG_BODY = "body"
         const val ARG_SUB = "sub"
         const val ARG_MSG = "msg"
+
+        /** Пометка намерения уведомления о входящем SMS (MessageNotifications). */
+        const val EXTRA_INCOMING = "com.ogneliss.dialer.extra.SMS_INCOMING"
 
         private val SCHEMES = setOf("sms", "smsto", "mms", "mmsto")
         private val ACTIONS = setOf(Intent.ACTION_SENDTO, Intent.ACTION_SEND, Intent.ACTION_VIEW)
@@ -58,7 +63,7 @@ data class ConversationRequest(
             val subId = SUB_KEYS.firstNotNullOfOrNull { key ->
                 intent.getIntExtra(key, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE && it >= 0 }
             }
-            return ConversationRequest(address, body, subId)
+            return ConversationRequest(address, body, subId, incoming = intent.getBooleanExtra(EXTRA_INCOMING, false))
         }
 
         /** «…?body=Текст» — Uri.schemeSpecificPart уже раскодирован. */

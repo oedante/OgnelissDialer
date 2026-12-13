@@ -27,6 +27,7 @@ import com.ogneliss.dialer.ui.navigation.contactEditRoute
 import androidx.navigation.NavHostController
 import com.ogneliss.dialer.ui.conversation.ConversationRequest
 import com.ogneliss.dialer.sms.SmsHealth
+import kotlinx.coroutines.flow.first
 
 /**
  * ЧТО ПЕРЕЧИТЫВАЕТСЯ ПРИ ВОЗВРАЩЕНИИ В ПРИЛОЖЕНИЕ (вынесено из RootScreen в 2.9.16,
@@ -172,7 +173,21 @@ internal fun ExternalRequestEffects(
              * (уведомление, «Написать» из другого приложения) — поверх раздела SMS.
              */
             sections.ensureRoot(MainSection.MESSAGES)
-            nav.navigate(request.route()) {
+            /*
+             * 2.10.4 (автор: «все входящие смс будут отображаться именно там»): входящее
+             * участника группы — лентой группы. Только из уведомления о входящем: «Написать»
+             * конкретному человеку открывает переписку с ним.
+             */
+            val group = if (!request.incoming) null else {
+                val key = com.ogneliss.dialer.sms.smsPinKey(request.address)
+                runCatching { vm.prefs.smsGroups.first() }.getOrDefault(emptyList()).firstOrNull { key in it.members }
+            }
+            if (group != null) {
+                nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(group.id)) {
+                    popUpTo(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.ROUTE) { inclusive = true }
+                    launchSingleTop = true
+                }
+            } else nav.navigate(request.route()) {
                 popUpTo(com.ogneliss.dialer.ui.conversation.ConversationRequest.ROUTE) { inclusive = true }
                 launchSingleTop = true
             }

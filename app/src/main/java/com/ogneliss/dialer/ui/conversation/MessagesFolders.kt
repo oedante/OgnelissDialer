@@ -30,6 +30,7 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.db.StarredSmsEntity
 import com.ogneliss.dialer.sms.Message
 import com.ogneliss.dialer.sms.SmsFolder
+import com.ogneliss.dialer.sms.SmsGroup
 import com.ogneliss.dialer.ui.components.SingleChoiceSheet
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,14 +54,20 @@ internal fun SmsFolderSheet(
     current: SmsFolder,
     unread: Map<SmsFolder, Int>,
     onSelect: (SmsFolder) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Группы SMS (2.10.4) — под папками, все, со скрытыми. */
+    groups: List<GroupSummary> = emptyList(),
+    onOpenGroup: (SmsGroup) -> Unit = {},
+    /** «Новая группа»; null — без раздела групп (нет роли SMS). */
+    onNewGroup: (() -> Unit)? = null
 ) {
     SingleChoiceSheet(
         options = folders.map { it to smsFolderLabel(it) },
         current = current,
         onSelect = onSelect,
         onDismiss = onDismiss,
-        countOf = { unread[it] ?: 0 }
+        countOf = { unread[it] ?: 0 },
+        extra = onNewGroup?.let { create -> { GroupsSheetSection(groups, onOpen = onOpenGroup, onCreate = create) } }
     )
 }
 

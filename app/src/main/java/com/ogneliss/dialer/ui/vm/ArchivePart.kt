@@ -10,6 +10,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import com.ogneliss.dialer.sms.smsPinKey
+import com.ogneliss.dialer.sms.SmsGroup
+import com.ogneliss.dialer.sms.SmsGroups
 
 /**
  * АРХИВ И ЗАКРЕПЛЕНИЕ ПЕРЕПИСОК, АРХИВ ЖУРНАЛА (вынесено из DialerViewModel
@@ -26,6 +28,12 @@ interface ArchiveActions {
     fun forgetSmsThreads(addresses: Collection<String>)
     fun archiveGroups(groups: Collection<CallLogGroup>)
     fun unarchiveGroups(groups: Collection<CallLogGroup>)
+    /** Группы SMS (2.10.4, SmsGroups). */
+    val smsGroups: StateFlow<List<SmsGroup>>
+    fun saveSmsGroup(group: SmsGroup)
+    fun setSmsGroupPinned(id: String, on: Boolean)
+    fun setSmsGroupHidden(id: String, on: Boolean)
+    fun deleteSmsGroup(id: String)
 }
 
 // @Stable — разбор у VmContext (2.9.17)
@@ -134,5 +142,50 @@ class ArchivePart @Inject constructor(
         if (groups.isEmpty()) return
         val ids = groups.flatMapTo(HashSet()) { ArchiveRules.callIds(it) }
         viewModelScope.launch { prefs.updateCallArchived { it - ids } }
+    }
+
+    /*
+     * ГРУППЫ SMS (2.10.4) — здесь, рядом с закреплением и архивом переписок: список,
+     * общая лента группы и редактор зовут одни действия, а «Отменить» удаления
+     * переживает закрытие ленты (область VM всего приложения, а не экрана).
+     */
+    override val smsGroups = prefs.smsGroups
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Новая или изменённая: её участники уходят из других групп (SmsGroups.save). */
+    override fun saveSmsGroup(group: SmsGroup) {
+        viewModelScope.launch { prefs.updateSmsGroups { SmsGroups.save(it, group) } }
+    }
+
+    override fun setSmsGroupPinned(id: String, on: Boolean) = updateSmsGroup(id) { it.copy(pinned = on) }
+
+    /** Скрытая — не в общем списке, открывается из «Фильтров». */
+    override fun setSmsGroupHidden(id: String, on: Boolean) = updateSmsGroup(id) { it.copy(hidden = on) }
+
+    /**
+     * Удалить группу — сразу, с «Отменить»: сообщения не трогаются, переписки участников
+     * возвращаются в общий список. «Отменить» возвращает группу на её место.
+     */
+    override fun deleteSmsGroup(id: String) {
+        val before = smsGroups.value
+        val index = before.indexOfFirst { it.id == id }
+        if (index < 0) return
+        val group = before[index]
+        viewModelScope.launch { prefs.updateSmsGroups { SmsGroups.remove(it, id) } }
+        notify(textRes = R.string.msg_sms_group_deleted) {
+            viewModelScope.launch {
+                prefs.updateSmsGroups { now ->
+                    val restored = SmsGroups.save(now, group)
+                    // На прежнее место, а не в конец: порядок групп — порядок человека
+                    val back = restored.firstOrNull { it.id == id } ?: return@updateSmsGroups restored
+                    restored.filterNot { it.id == id }.toMutableList()
+                        .apply { add(index.coerceAtMost(size), back) }
+                }
+            }
+        }
+    }
+
+    private fun updateSmsGroup(id: String, change: (SmsGroup) -> SmsGroup) {
+        viewModelScope.launch { prefs.updateSmsGroups { list -> list.map { if (it.id == id) change(it) else it } } }
     }
 }
