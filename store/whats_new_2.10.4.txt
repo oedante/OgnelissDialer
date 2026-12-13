@@ -2,188 +2,188 @@
 • Группы SMS — как чат: сообщения нескольких абонентов в одной ленте, в списке — одна строка с названием, цветом и значком группы.
 • Сдвиньте сообщение влево — ответ уйдёт только его отправителю; получателя можно сменить в «Кому».
 • Группу можно закрепить или скрыть; уведомление открывает её ленту.
-• «Меню» открывается шторкой снизу.
+• Нижняя панель — островом над лентой, поиск полупрозрачный; «Меню» открывается шторкой снизу.
 • Номера и SIM — одной карточкой по долгому нажатию: строка звонит, конверт пишет SMS.
 </ru-RU>
 <ar>
 • مجموعات الرسائل تعمل كالدردشة: رسائل عدة أشخاص في موجز واحد، وفي القائمة سطر واحد باسم المجموعة ولونها وأيقونتها.
 • اسحب الرسالة جانبًا للرد على مرسلها فقط؛ ويمكن تغيير المستلم فوق حقل الكتابة.
 • يمكن تثبيت المجموعة أو إخفاؤها؛ والإشعار يفتح موجزها.
-• القائمة تُفتح كلوحة من الأسفل.
+• اللوحة السفلية جزيرة عائمة فوق القائمة، والبحث شبه شفاف؛ والقائمة تُفتح كلوحة من الأسفل.
 • الأرقام وشرائح SIM في بطاقة واحدة بالضغط المطوّل: السطر للاتصال والظرف لإرسال رسالة.
 </ar>
 <cs-CZ>
 • Skupiny SMS fungují jako chat: zprávy více lidí v jednom kanálu, v seznamu jediný řádek s názvem, barvou a ikonou skupiny.
 • Přejetím zprávy doleva odpovíte jen jejímu odesílateli; příjemce změníte nad polem pro psaní.
 • Skupinu lze připnout nebo skrýt; oznámení otevře její kanál.
-• Nabídka se otevírá jako panel zdola.
+• Spodní panel je ostrůvek nad seznamem, hledání je průsvitné; nabídka se otevírá jako panel zdola.
 • Čísla a SIM v jedné kartě po podržení: řádek volá, obálka píše SMS.
 </cs-CZ>
 <da-DK>
 • SMS-grupper fungerer som en chat: beskeder fra flere personer i ét feed, og i listen én række med gruppens navn, farve og ikon.
 • Stryg en besked til venstre for kun at svare afsenderen; skift modtager over skrivefeltet.
 • Grupper kan fastgøres eller skjules; en notifikation åbner gruppens feed.
-• Menuen åbnes som et panel nedefra.
+• Bundpanelet svæver som en ø over listen, søgningen er gennemsigtig; menuen åbnes som et panel nedefra.
 • Numre og SIM i ét kort ved langt tryk: rækken ringer, konvolutten sender SMS.
 </da-DK>
 <de-DE>
-• SMS-Gruppen wie ein Chat: Nachrichten mehrerer Personen in einem Verlauf, in der Liste eine Zeile mit Name, Farbe und Symbol der Gruppe.
-• Nachricht nach links wischen – die Antwort geht nur an den Absender; Empfänger unter „An“ ändern.
-• Gruppen lassen sich anheften oder ausblenden; die Benachrichtigung öffnet den Verlauf.
-• „Menü“ öffnet sich als Blatt von unten.
-• Nummern und SIMs in einer Karte per langem Druck: Zeile ruft an, Umschlag schreibt eine SMS.
+• SMS-Gruppen wie ein Chat: Nachrichten mehrerer Personen in einem Verlauf, in der Liste eine Zeile mit Name, Farbe und Symbol.
+• Nachricht nach links wischen: Antwort nur an den Absender; Empfänger unter „An“ ändern.
+• Gruppen anheften oder ausblenden; die Benachrichtigung öffnet den Verlauf.
+• Die untere Leiste schwebt als Insel über der Liste, Suche durchscheinend; „Menü“ öffnet sich von unten.
+• Nummern und SIMs in einer Karte per langem Druck: Zeile ruft an, Umschlag schreibt SMS.
 </de-DE>
 <en-US>
 • SMS groups work like a chat: messages from several people in one feed, shown in the list as a single row with the group’s name, colour and icon.
 • Swipe a message left to reply to its sender only; change the recipient under “To”.
 • Pin or hide a group; a notification opens the group’s feed.
-• “Menu” opens as a sheet from the bottom.
+• The bottom bar floats as an island over the list, search is translucent; “Menu” opens as a sheet from the bottom.
 • Numbers and SIMs in one card on long press: tap a row to call, the envelope to text.
 </en-US>
 <es-ES>
-• Grupos de SMS como un chat: mensajes de varias personas en un solo hilo y, en la lista, una fila con el nombre, el color y el icono del grupo.
-• Desliza un mensaje a la izquierda para responder solo a quien lo envió; cambia el destinatario encima del campo de texto.
+• Grupos de SMS como un chat: mensajes de varias personas en un solo hilo y, en la lista, una fila con nombre, color e icono.
+• Desliza un mensaje a la izquierda para responder solo a su remitente; cambia el destinatario sobre el campo de texto.
 • Fija u oculta un grupo; la notificación abre su hilo.
-• El menú se abre como panel desde abajo.
-• Números y SIM en una sola tarjeta con pulsación larga: la fila llama, el sobre envía un SMS.
+• La barra inferior flota como una isla sobre la lista, con búsqueda translúcida; el menú se abre desde abajo.
+• Números y SIM en una tarjeta con pulsación larga: la fila llama, el sobre envía SMS.
 </es-ES>
 <fi-FI>
-• Tekstiviestiryhmät toimivat kuin chat: usean henkilön viestit yhdessä syötteessä, listassa yksi rivi ryhmän nimellä, värillä ja kuvakkeella.
-• Pyyhkäise viestiä vasemmalle, niin vastaat vain lähettäjälle; vastaanottajan voi vaihtaa kirjoituskentän yläpuolelta.
-• Ryhmän voi kiinnittää tai piilottaa; ilmoitus avaa ryhmän syötteen.
-• Valikko avautuu paneelina alhaalta.
-• Numerot ja SIM-kortit yhdellä kortilla pitkällä painalluksella: rivi soittaa, kirjekuori lähettää viestin.
+• Tekstiviestiryhmät kuin chat: usean henkilön viestit yhdessä syötteessä, listassa yksi rivi nimellä, värillä ja kuvakkeella.
+• Pyyhkäise viestiä vasemmalle, niin vastaat vain lähettäjälle; vastaanottajan voi vaihtaa kentän yläpuolelta.
+• Ryhmän voi kiinnittää tai piilottaa; ilmoitus avaa sen syötteen.
+• Alapalkki kelluu saarena listan päällä, haku on läpikuultava; valikko avautuu alhaalta.
+• Pitkä painallus näyttää numerot ja SIMit yhdellä kortilla: rivi soittaa, kirjekuori lähettää viestin.
 </fi-FI>
 <fr-FR>
-• Groupes de SMS comme un chat : les messages de plusieurs personnes dans un seul fil, et dans la liste une ligne avec le nom, la couleur et l’icône du groupe.
-• Balayez un message vers la gauche pour ne répondre qu’à son expéditeur ; changez le destinataire dans « À ».
+• Groupes de SMS comme un chat : messages de plusieurs personnes dans un fil, et dans la liste une ligne avec nom, couleur et icône.
+• Balayez un message à gauche pour ne répondre qu’à son expéditeur ; changez le destinataire dans « À ».
 • Épinglez ou masquez un groupe ; la notification ouvre son fil.
-• Le « Menu » s’ouvre en volet depuis le bas.
-• Numéros et SIM dans une seule carte par appui long : la ligne appelle, l’enveloppe envoie un SMS.
+• La barre du bas flotte en îlot sur la liste, recherche translucide ; le « Menu » s’ouvre par le bas.
+• Numéros et SIM dans une carte par appui long : la ligne appelle, l’enveloppe envoie un SMS.
 </fr-FR>
 <hi-IN>
 • SMS समूह चैट की तरह: कई लोगों के संदेश एक ही फ़ीड में, और सूची में समूह के नाम, रंग और आइकन वाली एक पंक्ति।
 • संदेश को बाईं ओर स्वाइप करें — जवाब सिर्फ़ उसके भेजने वाले को जाएगा; प्राप्तकर्ता लिखने के फ़ील्ड के ऊपर बदलें।
 • समूह को पिन किया या छिपाया जा सकता है; सूचना समूह की फ़ीड खोलती है।
-• मेनू अब नीचे से पैनल की तरह खुलता है।
+• नीचे का पैनल अब सूची के ऊपर तैरता द्वीप है, खोज पारभासी है; मेनू नीचे से पैनल की तरह खुलता है।
 • नंबर और SIM एक ही कार्ड में, देर तक दबाने पर: पंक्ति कॉल करती है, लिफ़ाफ़ा SMS भेजता है।
 </hi-IN>
 <hu-HU>
-• Az SMS-csoportok úgy működnek, mint egy csevegés: több ember üzenetei egy folyamban, a listában egyetlen sor a csoport nevével, színével és ikonjával.
+• SMS-csoportok csevegésként: több ember üzenetei egy folyamban, a listában egyetlen sor a csoport nevével, színével és ikonjával.
 • Az üzenetet balra húzva csak a küldőjének válaszol; a címzettet a beviteli mező fölött módosíthatja.
-• A csoport kitűzhető vagy elrejthető; az értesítés a csoport folyamát nyitja meg.
-• A menü alulról, panelként nyílik.
+• A csoport kitűzhető vagy elrejthető; az értesítés a folyamát nyitja meg.
+• Az alsó sáv szigetként lebeg a lista fölött, a keresés áttetsző; a menü alulról, panelként nyílik.
 • Számok és SIM-ek egy kártyán, hosszú nyomásra: a sor hív, a boríték SMS-t küld.
 </hu-HU>
 <id>
 • Grup SMS seperti obrolan: pesan dari beberapa orang dalam satu umpan, dan di daftar satu baris dengan nama, warna, dan ikon grup.
 • Geser pesan ke kiri untuk membalas pengirimnya saja; ganti penerima di atas kolom tulis.
 • Grup bisa disematkan atau disembunyikan; notifikasi membuka umpan grup.
-• Menu kini terbuka sebagai panel dari bawah.
+• Panel bawah kini mengambang sebagai pulau di atas daftar, pencarian tembus pandang; menu terbuka dari bawah.
 • Nomor dan SIM dalam satu kartu dengan tekan lama: baris untuk menelepon, amplop untuk SMS.
 </id>
 <it-IT>
-• Gruppi SMS come una chat: i messaggi di più persone in un unico flusso e, nell’elenco, una riga con nome, colore e icona del gruppo.
-• Scorri un messaggio verso sinistra per rispondere solo al mittente; cambia il destinatario sopra il campo di scrittura.
+• Gruppi SMS come una chat: messaggi di più persone in un unico flusso e, nell’elenco, una riga con nome, colore e icona.
+• Scorri un messaggio a sinistra per rispondere solo al mittente; cambia il destinatario sopra il campo di testo.
 • Fissa o nascondi un gruppo; la notifica apre il suo flusso.
-• Il menu si apre come pannello dal basso.
-• Numeri e SIM in un’unica scheda con pressione prolungata: la riga chiama, la busta invia un SMS.
+• La barra inferiore fluttua come un’isola sopra l’elenco, ricerca traslucida; il menu si apre dal basso.
+• Numeri e SIM in un’unica scheda con pressione lunga: la riga chiama, la busta invia un SMS.
 </it-IT>
 <iw-IL>
 • קבוצות SMS כמו צ'אט: הודעות מכמה אנשים בפיד אחד, וברשימה שורה אחת עם השם, הצבע והסמל של הקבוצה.
 • החליקו הודעה הצידה כדי לענות רק לשולח שלה; את הנמען אפשר לשנות מעל שדה הכתיבה.
 • אפשר להצמיד קבוצה או להסתיר אותה; ההתראה פותחת את הפיד שלה.
-• התפריט נפתח כחלונית מלמטה.
+• הסרגל התחתון צף כאי מעל הרשימה, והחיפוש שקוף למחצה; התפריט נפתח כחלונית מלמטה.
 • מספרים ו-SIM בכרטיס אחד בלחיצה ארוכה: השורה מתקשרת, המעטפה שולחת SMS.
 </iw-IL>
 <ja-JP>
 • SMSグループはチャットのように：複数の人のメッセージを1つのフィードにまとめ、一覧ではグループ名・色・アイコン付きの1行で表示。
 • メッセージを左にスワイプすると送信者だけに返信。宛先は入力欄の上で変更できます。
 • グループはピン留め・非表示が可能。通知からグループのフィードが開きます。
-• メニューは下からシートで開きます。
+• 下部のバーはリストの上に浮かぶアイランドになり、検索欄は半透明に。メニューは下からシートで開きます。
 • 長押しで番号とSIMを1枚のカードに：行をタップで発信、封筒でSMS。
 </ja-JP>
 <ko-KR>
 • SMS 그룹이 채팅처럼: 여러 사람의 메시지를 하나의 피드로 모으고, 목록에는 그룹 이름·색상·아이콘이 있는 한 줄로 표시합니다.
 • 메시지를 왼쪽으로 밀면 보낸 사람에게만 답장합니다. 받는 사람은 입력란 위에서 바꿀 수 있습니다.
 • 그룹을 고정하거나 숨길 수 있고, 알림을 누르면 그룹 피드가 열립니다.
-• 메뉴가 아래에서 시트로 열립니다.
+• 하단 바가 목록 위에 떠 있는 아일랜드가 되고 검색창은 반투명해졌습니다. 메뉴는 아래에서 시트로 열립니다.
 • 길게 누르면 번호와 SIM이 한 카드에: 행은 전화, 봉투는 SMS.
 </ko-KR>
 <nl-NL>
-• Sms-groepen werken als een chat: berichten van meerdere mensen in één feed, in de lijst één regel met naam, kleur en pictogram van de groep.
+• Sms-groepen werken als een chat: berichten van meerdere mensen in één feed, in de lijst één regel met naam, kleur en pictogram.
 • Veeg een bericht naar links om alleen de afzender te antwoorden; wijzig de ontvanger boven het invoerveld.
-• Zet een groep vast of verberg hem; de melding opent de feed van de groep.
-• Het menu opent als paneel van onderen.
-• Nummers en simkaarten in één kaart bij lang drukken: de regel belt, de envelop stuurt een sms.
+• Zet een groep vast of verberg hem; de melding opent zijn feed.
+• De onderbalk zweeft als eiland boven de lijst, zoeken is doorschijnend; het menu opent van onderen.
+• Nummers en simkaarten in één kaart bij lang drukken: regel belt, envelop stuurt sms.
 </nl-NL>
 <no-NO>
 • SMS-grupper fungerer som en chat: meldinger fra flere personer i én strøm, og i listen én rad med gruppens navn, farge og ikon.
 • Sveip en melding til venstre for å svare bare avsenderen; bytt mottaker over skrivefeltet.
 • Grupper kan festes eller skjules; varselet åpner gruppens strøm.
-• Menyen åpnes som et panel nedenfra.
+• Bunnpanelet svever som en øy over listen, søket er gjennomsiktig; menyen åpnes som et panel nedenfra.
 • Numre og SIM i ett kort ved langt trykk: raden ringer, konvolutten sender SMS.
 </no-NO>
 <pl-PL>
 • Grupy SMS jak czat: wiadomości od kilku osób w jednym wątku, a na liście jeden wiersz z nazwą, kolorem i ikoną grupy.
 • Przesuń wiadomość w lewo, by odpowiedzieć tylko nadawcy; odbiorcę zmienisz nad polem pisania.
 • Grupę można przypiąć lub ukryć; powiadomienie otwiera jej wątek.
-• Menu otwiera się jako panel od dołu.
+• Dolny pasek unosi się jak wyspa nad listą, wyszukiwanie jest półprzezroczyste; menu otwiera się od dołu.
 • Numery i karty SIM w jednej karcie po przytrzymaniu: wiersz dzwoni, koperta wysyła SMS.
 </pl-PL>
 <pt-BR>
-• Grupos de SMS como um chat: mensagens de várias pessoas em um só feed e, na lista, uma linha com nome, cor e ícone do grupo.
+• Grupos de SMS como um chat: mensagens de várias pessoas em um só feed e, na lista, uma linha com nome, cor e ícone.
 • Deslize uma mensagem para a esquerda para responder só a quem a enviou; troque o destinatário acima do campo de texto.
 • Fixe ou oculte um grupo; a notificação abre o feed dele.
-• O menu abre como painel de baixo para cima.
+• A barra inferior flutua como uma ilha sobre a lista e a busca é translúcida; o menu abre de baixo para cima.
 • Números e SIMs em um só cartão com toque longo: a linha liga, o envelope envia SMS.
 </pt-BR>
 <ro>
-• Grupuri SMS ca un chat: mesajele mai multor persoane într-un singur flux, iar în listă un rând cu numele, culoarea și pictograma grupului.
-• Glisați un mesaj spre stânga pentru a răspunde doar expeditorului; schimbați destinatarul deasupra câmpului de scriere.
-• Grupul poate fi fixat sau ascuns; notificarea deschide fluxul grupului.
-• Meniul se deschide ca panou de jos.
-• Numerele și SIM-urile într-o singură fișă la apăsare lungă: rândul apelează, plicul trimite SMS.
+• Grupuri SMS ca un chat: mesajele mai multor persoane într-un flux, iar în listă un rând cu nume, culoare și pictogramă.
+• Glisați un mesaj la stânga ca să răspundeți doar expeditorului; schimbați destinatarul deasupra câmpului de text.
+• Grupul poate fi fixat sau ascuns; notificarea deschide fluxul său.
+• Bara de jos plutește ca o insulă peste listă, căutarea e translucidă; meniul se deschide de jos.
+• Numerele și SIM-urile într-o fișă la apăsare lungă: rândul apelează, plicul trimite SMS.
 </ro>
 <sk>
 • Skupiny SMS fungujú ako chat: správy viacerých ľudí v jednom kanáli, v zozname jediný riadok s názvom, farbou a ikonou skupiny.
 • Potiahnutím správy doľava odpoviete len jej odosielateľovi; príjemcu zmeníte nad poľom na písanie.
 • Skupinu možno pripnúť alebo skryť; oznámenie otvorí jej kanál.
-• Ponuka sa otvára ako panel zdola.
+• Spodný panel je ostrovček nad zoznamom, hľadanie je priesvitné; ponuka sa otvára ako panel zdola.
 • Čísla a SIM v jednej karte po podržaní: riadok volá, obálka píše SMS.
 </sk>
 <sv-SE>
 • SMS-grupper fungerar som en chatt: meddelanden från flera personer i ett flöde, och i listan en rad med gruppens namn, färg och ikon.
 • Svep ett meddelande åt vänster för att svara bara avsändaren; byt mottagare ovanför skrivfältet.
 • Grupper kan fästas eller döljas; aviseringen öppnar gruppens flöde.
-• Menyn öppnas som en panel nerifrån.
+• Bottenpanelen svävar som en ö över listan, sökningen är genomskinlig; menyn öppnas som en panel nerifrån.
 • Nummer och SIM i ett kort vid långt tryck: raden ringer, kuvertet skickar sms.
 </sv-SE>
 <th>
 • กลุ่ม SMS แบบแชต: ข้อความจากหลายคนอยู่ในฟีดเดียว และในรายการเป็นแถวเดียวพร้อมชื่อ สี และไอคอนของกลุ่ม
 • ปัดข้อความไปทางซ้ายเพื่อตอบเฉพาะผู้ส่ง เปลี่ยนผู้รับได้เหนือช่องพิมพ์
 • ปักหมุดหรือซ่อนกลุ่มได้ การแจ้งเตือนจะเปิดฟีดของกลุ่ม
-• เมนูเปิดเป็นแผงจากด้านล่าง
+• แถบด้านล่างลอยเป็นเกาะเหนือรายการ ช่องค้นหาโปร่งแสง และเมนูเปิดเป็นแผงจากด้านล่าง
 • หมายเลขและ SIM อยู่ในการ์ดเดียวเมื่อกดค้าง: แตะแถวเพื่อโทร แตะซองจดหมายเพื่อส่ง SMS
 </th>
 <tr-TR>
 • SMS grupları sohbet gibi: birkaç kişinin mesajları tek akışta, listede ise grubun adı, rengi ve simgesiyle tek satır.
 • Yalnızca gönderene yanıt vermek için mesajı sola kaydırın; alıcıyı yazma alanının üstünden değiştirin.
 • Grup sabitlenebilir veya gizlenebilir; bildirim grubun akışını açar.
-• Menü alttan panel olarak açılır.
+• Alt çubuk listenin üzerinde ada gibi yüzüyor, arama yarı saydam; menü alttan panel olarak açılır.
 • Uzun basınca numaralar ve SIM’ler tek kartta: satır arar, zarf SMS gönderir.
 </tr-TR>
 <vi>
 • Nhóm SMS như cuộc trò chuyện: tin nhắn của nhiều người trong một luồng, trong danh sách là một dòng với tên, màu và biểu tượng của nhóm.
 • Vuốt tin nhắn sang trái để chỉ trả lời người gửi; đổi người nhận ở phía trên ô soạn tin.
 • Có thể ghim hoặc ẩn nhóm; thông báo mở luồng của nhóm.
-• Menu mở dạng bảng từ dưới lên.
+• Thanh dưới nổi như một hòn đảo trên danh sách, ô tìm kiếm trong mờ; menu mở dạng bảng từ dưới lên.
 • Số và SIM trong một thẻ khi nhấn giữ: chạm dòng để gọi, chạm phong bì để nhắn SMS.
 </vi>
 <zh-CN>
 • 短信群组像聊天一样：多人的消息集中在一个信息流中，列表里只显示一行，带群组名称、颜色和图标。
 • 向左滑动消息即可只回复其发送者；可在输入框上方更改收件人。
 • 群组可置顶或隐藏；点按通知即可打开群组信息流。
-• 菜单改为从底部弹出的面板。
+• 底部栏改为悬浮在列表上方的岛式面板，搜索栏半透明；菜单从底部弹出。
 • 长按时，号码和 SIM 卡集中在一张卡片中：点按行拨打，点按信封发短信。
 </zh-CN>
