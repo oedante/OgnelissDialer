@@ -685,7 +685,7 @@ private fun CallLine(event: ConversationViewModel.CallEvent) {
  * отправки, только чтобы не сильно мешало и не перекрывало интерфейс».
  */
 @Composable
-private fun QueuedBubble(queued: ConversationViewModel.Queued, onCancel: (Long) -> Unit, onSendNow: (Long) -> Unit) {
+internal fun QueuedBubble(queued: ConversationViewModel.Queued, onCancel: (Long) -> Unit, onSendNow: (Long) -> Unit) {
     val context = LocalContext.current
     val whenText = remember(queued.atMillis) {
         DateUtils.formatDateTime(
@@ -779,7 +779,7 @@ private const val SCHEDULE_DEFAULT_MS = 60 * 60_000L
 
 /** «Сегодня», «Вчера», «ср, 4 нояб.» — как группы давности в журнале. */
 @Composable
-private fun DayCaption(date: Long) {
+internal fun DayCaption(date: Long) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val label = remember(date, resources) {
@@ -822,7 +822,7 @@ private fun DayCaption(date: Long) {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Bubble(
+internal fun Bubble(
     message: Message,
     incomingColor: Color,
     /** Время под пузырём: у идущих подряд — только под последним (2.1.3). */
@@ -1083,13 +1083,13 @@ private val GROUP_GAP_HALF = 1.dp
 private val HEADER_AVATAR = 36.dp
 
 /** Кнопка «Отправить» — размер стандартной кнопки-значка. */
-private val SEND_BUTTON = 48.dp
+internal val SEND_BUTTON = 48.dp
 
 /** Высота одной строки поля сообщения (TextField): по её середине стоят кнопки ряда (2.8.9). */
-private val COMPOSE_ROW = 56.dp
+internal val COMPOSE_ROW = 56.dp
 
 /** Сообщения одной стороны не дальше этого друг от друга — под одним временем. */
-private const val TIME_GROUP_MS = 3 * 60_000L
+internal const val TIME_GROUP_MS = 3 * 60_000L
 
 // ── Строка ввода ─────────────────────────────────────────────────────────────
 
@@ -1195,29 +1195,7 @@ private fun ComposeBar(
                 } else {
                     Spacer(Modifier.size(Space.s))
                 }
-                TextField(
-                    value = state.draft,
-                    onValueChange = onDraft,
-                    placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
-                    maxLines = 6,
-                    // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
-                    keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
-                    /*
-                     * 2.8.9 (автор: «панель ввода текста в смс тоже должна зависеть
-                     * от настроек скругления»): форма темы shapes.medium, как у
-                     * «Отправить» и кнопок вызова на клавиатуре. Было extraLarge —
-                     * 28 dp при высоте 56: «пилюля» при любом скруглении, кроме «Малого».
-                     */
-                    shape = MaterialTheme.shapes.medium,
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                    ),
-                    modifier = Modifier.weight(1f).heightIn(min = COMPOSE_ROW)
-                )
+                SmsComposeField(state.draft, onDraft, Modifier.weight(1f))
                 if (state.sims.size > 1) {
                     Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
                         SimPicker(state, onSelectSim)
@@ -1280,6 +1258,37 @@ private fun ComposeBar(
             }
         }
     }
+}
+
+/**
+ * Поле текста SMS — общее у переписки и ленты группы (2.10.4): та же форма, заливка
+ * и клавиатура, чтобы строка ввода выглядела одинаково везде, где пишут SMS.
+ */
+@Composable
+internal fun SmsComposeField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
+        maxLines = 6,
+        // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
+        keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
+        /*
+         * 2.8.9 (автор: «панель ввода текста в смс тоже должна зависеть
+         * от настроек скругления»): форма темы shapes.medium, как у
+         * «Отправить» и кнопок вызова на клавиатуре. Было extraLarge —
+         * 28 dp при высоте 56: «пилюля» при любом скруглении, кроме «Малого».
+         */
+        shape = MaterialTheme.shapes.medium,
+        colors = TextFieldDefaults.colors(
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+        ),
+        modifier = modifier.heightIn(min = COMPOSE_ROW)
+    )
 }
 
 /**
@@ -1376,7 +1385,7 @@ private fun simSecondLine(sim: com.ogneliss.dialer.data.SimSlot): String? =
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MessageActionsSheet(
+internal fun MessageActionsSheet(
     message: Message,
     canDelete: Boolean,
     onCopy: (String, SmsClipboard.Kind) -> Unit,
@@ -1430,7 +1439,7 @@ private fun MessageActionsSheet(
 }
 
 /** Один календарный день в часовом поясе телефона. */
-private fun sameDay(a: Long, b: Long): Boolean {
+internal fun sameDay(a: Long, b: Long): Boolean {
     val ca = java.util.Calendar.getInstance().apply { timeInMillis = a }
     val cb = java.util.Calendar.getInstance().apply { timeInMillis = b }
     return ca.get(java.util.Calendar.YEAR) == cb.get(java.util.Calendar.YEAR) &&

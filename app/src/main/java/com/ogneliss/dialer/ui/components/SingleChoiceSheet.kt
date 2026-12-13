@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -52,7 +54,9 @@ fun <T> SingleChoiceSheet(
     /** Заголовок шторки. По умолчанию — «Фильтры». */
     titleRes: Int = R.string.filter_title,
     /** Число справа у варианта (2.9.36: непрочитанные в папке SMS); 0 — без числа. */
-    countOf: (T) -> Int = { 0 }
+    countOf: (T) -> Int = { 0 },
+    /** Своё под вариантами (2.10.4: группы SMS в «Фильтрах»); null — только варианты. */
+    extra: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     /*
      * Шторка раскрывается сразу полностью.
@@ -64,7 +68,8 @@ fun <T> SingleChoiceSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = listSheetContainerColor()) {
         ScaledSheetContent {
-            Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding)) {
+            // Прокрутка — для длинного содержимого снизу (группы SMS): варианты сами короткие
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 SheetTitle(stringResource(titleRes))
 
                 /*
@@ -86,6 +91,7 @@ fun <T> SingleChoiceSheet(
                         if (index < options.lastIndex) SheetDivider()
                     }
                 }
+                extra?.invoke(this)
             }
         }
     }

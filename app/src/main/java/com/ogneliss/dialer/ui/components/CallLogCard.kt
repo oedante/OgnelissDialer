@@ -531,13 +531,15 @@ fun CallLogCard(
                  * нечего — у неё трубка, как раньше.
                  */
                 val callable = !selectionActive && onCall != null && !row.group.presentation.hidden
+                // callable == true уже значит onCall != null: Kotlin 2 переносит проверку
+                // из такой переменной в условия ниже, повторная проверка была бы лишней
                 // «Позвонить: имя» — одна на строку, для блока времени и для трубки: второй
                 // вызов stringResource с аргументом добавлял неустойчивый аргумент (массив
                 // vararg) в метриках Compose
                 val callDescription = stringResource(R.string.a11y_call_number, row.title)
                 if (row.count > 0) {
                     Spacer(Modifier.width(Space.xs))
-                    val callNow: (() -> Unit)? = if (callable) onCall?.let { call -> { call(row) } } else null
+                    val callNow: (() -> Unit)? = if (callable) onCall.let { call -> { call(row) } } else null
                     val chooseSim: (() -> Unit)? = if (callable) onCallLongPress?.let { long -> { long(row) } } else null
                     LastCallInfo(
                         row = row,
@@ -546,7 +548,7 @@ fun CallLogCard(
                         onCall = callNow,
                         onCallLongPress = chooseSim
                     )
-                } else if (callable && onCall != null) {
+                } else if (callable) {
                     Spacer(Modifier.width(Space.xs))
 
                     // Долгое нажатие — выбор SIM (1.8.0), как у всех кнопок звонка

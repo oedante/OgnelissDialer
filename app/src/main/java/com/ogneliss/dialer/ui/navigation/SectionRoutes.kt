@@ -264,6 +264,47 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             // 2.2.0: найденное поиском сообщение — переписка, прокрученная к нему
             onOpenMessage = { address, key ->
                 nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(address, null, null, key).route())
+            },
+            // 2.10.4: группы SMS — общая лента и редактор
+            onOpenGroup = { id -> nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(id)) },
+            onEditGroup = { id -> nav.navigate(smsGroupEditRoute(id)) }
+        )
+    }
+
+    /*
+     * Группа SMS (2.10.4): общая лента участников, ответ — одному. Касание имени —
+     * переписка с ним; шапка — редактор.
+     */
+    composable(
+        com.ogneliss.dialer.ui.conversation.GroupChatViewModel.ROUTE,
+        arguments = listOf(
+            navArgument(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.ARG_ID) { type = NavType.StringType }
+        )
+    ) {
+        com.ogneliss.dialer.ui.conversation.GroupChatScreen(
+            vm = vm,
+            onBack = { nav.popBackStack() },
+            onOpenConversation = { address ->
+                nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(address, null, null).route())
+            },
+            onEdit = { id -> nav.navigate(smsGroupEditRoute(id)) }
+        )
+    }
+
+    // Редактор группы SMS (2.10.4): id пуст — новая; новая после «Сохранить» — сразу лентой
+    composable(
+        SMS_GROUP_EDIT_ROUTE,
+        arguments = listOf(navArgument("id") { defaultValue = ""; type = NavType.StringType })
+    ) { entry ->
+        val id = entry.arguments?.getString("id").orEmpty().ifEmpty { null }
+        com.ogneliss.dialer.ui.conversation.GroupEditScreen(
+            vm = vm,
+            groupId = id,
+            onBack = { nav.popBackStack() },
+            onSaved = { saved, created ->
+                if (created) nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(saved)) {
+                    popUpTo(SMS_GROUP_EDIT_ROUTE) { inclusive = true }
+                } else nav.popBackStack()
             }
         )
     }
@@ -401,3 +442,9 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
         }
     }
 }
+
+/** Редактор группы SMS (2.10.4): id пуст — новая группа. */
+private const val SMS_GROUP_EDIT_ROUTE = "sms_group_edit?id={id}"
+
+private fun smsGroupEditRoute(id: String?): String =
+    "sms_group_edit?id=" + android.net.Uri.encode(id.orEmpty())

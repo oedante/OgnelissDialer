@@ -149,8 +149,15 @@ object MessageNotifications {
         visibleKey = if (visible) key else visibleKey.takeIf { it != key }
     }
 
+    /** Открытая группа SMS (2.10.4): её участники — как открытая переписка. */
+    @Volatile private var visibleGroup: Set<String> = emptySet()
+
+    fun setGroupVisible(members: Set<String>, visible: Boolean) {
+        visibleGroup = if (visible) members else visibleGroup.takeIf { it != members }.orEmpty()
+    }
+
     private fun isConversationVisible(address: String?): Boolean =
-        !address.isNullOrBlank() && visibleKey == smsPinKey(address)
+        !address.isNullOrBlank() && smsPinKey(address).let { it == visibleKey || it in visibleGroup }
 
     // ── Входящие ───────────────────────────────────────────────────────────
 
@@ -239,8 +246,10 @@ object MessageNotifications {
                 messaging.addMessage(textOf(context, m), m.date, them)
             }
         }
+        // 2.10.4: входящее участника группы откроется лентой группы (ExternalRequestEffects)
         val open = PendingIntent.getActivity(
-            context, id, openIntent(context, address),
+            context, id,
+            openIntent(context, address).putExtra(com.ogneliss.dialer.ui.conversation.ConversationRequest.EXTRA_INCOMING, true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val subId = unread.lastOrNull()?.subId

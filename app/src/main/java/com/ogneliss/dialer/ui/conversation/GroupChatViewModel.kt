@@ -1,0 +1,288 @@
+package com.ogneliss.dialer.ui.conversation
+
+import android.content.Context
+import android.net.Uri
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ogneliss.dialer.data.SimRepository
+import com.ogneliss.dialer.di.IoDispatcher
+import com.ogneliss.dialer.log.Logger
+import com.ogneliss.dialer.settings.Prefs
+import com.ogneliss.dialer.sms.Message
+import com.ogneliss.dialer.sms.MessageNotifications
+import com.ogneliss.dialer.sms.MessageStore
+import com.ogneliss.dialer.sms.MmsDownloads
+import com.ogneliss.dialer.sms.SmsGroup
+import com.ogneliss.dialer.sms.SmsQueue
+import com.ogneliss.dialer.sms.SmsQueueRules
+import com.ogneliss.dialer.sms.SmsRole
+import com.ogneliss.dialer.sms.SmsSender
+import com.ogneliss.dialer.sms.SmsSettings
+import com.ogneliss.dialer.sms.smsPinKey
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+/**
+ * ГРУППА SMS — ОБЩАЯ ЛЕНТА (2.10.4), состояние экрана GroupChatScreen.
+ *
+ * Автор: «все входящие смс будут отображаться именно там. Ответ на смс через сдвиг влево
+ * сообщения в чате. Ответ высылается только одному конкретному абоненту, которого выбрал
+ * пользователь, а не всей группе как в чате».
+ *
+ * Лента — сообщения всех переписок участников (SmsGroups) по времени. Своей базы нет:
+ * переписки — те же нити хранилища, ответ уходит в переписку получателя и виден и там.
+ * Нити ищутся по таблице нитей (MessageStore.threadSummaries), а не getOrCreateThreadId:
+ * открыть группу не должно создавать пустые переписки у тех, кому ещё не писали.
+ *
+ * Получатель — [UiState.to]: по умолчанию тот, кто прислал последнее; сдвиг сообщения
+ * влево — ответ его отправителю (с цитатой над полем), «Кому» над полем — выбор вручную.
+ * Отправка — как в переписке: через очередь с «Отменить» (SmsQueue) или сразу.
+ * Картинок и «Отправить позже» здесь нет: это ответ в общей ленте, полное — в переписке.
+ */
+@HiltViewModel
+class GroupChatViewModel @Inject constructor(
+    private val savedState: SavedStateHandle,
+    @ApplicationContext private val app: Context,
+    private val sims: SimRepository,
+    @IoDispatcher private val io: CoroutineDispatcher,
+    private val prefs: Prefs,
+    private val queue: SmsQueue
+) : ViewModel() {
+
+    companion object {
+        const val ARG_ID = "id"
+        const val ROUTE = "sms_group/{$ARG_ID}"
+        fun route(id: String): String = "sms_group/" + Uri.encode(id)
+
+        private const val TAG = "GroupChat"
+        private const val KEY_DRAFT = "draft"
+        private const val KEY_TO = "to"
+        /** Сообщений с каждой переписки — последние: ленту листают ради свежего. */
+        private const val PER_THREAD = 300
+    }
+
+    @Immutable
+    data class UiState(
+        /** null — группы нет (удалили) или ещё не прочитана ([loading]). */
+        val group: SmsGroup? = null,
+        /** От старых к новым, все участники. */
+        val messages: List<Message> = emptyList(),
+        val loading: Boolean = true,
+        val isDefaultSms: Boolean = false,
+        /** Ключ участника → адрес его переписки; нет переписки — ключ (номер E.164). */
+        val addresses: Map<String, String> = emptyMap(),
+        /** Кому уйдёт ответ — адрес; null — некому (у группы нет участников). */
+        val to: String? = null,
+        /** Сообщение, на которое отвечают сдвигом, — цитатой над полем; null — без цитаты. */
+        val replyTo: Message? = null,
+        val draft: String = "",
+        val sending: Boolean = false,
+        /** «2 · 35» — сколько SMS уйдёт и сколько знаков осталось; null — одна с запасом. */
+        val counter: String? = null,
+        /** Очередь отправки участникам (окно «Отменить»). */
+        val queued: List<ConversationViewModel.Queued> = emptyList(),
+        /** Номер в очереди → кому. */
+        val queuedTo: Map<Long, String> = emptyMap()
+    )
+
+    val groupId: String = savedState.get<String>(ARG_ID).orEmpty()
+
+    private val _state = MutableStateFlow(UiState(draft = savedState.get<String>(KEY_DRAFT).orEmpty()))
+    val state: StateFlow<UiState> = _state
+
+    /** Размер текста SMS — тот же, что в переписке (2.8.5). */
+    val smsTextScale: StateFlow<Float> = prefs.smsTextScale.stateIn(viewModelScope, SharingStarted.Eagerly, 1f)
+
+    /** Карта «для звонков и SMS» (2.9.1); null — не выбрана. */
+    @Volatile private var outgoingSubId: Int? = null
+
+    init {
+        viewModelScope.launch {
+            val slots = runCatching { sims.slotsAsync() }.getOrDefault(emptyList())
+            outgoingSubId = runCatching { prefs.defaultSim.first() }.getOrDefault(-1)
+                .let { slot -> slots.firstOrNull { it.slotIndex == slot }?.subscriptionId }
+        }
+        // Группа меняется в редакторе — лента перечитывается под новых участников
+        viewModelScope.launch {
+            prefs.smsGroups.collect { groups ->
+                val group = groups.firstOrNull { it.id == groupId }
+                val previous = _state.value.group
+                // Группы нет — экран закроется (GroupChatScreen); читать нечего
+                _state.update { it.copy(group = group, loading = if (group == null) false else it.loading) }
+                if (group != null && group.members != previous?.members) refresh()
+            }
+        }
+        viewModelScope.launch {
+            combine(queue.all(), prefs.smsGroups) { rows, groups ->
+                val members = groups.firstOrNull { it.id == groupId }?.members.orEmpty().toSet()
+                SmsQueueRules.waiting(rows).filter { it.addressKey in members }
+            }.collect { rows ->
+                _state.update { s ->
+                    s.copy(
+                        queued = rows.map { ConversationViewModel.Queued(it.id, it.body, it.atMillis, it.scheduled) },
+                        queuedTo = rows.associate { it.id to it.address }
+                    )
+                }
+            }
+        }
+        observe()
+    }
+
+    @OptIn(FlowPreview::class)
+    private fun observe() = viewModelScope.launch {
+        MessageStore.changes(app).debounce(250).collect { refresh() }
+    }
+
+    /** Перечитать ленту; открытая группа — прочитана, уведомления участников сняты. */
+    fun refresh() = viewModelScope.launch {
+        val group = _state.value.group ?: return@launch
+        val isDefault = SmsRole.isDefault(app)
+        val members = group.members.toSet()
+        val (messages, addresses) = withContext(io) {
+            if (!SmsRole.canRead(app)) return@withContext emptyList<Message>() to emptyMap()
+            val summaries = MessageStore.threadSummaries(app).filter { smsPinKey(it.address) in members }
+            val threads: List<Pair<Long, String>> = summaries.map { it.threadId to it.address }.ifEmpty {
+                // Прошивка не отдала таблицу нитей — по адресам (так открывается и переписка)
+                group.members.mapNotNull { key -> MessageStore.threadIdOf(app, key)?.let { it to key } }
+            }
+            val list = threads.flatMap { (id, _) -> MessageStore.thread(app, id, PER_THREAD) }
+                .distinctBy { it.key }
+                .sortedBy { it.date }
+            list.filter { !it.outgoing && !it.read }.map { it.threadId }.distinct().forEach { id ->
+                MessageStore.markRead(app, id)
+                MessageNotifications.cancel(app, id)
+            }
+            list to threads.associate { (_, address) -> smsPinKey(address) to address }
+        }
+        _state.update { s ->
+            val all = group.members.associateWith { key -> addresses[key] ?: key }
+            // Получатель по умолчанию — кто прислал последнее; выбранный человеком — как был
+            val chosen = savedState.get<String>(KEY_TO)?.takeIf { smsPinKey(it) in members }
+            val lastFrom = messages.lastOrNull { !it.outgoing }?.address
+            s.copy(
+                messages = messages,
+                addresses = all,
+                loading = false,
+                isDefaultSms = isDefault,
+                to = chosen ?: s.to?.takeIf { smsPinKey(it) in members } ?: lastFrom ?: all.values.firstOrNull()
+            )
+        }
+    }
+
+    fun onDraft(text: String) {
+        savedState[KEY_DRAFT] = text
+        _state.update { it.copy(draft = text, counter = smsPartsCounter(text)) }
+    }
+
+    /** Выбрать получателя («Кому» над полем). */
+    fun chooseRecipient(address: String) {
+        savedState[KEY_TO] = address
+        _state.update { it.copy(to = address, replyTo = it.replyTo?.takeIf { m -> smsPinKey(m.address) == smsPinKey(address) }) }
+    }
+
+    /** Сдвиг сообщения влево — ответ его отправителю, с цитатой над полем. */
+    fun replyTo(message: Message) {
+        if (message.address.isBlank()) return
+        savedState[KEY_TO] = message.address
+        _state.update { it.copy(to = message.address, replyTo = message) }
+    }
+
+    fun clearReply() = _state.update { it.copy(replyTo = null) }
+
+    /**
+     * Отправить одному [UiState.to], не всей группе. Карта — «для звонков и SMS», иначе
+     * карта последнего сообщения этого участника. Не ушло — текст остаётся в поле,
+     * неотправленное — пузырём с повтором (правило автора: без сообщений об ошибках).
+     */
+    fun send() {
+        val s = _state.value
+        val text = s.draft.trim()
+        val to = s.to ?: return
+        if (s.sending || text.isEmpty()) return
+        if (!SmsRole.isDefault(app)) {
+            Logger.w(TAG, "Отправка без роли SMS пропущена")
+            return
+        }
+        val subId = outgoingSubId
+            ?: s.messages.lastOrNull { smsPinKey(it.address) == smsPinKey(to) && it.subId != null }?.subId
+        val undo = SmsSettings.undoSeconds(app)
+        if (undo > 0) {
+            clearDraft()
+            viewModelScope.launch {
+                queue.enqueue(to, text, subId, System.currentTimeMillis() + undo * 1000L, scheduled = false)
+            }
+            return
+        }
+        _state.update { it.copy(sending = true) }
+        viewModelScope.launch {
+            val ok = withContext(io) { SmsSender.send(app, to, text, subId) }
+            Logger.i(TAG, if (ok) "Ответ в группе отправляется" else "Ответ в группе не отправлен — текст оставлен")
+            if (ok) clearDraft() else _state.update { it.copy(sending = false) }
+            refresh()
+        }
+    }
+
+    /** «Отменить» под пузырём очереди: текст — обратно в поле, получатель — тот же. */
+    fun cancelQueued(id: Long) {
+        viewModelScope.launch {
+            val entry = queue.cancel(id) ?: return@launch
+            chooseRecipient(entry.address)
+            val current = _state.value.draft
+            onDraft(if (current.isBlank()) entry.body else entry.body + "\n" + current)
+        }
+    }
+
+    fun sendQueuedNow(id: Long) {
+        viewModelScope.launch { queue.sendNow(id) }
+    }
+
+    /** Повторить неотправленное — тому же участнику; старое удаляется. */
+    fun retry(message: Message) {
+        if (message.isMms || message.body.isBlank() || message.address.isBlank()) return
+        viewModelScope.launch {
+            val ok = withContext(io) {
+                SmsSender.send(app, message.address, message.body, message.subId ?: outgoingSubId).also { sent ->
+                    if (sent && message.id > 0) MessageStore.delete(app, listOf(message.key))
+                }
+            }
+            if (!ok) Logger.w(TAG, "Повтор в группе не ушёл")
+            refresh()
+        }
+    }
+
+    /** «MMS не загружено» — скачать по касанию, как в переписке. */
+    fun downloadMms(message: Message) {
+        if (!message.isMms || message.status != Message.Status.NOT_DOWNLOADED || message.id <= 0) return
+        viewModelScope.launch {
+            val started = withContext(io) { MmsDownloads.downloadFromInbox(app, message.id) }
+            Logger.i(TAG, if (started) "MMS в группе скачивается" else "MMS в группе не скачать — нет адреса")
+        }
+    }
+
+    fun delete(message: Message) {
+        viewModelScope.launch {
+            withContext(io) { if (message.id > 0) MessageStore.delete(app, listOf(message.key)) }
+            refresh()
+        }
+    }
+
+    private fun clearDraft() {
+        savedState[KEY_DRAFT] = ""
+        _state.update { it.copy(draft = "", counter = null, sending = false, replyTo = null) }
+    }
+}

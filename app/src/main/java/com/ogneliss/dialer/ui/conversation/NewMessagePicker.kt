@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,7 +22,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,19 +43,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.Contact
 import com.ogneliss.dialer.ui.components.RowAvatar
-import com.ogneliss.dialer.ui.components.panelTopLine
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.LocalAppearance
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
-import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import com.ogneliss.dialer.ui.components.PanelIsland
+import com.ogneliss.dialer.ui.components.islandFieldColor
 import com.ogneliss.dialer.ui.components.OgnelissTextField
-import com.ogneliss.dialer.ui.theme.PanelColors
-import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.util.PhoneFormatter
@@ -295,8 +289,8 @@ private fun SuggestionRow(
 }
 
 /**
- * Поле «Кому» на месте нижней панели. Высота и край — как у панели
- * разделов (ListPanel): при входе и выходе низ экрана не прыгает.
+ * Поле «Кому» на месте нижней панели. Высота и вид — как у острова
+ * разделов (ListPanel, PanelIsland): при входе и выходе низ экрана не прыгает.
  */
 @Composable
 internal fun NewMessageBar(
@@ -317,18 +311,9 @@ internal fun NewMessageBar(
         focusRequester.requestFocus()
         keyboard?.show()
     }
-    Surface(
-        color = PanelColors.panel(),
-        tonalElevation = 0.dp,
-        shape = OgnelissShapeTokens.bottomPanel,
-        modifier = Modifier.panelTopLine(OgnelissTheme.surfaces.divider)
-    ) {
-        PanelReachesNavBar()
-        Column(
-            Modifier
-                .navigationBarsPadding()
-                .imePadding()
-        ) {
+    // Остров на месте острова разделов (PanelIsland.kt, 13.12.2026)
+    PanelIsland {
+        Column {
             Spacer(Modifier.height(FlowUi.bottomPanelHandleHeight))
             Row(
                 Modifier
@@ -344,8 +329,9 @@ internal fun NewMessageBar(
                 OgnelissTextField(
                     value = value,
                     onValueChange = onValueChange,
-                    // Как поле поиска панели (PanelSearchRow); вид — общий (OgnelissTextField, 2.7.0)
-                    container = PanelColors.key(),
+                    // Как поле поиска панели (PanelSearchRow): полупрозрачное на острове;
+                    // вид — общий (OgnelissTextField, 2.7.0)
+                    container = islandFieldColor(),
                     placeholder = stringResource(R.string.messages_new_hint),
                     trailingIcon = {
                         // Подписью, а не значком: «123» и «АБВ» понятны без догадок

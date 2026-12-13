@@ -36,6 +36,8 @@ internal object PrefsKeys {
     val SMS_PINNED = stringPreferencesKey("sms_pinned")
     // 2.1.0: архив — переписки («ключ|время» строками) и записи журнала (id через запятую)
     val SMS_ARCHIVED = stringPreferencesKey("sms_archived")
+    // 2.10.4: группы SMS — как чат (SmsGroups: строка на группу)
+    val SMS_GROUPS = stringPreferencesKey("sms_groups")
     val CALL_ARCHIVED = stringPreferencesKey("call_archived")
     // Оформление
     val THEME = stringPreferencesKey("theme")

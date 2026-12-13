@@ -1,19 +1,15 @@
 package com.ogneliss.dialer.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -24,13 +20,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
-import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
-import com.ogneliss.dialer.ui.theme.PanelColors
-import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
 import com.ogneliss.dialer.ui.theme.Space
 
 /**
@@ -87,8 +79,9 @@ fun PanelSearchRow(
         OgnelissTextField(
             value = value,
             onValueChange = onValueChange,
-            // Белое поле на панели — цвет клавиши (PanelColors); вид — общий (OgnelissTextField, 2.7.0)
-            container = PanelColors.key(),
+            // Поле на острове — полупрозрачная клавиша (islandFieldColor, 13.12.2026:
+            // «полупрозрачную панель поиска»); вид — общий (OgnelissTextField, 2.7.0)
+            container = islandFieldColor(),
             placeholder = hint,
             leadingIcon = { Icon(OgnelissIcons.Search, contentDescription = null) },
             trailingIcon = {
@@ -110,8 +103,7 @@ fun PanelSearchRow(
 /**
  * Поиск отдельной панелью внизу — где своей нижней панели у экрана нет:
  * журнал на телефоне лёжа (кнопки там полосой справа, и поле в неё
- * не помещается). Вид — как у нижней панели: тот же цвет, скругление
- * и тень.
+ * не помещается). Вид — как у нижней панели: остров над лентой (PanelIsland).
  */
 @Composable
 fun SearchPanel(
@@ -121,22 +113,9 @@ fun SearchPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        color = PanelColors.panel(),
-        tonalElevation = 0.dp,
-        // 1.7.0: без тени, край — линия, как у панели журнала (PanelEdge.kt)
-        shape = OgnelissShapeTokens.bottomPanel,
-        modifier = modifier.panelTopLine(com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.divider)
-    ) {
-        PanelReachesNavBar()
-        Column(
-            Modifier
-                .navigationBarsPadding()
-                .imePadding()
-        ) {
-            Spacer(Modifier.height(Space.s))
-            PanelSearchRow(value, onValueChange, hint, onClose)
-            Spacer(Modifier.height(Space.s))
-        }
+    PanelIsland(modifier) {
+        Spacer(Modifier.height(Space.s))
+        PanelSearchRow(value, onValueChange, hint, onClose)
+        Spacer(Modifier.height(Space.s))
     }
 }

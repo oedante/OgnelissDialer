@@ -256,6 +256,53 @@ index 1 is null`, затем «Could not find test-result.pb».** Падает
 и посмотреть, выполнился ли `BaselineProfileGenerator.generate`.
 
 
+## generateBaselineProfile: «adb.exe: device offline», затем «There were failing tests»
+
+13.12.2026, 2.10.4, Windows. `assembleDebug` и `testDebugUnitTest` в том же
+прогоне прошли, упала только сборка профиля:
+
+```
+> Task :benchmark:benchmarkDeviceNonMinifiedReleaseAndroidTest
+Failed to list /sdcard/Android/media/com.ogneliss.benchmark/additional_test_output: * daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb.exe: device offline
+> There were failing tests. See the report at: …/managedDevice/nonminifiedrelease/benchmarkDevice/index.html
+```
+
+**Причина — связь с эмулятором, а не код.** «daemon not running; starting now»
+значит, что посреди прогона пропал сервер adb, через который сборка говорит
+с эмулятором. Его останавливает или перезапускает другая программа: чаще всего
+Android Studio (открытая, со своим эмулятором или при обновлении SDK), adb
+другой версии из второго SDK, `adb kill-server`. Новый сервер видит запущенный
+сборкой эмулятор как offline, и тесты на нём засчитываются упавшими.
+
+Рядом в журнале — «Observed package id 'emulator' in inconsistent location
+'…\Sdk\emulator.backup'». В папке SDK две копии эмулятора; похоже, осталась
+от прерванного обновления. Сборка берёт `Sdk\emulator`, копию пропускает,
+но такая копия — признак, что обновление эмулятора могло не закончиться.
+
+**Что делать:**
+
+1. Закрыть Android Studio на время прогона и отключить телефон с отладкой
+   по USB (см. INSTALL_FAILED_UPDATE_INCOMPATIBLE выше).
+2. Убедиться, что в `%LOCALAPPDATA%\Android\Sdk\emulator` есть `emulator.exe`,
+   и убрать из SDK папку `emulator.backup` (удалить или перенести). Если
+   `emulator.exe` нет — переустановить Android Emulator в SDK Manager.
+3. Перезапустить adb и собрать профиль заново:
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" kill-server
+   ./gradlew :app:generateBaselineProfile
+   ```
+4. Проверить результат, как в разделе про testedAbi выше: изменились
+   `baseline-prof.txt` и `startup-prof.txt` — закоммитить оба.
+
+Если упало снова, открыть отчёт из сообщения. «Instrumentation run failed»,
+«device offline», «Process crashed» без нашего исключения — снова среда.
+Наше исключение (например, «окно другого приложения») — разделы выше.
+
+Выпуск это не задерживает: `bundleRelease` берёт профиль, который уже лежит
+в `app/src/release/generated/baselineProfiles`.
+
 ## testDebugUnitTest на Windows: «Process 'Gradle Test Executor N' finished with non-zero exit value 2»
 
 24.11.2026, 2.9.5, Windows. Перед этим — «Could not write '/127.0.0.1:…'. Connection reset

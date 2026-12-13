@@ -43,12 +43,14 @@ class PrefsKeysTest {
         assertEquals(names.size, names.toSet().size)
     }
 
+    // Рефлексия отдаёт тип из Preferences.Key<Int> обёрткой java.lang.Integer —
+    // это и есть Int::class.javaObjectType (писать java.lang.Integer в Kotlin не советуют)
     private fun typeName(type: Type): String = when (type) {
         is ParameterizedType -> (type.rawType as Class<*>).simpleName
-        java.lang.Integer::class.java -> "Int"
-        java.lang.Long::class.java -> "Long"
-        java.lang.Boolean::class.java -> "Boolean"
-        java.lang.Float::class.java -> "Float"
+        Int::class.javaObjectType -> "Int"
+        Long::class.javaObjectType -> "Long"
+        Boolean::class.javaObjectType -> "Boolean"
+        Float::class.javaObjectType -> "Float"
         else -> (type as Class<*>).simpleName
     }
 
@@ -109,6 +111,7 @@ class PrefsKeysTest {
         "SIM_RULES" to "String:sim_rules",
         "SMS_ARCHIVED" to "String:sms_archived",
         "SMS_FOLDERS" to "String:sms_folders",
+        "SMS_GROUPS" to "String:sms_groups",
         "SMS_HIDE_TEXT" to "Boolean:sms_hide_text",
         "SMS_OTP_CLEANUP" to "String:sms_otp_cleanup",
         "SMS_PINNED" to "String:sms_pinned",

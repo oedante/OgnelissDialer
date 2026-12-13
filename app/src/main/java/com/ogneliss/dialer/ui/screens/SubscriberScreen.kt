@@ -2,11 +2,8 @@ package com.ogneliss.dialer.ui.screens
 
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.data.ContactNames
-import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
-import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.call.ExternalApps
-import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.components.shadowBelow
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -18,8 +15,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogneliss.dialer.concurrency.suspendRunCatching
 
 import com.ogneliss.dialer.util.ContactQr
-import com.ogneliss.dialer.ui.components.panelTopLine
-import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import com.ogneliss.dialer.ui.components.PanelIsland
+import com.ogneliss.dialer.ui.components.WithPanelBackdrop
+import com.ogneliss.dialer.ui.components.panelBackdropSource
+import com.ogneliss.dialer.ui.components.rememberPanelBackdrop
 import androidx.compose.ui.text.style.TextOverflow
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.util.ExportShare
@@ -48,6 +47,7 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.ogneliss.dialer.ui.components.rememberActionHaptics
@@ -1170,7 +1170,18 @@ fun SubscriberScreen(
             // заголовка: так фото уходит до верха экрана. Без обложки —
             // как раньше, под строкой заголовка
             val layoutDir = LocalLayoutDirection.current
-            Column(
+            /*
+             * Быстрые действия стоя — остров над списком (13.12.2026, PanelIsland.kt),
+             * как нижняя панель разделов: список уходит под него, последняя строка
+             * поднимается над ним запасом высотой в остров (islandPx).
+             */
+            // Страница карточки серо-голубая (TINTED): подложка размытия — её цвета
+            val cardBackdrop = rememberPanelBackdrop(
+                com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
+            )
+            var islandPx by remember { mutableIntStateOf(0) }
+            val islandHeight = with(LocalDensity.current) { islandPx.toDp() }
+            Box(
                 Modifier
                     .padding(
                         start = pad.calculateStartPadding(layoutDir),
@@ -1180,7 +1191,7 @@ fun SubscriberScreen(
                     )
                     .fillMaxSize()
             ) {
-            Row(Modifier.weight(1f).fillMaxWidth()) {
+            Row(Modifier.fillMaxSize().panelBackdropSource(cardBackdrop)) {
 
             if (twoColumns) {
                 /*
@@ -1273,30 +1284,30 @@ fun SubscriberScreen(
                  * занимали место на каждом открытии карточки.
                  */
 
-                item { Spacer(Modifier.height(Space.xxl)) }
+                // Под островом быстрых действий — его высота (стоя), чтобы последняя строка выходила из-под него
+                item { Spacer(Modifier.height(Space.xxl + if (twoColumns) 0.dp else islandHeight)) }
             }
             }
 
-            // Быстрые действия — в нижней панели (стоя); см. quickActions
+            // Быстрые действия — островом над списком (стоя); см. quickActions
             if (!twoColumns) {
-                Surface(
-                    shape = OgnelissShapeTokens.bottomPanel,
-                    // Общий цвет нижней панели (PanelColors, 1.4.0); край — линия (1.7.0)
-                    color = PanelColors.panel(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .panelTopLine(OgnelissTheme.surfaces.divider)
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .onSizeChanged { islandPx = it.height }
                 ) {
-                    // Полоса под навигацией — цвета панели (NavBarStrip.kt, 1.5.1)
-                    PanelReachesNavBar()
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = FlowUi.contentPadding, vertical = Space.m),
-                        horizontalArrangement = Arrangement.spacedBy(Space.s),
-                        // По низу: подписи на одной линии, крупный «Позвонить» выше соседей
-                        verticalAlignment = Alignment.Bottom
-                    ) { quickActions() }
+                    WithPanelBackdrop(cardBackdrop) {
+                        PanelIsland {
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = FlowUi.contentPadding, vertical = Space.m),
+                                horizontalArrangement = Arrangement.spacedBy(Space.s),
+                                // По низу: подписи на одной линии, крупный «Позвонить» выше соседей
+                                verticalAlignment = Alignment.Bottom
+                            ) { quickActions() }
+                        }
+                    }
                 }
             }
             }

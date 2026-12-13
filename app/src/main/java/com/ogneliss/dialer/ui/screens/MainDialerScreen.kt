@@ -5,6 +5,10 @@ import com.ogneliss.dialer.data.JournalFolder
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import com.ogneliss.dialer.ui.components.TopBarMenuItem
 import com.ogneliss.dialer.ui.components.scrollEdgeFade
+import com.ogneliss.dialer.ui.components.WithPanelBackdrop
+import com.ogneliss.dialer.ui.components.panelBackdropSource
+import com.ogneliss.dialer.ui.components.rememberPanelBackdrop
+import com.ogneliss.dialer.ui.components.withoutBottom
 import com.ogneliss.dialer.ui.components.SelectionBottomBar
 import com.ogneliss.dialer.ui.components.dragSelect
 import com.ogneliss.dialer.ui.theme.Space
@@ -881,6 +885,8 @@ fun MainDialerScreen(
         )
     }
 
+    // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
+    val panelBackdrop = rememberPanelBackdrop()
     Scaffold(
         // Под карточками долгого нажатия экран размывается (1.5.7)
         // Размытие под карточками — в корне (RootScreen.kt, LocalCardsBlur, 1.8.0)
@@ -980,54 +986,56 @@ fun MainDialerScreen(
             )
         },
         bottomBar = {
-            // Внизу — только когда клавиатура не стоит сбоку: разбор у sideDialpad
-            /*
-             * Панель внизу уезжает и возвращается плавно — в паре
-             * с клавиатурой сбоку (разбор ниже, у боковой панели).
-             * На телефоне в портрете sideDialpad всегда false: панель
-             * видна с самого начала, анимации нет.
-             */
-            // Лёжа кнопки — полосой справа, и поле поиска встаёт внизу
-            // отдельной панелью (1.6.0)
-            if (searching && landscapeRail) {
-                SearchPanel(
-                    value = state.query,
-                    onValueChange = { vm.onQueryChange(it) },
-                    hint = stringResource(R.string.journal_search_hint),
-                    onClose = closeSearch
-                )
-            }
-            // Режим выбора (2.1.1): действия — на месте панели разделов
-            if (selection.isActive) {
-                SelectionBottomBar(
-                    count = selection.count,
-                    onClose = { selection.clear() },
-                    onSelectAll = { selection.selectAll(list.map { it.key }) },
-                    onBlock = {
-                        vm.blockGroups(list.filter { it.key in selection.selected })
-                        selection.clear()
-                    },
-                    // 2.1.0: «В архив» — убрать из журнала, не стирая
-                    onArchive = {
-                        vm.archiveGroups(list.filter { it.key in selection.selected })
-                        selection.clear()
-                    },
-                    // Без окна «Удалить N записей?»: есть «Отменить» (правило автора 07.11.2026)
-                    onDelete = {
-                        vm.deleteGroupsWithUndo(list.filter { it.key in selection.selected })
-                        selection.clear()
-                    }
-                )
-            }
-            AnimatedVisibility(
-                // Лёжа панель справа — внизу её нет вовсе; при выборе — панель выбора
-                visible = !sideDialpad && !landscapeRail && !selection.isActive,
-                enter = expandVertically(tween(Motion.NORMAL_MS), expandFrom = Alignment.Top) +
-                    fadeIn(tween(Motion.NORMAL_MS)),
-                exit = shrinkVertically(tween(Motion.NORMAL_MS), shrinkTowards = Alignment.Top) +
-                    fadeOut(tween(Motion.QUICK_MS))
-            ) {
-                controlPanel(Modifier, false, null, false)
+            WithPanelBackdrop(panelBackdrop) {
+                // Внизу — только когда клавиатура не стоит сбоку: разбор у sideDialpad
+                /*
+                 * Панель внизу уезжает и возвращается плавно — в паре
+                 * с клавиатурой сбоку (разбор ниже, у боковой панели).
+                 * На телефоне в портрете sideDialpad всегда false: панель
+                 * видна с самого начала, анимации нет.
+                 */
+                // Лёжа кнопки — полосой справа, и поле поиска встаёт внизу
+                // отдельной панелью (1.6.0)
+                if (searching && landscapeRail) {
+                    SearchPanel(
+                        value = state.query,
+                        onValueChange = { vm.onQueryChange(it) },
+                        hint = stringResource(R.string.journal_search_hint),
+                        onClose = closeSearch
+                    )
+                }
+                // Режим выбора (2.1.1): действия — на месте панели разделов
+                if (selection.isActive) {
+                    SelectionBottomBar(
+                        count = selection.count,
+                        onClose = { selection.clear() },
+                        onSelectAll = { selection.selectAll(list.map { it.key }) },
+                        onBlock = {
+                            vm.blockGroups(list.filter { it.key in selection.selected })
+                            selection.clear()
+                        },
+                        // 2.1.0: «В архив» — убрать из журнала, не стирая
+                        onArchive = {
+                            vm.archiveGroups(list.filter { it.key in selection.selected })
+                            selection.clear()
+                        },
+                        // Без окна «Удалить N записей?»: есть «Отменить» (правило автора 07.11.2026)
+                        onDelete = {
+                            vm.deleteGroupsWithUndo(list.filter { it.key in selection.selected })
+                            selection.clear()
+                        }
+                    )
+                }
+                AnimatedVisibility(
+                    // Лёжа панель справа — внизу её нет вовсе; при выборе — панель выбора
+                    visible = !sideDialpad && !landscapeRail && !selection.isActive,
+                    enter = expandVertically(tween(Motion.NORMAL_MS), expandFrom = Alignment.Top) +
+                        fadeIn(tween(Motion.NORMAL_MS)),
+                    exit = shrinkVertically(tween(Motion.NORMAL_MS), shrinkTowards = Alignment.Top) +
+                        fadeOut(tween(Motion.QUICK_MS))
+                ) {
+                    controlPanel(Modifier, false, null, false)
+                }
             }
         },
         contentWindowInsets = WindowInsets.safeDrawing
@@ -1041,19 +1049,26 @@ fun MainDialerScreen(
          * берёт на себя сама клавиатура, а у списка справа — ноль.
          */
         val layoutDirection = LocalLayoutDirection.current
+        /*
+         * Снизу у списка поля нет (13.12.2026): журнал уходит под остров нижней
+         * панели (PanelIsland.kt) и берёт его высоту внутренним отступом —
+         * последнюю строку можно поднять над островом, а при прокрутке строки
+         * видны сбоку и сквозь него.
+         */
+        val clearance = scaffoldPadding.calculateBottomPadding()
         val padding = if (sideDialpad) {
             PaddingValues(
                 start = scaffoldPadding.calculateStartPadding(layoutDirection),
                 top = scaffoldPadding.calculateTopPadding(),
                 end = 0.dp,
-                bottom = scaffoldPadding.calculateBottomPadding()
+                bottom = 0.dp
             )
         } else {
-            scaffoldPadding
+            scaffoldPadding.withoutBottom(layoutDirection)
         }
 
         Row(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxHeight().trackTouch(touchAnchor)) {
+            Box(Modifier.weight(1f).fillMaxHeight().trackTouch(touchAnchor).panelBackdropSource(panelBackdrop)) {
                 /*
                  * Фишек фильтров сверху нет намеренно.
                  *
@@ -1075,7 +1090,8 @@ fun MainDialerScreen(
                 LazyColumn(
                     state = listState,
                     // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
-                    modifier = Modifier.padding(padding).fillMaxSize().scrollEdgeFade(listState)
+                    // Снизу тени нет: там остров, и лента видна сквозь него
+                    modifier = Modifier.padding(padding).fillMaxSize().scrollEdgeFade(listState, bottomEdge = false)
                         // Выбор протягиванием по кружкам (2.1.3, DragSelect): ключи строк —
                         // с приставками закреплённых и найденных
                         .dragSelect(selection, listState) { key ->
@@ -1090,7 +1106,7 @@ fun MainDialerScreen(
                      */
                     contentPadding = PaddingValues(
                         top = Space.xs,
-                        bottom = if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad) FAB_CLEARANCE else Space.xs
+                        bottom = clearance + if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad) FAB_CLEARANCE else Space.xs
                     )
                 ) {
                     /*

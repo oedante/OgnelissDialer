@@ -190,6 +190,21 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             it[PrefsKeys.SMS_ARCHIVED] = ArchiveRules.formatSms(transform(ArchiveRules.parseSms(it[PrefsKeys.SMS_ARCHIVED])))
         }
 
+    /*
+     * ГРУППЫ SMS (2.10.4, SmsGroups) — как чат: переписки нескольких абонентов одной
+     * строкой списка. Изменение — одним edit, как архив: два быстрых изменения подряд
+     * не теряют первое.
+     */
+    val smsGroups: Flow<List<com.ogneliss.dialer.sms.SmsGroup>> =
+        data.map { com.ogneliss.dialer.sms.SmsGroups.parse(it[PrefsKeys.SMS_GROUPS]) }
+
+    suspend fun updateSmsGroups(transform: (List<com.ogneliss.dialer.sms.SmsGroup>) -> List<com.ogneliss.dialer.sms.SmsGroup>) =
+        edit("sms_groups", null) {
+            it[PrefsKeys.SMS_GROUPS] = com.ogneliss.dialer.sms.SmsGroups.encode(
+                transform(com.ogneliss.dialer.sms.SmsGroups.parse(it[PrefsKeys.SMS_GROUPS]))
+            )
+        }
+
     val callArchived: Flow<Set<Long>> = data.map { ArchiveRules.parseCallIds(it[PrefsKeys.CALL_ARCHIVED]) }
 
     suspend fun updateCallArchived(transform: (Set<Long>) -> Set<Long>) =

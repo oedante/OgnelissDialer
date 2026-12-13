@@ -455,17 +455,7 @@ class ConversationViewModel @Inject constructor(
         }
     }
 
-    /**
-     * «2 SMS · осталось 35»: длинный текст делится на части, каждая —
-     * отдельное SMS у оператора. Кириллица — 70 знаков на SMS, латиница — 160.
-     */
-    private fun counterFor(text: String): String? {
-        if (text.isEmpty()) return null
-        val r = runCatching { SmsMessage.calculateLength(text, false) }.getOrNull() ?: return null
-        val parts = r[0]
-        val left = r[2]
-        return if (parts > 1 || left <= 20) "$parts · $left" else null
-    }
+    private fun counterFor(text: String): String? = smsPartsCounter(text)
 
     /** Имя и фото из книги — заголовок экрана. */
     private suspend fun loadContact() {
@@ -487,4 +477,17 @@ class ConversationViewModel @Inject constructor(
             )
         }
     }
+}
+
+/**
+ * «2 SMS · осталось 35»: длинный текст делится на части, каждая —
+ * отдельное SMS у оператора. Кириллица — 70 знаков на SMS, латиница — 160.
+ * Общее у переписки и группы (2.10.4).
+ */
+internal fun smsPartsCounter(text: String): String? {
+    if (text.isEmpty()) return null
+    val r = runCatching { SmsMessage.calculateLength(text, false) }.getOrNull() ?: return null
+    val parts = r[0]
+    val left = r[2]
+    return if (parts > 1 || left <= 20) "$parts · $left" else null
 }

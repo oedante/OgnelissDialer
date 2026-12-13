@@ -3,6 +3,8 @@ package com.ogneliss.dialer.ui.conversation
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import com.ogneliss.dialer.ui.components.TopBarMenuItem
+import com.ogneliss.dialer.sms.SmsGroup
+import com.ogneliss.dialer.sms.SmsGroups
 import com.ogneliss.dialer.ui.components.scrollEdgeFade
 import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -67,6 +69,10 @@ import com.ogneliss.dialer.sms.smsPinKey
 import com.ogneliss.dialer.sms.SmsFolder
 import com.ogneliss.dialer.sms.SmsFolders
 import com.ogneliss.dialer.ui.components.FloatingDatePill
+import com.ogneliss.dialer.ui.components.WithPanelBackdrop
+import com.ogneliss.dialer.ui.components.panelBackdropSource
+import com.ogneliss.dialer.ui.components.rememberPanelBackdrop
+import com.ogneliss.dialer.ui.components.withoutBottom
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.components.SectionBand
@@ -150,6 +156,10 @@ fun MessagesScreen(
     onOpenBlockLists: () -> Unit,
     /** Найденное поиском сообщение (2.2.0): адрес и Message.key. */
     onOpenMessage: (String, String) -> Unit = { address, _ -> onOpenConversation(address) },
+    /** Группа SMS (2.10.4) — её общая лента, по id. */
+    onOpenGroup: (String) -> Unit = {},
+    /** Редактор группы: id — изменить, null — новая. */
+    onEditGroup: (String?) -> Unit = {},
     messagesVm: MessagesViewModel = hiltViewModel()
 ) {
     // Переписки — свой ViewModel; книга и настройки — общие с журналом
@@ -235,6 +245,8 @@ fun MessagesScreen(
      * Карточки встают у места касания (TouchAnchor).
      */
     var cardsFor by remember { mutableStateOf<MessagesViewModel.Thread?>(null) }
+    // Действия с группой — шторкой по долгому нажатию (2.10.4)
+    var groupActionsFor by remember { mutableStateOf<SmsGroup?>(null) }
     var cardsAnchorY by remember { mutableStateOf<Float?>(null) }
     val touchAnchor = rememberTouchAnchor()
     // Роль по просьбе человека («Вести SMS в Ogneliss») — отказ объясняется окном
@@ -256,11 +268,7 @@ fun MessagesScreen(
 
     // Номер → контакт: точное E.164 и последние 10 цифр (как журнал)
     val byNumber = remember(dialer.contacts) { contactIndex(dialer.contacts) }
-    fun contactOf(address: String): Contact? {
-        val e164 = PhoneFormatter.toE164(address)
-        if (e164.isBlank()) return null
-        return byNumber[e164] ?: CallLogGrouper.tailKey(e164)?.let { byNumber[it] }
-    }
+    fun contactOf(address: String): Contact? = contactIn(byNumber, address)
 
     /*
      * СВАЙПЫ (2.1.0) — свои, из «Настройки → SMS»: smsSwipeRight /
@@ -316,9 +324,28 @@ fun MessagesScreen(
         if (pendingDeletion.isEmpty()) state.threads
         else state.threads.filterNot { t -> pendingDeletion[t.key]?.let { t.last.date <= it } == true }
     }
+    /*
+     * ГРУППЫ (2.10.4, SmsGroups): переписки участников — в своей группе, а в общем списке
+     * вместо них одна строка группы. Архив, чёрный список и папки — только у остальных.
+     */
+    val groups by vm.smsGroups.collectAsStateWithLifecycle()
+    val memberIndex = remember(groups) { SmsGroups.index(groups) }
+    val (groupedThreads, freeThreads) = remember(visibleThreads, memberIndex) {
+        if (memberIndex.isEmpty()) emptyList<MessagesViewModel.Thread>() to visibleThreads
+        else visibleThreads.partition { smsPinKey(it.address) in memberIndex }
+    }
+    // Адрес участника, как его хранит переписка («Bank», а не ключ «bank»)
+    val memberAddress = remember(groupedThreads) { groupedThreads.associate { smsPinKey(it.address) to it.address } }
+    val groupSummaries = remember(groups, groupedThreads, memberIndex) {
+        val byGroup = groupedThreads.groupBy { memberIndex.getValue(smsPinKey(it.address)).id }
+        groups.map { g ->
+            val list = byGroup[g.id].orEmpty()
+            GroupSummary(g, list.maxByOrNull { it.last.date }?.last, list.sumOf { it.unread })
+        }
+    }
     // Архивные — отдельно; новое сообщение возвращает переписку само (ArchiveRules)
-    val (archivedThreads, unarchivedThreads) = remember(visibleThreads, archive) {
-        visibleThreads.partition { ArchiveRules.isSmsArchived(smsPinKey(it.address), it.last.date, archive) }
+    val (archivedThreads, unarchivedThreads) = remember(freeThreads, archive) {
+        freeThreads.partition { ArchiveRules.isSmsArchived(smsPinKey(it.address), it.last.date, archive) }
     }
     /*
      * Чёрный список (2.8.5, SmsFolder.BLOCKED): переписки с заблокированными
@@ -336,10 +363,12 @@ fun MessagesScreen(
         }
     }
     // Непрочитанные по папкам — числом справа в списке папок (2.2.0)
-    val folderUnread = remember(activeThreads, visibleFolders, byNumber) {
+    val folderUnread = remember(activeThreads, visibleFolders, byNumber, groupSummaries) {
         visibleFolders.associateWith { f ->
             if (f == SmsFolder.STARRED || f == SmsFolder.ALL || f == SmsFolder.BLOCKED) 0
-            else activeThreads.count { t -> t.unread > 0 && SmsFolders.matches(f, t.address, contactOf(t.address) != null, t.unread) }
+            else activeThreads.count { t -> t.unread > 0 && SmsFolders.matches(f, t.address, contactOf(t.address) != null, t.unread) } +
+                // Группа с непрочитанными — в «Непрочитанных» одной строкой
+                (if (f == SmsFolder.UNREAD) groupSummaries.count { !it.group.hidden && it.unread > 0 } else 0)
         }
     }
     // Папки — шторкой «Фильтры» из меню (2.9.36; были «Папками» меню, разбор у SmsFolderSheet)
@@ -350,7 +379,11 @@ fun MessagesScreen(
             current = folder,
             unread = folderUnread,
             onSelect = { selection.clear(); folderName = it.name },
-            onDismiss = { foldersOpen = false }
+            onDismiss = { foldersOpen = false },
+            // Группы — все, со скрытыми (2.10.4): скрытую открывают отсюда
+            groups = if (state.isDefaultSms) groupSummaries else emptyList(),
+            onOpenGroup = { foldersOpen = false; onOpenGroup(it.id) },
+            onNewGroup = if (state.isDefaultSms) { { foldersOpen = false; onEditGroup(null) } } else null
         )
     }
     // Папка — только у общего списка; в архиве и при поиске — все переписки
@@ -387,11 +420,36 @@ fun MessagesScreen(
         }
     }
     val pinnedSet = remember(pinnedKeys) { pinnedKeys.toSet() }
-    val days = remember(shown, pinnedSet, showArchive) {
+    /*
+     * Группы в общем списке (2.10.4): не в архиве и не в папках — кроме «Непрочитанных»;
+     * скрытые — только в «Фильтрах». Поиск находит группу по названию и по участникам.
+     */
+    val shownGroups = remember(groupSummaries, showArchive, inFolder, folder, query, byNumber, memberAddress) {
+        val q = query.trim().lowercase()
+        when {
+            showArchive -> emptyList()
+            q.isNotEmpty() -> groupSummaries.filter { s ->
+                s.group.name.lowercase().contains(q) || s.group.members.any { k ->
+                    val address = memberAddress[k] ?: k
+                    contactOf(address)?.displayName.orEmpty().lowercase().contains(q) || address.lowercase().contains(q)
+                }
+            }
+            inFolder == null && folder == SmsFolder.ALL -> groupSummaries.filterNot { it.group.hidden }
+            inFolder == SmsFolder.UNREAD -> groupSummaries.filter { !it.group.hidden && it.unread > 0 }
+            else -> emptyList()
+        }
+    }
+    // Закреплённые группы — над закреплёнными переписками
+    val pinnedEntries: List<SmsListEntry> = remember(pinnedThreads, shownGroups) {
+        shownGroups.filter { it.group.pinned }.map { SmsListEntry.Group(it) } + pinnedThreads.map { SmsListEntry.Chat(it) }
+    }
+    val days = remember(shown, pinnedSet, showArchive, shownGroups) {
         val now = System.currentTimeMillis()
-        shown.filterNot { !showArchive && smsPinKey(it.address) in pinnedSet }
-            .groupBy { JournalDays.dayStart(it.last.date, now) }
-            .toList()
+        val chats = shown.filterNot { !showArchive && smsPinKey(it.address) in pinnedSet }.map { SmsListEntry.Chat(it) }
+        val loose = shownGroups.filterNot { it.group.pinned }.map { SmsListEntry.Group(it) }
+        (chats + loose)
+            .groupBy { JournalDays.dayStart(it.date, now) }
+            .map { (day, list) -> day to (if (loose.isEmpty()) list else list.sortedByDescending { it.date }) }
             .sortedByDescending { it.first }
     }
     // Подписи дней — на языке приложения, как в журнале
@@ -408,7 +466,7 @@ fun MessagesScreen(
     }
     val pinnedHeader = stringResource(R.string.pinned_header)
     val dayOfKey = remember(days) {
-        buildMap { days.forEach { (day, list) -> list.forEach { put(threadKey(it), day) } } }
+        buildMap { days.forEach { (day, list) -> list.forEach { put(it.key, day) } } }
     }
     val labelForKey: (Any) -> String? = remember(dayOfKey, dayLabels, pinnedHeader) {
         { key ->
@@ -458,6 +516,8 @@ fun MessagesScreen(
         onOpenConversation(number)
     }
 
+    // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
+    val panelBackdrop = rememberPanelBackdrop()
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
@@ -479,6 +539,10 @@ fun MessagesScreen(
                         ) { if (selection.isActive) selection.clear() else selection.startEmpty() },
                         TopBarMenuItem(OgnelissIcons.Archive, stringResource(R.string.archive_title)) {
                             selection.clear(); showArchive = true
+                        },
+                        // 2.10.4: группа SMS — как чат (SmsGroups)
+                        TopBarMenuItem(OgnelissIcons.Groups, stringResource(R.string.sms_group_new)) {
+                            selection.clear(); onEditGroup(null)
                         }
                     ) else emptyList(),
                     // 2.9.2: «Меню» и в «⋮» — его можно убрать с панели (PanelSlots)
@@ -502,104 +566,106 @@ fun MessagesScreen(
          * кнопка открывает её там.
          */
         bottomBar = {
-            // Режим выбора (2.1.1): действия внизу, на месте панели разделов —
-            // сверху панель сдвигала список (автор, 09.11.2026; Д2)
-            if (selection.isActive) SelectionBottomBar(
-                count = selection.count,
-                onClose = { selection.clear() },
-                onSelectAll = { selection.selectAll(shown.map { threadKey(it) }) },
-                // В списке — «В архив», в архиве — «Вернуть из архива»
-                onArchive = if (showArchive) null else {
-                    {
-                        vm.archiveSms(selectedThreads().associate { it.address to it.last.date })
+            WithPanelBackdrop(panelBackdrop) {
+                // Режим выбора (2.1.1): действия внизу, на месте панели разделов —
+                // сверху панель сдвигала список (автор, 09.11.2026; Д2)
+                if (selection.isActive) SelectionBottomBar(
+                    count = selection.count,
+                    onClose = { selection.clear() },
+                    onSelectAll = { selection.selectAll(shown.map { threadKey(it) }) },
+                    // В списке — «В архив», в архиве — «Вернуть из архива»
+                    onArchive = if (showArchive) null else {
+                        {
+                            vm.archiveSms(selectedThreads().associate { it.address to it.last.date })
+                            selection.clear()
+                        }
+                    },
+                    onUnarchive = if (!showArchive) null else {
+                        {
+                            vm.unarchiveSms(selectedThreads().map { it.address })
+                            selection.clear()
+                        }
+                    },
+                    onDelete = {
+                        val chosen = selectedThreads()
                         selection.clear()
+                        deleteThreads(chosen)
                     }
-                },
-                onUnarchive = if (!showArchive) null else {
-                    {
-                        vm.unarchiveSms(selectedThreads().map { it.address })
-                        selection.clear()
+                )
+                // Новое сообщение: поле «Кому» на месте панели, над клавиатурой
+                else if (composeNew) NewMessageBar(
+                    value = composeQuery,
+                    onValueChange = { composeQuery = it },
+                    canGo = NewMessage.target(composeQuery, composeMatches) != null,
+                    onGo = { NewMessage.target(composeQuery, composeMatches)?.let(pickRecipient) },
+                    onClose = cancelCompose
+                )
+                // В архиве панели разделов нет: из него возвращаются стрелкой
+                else if (!showArchive) ListPanel(
+                    section = MainSection.MESSAGES,
+                    // «Написать» — в центре панели (2.1.3). Без роли SMS пишут
+                    // в приложении SMS человека — открываем его
+                    center = PanelCenter(OgnelissIcons.Edit, R.string.messages_new, R.string.bar_center_write) {
+                        if (state.isDefaultSms) composeNew = true
+                        else com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context)
+                    },
+                    onOpenSection = onOpenSection,
+                    // Открыта папка — метка на «Меню», как у фильтра журнала и контактов (2.9.36)
+                    filterActive = folder != SmsFolder.ALL,
+                    onDialpad = onOpenDialpad,
+                    searching = searching,
+                    searchQuery = query,
+                    searchHint = stringResource(R.string.messages_search_hint),
+                    onSearchChange = { query = it },
+                    onCloseSearch = { searching = false; query = "" },
+                    onMenu = { menuOpen = true },
+                    onSwipeRight = if (swipeNav) { { onOpenSection(MainSection.JOURNAL) } } else null,
+                    onSwipeLeft = if (swipeNav) { { onOpenSection(MainSection.CONTACTS) } } else null,
+                    menuContent = {
+                        // Пункты — как у журнала и контактов, тем же окном (OverflowMenu)
+                        val pinContext = androidx.compose.ui.platform.LocalContext.current
+                        val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
+                            { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.MESSAGES) }
+                        } else null
+                        OverflowMenu(
+                            expanded = menuOpen,
+                            onDismiss = { menuOpen = false },
+                            settings = settings,
+                            // «Мой контакт» — как в журнале и контактах (2.4.0): плитки одни во всех разделах
+                            ownNumber = ownContact.number,
+                            ownPhotoUri = ownContact.photoUri,
+                            onOwnNumber = { menuOpen = false; ownContact.open() },
+                            onThemeToggle = {
+                                vm.setChoice(
+                                    "theme",
+                                    if (settings.theme == ThemeMode.DARK) ThemeMode.LIGHT.name else ThemeMode.DARK.name
+                                )
+                                menuOpen = false
+                            },
+                            onSettings = { menuOpen = false; onOpenSettings() },
+                            onFakeCall = { menuOpen = false; onFakeCall() },
+                            onNotes = { menuOpen = false; onOpenNotes() },
+                            onReminders = { menuOpen = false; onOpenReminders() },
+                            // 2.9.2: «Контакты» строкой меню, если их убрали с панели
+                            onContacts = { menuOpen = false; onOpenSection(MainSection.CONTACTS) },
+                            onHelp = { menuOpen = false; onOpenHelp() },
+                            // 2.1.0: значок «SMS» со счётчиком на главный экран (SectionWidgets)
+                            onPinToHome = pinToHome,
+                            /*
+                             * Папки — шторкой «Фильтры» у поиска (2.9.36; были «Папками» меню
+                             * с 2.2.0), «Архив» — строкой «Инструментов» (2.8.7 — последней папкой).
+                             * Без роли SMS списка нет — нет ни фильтров, ни архива.
+                             */
+                            onArchive = if (state.isDefaultSms) {
+                                { menuOpen = false; selection.clear(); showArchive = true }
+                            } else null,
+                            onFilters = if (state.isDefaultSms) { { menuOpen = false; foldersOpen = true } } else null,
+                            filtersCount = if (folder != SmsFolder.ALL) 1 else 0,
+                            onSearch = if (state.isDefaultSms) { { menuOpen = false; searching = true } } else null
+                        )
                     }
-                },
-                onDelete = {
-                    val chosen = selectedThreads()
-                    selection.clear()
-                    deleteThreads(chosen)
-                }
-            )
-            // Новое сообщение: поле «Кому» на месте панели, над клавиатурой
-            else if (composeNew) NewMessageBar(
-                value = composeQuery,
-                onValueChange = { composeQuery = it },
-                canGo = NewMessage.target(composeQuery, composeMatches) != null,
-                onGo = { NewMessage.target(composeQuery, composeMatches)?.let(pickRecipient) },
-                onClose = cancelCompose
-            )
-            // В архиве панели разделов нет: из него возвращаются стрелкой
-            else if (!showArchive) ListPanel(
-                section = MainSection.MESSAGES,
-                // «Написать» — в центре панели (2.1.3). Без роли SMS пишут
-                // в приложении SMS человека — открываем его
-                center = PanelCenter(OgnelissIcons.Edit, R.string.messages_new, R.string.bar_center_write) {
-                    if (state.isDefaultSms) composeNew = true
-                    else com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context)
-                },
-                onOpenSection = onOpenSection,
-                // Открыта папка — метка на «Меню», как у фильтра журнала и контактов (2.9.36)
-                filterActive = folder != SmsFolder.ALL,
-                onDialpad = onOpenDialpad,
-                searching = searching,
-                searchQuery = query,
-                searchHint = stringResource(R.string.messages_search_hint),
-                onSearchChange = { query = it },
-                onCloseSearch = { searching = false; query = "" },
-                onMenu = { menuOpen = true },
-                onSwipeRight = if (swipeNav) { { onOpenSection(MainSection.JOURNAL) } } else null,
-                onSwipeLeft = if (swipeNav) { { onOpenSection(MainSection.CONTACTS) } } else null,
-                menuContent = {
-                    // Пункты — как у журнала и контактов, тем же окном (OverflowMenu)
-                    val pinContext = androidx.compose.ui.platform.LocalContext.current
-                    val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
-                        { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.MESSAGES) }
-                    } else null
-                    OverflowMenu(
-                        expanded = menuOpen,
-                        onDismiss = { menuOpen = false },
-                        settings = settings,
-                        // «Мой контакт» — как в журнале и контактах (2.4.0): плитки одни во всех разделах
-                        ownNumber = ownContact.number,
-                        ownPhotoUri = ownContact.photoUri,
-                        onOwnNumber = { menuOpen = false; ownContact.open() },
-                        onThemeToggle = {
-                            vm.setChoice(
-                                "theme",
-                                if (settings.theme == ThemeMode.DARK) ThemeMode.LIGHT.name else ThemeMode.DARK.name
-                            )
-                            menuOpen = false
-                        },
-                        onSettings = { menuOpen = false; onOpenSettings() },
-                        onFakeCall = { menuOpen = false; onFakeCall() },
-                        onNotes = { menuOpen = false; onOpenNotes() },
-                        onReminders = { menuOpen = false; onOpenReminders() },
-                        // 2.9.2: «Контакты» строкой меню, если их убрали с панели
-                        onContacts = { menuOpen = false; onOpenSection(MainSection.CONTACTS) },
-                        onHelp = { menuOpen = false; onOpenHelp() },
-                        // 2.1.0: значок «SMS» со счётчиком на главный экран (SectionWidgets)
-                        onPinToHome = pinToHome,
-                        /*
-                         * Папки — шторкой «Фильтры» у поиска (2.9.36; были «Папками» меню
-                         * с 2.2.0), «Архив» — строкой «Инструментов» (2.8.7 — последней папкой).
-                         * Без роли SMS списка нет — нет ни фильтров, ни архива.
-                         */
-                        onArchive = if (state.isDefaultSms) {
-                            { menuOpen = false; selection.clear(); showArchive = true }
-                        } else null,
-                        onFilters = if (state.isDefaultSms) { { menuOpen = false; foldersOpen = true } } else null,
-                        filtersCount = if (folder != SmsFolder.ALL) 1 else 0,
-                        onSearch = if (state.isDefaultSms) { { menuOpen = false; searching = true } } else null
-                    )
-                }
-            )
+                )
+            }
         }
     ) { pad ->
         if (composeNew) {
@@ -616,7 +682,10 @@ fun MessagesScreen(
                 )
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(pad)) {
+            // Снизу — без поля: лента уходит под остров панели и берёт его высоту
+            // внутренним отступом (PanelIsland.kt, 13.12.2026)
+            val clearance = pad.calculateBottomPadding()
+            Column(Modifier.fillMaxSize().padding(pad.withoutBottom())) {
                 /*
                  * Полоса сверху (2.1.0) — только критичное, что исправит лишь
                  * человек (SmsHealth): уведомления о SMS выключены, автозапуск
@@ -640,7 +709,7 @@ fun MessagesScreen(
                         }
                     }
                 }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().panelBackdropSource(panelBackdrop)) {
                 /*
                  * Три состояния: нет роли SMS — приложение SMS человека и роль
                  * по просьбе; роль есть, переписок нет — значок и строка по центру
@@ -648,26 +717,29 @@ fun MessagesScreen(
                  * чтение — пусто, без мигания «сообщений нет».
                  */
                 if (!state.isDefaultSms && !state.loading) {
-                    CompanionBlock(
-                        companion = state.companion,
-                        onOpenCompanion = { com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context) },
-                        onUseHere = requestRole
-                    )
+                    Box(Modifier.padding(bottom = clearance)) {
+                        CompanionBlock(
+                            companion = state.companion,
+                            onOpenCompanion = { com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context) },
+                            onUseHere = requestRole
+                        )
+                    }
                 } else if (folder == SmsFolder.STARRED && !showArchive && query.isBlank()) {
                     // Избранное (2.2.0): не переписки, а отмеченные сообщения
                     StarredList(
                         starred = state.starred,
                         titleOf = { address -> contactOf(address)?.displayName ?: PhoneFormatter.format(address) },
                         onOpen = { e -> onOpenMessage(e.address, e.msgKey) },
-                        onUnstar = { e -> messagesVm.unstar(e.msgKey) }
+                        onUnstar = { e -> messagesVm.unstar(e.msgKey) },
+                        bottomPadding = clearance
                     )
-                } else if (shown.isEmpty() && state.found.isEmpty() && !state.loading &&
+                } else if (shown.isEmpty() && shownGroups.isEmpty() && state.found.isEmpty() && !state.loading &&
                     (showArchive || archivedThreads.isEmpty() || query.isNotBlank() || inFolder != null)
                 ) {
                     // Пустой общий список при непустом архиве — не «пусто»: сверху строка «Архив · N»
                     // Пустая папка — без надписи (тихий интерфейс): вкладки внизу и так говорят, где человек
                     if (query.isBlank() && inFolder == null) {
-                        MessagesEmpty(archive = showArchive)
+                        Box(Modifier.padding(bottom = clearance)) { MessagesEmpty(archive = showArchive) }
                     }
                 } else {
                     @Composable
@@ -758,15 +830,70 @@ fun MessagesScreen(
                         }
                     }
 
+                    /*
+                     * Строка группы (2.10.4) — как строка переписки: значок группы, название,
+                     * «Имя: последнее сообщение», время и непрочитанные. Касание — общая лента
+                     * группы, долгое — её действия. Свайпов нет: номера у группы нет.
+                     */
+                    @Composable
+                    fun GroupItem(summary: GroupSummary, position: GroupPosition) {
+                        val group = summary.group
+                        val row = remember(summary) { summary.asThread() }
+                        val last = summary.last
+                        val memberNames = remember(group.members, memberAddress, byNumber) {
+                            group.members.joinToString(", ") { k ->
+                                val address = memberAddress[k] ?: k
+                                contactOf(address)?.displayName ?: PhoneFormatter.format(address)
+                            }
+                        }
+                        // Кто прислал последнее: имя из книги (первое слово) или номер
+                        val sender = last?.takeUnless { it.outgoing }?.let { m ->
+                            contactOf(m.address)?.displayName?.substringBefore(' ') ?: PhoneFormatter.format(m.address)
+                        }
+                        Column {
+                            if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
+                                Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                                    RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))
+                                }
+                            }
+                            ThreadRow(
+                                thread = row,
+                                title = group.name.ifBlank { memberNames },
+                                photoUri = null,
+                                initialsFrom = null,
+                                pinned = group.pinned,
+                                simSlot = null,
+                                avatar = { GroupAvatar(group.color, group.icon) },
+                                sender = sender,
+                                emptyLine = if (last == null) memberNames else null,
+                                modifier = Modifier
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .combinedClickable(
+                                        // В режиме выбора группа не отмечается: выбор — у переписок
+                                        onClick = { if (!selection.isActive) onOpenGroup(group.id) },
+                                        onLongClick = { if (!selection.isActive) groupActionsFor = group },
+                                        onLongClickLabel = if (selection.isActive) null else stringResource(R.string.sms_message_actions)
+                                    )
+                            )
+                        }
+                    }
+
+                    @Composable
+                    fun EntryItem(entry: SmsListEntry, rowKey: String, position: GroupPosition) = when (entry) {
+                        is SmsListEntry.Chat -> ThreadItem(entry.thread, rowKey, position)
+                        is SmsListEntry.Group -> GroupItem(entry.summary, position)
+                    }
+
                     LazyColumn(
                         // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
-                        Modifier.fillMaxSize().trackTouch(touchAnchor).scrollEdgeFade(listState)
+                        // Снизу тени нет: лента уходит под остров (PanelIsland)
+                        Modifier.fillMaxSize().trackTouch(touchAnchor).scrollEdgeFade(listState, bottomEdge = false)
                             // Выбор протягиванием по кружкам (2.1.3, DragSelect)
                             .dragSelect(selection, listState) { key ->
                                 (key as? String)?.removePrefix("pin_")?.takeIf { it.startsWith("thread:") }
                             },
                         state = listState,
-                        contentPadding = PaddingValues(top = Space.xs, bottom = Space.l)
+                        contentPadding = PaddingValues(top = Space.xs, bottom = clearance + Space.l)
                     ) {
                         // «Архив · N» — первой строкой, только когда архив не пуст (2.1.0)
                         if (!showArchive && !selection.isActive && query.isBlank() && inFolder == null && archivedThreads.isNotEmpty()) {
@@ -775,12 +902,12 @@ fun MessagesScreen(
                             }
                         }
                         // 2.1.0: пояснение «новое сообщение вернёт переписку» над архивом убрано
-                        if (pinnedThreads.isNotEmpty()) {
+                        if (pinnedEntries.isNotEmpty()) {
                             item(key = "pinned_header", contentType = "date_header") {
                                 LetterHeader(pinnedHeader)
                             }
-                            itemsIndexed(pinnedThreads, key = { _, t -> "pin_" + threadKey(t) }, contentType = { _, _ -> "thread" }) { i, t ->
-                                ThreadItem(t, "pin_" + threadKey(t), GroupPosition.of(i, pinnedThreads.size))
+                            itemsIndexed(pinnedEntries, key = { _, e -> "pin_" + e.key }, contentType = { _, e -> entryType(e) }) { i, e ->
+                                EntryItem(e, "pin_" + e.key, GroupPosition.of(i, pinnedEntries.size))
                             }
                         }
                         days.forEach { (day, list) ->
@@ -788,8 +915,8 @@ fun MessagesScreen(
                                 val dayText = dayLabels[day].orEmpty()
                                 SectionBand(dayText, description = spokenDayLabel(dayText, dayLocale))
                             }
-                            itemsIndexed(list, key = { _, t -> threadKey(t) }, contentType = { _, _ -> "thread" }) { i, t ->
-                                ThreadItem(t, threadKey(t), GroupPosition.of(i, list.size))
+                            itemsIndexed(list, key = { _, e -> e.key }, contentType = { _, e -> entryType(e) }) { i, e ->
+                                EntryItem(e, e.key, GroupPosition.of(i, list.size))
                             }
                         }
                         // Поиск по тексту (2.2.0): найденные сообщения — под переписками
@@ -839,11 +966,29 @@ fun MessagesScreen(
         )
     }
 
+    groupActionsFor?.let { g ->
+        GroupActionsSheet(
+            group = g,
+            onPin = { vm.setSmsGroupPinned(g.id, !g.pinned) },
+            onHide = { vm.setSmsGroupHidden(g.id, !g.hidden) },
+            onEdit = { onEditGroup(g.id) },
+            // Удалить — сразу, с «Отменить» (ArchivePart.deleteSmsGroup)
+            onDelete = { vm.deleteSmsGroup(g.id) },
+            onDismiss = { groupActionsFor = null }
+        )
+    }
+
     roleHelp?.let { help -> RoleHelpDialog(help) { roleHelp = null } }
 }
 
 /** Ключ строки ленты (MessagesViewModel.Thread.key). */
 private fun threadKey(t: MessagesViewModel.Thread): String = t.key
+
+/** Вид строки для переиспользования в LazyColumn: переписка и группа — разные. */
+private fun entryType(e: SmsListEntry): String = when (e) {
+    is SmsListEntry.Chat -> "thread"
+    is SmsListEntry.Group -> "group"
+}
 
 /** Непрочитанная переписка (Б13, 2.9.33): фон `primary` 7 % и точка 10 dp — как в дизайн-системе. */
 private const val UNREAD_TINT = 0.07f
@@ -874,7 +1019,13 @@ private fun ThreadRow(
     selected: Boolean = false,
     onAvatarClick: () -> Unit = {},
     /** Долгое нажатие на портрет — режим выбора с этой строкой (2.1.0). */
-    onAvatarLongClick: (() -> Unit)? = null
+    onAvatarLongClick: (() -> Unit)? = null,
+    /** Свой портрет вместо фото (2.10.4: значок группы). */
+    avatar: (@Composable () -> Unit)? = null,
+    /** Кто прислал последнее (группа, 2.10.4): строка «Имя: текст». */
+    sender: String? = null,
+    /** Строка вместо последнего сообщения: у группы без переписок — участники. */
+    emptyLine: String? = null
 ) {
     val context = LocalContext.current
     val unread = thread.unread > 0
@@ -882,7 +1033,12 @@ private fun ThreadRow(
     val body = thread.last.body.replace('\n', ' ').trim().ifEmpty {
         stringResource(if (thread.last.attachments.isNotEmpty()) R.string.sms_picture else R.string.sms_mms)
     }
-    val line = if (thread.last.outgoing) stringResource(R.string.sms_you, body) else body
+    val line = when {
+        emptyLine != null -> emptyLine
+        thread.last.outgoing -> stringResource(R.string.sms_you, body)
+        sender != null -> stringResource(R.string.sms_group_from, sender, body)
+        else -> body
+    }
     /*
      * Время справа (2.1.0): в группе дня — только время, как в журнале:
      * день уже в заголовке, и «7 нояб. 2026 г.» под «СЕГОДНЯ» повторял его.
@@ -929,7 +1085,7 @@ private fun ThreadRow(
                     )
                 else Modifier
             ) {
-                RowAvatar(photoUri, name = initialsFrom)
+                if (avatar != null) avatar() else RowAvatar(photoUri, name = initialsFrom)
             }
             if (unread) Box(
                 Modifier
@@ -1083,8 +1239,15 @@ private fun threadAsGroup(address: String, contact: Contact?): CallLogGroup {
     )
 }
 
+/** Контакт номера по указателю [contactIndex]: точное E.164, иначе последние 10 цифр. */
+internal fun contactIn(byNumber: Map<String, Contact>, address: String): Contact? {
+    val e164 = PhoneFormatter.toE164(address)
+    if (e164.isBlank()) return null
+    return byNumber[e164] ?: CallLogGrouper.tailKey(e164)?.let { byNumber[it] }
+}
+
 /** Номер → контакт: E.164 и последние 10 цифр; первый по алфавиту побеждает. */
-private fun contactIndex(contacts: List<Contact>): Map<String, Contact> = buildMap {
+internal fun contactIndex(contacts: List<Contact>): Map<String, Contact> = buildMap {
     contacts.sortedBy { it.displayName.lowercase() }.forEach { c ->
         c.numbers.forEach { n ->
             // Пустой ключ (номер из одних знаков) совпал бы с любым «пустым» адресом (2.1.3)

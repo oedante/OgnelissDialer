@@ -124,6 +124,11 @@
   "filled": false,
   "autoMirror": true
  },
+ "Celebration": {
+  "symbol": "celebration",
+  "filled": false,
+  "autoMirror": false
+ },
  "Chat": {
   "symbol": "chat",
   "filled": false,
@@ -194,6 +199,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "DirectionsCar": {
+  "symbol": "directions_car",
+  "filled": false,
+  "autoMirror": false
+ },
  "Edit": {
   "symbol": "edit",
   "filled": false,
@@ -219,6 +229,16 @@
   "filled": false,
   "autoMirror": false
  },
+ "FamilyRestroom": {
+  "symbol": "family_restroom",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Favorite": {
+  "symbol": "favorite",
+  "filled": false,
+  "autoMirror": false
+ },
  "FileDownload": {
   "symbol": "download",
   "filled": false,
@@ -234,6 +254,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Flight": {
+  "symbol": "flight",
+  "filled": false,
+  "autoMirror": false
+ },
  "Forum": {
   "symbol": "forum",
   "filled": false,
@@ -241,6 +266,11 @@
  },
  "Gavel": {
   "symbol": "gavel",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Groups": {
+  "symbol": "groups",
   "filled": false,
   "autoMirror": false
  },
@@ -256,6 +286,11 @@
  },
  "History": {
   "symbol": "history",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Home": {
+  "symbol": "home",
   "filled": false,
   "autoMirror": false
  },
@@ -379,6 +414,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Pets": {
+  "symbol": "pets",
+  "filled": false,
+  "autoMirror": false
+ },
  "PhoneAndroid": {
   "symbol": "phone_android",
   "filled": false,
@@ -419,6 +459,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Reply": {
+  "symbol": "reply",
+  "filled": false,
+  "autoMirror": true
+ },
  "Report": {
   "symbol": "report",
   "filled": false,
@@ -446,6 +491,11 @@
  },
  "Schedule": {
   "symbol": "schedule",
+  "filled": false,
+  "autoMirror": false
+ },
+ "School": {
+  "symbol": "school",
   "filled": false,
   "autoMirror": false
  },
@@ -489,6 +539,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "ShoppingCart": {
+  "symbol": "shopping_cart",
+  "filled": false,
+  "autoMirror": false
+ },
  "SimCard": {
   "symbol": "sim_card",
   "filled": false,
@@ -496,6 +551,11 @@
  },
  "Smartphone": {
   "symbol": "smartphone",
+  "filled": false,
+  "autoMirror": false
+ },
+ "SportsSoccer": {
+  "symbol": "sports_soccer",
   "filled": false,
   "autoMirror": false
  },
@@ -564,6 +624,16 @@
   "filled": false,
   "autoMirror": false
  },
+ "Visibility": {
+  "symbol": "visibility",
+  "filled": false,
+  "autoMirror": false
+ },
+ "VisibilityOff": {
+  "symbol": "visibility_off",
+  "filled": false,
+  "autoMirror": false
+ },
  "Voicemail": {
   "symbol": "voicemail",
   "filled": false,
@@ -581,6 +651,11 @@
  },
  "WifiOff": {
   "symbol": "wifi_off",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Work": {
+  "symbol": "work",
   "filled": false,
   "autoMirror": false
  }

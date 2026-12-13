@@ -1161,6 +1161,12 @@ EXTENSIONS = {'clickable', 'background', 'clip'}
 COMPOSE_ONLY = {'remember', 'produceState', 'LaunchedEffect', 'DisposableEffect',
                 'rememberCoroutineScope'}
 
+# Расширения, которые зовут и через точку (`padding.calculateStartPadding(…)`),
+# и без неё — внутри своего же расширения PaddingValues (13.12.2026: сборка
+# упала на PanelIsland.kt, а проверка с одним из двух шаблонов вызов
+# без точки не видела)
+DOT_OR_BARE = {'calculateStartPadding', 'calculateEndPadding'}
+
 IMPORT_NEEDED = {
     'clickable': 'androidx.compose.foundation.clickable',
     'background': 'androidx.compose.foundation.background',
@@ -1192,6 +1198,8 @@ IMPORT_NEEDED = {
     'animateColorAsState': 'androidx.compose.animation.animateColorAsState',
     'TextOverflow': 'androidx.compose.ui.text.style.TextOverflow',
     'FontWeight': 'androidx.compose.ui.text.font.FontWeight',
+    'calculateStartPadding': 'androidx.compose.foundation.layout.calculateStartPadding',
+    'calculateEndPadding': 'androidx.compose.foundation.layout.calculateEndPadding',
 }
 
 for path in kt_files():
@@ -1213,7 +1221,9 @@ for path in kt_files():
     for symbol, full in IMPORT_NEEDED.items():
         if symbol in COMPOSE_ONLY and '@Composable' not in source:
             continue
-        if symbol in EXTENSIONS:
+        if symbol in DOT_OR_BARE:
+            pattern = r'(?<!\w)' + symbol + r'\s*\('
+        elif symbol in EXTENSIONS:
             pattern = r'\.' + symbol + r'\s*[({]'
         else:
             # «<» — вызов с параметром типа: produceState<Color?>(…) (05.10.2026)
