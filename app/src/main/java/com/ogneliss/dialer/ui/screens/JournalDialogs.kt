@@ -406,7 +406,8 @@ internal fun JournalRecordCards(
     selectedAnchorY: Float?,
     onOpenSubscriber: (String) -> Unit,
     onOpenBlockLists: () -> Unit,
-    onOpenPinned: () -> Unit
+    onOpenPinned: () -> Unit,
+    onNewSmsGroup: ((String) -> Unit)?
 ) {
     var selectedGroup by selectedGroupState
     selectedGroup?.let { group ->
@@ -418,6 +419,7 @@ internal fun JournalRecordCards(
             onOpenCard = { onOpenSubscriber(group.key) },
             onOpenBlockLists = onOpenBlockLists,
             onOpenPinned = onOpenPinned,
+            onNewSmsGroup = onNewSmsGroup,
             onDismiss = { selectedGroup = null }
         )
     }

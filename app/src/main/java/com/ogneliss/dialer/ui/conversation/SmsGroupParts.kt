@@ -36,6 +36,15 @@ import com.ogneliss.dialer.ui.theme.AvatarPalette
 import com.ogneliss.dialer.ui.theme.LocalAppearance
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.ogneliss.dialer.sms.smsPinKey
+import com.ogneliss.dialer.ui.components.SheetChoiceRow
+import com.ogneliss.dialer.util.PhoneFormatter
 
 /**
  * ЗНАЧКИ ГРУПП SMS (2.10.4; автор: «выбор пользователем цвета и пиктограммы группы»).
@@ -48,10 +57,19 @@ internal object SmsGroupIcons {
             OgnelissIcons.Groups, OgnelissIcons.FamilyRestroom, OgnelissIcons.Home, OgnelissIcons.Work,
             OgnelissIcons.Favorite, OgnelissIcons.School, OgnelissIcons.ShoppingCart, OgnelissIcons.SportsSoccer,
             OgnelissIcons.Flight, OgnelissIcons.DirectionsCar, OgnelissIcons.Pets, OgnelissIcons.Celebration,
-            OgnelissIcons.Star, OgnelissIcons.Cake, OgnelissIcons.MusicNote, OgnelissIcons.Forum
+            OgnelissIcons.Star, OgnelissIcons.Cake, OgnelissIcons.MusicNote, OgnelissIcons.Forum,
+            // 2.10.5 (просьба пользователей «больше значков»): больница, вера, еда, спорт,
+            // отдых, дом и дача, дети и старшие, работа и деньги, досуг, транспорт
+            OgnelissIcons.LocalHospital, OgnelissIcons.MedicalServices, OgnelissIcons.Church,
+            OgnelissIcons.Restaurant, OgnelissIcons.LocalCafe, OgnelissIcons.FitnessCenter,
+            OgnelissIcons.DirectionsRun, OgnelissIcons.Pool, OgnelissIcons.Hiking, OgnelissIcons.BeachAccess,
+            OgnelissIcons.Cottage, OgnelissIcons.Apartment, OgnelissIcons.Construction, OgnelissIcons.ChildCare,
+            OgnelissIcons.Elderly, OgnelissIcons.VolunteerActivism, OgnelissIcons.Handshake, OgnelissIcons.Savings,
+            OgnelissIcons.Computer, OgnelissIcons.SportsEsports, OgnelissIcons.MenuBook,
+            OgnelissIcons.TheaterComedy, OgnelissIcons.LocalFlorist, OgnelissIcons.DirectionsBus
         )
 
-    const val COUNT = 16
+    const val COUNT = 40
 
     fun of(index: Int): ImageVector = all[Math.floorMod(index, COUNT)]
 }
@@ -205,6 +223,82 @@ internal fun GroupsSheetSection(
             SheetDivider()
         }
         SheetRow(icon = OgnelissIcons.Add, label = stringResource(R.string.sms_group_new), onClick = onCreate)
+    }
+}
+
+/**
+ * «В ГРУППУ SMS» ИЗ КАРТОЧЕК ДОЛГОГО НАЖАТИЯ (2.10.5).
+ *
+ * Просьба пользователя: «хочу добавить её в группу больницы прям из журнала — так удобнее»;
+ * и из контактов. Карточки журнала, контактов и SMS открывают эту шторку:
+ * • номер — тот, на котором нажали; у контакта с несколькими номерами — выбор сверху
+ *   (участник группы — номер, как в редакторе: smsPinKey);
+ * • касание группы — номер уходит в неё, из прежней — тоже (абонент в одной группе,
+ *   SmsGroups.save); его нынешняя группа отмечена галочкой;
+ * • «Новая группа» — редактор, где этот номер уже среди участников.
+ */
+@Composable
+internal fun AddToGroupSheet(
+    title: String,
+    /** Номера на выбор: адрес и подпись из книги («Мобильный»); один — без выбора. */
+    numbers: List<Pair<String, String?>>,
+    initial: String,
+    smsGroups: List<SmsGroup>,
+    onAdd: (group: SmsGroup, address: String) -> Unit,
+    /** null — без «Новой группы» (некуда перейти). */
+    onCreate: ((address: String) -> Unit)?,
+    onDismiss: () -> Unit
+) {
+    var chosen by rememberSaveable { mutableStateOf(initial) }
+    val key = remember(chosen) { smsPinKey(chosen) }
+    val current = remember(smsGroups, key) { smsGroups.firstOrNull { key in it.members } }
+    ChoiceSheet(title = title, onDismiss = onDismiss) {
+        if (numbers.size > 1) {
+            ListSheetGroup(title = stringResource(R.string.cards_section_number)) {
+                numbers.forEachIndexed { i, (address, label) ->
+                    if (i > 0) SheetDivider()
+                    SheetChoiceRow(
+                        selected = address == chosen,
+                        label = PhoneFormatter.format(address),
+                        supporting = label,
+                        onClick = { chosen = address }
+                    )
+                }
+            }
+        }
+        ListSheetGroup(title = stringResource(R.string.sms_groups_header)) {
+            smsGroups.forEachIndexed { i, g ->
+                val here = g.id == current?.id
+                ListItem(
+                    leadingContent = { GroupAvatar(g.color, g.icon, size = SHEET_GROUP_AVATAR) },
+                    headlineContent = {
+                        Text(g.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    supportingContent = if (g.hidden) {
+                        { Text(stringResource(R.string.sms_group_hidden), style = MaterialTheme.typography.bodySmall) }
+                    } else null,
+                    trailingContent = if (here) {
+                        { Icon(OgnelissIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+                    } else null,
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier
+                        .heightIn(min = Dimens.MIN_TOUCH_TARGET)
+                        .semantics { selected = here }
+                        .clickable {
+                            if (!here) onAdd(g, chosen)
+                            onDismiss()
+                        }
+                )
+                if (i < smsGroups.lastIndex || onCreate != null) SheetDivider()
+            }
+            if (onCreate != null) {
+                SheetRow(
+                    icon = OgnelissIcons.Add,
+                    label = stringResource(R.string.sms_group_new),
+                    onClick = { onDismiss(); onCreate(chosen) }
+                )
+            }
+        }
     }
 }
 

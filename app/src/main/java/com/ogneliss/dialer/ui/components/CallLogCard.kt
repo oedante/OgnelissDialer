@@ -299,7 +299,9 @@ fun CallLogCard(
                         // Имя — Medium, 1.7.0: полужирное (1.5.6, как в списке писем
                         // Mail) делало журнал тяжёлым; размер — как у почты (1.8.4)
                         style = callLogNameStyle(MaterialTheme.typography.listName, row.hasMissed),
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f, fill = false),
+                        // 2.10.5: «Имена в две строки» — при крупном шрифте (4PDA)
+                        maxLines = LocalAppearance.current.nameLines
                     )
 
                     /*

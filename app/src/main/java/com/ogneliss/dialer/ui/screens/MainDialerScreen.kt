@@ -123,7 +123,9 @@ fun MainDialerScreen(
     /** Архив журнала — «Ещё» → «Архив» (2.1.0). */
     onOpenArchive: () -> Unit = {},
     /** «Закреплённые» — при полном списке закреплённых (2.1.0, RecordActionCards). */
-    onOpenPinned: () -> Unit = {}
+    onOpenPinned: () -> Unit = {},
+    /** «В группу SMS» в карточках → «Новая группа» с этим номером (2.10.5). */
+    onNewSmsGroup: ((String) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settingsState.collectAsStateWithLifecycle()
@@ -1497,7 +1499,7 @@ fun MainDialerScreen(
     JournalNumberPicker(vm = vm, state = state, pickerForState = pickerForState, pickerOptions = pickerOptions)
 
 
-    JournalRecordCards(vm = vm, selectedGroupState = selectedGroupState, selectedAnchorY = selectedAnchorY, onOpenSubscriber = onOpenSubscriber, onOpenBlockLists = onOpenBlockLists, onOpenPinned = onOpenPinned)
+    JournalRecordCards(vm = vm, selectedGroupState = selectedGroupState, selectedAnchorY = selectedAnchorY, onOpenSubscriber = onOpenSubscriber, onOpenBlockLists = onOpenBlockLists, onOpenPinned = onOpenPinned, onNewSmsGroup = onNewSmsGroup)
 
 
     SpeedDialAssign(vm = vm, assigningSpeedDialState = assigningSpeedDialState)

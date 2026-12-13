@@ -39,6 +39,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "list_photo_scale" -> OgnelissIcons.PersonFilled
     "contacts_favourites" -> OgnelissIcons.Star
     "call_log_missed_bold" -> OgnelissIcons.CallMissed
+    "list_name_two_lines" -> OgnelissIcons.WrapText
     // SIM
     "sim_labels" -> OgnelissIcons.SimCard
     "sim_rules" -> OgnelissIcons.CallSplit
@@ -91,6 +92,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "smart_speaker" -> OgnelissIcons.VolumeUp
     "proximity_screen_off" -> OgnelissIcons.PhonelinkLock
     "vibrate_on_connect" -> OgnelissIcons.CallMade
+    "vibrate_on_end" -> OgnelissIcons.CallEnd
     "section_icons" -> OgnelissIcons.AddToHomeScreen
     "colored_call_arrows" -> OgnelissIcons.CallReceived
     "call_log_duration" -> OgnelissIcons.Schedule

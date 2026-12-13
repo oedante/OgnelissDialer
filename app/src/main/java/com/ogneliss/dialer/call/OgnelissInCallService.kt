@@ -59,6 +59,10 @@ class OgnelissInCallService : InCallService() {
 
         /** Вибрация при ответе: короткая, как касание (2.5.0). */
         const val CONNECT_VIBRATION_MS = 120L
+        /** Вибрация при завершении — заметнее: телефон уже не у уха, а в руке или в кармане (2.10.5). */
+        const val END_VIBRATION_MS = 250L
+        /** Конференция кончается разом у всех участников — одна вибрация на всех (2.10.5). */
+        const val END_VIBRATION_GAP_MS = 1_500L
     }
 
     /**
@@ -108,6 +112,10 @@ class OgnelissInCallService : InCallService() {
     @Volatile private var incomingBannerKnown = false
     /** «Вибрация при ответе» (2.5.0, Prefs.vibrateOnConnect) — копия, как у автодозвона. */
     @Volatile private var vibrateOnConnect = true
+    /** «Вибрация при завершении вызова» (2.10.5, SwitchSetting.VIBRATE_ON_END) — копия, как у автодозвона. */
+    @Volatile private var vibrateOnEnd = true
+    /** Когда была последняя вибрация конца — см. [END_VIBRATION_GAP_MS]. */
+    private var lastEndVibrationAt = 0L
 
     /** Звук разговора: источник (Android 14+ или старый) и переключение (2.10.0). */
     internal val audioRouter = CallAudioRouter(this)
@@ -126,6 +134,7 @@ class OgnelissInCallService : InCallService() {
         }
         serviceScope.launch { prefs.flow(SwitchSetting.CALLBACK_SUGGESTION).collect { callbackSuggestionOn = it } }
         serviceScope.launch { prefs.flow(SwitchSetting.VIBRATE_ON_CONNECT).collect { vibrateOnConnect = it } }
+        serviceScope.launch { prefs.flow(SwitchSetting.VIBRATE_ON_END).collect { vibrateOnEnd = it } }
         // 2.9.15: тип номера в уведомлении о входящем — копия для CallNotifications
         serviceScope.launch {
             prefs.flow(SwitchSetting.CALL_NOTIFICATION_NUMBER_TYPE).collect { CallerCard.showNumberType = it }
@@ -335,7 +344,9 @@ class OgnelissInCallService : InCallService() {
                     // Автодозвон (1.8.0): попытка соединилась — сеанс окончен
                     AutoRedial.onCallConnected(CallDetailsCompat.number(c.details))
                     // Вызываемый снял трубку — короткая вибрация (2.5.0, Prefs.vibrateOnConnect)
-                    if (outgoing && vibrateOnConnect) vibrateConnected()
+                    if (outgoing && vibrateOnConnect) {
+                        vibrateOnce(CONNECT_VIBRATION_MS).onFailure { Logger.w(TAG, "Вибрация при ответе не выполнена", it) }
+                    }
                     /*
                      * Уведомление входящего снимается при ответе.
                      *
@@ -592,15 +603,34 @@ class OgnelissInCallService : InCallService() {
      * а разговору она не мешает. Нет вибромотора или система отказала — молча
      * (в журнал): это удобство, не критично.
      */
-    private fun vibrateConnected() {
+    private fun vibrateOnce(ms: Long): Result<Unit> =
         runCatching {
             val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                 getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
             } else getSystemService(android.os.Vibrator::class.java)
             if (vibrator?.hasVibrator() == true) {
-                vibrator.vibrate(android.os.VibrationEffect.createOneShot(CONNECT_VIBRATION_MS, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                vibrator.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
             }
-        }.onFailure { Logger.w(TAG, "Вибрация при ответе не выполнена", it) }
+        }
+
+    /*
+     * ВИБРАЦИЯ ПРИ ЗАВЕРШЕНИИ (2.10.5, 4PDA: «убрали вибрацию после завершения
+     * вызова»). У приложения её не было никогда — была у системной звонилки
+     * прошивки, и после перехода её стало не хватать. Теперь — настройкой,
+     * включённой по умолчанию (решение владельца, как у вибрации при ответе);
+     * кому мешает — выключит в «Расширенных», раздел «Панель и жесты».
+     *
+     * Только у состоявшегося разговора (connectTimeMillis > 0): сброшенный
+     * и пропущенный входящий, недозвон — не «конец разговора». Вызывается
+     * из sumUp, пока передний сервис ещё жив: фоновому процессу система
+     * вибрировать не даёт.
+     */
+    private fun vibrateEnded(details: Call.Details?) {
+        if (!vibrateOnEnd || (details?.connectTimeMillis ?: 0L) <= 0L) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastEndVibrationAt < END_VIBRATION_GAP_MS) return
+        lastEndVibrationAt = now
+        vibrateOnce(END_VIBRATION_MS).onFailure { Logger.w(TAG, "Вибрация при завершении не выполнена", it) }
     }
 
     /*
@@ -690,6 +720,7 @@ class OgnelissInCallService : InCallService() {
         // Конференция (2.4.3): итоги разговора, «Перезвонить?» и автодозвон —
         // у её участников, у неё самой номера нет
         val conference = CallManager.isConference(call)
+        vibrateEnded(details)
         val wasRejected = !conference && details != null &&
             !wasOutgoing &&
             details.connectTimeMillis <= 0 &&

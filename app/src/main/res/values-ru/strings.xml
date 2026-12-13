@@ -950,6 +950,7 @@
     <string name="sms_group_members">Участники</string>
     <string name="sms_group_member_elsewhere">В группе «%1$s»</string>
     <string name="sms_group_add_hint">Имя или номер</string>
+    <string name="sms_group_add_to">В группу SMS</string>
     <string name="messages_new_hint">Номер или имя</string>
     <string name="messages_write">Написать</string>
     <string name="messages_search_hint">Поиск по сообщениям</string>
@@ -1068,6 +1069,9 @@
     <string name="shortcut_sms_label">SMS: %1$s</string>
     <string name="settings_vibrate_on_connect">Вибрация при ответе</string>
     <string name="settings_vibrate_on_connect_text">Короткая вибрация, когда собеседник снял трубку</string>
+    <string name="settings_vibrate_on_end">Вибрация при завершении</string>
+    <string name="settings_vibrate_on_end_text">Вибрация, когда разговор закончился</string>
+    <string name="keywords_vibrate_on_end">вибрация, завершение, конец вызова, положил трубку, сброс, отклик</string>
     <string name="call_photo_width">По ширине экрана</string>
     <string name="settings_section_icons">Ярлыки «SMS» и «Контакты»</string>
     <string name="settings_section_icons_text">Значки в списке приложений — на рабочий стол, в нижний ряд, в папку</string>
@@ -1271,6 +1275,9 @@
     <string name="settings_call_log_missed_bold">Пропущенные — жирным</string>
     <string name="settings_call_log_missed_bold_text">Имена пропущенных — полужирным, остальные — обычным шрифтом</string>
     <string name="keywords_call_log_missed_bold">пропущенные, жирный, полужирный, журнал, выделить, неотвеченные, шрифт</string>
+    <string name="settings_list_name_two_lines">Имена в две строки</string>
+    <string name="settings_list_name_two_lines_text">Длинное имя в журнале и контактах переносится на вторую строку, а не обрезается</string>
+    <string name="keywords_list_name_two_lines">две строки, длинное имя, перенос, крупный шрифт, обрезается, контакты, журнал</string>
     <string name="settings_call_log_age">Сколько прошло с вызова</string>
     <string name="settings_call_log_age_text">Рядом с датой: «2 ч 15 мин назад»</string>
     <string name="keywords_call_log_age">журнал, назад, прошло, сколько прошло, давно, последний звонок</string>

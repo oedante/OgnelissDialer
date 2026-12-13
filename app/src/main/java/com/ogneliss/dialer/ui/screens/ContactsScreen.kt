@@ -128,6 +128,8 @@ fun ContactsScreen(
     onOpenHelp: () -> Unit = {},
     /** «Закреплённые» — при полном списке закреплённых (2.1.0, RecordActionCards). */
     onOpenPinned: () -> Unit = {},
+    /** «В группу SMS» в карточках → «Новая группа» с этим номером (2.10.5). */
+    onNewSmsGroup: ((String) -> Unit)? = null,
     /** Своя карточка — «Мой контакт» в меню (2.4.0, как в журнале). */
     onOpenOwnCard: () -> Unit = {}
 ) {
@@ -890,6 +892,7 @@ fun ContactsScreen(
             onOpenCard = { onOpenContact(contact.id) },
             onOpenBlockLists = onOpenBlockLists,
             onOpenPinned = onOpenPinned,
+            onNewSmsGroup = onNewSmsGroup,
             onDismiss = { selectedContact = null }
         )
     }

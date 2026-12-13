@@ -122,6 +122,11 @@ fun RecordActionCards(
      */
     smsPinned: Boolean = false,
     onToggleSmsPin: (() -> Unit)? = null,
+    /**
+     * «В группу SMS» → «Новая группа» (2.10.5): редактор с этим номером среди участников.
+     * null — в шторке только имеющиеся группы.
+     */
+    onNewSmsGroup: ((address: String) -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -144,6 +149,7 @@ fun RecordActionCards(
     var reminderOpen by remember { mutableStateOf(false) }
     var reminderAt by remember { mutableStateOf<Long?>(null) }
     var noteOpen by remember { mutableStateOf(false) }
+    var groupSheetOpen by remember { mutableStateOf(false) }
 
     // Контакт записи: по id, иначе первый по алфавиту с этим номером —
     // тот же порядок, что у имени и фото в карточке абонента
@@ -234,6 +240,32 @@ fun RecordActionCards(
         )
     }
 
+    // Номера контакта — для «Все номера» в карточке номеров и для «В группу SMS»
+    val bookNumbers = remember(contact) {
+        contact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
+    }
+    if (groupSheetOpen) {
+        val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()
+        com.ogneliss.dialer.ui.conversation.AddToGroupSheet(
+            title = stringResource(R.string.sms_group_add_to),
+            numbers = if (bookNumbers.size >= 2) {
+                bookNumbers.map { it.value to it.label.takeIf { l -> l.isNotBlank() } }
+            } else listOf(group.number to null),
+            // Номер записи — в том виде, как он в книге: иначе выбор не отметится
+            initial = bookNumbers.firstOrNull { it.e164 == group.e164 }?.value ?: group.number,
+            smsGroups = smsGroups,
+            // Выбрали группу или «Новую» — карточки гаснут; закрыли шторку — карточки на месте
+            onAdd = { g, address ->
+                vm.saveSmsGroup(g.copy(members = g.members + com.ogneliss.dialer.sms.smsPinKey(address)))
+                onDismiss()
+            },
+            onCreate = onNewSmsGroup?.let { create -> { address -> onDismiss(); create(address) } },
+            onDismiss = { groupSheetOpen = false }
+        )
+    }
+    // Группы SMS живут в разделе SMS — пока приложение не SMS по умолчанию, их нет и там
+    val isDefaultSms = remember { com.ogneliss.dialer.sms.SmsRole.isDefault(appContext) }
+
     // ── Действия ───────────────────────────────────────────────────────────
     val scheme = MaterialTheme.colorScheme
     val remind = CardAction(
@@ -295,9 +327,6 @@ fun RecordActionCards(
         com.ogneliss.dialer.data.SimCallPlan.outgoing(state.sims, settings.outgoingSim.slot)
     }
     // Все номера контакта — как было в карточке «кто» (отзыв valmikk); один — номер записи
-    val bookNumbers = remember(contact) {
-        contact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
-    }
     val cardNumbers = remember(bookNumbers, group.number, group.e164, state.numberInfo) {
         if (bookNumbers.size >= 2) {
             bookNumbers.map { n ->
@@ -411,6 +440,19 @@ fun RecordActionCards(
             CardAction(
                 OgnelissIcons.StickyNote2, stringResource(R.string.cards_note),
                 onClick = { noteOpen = true },
+                keepOpen = true
+            )
+        )
+        /*
+         * «В группу SMS» (2.10.5, просьба пользователей: добавлять в группу прямо
+         * из журнала и контактов): шторка групп поверх карточек (AddToGroupSheet).
+         * Пока приложение не SMS по умолчанию (групп нет и в разделе SMS) и без номера —
+         * действия нет.
+         */
+        if (isDefaultSms && group.number.isNotBlank()) add(
+            CardAction(
+                OgnelissIcons.Groups, stringResource(R.string.sms_group_add_to),
+                onClick = { groupSheetOpen = true },
                 keepOpen = true
             )
         )

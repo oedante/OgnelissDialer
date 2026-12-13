@@ -940,6 +940,7 @@
     <string name="sms_group_members">Membres</string>
     <string name="sms_group_member_elsewhere">Dans « %1$s »</string>
     <string name="sms_group_add_hint">Nom ou numéro</string>
+    <string name="sms_group_add_to">Ajouter au groupe SMS</string>
     <string name="messages_new_hint">Numéro ou nom</string>
     <string name="messages_write">Écrire</string>
     <string name="messages_search_hint">Rechercher dans les messages</string>
@@ -1058,6 +1059,9 @@
     <string name="shortcut_sms_label">SMS à %1$s</string>
     <string name="settings_vibrate_on_connect">Vibrer à la réponse</string>
     <string name="settings_vibrate_on_connect_text">Brève vibration quand votre correspondant décroche</string>
+    <string name="settings_vibrate_on_end">Vibrer en fin d’appel</string>
+    <string name="settings_vibrate_on_end_text">Une vibration quand la conversation est terminée</string>
+    <string name="keywords_vibrate_on_end">vibration, vibrer, fin d’appel, raccrocher, terminé, retour</string>
     <string name="call_photo_width">Pleine largeur</string>
     <string name="settings_section_icons">Raccourcis SMS et Contacts</string>
     <string name="settings_section_icons_text">Icônes séparées dans la liste des applis, pour l’accueil, le dock ou un dossier</string>
@@ -1260,6 +1264,9 @@
     <string name="settings_call_log_missed_bold">Appels manqués en gras</string>
     <string name="settings_call_log_missed_bold_text">Noms des appels manqués en gras, les autres en normal</string>
     <string name="keywords_call_log_missed_bold">manqué, gras, journal, mettre en évidence, sans réponse, police</string>
+    <string name="settings_list_name_two_lines">Noms sur deux lignes</string>
+    <string name="settings_list_name_two_lines_text">Les noms longs du journal et des contacts passent à la ligne au lieu d’être coupés</string>
+    <string name="keywords_list_name_two_lines">deux lignes, nom long, retour à la ligne, grande police, coupé, contacts, journal</string>
     <string name="settings_call_log_age">Temps écoulé depuis l’appel</string>
     <string name="settings_call_log_age_text">À côté de la date : « il y a 2 h 15 min »</string>
     <string name="keywords_call_log_age">journal, il y a, écoulé, depuis, combien de temps, dernier appel</string>

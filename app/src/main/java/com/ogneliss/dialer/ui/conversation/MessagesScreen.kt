@@ -160,6 +160,8 @@ fun MessagesScreen(
     onOpenGroup: (String) -> Unit = {},
     /** Редактор группы: id — изменить, null — новая. */
     onEditGroup: (String?) -> Unit = {},
+    /** «В группу SMS» в карточках строки → «Новая группа» с этим номером (2.10.5). */
+    onNewGroupWith: ((String) -> Unit)? = null,
     messagesVm: MessagesViewModel = hiltViewModel()
 ) {
     // Переписки — свой ViewModel; книга и настройки — общие с журналом
@@ -962,6 +964,7 @@ fun MessagesScreen(
             onDeleteThread = { cardsFor = null; deleteThreads(listOf(thread)) },
             smsPinned = smsPinKey(thread.address) in pinnedSet,
             onToggleSmsPin = { vm.toggleSmsPin(thread.address) },
+            onNewSmsGroup = onNewGroupWith,
             onDismiss = { cardsFor = null }
         )
     }

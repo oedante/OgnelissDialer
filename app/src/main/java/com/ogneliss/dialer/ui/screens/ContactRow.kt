@@ -191,7 +191,9 @@ internal fun ContactRow(
                         query = query,
                         // Обычной толщины, как в журнале (1.7.0; полужирное — с 1.5.6);
                         // размер — как имя в списке писем почты (1.8.4)
-                        style = MaterialTheme.typography.listName
+                        style = MaterialTheme.typography.listName,
+                        // 2.10.5: «Имена в две строки» — при крупном шрифте (4PDA)
+                        maxLines = appearance.nameLines
                     )
 
                     /*
