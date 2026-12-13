@@ -1,12 +1,10 @@
 package com.ogneliss.dialer.ui.components
 
-import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
 import com.ogneliss.dialer.ui.theme.FlowUi
-import com.ogneliss.dialer.ui.theme.PanelColors
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
@@ -20,8 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
-import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.ContactFilter
 
@@ -77,29 +73,20 @@ fun ContactsBottomBar(
      */
     onSwipeToNotes: (() -> Unit)? = null
 ) {
-    Surface(
-        // Цвет панели общий для четырёх экранов: разбор в PanelColors
-        color = PanelColors.panel(),
-        // Без тонального подъёма — разбор в BottomControlPanel
-        tonalElevation = 0.dp,
-        // Тень сверху (1.5.6, как у навигации Ogneliss Mail) с 1.7.0 заменена
-        // тонкой линией — «воздушный» вид, разбор в PanelEdge.kt
-        shape = OgnelissShapeTokens.bottomPanel,
-        // Свайп вправо возвращает к вызовам: то же направление,
-        // что у системного жеста «назад», и запоминать нечего
-        modifier = Modifier.panelTopLine(com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.divider).panelSwipeNavigation(
+    /*
+     * Остров над лентой (PanelIsland.kt, 13.12.2026), как у журнала. Было:
+     * плоская полоса во всю ширину — тень сверху (1.5.6), с 1.7.0 линия.
+     * Свайп вправо возвращает к вызовам: то же направление, что у системного
+     * жеста «назад», и запоминать нечего.
+     */
+    PanelIsland(
+        Modifier.panelSwipeNavigation(
             enabled = onSwipeToCalls != null || onSwipeToNotes != null,
             onSwipeLeft = onSwipeToNotes,
             onSwipeRight = onSwipeToCalls
         )
     ) {
-        // Полоса под навигацией — цвета этой панели (NavBarStrip.kt, 1.5.1)
-        PanelReachesNavBar()
-        Column(
-            Modifier
-                .navigationBarsPadding()
-                .imePadding()
-        ) {
+        Column {
             /*
              * Фильтры прячутся при вводе: во время поиска они не нужны,
              * а место под результаты важнее. Плюс два механизма сужения
@@ -173,14 +160,15 @@ fun ContactsBottomBar(
              * было — OutlinedTextField, собранный здесь вручную; стало — один
              * вид на всё приложение.
              *
-             * Белое поле на серой панели — цвет клавиши (PanelColors): иначе
-             * в светлой теме поле сливается с панелью. Рамка — только при
+             * Светлое поле на панели — цвет клавиши (PanelColors), с 13.12.2026
+             * полупрозрачный: иначе в светлой теме поле сливается с панелью. Рамка — только при
              * вводе (замер: стандартная рамка была контрастнее клавиш —
              * 3,5 : 1 в светлой теме и 4,9 : 1 в тёмной против 1,2–1,3).
              * Подсказка — как «Номер» в журнале.
              */
             OgnelissTextField(
-                container = PanelColors.key(),
+                // Полупрозрачное на острове (islandFieldColor, 13.12.2026)
+                container = islandFieldColor(),
                 value = query,
                 onValueChange = onQueryChange,
                 // В одну строку: подсказка с 2.6.0 длиннее («Имя, номер или организация»)

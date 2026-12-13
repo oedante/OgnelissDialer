@@ -69,6 +69,10 @@ import com.ogneliss.dialer.sms.smsPinKey
 import com.ogneliss.dialer.sms.SmsFolder
 import com.ogneliss.dialer.sms.SmsFolders
 import com.ogneliss.dialer.ui.components.FloatingDatePill
+import com.ogneliss.dialer.ui.components.WithPanelBackdrop
+import com.ogneliss.dialer.ui.components.panelBackdropSource
+import com.ogneliss.dialer.ui.components.rememberPanelBackdrop
+import com.ogneliss.dialer.ui.components.withoutBottom
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.components.SectionBand
@@ -512,6 +516,8 @@ fun MessagesScreen(
         onOpenConversation(number)
     }
 
+    // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
+    val panelBackdrop = rememberPanelBackdrop()
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
@@ -560,104 +566,106 @@ fun MessagesScreen(
          * кнопка открывает её там.
          */
         bottomBar = {
-            // Режим выбора (2.1.1): действия внизу, на месте панели разделов —
-            // сверху панель сдвигала список (автор, 09.11.2026; Д2)
-            if (selection.isActive) SelectionBottomBar(
-                count = selection.count,
-                onClose = { selection.clear() },
-                onSelectAll = { selection.selectAll(shown.map { threadKey(it) }) },
-                // В списке — «В архив», в архиве — «Вернуть из архива»
-                onArchive = if (showArchive) null else {
-                    {
-                        vm.archiveSms(selectedThreads().associate { it.address to it.last.date })
+            WithPanelBackdrop(panelBackdrop) {
+                // Режим выбора (2.1.1): действия внизу, на месте панели разделов —
+                // сверху панель сдвигала список (автор, 09.11.2026; Д2)
+                if (selection.isActive) SelectionBottomBar(
+                    count = selection.count,
+                    onClose = { selection.clear() },
+                    onSelectAll = { selection.selectAll(shown.map { threadKey(it) }) },
+                    // В списке — «В архив», в архиве — «Вернуть из архива»
+                    onArchive = if (showArchive) null else {
+                        {
+                            vm.archiveSms(selectedThreads().associate { it.address to it.last.date })
+                            selection.clear()
+                        }
+                    },
+                    onUnarchive = if (!showArchive) null else {
+                        {
+                            vm.unarchiveSms(selectedThreads().map { it.address })
+                            selection.clear()
+                        }
+                    },
+                    onDelete = {
+                        val chosen = selectedThreads()
                         selection.clear()
+                        deleteThreads(chosen)
                     }
-                },
-                onUnarchive = if (!showArchive) null else {
-                    {
-                        vm.unarchiveSms(selectedThreads().map { it.address })
-                        selection.clear()
+                )
+                // Новое сообщение: поле «Кому» на месте панели, над клавиатурой
+                else if (composeNew) NewMessageBar(
+                    value = composeQuery,
+                    onValueChange = { composeQuery = it },
+                    canGo = NewMessage.target(composeQuery, composeMatches) != null,
+                    onGo = { NewMessage.target(composeQuery, composeMatches)?.let(pickRecipient) },
+                    onClose = cancelCompose
+                )
+                // В архиве панели разделов нет: из него возвращаются стрелкой
+                else if (!showArchive) ListPanel(
+                    section = MainSection.MESSAGES,
+                    // «Написать» — в центре панели (2.1.3). Без роли SMS пишут
+                    // в приложении SMS человека — открываем его
+                    center = PanelCenter(OgnelissIcons.Edit, R.string.messages_new, R.string.bar_center_write) {
+                        if (state.isDefaultSms) composeNew = true
+                        else com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context)
+                    },
+                    onOpenSection = onOpenSection,
+                    // Открыта папка — метка на «Меню», как у фильтра журнала и контактов (2.9.36)
+                    filterActive = folder != SmsFolder.ALL,
+                    onDialpad = onOpenDialpad,
+                    searching = searching,
+                    searchQuery = query,
+                    searchHint = stringResource(R.string.messages_search_hint),
+                    onSearchChange = { query = it },
+                    onCloseSearch = { searching = false; query = "" },
+                    onMenu = { menuOpen = true },
+                    onSwipeRight = if (swipeNav) { { onOpenSection(MainSection.JOURNAL) } } else null,
+                    onSwipeLeft = if (swipeNav) { { onOpenSection(MainSection.CONTACTS) } } else null,
+                    menuContent = {
+                        // Пункты — как у журнала и контактов, тем же окном (OverflowMenu)
+                        val pinContext = androidx.compose.ui.platform.LocalContext.current
+                        val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
+                            { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.MESSAGES) }
+                        } else null
+                        OverflowMenu(
+                            expanded = menuOpen,
+                            onDismiss = { menuOpen = false },
+                            settings = settings,
+                            // «Мой контакт» — как в журнале и контактах (2.4.0): плитки одни во всех разделах
+                            ownNumber = ownContact.number,
+                            ownPhotoUri = ownContact.photoUri,
+                            onOwnNumber = { menuOpen = false; ownContact.open() },
+                            onThemeToggle = {
+                                vm.setChoice(
+                                    "theme",
+                                    if (settings.theme == ThemeMode.DARK) ThemeMode.LIGHT.name else ThemeMode.DARK.name
+                                )
+                                menuOpen = false
+                            },
+                            onSettings = { menuOpen = false; onOpenSettings() },
+                            onFakeCall = { menuOpen = false; onFakeCall() },
+                            onNotes = { menuOpen = false; onOpenNotes() },
+                            onReminders = { menuOpen = false; onOpenReminders() },
+                            // 2.9.2: «Контакты» строкой меню, если их убрали с панели
+                            onContacts = { menuOpen = false; onOpenSection(MainSection.CONTACTS) },
+                            onHelp = { menuOpen = false; onOpenHelp() },
+                            // 2.1.0: значок «SMS» со счётчиком на главный экран (SectionWidgets)
+                            onPinToHome = pinToHome,
+                            /*
+                             * Папки — шторкой «Фильтры» у поиска (2.9.36; были «Папками» меню
+                             * с 2.2.0), «Архив» — строкой «Инструментов» (2.8.7 — последней папкой).
+                             * Без роли SMS списка нет — нет ни фильтров, ни архива.
+                             */
+                            onArchive = if (state.isDefaultSms) {
+                                { menuOpen = false; selection.clear(); showArchive = true }
+                            } else null,
+                            onFilters = if (state.isDefaultSms) { { menuOpen = false; foldersOpen = true } } else null,
+                            filtersCount = if (folder != SmsFolder.ALL) 1 else 0,
+                            onSearch = if (state.isDefaultSms) { { menuOpen = false; searching = true } } else null
+                        )
                     }
-                },
-                onDelete = {
-                    val chosen = selectedThreads()
-                    selection.clear()
-                    deleteThreads(chosen)
-                }
-            )
-            // Новое сообщение: поле «Кому» на месте панели, над клавиатурой
-            else if (composeNew) NewMessageBar(
-                value = composeQuery,
-                onValueChange = { composeQuery = it },
-                canGo = NewMessage.target(composeQuery, composeMatches) != null,
-                onGo = { NewMessage.target(composeQuery, composeMatches)?.let(pickRecipient) },
-                onClose = cancelCompose
-            )
-            // В архиве панели разделов нет: из него возвращаются стрелкой
-            else if (!showArchive) ListPanel(
-                section = MainSection.MESSAGES,
-                // «Написать» — в центре панели (2.1.3). Без роли SMS пишут
-                // в приложении SMS человека — открываем его
-                center = PanelCenter(OgnelissIcons.Edit, R.string.messages_new, R.string.bar_center_write) {
-                    if (state.isDefaultSms) composeNew = true
-                    else com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context)
-                },
-                onOpenSection = onOpenSection,
-                // Открыта папка — метка на «Меню», как у фильтра журнала и контактов (2.9.36)
-                filterActive = folder != SmsFolder.ALL,
-                onDialpad = onOpenDialpad,
-                searching = searching,
-                searchQuery = query,
-                searchHint = stringResource(R.string.messages_search_hint),
-                onSearchChange = { query = it },
-                onCloseSearch = { searching = false; query = "" },
-                onMenu = { menuOpen = true },
-                onSwipeRight = if (swipeNav) { { onOpenSection(MainSection.JOURNAL) } } else null,
-                onSwipeLeft = if (swipeNav) { { onOpenSection(MainSection.CONTACTS) } } else null,
-                menuContent = {
-                    // Пункты — как у журнала и контактов, тем же окном (OverflowMenu)
-                    val pinContext = androidx.compose.ui.platform.LocalContext.current
-                    val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
-                        { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.MESSAGES) }
-                    } else null
-                    OverflowMenu(
-                        expanded = menuOpen,
-                        onDismiss = { menuOpen = false },
-                        settings = settings,
-                        // «Мой контакт» — как в журнале и контактах (2.4.0): плитки одни во всех разделах
-                        ownNumber = ownContact.number,
-                        ownPhotoUri = ownContact.photoUri,
-                        onOwnNumber = { menuOpen = false; ownContact.open() },
-                        onThemeToggle = {
-                            vm.setChoice(
-                                "theme",
-                                if (settings.theme == ThemeMode.DARK) ThemeMode.LIGHT.name else ThemeMode.DARK.name
-                            )
-                            menuOpen = false
-                        },
-                        onSettings = { menuOpen = false; onOpenSettings() },
-                        onFakeCall = { menuOpen = false; onFakeCall() },
-                        onNotes = { menuOpen = false; onOpenNotes() },
-                        onReminders = { menuOpen = false; onOpenReminders() },
-                        // 2.9.2: «Контакты» строкой меню, если их убрали с панели
-                        onContacts = { menuOpen = false; onOpenSection(MainSection.CONTACTS) },
-                        onHelp = { menuOpen = false; onOpenHelp() },
-                        // 2.1.0: значок «SMS» со счётчиком на главный экран (SectionWidgets)
-                        onPinToHome = pinToHome,
-                        /*
-                         * Папки — шторкой «Фильтры» у поиска (2.9.36; были «Папками» меню
-                         * с 2.2.0), «Архив» — строкой «Инструментов» (2.8.7 — последней папкой).
-                         * Без роли SMS списка нет — нет ни фильтров, ни архива.
-                         */
-                        onArchive = if (state.isDefaultSms) {
-                            { menuOpen = false; selection.clear(); showArchive = true }
-                        } else null,
-                        onFilters = if (state.isDefaultSms) { { menuOpen = false; foldersOpen = true } } else null,
-                        filtersCount = if (folder != SmsFolder.ALL) 1 else 0,
-                        onSearch = if (state.isDefaultSms) { { menuOpen = false; searching = true } } else null
-                    )
-                }
-            )
+                )
+            }
         }
     ) { pad ->
         if (composeNew) {
@@ -674,7 +682,10 @@ fun MessagesScreen(
                 )
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(pad)) {
+            // Снизу — без поля: лента уходит под остров панели и берёт его высоту
+            // внутренним отступом (PanelIsland.kt, 13.12.2026)
+            val clearance = pad.calculateBottomPadding()
+            Column(Modifier.fillMaxSize().padding(pad.withoutBottom())) {
                 /*
                  * Полоса сверху (2.1.0) — только критичное, что исправит лишь
                  * человек (SmsHealth): уведомления о SMS выключены, автозапуск
@@ -698,7 +709,7 @@ fun MessagesScreen(
                         }
                     }
                 }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().panelBackdropSource(panelBackdrop)) {
                 /*
                  * Три состояния: нет роли SMS — приложение SMS человека и роль
                  * по просьбе; роль есть, переписок нет — значок и строка по центру
@@ -706,18 +717,21 @@ fun MessagesScreen(
                  * чтение — пусто, без мигания «сообщений нет».
                  */
                 if (!state.isDefaultSms && !state.loading) {
-                    CompanionBlock(
-                        companion = state.companion,
-                        onOpenCompanion = { com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context) },
-                        onUseHere = requestRole
-                    )
+                    Box(Modifier.padding(bottom = clearance)) {
+                        CompanionBlock(
+                            companion = state.companion,
+                            onOpenCompanion = { com.ogneliss.dialer.sms.SmsRole.openCompanionApp(context) },
+                            onUseHere = requestRole
+                        )
+                    }
                 } else if (folder == SmsFolder.STARRED && !showArchive && query.isBlank()) {
                     // Избранное (2.2.0): не переписки, а отмеченные сообщения
                     StarredList(
                         starred = state.starred,
                         titleOf = { address -> contactOf(address)?.displayName ?: PhoneFormatter.format(address) },
                         onOpen = { e -> onOpenMessage(e.address, e.msgKey) },
-                        onUnstar = { e -> messagesVm.unstar(e.msgKey) }
+                        onUnstar = { e -> messagesVm.unstar(e.msgKey) },
+                        bottomPadding = clearance
                     )
                 } else if (shown.isEmpty() && shownGroups.isEmpty() && state.found.isEmpty() && !state.loading &&
                     (showArchive || archivedThreads.isEmpty() || query.isNotBlank() || inFolder != null)
@@ -725,7 +739,7 @@ fun MessagesScreen(
                     // Пустой общий список при непустом архиве — не «пусто»: сверху строка «Архив · N»
                     // Пустая папка — без надписи (тихий интерфейс): вкладки внизу и так говорят, где человек
                     if (query.isBlank() && inFolder == null) {
-                        MessagesEmpty(archive = showArchive)
+                        Box(Modifier.padding(bottom = clearance)) { MessagesEmpty(archive = showArchive) }
                     }
                 } else {
                     @Composable
@@ -872,13 +886,14 @@ fun MessagesScreen(
 
                     LazyColumn(
                         // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
-                        Modifier.fillMaxSize().trackTouch(touchAnchor).scrollEdgeFade(listState)
+                        // Снизу тени нет: лента уходит под остров (PanelIsland)
+                        Modifier.fillMaxSize().trackTouch(touchAnchor).scrollEdgeFade(listState, bottomEdge = false)
                             // Выбор протягиванием по кружкам (2.1.3, DragSelect)
                             .dragSelect(selection, listState) { key ->
                                 (key as? String)?.removePrefix("pin_")?.takeIf { it.startsWith("thread:") }
                             },
                         state = listState,
-                        contentPadding = PaddingValues(top = Space.xs, bottom = Space.l)
+                        contentPadding = PaddingValues(top = Space.xs, bottom = clearance + Space.l)
                     ) {
                         // «Архив · N» — первой строкой, только когда архив не пуст (2.1.0)
                         if (!showArchive && !selection.isActive && query.isBlank() && inFolder == null && archivedThreads.isNotEmpty()) {

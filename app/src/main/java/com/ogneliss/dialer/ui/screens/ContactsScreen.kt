@@ -44,6 +44,10 @@ import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.data.ContactFilter
 import com.ogneliss.dialer.ui.components.ContactsBottomBar
 import com.ogneliss.dialer.ui.components.ListPanel
+import com.ogneliss.dialer.ui.components.WithPanelBackdrop
+import com.ogneliss.dialer.ui.components.panelBackdropSource
+import com.ogneliss.dialer.ui.components.rememberPanelBackdrop
+import com.ogneliss.dialer.ui.components.withoutBottom
 import com.ogneliss.dialer.ui.components.MainSection
 import com.ogneliss.dialer.settings.ThemeMode
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -536,6 +540,8 @@ fun ContactsScreen(
     }
 
 
+    // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
+    val panelBackdrop = rememberPanelBackdrop()
     Scaffold(
         // Под карточками долгого нажатия экран размывается (1.5.7)
         // Размытие под карточками — в корне (RootScreen.kt, LocalCardsBlur, 1.8.0)
@@ -628,90 +634,95 @@ fun ContactsScreen(
          * и точка входа в поиск должна быть там же.
          */
         bottomBar = {
-            if (pickForPinning) {
-                // Режим выбора — прежняя панель: поле «Имя» на виду
-                ContactsBottomBar(
-                    // Фильтры в шторке: фишки занимали две строки экрана
-                    onFilters = { contactFiltersOpen = true },
-                    onSwipeToCalls = null,
-                    onSwipeToNotes = null,
-                    query = search,
-                    onQueryChange = { search = it },
-                    filter = contactFilter,
-                    onFilterChange = { contactFilter = it }
-                )
-            } else {
-                // Та же панель, что у журнала (1.6.0): разбор в ListPanel
-                // 2.1.0: вправо — соседний раздел «SMS» (карусель журнал → SMS → контакты)
-                val toJournal: () -> Unit = { onOpenSection(MainSection.MESSAGES) }
-                ListPanel(
-                    section = MainSection.CONTACTS,
-                    // «Создать контакт» — в центре панели (2.1.3, PanelCenter)
-                    center = com.ogneliss.dialer.ui.components.PanelCenter(
-                        OgnelissIcons.PersonAdd, R.string.action_create_contact, R.string.bar_center_create
-                    ) { vm.createContact("") },
-                    onOpenSection = onOpenSection,
-                    filterActive = contactFilter != ContactFilter.ALL || booksHidden > 0,
-                    onDialpad = onOpenDialpad,
-                    searching = searching,
-                    searchQuery = search,
-                    searchHint = stringResource(R.string.contacts_search_hint),
-                    onSearchChange = { search = it },
-                    onCloseSearch = closeSearch,
-                    // 2.6.0: поиск всегда на виду, над кнопками (форум; разбор у PanelSearchButton)
-                    onOpenSearch = { searching = true },
-                    searchButtonLabel = stringResource(R.string.speed_dial_search),
-                    onMenu = { menuOpen = true },
-                    // Перелистывание по панели (настройка): вправо — SMS (2.1.0),
-                    // влево — заметки, как раньше
-                    onSwipeRight = if (settings[SwitchSetting.PANEL_SWIPE_NAV]) toJournal else null,
-                    onSwipeLeft = if (settings[SwitchSetting.PANEL_SWIPE_NAV]) onOpenNotes else null,
-                    menuContent = {
-                        val pinContext = androidx.compose.ui.platform.LocalContext.current
-                        val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
-                            { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.CONTACTS) }
-                        } else null
-                        OverflowMenu(
-                            expanded = menuOpen,
-                            onDismiss = { menuOpen = false },
-                            settings = settings,
-                            // «Мой контакт» — как в журнале и SMS (2.4.0): плитки одни во всех разделах
-                            ownNumber = ownContact.number,
-                            ownPhotoUri = ownContact.photoUri,
-                            onOwnNumber = { menuOpen = false; ownContact.open() },
-                            onThemeToggle = {
-                                vm.setChoice(
-                                    "theme",
-                                    if (settings.theme == ThemeMode.DARK) ThemeMode.LIGHT.name
-                                    else ThemeMode.DARK.name
-                                )
-                                menuOpen = false
-                            },
-                            onSettings = { menuOpen = false; onOpenSettings() },
-                            onFakeCall = { menuOpen = false; onFakeCall() },
-                            onNotes = { menuOpen = false; onOpenNotes() },
-                            onReminders = { menuOpen = false; onOpenReminders() },
-                            // 2.9.2: «SMS» строкой меню, если её убрали с панели
-                            onMessages = { menuOpen = false; onOpenSection(MainSection.MESSAGES) },
-                            onHelp = { menuOpen = false; onOpenHelp() },
-                            /*
-                             * Отборы — кнопкой «Фильтры» у поиска (2.9.36). Были «Папками» меню
-                             * (2.2.2–2.9.35) — те же варианты, что в шторке ContactFilterSheet; автор,
-                             * 06.12.2026: «уберём раздел „Папки“ — они полностью дублируют фильтры».
-                             */
-                            onFilters = { menuOpen = false; contactFiltersOpen = true },
-                            // Отбор и скрытые книги — по условию, как число условий у журнала
-                            filtersCount = (if (contactFilter != ContactFilter.ALL) 1 else 0) + booksHidden,
-                            onSearch = { menuOpen = false; searching = true },
-                            // 2.1.0: значок «Контакты» на главный экран (SectionWidgets)
-                            onPinToHome = pinToHome
-                        )
-                    }
-                )
+            WithPanelBackdrop(panelBackdrop) {
+                if (pickForPinning) {
+                    // Режим выбора — прежняя панель: поле «Имя» на виду
+                    ContactsBottomBar(
+                        // Фильтры в шторке: фишки занимали две строки экрана
+                        onFilters = { contactFiltersOpen = true },
+                        onSwipeToCalls = null,
+                        onSwipeToNotes = null,
+                        query = search,
+                        onQueryChange = { search = it },
+                        filter = contactFilter,
+                        onFilterChange = { contactFilter = it }
+                    )
+                } else {
+                    // Та же панель, что у журнала (1.6.0): разбор в ListPanel
+                    // 2.1.0: вправо — соседний раздел «SMS» (карусель журнал → SMS → контакты)
+                    val toJournal: () -> Unit = { onOpenSection(MainSection.MESSAGES) }
+                    ListPanel(
+                        section = MainSection.CONTACTS,
+                        // «Создать контакт» — в центре панели (2.1.3, PanelCenter)
+                        center = com.ogneliss.dialer.ui.components.PanelCenter(
+                            OgnelissIcons.PersonAdd, R.string.action_create_contact, R.string.bar_center_create
+                        ) { vm.createContact("") },
+                        onOpenSection = onOpenSection,
+                        filterActive = contactFilter != ContactFilter.ALL || booksHidden > 0,
+                        onDialpad = onOpenDialpad,
+                        searching = searching,
+                        searchQuery = search,
+                        searchHint = stringResource(R.string.contacts_search_hint),
+                        onSearchChange = { search = it },
+                        onCloseSearch = closeSearch,
+                        // 2.6.0: поиск всегда на виду, над кнопками (форум; разбор у PanelSearchButton)
+                        onOpenSearch = { searching = true },
+                        searchButtonLabel = stringResource(R.string.speed_dial_search),
+                        onMenu = { menuOpen = true },
+                        // Перелистывание по панели (настройка): вправо — SMS (2.1.0),
+                        // влево — заметки, как раньше
+                        onSwipeRight = if (settings[SwitchSetting.PANEL_SWIPE_NAV]) toJournal else null,
+                        onSwipeLeft = if (settings[SwitchSetting.PANEL_SWIPE_NAV]) onOpenNotes else null,
+                        menuContent = {
+                            val pinContext = androidx.compose.ui.platform.LocalContext.current
+                            val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
+                                { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.CONTACTS) }
+                            } else null
+                            OverflowMenu(
+                                expanded = menuOpen,
+                                onDismiss = { menuOpen = false },
+                                settings = settings,
+                                // «Мой контакт» — как в журнале и SMS (2.4.0): плитки одни во всех разделах
+                                ownNumber = ownContact.number,
+                                ownPhotoUri = ownContact.photoUri,
+                                onOwnNumber = { menuOpen = false; ownContact.open() },
+                                onThemeToggle = {
+                                    vm.setChoice(
+                                        "theme",
+                                        if (settings.theme == ThemeMode.DARK) ThemeMode.LIGHT.name
+                                        else ThemeMode.DARK.name
+                                    )
+                                    menuOpen = false
+                                },
+                                onSettings = { menuOpen = false; onOpenSettings() },
+                                onFakeCall = { menuOpen = false; onFakeCall() },
+                                onNotes = { menuOpen = false; onOpenNotes() },
+                                onReminders = { menuOpen = false; onOpenReminders() },
+                                // 2.9.2: «SMS» строкой меню, если её убрали с панели
+                                onMessages = { menuOpen = false; onOpenSection(MainSection.MESSAGES) },
+                                onHelp = { menuOpen = false; onOpenHelp() },
+                                /*
+                                 * Отборы — кнопкой «Фильтры» у поиска (2.9.36). Были «Папками» меню
+                                 * (2.2.2–2.9.35) — те же варианты, что в шторке ContactFilterSheet; автор,
+                                 * 06.12.2026: «уберём раздел „Папки“ — они полностью дублируют фильтры».
+                                 */
+                                onFilters = { menuOpen = false; contactFiltersOpen = true },
+                                // Отбор и скрытые книги — по условию, как число условий у журнала
+                                filtersCount = (if (contactFilter != ContactFilter.ALL) 1 else 0) + booksHidden,
+                                onSearch = { menuOpen = false; searching = true },
+                                // 2.1.0: значок «Контакты» на главный экран (SectionWidgets)
+                                onPinToHome = pinToHome
+                            )
+                        }
+                    )
+                }
             }
         }
     ) { pad ->
-        Column(Modifier.padding(pad)) {
+        // Снизу — без поля: лента уходит под остров панели и берёт его высоту
+        // внутренним отступом (PanelIsland.kt, 13.12.2026)
+        val clearance = pad.calculateBottomPadding()
+        Column(Modifier.padding(pad.withoutBottom())) {
             /*
              * ВКЛАДОК БОЛЬШЕ НЕТ.
              *
@@ -788,7 +799,9 @@ fun ContactsScreen(
                         else -> EmptyReason.NoContacts
                     },
                     // Кнопка есть только у «нет доступа» (разбор у requestContacts)
-                    onAction = requestContacts
+                    onAction = requestContacts,
+                    // По центру над островом, а не под ним
+                    modifier = Modifier.padding(bottom = clearance)
                 )
                 return@Column
             }
@@ -799,9 +812,9 @@ fun ContactsScreen(
              * не показываем. Название фильтра говорит, что отобрано.
              */
 
-            Box(Modifier.fillMaxSize().trackTouch(touchAnchor)) {
-            // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
-            LazyColumn(state = listState, modifier = Modifier.scrollEdgeFade(listState)) {
+            Box(Modifier.fillMaxSize().trackTouch(touchAnchor).panelBackdropSource(panelBackdrop)) {
+            // Тень у края прокрутки (2.1.2, Д7 — как в Mail); снизу её нет — там остров
+            LazyColumn(state = listState, modifier = Modifier.scrollEdgeFade(listState, bottomEdge = false)) {
 
                 /*
                  * ПОИСК (2.5.0 — пилюлей вверху списка, форум: «нужно поле поиска
@@ -824,9 +837,9 @@ fun ContactsScreen(
 
                 letterSections(env)
                 // Под кнопкой псевдозвонка — запас, чтобы последняя строка
-                // выходила из-под неё (1.5.7, снимок автора)
+                // выходила из-под неё (1.5.7, снимок автора); с 13.12.2026 — и из-под острова
                 item {
-                    Spacer(Modifier.height(if (settings[SwitchSetting.FAKE_CALL_BUTTON]) FAB_CLEARANCE else Space.xxl))
+                    Spacer(Modifier.height(clearance + if (settings[SwitchSetting.FAKE_CALL_BUTTON]) FAB_CLEARANCE else Space.xxl))
                 }
             }
             /*
@@ -850,10 +863,10 @@ fun ContactsScreen(
                 labelForKey = letterOf,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    // Ниже — кнопка псевдозвонка: бегунок до неё не доходит
+                    // Ниже — остров и кнопка псевдозвонка: бегунок до них не доходит
                     .padding(
                         top = Space.s,
-                        bottom = if (settings[SwitchSetting.FAKE_CALL_BUTTON]) FAB_CLEARANCE else Space.s
+                        bottom = clearance + if (settings[SwitchSetting.FAKE_CALL_BUTTON]) FAB_CLEARANCE else Space.s
                     )
             )
             // «Наверх» — при прокрутке вверх далеко от начала (1.5.7);

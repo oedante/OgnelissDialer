@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -18,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -105,13 +103,13 @@ fun SelectionBottomBar(
     onDelete: () -> Unit
 ) {
     val countText = pluralStringResource(R.plurals.selected_count, count, count)
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    // Остров над лентой, как нижняя панель разделов (PanelIsland.kt, 13.12.2026):
+    // было — полоса во всю ширину с линией сверху
+    PanelIsland {
         Column(Modifier.fillMaxWidth()) {
-            OgnelissDivider()
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
                     .heightIn(min = 64.dp)
                     .padding(horizontal = Space.xs),
                 verticalAlignment = Alignment.CenterVertically

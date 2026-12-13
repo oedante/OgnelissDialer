@@ -27,8 +27,12 @@ import androidx.compose.ui.unit.dp
  *
  * [reverse] — список снизу вверх (reverseLayout, переписка SMS, 2.9.0): там
  * «назад» — вниз, к новым, а «вперёд» — вверх, к старым; края меняются местами.
+ *
+ * [bottomEdge] = false — без тени снизу (13.12.2026): лента уходит под остров
+ * нижней панели (PanelIsland) и видна сквозь него — тень у нижнего края
+ * экрана легла бы полосой под островом.
  */
-fun Modifier.scrollEdgeFade(state: LazyListState, reverse: Boolean = false): Modifier = composed {
+fun Modifier.scrollEdgeFade(state: LazyListState, reverse: Boolean = false, bottomEdge: Boolean = true): Modifier = composed {
     val shade = edgeShade()
     val before by remember(state, reverse) {
         derivedStateOf { if (reverse) state.canScrollForward else state.canScrollBackward }
@@ -49,7 +53,7 @@ fun Modifier.scrollEdgeFade(state: LazyListState, reverse: Boolean = false): Mod
                 alpha = topAlpha
             )
         }
-        if (bottomAlpha > 0f) {
+        if (bottomEdge && bottomAlpha > 0f) {
             drawRect(
                 Brush.verticalGradient(listOf(Color.Transparent, shade), startY = size.height - h, endY = size.height),
                 topLeft = Offset(0f, size.height - h),

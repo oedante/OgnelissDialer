@@ -138,7 +138,7 @@ dialKeyHeight      = 72.dp   клавиша набора (настраивает
 пятно, и скруглённый квадрат спорил с круглыми кнопками управления.
 В списках аватар остаётся `shapes.extraLarge`: он стоит в ряду
 прямоугольных карточек, и круг выбивался бы уже он.
-| Нижняя панель | `OgnelissShapeTokens.bottomPanel` (28 dp сверху) |
+| Нижняя панель | остров `PanelIsland`: `shapes.extraLarge` (28 dp, все углы; с 13.12.2026); экраны вызова — `OgnelissShapeTokens.bottomPanel` (0 dp) |
 | Клавиша набора | `OgnelissShapeTokens.dialKey` (20 dp) |
 | Главная кнопка вызова | полное скругление |
 

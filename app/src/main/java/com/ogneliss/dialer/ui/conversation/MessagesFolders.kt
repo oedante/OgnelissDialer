@@ -3,6 +3,7 @@ package com.ogneliss.dialer.ui.conversation
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.db.StarredSmsEntity
 import com.ogneliss.dialer.sms.Message
@@ -92,11 +95,13 @@ internal fun StarredList(
     starred: List<StarredSmsEntity>,
     titleOf: (String) -> String,
     onOpen: (StarredSmsEntity) -> Unit,
-    onUnstar: (StarredSmsEntity) -> Unit
+    onUnstar: (StarredSmsEntity) -> Unit,
+    /** Отступ снизу — под остров нижней панели: список уходит под него (PanelIsland). */
+    bottomPadding: Dp = 0.dp
 ) {
     val context = LocalContext.current
     // Пусто — пустой список без надписи (тихий интерфейс): вкладка и так подписана
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPadding)) {
         items(starred, key = { it.msgKey }) { e ->
             // Дата полностью: избранное хранится долго, «вчера» здесь ни о чём не скажет
             val date = remember(e.date) {

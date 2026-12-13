@@ -42,9 +42,14 @@ import com.ogneliss.dialer.ui.components.EmptyReason
 import com.ogneliss.dialer.ui.components.CallLogSkeleton
 import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.components.ScreenScaffold
+import com.ogneliss.dialer.ui.components.WithPanelBackdrop
+import com.ogneliss.dialer.ui.components.panelBackdropSource
+import com.ogneliss.dialer.ui.components.rememberPanelBackdrop
+import com.ogneliss.dialer.ui.components.withoutBottom
 import com.ogneliss.dialer.ui.components.ListPanel
 import com.ogneliss.dialer.ui.components.PanelCenter
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import com.ogneliss.dialer.ui.components.MainSection
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import androidx.activity.compose.BackHandler
@@ -202,6 +207,8 @@ internal fun NotesScreen(
      * такой же раздел, как контакты: шапка раздела с «⋮» («Меню»), внизу —
      * постоянное поле поиска над кнопками панели и «Меню» с переходами.
      */
+    // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
+    val panelBackdrop = rememberPanelBackdrop()
     ScreenScaffold(
         title = stringResource(R.string.nav_notes),
         onBack = {},
@@ -212,33 +219,35 @@ internal fun NotesScreen(
             }
         },
         bottomBar = {
-            val hint = stringResource(R.string.notes_search_hint)
-            if (pick.open) NumberPickBar(pick, pickMatches, R.string.notes_new, onPicked)
-            else ListPanel(
-                section = MainSection.NOTES,
-                // 2.9.11: в центре — «Создать» (новая заметка), а не клавиатура набора
-                center = PanelCenter(OgnelissIcons.EditNote, R.string.notes_new, R.string.bar_center_create) {
-                    closeSearch()
-                    pick.start()
-                },
-                onOpenSection = links.onOpenSection,
-                filterActive = false,
-                onDialpad = links.onOpenDialpad,
-                searching = searching,
-                searchQuery = search,
-                searchHint = hint,
-                onSearchChange = { search = it },
-                onCloseSearch = closeSearch,
-                onMenu = { menuOpen = true },
-                // Влево — следующий раздел (напоминания), вправо — предыдущий, как в контактах
-                onSwipeLeft = onSwipeNext,
-                onSwipeRight = onSwipePrevious,
-                onOpenSearch = { searching = true },
-                searchButtonLabel = hint,
-                menuContent = {
-                    SectionMenu(vm, menuOpen, { menuOpen = false }, links, MainSection.NOTES, onSearch = { searching = true })
-                }
-            )
+            WithPanelBackdrop(panelBackdrop) {
+                val hint = stringResource(R.string.notes_search_hint)
+                if (pick.open) NumberPickBar(pick, pickMatches, R.string.notes_new, onPicked)
+                else ListPanel(
+                    section = MainSection.NOTES,
+                    // 2.9.11: в центре — «Создать» (новая заметка), а не клавиатура набора
+                    center = PanelCenter(OgnelissIcons.EditNote, R.string.notes_new, R.string.bar_center_create) {
+                        closeSearch()
+                        pick.start()
+                    },
+                    onOpenSection = links.onOpenSection,
+                    filterActive = false,
+                    onDialpad = links.onOpenDialpad,
+                    searching = searching,
+                    searchQuery = search,
+                    searchHint = hint,
+                    onSearchChange = { search = it },
+                    onCloseSearch = closeSearch,
+                    onMenu = { menuOpen = true },
+                    // Влево — следующий раздел (напоминания), вправо — предыдущий, как в контактах
+                    onSwipeLeft = onSwipeNext,
+                    onSwipeRight = onSwipePrevious,
+                    onOpenSearch = { searching = true },
+                    searchButtonLabel = hint,
+                    menuContent = {
+                        SectionMenu(vm, menuOpen, { menuOpen = false }, links, MainSection.NOTES, onSearch = { searching = true })
+                    }
+                )
+            }
         }
     ) { padding ->
         if (pick.open) {
@@ -302,10 +311,14 @@ internal fun NotesScreen(
         // в портрете получала строки на всю ширину: разбор в WindowLayout
         val landscape = LocalWindowLayout.current.isWide
 
+        // Снизу — без поля: лента уходит под остров панели (PanelIsland.kt, 13.12.2026)
+        // и поднимает последнюю строку над ним внутренним отступом
         LazyColumn(
             Modifier
-                .padding(padding)
-                .then(if (landscape) Modifier.widthIn(max = 560.dp) else Modifier)
+                .padding(padding.withoutBottom())
+                .panelBackdropSource(panelBackdrop)
+                .then(if (landscape) Modifier.widthIn(max = 560.dp) else Modifier),
+            contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + Space.l)
         ) {
             grouped.forEach { (letter, rows) ->
                 item(key = "letter-$letter") {

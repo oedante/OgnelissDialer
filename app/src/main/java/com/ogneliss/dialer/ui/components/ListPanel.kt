@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -22,13 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.theme.Dimens
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
-import com.ogneliss.dialer.ui.theme.PanelColors
-import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
 import com.ogneliss.dialer.ui.theme.Space
 
 /**
@@ -100,18 +95,9 @@ internal fun ListPanel(
             menuContent = menuContent
         )
         if (!searching && onOpenSearch == null) return
-        Surface(
-            color = PanelColors.panel(),
-            tonalElevation = 0.dp,
-            modifier = Modifier.panelTopLine(com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.divider)
-        ) {
-            PanelReachesNavBar()
-            Column(
-                Modifier
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .padding(vertical = Space.s)
-            ) {
+        // Остров над лентой, как и панель внизу (PanelIsland.kt)
+        PanelIsland {
+            Column(Modifier.padding(vertical = Space.s)) {
                 if (searching) {
                     PanelSearchRow(value = searchQuery, onValueChange = onSearchChange, hint = searchHint, onClose = onCloseSearch)
                 } else if (onOpenSearch != null) {
@@ -125,24 +111,16 @@ internal fun ListPanel(
         }
         return
     }
-    Surface(
-        // Цвет, форма и край — как у панели журнала (BottomControlPanel);
-        // 1.7.0: без тени, край — линия (panelTopLine)
-        color = PanelColors.panel(),
-        tonalElevation = 0.dp,
-        shape = OgnelissShapeTokens.bottomPanel,
-        modifier = Modifier.panelTopLine(com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.divider).panelSwipeNavigation(
+    // Остров над лентой, как у журнала (PanelIsland.kt, 13.12.2026): было —
+    // плоская полоса во всю ширину с линией сверху (1.7.0)
+    PanelIsland(
+        Modifier.panelSwipeNavigation(
             enabled = !searching && (onSwipeRight != null || onSwipeLeft != null),
             onSwipeLeft = onSwipeLeft,
             onSwipeRight = onSwipeRight
         )
     ) {
-        PanelReachesNavBar()
-        Column(
-            Modifier
-                .navigationBarsPadding()
-                .imePadding()
-        ) {
+        Column {
             // С постоянным полем поиска место под полоску не нужно: панель
             // и так выше, а поле само отделяет кнопки от списка
             Spacer(Modifier.height(if (onOpenSearch != null && !searching) Space.s else FlowUi.bottomPanelHandleHeight))
@@ -190,13 +168,15 @@ internal fun ListPanel(
  *
  * Теперь поле над кнопками нижней панели, у большого пальца, и не
  * прокручивается. Вид — как у поля ввода, в которое оно превращается
- * (PanelSearchRow): белая пилюля на панели, значок поиска, подсказка
- * цветом подсказки. Касание — то же поле с клавиатурой.
+ * (PanelSearchRow): светлая полупрозрачная пилюля на острове (с 13.12.2026,
+ * islandFieldColor), значок поиска, подсказка цветом подсказки. Касание —
+ * то же поле с клавиатурой.
  */
 @Composable
 internal fun PanelSearchButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        color = PanelColors.key(),
+        // Полупрозрачное, как остров под ним (islandFieldColor, 13.12.2026)
+        color = islandFieldColor(),
         shape = OgnelissShapeTokens.dialKey,
         modifier = modifier
             .fillMaxWidth()

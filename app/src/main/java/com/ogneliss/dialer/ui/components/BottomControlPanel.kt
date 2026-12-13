@@ -1,7 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
 import androidx.compose.foundation.shape.CircleShape
-import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
@@ -196,51 +195,23 @@ fun BottomControlPanel(
         if (!expanded && !searching) return
     }
 
-    Surface(
-        // Панель лежит на уровень выше содержимого: видна граница,
-        // и понятно, что список уходит под неё, а не обрывается
-        // Цвет панели общий для четырёх экранов: разбор в PanelColors
-        color = PanelColors.panel(),
-        /*
-         * Жест перелистывания на самой панели.
-         *
-         * Свайп по списку уже занят вызовом и сообщением; добавить
-         * туда ещё и переход значило бы заставить приложение угадывать
-         * намерение по длине жеста — а цена ошибки высока: вместо
-         * перехода уходит звонок.
-         *
-         * Панель не прокручивается, кнопки на ней срабатывают
-         * по нажатию, и горизонтальное движение по ней не означает
-         * больше ничего.
-         */
-        // Край — линия сверху (1.7.0); у панели сбоку края нет
-        modifier = modifier
-            .then(if (side) Modifier else Modifier.panelTopLine(com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.divider))
-            .panelSwipeNavigation(
-            enabled = onSwipeToContacts != null,
-            onSwipeLeft = onSwipeToContacts
-        ),
-        shape = if (side) MaterialTheme.shapes.extraLarge else RoundedCornerShapeTop,
-        /*
-         * Без тонального подъёма (было 3 dp).
-         *
-         * Сама панель от него не менялась: Material подкрашивает только
-         * поверхности цвета surface, а у панели свой цвет. Но подъём
-         * наследуется вложенными Surface — и кнопка «Скрыть клавиатуру»
-         * (FilledTonalIconButton — это Surface) цвета «клавиши» попадала
-         * под подкраску: в светлой теме цвет клавиши — белый, ровно
-         * такой же, как surface. Material принимал её за surface и
-         * подмешивал синеву — кнопка выходила #EAF1FB вместо белого
-         * и почти сливалась с панелью, хотя в коде ей задан белый.
-         * Найдено по пикселям снимка: клавиши #FFFFFF, кнопка #EAF1FB.
-         */
-        tonalElevation = 0.dp,
-        // Тень сверху (1.5.6, как у навигации Ogneliss Mail) с 1.7.0 — 0:
-        // «воздушный» вид, границу держит линия panelTopLine
-        shadowElevation = PANEL_SHADOW
-    ) {
-        // Внизу — полоса под навигацией её цвета (NavBarStrip.kt); сбоку — нет
-        if (!side) PanelReachesNavBar()
+    /*
+     * Жест перелистывания на самой панели.
+     *
+     * Свайп по списку уже занят вызовом и сообщением; добавить
+     * туда ещё и переход значило бы заставить приложение угадывать
+     * намерение по длине жеста — а цена ошибки высока: вместо
+     * перехода уходит звонок.
+     *
+     * Панель не прокручивается, кнопки на ней срабатывают
+     * по нажатию, и горизонтальное движение по ней не означает
+     * больше ничего.
+     */
+    val panelModifier = modifier.panelSwipeNavigation(
+        enabled = onSwipeToContacts != null,
+        onSwipeLeft = onSwipeToContacts
+    )
+    val panelBody: @Composable () -> Unit = {
         Column(
             Modifier
                 .navigationBarsPadding()
@@ -606,11 +577,43 @@ fun BottomControlPanel(
             }
         }
     }
+    /*
+     * ВНИЗУ — ОСТРОВ НАД ЛЕНТОЙ (13.12.2026, PanelIsland.kt): поля по бокам,
+     * скруглённые углы, полупрозрачная подложка, лента видна сбоку и сквозь
+     * него. Было: плоская полоса от края до края с линией сверху (1.7.0).
+     *
+     * СБОКУ (широкое окно с клавиатурой) — прежняя панель рядом со списком:
+     * все углы скруглены, подложка плотная.
+     */
+    if (!side) {
+        PanelIsland(panelModifier) { panelBody() }
+        return
+    }
+    Surface(
+        // Цвет панели общий для всех экранов: разбор в PanelColors
+        color = PanelColors.panel(),
+        modifier = panelModifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        /*
+         * Без тонального подъёма (было 3 dp).
+         *
+         * Сама панель от него не менялась: Material подкрашивает только
+         * поверхности цвета surface, а у панели свой цвет. Но подъём
+         * наследуется вложенными Surface — и кнопка «Скрыть клавиатуру»
+         * (FilledTonalIconButton — это Surface) цвета «клавиши» попадала
+         * под подкраску: в светлой теме цвет клавиши — белый, ровно
+         * такой же, как surface. Material принимал её за surface и
+         * подмешивал синеву — кнопка выходила #EAF1FB вместо белого
+         * и почти сливалась с панелью, хотя в коде ей задан белый.
+         * Найдено по пикселям снимка: клавиши #FFFFFF, кнопка #EAF1FB.
+         */
+        tonalElevation = 0.dp,
+        // Тень (1.5.6, как у навигации Ogneliss Mail) с 1.7.0 — 0: «воздушный» вид
+        shadowElevation = PANEL_SHADOW
+    ) {
+        panelBody()
+    }
 }
-
-
-private val RoundedCornerShapeTop =
-    OgnelissShapeTokens.bottomPanel
 
 
 /**
@@ -995,5 +998,5 @@ private val RAIL_MIN_HEIGHT_WITH_LABELS = 340.dp
 private val FAB_HEIGHT = 56.dp
 private val FAB_ELEVATION = 0.dp
 
-/** Тень нижней панели: 6 dp с 1.5.6, 0 с 1.7.0 — край рисует panelTopLine. */
+/** Тень панели сбоку: 6 dp с 1.5.6, 0 с 1.7.0; внизу с 13.12.2026 — остров с краем-линией (PanelIsland). */
 private val PANEL_SHADOW = 0.dp
