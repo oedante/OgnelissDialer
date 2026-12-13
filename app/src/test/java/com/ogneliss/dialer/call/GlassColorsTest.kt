@@ -70,7 +70,7 @@ class GlassColorsTest {
     fun `входящий — кольцо рождается на каждом такте`() {
         val beat = GlassBeat.of(AmbientMood.INCOMING)!!
         val ages = mutableListOf<Float>()
-        beat.rings(4.5f) { age, _ -> ages += age }
+        beat.rings(4.5f) { _, age, _ -> ages += age }
         // Рождены в 2 и 4 с; родившееся в 0 с уже растаяло (живёт 3,2 с)
         assertEquals(listOf(2.5f, 0.5f), ages)
     }

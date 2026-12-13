@@ -580,7 +580,7 @@ fun ContactsScreen(
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             ) {
                 Icon(
-                    OgnelissIcons.PhoneCallback,
+                    OgnelissIcons.MobileVibrate,
                     contentDescription = stringResource(R.string.fake_call_title)
                 )
             }

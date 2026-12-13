@@ -35,7 +35,7 @@ internal enum class MenuTool(@StringRes val labelRes: Int) {
     val icon: ImageVector
         get() = when (this) {
             OWN_CONTACT -> OgnelissIcons.Person
-            FAKE_CALL -> OgnelissIcons.PhoneCallback
+            FAKE_CALL -> OgnelissIcons.MobileVibrate
             MESSAGES -> MainSection.MESSAGES.icon
             CONTACTS -> MainSection.CONTACTS.icon
             NOTES -> MainSection.NOTES.icon

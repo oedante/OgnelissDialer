@@ -313,7 +313,7 @@ internal fun FakeCallTimeConfirm(
             // Окно то же, что у напоминания; шапка — псевдозвонок (1.8.0)
             displayName = "",
             title = stringResource(R.string.fake_call_title),
-            icon = OgnelissIcons.PhoneCallback,
+            icon = OgnelissIcons.MobileVibrate,
             initialMillis = at,
             onSave = { chosen ->
                 FakeCall.schedule(context, chosen)

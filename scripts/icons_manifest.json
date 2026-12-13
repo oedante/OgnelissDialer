@@ -449,6 +449,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "MobileVibrate": {
+  "symbol": "mobile_vibrate",
+  "filled": false,
+  "autoMirror": false
+ },
  "MoreVert": {
   "symbol": "more_vert",
   "filled": false,
@@ -597,6 +602,11 @@
  "Schedule": {
   "symbol": "schedule",
   "filled": false,
+  "autoMirror": false
+ },
+ "ScheduleFilled": {
+  "symbol": "schedule",
+  "filled": true,
   "autoMirror": false
  },
  "School": {

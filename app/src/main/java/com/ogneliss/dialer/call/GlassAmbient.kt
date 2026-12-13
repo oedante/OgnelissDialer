@@ -8,8 +8,6 @@ import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -81,8 +79,10 @@ import kotlin.math.sin
  *   рассеянными — как свет за матовым стеклом. Середину, где имя и номер,
  *   стекло не закрывает.
  * • Ореол за аватаром — в цвете обоев; на каждом такте разгорается.
- * • Кольца — мягкая цветная полоса с бликом по гребню; рождаются у края
- *   аватара на каждом такте и расходятся к краю экрана, расширяясь и тая.
+ * • Волны — тонкие линии неровного контура, ярче с одной стороны (WaveLines);
+ *   рождаются у края аватара на каждом такте и расходятся к краю экрана,
+ *   теряя форму и тая. Сначала были мягкие полосы правильным кругом —
+ *   владелец: «слишком геометрически ровные… заменим на тонкие линии».
  * • Стеклянный ободок вокруг круглого аватара и мягкая тень под ним —
  *   аватар «лежит» над фоном; ободок вздрагивает в такт.
  * • Зерно 1–2 % — против полос мягких градиентов на 8-битном экране.
@@ -289,18 +289,21 @@ internal fun GlassAmbientBackground(
                         art.pane(canvas, 3, w * (0.07f + 0.010f * sin(t / 9f + 3f)), h * (0.31f + 0.010f * sin(t / 11.5f + 1f)), 0f, fade, rim)
                     }
 
-                    // ── Кольца: рождаются у края аватара на каждом такте ──
+                    // ── Волны — тонкие линии: рождаются у края аватара на каждом такте ──
                     if (pulses != null && fade > 0f) {
-                        val start = portrait?.let { it.radius * GLASS_RING_BIRTH / GLASS_RING_CREST } ?: (w * GLASS_RING_START)
+                        val start = portrait?.let { it.radius * GLASS_RING_BIRTH } ?: (w * GLASS_RING_START)
                         val appear = if (portrait != null) GLASS_RING_APPEAR_PORTRAIT else GLASS_RING_APPEAR
-                        art.tintRing(ring.value.toArgb())
-                        pulses.rings(elapsed) { age, power ->
+                        art.waves.tint(ring.value.toArgb())
+                        pulses.rings(elapsed) { index, age, power ->
                             val p = (age / pulses.lifeS).coerceIn(0f, 1f)
                             val alpha = fade * power * smoothstep(0f, appear, p) * (1f - p).pow(GLASS_RING_FADE)
                             if (alpha >= GLASS_MIN_ALPHA) {
                                 // Вода, а не циркуль: быстро у аватара, медленнее к краю
                                 val eased = 1f - (1f - p).pow(GLASS_RING_EASE)
-                                art.ring(canvas, center, start + w * GLASS_RING_TRAVEL * eased, alpha)
+                                art.waves.wave(
+                                    canvas, center.x, center.y, start + w * GLASS_RING_TRAVEL * eased,
+                                    alpha, p, index * WaveShape.SEED_STEP, t
+                                )
                             }
                         }
                     }
@@ -419,18 +422,18 @@ internal class GlassBeat(
         return power(index) * step(0f, ENV_RISE, age) * (1f - step(ENV_HOLD, ENV_END, age))
     }
 
-    /** Живые кольца к моменту [elapsed]: возраст (с) и сила каждого. */
-    inline fun rings(elapsed: Float, draw: (age: Float, power: Float) -> Unit) {
+    /** Живые волны к моменту [elapsed]: номер такта (своя форма), возраст (с) и сила каждой. */
+    inline fun rings(elapsed: Float, draw: (index: Int, age: Float, power: Float) -> Unit) {
         if (elapsed < 0f) return
         if (periodS.isInfinite()) {
-            if (elapsed < lifeS) draw(elapsed, ringPower(0))
+            if (elapsed < lifeS) draw(0, elapsed, ringPower(0))
             return
         }
         val newest = floor(elapsed / periodS).toInt()
         // Старшее — первым: младшее ложится поверх
         for (index in (newest - MAX_ALIVE + 1).coerceAtLeast(0)..newest) {
             val age = elapsed - index * periodS
-            if (age in 0f..lifeS) draw(age, ringPower(index))
+            if (age in 0f..lifeS) draw(index, age, ringPower(index))
         }
     }
 
@@ -660,49 +663,8 @@ private class GlassArt(private val dark: Boolean, private val dp: Float) {
         canvas.restore()
     }
 
-    // ── Кольца ────────────────────────────────────────────────────────────────
-    /*
-     * Белые профили, цвет — фильтром: полоса (мягкий подъём к гребню на
-     * RING_CREST радиуса и быстрый спад) и блик — узкая светлая линия по гребню.
-     * Толщина — доля радиуса: у аватара кольцо узкое, к краю экрана широкое.
-     */
-    private val band = RadialGradient(
-        0f, 0f, 1f,
-        intArrayOf(0x00FFFFFF, 0x00FFFFFF, white(0.30f), white(0.85f), white(1f), white(0.35f), 0x00FFFFFF),
-        floatArrayOf(0f, 0.74f, 0.83f, 0.89f, GLASS_RING_CREST, 0.96f, 1f),
-        Shader.TileMode.CLAMP
-    )
-    private val sparkle = RadialGradient(
-        0f, 0f, 1f,
-        intArrayOf(0x00FFFFFF, 0x00FFFFFF, white(1f), 0x00FFFFFF, 0x00FFFFFF),
-        floatArrayOf(0f, 0.895f, 0.925f, 0.955f, 1f),
-        Shader.TileMode.CLAMP
-    )
-    private var ringFilter: PorterDuffColorFilter? = null
-    private var ringTint = 0
-    private val sparklePower = if (dark) SPARKLE_DARK else SPARKLE_LIGHT
-
-    fun tintRing(argb: Int) {
-        if (ringFilter == null || ringTint != argb) {
-            ringFilter = PorterDuffColorFilter(argb, PorterDuff.Mode.SRC_IN)
-            ringTint = argb
-        }
-    }
-
-    fun ring(canvas: Canvas, center: Offset, radius: Float, alpha: Float) {
-        matrix.setScale(radius, radius)
-        matrix.postTranslate(center.x, center.y)
-        band.setLocalMatrix(matrix)
-        paint.shader = band
-        paint.colorFilter = ringFilter
-        paint.alpha = (alpha.coerceIn(0f, 1f) * 255f).roundToInt()
-        canvas.drawCircle(center.x, center.y, radius, paint)
-        sparkle.setLocalMatrix(matrix)
-        paint.shader = sparkle
-        paint.colorFilter = null
-        paint.alpha = (alpha * sparklePower).coerceIn(0f, 1f).let { (it * 255f).roundToInt() }
-        canvas.drawCircle(center.x, center.y, radius, paint)
-    }
+    // ── Волны — тонкие линии (2.10.5, разбор — WaveLines) ─────────────────────
+    val waves = WaveLines(dp)
 
     // ── Ободок и тень аватара ─────────────────────────────────────────────────
     private val shadow = RadialGradient(
@@ -805,8 +767,6 @@ private class GlassArt(private val dark: Boolean, private val dp: Float) {
         const val RIM_LIT_DARK = 0.42f
         const val RIM_SHADE_DARK = 0.04f
         const val RIM_BACK_DARK = 0.20f
-        const val SPARKLE_LIGHT = 0.70f
-        const val SPARKLE_DARK = 0.40f
         // Тень аватара: плотность, во сколько раз шире и насколько ниже (доли радиуса)
         const val SHADOW_LIGHT = 0.10f
         const val SHADOW_DARK = 0.28f
@@ -839,9 +799,8 @@ private const val GLASS_HALO_REST = 0.45f
 private const val GLASS_HALO_SWELL = 0.10f
 /** Кромки стекла на такте ярче на 35 %. */
 private const val GLASS_RIM_PULSE = 0.35f
-/** Гребень кольца — доля его радиуса; рождается чуть снаружи края аватара. */
-internal const val GLASS_RING_CREST = 0.925f
-private const val GLASS_RING_BIRTH = 1.04f
+/** Волна рождается чуть снаружи стеклянного ободка (1,12 радиуса аватара). */
+private const val GLASS_RING_BIRTH = 1.15f
 /** Без аватара — от имени: начальный радиус и путь — доли ширины экрана. */
 private const val GLASS_RING_START = 0.14f
 private const val GLASS_RING_TRAVEL = 0.95f

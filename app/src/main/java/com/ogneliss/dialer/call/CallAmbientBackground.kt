@@ -5,8 +5,6 @@ import android.graphics.BitmapShader
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.provider.Settings
@@ -78,12 +76,13 @@ import androidx.compose.ui.unit.dp
  *   и два соседних тона. В светлой теме — пастель (яркость 84–90 %),
  *   в тёмной — глубокие (22–30 %); подписи на любом тоне проходят AA
  *   (PhotoPalette.fitToText, проверяет PhotoPaletteTest);
- * • поля, свечение и волны — градиенты видеокарты (RadialGradient
+ * • поля и свечение — градиенты видеокарты (RadialGradient
  *   с матрицей), а не растянутые картинки: край гладкий при любом размере;
  *   поверх — едва заметное зерно 1–2 %: на 8-битном экране мягкий
  *   градиент иначе идёт полосами;
  * • низ экрана спокойнее — под кнопками фон ближе к цвету страницы;
- * • волны — три, а не четыре, реже и тоньше; искр нет.
+ * • волны — три, а не четыре, реже; искр нет. С 2.10.5 — тонкие линии
+ *   неровного контура (WaveLines), а не полосы правильным овалом.
  *
  * Цвет по-прежнему говорит о состоянии вызова:
  *
@@ -256,7 +255,7 @@ fun CallAmbientBackground(
     )
 
     /*
-     * ВОЛНЫ — расходящиеся от портрета (или имени) кольца С ТОЛЩИНОЙ.
+     * ВОЛНЫ — расходящиеся от портрета (или имени).
      *
      * 1.5.4: вместо линии 1,5 dp — мягкая полоса с градиентом поперёк.
      * 1.5.5 (автор, 18.10: «чтобы волны меняли толщину и становились
@@ -267,8 +266,11 @@ fun CallAmbientBackground(
      * 1.8.4: три волны вместо четырёх и реже — спокойнее; градиенты вместо
      * растянутых картинок — гребень ровный по всей длине.
      *
-     * Толщина — четыре профиля (RING_INNER, RING_CREST); между соседними —
-     * смешение прозрачностью.
+     * 2.10.5 (владелец: «расходящиеся волны… слишком геометрически ровными.
+     * Может откажемся от них или заменим на тонкие линии»): снова линии, но
+     * не циркулем — тонкие, с неровным плывущим контуром и бликом с одной
+     * стороны, по две на волну (WaveLines, общие со «Стеклом и светом»).
+     * Прозрачность — прежняя, ×[RING_LINE_GAIN]: тонкой линии нужно больше.
      */
     val ringStrength = animateFloatAsState(
         when (mood) {
@@ -299,6 +301,7 @@ fun CallAmbientBackground(
      * поэтому отступ берём из окна, а не из раскладки.
      */
     val density = androidx.compose.ui.platform.LocalDensity.current
+    val waves = remember(density.density) { WaveLines(density.density) }
     val emblemTopLimit = androidx.compose.foundation.layout.WindowInsets.safeDrawing.getTop(density) +
         with(density) { EMBLEM_TOP_MARGIN.toPx() }.toInt()
     val emblemStrength = animateFloatAsState(
@@ -450,28 +453,18 @@ fun CallAmbientBackground(
                             center.x, center.y, haloBase * (1f + 0.08f * pulse)
                         )
 
-                        // С портретом волна рождается гребнем у его края: гребень
-                        // профиля — на RING_CREST[0] его радиуса
-                        val ringStart = portrait?.let { it.radius / RING_CREST[0] } ?: (w * RING_START)
+                        // С портретом волна рождается у его края (снаружи рамки)
+                        val ringStart = portrait?.let { it.radius * RING_BIRTH } ?: (w * RING_START)
                         // От портрета волна видна сразу у края; без него — проявляется
                         // по пути, иначе возникала бы из ниоткуда посреди экрана
                         val appear = if (portrait != null) RING_APPEAR_FROM_PORTRAIT else RING_APPEAR
-                        art.tintRings(ringColor.value.toArgb())
+                        waves.tint(ringColor.value.toArgb())
                         for (i in 0 until RINGS) {
                             val p = (ripplePhase + i.toFloat() / RINGS) % 1f
-                            val alpha = strength * smoothstep(0f, appear, p) * (1f - p).pow(RING_FADE_POWER)
+                            val alpha = strength * RING_LINE_GAIN * smoothstep(0f, appear, p) * (1f - p).pow(RING_FADE_POWER)
                             if (alpha < MIN_ALPHA) continue
                             val radius = ringStart + w * RING_TRAVEL * p
-                            // Толщина: 0 — узкий гребень, last — широкая полоса
-                            val spread = p.pow(0.75f) * (RING_INNER.size - 1)
-                            val k = spread.toInt().coerceAtMost(RING_INNER.size - 2)
-                            val f = spread - k
-                            // «Дыхание»: волна чуть сплюснута, ось медленно меняется
-                            val wobble = RING_WOBBLE * sin(t * 0.9f + i * 1.7f)
-                            val rx = radius * (1f + wobble)
-                            val ry = radius * (1f - wobble)
-                            if (alpha * (1f - f) >= MIN_ALPHA) art.ring(canvas, k, center, rx, ry, alpha * (1f - f))
-                            if (alpha * f >= MIN_ALPHA) art.ring(canvas, k + 1, center, rx, ry, alpha * f)
+                            waves.wave(canvas, center.x, center.y, radius, alpha, p, i * WaveShape.SEED_STEP, t)
                         }
                     }
                     // Эмблема — поверх волн: волны уходят из-за неё (2.9.5)
@@ -566,30 +559,6 @@ private class AmbientArt(dark: Boolean) {
     val fieldC = ToneShader(FloatArray(FIELD_STOPS) { bell[it] * peak }, bellStops)
     val halo = ToneShader(bell.copyOf(), bellStops)
 
-    /**
-     * Волны: профиль поперёк — от центра до RING_INNER пусто; дальше длинный
-     * подъём (тень за гребнем) до гребня на RING_CREST и спад к краю.
-     * Белые: цвет — фильтром [tintRings].
-     */
-    private val rings = Array(RING_INNER.size) { k ->
-        val inner = RING_INNER[k]
-        val crest = RING_CREST[k]
-        val rise = crest - inner
-        RadialGradient(
-            0f, 0f, 1f,
-            intArrayOf(
-                0x00FFFFFF, 0x00FFFFFF, white(0.18f), white(0.62f),
-                white(1f), white(0.40f), 0x00FFFFFF
-            ),
-            floatArrayOf(
-                0f, inner, inner + 0.40f * rise, inner + 0.75f * rise,
-                crest, crest + 0.5f * (1f - crest), 1f
-            ),
-            Shader.TileMode.CLAMP
-        )
-    }
-    private var ringTint = 0
-    private var ringFilter: PorterDuffColorFilter? = null
 
     /** Низ экрана: прозрачное → цвет страницы, по smootherstep. */
     private var calmShader: LinearGradient? = null
@@ -651,24 +620,6 @@ private class AmbientArt(dark: Boolean) {
         canvas.drawRect(0f, top, w, h, paint)
     }
 
-    fun tintRings(argb: Int) {
-        if (ringFilter == null || ringTint != argb) {
-            ringFilter = PorterDuffColorFilter(argb, PorterDuff.Mode.SRC_IN)
-            ringTint = argb
-        }
-    }
-
-    fun ring(canvas: android.graphics.Canvas, k: Int, center: Offset, rx: Float, ry: Float, alpha: Float) {
-        val shader = rings[k]
-        matrix.setScale(rx, ry)
-        matrix.postTranslate(center.x, center.y)
-        shader.setLocalMatrix(matrix)
-        paint.shader = shader
-        paint.colorFilter = ringFilter
-        paint.alpha = (alpha.coerceIn(0f, 1f) * 255f).roundToInt()
-        canvas.drawOval(center.x - rx, center.y - ry, center.x + rx, center.y + ry, paint)
-    }
-
     private val emblemSrc = android.graphics.Rect()
     private val emblemDst = android.graphics.RectF()
     private val emblemPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -690,8 +641,6 @@ private class AmbientArt(dark: Boolean) {
     fun grain(canvas: android.graphics.Canvas, w: Float, h: Float) {
         canvas.drawRect(0f, 0f, w, h, grainPaint)
     }
-
-    private fun white(a: Float) = ((a * 255f).roundToInt() shl 24) or 0xFFFFFF
 }
 
 /**
@@ -743,12 +692,10 @@ private const val CALM_DARK = 0.55f
 private const val GRAIN_PX = 64
 private const val GRAIN_LIGHT = 0.012f
 private const val GRAIN_DARK = 0.02f
-/**
- * Толщина волн: границы пустого центра и гребня (доли радиуса)
- * от узкой волны у рождения до широкой у края экрана.
- */
-private val RING_INNER = floatArrayOf(0.70f, 0.58f, 0.42f, 0.25f)
-private val RING_CREST = floatArrayOf(0.86f, 0.85f, 0.81f, 0.77f)
+/** Волна рождается снаружи портрета: 1,16 его радиуса — там, где был гребень полосы. */
+private const val RING_BIRTH = 1.16f
+/** Тонкой линии нужно больше прозрачности, чем мягкой полосе: ×1,6. */
+private const val RING_LINE_GAIN = 1.6f
 /** Волны: число колец. */
 private const val RINGS = 3
 /** Радиус волны — от RING_START до RING_START + RING_TRAVEL ширины экрана. */
@@ -758,8 +705,6 @@ private const val RING_TRAVEL = 1.0f
 private const val RING_APPEAR = 0.10f
 private const val RING_APPEAR_FROM_PORTRAIT = 0.03f
 private const val RING_FADE_POWER = 1.8f
-/** «Дыхание» волны: сплюснутость ± 3,5 %. */
-private const val RING_WOBBLE = 0.035f
 /** Свечение за именем — радиус в долях ширины экрана. */
 private const val HALO_RADIUS = 0.30f
 /** Свечение вокруг портрета — не меньше 1,7 его радиуса: видно из-за краёв. */
