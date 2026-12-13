@@ -83,7 +83,9 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                 onOpenReminders = { openSection(MainSection.REMINDERS) },
                 onOpenArchive = { nav.navigate("call_archive") },
                 // Полный список закреплённых — экран «Закреплённые» (2.1.0)
-                onOpenPinned = { nav.navigate("pinned") }
+                onOpenPinned = { nav.navigate("pinned") },
+                // «В группу SMS» → «Новая группа» (2.10.5)
+                onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
             )
         }
     }
@@ -185,7 +187,9 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             onOpenReminders = { openSection(MainSection.REMINDERS) },
             onOpenHelp = { nav.navigate("faq") },
             // Полный список закреплённых — экран «Закреплённые» (2.1.0)
-            onOpenPinned = { nav.navigate("pinned") }
+            onOpenPinned = { nav.navigate("pinned") },
+            // «В группу SMS» → «Новая группа» (2.10.5)
+            onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
         )
         }
     }
@@ -267,7 +271,9 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             },
             // 2.10.4: группы SMS — общая лента и редактор
             onOpenGroup = { id -> nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(id)) },
-            onEditGroup = { id -> nav.navigate(smsGroupEditRoute(id)) }
+            onEditGroup = { id -> nav.navigate(smsGroupEditRoute(id)) },
+            // «В группу SMS» в карточках строки → «Новая группа» (2.10.5)
+            onNewGroupWith = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
         )
     }
 
@@ -294,12 +300,17 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
     // Редактор группы SMS (2.10.4): id пуст — новая; новая после «Сохранить» — сразу лентой
     composable(
         SMS_GROUP_EDIT_ROUTE,
-        arguments = listOf(navArgument("id") { defaultValue = ""; type = NavType.StringType })
+        arguments = listOf(
+            navArgument("id") { defaultValue = ""; type = NavType.StringType },
+            // «В группу SMS» → «Новая группа» (2.10.5): номер, с которого начинают
+            navArgument("member") { defaultValue = ""; type = NavType.StringType }
+        )
     ) { entry ->
         val id = entry.arguments?.getString("id").orEmpty().ifEmpty { null }
         com.ogneliss.dialer.ui.conversation.GroupEditScreen(
             vm = vm,
             groupId = id,
+            initialMember = entry.arguments?.getString("member").orEmpty().ifEmpty { null },
             onBack = { nav.popBackStack() },
             onSaved = { saved, created ->
                 if (created) nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(saved)) {
@@ -359,6 +370,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                     },
                     smsPinned = com.ogneliss.dialer.sms.smsPinKey(address) in pinnedSms,
                     onToggleSmsPin = { vm.toggleSmsPin(address) },
+                    onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) },
                     onDismiss = dismiss
                 )
             }
@@ -444,7 +456,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
 }
 
 /** Редактор группы SMS (2.10.4): id пуст — новая группа. */
-private const val SMS_GROUP_EDIT_ROUTE = "sms_group_edit?id={id}"
+private const val SMS_GROUP_EDIT_ROUTE = "sms_group_edit?id={id}&member={member}"
 
-private fun smsGroupEditRoute(id: String?): String =
-    "sms_group_edit?id=" + android.net.Uri.encode(id.orEmpty())
+private fun smsGroupEditRoute(id: String?, member: String? = null): String =
+    "sms_group_edit?id=" + android.net.Uri.encode(id.orEmpty()) + "&member=" + android.net.Uri.encode(member.orEmpty())

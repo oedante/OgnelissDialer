@@ -461,6 +461,15 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_feedback,
             advanced = true
         ),
+        // 2.10.5, 4PDA: вибрация в конце разговора — рядом с вибрацией при ответе
+        SettingEntry(
+            "vibrate_on_end", SettingsCategory.GESTURES,
+            R.string.settings_vibrate_on_end, R.string.settings_vibrate_on_end_text,
+            SettingKind.Switch(SwitchSetting.VIBRATE_ON_END),
+            keywordsRes = R.string.keywords_vibrate_on_end,
+            groupRes = R.string.settings_group_feedback,
+            advanced = true
+        ),
         SettingEntry(
             "panel_swipe_nav", SettingsCategory.GESTURES,
             R.string.settings_panel_swipe_nav, R.string.settings_panel_swipe_nav_text,
@@ -860,6 +869,18 @@ object SettingsRegistry {
             R.string.settings_call_log_missed_bold, R.string.settings_call_log_missed_bold_text,
             SettingKind.Switch(SwitchSetting.CALL_LOG_MISSED_BOLD),
             keywordsRes = R.string.keywords_call_log_missed_bold,
+            groupRes = R.string.settings_group_log_view
+        ),
+        /*
+         * 2.10.5, 4PDA: имена в две строки при крупном шрифте. Действует и на
+         * контакты, но живёт здесь: в «Оформлении» уже восемь основных пунктов —
+         * предел SettingsRegistryTest; упоминание контактов — в подписи и словах поиска.
+         */
+        SettingEntry(
+            "list_name_two_lines", SettingsCategory.CALL_LOG,
+            R.string.settings_list_name_two_lines, R.string.settings_list_name_two_lines_text,
+            SettingKind.Switch(SwitchSetting.LIST_NAME_TWO_LINES),
+            keywordsRes = R.string.keywords_list_name_two_lines,
             groupRes = R.string.settings_group_log_view
         ),
         SettingEntry(

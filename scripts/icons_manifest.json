@@ -29,6 +29,11 @@
   "filled": true,
   "autoMirror": false
  },
+ "Apartment": {
+  "symbol": "apartment",
+  "filled": false,
+  "autoMirror": false
+ },
  "Archive": {
   "symbol": "archive",
   "filled": false,
@@ -66,6 +71,11 @@
  },
  "BatteryAlert": {
   "symbol": "battery_alert",
+  "filled": false,
+  "autoMirror": false
+ },
+ "BeachAccess": {
+  "symbol": "beach_access",
   "filled": false,
   "autoMirror": false
  },
@@ -149,6 +159,16 @@
   "filled": false,
   "autoMirror": false
  },
+ "ChildCare": {
+  "symbol": "child_care",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Church": {
+  "symbol": "church",
+  "filled": false,
+  "autoMirror": false
+ },
  "Clear": {
   "symbol": "close",
   "filled": false,
@@ -164,6 +184,16 @@
   "filled": false,
   "autoMirror": false
  },
+ "Computer": {
+  "symbol": "computer",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Construction": {
+  "symbol": "construction",
+  "filled": false,
+  "autoMirror": false
+ },
  "Contacts": {
   "symbol": "contacts",
   "filled": false,
@@ -176,6 +206,11 @@
  },
  "ContentPaste": {
   "symbol": "content_paste",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Cottage": {
+  "symbol": "cottage",
   "filled": false,
   "autoMirror": false
  },
@@ -199,10 +234,20 @@
   "filled": false,
   "autoMirror": false
  },
+ "DirectionsBus": {
+  "symbol": "directions_bus",
+  "filled": false,
+  "autoMirror": false
+ },
  "DirectionsCar": {
   "symbol": "directions_car",
   "filled": false,
   "autoMirror": false
+ },
+ "DirectionsRun": {
+  "symbol": "directions_run",
+  "filled": false,
+  "autoMirror": true
  },
  "Edit": {
   "symbol": "edit",
@@ -211,6 +256,11 @@
  },
  "EditNote": {
   "symbol": "edit_note",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Elderly": {
+  "symbol": "elderly",
   "filled": false,
   "autoMirror": false
  },
@@ -254,6 +304,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "FitnessCenter": {
+  "symbol": "fitness_center",
+  "filled": false,
+  "autoMirror": false
+ },
  "Flight": {
   "symbol": "flight",
   "filled": false,
@@ -274,6 +329,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Handshake": {
+  "symbol": "handshake",
+  "filled": false,
+  "autoMirror": false
+ },
  "Headphones": {
   "symbol": "headphones",
   "filled": false,
@@ -281,6 +341,11 @@
  },
  "Help": {
   "symbol": "help",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Hiking": {
+  "symbol": "hiking",
   "filled": false,
   "autoMirror": false
  },
@@ -334,6 +399,21 @@
   "filled": false,
   "autoMirror": true
  },
+ "LocalCafe": {
+  "symbol": "local_cafe",
+  "filled": false,
+  "autoMirror": false
+ },
+ "LocalFlorist": {
+  "symbol": "local_florist",
+  "filled": false,
+  "autoMirror": false
+ },
+ "LocalHospital": {
+  "symbol": "local_hospital",
+  "filled": false,
+  "autoMirror": false
+ },
  "Lock": {
   "symbol": "lock",
   "filled": false,
@@ -341,6 +421,16 @@
  },
  "MarkChatRead": {
   "symbol": "mark_chat_read",
+  "filled": false,
+  "autoMirror": true
+ },
+ "MedicalServices": {
+  "symbol": "medical_services",
+  "filled": false,
+  "autoMirror": false
+ },
+ "MenuBook": {
+  "symbol": "menu_book",
   "filled": false,
   "autoMirror": true
  },
@@ -356,6 +446,11 @@
  },
  "MicOff": {
   "symbol": "mic_off",
+  "filled": false,
+  "autoMirror": false
+ },
+ "MobileVibrate": {
+  "symbol": "mobile_vibrate",
   "filled": false,
   "autoMirror": false
  },
@@ -439,6 +534,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Pool": {
+  "symbol": "pool",
+  "filled": false,
+  "autoMirror": false
+ },
  "PrivacyTip": {
   "symbol": "privacy_tip",
   "filled": false,
@@ -474,6 +574,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Restaurant": {
+  "symbol": "restaurant",
+  "filled": false,
+  "autoMirror": false
+ },
  "Restore": {
   "symbol": "settings_backup_restore",
   "filled": false,
@@ -489,9 +594,19 @@
   "filled": false,
   "autoMirror": false
  },
+ "Savings": {
+  "symbol": "savings",
+  "filled": false,
+  "autoMirror": false
+ },
  "Schedule": {
   "symbol": "schedule",
   "filled": false,
+  "autoMirror": false
+ },
+ "ScheduleFilled": {
+  "symbol": "schedule",
+  "filled": true,
   "autoMirror": false
  },
  "School": {
@@ -554,6 +669,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "SportsEsports": {
+  "symbol": "sports_esports",
+  "filled": false,
+  "autoMirror": false
+ },
  "SportsSoccer": {
   "symbol": "sports_soccer",
   "filled": false,
@@ -609,6 +729,11 @@
   "filled": true,
   "autoMirror": false
  },
+ "TheaterComedy": {
+  "symbol": "theater_comedy",
+  "filled": false,
+  "autoMirror": false
+ },
  "TouchApp": {
   "symbol": "touch_app",
   "filled": false,
@@ -644,6 +769,11 @@
   "filled": false,
   "autoMirror": true
  },
+ "VolunteerActivism": {
+  "symbol": "volunteer_activism",
+  "filled": false,
+  "autoMirror": false
+ },
  "Warning": {
   "symbol": "warning",
   "filled": false,
@@ -658,5 +788,10 @@
   "symbol": "work",
   "filled": false,
   "autoMirror": false
+ },
+ "WrapText": {
+  "symbol": "wrap_text",
+  "filled": false,
+  "autoMirror": true
  }
 }

@@ -971,6 +971,7 @@
     <string name="sms_group_members">Members</string>
     <string name="sms_group_member_elsewhere">In «%1$s»</string>
     <string name="sms_group_add_hint">Name or number</string>
+    <string name="sms_group_add_to">Add to SMS group</string>
     <string name="messages_new_hint">Number or name</string>
     <string name="messages_write">Write</string>
     <string name="messages_search_hint">Search messages</string>
@@ -1089,6 +1090,9 @@
     <string name="shortcut_sms_label">SMS to %1$s</string>
     <string name="settings_vibrate_on_connect">Vibrate when answered</string>
     <string name="settings_vibrate_on_connect_text">A short vibration when the person you call picks up</string>
+    <string name="settings_vibrate_on_end">Vibrate when call ends</string>
+    <string name="settings_vibrate_on_end_text">A vibration when a conversation is over</string>
+    <string name="keywords_vibrate_on_end">vibration, vibrate, call end, hang up, finished, feedback</string>
     <string name="call_photo_width">Full width</string>
     <string name="settings_section_icons">SMS and Contacts shortcuts</string>
     <string name="settings_section_icons_text">Separate icons in the app list — for the home screen, dock or a folder</string>
@@ -1183,10 +1187,10 @@
     <string name="imei_unavailable">Android gives the IMEI only to the system phone app and to the default SMS app. You can see it in the phone settings: About phone.</string>
     <string name="imei_open_about">About phone</string>
     <string name="settings_call_ambient_style">Live background look</string>
-    <string name="settings_call_ambient_style_text">Colors of the theme and photo, or flame and fox</string>
-    <string name="call_ambient_theme">Theme and photo colors</string>
+    <string name="settings_call_ambient_style_text">Glass and liquid light in wallpaper colors, or flame and fox</string>
+    <string name="call_ambient_theme">Glass and light</string>
     <string name="call_ambient_flame">Flame and fox</string>
-    <string name="keywords_call_ambient_style">call screen, background, animation, waves, flame, fox, logo, look, abstract, sunset, night</string>
+    <string name="keywords_call_ambient_style">call screen, background, animation, waves, flame, fox, logo, look, abstract, sunset, night, glass, light, wallpaper, Material You, rings, pulse</string>
     <string name="menu_section_actions">Actions</string>
     <string name="settings_section_contacts">Contacts</string>
     <string name="settings_section_contacts_summary">Photos, names, sorting, pinned, speed dial</string>
@@ -1290,6 +1294,9 @@
     <string name="settings_call_log_missed_bold">Missed calls in bold</string>
     <string name="settings_call_log_missed_bold_text">Names of missed calls in bold, the rest in regular type</string>
     <string name="keywords_call_log_missed_bold">missed, bold, call log, highlight, unanswered, font</string>
+    <string name="settings_list_name_two_lines">Names on two lines</string>
+    <string name="settings_list_name_two_lines_text">Long names in the call log and contacts wrap instead of being cut off</string>
+    <string name="keywords_list_name_two_lines">two lines, long name, wrap, large font, cut off, contacts, call log</string>
     <string name="settings_call_log_age">Time since the call</string>
     <string name="settings_call_log_age_text">Next to the date: “2 h 15 min ago”</string>
     <string name="keywords_call_log_age">call log, ago, elapsed, time since, how long ago, last call</string>

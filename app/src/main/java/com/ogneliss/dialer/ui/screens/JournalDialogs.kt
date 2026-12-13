@@ -313,7 +313,7 @@ internal fun FakeCallTimeConfirm(
             // Окно то же, что у напоминания; шапка — псевдозвонок (1.8.0)
             displayName = "",
             title = stringResource(R.string.fake_call_title),
-            icon = OgnelissIcons.PhoneCallback,
+            icon = OgnelissIcons.MobileVibrate,
             initialMillis = at,
             onSave = { chosen ->
                 FakeCall.schedule(context, chosen)
@@ -406,7 +406,8 @@ internal fun JournalRecordCards(
     selectedAnchorY: Float?,
     onOpenSubscriber: (String) -> Unit,
     onOpenBlockLists: () -> Unit,
-    onOpenPinned: () -> Unit
+    onOpenPinned: () -> Unit,
+    onNewSmsGroup: ((String) -> Unit)?
 ) {
     var selectedGroup by selectedGroupState
     selectedGroup?.let { group ->
@@ -418,6 +419,7 @@ internal fun JournalRecordCards(
             onOpenCard = { onOpenSubscriber(group.key) },
             onOpenBlockLists = onOpenBlockLists,
             onOpenPinned = onOpenPinned,
+            onNewSmsGroup = onNewSmsGroup,
             onDismiss = { selectedGroup = null }
         )
     }

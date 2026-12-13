@@ -86,6 +86,11 @@ fun GroupEditScreen(
     vm: DialerViewModel,
     /** null — новая группа. */
     groupId: String?,
+    /**
+     * Новая группа из карточек журнала, контактов или SMS («В группу SMS» → «Новая группа»,
+     * 2.10.5): этот номер уже среди участников. null — пустой список.
+     */
+    initialMember: String? = null,
     onBack: () -> Unit,
     /** Сохранено: id группы и новая ли она. */
     onSaved: (id: String, created: Boolean) -> Unit
@@ -100,7 +105,9 @@ fun GroupEditScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var color by rememberSaveable { mutableIntStateOf(0) }
     var icon by rememberSaveable { mutableIntStateOf(0) }
-    var members by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var members by rememberSaveable {
+        mutableStateOf(if (groupId == null) listOfNotNull(initialMember?.takeIf { it.isNotBlank() }?.let(::smsPinKey)) else listOf())
+    }
     var query by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(existing) {
         val group = existing ?: return@LaunchedEffect

@@ -64,7 +64,7 @@ internal enum class RailItem(@StringRes val labelRes: Int) {
     val icon: ImageVector
         get() = section?.icon ?: when (this) {
             OWN_CONTACT -> OgnelissIcons.Person
-            else -> OgnelissIcons.PhoneCallback
+            else -> OgnelissIcons.MobileVibrate
         }
 
     companion object {

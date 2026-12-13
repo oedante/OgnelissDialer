@@ -941,6 +941,7 @@
     <string name="sms_group_members">Mitglieder</string>
     <string name="sms_group_member_elsewhere">In „%1$s“</string>
     <string name="sms_group_add_hint">Name oder Nummer</string>
+    <string name="sms_group_add_to">Zur SMS-Gruppe</string>
     <string name="messages_new_hint">Nummer oder Name</string>
     <string name="messages_write">Schreiben</string>
     <string name="messages_search_hint">Nachrichten durchsuchen</string>
@@ -1059,6 +1060,9 @@
     <string name="shortcut_sms_label">SMS an %1$s</string>
     <string name="settings_vibrate_on_connect">Vibrieren bei Annahme</string>
     <string name="settings_vibrate_on_connect_text">Kurze Vibration, wenn der Angerufene abnimmt</string>
+    <string name="settings_vibrate_on_end">Vibrieren bei Gesprächsende</string>
+    <string name="settings_vibrate_on_end_text">Vibration, wenn ein Gespräch beendet ist</string>
+    <string name="keywords_vibrate_on_end">vibration, vibrieren, gesprächsende, auflegen, beendet, rückmeldung</string>
     <string name="call_photo_width">Volle Breite</string>
     <string name="settings_section_icons">Verknüpfungen für SMS und Kontakte</string>
     <string name="settings_section_icons_text">Eigene Symbole in der App-Liste – für Startbildschirm, Dock oder Ordner</string>
@@ -1153,10 +1157,10 @@
     <string name="imei_unavailable">Die IMEI gibt Android nur der System-Telefon-App und der Standard-SMS-App. Sie finden sie in den Telefoneinstellungen unter „Über das Telefon“.</string>
     <string name="imei_open_about">Über das Telefon</string>
     <string name="settings_call_ambient_style">Aussehen des Live-Hintergrunds</string>
-    <string name="settings_call_ambient_style_text">Farben von Design und Foto oder Flamme mit Fuchs</string>
-    <string name="call_ambient_theme">Farben von Design und Foto</string>
+    <string name="settings_call_ambient_style_text">Glas und fließendes Licht in Farben des Hintergrunds oder Flamme mit Fuchs</string>
+    <string name="call_ambient_theme">Glas und Licht</string>
     <string name="call_ambient_flame">Flamme und Fuchs</string>
-    <string name="keywords_call_ambient_style">Anrufbildschirm, Hintergrund, Animation, Wellen, Flamme, Fuchs, Logo, Aussehen, abstrakt, Sonnenuntergang, Nacht</string>
+    <string name="keywords_call_ambient_style">Anrufbildschirm, Hintergrund, Animation, Wellen, Flamme, Fuchs, Logo, Aussehen, abstrakt, Sonnenuntergang, Nacht, Glas, Licht, Hintergrundbild, Material You, Ringe, Puls</string>
     <string name="menu_section_actions">Aktionen</string>
     <string name="settings_section_contacts">Kontakte</string>
     <string name="settings_section_contacts_summary">Fotos, Namen, Sortierung, Angeheftete</string>
@@ -1260,6 +1264,9 @@
     <string name="settings_call_log_missed_bold">Verpasste Anrufe fett</string>
     <string name="settings_call_log_missed_bold_text">Namen verpasster Anrufe fett, die übrigen normal</string>
     <string name="keywords_call_log_missed_bold">verpasst, fett, anrufliste, hervorheben, unbeantwortet, schrift</string>
+    <string name="settings_list_name_two_lines">Namen in zwei Zeilen</string>
+    <string name="settings_list_name_two_lines_text">Lange Namen in Anrufliste und Kontakten werden umbrochen statt abgeschnitten</string>
+    <string name="keywords_list_name_two_lines">zwei zeilen, langer name, umbruch, große schrift, abgeschnitten, kontakte, anrufliste</string>
     <string name="settings_call_log_age">Zeit seit dem Anruf</string>
     <string name="settings_call_log_age_text">Neben dem Datum: „vor 2 Std. 15 Min.“</string>
     <string name="keywords_call_log_age">Anrufliste, vor, vergangen, seit, wie lange her, letzter Anruf</string>

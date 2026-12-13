@@ -123,7 +123,9 @@ fun MainDialerScreen(
     /** Архив журнала — «Ещё» → «Архив» (2.1.0). */
     onOpenArchive: () -> Unit = {},
     /** «Закреплённые» — при полном списке закреплённых (2.1.0, RecordActionCards). */
-    onOpenPinned: () -> Unit = {}
+    onOpenPinned: () -> Unit = {},
+    /** «В группу SMS» в карточках → «Новая группа» с этим номером (2.10.5). */
+    onNewSmsGroup: ((String) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settingsState.collectAsStateWithLifecycle()
@@ -923,21 +925,22 @@ fun MainDialerScreen(
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             ) {
                 /*
-                 * ЗНАЧОК ПСЕВДОЗВОНКА — ТРУБКА СО СТРЕЛКОЙ К НЕЙ.
+                 * ЗНАЧОК ПСЕВДОЗВОНКА — ВИБРИРУЮЩИЙ ТЕЛЕФОН (2.10.5).
                  *
-                 * История: сначала был залитый PhoneCallback, и на 24 dp
-                 * его стрелка срасталась с трубкой в пятно. Его заменили
-                 * на RingVolume (трубка с лучами). Но смысл «входящий
-                 * вызов» у трубки со стрелкой понятнее, и этот знак
-                 * больше нигде в приложении не занят.
+                 * История: залитый PhoneCallback (стрелка срасталась
+                 * с трубкой в пятно на 24 dp) → RingVolume (трубка с
+                 * лучами) → контурный PhoneCallback (трубка со стрелкой).
+                 * Владелец, 2.10.5, попросил заменить и его. К тому же
+                 * трубка со стрелкой ↙ похожа на отметку входящего
+                 * в строке журнала.
                  *
-                 * Решение — КОНТУРНЫЙ вариант, а не залитый: сравнили оба
-                 * в трёх размерах, и у контурного между стрелкой и трубкой
-                 * остаётся зазор даже на 24 dp. Тот же знак — на ярлыке,
-                 * в плитке быстрых настроек и в меню.
+                 * Стал mobile_vibrate — телефон, который звонит: «сейчас
+                 * позвонят» без стрелок журнала. Контурный — как прочие
+                 * значки кнопок. Тот же знак — на ярлыке (залитый, на
+                 * зелёной подложке), в плитке быстрых настроек и в меню.
                  */
                 Icon(
-                    OgnelissIcons.PhoneCallback,
+                    OgnelissIcons.MobileVibrate,
                     contentDescription = stringResource(R.string.fake_call_title)
                 )
             }
@@ -1497,7 +1500,7 @@ fun MainDialerScreen(
     JournalNumberPicker(vm = vm, state = state, pickerForState = pickerForState, pickerOptions = pickerOptions)
 
 
-    JournalRecordCards(vm = vm, selectedGroupState = selectedGroupState, selectedAnchorY = selectedAnchorY, onOpenSubscriber = onOpenSubscriber, onOpenBlockLists = onOpenBlockLists, onOpenPinned = onOpenPinned)
+    JournalRecordCards(vm = vm, selectedGroupState = selectedGroupState, selectedAnchorY = selectedAnchorY, onOpenSubscriber = onOpenSubscriber, onOpenBlockLists = onOpenBlockLists, onOpenPinned = onOpenPinned, onNewSmsGroup = onNewSmsGroup)
 
 
     SpeedDialAssign(vm = vm, assigningSpeedDialState = assigningSpeedDialState)

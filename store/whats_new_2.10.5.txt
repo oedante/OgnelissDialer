@@ -1,0 +1,189 @@
+<ru-RU>
+• Живой фон звонка «Стекло и свет»: матовое стекло и плавный свет в цветах ваших обоев, тонкие волны в такт вибрации.
+• Абонента можно добавить в группу SMS прямо из журнала, контактов и переписки; значков для групп — 40.
+• «Имена в две строки»: длинные имена в журнале и контактах больше не обрезаются.
+• Вибрация при завершении разговора — включена по умолчанию, как и при ответе.
+• Новые значки журнала и псевдозвонка; разделы сменяются плавным появлением.
+</ru-RU>
+<ar>
+• خلفية المكالمة الحية «زجاج وضوء»: زجاج مطفأ وضوء ناعم بألوان خلفية شاشتك، وموجات رفيعة مع إيقاع الاهتزاز.
+• أضف جهة اتصال إلى مجموعة رسائل مباشرة من السجل وجهات الاتصال والمحادثات؛ 40 أيقونة للمجموعات.
+• «الأسماء في سطرين»: الأسماء الطويلة في السجل وجهات الاتصال لم تعد تُقص.
+• الاهتزاز عند انتهاء المكالمة مفعّل افتراضيًا، كما عند الرد.
+• أيقونتان جديدتان للسجل والمكالمة الوهمية؛ والأقسام تتبدّل بظهور سلس.
+</ar>
+<cs-CZ>
+• Živé pozadí hovoru „Sklo a světlo“: matné sklo a plynulé světlo v barvách vaší tapety, tenké vlny v rytmu vibrací.
+• Kontakt přidáte do skupiny SMS přímo z výpisu hovorů, kontaktů i konverzace; 40 ikon pro skupiny.
+• „Jména na dva řádky“: dlouhá jména ve výpisu a kontaktech se už neořezávají.
+• Vibrace při ukončení hovoru je zapnutá ve výchozím stavu, stejně jako při přijetí.
+• Nové ikony výpisu hovorů a falešného hovoru; sekce se střídají plynulým prolnutím.
+</cs-CZ>
+<da-DK>
+• Levende opkaldsbaggrund „Glas og lys“: mat glas og blødt lys i farverne fra din baggrund, tynde bølger i takt med vibrationen.
+• Tilføj en kontakt til en SMS-gruppe direkte fra opkaldsloggen, kontakter og samtaler; 40 gruppeikoner.
+• „Navne på to linjer“: lange navne i loggen og kontakter bliver ikke længere afskåret.
+• Vibration, når samtalen slutter, er slået til som standard, ligesom ved svar.
+• Nye ikoner for opkaldsloggen og falsk opkald; sektioner skifter med en blød overtoning.
+</da-DK>
+<de-DE>
+• Lebendiger Anrufhintergrund „Glas und Licht“: Mattglas und fließendes Licht in den Farben Ihres Hintergrundbilds, feine Wellen im Takt der Vibration.
+• Kontakte direkt aus Anrufliste, Kontakten und Chats zu einer SMS-Gruppe hinzufügen; 40 Gruppensymbole.
+• „Namen in zwei Zeilen“: Lange Namen werden nicht mehr abgeschnitten.
+• Vibration beim Gesprächsende ist standardmäßig an, wie beim Annehmen.
+• Neue Symbole für Anrufliste und Fake-Anruf; Bereiche wechseln mit sanfter Einblendung.
+</de-DE>
+<en-US>
+• “Glass and light” live call background: frosted glass and flowing light in your wallpaper colors, thin waves in time with the vibration.
+• Add a contact to an SMS group right from the call log, contacts and chats; 40 group icons.
+• “Names on two lines”: long names in the call log and contacts are no longer cut off.
+• Vibration when a call ends is on by default, like when it’s answered.
+• New call log and fake call icons; sections switch with a smooth fade.
+</en-US>
+<es-ES>
+• Fondo animado de llamada «Cristal y luz»: cristal esmerilado y luz fluida con los colores de tu fondo, ondas finas al ritmo de la vibración.
+• Añade un contacto a un grupo de SMS desde el registro, los contactos y los chats; 40 iconos de grupo.
+• «Nombres en dos líneas»: los nombres largos ya no se cortan.
+• La vibración al terminar la llamada está activada por defecto, como al contestar.
+• Nuevos iconos del registro y de la llamada falsa; las secciones cambian con un fundido suave.
+</es-ES>
+<fi-FI>
+• Puhelun elävä tausta ”Lasi ja valo”: himmeää lasia ja virtaavaa valoa taustakuvasi väreissä, ohuet aallot värinän tahdissa.
+• Lisää yhteystieto tekstiviestiryhmään suoraan puheluhistoriasta, yhteystiedoista ja keskusteluista; 40 ryhmäkuvaketta.
+• ”Nimet kahdelle riville”: pitkiä nimiä ei enää katkaista.
+• Värinä puhelun päättyessä on oletuksena päällä, kuten vastattaessa.
+• Uudet kuvakkeet puheluhistorialle ja valepuhelulle; osiot vaihtuvat pehmeällä häivytyksellä.
+</fi-FI>
+<fr-FR>
+• Fond d’appel animé « Verre et lumière » : verre dépoli et lumière fluide aux couleurs de votre fond d’écran, fines ondes au rythme de la vibration.
+• Ajoutez un contact à un groupe SMS depuis le journal, les contacts et les conversations ; 40 icônes de groupe.
+• « Noms sur deux lignes » : les noms longs ne sont plus coupés.
+• La vibration en fin d’appel est activée par défaut, comme au décroché.
+• Nouvelles icônes du journal et du faux appel ; les sections changent en fondu.
+</fr-FR>
+<hi-IN>
+• कॉल की लाइव पृष्ठभूमि «काँच और रोशनी»: आपके वॉलपेपर के रंगों में धुंधला काँच और बहती रोशनी, कंपन की लय में पतली लहरें।
+• कॉल लॉग, संपर्कों और बातचीत से ही किसी को SMS समूह में जोड़ें; समूहों के लिए 40 आइकन।
+• «नाम दो पंक्तियों में»: लंबे नाम अब कटते नहीं।
+• कॉल समाप्त होने पर कंपन डिफ़ॉल्ट रूप से चालू है, जैसे उत्तर देने पर।
+• कॉल लॉग और नकली कॉल के नए आइकन; अनुभाग सहज रूप से बदलते हैं।
+</hi-IN>
+<hu-HU>
+• „Üveg és fény” élő hívásháttér: matt üveg és áramló fény a háttérkép színeiben, vékony hullámok a rezgés ütemére.
+• Névjegyet közvetlenül a hívásnaplóból, a névjegyekből és a beszélgetésekből adhat SMS-csoporthoz; 40 csoportikon.
+• „Nevek két sorban”: a hosszú neveket már nem vágja le.
+• A hívás végén a rezgés alapból be van kapcsolva, mint fogadáskor.
+• Új ikon a hívásnaplóhoz és az álhíváshoz; a részek lágy áttűnéssel váltanak.
+</hu-HU>
+<id>
+• Latar panggilan hidup «Kaca dan cahaya»: kaca buram dan cahaya mengalir dengan warna wallpaper Anda, gelombang tipis seirama getaran.
+• Tambahkan kontak ke grup SMS langsung dari log panggilan, kontak, dan obrolan; 40 ikon grup.
+• «Nama dalam dua baris»: nama panjang tidak lagi terpotong.
+• Getar saat panggilan berakhir aktif secara bawaan, seperti saat dijawab.
+• Ikon baru untuk log panggilan dan panggilan palsu; bagian berganti dengan transisi halus.
+</id>
+<it-IT>
+• Sfondo animato della chiamata «Vetro e luce»: vetro smerigliato e luce fluida nei colori del tuo sfondo, onde sottili al ritmo della vibrazione.
+• Aggiungi un contatto a un gruppo SMS dal registro, dai contatti e dalle chat; 40 icone per i gruppi.
+• «Nomi su due righe»: i nomi lunghi non vengono più tagliati.
+• La vibrazione a fine chiamata è attiva di default, come alla risposta.
+• Nuove icone per il registro e la chiamata finta; le sezioni cambiano con una dissolvenza.
+</it-IT>
+<iw-IL>
+• רקע שיחה חי «זכוכית ואור»: זכוכית חלבית ואור זורם בצבעי הטפט שלך, גלים דקים בקצב הרטט.
+• אפשר להוסיף איש קשר לקבוצת SMS ישירות מיומן השיחות, מאנשי הקשר ומהשיחות; 40 סמלים לקבוצות.
+• «שמות בשתי שורות»: שמות ארוכים כבר לא נחתכים.
+• רטט בסיום שיחה מופעל כברירת מחדל, כמו במענה.
+• סמלים חדשים ליומן השיחות ולשיחה המדומה; המדורים מתחלפים בהופעה רכה.
+</iw-IL>
+<ja-JP>
+• 通話のライブ背景「ガラスと光」：壁紙の色のすりガラスと流れる光、バイブに合わせた細い波紋。
+• 通話履歴・連絡先・会話から直接SMSグループに追加できます。グループのアイコンは40種類。
+• 「名前を2行で表示」：長い名前が切れなくなりました。
+• 通話終了時のバイブを既定でオンに（応答時と同じ）。
+• 通話履歴と偽着信のアイコンを刷新。セクションはなめらかなフェードで切り替わります。
+</ja-JP>
+<ko-KR>
+• 통화 라이브 배경 '유리와 빛': 배경화면 색의 반투명 유리와 흐르는 빛, 진동에 맞춘 가는 물결.
+• 통화 기록, 연락처, 대화에서 바로 SMS 그룹에 추가할 수 있습니다. 그룹 아이콘 40개.
+• '이름 두 줄로 표시': 긴 이름이 더 이상 잘리지 않습니다.
+• 통화 종료 시 진동이 기본으로 켜집니다(응답 시와 동일).
+• 통화 기록과 가짜 전화 아이콘이 새로워졌고, 섹션은 부드럽게 전환됩니다.
+</ko-KR>
+<nl-NL>
+• Levende belachtergrond ‘Glas en licht’: mat glas en vloeiend licht in de kleuren van je achtergrond, dunne golven op het ritme van de trilling.
+• Voeg iemand vanuit de oproeplijst, contacten of gesprekken toe aan een sms-groep; 40 groepspictogrammen.
+• ‘Namen op twee regels’: lange namen worden niet meer afgekapt.
+• Trillen bij het einde van een gesprek staat standaard aan, net als bij opnemen.
+• Nieuwe pictogrammen voor de oproeplijst en nepoproep; secties wisselen met een zachte overgang.
+</nl-NL>
+<no-NO>
+• Levende samtalebakgrunn «Glass og lys»: matt glass og flytende lys i fargene fra bakgrunnsbildet, tynne bølger i takt med vibrasjonen.
+• Legg til en kontakt i en SMS-gruppe rett fra anropsloggen, kontakter og samtaler; 40 gruppeikoner.
+• «Navn på to linjer»: lange navn kuttes ikke lenger.
+• Vibrasjon når samtalen avsluttes er på som standard, som ved svar.
+• Nye ikoner for anropsloggen og falsk anrop; seksjoner skifter med en myk overgang.
+</no-NO>
+<pl-PL>
+• Żywe tło połączenia „Szkło i światło”: matowe szkło i płynne światło w kolorach tapety, cienkie fale w rytm wibracji.
+• Dodawaj kontakty do grupy SMS prosto z rejestru połączeń, kontaktów i rozmów; 40 ikon grup.
+• „Nazwy w dwóch wierszach”: długie nazwy nie są już ucinane.
+• Wibracja po zakończeniu rozmowy jest domyślnie włączona, jak przy odebraniu.
+• Nowe ikony rejestru połączeń i fałszywego połączenia; sekcje zmieniają się płynnym przenikaniem.
+</pl-PL>
+<pt-BR>
+• Fundo animado de chamada “Vidro e luz”: vidro fosco e luz fluida nas cores do seu papel de parede, ondas finas no ritmo da vibração.
+• Adicione um contato a um grupo de SMS direto do registro, dos contatos e das conversas; 40 ícones de grupo.
+• “Nomes em duas linhas”: nomes longos não são mais cortados.
+• A vibração ao encerrar a chamada vem ativada, como ao atender.
+• Novos ícones do registro e da chamada falsa; as seções mudam com uma transição suave.
+</pt-BR>
+<ro>
+• Fundal viu de apel „Sticlă și lumină”: sticlă mată și lumină fluidă în culorile imaginii de fundal, unde subțiri în ritmul vibrației.
+• Adăugați un contact într-un grup SMS direct din jurnal, contacte și conversații; 40 de pictograme pentru grupuri.
+• „Nume pe două rânduri”: numele lungi nu mai sunt tăiate.
+• Vibrația la finalul apelului este activată implicit, ca la răspuns.
+• Pictograme noi pentru jurnal și apelul fals; secțiunile se schimbă printr-o tranziție lină.
+</ro>
+<sk>
+• Živé pozadie hovoru „Sklo a svetlo“: matné sklo a plynulé svetlo vo farbách tapety, tenké vlny v rytme vibrácií.
+• Kontakt pridáte do skupiny SMS priamo zo zoznamu hovorov, kontaktov aj konverzácie; 40 ikon skupín.
+• „Mená na dva riadky“: dlhé mená sa už neorezávajú.
+• Vibrácia pri ukončení hovoru je predvolene zapnutá, rovnako ako pri prijatí.
+• Nové ikony zoznamu hovorov a falošného hovoru; sekcie sa striedajú plynulým prelínaním.
+</sk>
+<sv-SE>
+• Levande samtalsbakgrund ”Glas och ljus”: frostat glas och flytande ljus i bakgrundsbildens färger, tunna vågor i takt med vibrationen.
+• Lägg till en kontakt i en sms-grupp direkt från samtalsloggen, kontakter och konversationer; 40 gruppikoner.
+• ”Namn på två rader”: långa namn klipps inte längre av.
+• Vibration när samtalet avslutas är på som standard, precis som vid svar.
+• Nya ikoner för samtalsloggen och falskt samtal; avsnitt byts med en mjuk övertoning.
+</sv-SE>
+<th>
+• พื้นหลังสายเรียกแบบเคลื่อนไหว «กระจกและแสง»: กระจกฝ้าและแสงที่ไหลลื่นในสีของวอลเปเปอร์ พร้อมคลื่นบางตามจังหวะการสั่น
+• เพิ่มผู้ติดต่อในกลุ่ม SMS ได้จากบันทึกการโทร รายชื่อ และแชท มีไอคอนกลุ่ม 40 แบบ
+• «ชื่อสองบรรทัด»: ชื่อยาวจะไม่ถูกตัดอีกต่อไป
+• การสั่นเมื่อวางสายเปิดเป็นค่าเริ่มต้น เช่นเดียวกับตอนรับสาย
+• ไอคอนใหม่ของบันทึกการโทรและสายปลอม ส่วนต่างๆ เปลี่ยนด้วยการเฟดนุ่มนวล
+</th>
+<tr-TR>
+• “Cam ve ışık” canlı arama arka planı: duvar kâğıdınızın renklerinde buzlu cam ve akan ışık, titreşimle aynı ritimde ince dalgalar.
+• Bir kişiyi arama kaydından, kişilerden ve sohbetlerden doğrudan SMS grubuna ekleyin; 40 grup simgesi.
+• “İsimler iki satırda”: uzun isimler artık kesilmiyor.
+• Arama bitince titreşim, cevaplamada olduğu gibi varsayılan olarak açık.
+• Arama kaydı ve sahte arama için yeni simgeler; bölümler yumuşak geçişle değişir.
+</tr-TR>
+<vi>
+• Hình nền cuộc gọi động «Kính và ánh sáng»: kính mờ và ánh sáng uyển chuyển theo màu hình nền, sóng mảnh theo nhịp rung.
+• Thêm liên hệ vào nhóm SMS ngay từ nhật ký cuộc gọi, danh bạ và cuộc trò chuyện; 40 biểu tượng nhóm.
+• «Tên hai dòng»: tên dài không còn bị cắt.
+• Rung khi kết thúc cuộc gọi được bật mặc định, như khi trả lời.
+• Biểu tượng mới cho nhật ký cuộc gọi và cuộc gọi giả; các mục chuyển đổi mượt mà.
+</vi>
+<zh-CN>
+• 通话动态背景“玻璃与光”：采用壁纸配色的磨砂玻璃与流动光影，细波纹随振动节奏扩散。
+• 可直接从通话记录、联系人和会话将联系人加入短信群组；群组图标增至 40 个。
+• “姓名两行显示”：通话记录和联系人中的长姓名不再被截断。
+• 通话结束时振动默认开启，与接听时相同。
+• 通话记录和假来电的新图标；各版块以柔和淡入切换。
+</zh-CN>

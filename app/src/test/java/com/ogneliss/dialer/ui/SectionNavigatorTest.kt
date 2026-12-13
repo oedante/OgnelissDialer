@@ -8,8 +8,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.ogneliss.dialer.ui.components.MainSection
+import com.ogneliss.dialer.ui.components.Motion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -131,6 +134,31 @@ class SectionNavigatorTest {
         rule.runOnIdle {
             assertEquals(MainSection.JOURNAL.route, route())
             backLeavesApp()
+        }
+    }
+
+    /*
+     * Переход между разделами — растворением (2.10.5, владелец: «где-то сдвиг, где-то
+     * появление»). Метка — у записи, с которой ушли, а не у той, что пришла: вглубь
+     * нового раздела переход уже обычный, со сдвигом. И у вложенного экрана тоже:
+     * ушли из открытой переписки — растворением, а не её сдвигом.
+     */
+    @Test
+    fun `переход между разделами помечен для растворения`() {
+        var journal: String? = null
+        var conversation: String? = null
+        rule.runOnIdle {
+            journal = nav.currentBackStackEntry?.id
+            sections.open(MainSection.MESSAGES)
+            assertTrue(Motion.isSectionSwitchFrom(journal))
+            assertFalse(Motion.isSectionSwitchFrom(nav.currentBackStackEntry?.id))
+            nav.navigate("conversation/3")
+        }
+        rule.runOnIdle {
+            conversation = nav.currentBackStackEntry?.id
+            sections.open(MainSection.CONTACTS)
+            assertTrue(Motion.isSectionSwitchFrom(conversation))
+            assertFalse(Motion.isSectionSwitchFrom(journal))
         }
     }
 }

@@ -97,6 +97,8 @@ class FakeCallActivity : ComponentActivity() {
      */
     private var proximity: ProximityLock? = null
     private var vibrator: Vibrator? = null
+    /** Начало звонка и вибрации (uptimeMillis) — такт колец живого фона (2.10.5). */
+    private var ringingSince: Long? = null
 
     /** Предпросмотр экрана вызова из настроек (2.9.12, FakeCall.preview): тихо, без вызова в системе. */
     private val preview: Boolean by lazy { intent?.getBooleanExtra(EXTRA_PREVIEW, false) == true }
@@ -288,7 +290,8 @@ class FakeCallActivity : ComponentActivity() {
                     onAnswer = { stopRinging(); if (!preview) FakeTelecomCall.answer() },
                     onHangUp = { if (!preview) FakeTelecomCall.end(); finish() },
                     answeredOutside = !preview && telecom == FakeTelecomCall.State.ACTIVE,
-                    onAtEarChanged = { atEar = it }
+                    onAtEarChanged = { atEar = it },
+                    ringingSince = ringingSince
                 )
                 }
             }
@@ -322,9 +325,15 @@ class FakeCallActivity : ComponentActivity() {
             }
         }
 
+        /*
+         * Секунда вибрации, секунда паузы — как у звонка Android (Ringer,
+         * SIMPLE_VIBRATION_PATTERN) и как такт колец «Стекла и света» (GlassBeat):
+         * кольцо рождается вместе с толчком. Было 0,8 + 0,9 с.
+         */
         runCatching {
             vibrator = getSystemService(Vibrator::class.java)
-            val pattern = longArrayOf(0, 800, 900)
+            val pattern = longArrayOf(0, 1_000, 1_000)
+            ringingSince = android.os.SystemClock.uptimeMillis()
             vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
         }
     }
@@ -387,7 +396,9 @@ internal fun FakeCallScreen(
     /** «Трубка у уха» (2.4.4): ответили, не на удержании, без громкой связи — датчик гасит экран. */
     onAtEarChanged: (Boolean) -> Unit = {},
     /** Ответили в гарнитуре, машине или на часах (2.7.8, FakeTelecomCall). */
-    answeredOutside: Boolean = false
+    answeredOutside: Boolean = false,
+    /** Когда начались звонок и вибрация (uptimeMillis): от них такт колец живого фона (2.10.5). */
+    ringingSince: Long? = null
 ) {
     val slideAnswer = useSlideToAnswer(slideToAnswer)
     var answered by remember { mutableStateOf(false) }
@@ -489,8 +500,9 @@ internal fun FakeCallScreen(
                 holding -> AmbientMood.HOLDING
                 else -> AmbientMood.ACTIVE
             },
-            photoUri = photoUri.takeIf { showPortrait },
-            focus = { if (showPortrait) portraitFocus else nameFocus }
+            focus = { if (showPortrait) portraitFocus else nameFocus },
+            // Псевдозвонок вибрирует сам — такт колец совпадает с ним точно (2.10.5)
+            beatOrigin = ringingSince
         )
     }
     // Как у настоящего вызова: панели нет над живым и ровным фоном (1.6.2)
@@ -522,7 +534,7 @@ internal fun FakeCallScreen(
                     val bounds = coords.boundsInRoot()
                     val half = bounds.width / 2f
                     // У квадрата волна — от углов (как SQUARE_FOCUS в InCallActivity)
-                    portraitFocus = AmbientFocus(bounds.center, if (squarePortrait) half * 1.25f else half)
+                    portraitFocus = AmbientFocus(bounds.center, if (squarePortrait) half * 1.25f else half, round = !squarePortrait)
                 }
                 // Место под фото по ширине — как у настоящего вызова (2.6.0)
                 if (photoTop && photoHeight > 0.dp) {
