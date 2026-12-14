@@ -907,6 +907,8 @@ fun SubscriberScreen(
     }
     // Высота шапки в списке и верх списка — для света фона (замеряются ниже)
     var headerItemPx by remember { mutableIntStateOf(0) }
+    // Модификатор замера — один на экран: шапка остаётся пропускаемой
+    val headerSize = remember { Modifier.onSizeChanged { headerItemPx = it.height } }
     var listTopInRoot by remember { mutableFloatStateOf(0f) }
     val cardBackdrop = remember(cardLights, tintedPage, cardDark, photoUri, cardTwoColumns, coverBehindBar, density) {
         cardLights?.let { lights ->
@@ -1225,9 +1227,10 @@ fun SubscriberScreen(
             // Обложка во всю ширину, а под ней в шапке ничего: кнопки — в нижней
             // панели. Тогда отступ под фото даёт лист обложки (1.8.4)
             val coverSheetOnly = !photoUri.isNullOrBlank() && !twoColumns
-            val header: @Composable () -> Unit = {
+            val header: @Composable (Modifier) -> Unit = { headerModifier ->
                 CardHeader(
-                    knownContactId = knownContactId, photoUri = photoUri, title = title, headerInfoLine = headerInfoLine, organizationLine = organizationLine, cardListState = cardListState, photoViewerState = photoViewerState, coverHeightPxState = coverHeightPxState, nameBottomInRootState = nameBottomInRootState, twoColumns = twoColumns, flatPhoto = flatPhoto, quickActions = quickActions, coverSheetOnly = coverSheetOnly
+                    knownContactId = knownContactId, photoUri = photoUri, title = title, headerInfoLine = headerInfoLine, organizationLine = organizationLine, cardListState = cardListState, photoViewerState = photoViewerState, coverHeightPxState = coverHeightPxState, nameBottomInRootState = nameBottomInRootState, twoColumns = twoColumns, flatPhoto = flatPhoto, quickActions = quickActions, coverSheetOnly = coverSheetOnly,
+                    modifier = headerModifier
                 )
             }
 
@@ -1272,7 +1275,7 @@ fun SubscriberScreen(
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    header()
+                    header(Modifier)
                 }
             }
 
@@ -1294,10 +1297,8 @@ fun SubscriberScreen(
 
                 // ── Шапка: аватар и быстрые действия ───────────────────────────
                 // Шапка — отдельной колонкой слева, когда колонок две
-                if (!twoColumns) item {
-                    // Высота шапки — для света фона (стеклянная карточка, 2.10.6)
-                    Box(Modifier.onSizeChanged { headerItemPx = it.height }) { header() }
-                }
+                // Высота шапки — для света фона (стеклянная карточка, 2.10.6)
+                if (!twoColumns) item { header(headerSize) }
 
                 // ── Сводка по вызовам ──────────────────────────────────────────
                 /*

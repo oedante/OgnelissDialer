@@ -699,8 +699,10 @@ internal fun RowAvatar(
     photoUri: String?,
     size: androidx.compose.ui.unit.Dp? = null,
     /** Имя контакта — для букв без фото (1.3.5); null — значок человека. */
-    name: String? = null
-) = Avatar(photoUri, sizeOverride = size, name = name)
+    name: String? = null,
+    /** Модификатор круга — стеклянный ободок шапки карточки (2.10.6, glassBezel). */
+    modifier: Modifier = Modifier
+) = Avatar(photoUri, sizeOverride = size, name = name, modifier = modifier)
 
 @Composable
 private fun Avatar(
@@ -719,7 +721,8 @@ private fun Avatar(
      * громче имён. Пропущенный отмечен красной строкой даты со стрелкой:
      * сигнал тот же, площадь вчетверо меньше.
      */
-    name: String? = null
+    name: String? = null,
+    modifier: Modifier = Modifier
 ) {
     val appearance = LocalAppearance.current
     val size = sizeOverride ?: appearance.avatarSize
@@ -739,7 +742,7 @@ private fun Avatar(
         }
     }
 
-    Box(contentAlignment = Alignment.Center) {
+    Box(modifier, contentAlignment = Alignment.Center) {
         Surface(
             shape = CircleShape,
             // Пропущенные подсвечиваются на аватаре: это самый крупный

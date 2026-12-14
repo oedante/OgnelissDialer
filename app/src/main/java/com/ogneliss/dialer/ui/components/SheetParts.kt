@@ -62,9 +62,12 @@ fun SheetGroup(
     @Suppress("UNUSED_PARAMETER") first: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // Шторка из карточки контакта — своё окно на своём фоне: карточки в ней не стеклянные (2.10.6)
-    CompositionLocalProvider(LocalPageTone provides PageTone.TINTED, LocalCardGlass provides null) {
-        SettingsGroup(title = title, content = content)
+    CompositionLocalProvider(LocalPageTone provides PageTone.TINTED) {
+        // Шторка из карточки контакта — своё окно на своём фоне: карточки в ней не стеклянные
+        // (2.10.6). Отдельным провайдером: два значения в одном — массив, неустойчивый аргумент
+        CompositionLocalProvider(LocalCardGlass provides null) {
+            SettingsGroup(title = title, content = content)
+        }
     }
 }
 

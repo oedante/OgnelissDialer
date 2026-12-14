@@ -11,7 +11,7 @@ import android.os.Build
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -257,7 +257,9 @@ internal fun CardHeader(
     twoColumns: Boolean,
     flatPhoto: Boolean,
     quickActions: @Composable RowScope.() -> Unit,
-    coverSheetOnly: Boolean
+    coverSheetOnly: Boolean,
+    /** Модификатор шапки — экран меряет её высоту для света фона (2.10.6). */
+    modifier: Modifier = Modifier
 ) {
     var photoViewer by photoViewerState
     var coverHeightPx by coverHeightPxState
@@ -286,7 +288,7 @@ internal fun CardHeader(
      */
     // Шапка — на фоне экрана, без своей панели: обложка во всю
     // ширину сверху, под ней имя и кнопки
-    Column(Modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
             /*
              * ══════════════════════════════════════════════════════
              * ФОТО — ОБЛОЖКОЙ ВО ВСЮ ШИРИНУ, ОТ САМОГО ВЕРХА
@@ -513,69 +515,61 @@ internal fun CardHeader(
                          * карточек. Android 8–11 размывать не умеет —
                          * там лист прежний, непрозрачный.
                          */
-                        Box(
-                            Modifier
+                        // Один снимок с модификаторами, без вложенных Box: каждая обёртка
+                        // с содержимым — лишняя непропускаемая группа (проверка стабильности)
+                        val sheetVeil = Brush.verticalGradient(
+                            0f to pageColor.copy(alpha = SHEET_GLASS_TOP),
+                            SHEET_GLASS_SOLID_FROM to pageColor.copy(alpha = SHEET_GLASS_MIDDLE),
+                            1f to pageColor
+                        )
+                        // Кромка рисуется скруглённым прямоугольником вдвое выше листа: видна его
+                        // верхняя половина — край и скругления; к середине (низу листа) тает
+                        val sheetRim = Brush.verticalGradient(
+                            0f to glass.rimLit,
+                            0.5f to glass.rimLit.copy(alpha = 0f)
+                        )
+                        val sheetScrim = coverScrim(coverTone, COVER_SCRIM_FROM, sheetTop)
+                        AsyncImage(
+                            model = uri,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            alignment = COVER_FOCUS,
+                            modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
                                 .height(sheet)
                                 .clip(sheetShape)
-                        ) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(Alignment.Bottom, unbounded = true)
-                                    .height(coverHeight)
-                                    .graphicsLayer {
-                                        translationY = if (!twoColumns && cardListState.firstVisibleItemIndex == 0) {
-                                            cardListState.firstVisibleItemScrollOffset * COVER_PARALLAX
-                                        } else {
-                                            0f
-                                        }
-                                    }
-                                    .blur(SHEET_BLUR, BlurredEdgeTreatment.Unbounded)
-                            ) {
-                                AsyncImage(
-                                    model = uri,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    alignment = COVER_FOCUS,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Box(
-                                    Modifier
-                                        .fillMaxSize()
-                                        .background(coverScrim(coverTone, COVER_SCRIM_FROM, sheetTop))
-                                )
-                            }
-                            Box(
-                                Modifier
-                                    .matchParentSize()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            0f to pageColor.copy(alpha = SHEET_GLASS_TOP),
-                                            SHEET_GLASS_SOLID_FROM to pageColor.copy(alpha = SHEET_GLASS_MIDDLE),
-                                            1f to pageColor
-                                        )
+                                // Поверх размытого снимка — тон страницы и кромка, чёткие
+                                .drawWithContent {
+                                    drawContent()
+                                    drawRect(sheetVeil)
+                                    val stroke = SHEET_RIM.toPx()
+                                    val r = sheet.toPx()
+                                    drawRoundRect(
+                                        brush = sheetRim,
+                                        topLeft = Offset(stroke / 2f, stroke / 2f),
+                                        size = Size(size.width - stroke, size.height * 2f),
+                                        cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
+                                        style = Stroke(stroke)
                                     )
-                                    .drawBehind {
-                                        // Кромка — по верхнему краю и скруглениям, к бокам тает
-                                        val stroke = SHEET_RIM.toPx()
-                                        val r = sheet.toPx()
-                                        drawRoundRect(
-                                            brush = Brush.verticalGradient(
-                                                0f to glass.rimLit,
-                                                1f to glass.rimLit.copy(alpha = 0f),
-                                                startY = 0f,
-                                                endY = size.height
-                                            ),
-                                            topLeft = Offset(stroke / 2f, stroke / 2f),
-                                            size = Size(size.width - stroke, size.height * 2f),
-                                            cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
-                                            style = Stroke(stroke)
-                                        )
+                                }
+                                // Снимок — во всю обложку, низом к низу листа, со сдвигом обложки
+                                .wrapContentHeight(Alignment.Bottom, unbounded = true)
+                                .height(coverHeight)
+                                .graphicsLayer {
+                                    translationY = if (!twoColumns && cardListState.firstVisibleItemIndex == 0) {
+                                        cardListState.firstVisibleItemScrollOffset * COVER_PARALLAX
+                                    } else {
+                                        0f
                                     }
-                            )
-                        }
+                                }
+                                .blur(SHEET_BLUR, BlurredEdgeTreatment.Unbounded)
+                                // Затемнение обложки — внутри размытого слоя, как на снимке выше
+                                .drawWithContent {
+                                    drawContent()
+                                    drawRect(sheetScrim)
+                                }
+                        )
                     } else {
                         Box(
                             Modifier
@@ -785,23 +779,18 @@ internal fun CardHeader(
                  * Контактах. Было: круг 64 dp слева, имя справа — шапка мельче «лица» карточки
                  * с фото. Обложка с фото не меняется.
                  */
-                // Стеклянная карточка (2.10.6): аватар в матовом кольце, за ним ореол
-                Box(
-                    contentAlignment = Alignment.Center,
+                // Стеклянная карточка (2.10.6): аватар в матовом кольце, за ним ореол —
+                // модификатором самого круга, без обёртки (обёртка — лишняя группа Compose)
+                com.ogneliss.dialer.ui.components.RowAvatar(
+                    photoUri = null,
+                    size = PLAIN_HEADER_AVATAR,
+                    name = title.takeIf { knownContactId != null },
                     modifier = if (glass != null) {
-                        Modifier
-                            .size(PLAIN_HEADER_AVATAR + GLASS_BEZEL_WIDTH * 2)
-                            .glassBezel(glass)
+                        Modifier.glassBezel(glass).padding(GLASS_BEZEL_WIDTH)
                     } else {
                         Modifier
                     }
-                ) {
-                    com.ogneliss.dialer.ui.components.RowAvatar(
-                        photoUri = null,
-                        size = PLAIN_HEADER_AVATAR,
-                        name = title.takeIf { knownContactId != null }
-                    )
-                }
+                )
                 Spacer(Modifier.height(Space.m))
                 Text(
                     title,
