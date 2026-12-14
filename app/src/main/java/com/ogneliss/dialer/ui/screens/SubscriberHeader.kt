@@ -7,6 +7,17 @@ package com.ogneliss.dialer.ui.screens
  */
 
 import com.ogneliss.dialer.ui.theme.PanelColors
+import android.os.Build
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.ogneliss.dialer.ui.components.GLASS_BEZEL_WIDTH
+import com.ogneliss.dialer.ui.components.LocalCardGlass
+import com.ogneliss.dialer.ui.components.glassBezel
 import com.ogneliss.dialer.settings.SwipeAction
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
@@ -80,8 +91,11 @@ internal fun RowScope.CardQuickActions(
     val messengerLinks by messengerLinksState
     val byNumberMessengers by byNumberMessengersState
     // Круги — цвета клавиши нижней панели (1.4.0): в светлой теме
-    // белые на серой панели, как клавиатура и кнопки разговора
-    val actionKey = PanelColors.key()
+    // белые на серой панели, как клавиатура и кнопки разговора.
+    // Стеклянная карточка (2.10.6) — матовые, с кромкой (CardGlass)
+    val glass = LocalCardGlass.current
+    val actionKey = glass?.key ?: PanelColors.key()
+    val actionRim = glass?.keyRim
     // 2.9.11: подписи всего ряда — один размер при крупном шрифте (FitText.peers)
     val quickLabels = listOf(
         R.string.action_write, R.string.action_remind_short, R.string.action_call,
@@ -98,7 +112,7 @@ internal fun RowScope.CardQuickActions(
     QuickAction(
         OgnelissIcons.Message,
         R.string.action_write,
-        container = actionKey, labelPeers = quickLabels,
+        container = actionKey, rim = actionRim, labelPeers = quickLabels,
         enabled = !hiddenNumber,
         onLongClick = if (multiSim) { { vm.chooseSim(group.number, DialerViewModel.SimAction.SMS, title) } } else null,
         onLongClickLabel = stringResource(R.string.a11y_choose_sim_sms)
@@ -123,7 +137,7 @@ internal fun RowScope.CardQuickActions(
      * в настройках свайпов и в названии канала
      * уведомлений.
      */
-    QuickAction(OgnelissIcons.Alarm, R.string.action_remind_short, container = actionKey, labelPeers = quickLabels, enabled = !hiddenNumber) {
+    QuickAction(OgnelissIcons.Alarm, R.string.action_remind_short, container = actionKey, rim = actionRim, labelPeers = quickLabels, enabled = !hiddenNumber) {
         vm.requestReminder(group)
     }
     /*
@@ -188,11 +202,11 @@ internal fun RowScope.CardQuickActions(
      * «Поделиться» — в «Ещё». У контакта — как было.
      */
     if (knownContactId == null) {
-        QuickAction(OgnelissIcons.PersonAdd, R.string.action_add_contact, container = actionKey, labelPeers = quickLabels, enabled = !hiddenNumber) {
+        QuickAction(OgnelissIcons.PersonAdd, R.string.action_add_contact, container = actionKey, rim = actionRim, labelPeers = quickLabels, enabled = !hiddenNumber) {
             vm.createContact(group.number, null)
         }
     } else {
-        QuickAction(OgnelissIcons.Share, R.string.action_share, container = actionKey, labelPeers = quickLabels) {
+        QuickAction(OgnelissIcons.Share, R.string.action_share, container = actionKey, rim = actionRim, labelPeers = quickLabels) {
             shareCard()
         }
     }
@@ -225,7 +239,7 @@ internal fun RowScope.CardQuickActions(
      * лишь откроет шторку. «Блок» — в ней, последним, красным.
      * Кнопка ⋮ в верхней панели убрана: меню одно, внизу.
      */
-    QuickAction(OgnelissIcons.MoreVert, R.string.action_more, container = actionKey, labelPeers = quickLabels) { moreOpen = true }
+    QuickAction(OgnelissIcons.MoreVert, R.string.action_more, container = actionKey, rim = actionRim, labelPeers = quickLabels) { moreOpen = true }
 }
 
 /** Шапка карточки: обложка с фото или аватар, имя, должность, оператор и регион, быстрые действия (лёжа и в две колонки). (2.9.20: был лямбдой header в SubscriberScreen.) */
@@ -248,6 +262,8 @@ internal fun CardHeader(
     var photoViewer by photoViewerState
     var coverHeightPx by coverHeightPxState
     var nameBottomInRoot by nameBottomInRootState
+    // Стеклянная карточка (2.10.6): ободок аватара и матовый лист над фото — CardGlass.kt
+    val glass = LocalCardGlass.current
     /*
      * Шапка карточки на цветном контейнере.
      *
@@ -483,16 +499,90 @@ internal fun CardHeader(
                         }
                     }
                     // Лист страницы со скруглёнными верхними углами
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .height(sheet)
-                            .background(
-                                pageColor,
-                                RoundedCornerShape(topStart = sheet, topEnd = sheet)
+                    val sheetShape = RoundedCornerShape(topStart = sheet, topEnd = sheet)
+                    if (glass != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        /*
+                         * МАТОВЫЙ ЛИСТ (2.10.6, макет docs/card_glass_2.10.6.png).
+                         * Под краем листа — тот же снимок, размытый, с тем же
+                         * затемнением и сдвигом, что у обложки; тон страницы
+                         * поверх — сверху на 55 %, книзу плотнее: подпись
+                         * «Номера» лежит на листе и должна читаться на любом
+                         * снимке. Сверху — светлая кромка, как у стеклянных
+                         * карточек. Android 8–11 размывать не умеет —
+                         * там лист прежний, непрозрачный.
+                         */
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(sheet)
+                                .clip(sheetShape)
+                        ) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .wrapContentHeight(Alignment.Bottom, unbounded = true)
+                                    .height(maxHeight)
+                                    .graphicsLayer {
+                                        translationY = if (!twoColumns && cardListState.firstVisibleItemIndex == 0) {
+                                            cardListState.firstVisibleItemScrollOffset * COVER_PARALLAX
+                                        } else {
+                                            0f
+                                        }
+                                    }
+                                    .blur(SHEET_BLUR, BlurredEdgeTreatment.Unbounded)
+                            ) {
+                                AsyncImage(
+                                    model = uri,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    alignment = COVER_FOCUS,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Box(
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(coverScrim(coverTone, COVER_SCRIM_FROM, sheetTop))
+                                )
+                            }
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            0f to pageColor.copy(alpha = SHEET_GLASS_TOP),
+                                            SHEET_GLASS_SOLID_FROM to pageColor.copy(alpha = SHEET_GLASS_MIDDLE),
+                                            1f to pageColor
+                                        )
+                                    )
+                                    .drawBehind {
+                                        // Кромка — по верхнему краю и скруглениям, к бокам тает
+                                        val stroke = SHEET_RIM.toPx()
+                                        val r = sheet.toPx()
+                                        drawRoundRect(
+                                            brush = Brush.verticalGradient(
+                                                0f to glass.rimLit,
+                                                1f to glass.rimLit.copy(alpha = 0f),
+                                                startY = 0f,
+                                                endY = size.height
+                                            ),
+                                            topLeft = Offset(stroke / 2f, stroke / 2f),
+                                            size = Size(size.width - stroke, size.height * 2f),
+                                            cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
+                                            style = Stroke(stroke)
+                                        )
+                                    }
                             )
-                    )
+                        }
+                    } else {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(sheet)
+                                .background(pageColor, sheetShape)
+                        )
+                    }
                 }
             }
         Column(
@@ -693,11 +783,23 @@ internal fun CardHeader(
                  * Контактах. Было: круг 64 dp слева, имя справа — шапка мельче «лица» карточки
                  * с фото. Обложка с фото не меняется.
                  */
-                com.ogneliss.dialer.ui.components.RowAvatar(
-                    photoUri = null,
-                    size = PLAIN_HEADER_AVATAR,
-                    name = title.takeIf { knownContactId != null }
-                )
+                // Стеклянная карточка (2.10.6): аватар в матовом кольце, за ним ореол
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = if (glass != null) {
+                        Modifier
+                            .size(PLAIN_HEADER_AVATAR + GLASS_BEZEL_WIDTH * 2)
+                            .glassBezel(glass)
+                    } else {
+                        Modifier
+                    }
+                ) {
+                    com.ogneliss.dialer.ui.components.RowAvatar(
+                        photoUri = null,
+                        size = PLAIN_HEADER_AVATAR,
+                        name = title.takeIf { knownContactId != null }
+                    )
+                }
                 Spacer(Modifier.height(Space.m))
                 Text(
                     title,
@@ -705,9 +807,13 @@ internal fun CardHeader(
                      * titleLarge, а не headlineSmall: заголовки
                      * экранов в приложении — titleLarge, имя
                      * крупнее читалось бы отдельным приложением.
+                     * Стеклянная карточка (2.10.6) — по одобренному
+                     * владельцем макету: 28 sp, обычное начертание —
+                     * под ободком и светом имя — «лицо» карточки, как
+                     * имя на обложке с фото (headlineMedium).
                      */
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium,
+                    style = if (glass != null) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                    fontWeight = if (glass != null) FontWeight.Normal else FontWeight.Medium,
                     textAlign = TextAlign.Center,
                     // Где имя на экране: когда его нижний край уходит
                     // под строку заголовка, имя появляется в ней
@@ -868,3 +974,10 @@ private val COVER_FOCUS = androidx.compose.ui.BiasAlignment(0f, -0.7f)
 
 /** Б24: круг с буквами в шапке карточки без фото (2.9.35). */
 private val PLAIN_HEADER_AVATAR = 112.dp
+
+/** Матовый лист над фото (2.10.6): размытие снимка под ним и плотность тона страницы. */
+private val SHEET_BLUR = 22.dp
+private const val SHEET_GLASS_TOP = 0.55f
+private const val SHEET_GLASS_SOLID_FROM = 0.5f
+private const val SHEET_GLASS_MIDDLE = 0.94f
+private val SHEET_RIM = 1.dp

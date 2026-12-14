@@ -471,7 +471,7 @@ internal class GlassBeat(
  * акцент темы). Пусто — цвета не прочитались.
  */
 @Composable
-private fun rememberWallpaperColors(): List<Int> {
+internal fun rememberWallpaperColors(): List<Int> {
     val context = LocalContext.current
     // Ресурсы системы — через colorResource: он следит за конфигурацией (смена обоев и темы)
     val system = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

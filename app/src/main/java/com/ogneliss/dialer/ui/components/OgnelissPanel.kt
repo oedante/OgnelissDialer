@@ -161,17 +161,27 @@ fun OgnelissCard(
 ) {
     val surfaces = OgnelissTheme.surfaces
     val shape = OgnelissShapeTokens.card
+    // Карточка контакта (2.10.6): матовое стекло с кромкой — разбор в CardGlass.kt
+    val glass = LocalCardGlass.current
     Column(
         modifier
             .fillMaxWidth()
             .padding(horizontal = FlowUi.groupInset)
             .clip(shape)
-            .background(surfaces.card)
-            .border(CARD_BORDER, surfaces.cardBorder, shape)
+            .then(
+                if (glass != null) {
+                    Modifier.background(glass.fill).border(CARD_BORDER, glass.rim(), shape)
+                } else {
+                    Modifier.background(surfaces.card).border(CARD_BORDER, surfaces.cardBorder, shape)
+                }
+            )
     ) {
         val scheme = MaterialTheme.colorScheme
+        // Строки внутри красятся в surface: у стекла он прозрачный (тон тот же —
+        // проверки «тёмная ли тема» по surface не ошибаются), иначе слой лёг бы дважды
+        val inner = glass?.clearFill ?: surfaces.card
         MaterialTheme(
-            colorScheme = scheme.copy(surface = surfaces.card, surfaceContainerLow = surfaces.card),
+            colorScheme = scheme.copy(surface = inner, surfaceContainerLow = inner),
             shapes = MaterialTheme.shapes,
             typography = MaterialTheme.typography
         ) {

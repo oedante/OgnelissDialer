@@ -5,6 +5,12 @@ import com.ogneliss.dialer.data.ContactNames
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.call.ExternalApps
 import com.ogneliss.dialer.ui.components.shadowBelow
+import com.ogneliss.dialer.ui.components.CardGlass
+import com.ogneliss.dialer.ui.components.LocalCardGlass
+import com.ogneliss.dialer.ui.components.cardGlassAllowed
+import com.ogneliss.dialer.ui.components.cardGlassBackdrop
+import com.ogneliss.dialer.ui.components.rememberCardLights
+import androidx.compose.ui.graphics.luminance
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.components.DeleteContactDialog
@@ -887,7 +893,63 @@ fun SubscriberScreen(
     val showBarTitle = !cardTwoColumns && nameHidden
     val cardScrolled by remember { derivedStateOf { cardListState.canScrollBackward } }
 
-    val barContainer = MaterialTheme.colorScheme.background.copy(alpha = coverProgress)
+    /*
+     * СТЕКЛЯННАЯ КАРТОЧКА (2.10.6, разбор — CardGlass.kt). Фон с пятнами
+     * света рисуется под каркасом (его containerColor — прозрачный), разделы —
+     * матовым стеклом. Нет на высоком контрасте и на чёрном фоне.
+     */
+    val tintedPage = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
+    val cardDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val cardLights = if (cardGlassAllowed()) rememberCardLights(photoUri, tintedPage) else null
+    val cardSurface = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.card
+    val cardGlass = cardLights?.let { lights ->
+        remember(cardSurface, cardDark, lights.glow) { CardGlass.of(cardSurface, cardDark, lights.glow) }
+    }
+    // Высота шапки в списке и верх списка — для света фона (замеряются ниже)
+    var headerItemPx by remember { mutableIntStateOf(0) }
+    var listTopInRoot by remember { mutableFloatStateOf(0f) }
+    val cardBackdrop = remember(cardLights, tintedPage, cardDark, photoUri, cardTwoColumns, coverBehindBar, density) {
+        cardLights?.let { lights ->
+            Modifier.cardGlassBackdrop(
+                lights = lights,
+                page = tintedPage,
+                dark = cardDark,
+                panes = photoUri.isNullOrBlank(),
+                belowCover = coverBehindBar,
+                headerBottom = {
+                    when {
+                        // Две колонки: шапка слева прокручивается сама — свет у верха, неподвижный
+                        cardTwoColumns -> with(density) { GLASS_TWO_COLUMNS_HEADER.toPx() }
+                        coverBehindBar -> coverHeightPx.toFloat()
+                        headerItemPx > 0 -> listTopInRoot - cardTopInRoot + headerItemPx
+                        else -> 0f
+                    }
+                },
+                scroll = {
+                    when {
+                        cardTwoColumns -> 0f
+                        cardListState.firstVisibleItemIndex == 0 -> cardListState.firstVisibleItemScrollOffset.toFloat()
+                        else -> headerItemPx.toFloat()
+                    }
+                }
+            )
+        } ?: Modifier
+    }
+    /*
+     * Строка заголовка без фото над стеклом — прозрачная, пока список
+     * не прокручен: под ней свет шапки, как на макете. Прокрутили — за 48 dp
+     * становится непрозрачной: строки уходят под её край, а не обрываются
+     * в воздухе.
+     */
+    val glassBar = cardGlass != null && photoUri.isNullOrBlank() && !cardTwoColumns
+    val glassBarProgress by remember(density) {
+        derivedStateOf {
+            if (cardListState.firstVisibleItemIndex > 0) 1f
+            else (cardListState.firstVisibleItemScrollOffset / with(density) { GLASS_BAR_FADE.toPx() }).coerceIn(0f, 1f)
+        }
+    }
+    val barProgress = if (glassBar) glassBarProgress else coverProgress
+    val barContainer = MaterialTheme.colorScheme.background.copy(alpha = barProgress)
     // Светлые значки строки состояния, пока под ними фото (1.5.8)
     com.ogneliss.dialer.call.LightStatusIconsOnPhoto(coverUnderStatusBar && coverProgress < 0.5f)
     val barIcons = androidx.compose.ui.graphics.lerp(
@@ -908,9 +970,12 @@ fun SubscriberScreen(
         Scaffold(
             // Размытие под карточками номера — в корне (RootScreen.kt, LocalCardsBlur, 1.8.0)
             modifier = Modifier
-                .onGloballyPositioned { coords -> cardTopInRoot = coords.positionInRoot().y },
-            // Как настройки Ogneliss Mail: серо-голубая страница, группы — карточками (1.5.6)
-            containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED),
+                .onGloballyPositioned { coords -> cardTopInRoot = coords.positionInRoot().y }
+                // Стекло (2.10.6): фон со светом — под всем экраном
+                .then(cardBackdrop),
+            // Как настройки Ogneliss Mail: серо-голубая страница, группы — карточками (1.5.6);
+            // со стеклом страницу рисует фон (cardGlassBackdrop)
+            containerColor = if (cardGlass != null) Color.Transparent else tintedPage,
             // В edge-to-edge содержимое иначе уезжает под системные панели
             contentWindowInsets = WindowInsets.safeDrawing,
             topBar = {
@@ -968,7 +1033,7 @@ fun SubscriberScreen(
                          * прокручен и шапка уже не прозрачная над фото. Под фото тень
                          * не нужна — там граница и так видна.
                          */
-                        .shadowBelow(cardScrolled && coverProgress >= 0.99f),
+                        .shadowBelow(cardScrolled && barProgress >= 0.99f),
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = barContainer,
                         navigationIconContentColor = barIcons,
@@ -1176,11 +1241,11 @@ fun SubscriberScreen(
              * поднимается над ним запасом высотой в остров (islandPx).
              */
             // Страница карточки серо-голубая (TINTED): подложка размытия — её цвета
-            val cardBackdrop = rememberPanelBackdrop(
-                com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
-            )
+            val islandBackdrop = rememberPanelBackdrop(tintedPage)
             var islandPx by remember { mutableIntStateOf(0) }
             val islandHeight = with(LocalDensity.current) { islandPx.toDp() }
+            // Стекло — шапке, разделам и острову; шторки и диалоги экрана — без него
+            CompositionLocalProvider(LocalCardGlass provides cardGlass) {
             Box(
                 Modifier
                     .padding(
@@ -1190,8 +1255,9 @@ fun SubscriberScreen(
                         bottom = pad.calculateBottomPadding()
                     )
                     .fillMaxSize()
+                    .onGloballyPositioned { listTopInRoot = it.positionInRoot().y }
             ) {
-            Row(Modifier.fillMaxSize().panelBackdropSource(cardBackdrop)) {
+            Row(Modifier.fillMaxSize().panelBackdropSource(islandBackdrop)) {
 
             if (twoColumns) {
                 /*
@@ -1228,7 +1294,10 @@ fun SubscriberScreen(
 
                 // ── Шапка: аватар и быстрые действия ───────────────────────────
                 // Шапка — отдельной колонкой слева, когда колонок две
-                if (!twoColumns) item { header() }
+                if (!twoColumns) item {
+                    // Высота шапки — для света фона (стеклянная карточка, 2.10.6)
+                    Box(Modifier.onSizeChanged { headerItemPx = it.height }) { header() }
+                }
 
                 // ── Сводка по вызовам ──────────────────────────────────────────
                 /*
@@ -1296,7 +1365,7 @@ fun SubscriberScreen(
                         .align(Alignment.BottomCenter)
                         .onSizeChanged { islandPx = it.height }
                 ) {
-                    WithPanelBackdrop(cardBackdrop) {
+                    WithPanelBackdrop(islandBackdrop) {
                         PanelIsland {
                             Row(
                                 Modifier
@@ -1309,6 +1378,7 @@ fun SubscriberScreen(
                         }
                     }
                 }
+            }
             }
             }
         }
@@ -1345,3 +1415,9 @@ fun SubscriberScreen(
 
 /** Ключ карточки «Мой контакт» (2.1.0): разбор у SubscriberScreen. */
 const val OWN_CARD_KEY = "own"
+
+/** Строка заголовка над стеклом без фото (2.10.6) проявляется за первые 48 dp прокрутки. */
+private val GLASS_BAR_FADE = 48.dp
+
+/** Свет фона в две колонки — по верху экрана на такую высоту (шапка — в своей колонке). */
+private val GLASS_TWO_COLUMNS_HEADER = 340.dp

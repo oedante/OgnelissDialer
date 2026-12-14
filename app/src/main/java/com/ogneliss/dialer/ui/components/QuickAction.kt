@@ -56,6 +56,8 @@ fun RowScope.QuickAction(
      * его от соседей по ряду.
      */
     container: androidx.compose.ui.graphics.Color? = null,
+    /** Кромка круга в 1 dp — у матовых кругов карточки контакта (2.10.6, CardGlass). */
+    rim: androidx.compose.ui.graphics.Color? = null,
     /**
      * Долгое нажатие (1.7.0): у «Позвонить» и «Написать» в карточке —
      * выбор SIM. null — только касание, как было. [onLongClickLabel] —
@@ -131,6 +133,7 @@ fun RowScope.QuickAction(
         Surface(
             shape = CircleShape,
             color = container ?: MaterialTheme.colorScheme.surfaceContainerHighest,
+            border = rim?.let { androidx.compose.foundation.BorderStroke(1.dp, it) },
             modifier = Modifier.size(circle)
         ) {
             Box(contentAlignment = Alignment.Center) {
