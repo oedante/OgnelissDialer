@@ -500,6 +500,8 @@ internal fun CardHeader(
                     }
                     // Лист страницы со скруглёнными верхними углами
                     val sheetShape = RoundedCornerShape(topStart = sheet, topEnd = sheet)
+                    // Высота обложки — здесь: во вложенном Box maxHeight недоступен (область DSL)
+                    val coverHeight = maxHeight
                     if (glass != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         /*
                          * МАТОВЫЙ ЛИСТ (2.10.6, макет docs/card_glass_2.10.6.png).
@@ -522,7 +524,7 @@ internal fun CardHeader(
                                 Modifier
                                     .fillMaxWidth()
                                     .wrapContentHeight(Alignment.Bottom, unbounded = true)
-                                    .height(maxHeight)
+                                    .height(coverHeight)
                                     .graphicsLayer {
                                         translationY = if (!twoColumns && cardListState.firstVisibleItemIndex == 0) {
                                             cardListState.firstVisibleItemScrollOffset * COVER_PARALLAX
