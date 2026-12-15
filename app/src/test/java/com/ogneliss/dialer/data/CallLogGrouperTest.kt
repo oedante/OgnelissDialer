@@ -299,6 +299,32 @@ class CallLogGrouperTest {
         assertEquals("Новое имя", group.displayName)
     }
 
+    /*
+     * Пустое имя (2.10.7): часть прошивок хранит в журнале у незнакомого номера
+     * пустую строку, а не null. Она проходила как имя — карточка по долгому
+     * нажатию показывала пустой заголовок, а номер — только карточкой ниже.
+     */
+    @Test
+    fun `пустое имя в журнале — не имя`() {
+        val entries = listOf(
+            entry(date = 300, name = ""),
+            entry(date = 200, name = "  "),
+            entry(date = 100, name = null)
+        )
+        val group = CallLogGrouper.group(entries, CallLogGrouper.Mode.BY_CONTACT).single()
+        assertEquals(null, group.displayName)
+    }
+
+    @Test
+    fun `пустое имя не заслоняет настоящее из записи постарше`() {
+        val entries = listOf(
+            entry(date = 300, name = ""),
+            entry(date = 200, name = "Анна")
+        )
+        val group = CallLogGrouper.group(entries, CallLogGrouper.Mode.BY_CONTACT).single()
+        assertEquals("Анна", group.displayName)
+    }
+
     @Test
     fun `пустой журнал не ломает группировку`() {
         assertTrue(CallLogGrouper.group(emptyList(), CallLogGrouper.Mode.BY_CONTACT).isEmpty())

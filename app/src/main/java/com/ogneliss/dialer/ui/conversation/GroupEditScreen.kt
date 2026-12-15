@@ -256,7 +256,7 @@ fun GroupEditScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             // Выбранный — в цвете группы, прочие — значком на странице
-                            if (on) GroupAvatar(color, i, size = SWATCH)
+                            if (on) GroupAvatar(color, i, size = SWATCH, stacked = false)
                             else Icon(SmsGroupIcons.of(i), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

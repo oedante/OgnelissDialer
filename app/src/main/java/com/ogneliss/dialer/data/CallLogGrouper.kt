@@ -238,8 +238,10 @@ object CallLogGrouper {
             number = latest.number,
             e164 = latest.e164,
             // Имя берём из самой свежей записи, где оно вообще есть:
-            // старые записи журнала могут хранить устаревшее кэшированное имя
-            displayName = sorted.firstNotNullOfOrNull { it.cachedName },
+            // старые записи журнала могут хранить устаревшее кэшированное имя.
+            // Пустое имя — не имя (2.10.7): часть прошивок пишет «» вместо null,
+            // и карточка по долгому нажатию показывала пустой заголовок без номера
+            displayName = sorted.firstNotNullOfOrNull { it.cachedName?.takeIf(String::isNotBlank) },
             photoUri = sorted.firstNotNullOfOrNull { it.photoUri },
             /*
              * Контакт из кэша журнала — его выбрала система при звонке, и он

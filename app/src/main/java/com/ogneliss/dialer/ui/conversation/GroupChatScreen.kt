@@ -192,7 +192,8 @@ fun GroupChatScreen(
                 Modifier
                     .clip(MaterialTheme.shapes.medium)
                     .clickable(onClickLabel = stringResource(R.string.sms_group_edit)) { onEdit(group.id) }
-                    .padding(end = Space.s),
+                    // Сверху и снизу — место второму кругу портрета (GroupAvatar): обрезка строки его срезала бы
+                    .padding(end = Space.s, top = Space.xs, bottom = Space.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GroupAvatar(group.color, group.icon, size = HEADER_AVATAR)
