@@ -80,11 +80,11 @@ import kotlin.math.sin
  *   стекло не закрывает. С 2.10.7 формы плывут заметно (разбор у pane),
  *   свет — в 1,6 раза быстрее (GLASS_DRIFT).
  * • Ореол за аватаром — в цвете обоев; на каждом такте разгорается.
- * • Волны — тонкие линии неровного контура, ярче с одной стороны (WaveLines);
- *   рождаются у края аватара на каждом такте и расходятся к краю экрана,
- *   теряя форму и тая. Сначала были мягкие полосы правильным кругом —
- *   владелец: «слишком геометрически ровные… заменим на тонкие линии».
- *   С 2.10.7 — вдвое тише (GLASS_RING_ALPHA): «менее заметным».
+ * • Волны света — мягкие кольца тоном пятен (GlassArt.lightWave): рождаются
+ *   у края аватара на каждом такте и расходятся к краю экрана, вытягиваясь,
+ *   уплывая и тая. История: мягкие полосы правильным кругом — «слишком
+ *   геометрически ровные»; тонкие линии (2.10.5, WaveLines) — «менее
+ *   заметным… похож на пятна на фоне, чтобы картинка была органичной» (2.10.7).
  * • Стеклянный ободок вокруг круглого аватара и мягкая тень под ним —
  *   аватар «лежит» над фоном; ободок вздрагивает в такт.
  * • Зерно 1–2 % — против полос мягких градиентов на 8-битном экране.
@@ -152,7 +152,6 @@ internal fun GlassAmbientBackground(
     val lightB = animateColorAsState(Color(tones.lights[1]), tween(Motion.SLOW_MS), label = "glassB")
     val lightC = animateColorAsState(Color(tones.lights[2]), tween(Motion.SLOW_MS), label = "glassC")
     val glow = animateColorAsState(Color(tones.glow), tween(Motion.SLOW_MS), label = "glassGlow")
-    val ring = animateColorAsState(Color(tones.ring), tween(Motion.SLOW_MS), label = "glassRing")
     // Завершён — свет и стекло гаснут
     val presence = animateFloatAsState(
         if (mood == AmbientMood.ENDED) 0f else 1f,
@@ -301,20 +300,39 @@ internal fun GlassAmbientBackground(
                         art.pane(canvas, 3, w * (0.07f + 0.035f * sin(d / 3.3f + 3f)), h * (0.31f + 0.03f * sin(d / 4.1f + 1f)), 0f, fade, rim)
                     }
 
-                    // ── Волны — тонкие линии: рождаются у края аватара на каждом такте ──
+                    // ── Волны света — как пятна фона: рождаются у края аватара на каждом такте ──
                     if (pulses != null && fade > 0f) {
                         val start = portrait?.let { it.radius * GLASS_RING_BIRTH } ?: (w * GLASS_RING_START)
                         val appear = if (portrait != null) GLASS_RING_APPEAR_PORTRAIT else GLASS_RING_APPEAR
-                        art.waves.tint(ring.value.toArgb())
                         pulses.rings(elapsed) { index, age, power ->
                             val p = (age / pulses.lifeS).coerceIn(0f, 1f)
-                            val alpha = GLASS_RING_ALPHA * fade * power * smoothstep(0f, appear, p) * (1f - p).pow(GLASS_RING_FADE)
+                            val alpha = GLASS_WAVE_ALPHA * fade * power * smoothstep(0f, appear, p) * (1f - p).pow(GLASS_RING_FADE)
                             if (alpha >= GLASS_MIN_ALPHA) {
                                 // Вода, а не циркуль: быстро у аватара, медленнее к краю
                                 val eased = 1f - (1f - p).pow(GLASS_RING_EASE)
-                                art.waves.wave(
-                                    canvas, center.x, center.y, start + w * GLASS_RING_TRAVEL * eased,
-                                    alpha, p, index * WaveShape.SEED_STEP, t
+                                // Тон — по очереди три тона пятен, начиная с B: пятно под аватаром —
+                                // тона A, и волна его тона с ним сливалась бы. Форма — своя у каждой
+                                val seed = index * WaveShape.SEED_STEP
+                                val slot = Math.floorMod(index, 3)
+                                val tone = when (slot) {
+                                    0 -> art.waveB
+                                    1 -> art.waveC
+                                    else -> art.waveA
+                                }
+                                val argb = when (slot) {
+                                    0 -> lightB.value
+                                    1 -> lightC.value
+                                    else -> lightA.value
+                                }.toArgb()
+                                // Отойдя от аватара, волна теряет круг и чуть уплывает — как пятно
+                                val loose = kotlin.math.sqrt(p)
+                                art.lightWave(
+                                    canvas, tone, argb, alpha,
+                                    center.x + w * GLASS_WAVE_DRIFT_X * loose * sin(seed * 2.1f + d / 6f),
+                                    center.y + h * GLASS_WAVE_DRIFT_Y * loose * sin(seed * 1.3f + d / 5f + 1f),
+                                    start + w * GLASS_RING_TRAVEL * eased,
+                                    (GLASS_WAVE_ROUND + GLASS_WAVE_STRETCH * loose) * (0.75f + 0.25f * sin(seed + d / 3f)),
+                                    seed * 57.3f + 14f * sin(d / 5f + seed)
                                 )
                             }
                         }
@@ -332,11 +350,11 @@ internal fun GlassAmbientBackground(
 }
 
 /**
- * Цвета стеклянного фона: страница, три тона света, ореол и кольца.
+ * Цвета стеклянного фона: страница, три тона света, ореол (волны — тонами света).
  * @Immutable: массив тонов собирает GlassColors.of и больше не меняет.
  */
 @Immutable
-internal class GlassTones(val page: Int, val lights: IntArray, val glow: Int, val ring: Int)
+internal class GlassTones(val page: Int, val lights: IntArray, val glow: Int)
 
 /**
  * ЦВЕТА ИЗ ОБОЕВ (2.10.5). Без Android: проверяет GlassColorsTest.
@@ -383,8 +401,7 @@ internal object GlassColors {
         return GlassTones(
             page = page,
             lights = lights,
-            glow = PhotoPalette.haloTone(lights[0], dark, texts),
-            ring = PhotoPalette.ringTone(lights[0], dark)
+            glow = PhotoPalette.haloTone(lights[0], dark, texts)
         )
     }
 
@@ -675,8 +692,45 @@ private class GlassArt(private val dark: Boolean, private val dp: Float) {
         canvas.restore()
     }
 
-    // ── Волны — тонкие линии (2.10.5, разбор — WaveLines) ─────────────────────
-    val waves = WaveLines(dp)
+    // ── Волны света (2.10.7, разбор у GLASS_WAVE_ALPHA) ───────────────────────
+    /*
+     * Профиль поперёк волны: до половины радиуса пусто, к 78 % — подъём, дальше — спад
+     * к краю; подъём и спад — (1 − u²)², без изломов. Опорных точек — 20 на полосе:
+     * градиент между ними линейный, реже — видны грани.
+     */
+    private val waveStops = FloatArray(WAVE_STOPS) { i ->
+        if (i == 0) 0f else WAVE_INNER + (1f - WAVE_INNER) * (i - 1) / (WAVE_STOPS - 2f)
+    }
+    private val waveProfile = FloatArray(WAVE_STOPS) { i ->
+        val x = waveStops[i]
+        when {
+            i == 0 || x <= WAVE_INNER || i == WAVE_STOPS - 1 -> 0f
+            x <= WAVE_PEAK -> { val u = (WAVE_PEAK - x) / (WAVE_PEAK - WAVE_INNER); (1f - u * u) * (1f - u * u) }
+            else -> { val u = (x - WAVE_PEAK) / (1f - WAVE_PEAK); (1f - u * u) * (1f - u * u) }
+        } * peak
+    }
+    val waveA = ToneShader(waveProfile, waveStops)
+    val waveB = ToneShader(waveProfile, waveStops)
+    val waveC = ToneShader(waveProfile, waveStops)
+
+    /** Волна света: ярче всего на радиусе [r]; вытянута на [stretch] и повёрнута на [degrees]. */
+    fun lightWave(
+        canvas: Canvas, tone: ToneShader, argb: Int, alpha: Float,
+        cx: Float, cy: Float, r: Float, stretch: Float, degrees: Float
+    ) {
+        if (r <= 0f) return
+        val reach = r / WAVE_PEAK
+        val shader = tone.get(argb)
+        matrix.setScale(reach * (1f + stretch), reach * (1f - stretch))
+        matrix.postRotate(degrees)
+        matrix.postTranslate(cx, cy)
+        shader.setLocalMatrix(matrix)
+        paint.shader = shader
+        paint.colorFilter = null
+        paint.alpha = (alpha.coerceIn(0f, 1f) * 255f).roundToInt()
+        val cover = reach * (1f + abs(stretch))
+        canvas.drawRect(cx - cover, cy - cover, cx + cover, cy + cover, paint)
+    }
 
     // ── Ободок и тень аватара ─────────────────────────────────────────────────
     private val shadow = RadialGradient(
@@ -754,6 +808,9 @@ private class GlassArt(private val dark: Boolean, private val dp: Float) {
 
     private companion object {
         const val LIGHT_STOPS = 10
+        const val WAVE_STOPS = 22
+        const val WAVE_INNER = 0.50f
+        const val WAVE_PEAK = 0.78f
         const val LIGHT_REACH = 1.3f
         const val LIGHT_ALPHA_LIGHT = 0.90f
         const val LIGHT_ALPHA_DARK = 0.85f
@@ -799,17 +856,30 @@ private class GlassArt(private val dark: Boolean, private val dp: Float) {
 /** Центр колец, пока экран не сообщил, где аватар или имя, — доля высоты. */
 private const val GLASS_CENTER_Y = 0.30f
 /**
- * Свет и стекло плывут в 1,6 раза быстрее времени волн (2.10.7; автор: «фон подложки
- * сделать живым, чтобы пятна тоже двигались»). Было — время волн: пятно проходило свой
- * путь за 25–50 с, и за обычный входящий (10–20 с) на глаз почти не двигалось. Волны
- * (форма, блик) — в прежнем темпе.
+ * Свет, стекло и волны плывут в 1,6 раза быстрее прежнего (2.10.7; автор: «фон подложки
+ * сделать живым, чтобы пятна тоже двигались»). Было: пятно проходило свой путь за
+ * 25–50 с, и за обычный входящий (10–20 с) на глаз почти не двигалось.
  */
 private const val GLASS_DRIFT = 1.6f
 /**
- * Волны — вдвое тише (2.10.7; автор: «расходящийся круг при звонке менее заметным»):
- * линия тонкая, но тоном колец в полную силу читалась резкой обводкой по снимку.
+ * ВОЛНЫ СВЕТА ВМЕСТО ЛИНИЙ (2.10.7). Автор, по снимку входящего: «расходящийся круг
+ * при звонке менее заметным», затем — «должен быть похож на пятна на фоне, чтобы
+ * картинка была органичной». Было (2.10.5): тонкая линия тоном колец — читалась
+ * обводкой поверх мягкого света. Стало: волна — то же мягкое пятно света, только
+ * кольцом (GlassArt.lightWave): широкая полоса без краёв (колокол поперёк, от 50 %
+ * до 100 % радиуса, ярче всего на 78 %), тоном пятен по очереди, вытянутая и
+ * повёрнутая, как пятна; у аватара почти круг, отойдя — овал до ±15 % и чуть
+ * уплывает в сторону. Растёт и тает в прежнем такте с вибрацией.
+ *
+ * Сила — 0,6 от пятна: волна — заметное «дыхание» света, а не обводка.
  */
-private const val GLASS_RING_ALPHA = 0.5f
+private const val GLASS_WAVE_ALPHA = 0.6f
+/** Вытянутость волны: у рождения — 3 %, к краю — ещё до 12 %; меняется со временем. */
+private const val GLASS_WAVE_ROUND = 0.03f
+private const val GLASS_WAVE_STRETCH = 0.12f
+/** Насколько волна уплывает от центра к концу пути — доли ширины и высоты экрана. */
+private const val GLASS_WAVE_DRIFT_X = 0.05f
+private const val GLASS_WAVE_DRIFT_Y = 0.025f
 /** Четвёртое пятно (второе цвета A) — тише остальных. */
 private const val GLASS_LIGHT_D_ALPHA = 0.70f
 /** Ореол: радиус — доля ширины экрана; вокруг аватара — не меньше 1,8 его радиуса. */
