@@ -1,108 +1,135 @@
 <ru-RU>
 • Исправлено: при долгом нажатии на незнакомый номер в журнале карточка снова показывает номер в заголовке.
 • Группы SMS выделены вторым кругом за значком — сразу видно, что в группе несколько человек.
+• Живой фон звонка «Стекло и свет» стал живее: стеклянные круги плавно плывут, свет перетекает быстрее, а расходящиеся волны едва заметны.
 </ru-RU>
 <ar>
 • إصلاح: عند الضغط المطوّل على رقم غير معروف في السجل، تعرض البطاقة الرقم في عنوانها من جديد.
 • تتميّز مجموعات الرسائل بدائرة ثانية خلف الأيقونة، فيتضح فورًا أن المجموعة تضم عدة أشخاص.
+• خلفية المكالمة «زجاج وضوء» أكثر حيوية: الدوائر الزجاجية تطفو بهدوء، والضوء ينساب أسرع، والموجات المتسعة بالكاد تُرى.
 </ar>
 <cs-CZ>
 • Opraveno: po dlouhém stisku neznámého čísla ve výpisu hovorů karta opět ukazuje číslo v záhlaví.
 • Skupiny SMS mají za ikonou druhý kruh — hned je vidět, že je ve skupině více lidí.
+• Živé pozadí hovoru „Sklo a světlo“ je živější: skleněné kruhy plynule plují, světlo se přelévá rychleji a rozbíhající se vlny jsou sotva znatelné.
 </cs-CZ>
 <da-DK>
 • Rettet: når du trykker længe på et ukendt nummer i opkaldsloggen, viser kortet igen nummeret i overskriften.
 • SMS-grupper har nu en ekstra cirkel bag ikonet — så man straks kan se, at der er flere personer i gruppen.
+• Den levende opkaldsbaggrund „Glas og lys“ er mere levende: glascirklerne glider blødt, lyset flyder hurtigere, og de udbredende bølger er knap synlige.
 </da-DK>
 <de-DE>
 • Behoben: Beim langen Tippen auf eine unbekannte Nummer in der Anrufliste zeigt die Karte die Nummer wieder in der Überschrift.
 • SMS-Gruppen haben einen zweiten Kreis hinter dem Symbol – so sieht man sofort, dass mehrere Personen dazugehören.
+• Der lebendige Anrufhintergrund „Glas und Licht“ ist lebendiger: Glaskreise schweben sanft, das Licht fließt schneller, die Wellen sind kaum noch sichtbar.
 </de-DE>
 <en-US>
 • Fixed: long-pressing an unknown number in the call log shows the number in the card header again.
 • SMS groups now have a second circle behind the icon, so you can see at a glance that a group has several people.
+• The live “Glass and light” call background feels more alive: glass circles drift gently, the light flows faster and the spreading waves are barely visible.
 </en-US>
 <es-ES>
 • Corregido: al mantener pulsado un número desconocido en el registro, la ficha vuelve a mostrar el número en el encabezado.
 • Los grupos de SMS tienen un segundo círculo tras el icono: se ve al instante que en el grupo hay varias personas.
+• El fondo animado de llamada «Cristal y luz» tiene más vida: los círculos de cristal flotan suavemente, la luz fluye más rápido y las ondas apenas se ven.
 </es-ES>
 <fi-FI>
 • Korjattu: kun puhelulokissa painetaan pitkään tuntematonta numeroa, kortti näyttää taas numeron otsikossa.
 • Tekstiviestiryhmillä on toinen ympyrä kuvakkeen takana – heti näkee, että ryhmässä on useita ihmisiä.
+• Elävä puhelutausta ”Lasi ja valo” on eloisampi: lasiympyrät leijuvat pehmeästi, valo virtaa nopeammin ja leviävät aallot näkyvät tuskin lainkaan.
 </fi-FI>
 <fr-FR>
 • Corrigé : un appui long sur un numéro inconnu dans le journal affiche de nouveau le numéro dans l’en-tête de la fiche.
 • Les groupes SMS ont un second cercle derrière l’icône : on voit tout de suite que le groupe compte plusieurs personnes.
+• Le fond d’appel animé « Verre et lumière » est plus vivant : les cercles de verre dérivent doucement, la lumière coule plus vite et les ondes se voient à peine.
 </fr-FR>
 <hi-IN>
 • ठीक किया गया: कॉल लॉग में किसी अनजान नंबर को देर तक दबाने पर कार्ड के शीर्षक में फिर से नंबर दिखता है।
 • SMS समूहों के आइकन के पीछे अब दूसरा घेरा है — तुरंत दिखता है कि समूह में कई लोग हैं।
+• कॉल की लाइव पृष्ठभूमि «काँच और रोशनी» अब ज़्यादा जीवंत है: काँच के घेरे धीरे-धीरे तैरते हैं, रोशनी तेज़ी से बहती है और फैलती लहरें मुश्किल से दिखती हैं।
 </hi-IN>
 <hu-HU>
 • Javítva: ha a hívásnaplóban hosszan megnyom egy ismeretlen számot, a kártya fejlécében ismét a szám látszik.
 • Az SMS-csoportok ikonja mögött második kör látható – azonnal kiderül, hogy a csoportban több ember van.
+• Az „Üveg és fény” élő hívásháttér elevenebb lett: az üvegkörök lágyan úsznak, a fény gyorsabban áramlik, a táguló hullámok alig látszanak.
 </hu-HU>
 <id>
 • Diperbaiki: saat menekan lama nomor tak dikenal di log panggilan, kartu kembali menampilkan nomor di judulnya.
 • Grup SMS kini punya lingkaran kedua di belakang ikon — langsung terlihat bahwa grup berisi beberapa orang.
+• Latar panggilan hidup «Kaca dan cahaya» kini lebih hidup: lingkaran kaca melayang lembut, cahaya mengalir lebih cepat, dan gelombang yang menyebar nyaris tak terlihat.
 </id>
 <it-IT>
 • Risolto: tenendo premuto un numero sconosciuto nel registro, la scheda mostra di nuovo il numero nell’intestazione.
 • I gruppi SMS hanno un secondo cerchio dietro l’icona: si vede subito che nel gruppo ci sono più persone.
+• Lo sfondo animato della chiamata «Vetro e luce» è più vivo: i cerchi di vetro fluttuano piano, la luce scorre più veloce e le onde si vedono appena.
 </it-IT>
 <iw-IL>
 • תוקן: לחיצה ארוכה על מספר לא מוכר ביומן השיחות מציגה שוב את המספר בכותרת הכרטיס.
 • לקבוצות SMS יש עכשיו עיגול שני מאחורי הסמל — רואים מיד שבקבוצה כמה אנשים.
+• רקע השיחה החי «זכוכית ואור» חי יותר: עיגולי הזכוכית צפים בעדינות, האור זורם מהר יותר והגלים המתפשטים כמעט אינם נראים.
 </iw-IL>
 <ja-JP>
 • 修正：通話履歴で不明な番号を長押ししたとき、カードの見出しに番号が再び表示されるようになりました。
 • SMSグループのアイコンの後ろに2つ目の円が付き、複数の人がいるグループだとひと目でわかります。
+• 着信のライブ背景「ガラスと光」がより生き生きと：ガラスの円がゆったり漂い、光がより速く流れ、広がる波は控えめになりました。
 </ja-JP>
 <ko-KR>
 • 수정: 통화 기록에서 모르는 번호를 길게 누르면 카드 제목에 다시 번호가 표시됩니다.
 • SMS 그룹 아이콘 뒤에 두 번째 원이 생겨 여러 사람이 있는 그룹임을 한눈에 알 수 있습니다.
+• 통화 라이브 배경 '유리와 빛'이 더 생생해졌습니다. 유리 원이 부드럽게 떠다니고 빛이 더 빠르게 흐르며 퍼지는 물결은 거의 보이지 않습니다.
 </ko-KR>
 <nl-NL>
 • Opgelost: lang drukken op een onbekend nummer in de oproeplijst toont het nummer weer in de kop van de kaart.
 • Sms-groepen hebben een tweede cirkel achter het pictogram: je ziet meteen dat er meerdere mensen in de groep zitten.
+• De levende belachtergrond ‘Glas en licht’ is levendiger: glazen cirkels drijven rustig, het licht stroomt sneller en de uitdijende golven zijn nauwelijks zichtbaar.
 </nl-NL>
 <no-NO>
 • Rettet: når du trykker lenge på et ukjent nummer i anropsloggen, viser kortet igjen nummeret i overskriften.
 • SMS-grupper har en ekstra sirkel bak ikonet – du ser straks at det er flere personer i gruppen.
+• Den levende anropsbakgrunnen «Glass og lys» er mer levende: glassirklene flyter mykt, lyset strømmer raskere, og bølgene som brer seg, er knapt synlige.
 </no-NO>
 <pl-PL>
 • Naprawiono: po długim naciśnięciu nieznanego numeru w rejestrze połączeń karta znów pokazuje numer w nagłówku.
 • Grupy SMS mają drugi krąg za ikoną — od razu widać, że w grupie jest kilka osób.
+• Żywe tło połączenia „Szkło i światło” jest bardziej żywe: szklane koła płyną łagodnie, światło przelewa się szybciej, a rozchodzące się fale są ledwo widoczne.
 </pl-PL>
 <pt-BR>
 • Corrigido: ao tocar e segurar um número desconhecido no registro, o cartão volta a mostrar o número no título.
 • Os grupos de SMS ganharam um segundo círculo atrás do ícone: dá para ver na hora que o grupo tem várias pessoas.
+• O fundo animado de chamada “Vidro e luz” ficou mais vivo: os círculos de vidro flutuam suavemente, a luz flui mais rápido e as ondas quase não aparecem.
 </pt-BR>
 <ro>
 • Remediat: la apăsarea lungă pe un număr necunoscut din jurnal, fișa afișează din nou numărul în antet.
 • Grupurile SMS au un al doilea cerc în spatele pictogramei — se vede imediat că în grup sunt mai multe persoane.
+• Fundalul animat al apelului „Sticlă și lumină” e mai viu: cercurile de sticlă plutesc lin, lumina curge mai repede, iar undele abia se mai văd.
 </ro>
 <sk>
 • Opravené: po dlhom stlačení neznámeho čísla v zozname hovorov karta opäť ukazuje číslo v záhlaví.
 • Skupiny SMS majú za ikonou druhý kruh — hneď je vidieť, že je v skupine viac ľudí.
+• Živé pozadie hovoru „Sklo a svetlo“ je živšie: sklenené kruhy plynule plávajú, svetlo sa prelieva rýchlejšie a rozbiehajúce sa vlny sú sotva viditeľné.
 </sk>
 <sv-SE>
 • Åtgärdat: när du trycker länge på ett okänt nummer i samtalsloggen visar kortet åter numret i rubriken.
 • SMS-grupper har en andra cirkel bakom ikonen – du ser direkt att gruppen har flera personer.
+• Den levande samtalsbakgrunden ”Glas och ljus” är mer levande: glascirklarna glider mjukt, ljuset flödar snabbare och de spridande vågorna syns knappt.
 </sv-SE>
 <th>
 • แก้ไขแล้ว: เมื่อกดค้างที่หมายเลขที่ไม่รู้จักในประวัติการโทร การ์ดจะแสดงหมายเลขในหัวข้ออีกครั้ง
 • กลุ่ม SMS มีวงกลมวงที่สองอยู่หลังไอคอน เห็นได้ทันทีว่าในกลุ่มมีหลายคน
+• พื้นหลังสายเรียกเข้า «กระจกและแสง» มีชีวิตชีวาขึ้น: วงกลมแก้วลอยอย่างนุ่มนวล แสงไหลเร็วขึ้น และคลื่นที่แผ่ออกแทบมองไม่เห็น
 </th>
 <tr-TR>
 • Düzeltildi: arama kaydında bilinmeyen bir numaraya uzun basıldığında kart başlığında numara yeniden görünüyor.
 • SMS gruplarının simgesinin arkasında ikinci bir daire var — grupta birkaç kişi olduğu hemen anlaşılıyor.
+• Canlı arama arka planı “Cam ve ışık” daha canlı: cam daireler yumuşakça süzülüyor, ışık daha hızlı akıyor, yayılan dalgalar ise neredeyse görünmüyor.
 </tr-TR>
 <vi>
 • Đã sửa: khi nhấn giữ một số lạ trong nhật ký cuộc gọi, thẻ lại hiển thị số ở tiêu đề.
 • Nhóm SMS có thêm một vòng tròn phía sau biểu tượng — nhìn là biết nhóm có nhiều người.
+• Hình nền cuộc gọi động «Kính và ánh sáng» sống động hơn: các vòng kính trôi nhẹ, ánh sáng chảy nhanh hơn và những gợn sóng lan ra gần như không thấy.
 </vi>
 <zh-CN>
 • 已修复：在通话记录中长按陌生号码时，卡片标题重新显示号码。
 • 短信群组图标后多了一个圆圈，一眼就能看出群组里有好几个人。
+• 来电动态背景“玻璃与光”更生动了：玻璃圆圈缓缓漂浮，光线流动更快，扩散的波纹几乎不可见。
 </zh-CN>

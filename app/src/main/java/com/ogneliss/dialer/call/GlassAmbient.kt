@@ -77,12 +77,14 @@ import kotlin.math.sin
  * • Стекло — четыре полупрозрачные формы у краёв экрана: матовая заливка
  *   с наклоном света, блик в углу и светлая кромка. Под ними пятна выглядят
  *   рассеянными — как свет за матовым стеклом. Середину, где имя и номер,
- *   стекло не закрывает.
+ *   стекло не закрывает. С 2.10.7 формы плывут заметно (разбор у pane),
+ *   свет — в 1,6 раза быстрее (GLASS_DRIFT).
  * • Ореол за аватаром — в цвете обоев; на каждом такте разгорается.
  * • Волны — тонкие линии неровного контура, ярче с одной стороны (WaveLines);
  *   рождаются у края аватара на каждом такте и расходятся к краю экрана,
  *   теряя форму и тая. Сначала были мягкие полосы правильным кругом —
  *   владелец: «слишком геометрически ровные… заменим на тонкие линии».
+ *   С 2.10.7 — вдвое тише (GLASS_RING_ALPHA): «менее заметным».
  * • Стеклянный ободок вокруг круглого аватара и мягкая тень под ним —
  *   аватар «лежит» над фоном; ободок вздрагивает в такт.
  * • Зерно 1–2 % — против полос мягких градиентов на 8-битном экране.
@@ -237,6 +239,9 @@ internal fun GlassAmbientBackground(
                 val pulses = if (running && !quiet) beat else null
                 val env = pulses?.envelope(elapsed) ?: 0f
 
+                // Свет и стекло плывут быстрее волн (2.10.7, разбор у GLASS_DRIFT)
+                val d = t * GLASS_DRIFT
+
                 drawIntoCanvas { composeCanvas ->
                     val canvas = composeCanvas.nativeCanvas
                     val pageArgb = page.value.toArgb()
@@ -247,23 +252,23 @@ internal fun GlassAmbientBackground(
                         // ── Жидкий свет: C снизу, B справа сверху, D сквозь середину, A у аватара ──
                         art.light(
                             canvas, art.lightC, lightC.value.toArgb(), fade,
-                            w * (0.18f + 0.16f * sin(t / 5.7f + 1f)), h * (0.74f + 0.06f * sin(t / 4.4f)),
-                            w * 1.0f, 0.12f * sin(t / 4.9f), 18f * sin(t / 10.3f)
+                            w * (0.18f + 0.16f * sin(d / 5.7f + 1f)), h * (0.74f + 0.06f * sin(d / 4.4f)),
+                            w * 1.0f, 0.12f * sin(d / 4.9f), 18f * sin(d / 10.3f)
                         )
                         art.light(
                             canvas, art.lightB, lightB.value.toArgb(), fade,
-                            w * (0.80f + 0.14f * sin(t / 4.1f)), h * (0.24f + 0.07f * sin(t / 5.3f + 2f)),
-                            w * 0.95f, 0.10f * sin(t / 3.9f + 1f), 24f * sin(t / 12.1f)
+                            w * (0.80f + 0.14f * sin(d / 4.1f)), h * (0.24f + 0.07f * sin(d / 5.3f + 2f)),
+                            w * 0.95f, 0.10f * sin(d / 3.9f + 1f), 24f * sin(d / 12.1f)
                         )
                         art.light(
                             canvas, art.lightD, lightA.value.toArgb(), fade * GLASS_LIGHT_D_ALPHA,
-                            w * (0.66f + 0.24f * sin(t / 7.9f + 3f)), h * (0.56f + 0.12f * sin(t / 6.1f + 0.5f)),
-                            w * 0.70f, 0.16f * sin(t / 3.3f), 30f * sin(t / 8.7f)
+                            w * (0.66f + 0.24f * sin(d / 7.9f + 3f)), h * (0.56f + 0.12f * sin(d / 6.1f + 0.5f)),
+                            w * 0.70f, 0.16f * sin(d / 3.3f), 30f * sin(d / 8.7f)
                         )
                         art.light(
                             canvas, art.lightA, lightA.value.toArgb(), fade,
-                            center.x + w * 0.07f * sin(t / 6.3f), center.y + h * 0.03f * sin(t / 5.1f + 1f),
-                            w * 0.85f, 0.10f * sin(t / 3.7f), 20f * sin(t / 9f)
+                            center.x + w * 0.07f * sin(d / 6.3f), center.y + h * 0.03f * sin(d / 5.1f + 1f),
+                            w * 0.85f, 0.10f * sin(d / 3.7f), 20f * sin(d / 9f)
                         )
                         art.calm(canvas, pageArgb, w, h, fade)
                     }
@@ -280,13 +285,20 @@ internal fun GlassAmbientBackground(
                         )
                     }
 
-                    // ── Стекло у краёв экрана: кромка чуть ярче на такте ──
+                    /*
+                     * ── Стекло у краёв экрана: плывёт; кромка чуть ярче на такте ──
+                     * 2.10.7 (автор: «фон подложки сделать живым, чтобы пятна тоже двигались»):
+                     * было — сдвиг на 1–2 % экрана за минуту с лишним, на глаз формы стояли.
+                     * Стало — 4–7 % ширины и 2–3,5 % высоты, круг за 20–30 с движения; «галька»
+                     * ещё и покачивается на ±7°. Середину с именем, номером и строкой состояния
+                     * стекло по-прежнему не закрывает (правый круг левее 0,73 ширины не заходит).
+                     */
                     if (fade > 0f) {
                         val rim = 1f + GLASS_RIM_PULSE * env
-                        art.pane(canvas, 0, w * (1.00f + 0.015f * sin(t / 11f)), h * (0.12f + 0.010f * sin(t / 13f)), 3f * sin(t / 17f), fade, rim)
-                        art.pane(canvas, 1, w * (0.04f + 0.020f * sin(t / 12f + 1f)), h * (0.84f + 0.008f * sin(t / 9.5f)), -14f + 3f * sin(t / 15f), fade, rim)
-                        art.pane(canvas, 2, w * (0.95f + 0.012f * sin(t / 10f + 2f)), h * (0.60f + 0.012f * sin(t / 14f)), 0f, fade, rim)
-                        art.pane(canvas, 3, w * (0.07f + 0.010f * sin(t / 9f + 3f)), h * (0.31f + 0.010f * sin(t / 11.5f + 1f)), 0f, fade, rim)
+                        art.pane(canvas, 0, w * (1.00f + 0.05f * sin(d / 4.3f)), h * (0.12f + 0.03f * sin(d / 5.1f + 1f)), 0f, fade, rim)
+                        art.pane(canvas, 1, w * (0.04f + 0.07f * sin(d / 4.7f + 1f)), h * (0.84f + 0.02f * sin(d / 3.9f)), -14f + 7f * sin(d / 6.1f), fade, rim)
+                        art.pane(canvas, 2, w * (0.97f + 0.04f * sin(d / 3.7f + 2f)), h * (0.60f + 0.035f * sin(d / 4.9f)), 0f, fade, rim)
+                        art.pane(canvas, 3, w * (0.07f + 0.035f * sin(d / 3.3f + 3f)), h * (0.31f + 0.03f * sin(d / 4.1f + 1f)), 0f, fade, rim)
                     }
 
                     // ── Волны — тонкие линии: рождаются у края аватара на каждом такте ──
@@ -296,7 +308,7 @@ internal fun GlassAmbientBackground(
                         art.waves.tint(ring.value.toArgb())
                         pulses.rings(elapsed) { index, age, power ->
                             val p = (age / pulses.lifeS).coerceIn(0f, 1f)
-                            val alpha = fade * power * smoothstep(0f, appear, p) * (1f - p).pow(GLASS_RING_FADE)
+                            val alpha = GLASS_RING_ALPHA * fade * power * smoothstep(0f, appear, p) * (1f - p).pow(GLASS_RING_FADE)
                             if (alpha >= GLASS_MIN_ALPHA) {
                                 // Вода, а не циркуль: быстро у аватара, медленнее к краю
                                 val eased = 1f - (1f - p).pow(GLASS_RING_EASE)
@@ -786,6 +798,18 @@ private class GlassArt(private val dark: Boolean, private val dp: Float) {
 
 /** Центр колец, пока экран не сообщил, где аватар или имя, — доля высоты. */
 private const val GLASS_CENTER_Y = 0.30f
+/**
+ * Свет и стекло плывут в 1,6 раза быстрее времени волн (2.10.7; автор: «фон подложки
+ * сделать живым, чтобы пятна тоже двигались»). Было — время волн: пятно проходило свой
+ * путь за 25–50 с, и за обычный входящий (10–20 с) на глаз почти не двигалось. Волны
+ * (форма, блик) — в прежнем темпе.
+ */
+private const val GLASS_DRIFT = 1.6f
+/**
+ * Волны — вдвое тише (2.10.7; автор: «расходящийся круг при звонке менее заметным»):
+ * линия тонкая, но тоном колец в полную силу читалась резкой обводкой по снимку.
+ */
+private const val GLASS_RING_ALPHA = 0.5f
 /** Четвёртое пятно (второе цвета A) — тише остальных. */
 private const val GLASS_LIGHT_D_ALPHA = 0.70f
 /** Ореол: радиус — доля ширины экрана; вокруг аватара — не меньше 1,8 его радиуса. */
