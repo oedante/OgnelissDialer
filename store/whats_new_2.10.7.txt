@@ -1,0 +1,108 @@
+<ru-RU>
+• Исправлено: при долгом нажатии на незнакомый номер в журнале карточка снова показывает номер в заголовке.
+• Группы SMS выделены вторым кругом за значком — сразу видно, что в группе несколько человек.
+</ru-RU>
+<ar>
+• إصلاح: عند الضغط المطوّل على رقم غير معروف في السجل، تعرض البطاقة الرقم في عنوانها من جديد.
+• تتميّز مجموعات الرسائل بدائرة ثانية خلف الأيقونة، فيتضح فورًا أن المجموعة تضم عدة أشخاص.
+</ar>
+<cs-CZ>
+• Opraveno: po dlouhém stisku neznámého čísla ve výpisu hovorů karta opět ukazuje číslo v záhlaví.
+• Skupiny SMS mají za ikonou druhý kruh — hned je vidět, že je ve skupině více lidí.
+</cs-CZ>
+<da-DK>
+• Rettet: når du trykker længe på et ukendt nummer i opkaldsloggen, viser kortet igen nummeret i overskriften.
+• SMS-grupper har nu en ekstra cirkel bag ikonet — så man straks kan se, at der er flere personer i gruppen.
+</da-DK>
+<de-DE>
+• Behoben: Beim langen Tippen auf eine unbekannte Nummer in der Anrufliste zeigt die Karte die Nummer wieder in der Überschrift.
+• SMS-Gruppen haben einen zweiten Kreis hinter dem Symbol – so sieht man sofort, dass mehrere Personen dazugehören.
+</de-DE>
+<en-US>
+• Fixed: long-pressing an unknown number in the call log shows the number in the card header again.
+• SMS groups now have a second circle behind the icon, so you can see at a glance that a group has several people.
+</en-US>
+<es-ES>
+• Corregido: al mantener pulsado un número desconocido en el registro, la ficha vuelve a mostrar el número en el encabezado.
+• Los grupos de SMS tienen un segundo círculo tras el icono: se ve al instante que en el grupo hay varias personas.
+</es-ES>
+<fi-FI>
+• Korjattu: kun puhelulokissa painetaan pitkään tuntematonta numeroa, kortti näyttää taas numeron otsikossa.
+• Tekstiviestiryhmillä on toinen ympyrä kuvakkeen takana – heti näkee, että ryhmässä on useita ihmisiä.
+</fi-FI>
+<fr-FR>
+• Corrigé : un appui long sur un numéro inconnu dans le journal affiche de nouveau le numéro dans l’en-tête de la fiche.
+• Les groupes SMS ont un second cercle derrière l’icône : on voit tout de suite que le groupe compte plusieurs personnes.
+</fr-FR>
+<hi-IN>
+• ठीक किया गया: कॉल लॉग में किसी अनजान नंबर को देर तक दबाने पर कार्ड के शीर्षक में फिर से नंबर दिखता है।
+• SMS समूहों के आइकन के पीछे अब दूसरा घेरा है — तुरंत दिखता है कि समूह में कई लोग हैं।
+</hi-IN>
+<hu-HU>
+• Javítva: ha a hívásnaplóban hosszan megnyom egy ismeretlen számot, a kártya fejlécében ismét a szám látszik.
+• Az SMS-csoportok ikonja mögött második kör látható – azonnal kiderül, hogy a csoportban több ember van.
+</hu-HU>
+<id>
+• Diperbaiki: saat menekan lama nomor tak dikenal di log panggilan, kartu kembali menampilkan nomor di judulnya.
+• Grup SMS kini punya lingkaran kedua di belakang ikon — langsung terlihat bahwa grup berisi beberapa orang.
+</id>
+<it-IT>
+• Risolto: tenendo premuto un numero sconosciuto nel registro, la scheda mostra di nuovo il numero nell’intestazione.
+• I gruppi SMS hanno un secondo cerchio dietro l’icona: si vede subito che nel gruppo ci sono più persone.
+</it-IT>
+<iw-IL>
+• תוקן: לחיצה ארוכה על מספר לא מוכר ביומן השיחות מציגה שוב את המספר בכותרת הכרטיס.
+• לקבוצות SMS יש עכשיו עיגול שני מאחורי הסמל — רואים מיד שבקבוצה כמה אנשים.
+</iw-IL>
+<ja-JP>
+• 修正：通話履歴で不明な番号を長押ししたとき、カードの見出しに番号が再び表示されるようになりました。
+• SMSグループのアイコンの後ろに2つ目の円が付き、複数の人がいるグループだとひと目でわかります。
+</ja-JP>
+<ko-KR>
+• 수정: 통화 기록에서 모르는 번호를 길게 누르면 카드 제목에 다시 번호가 표시됩니다.
+• SMS 그룹 아이콘 뒤에 두 번째 원이 생겨 여러 사람이 있는 그룹임을 한눈에 알 수 있습니다.
+</ko-KR>
+<nl-NL>
+• Opgelost: lang drukken op een onbekend nummer in de oproeplijst toont het nummer weer in de kop van de kaart.
+• Sms-groepen hebben een tweede cirkel achter het pictogram: je ziet meteen dat er meerdere mensen in de groep zitten.
+</nl-NL>
+<no-NO>
+• Rettet: når du trykker lenge på et ukjent nummer i anropsloggen, viser kortet igjen nummeret i overskriften.
+• SMS-grupper har en ekstra sirkel bak ikonet – du ser straks at det er flere personer i gruppen.
+</no-NO>
+<pl-PL>
+• Naprawiono: po długim naciśnięciu nieznanego numeru w rejestrze połączeń karta znów pokazuje numer w nagłówku.
+• Grupy SMS mają drugi krąg za ikoną — od razu widać, że w grupie jest kilka osób.
+</pl-PL>
+<pt-BR>
+• Corrigido: ao tocar e segurar um número desconhecido no registro, o cartão volta a mostrar o número no título.
+• Os grupos de SMS ganharam um segundo círculo atrás do ícone: dá para ver na hora que o grupo tem várias pessoas.
+</pt-BR>
+<ro>
+• Remediat: la apăsarea lungă pe un număr necunoscut din jurnal, fișa afișează din nou numărul în antet.
+• Grupurile SMS au un al doilea cerc în spatele pictogramei — se vede imediat că în grup sunt mai multe persoane.
+</ro>
+<sk>
+• Opravené: po dlhom stlačení neznámeho čísla v zozname hovorov karta opäť ukazuje číslo v záhlaví.
+• Skupiny SMS majú za ikonou druhý kruh — hneď je vidieť, že je v skupine viac ľudí.
+</sk>
+<sv-SE>
+• Åtgärdat: när du trycker länge på ett okänt nummer i samtalsloggen visar kortet åter numret i rubriken.
+• SMS-grupper har en andra cirkel bakom ikonen – du ser direkt att gruppen har flera personer.
+</sv-SE>
+<th>
+• แก้ไขแล้ว: เมื่อกดค้างที่หมายเลขที่ไม่รู้จักในประวัติการโทร การ์ดจะแสดงหมายเลขในหัวข้ออีกครั้ง
+• กลุ่ม SMS มีวงกลมวงที่สองอยู่หลังไอคอน เห็นได้ทันทีว่าในกลุ่มมีหลายคน
+</th>
+<tr-TR>
+• Düzeltildi: arama kaydında bilinmeyen bir numaraya uzun basıldığında kart başlığında numara yeniden görünüyor.
+• SMS gruplarının simgesinin arkasında ikinci bir daire var — grupta birkaç kişi olduğu hemen anlaşılıyor.
+</tr-TR>
+<vi>
+• Đã sửa: khi nhấn giữ một số lạ trong nhật ký cuộc gọi, thẻ lại hiển thị số ở tiêu đề.
+• Nhóm SMS có thêm một vòng tròn phía sau biểu tượng — nhìn là biết nhóm có nhiều người.
+</vi>
+<zh-CN>
+• 已修复：在通话记录中长按陌生号码时，卡片标题重新显示号码。
+• 短信群组图标后多了一个圆圈，一眼就能看出群组里有好几个人。
+</zh-CN>
