@@ -27,6 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
@@ -77,9 +84,18 @@ internal object SmsGroupIcons {
 /**
  * Портрет группы: круг её цвета и значок — как портрет с буквами (AvatarPalette):
  * светлая заливка тоном и значок тем же тоном темнее; в тёмной теме — наоборот.
+ *
+ * ВТОРОЙ КРУГ ПОД ЗНАЧКОМ (2.10.7; автор: «группы дополнительно выделить: под значком
+ * сделать второй круг со смещением… чтобы обозначить, что там несколько контактов»).
+ * За кругом группы — такой же круг, сдвинутый вверх и вправо на [STACK_SHIFT] диаметра,
+ * тоном чуть ближе к значку: видна только его кромка-полумесяц. Между кругами — зазор
+ * [STACK_GAP] насквозь (вырез контура, а не обводка цветом фона): одинаково на странице,
+ * карточке и стекле. Передний круг — на месте и в размере портретов: столбец портретов
+ * в списке не сдвигается, полумесяц выходит за границы на отступ до текста.
+ * [stacked] = false — образцы значков в редакторе группы.
  */
 @Composable
-internal fun GroupAvatar(color: Int, icon: Int, size: Dp? = null) {
+internal fun GroupAvatar(color: Int, icon: Int, size: Dp? = null, stacked: Boolean = true) {
     val scheme = MaterialTheme.colorScheme
     val outlined = OgnelissTheme.surfaces.outlined
     val (fill, ink) = remember(color, scheme.surface, outlined) {
@@ -92,15 +108,42 @@ internal fun GroupAvatar(color: Int, icon: Int, size: Dp? = null) {
     }
     val d = size ?: LocalAppearance.current.avatarSize
     Box(
-        Modifier.size(d).clip(CircleShape).background(fill),
+        Modifier
+            .size(d)
+            .then(if (stacked) Modifier.stackBehind(lerp(fill, ink, STACK_TONE)) else Modifier)
+            .clip(CircleShape)
+            .background(fill),
         contentAlignment = Alignment.Center
     ) {
         Icon(SmsGroupIcons.of(icon), contentDescription = null, tint = ink, modifier = Modifier.size(d * ICON_PART))
     }
 }
 
+/**
+ * Второй круг за портретом группы — полумесяцем (разбор у GroupAvatar). Стоит до clip:
+ * рисует за границами портрета.
+ */
+private fun Modifier.stackBehind(color: Color): Modifier = drawWithCache {
+    val radius = size.minDimension / 2f
+    val shift = size.minDimension * STACK_SHIFT
+    val mid = size.center
+    val back = Path().apply { addOval(Rect(Offset(mid.x + shift, mid.y - shift), radius)) }
+    val cut = Path().apply { addOval(Rect(mid, radius + STACK_GAP.toPx())) }
+    val crescent = Path().apply { op(back, cut, PathOperation.Difference) }
+    onDrawBehind { drawPath(crescent, color) }
+}
+
 /** Значок занимает половину круга — как силуэт у портрета без фото. */
 private const val ICON_PART = 0.5f
+
+/** Сдвиг второго круга — доля диаметра (у портрета 48 dp — около 6,7 dp вверх и вправо). */
+private const val STACK_SHIFT = 0.14f
+
+/** Тон второго круга: от заливки к цвету значка — виден и на белом, и на тёмном. */
+private const val STACK_TONE = 0.25f
+
+/** Зазор между кругами — насквозь. */
+private val STACK_GAP = 2.dp
 
 /** Группа в общем списке: последнее сообщение участников и непрочитанные. */
 @Immutable
