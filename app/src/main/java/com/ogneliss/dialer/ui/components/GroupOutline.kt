@@ -61,7 +61,13 @@ fun GroupedRow(
     val scheme = MaterialTheme.colorScheme
     val tinted = LocalPageTone.current == PageTone.TINTED
     val surfaces = OgnelissTheme.surfaces
-    val rowColor = if (tinted) surfaces.card else scheme.surfaceContainerLow
+    // Карточка контакта (2.10.6): строки истории — матовое стекло, как карточки разделов
+    val glass = LocalCardGlass.current?.takeIf { tinted }
+    val rowColor = when {
+        glass != null -> glass.fill
+        tinted -> surfaces.card
+        else -> scheme.surfaceContainerLow
+    }
 
     val outer = if (tinted) {
         val shape = segmentShape(position)
@@ -70,7 +76,7 @@ fun GroupedRow(
             .padding(horizontal = FlowUi.groupInset)
             .clip(shape)
             .background(rowColor)
-            .segmentBorder(position, surfaces.cardBorder)
+            .segmentBorder(position, glass?.rimFlat ?: surfaces.cardBorder)
     } else {
         Modifier
             .fillMaxWidth()
@@ -81,8 +87,9 @@ fun GroupedRow(
         if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
             RowDivider(Modifier.padding(start = dividerStart))
         }
+        val inner = glass?.clearFill ?: rowColor
         MaterialTheme(
-            colorScheme = scheme.copy(surface = rowColor, surfaceContainerLow = rowColor),
+            colorScheme = scheme.copy(surface = inner, surfaceContainerLow = inner),
             shapes = MaterialTheme.shapes,
             typography = MaterialTheme.typography,
             content = content

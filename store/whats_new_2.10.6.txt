@@ -1,0 +1,162 @@
+<ru-RU>
+• Новая карточка контакта: матовое стекло и мягкий свет в цветах фото или обоев, аватар в стеклянном кольце, крупное имя.
+• Под фото контакта — матовый лист: номера читаются на любом снимке.
+• Исправлено: после перезагрузки телефона больше не появляется уведомление о давно просмотренном пропущенном.
+• «Имена в две строки» теперь включены по умолчанию.
+</ru-RU>
+<ar>
+• بطاقة جهة اتصال جديدة: زجاج مطفأ وضوء ناعم بألوان الصورة أو الخلفية، وصورة رمزية داخل حلقة زجاجية، واسم أكبر.
+• تحت صورة جهة الاتصال لوح زجاجي مطفأ: الأرقام مقروءة على أي صورة.
+• إصلاح: لم يعد يظهر بعد إعادة تشغيل الهاتف إشعار بمكالمة فائتة شوهدت منذ وقت طويل.
+• «الأسماء في سطرين» مفعّلة الآن افتراضيًا.
+</ar>
+<cs-CZ>
+• Nová karta kontaktu: matné sklo a jemné světlo v barvách fotky nebo tapety, avatar ve skleněném kroužku, větší jméno.
+• Pod fotkou kontaktu je matný list: čísla jsou čitelná na jakékoli fotce.
+• Opraveno: po restartu telefonu se už nezobrazuje oznámení o dávno zobrazeném zmeškaném hovoru.
+• „Jména na dva řádky“ jsou nyní zapnutá ve výchozím stavu.
+</cs-CZ>
+<da-DK>
+• Nyt kontaktkort: mat glas og blødt lys i farverne fra fotoet eller baggrunden, avatar i en glasring, større navn.
+• Under kontaktens foto ligger et mat glasark: numrene kan læses på ethvert billede.
+• Rettet: efter genstart af telefonen vises der ikke længere en notifikation om et ubesvaret opkald, du for længst har set.
+• „Navne på to linjer“ er nu slået til som standard.
+</da-DK>
+<de-DE>
+• Neue Kontaktkarte: Mattglas und sanftes Licht in den Farben des Fotos oder Hintergrundbilds, Avatar im Glasring, größerer Name.
+• Unter dem Kontaktfoto liegt ein mattes Glasblatt: Die Nummern sind auf jedem Bild lesbar.
+• Behoben: Nach einem Neustart erscheint keine Benachrichtigung mehr über einen längst gesehenen verpassten Anruf.
+• „Namen in zwei Zeilen“ ist jetzt standardmäßig aktiviert.
+</de-DE>
+<en-US>
+• New contact card: frosted glass and soft light in the colors of the photo or wallpaper, an avatar in a glass ring, a larger name.
+• A frosted sheet under the contact photo keeps the numbers readable on any picture.
+• Fixed: after a phone restart, a notification about a missed call you saw long ago no longer appears.
+• “Names on two lines” is now on by default.
+</en-US>
+<es-ES>
+• Nueva ficha de contacto: cristal esmerilado y luz suave con los colores de la foto o del fondo de pantalla, avatar en un anillo de cristal y nombre más grande.
+• Bajo la foto del contacto, una lámina esmerilada: los números se leen sobre cualquier imagen.
+• Corregido: tras reiniciar el teléfono ya no aparece la notificación de una llamada perdida vista hace tiempo.
+• «Nombres en dos líneas» ahora está activado de forma predeterminada.
+</es-ES>
+<fi-FI>
+• Uusi yhteystietokortti: himmeää lasia ja pehmeää valoa kuvan tai taustakuvan väreissä, avatar lasirenkaassa, isompi nimi.
+• Yhteystiedon kuvan alla on himmeä lasilevy: numerot erottuvat missä tahansa kuvassa.
+• Korjattu: puhelimen uudelleenkäynnistyksen jälkeen ei enää näy ilmoitusta kauan sitten nähdystä vastaamattomasta puhelusta.
+• ”Nimet kahdelle riville” on nyt oletuksena käytössä.
+</fi-FI>
+<fr-FR>
+• Nouvelle fiche contact : verre dépoli et lumière douce aux couleurs de la photo ou du fond d’écran, avatar dans un anneau de verre, nom plus grand.
+• Sous la photo du contact, une feuille dépolie : les numéros restent lisibles sur n’importe quelle image.
+• Corrigé : après un redémarrage, la notification d’un appel manqué vu depuis longtemps ne réapparaît plus.
+• « Noms sur deux lignes » est désormais activé par défaut.
+</fr-FR>
+<hi-IN>
+• नया संपर्क कार्ड: फ़ोटो या वॉलपेपर के रंगों में धुंधला काँच और कोमल रोशनी, काँच के घेरे में अवतार, बड़ा नाम।
+• संपर्क की फ़ोटो के नीचे धुंधली काँच की परत: नंबर किसी भी तस्वीर पर पढ़े जा सकते हैं।
+• ठीक किया गया: फ़ोन रीस्टार्ट करने के बाद अब बहुत पहले देखी गई मिस्ड कॉल की सूचना नहीं आती।
+• «नाम दो पंक्तियों में» अब डिफ़ॉल्ट रूप से चालू है।
+</hi-IN>
+<hu-HU>
+• Új névjegykártya: matt üveg és lágy fény a fotó vagy a háttérkép színeiben, avatar üveggyűrűben, nagyobb név.
+• A névjegy fotója alatt matt üveglap: a számok bármilyen képen olvashatók.
+• Javítva: a telefon újraindítása után már nem jelenik meg értesítés egy rég megnézett nem fogadott hívásról.
+• A „Nevek két sorban” mostantól alapértelmezés szerint be van kapcsolva.
+</hu-HU>
+<id>
+• Kartu kontak baru: kaca buram dan cahaya lembut dengan warna foto atau wallpaper, avatar dalam cincin kaca, nama lebih besar.
+• Di bawah foto kontak ada lembar kaca buram: nomor tetap terbaca di gambar apa pun.
+• Diperbaiki: setelah ponsel dimulai ulang, notifikasi panggilan tak terjawab yang sudah lama dilihat tidak muncul lagi.
+• «Nama dalam dua baris» kini aktif secara default.
+</id>
+<it-IT>
+• Nuova scheda contatto: vetro smerigliato e luce morbida nei colori della foto o dello sfondo, avatar in un anello di vetro, nome più grande.
+• Sotto la foto del contatto c’è un foglio smerigliato: i numeri si leggono su qualsiasi immagine.
+• Risolto: dopo il riavvio del telefono non compare più la notifica di una chiamata persa vista da tempo.
+• «Nomi su due righe» ora è attivo per impostazione predefinita.
+</it-IT>
+<iw-IL>
+• כרטיס איש קשר חדש: זכוכית חלבית ואור רך בצבעי התמונה או הטפט, תמונת פרופיל בטבעת זכוכית ושם גדול יותר.
+• מתחת לתמונת איש הקשר משטח זכוכית חלבית: המספרים קריאים על כל תמונה.
+• תוקן: אחרי הפעלה מחדש של הטלפון לא מופיעה עוד התראה על שיחה שלא נענתה שכבר נצפתה מזמן.
+• «שמות בשתי שורות» מופעל עכשיו כברירת מחדל.
+</iw-IL>
+<ja-JP>
+• 新しい連絡先カード：写真や壁紙の色のすりガラスとやわらかな光、ガラスのリングに入ったアバター、大きな名前。
+• 連絡先の写真の下にすりガラスのシート：どんな写真でも番号が読みやすくなりました。
+• 修正：スマートフォンの再起動後、ずっと前に確認した不在着信の通知が表示されなくなりました。
+• 「名前を2行で表示」が既定でオンになりました。
+</ja-JP>
+<ko-KR>
+• 새로운 연락처 카드: 사진이나 배경화면 색의 반투명 유리와 부드러운 빛, 유리 링 안의 아바타, 더 큰 이름.
+• 연락처 사진 아래 반투명 유리 시트: 어떤 사진 위에서도 번호가 잘 보입니다.
+• 수정: 휴대전화를 다시 시작한 후 오래전에 확인한 부재중 전화 알림이 더 이상 나타나지 않습니다.
+• '이름 두 줄로 표시'가 이제 기본으로 켜져 있습니다.
+</ko-KR>
+<nl-NL>
+• Nieuwe contactkaart: matglas en zacht licht in de kleuren van de foto of achtergrond, avatar in een glazen ring, grotere naam.
+• Onder de contactfoto ligt een matglazen vel: de nummers zijn op elke afbeelding leesbaar.
+• Opgelost: na een herstart verschijnt er geen melding meer van een gemiste oproep die je allang hebt gezien.
+• ‘Namen op twee regels’ staat nu standaard aan.
+</nl-NL>
+<no-NO>
+• Nytt kontaktkort: matt glass og mykt lys i fargene fra bildet eller bakgrunnen, avatar i en glassring, større navn.
+• Under kontaktbildet ligger et matt glassark: numrene er lesbare på ethvert bilde.
+• Rettet: etter omstart av telefonen vises det ikke lenger et varsel om et tapt anrop du så for lenge siden.
+• «Navn på to linjer» er nå slått på som standard.
+</no-NO>
+<pl-PL>
+• Nowa karta kontaktu: matowe szkło i miękkie światło w kolorach zdjęcia lub tapety, awatar w szklanym pierścieniu, większe imię.
+• Pod zdjęciem kontaktu matowa tafla: numery są czytelne na każdym zdjęciu.
+• Naprawiono: po ponownym uruchomieniu telefonu nie pojawia się już powiadomienie o dawno obejrzanym nieodebranym połączeniu.
+• „Nazwy w dwóch wierszach” są teraz domyślnie włączone.
+</pl-PL>
+<pt-BR>
+• Novo cartão de contato: vidro fosco e luz suave nas cores da foto ou do papel de parede, avatar em um anel de vidro e nome maior.
+• Sob a foto do contato, uma lâmina fosca: os números ficam legíveis em qualquer imagem.
+• Corrigido: depois de reiniciar o telefone, não aparece mais a notificação de uma chamada perdida vista há muito tempo.
+• “Nomes em duas linhas” agora vem ativado por padrão.
+</pt-BR>
+<ro>
+• Fișă de contact nouă: sticlă mată și lumină blândă în culorile fotografiei sau ale imaginii de fundal, avatar într-un inel de sticlă, nume mai mare.
+• Sub fotografia contactului, o foaie mată: numerele se citesc pe orice imagine.
+• Remediat: după repornirea telefonului nu mai apare notificarea unui apel nepreluat văzut de mult.
+• „Nume pe două rânduri” este acum activat implicit.
+</ro>
+<sk>
+• Nová karta kontaktu: matné sklo a jemné svetlo vo farbách fotky alebo tapety, avatar v sklenenom krúžku, väčšie meno.
+• Pod fotkou kontaktu je matný list: čísla sú čitateľné na akejkoľvek fotke.
+• Opravené: po reštarte telefónu sa už nezobrazuje upozornenie na dávno zobrazený zmeškaný hovor.
+• „Mená na dva riadky“ sú teraz predvolene zapnuté.
+</sk>
+<sv-SE>
+• Nytt kontaktkort: matt glas och mjukt ljus i färgerna från fotot eller bakgrunden, avatar i en glasring, större namn.
+• Under kontaktens foto ligger ett matt glasark: numren går att läsa på vilken bild som helst.
+• Åtgärdat: efter omstart av telefonen visas inte längre en avisering om ett missat samtal som du sett för länge sedan.
+• ”Namn på två rader” är nu på som standard.
+</sv-SE>
+<th>
+• การ์ดรายชื่อแบบใหม่: กระจกฝ้าและแสงนุ่มในสีของรูปภาพหรือวอลเปเปอร์ รูปโปรไฟล์ในวงแหวนกระจก และชื่อที่ใหญ่ขึ้น
+• ใต้รูปของรายชื่อมีแผ่นกระจกฝ้า: อ่านหมายเลขได้ชัดบนทุกภาพ
+• แก้ไขแล้ว: หลังรีสตาร์ทโทรศัพท์ จะไม่มีการแจ้งเตือนสายที่ไม่ได้รับซึ่งดูไปนานแล้วอีก
+• «ชื่อสองบรรทัด» เปิดเป็นค่าเริ่มต้นแล้ว
+</th>
+<tr-TR>
+• Yeni kişi kartı: fotoğrafın veya duvar kağıdının renklerinde buzlu cam ve yumuşak ışık, cam halka içinde avatar, daha büyük ad.
+• Kişi fotoğrafının altında buzlu bir cam katman: numaralar her görüntüde okunur.
+• Düzeltildi: telefon yeniden başlatıldıktan sonra uzun süre önce görülen cevapsız aramanın bildirimi artık çıkmıyor.
+• “İsimler iki satırda” artık varsayılan olarak açık.
+</tr-TR>
+<vi>
+• Thẻ liên hệ mới: kính mờ và ánh sáng dịu theo màu ảnh hoặc hình nền, ảnh đại diện trong vòng kính, tên lớn hơn.
+• Dưới ảnh liên hệ có một lớp kính mờ: số điện thoại dễ đọc trên mọi ảnh.
+• Đã sửa: sau khi khởi động lại điện thoại, thông báo về cuộc gọi nhỡ đã xem từ lâu không còn xuất hiện.
+• «Tên hai dòng» nay được bật theo mặc định.
+</vi>
+<zh-CN>
+• 全新联系人卡片：取自照片或壁纸颜色的磨砂玻璃与柔和光线，玻璃环中的头像，更大的名字。
+• 联系人照片下方是一层磨砂玻璃：任何照片上号码都清晰可读。
+• 已修复：重启手机后，不再出现早已查看过的未接来电通知。
+• “姓名两行显示”现已默认开启。
+</zh-CN>

@@ -14,6 +14,7 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.util.NotificationPermission
 import com.ogneliss.dialer.util.PhoneFormatter
+import kotlinx.coroutines.launch
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -43,6 +44,18 @@ import com.ogneliss.dialer.util.PhoneFormatter
  * уведомление и просим систему отметить пропущенные прочитанными
  * (cancelMissedCallsNotification — доступно диалеру по умолчанию).
  * Система в ответ пришлёт число 0 — приёмник просто уберёт уведомление.
+ *
+ * ── Пропущенный после перезагрузки (2.10.6) ─────────────────────────────────
+ * Отзыв пользователя с 4PDA: после каждой перезагрузки всплывало уведомление
+ * о последнем пропущенном — даже недельной давности. Причина у нас: когда
+ * уведомление рисует диалер (наш приёмник), cancelMissedCallsNotification
+ * только гасит счётчик Telecom, а записи журнала НЕ трогает — «журнал
+ * поправит сам диалер» (MissedCallNotifierImpl.clearMissedCalls в AOSP).
+ * Мы не поправляли: пропущенные так и оставались новыми (Calls.NEW = 1),
+ * и при загрузке Telecom перечитывал их из журнала и присылал снова.
+ * Стало: при сбросе отмечаем их увиденными сами (markSeenInLog — как
+ * системный Dialer: NEW = 0, IS_READ = 1). Накопленные прежними версиями
+ * отмечаются один раз при первом открытии после обновления.
  */
 object MissedCallsNotifier {
 
@@ -74,6 +87,8 @@ object MissedCallsNotifier {
      */
     private const val PREFS = "missed_calls"
     private const val KEY_COUNT = "count"
+    /** Пропущенные, оставленные новыми до 2.10.6, отмечены (markSeenInLog). */
+    private const val KEY_LOG_SEEN = "log_seen_2_10_6"
 
     private fun saveCount(context: Context, count: Int) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_COUNT, count).apply()
@@ -225,8 +240,13 @@ object MissedCallsNotifier {
      */
     @android.annotation.SuppressLint("MissingPermission")
     fun clear(context: Context) {
-        // Нечего сбрасывать — систему не трогаем (разбор у savedCount)
-        if (savedCount(context) == 0) return
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Нечего сбрасывать — систему не трогаем (разбор у savedCount);
+        // один раз после обновления — отметить накопленные (разбор в шапке)
+        if (savedCount(context) == 0) {
+            if (!prefs.getBoolean(KEY_LOG_SEEN, false)) markSeenInLog(context)
+            return
+        }
         saveCount(context, 0)
         cancel(context)
         // В журнал — чтобы сброс было видно так же, как появление счётчика
@@ -237,6 +257,41 @@ object MissedCallsNotifier {
             // Не диалер по умолчанию — система не даст; своё уведомление
             // всё равно убрано
             Logger.w("Missed", "Системный счётчик пропущенных не сброшен", it)
+        }
+        markSeenInLog(context)
+    }
+
+    /**
+     * Пропущенные в журнале — увиденные (2.10.6, разбор в шапке): иначе
+     * Telecom при загрузке находит их новыми и присылает уведомление снова.
+     * Запрос к журналу — не в главном потоке: clear зовут onResume,
+     * служба вызовов и приёмник. Нет разрешения на запись журнала (мы не
+     * диалер по умолчанию — тогда журнал правит сама система) — пропускаем
+     * молча: иначе запись в журнал приложения при каждом открытии.
+     */
+    private fun markSeenInLog(context: Context) {
+        val app = context.applicationContext
+        if (!com.ogneliss.dialer.util.PermissionGuard.canWriteCallLog(app)) return
+        kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+        ).launch {
+            runCatching {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.CallLog.Calls.NEW, 0)
+                    put(android.provider.CallLog.Calls.IS_READ, 1)
+                }
+                app.contentResolver.update(
+                    android.provider.CallLog.Calls.CONTENT_URI,
+                    values,
+                    "${android.provider.CallLog.Calls.NEW} = 1 AND ${android.provider.CallLog.Calls.TYPE} = ?",
+                    arrayOf(android.provider.CallLog.Calls.MISSED_TYPE.toString())
+                )
+            }.onSuccess { marked ->
+                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOG_SEEN, true).apply()
+                if (marked > 0) Logger.i("Missed", "Пропущенные отмечены увиденными в журнале: $marked")
+            }.onFailure {
+                Logger.w("Missed", "Пропущенные не отмечены увиденными в журнале", it)
+            }
         }
     }
 }

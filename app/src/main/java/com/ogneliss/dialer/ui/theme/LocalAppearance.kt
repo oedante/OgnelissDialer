@@ -81,9 +81,10 @@ data class Appearance(
     /**
      * Имена в две строки (2.10.5, 4PDA: крупный шрифт — «половина имени не видно»):
      * имя в журнале и контактах переносится на вторую строку. Выключено — одна
-     * строка, как с 1.5.7. Число строк — [nameLines].
+     * строка, как с 1.5.7. По умолчанию включено (после 2.10.5, как и настройка
+     * list_name_two_lines). Число строк — [nameLines].
      */
-    val twoLineNames: Boolean = false
+    val twoLineNames: Boolean = true
 ) {
     /** Сколько строк у имени в журнале и контактах — см. [twoLineNames]. */
     val nameLines: Int get() = if (twoLineNames) 2 else 1
