@@ -162,8 +162,9 @@ class CallLogRepository @Inject constructor(
             number = number + postDial,
             e164 = if (number.isEmpty()) "" else PhoneFormatter.toE164(number),
             presentation = presentation,
-            cachedName = c.getString(2),
-            photoUri = c.getString(3),
+            // Пустые строки прошивок — как «нет» (2.10.7, разбор в CallLogGrouper.toGroup)
+            cachedName = c.getString(2)?.takeIf { it.isNotBlank() },
+            photoUri = c.getString(3)?.takeIf { it.isNotBlank() },
             type = mapType(c.getInt(4)),
             date = c.getLong(5),
             durationSec = c.getLong(6),
