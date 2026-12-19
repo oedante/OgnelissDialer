@@ -1,0 +1,81 @@
+<ru-RU>
+• Журнал сразу показывает оператора, регион и другие сведения о номере, без повторного открытия.
+</ru-RU>
+<ar>
+• يعرض السجل المشغّل والمنطقة وغيرها من معلومات الرقم فورًا، دون الحاجة لإعادة فتحه.
+</ar>
+<cs-CZ>
+• Výpis hovorů hned ukazuje operátora, region a další údaje o čísle, bez opětovného otevření.
+</cs-CZ>
+<da-DK>
+• Opkaldsloggen viser straks operatør, region og andre oplysninger om nummeret, uden at skulle åbnes igen.
+</da-DK>
+<de-DE>
+• Die Anrufliste zeigt Anbieter, Region und weitere Angaben zur Nummer sofort, ohne erneutes Öffnen.
+</de-DE>
+<en-US>
+• The call log now shows the carrier, region and other number details right away, without reopening it.
+</en-US>
+<es-ES>
+• El registro muestra al instante el operador, la región y otros datos del número, sin volver a abrirlo.
+</es-ES>
+<fi-FI>
+• Puheluhistoria näyttää operaattorin, alueen ja muut numeron tiedot heti, ilman uudelleenavaamista.
+</fi-FI>
+<fr-FR>
+• Le journal affiche tout de suite l’opérateur, la région et les autres infos du numéro, sans le rouvrir.
+</fr-FR>
+<hi-IN>
+• कॉल लॉग अब ऑपरेटर, क्षेत्र और नंबर की अन्य जानकारी तुरंत दिखाता है, दोबारा खोलने की ज़रूरत नहीं।
+</hi-IN>
+<hu-HU>
+• A hívásnapló azonnal mutatja a szolgáltatót, a régiót és a szám többi adatát, újranyitás nélkül.
+</hu-HU>
+<id>
+• Log panggilan langsung menampilkan operator, wilayah, dan info nomor lainnya tanpa perlu dibuka ulang.
+</id>
+<it-IT>
+• Il registro mostra subito operatore, regione e altri dati del numero, senza riaprirlo.
+</it-IT>
+<iw-IL>
+• יומן השיחות מציג מיד את המפעיל, האזור ושאר פרטי המספר, בלי לפתוח אותו מחדש.
+</iw-IL>
+<ja-JP>
+• 通話履歴に通信事業者・地域などの番号情報がすぐに表示され、開き直す必要がなくなりました。
+</ja-JP>
+<ko-KR>
+• 통화 기록에 통신사, 지역 등 번호 정보가 다시 열지 않아도 바로 표시됩니다.
+</ko-KR>
+<nl-NL>
+• De oproeplijst toont meteen provider, regio en andere nummergegevens, zonder opnieuw te openen.
+</nl-NL>
+<no-NO>
+• Samtaleloggen viser operatør, region og andre opplysninger om nummeret med en gang, uten å åpnes på nytt.
+</no-NO>
+<pl-PL>
+• Rejestr od razu pokazuje operatora, region i inne dane numeru, bez ponownego otwierania.
+</pl-PL>
+<pt-BR>
+• O registro mostra na hora a operadora, a região e outros dados do número, sem precisar reabrir.
+</pt-BR>
+<ro>
+• Jurnalul arată imediat operatorul, regiunea și alte date despre număr, fără redeschidere.
+</ro>
+<sk>
+• Zoznam hovorov hneď ukazuje operátora, región a ďalšie údaje o čísle, bez opätovného otvorenia.
+</sk>
+<sv-SE>
+• Samtalsloggen visar operatör, region och andra uppgifter om numret direkt, utan att öppnas igen.
+</sv-SE>
+<th>
+• ประวัติการโทรแสดงผู้ให้บริการ ภูมิภาค และข้อมูลอื่นของหมายเลขทันที โดยไม่ต้องเปิดใหม่
+</th>
+<tr-TR>
+• Arama kaydı operatörü, bölgeyi ve numaranın diğer bilgilerini yeniden açmaya gerek kalmadan hemen gösterir.
+</tr-TR>
+<vi>
+• Nhật ký cuộc gọi hiển thị ngay nhà mạng, khu vực và các thông tin khác của số mà không cần mở lại.
+</vi>
+<zh-CN>
+• 通话记录会立即显示运营商、地区等号码信息，无需重新打开。
+</zh-CN>
