@@ -105,7 +105,11 @@ Google Play оставляет полноэкранные уведомления
   - уведомление SMS — `VISIBILITY_PRIVATE` с открытой версией «Новое
     сообщение» (без имени, текста и кода), если человек скрыл содержимое;
   - «Копировать код» с заблокированного экрана — только после
-    разблокировки (`setAuthenticationRequired`, Android 12+).
+    разблокировки (`setAuthenticationRequired`, Android 12+);
+  - «Удалить» — обычная кнопка, без `setAuthenticationRequired` (2.10.8):
+    с ним шторка сворачивается и на разблокированном телефоне, будто
+    открывается приложение. На заблокированном (PIN, узор, пароль)
+    приёмник не удаляет ничего (`KeyguardManager.isDeviceLocked`).
 
 **Без сервисов Google** (LineageOS, /e/OS, GrapheneOS, Huawei без GMS):
 - приложение не зависит от Google Play Services, `INTERNET` нет;

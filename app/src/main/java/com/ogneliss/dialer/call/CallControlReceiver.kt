@@ -3,6 +3,7 @@ package com.ogneliss.dialer.call
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.ogneliss.dialer.concurrency.runInBackground
 
 /** Кнопки на уведомлении вызова работают, даже когда UI не запущен. */
 class CallControlReceiver : BroadcastReceiver() {
@@ -18,6 +19,10 @@ class CallControlReceiver : BroadcastReceiver() {
 
         /** Уведомление о пропущенных смахнули (2.1.0): сбросить счётчик на значке. */
         const val ACTION_CLEAR_MISSED = "com.ogneliss.dialer.CLEAR_MISSED"
+
+        // Для журнала
+        private const val MISSED_TAG = "Missed"
+        private const val CLEAR_MISSED_WHAT = "Сброс смахнутых пропущенных"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -45,7 +50,16 @@ class CallControlReceiver : BroadcastReceiver() {
                 else android.telecom.CallAudioState.ROUTE_SPEAKER
             )
             ACTION_MUTE -> CallManager.setMuted(!CallManager.isMuted)
-            ACTION_CLEAR_MISSED -> MissedCallsNotifier.clear(context)
+            /*
+             * Смахнули пропущенные: отметка в журнале — запрос к базе, вне
+             * главного потока. Процесс живёт, пока она не закончена (2.10.8):
+             * было — корутина без goAsync, и в закрытом приложении Android
+             * мог заморозить процесс раньше отметки — тогда после перезагрузки
+             * пропущенный возвращался в шторку.
+             */
+            ACTION_CLEAR_MISSED -> runInBackground(MISSED_TAG, CLEAR_MISSED_WHAT) {
+                MissedCallsNotifier.clear(context)?.join()
+            }
         }
     }
 }

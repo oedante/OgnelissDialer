@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import com.ogneliss.dialer.util.NotificationPermission
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.call.CallNotifications
+import com.ogneliss.dialer.concurrency.runInBackground
 import com.ogneliss.dialer.log.Logger
 import java.util.Calendar
 
@@ -47,7 +48,10 @@ object CallbackSuggestion {
     const val ACTION_REMIND = "com.ogneliss.dialer.REMIND"
     const val EXTRA_NUMBER = "number"
     const val EXTRA_NAME = "name"
+    /** Минуты отсрочки — у кнопок прежних версий, ещё висящих в шторке. */
     const val EXTRA_MINUTES = "minutes"
+    /** Вариант отсрочки (2.10.8): срок считается при нажатии. */
+    const val EXTRA_DELAY = "delay"
 
     /** Варианты отсрочки. «Вечером» считается от текущего времени. */
     enum class Delay(val minutes: Long, val labelRes: Int) {
@@ -72,8 +76,17 @@ object CallbackSuggestion {
         return (target.timeInMillis - now.timeInMillis) / 60_000
     }
 
-    fun resolveMinutes(delay: Delay): Long =
-        if (delay == Delay.EVENING) minutesUntilEvening() else delay.minutes
+    fun resolveMinutes(delay: Delay, now: Calendar = Calendar.getInstance()): Long =
+        if (delay == Delay.EVENING) minutesUntilEvening(now) else delay.minutes
+
+    /**
+     * Минуты отсрочки по кнопке (2.10.8): вариант — считается сейчас; его нет
+     * или он незнаком (кнопка прежней версии) — минуты, записанные в кнопку.
+     */
+    internal fun minutesFor(delayName: String?, legacyMinutes: Long, now: Calendar = Calendar.getInstance()): Long =
+        delayName?.let { name -> Delay.entries.firstOrNull { it.name == name } }
+            ?.let { resolveMinutes(it, now) }
+            ?: legacyMinutes
 
     /**
      * Показывает предложение после отклонённого вызова.
@@ -151,7 +164,8 @@ object CallbackSuggestion {
             action = ACTION_REMIND
             putExtra(EXTRA_NUMBER, number)
             putExtra(EXTRA_NAME, name)
-            putExtra(EXTRA_MINUTES, resolveMinutes(delay))
+            // Срок — на момент нажатия (2.10.8, разбор в Receiver)
+            putExtra(EXTRA_DELAY, delay.name)
         },
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
@@ -177,23 +191,39 @@ object CallbackSuggestion {
             .onFailure { Logger.w(TAG, "Приложение календаря не найдено", it) }
     }
 
-    /** Обрабатывает нажатие кнопки в уведомлении. */
+    /**
+     * Обрабатывает нажатие кнопки в уведомлении.
+     *
+     * 2.10.8 — НАПОМИНАНИЕ ЧЕРЕЗ ХРАНИЛИЩЕ. Было: здесь ставился только
+     * будильник, мимо записи в базе (RemindersRepository). Такое напоминание
+     * не было видно в журнале и карточке, его нельзя было отменить, а после
+     * перезагрузки оно пропадало: восстанавливаются только записанные.
+     * Стало: как из карточки — запись и будильник, вне главного потока.
+     *
+     * Срок «Вечером» считается при нажатии: было — при показе уведомления,
+     * и нажатое в 21:00 предложение, пришедшее в 18:50, напоминало в 21:10,
+     * а не завтра в 19:00.
+     */
+    @dagger.hilt.android.AndroidEntryPoint
     class Receiver : BroadcastReceiver() {
+
+        @javax.inject.Inject
+        lateinit var reminders: com.ogneliss.dialer.data.RemindersRepository
+
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != ACTION_REMIND) return
 
             val number = intent.getStringExtra(EXTRA_NUMBER) ?: return
             val name = intent.getStringExtra(EXTRA_NAME)
-            val minutes = intent.getLongExtra(EXTRA_MINUTES, 30)
-
-            CallbackReminder.schedule(
-                context, number, name,
-                System.currentTimeMillis() + minutes * 60_000
-            )
-            Logger.i(TAG, "Напоминание через $minutes мин для ${Logger.mask(number)}")
+            val minutes = minutesFor(intent.getStringExtra(EXTRA_DELAY), intent.getLongExtra(EXTRA_MINUTES, 30))
+            val at = System.currentTimeMillis() + minutes * 60_000
 
             // Убираем предложение: пользователь уже ответил
             NotificationPermission.cancel(context, NOTIFICATION_ID_BASE + number.hashCode())
+            runInBackground(TAG, "Напоминание из предложения") {
+                reminders.schedule(number, name, at)
+                Logger.i(TAG, "Напоминание через $minutes мин для ${Logger.mask(number)}")
+            }
         }
     }
 }

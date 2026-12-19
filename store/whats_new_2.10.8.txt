@@ -1,0 +1,162 @@
+<ru-RU>
+• «Удалить» и «Прочитано» в уведомлении SMS работают прямо в шторке и не закрывают её. На заблокированном телефоне сообщение не удаляется.
+• У отправителей, которым нельзя ответить (например, «BANK»), вместо «Ответить» — «Прочитано».
+• Напоминания перезвонить, поставленные из уведомлений, видны в журнале и карточке, их можно отменить, и они не пропадают после перезагрузки. «Вечером» считается от момента нажатия.
+• Уведомления надёжнее работают в фоне.
+</ru-RU>
+<ar>
+• يعمل «حذف» و«تمت القراءة» في إشعار الرسائل مباشرة في لوحة الإشعارات دون إغلاقها. لا تُحذف الرسالة إذا كان الهاتف مقفلًا.
+• للمرسلين الذين لا يمكن الرد عليهم (مثل «BANK») يظهر «تمت القراءة» بدل «رد».
+• تذكيرات معاودة الاتصال المضبوطة من الإشعارات تظهر في السجل والبطاقة، ويمكن إلغاؤها، ولا تختفي بعد إعادة التشغيل. «مساءً» يُحسب من لحظة الضغط.
+• تعمل الإشعارات في الخلفية بموثوقية أكبر.
+</ar>
+<cs-CZ>
+• „Smazat“ a „Přečteno“ v oznámení SMS fungují přímo v panelu oznámení a nezavírají ho. Na zamčeném telefonu se zpráva nesmaže.
+• U odesílatelů, kterým nelze odpovědět (např. „BANK“), je místo „Odpovědět“ tlačítko „Přečteno“.
+• Připomenutí zavolat zpět nastavená z oznámení jsou vidět ve výpisu i na kartě, lze je zrušit a po restartu nezmizí. „Večer“ se počítá od okamžiku stisknutí.
+• Oznámení spolehlivěji fungují na pozadí.
+</cs-CZ>
+<da-DK>
+• „Slet“ og „Læst“ i SMS-notifikationen virker direkte i notifikationspanelet og lukker det ikke. På en låst telefon slettes beskeden ikke.
+• Hos afsendere, man ikke kan svare (fx „BANK“), står der „Læst“ i stedet for „Svar“.
+• Påmindelser om at ringe tilbage, sat fra notifikationer, ses i opkaldsloggen og på kortet, kan annulleres og forsvinder ikke efter genstart. „I aften“ regnes fra trykket.
+• Notifikationer virker mere pålideligt i baggrunden.
+</da-DK>
+<de-DE>
+• „Löschen“ und „Als gelesen markieren“ in der SMS-Benachrichtigung wirken direkt in der Leiste und schließen sie nicht. Bei gesperrtem Handy wird nichts gelöscht.
+• Bei Absendern ohne Antwortmöglichkeit (z. B. „BANK“) steht „Als gelesen markieren“ statt „Antworten“.
+• Rückruf-Erinnerungen aus Benachrichtigungen stehen in Anrufliste und Karte, lassen sich abbrechen und bleiben nach Neustart. „Heute Abend“ zählt ab dem Tippen.
+• Benachrichtigungen arbeiten im Hintergrund zuverlässiger.
+</de-DE>
+<en-US>
+• “Delete” and “Mark as read” in the SMS notification now work right in the notification shade without closing it. On a locked phone, the message is not deleted.
+• For senders you can’t reply to (such as “BANK”), “Mark as read” replaces “Reply”.
+• Call-back reminders set from notifications now show in the call log and contact card, can be canceled, and survive a restart. “This evening” counts from when you tap.
+• Notifications work more reliably in the background.
+</en-US>
+<es-ES>
+• «Eliminar» y «Marcar como leído» en la notificación de SMS funcionan en el panel sin cerrarlo. Con el teléfono bloqueado, el mensaje no se elimina.
+• Si no se puede responder al remitente (p. ej., «BANK»), aparece «Marcar como leído» en lugar de «Responder».
+• Los recordatorios de llamada creados desde notificaciones se ven en el registro y la ficha, se pueden cancelar y no se pierden al reiniciar. «Esta tarde» cuenta desde la pulsación.
+• Notificaciones más fiables en segundo plano.
+</es-ES>
+<fi-FI>
+• SMS-ilmoituksen ”Poista” ja ”Luettu” toimivat suoraan ilmoituspaneelissa sulkematta sitä. Lukitussa puhelimessa viestiä ei poisteta.
+• Lähettäjille, joille ei voi vastata (esim. ”BANK”), näkyy ”Vastaa”-painikkeen tilalla ”Luettu”.
+• Ilmoituksista asetetut takaisinsoittomuistutukset näkyvät puhelulokissa ja kortilla, ne voi perua, eivätkä ne katoa uudelleenkäynnistyksessä. ”Illalla” lasketaan painalluksesta.
+• Ilmoitukset toimivat taustalla luotettavammin.
+</fi-FI>
+<fr-FR>
+• « Supprimer » et « Marquer comme lu » de la notification SMS agissent dans le volet sans le fermer. Téléphone verrouillé, rien n’est supprimé.
+• Si l’expéditeur ne peut pas recevoir de réponse (ex. « BANK »), « Marquer comme lu » remplace « Répondre ».
+• Les rappels créés depuis les notifications s’affichent dans le journal et la fiche, s’annulent et restent après un redémarrage. « Ce soir » compte à partir de l’appui.
+• Notifications plus fiables en arrière-plan.
+</fr-FR>
+<hi-IN>
+• SMS सूचना में «हटाएँ» और «पढ़ा गया» अब सूचना पैनल में ही काम करते हैं और उसे बंद नहीं करते। लॉक फ़ोन पर संदेश नहीं हटता।
+• जिन भेजने वालों को जवाब नहीं दिया जा सकता (जैसे «BANK»), उनके लिए «जवाब दें» की जगह «पढ़ा गया» दिखता है।
+• सूचनाओं से सेट किए गए वापस कॉल करने के रिमाइंडर अब कॉल लॉग और कार्ड में दिखते हैं, रद्द किए जा सकते हैं और रीस्टार्ट के बाद भी बने रहते हैं। «आज शाम» दबाने के समय से गिना जाता है।
+• सूचनाएँ बैकग्राउंड में ज़्यादा भरोसेमंद हैं।
+</hi-IN>
+<hu-HU>
+• Az SMS-értesítés „Törlés” és „Olvasott” gombja közvetlenül az értesítési panelen működik, és nem zárja be. Zárolt telefonon az üzenet nem törlődik.
+• Azoknál a feladóknál, akiknek nem lehet válaszolni (pl. „BANK”), a „Válasz” helyett „Olvasott” látható.
+• Az értesítésből beállított visszahívási emlékeztetők látszanak a hívásnaplóban és a kártyán, törölhetők, és újraindítás után is megmaradnak. Az „Este” a koppintástól számít.
+• Az értesítések megbízhatóbban működnek a háttérben.
+</hu-HU>
+<id>
+• «Hapus» dan «Tandai dibaca» di notifikasi SMS kini bekerja langsung di panel notifikasi tanpa menutupnya. Saat ponsel terkunci, pesan tidak dihapus.
+• Untuk pengirim yang tidak bisa dibalas (misalnya «BANK»), «Tandai dibaca» menggantikan «Balas».
+• Pengingat telepon balik yang dibuat dari notifikasi kini tampil di log panggilan dan kartu, bisa dibatalkan, dan tetap ada setelah ponsel dimulai ulang. «Nanti malam» dihitung sejak diketuk.
+• Notifikasi bekerja lebih andal di latar belakang.
+</id>
+<it-IT>
+• «Elimina» e «Segna come letto» nella notifica SMS funzionano direttamente nella tendina senza chiuderla. A telefono bloccato il messaggio non viene eliminato.
+• Per i mittenti a cui non si può rispondere (es. «BANK»), al posto di «Rispondi» c’è «Segna come letto».
+• I promemoria per richiamare creati dalle notifiche compaiono nel registro e nella scheda, si possono annullare e restano dopo il riavvio. «Stasera» conta dal tocco.
+• Le notifiche funzionano in modo più affidabile in background.
+</it-IT>
+<iw-IL>
+• «מחיקה» ו«נקרא» בהתראת SMS פועלים ישירות במגירת ההתראות בלי לסגור אותה. בטלפון נעול ההודעה לא נמחקת.
+• אצל שולחים שאי אפשר להשיב להם (למשל «BANK») מופיע «נקרא» במקום «השב».
+• תזכורות לחזור בשיחה שנקבעו מהתראות מופיעות ביומן ובכרטיס, אפשר לבטל אותן והן לא נעלמות אחרי הפעלה מחדש. «הערב» נספר מרגע הלחיצה.
+• ההתראות פועלות ברקע באמינות רבה יותר.
+</iw-IL>
+<ja-JP>
+• SMS 通知の「削除」と「既読にする」が、通知パネルを閉じずにその場で動作するようになりました。ロック中は削除されません。
+• 返信できない送信元（「BANK」など）では「返信」の代わりに「既読にする」を表示します。
+• 通知から設定したかけ直しリマインダーが履歴と連絡先カードに表示され、取り消しができ、再起動後も残ります。「今夜」はタップした時点から計算します。
+• バックグラウンドでの通知の動作がより確実になりました。
+</ja-JP>
+<ko-KR>
+• SMS 알림의 «삭제»와 «읽음으로 표시»가 알림창을 닫지 않고 바로 작동합니다. 휴대전화가 잠겨 있으면 메시지는 삭제되지 않습니다.
+• 답장할 수 없는 발신자(예: «BANK»)에게는 «답장» 대신 «읽음으로 표시»가 나옵니다.
+• 알림에서 설정한 다시 전화하기 알림이 통화 기록과 카드에 표시되고, 취소할 수 있으며, 재시작 후에도 남습니다. «오늘 저녁»은 누른 시점부터 계산합니다.
+• 백그라운드에서 알림이 더 안정적으로 작동합니다.
+</ko-KR>
+<nl-NL>
+• ‘Verwijderen’ en ‘Gelezen’ in de sms-melding werken direct in het meldingenpaneel zonder het te sluiten. Op een vergrendelde telefoon wordt het bericht niet verwijderd.
+• Bij afzenders die je niet kunt beantwoorden (zoals ‘BANK’) staat ‘Gelezen’ in plaats van ‘Beantwoorden’.
+• Terugbelherinneringen uit meldingen staan nu in het gesprekslog en op de kaart, zijn te annuleren en blijven na een herstart. ‘Vanavond’ telt vanaf het tikken.
+• Meldingen werken betrouwbaarder op de achtergrond.
+</nl-NL>
+<no-NO>
+• «Slett» og «Lest» i SMS-varselet virker rett i varselpanelet uten å lukke det. På en låst telefon slettes ikke meldingen.
+• For avsendere du ikke kan svare (f.eks. «BANK»), står det «Lest» i stedet for «Svar».
+• Påminnelser om å ringe tilbake som settes fra varsler, vises i anropsloggen og på kortet, kan avbrytes og forsvinner ikke etter omstart. «I kveld» regnes fra trykket.
+• Varsler fungerer mer pålitelig i bakgrunnen.
+</no-NO>
+<pl-PL>
+• „Usuń” i „Przeczytane” w powiadomieniu SMS działają wprost w panelu powiadomień i go nie zamykają. Na zablokowanym telefonie wiadomość nie jest usuwana.
+• U nadawców, którym nie można odpowiedzieć (np. „BANK”), zamiast „Odpowiedz” jest „Przeczytane”.
+• Przypomnienia o oddzwonieniu ustawione z powiadomień są widoczne w rejestrze i na karcie, można je anulować i nie znikają po restarcie. „Wieczorem” liczy się od dotknięcia.
+• Powiadomienia działają w tle bardziej niezawodnie.
+</pl-PL>
+<pt-BR>
+• “Excluir” e “Marcar como lida” na notificação de SMS funcionam direto na aba de notificações, sem fechá-la. Com o celular bloqueado, a mensagem não é excluída.
+• Para remetentes sem resposta possível (como “BANK”), “Marcar como lida” substitui “Responder”.
+• Lembretes de retorno criados pelas notificações aparecem no histórico e no cartão, podem ser cancelados e continuam após reiniciar. “Hoje à noite” conta a partir do toque.
+• Notificações mais confiáveis em segundo plano.
+</pt-BR>
+<ro>
+• „Șterge” și „Citit” din notificarea SMS funcționează direct în panoul de notificări, fără să-l închidă. Cu telefonul blocat, mesajul nu se șterge.
+• La expeditorii cărora nu li se poate răspunde (de ex. „BANK”), în locul „Răspunde” apare „Citit”.
+• Mementourile de a suna înapoi setate din notificări apar în jurnal și pe fișă, pot fi anulate și rămân după repornire. „Diseară” se socotește de la atingere.
+• Notificările funcționează mai sigur în fundal.
+</ro>
+<sk>
+• „Odstrániť“ a „Prečítané“ v upozornení SMS fungujú priamo v paneli upozornení a nezatvárajú ho. Na zamknutom telefóne sa správa neodstráni.
+• Pri odosielateľoch, ktorým sa nedá odpovedať (napr. „BANK“), je namiesto „Odpovedať“ tlačidlo „Prečítané“.
+• Pripomienky zavolať späť nastavené z upozornení sú vidieť vo výpise aj na karte, dajú sa zrušiť a po reštarte nezmiznú. „Večer“ sa počíta od ťuknutia.
+• Upozornenia spoľahlivejšie fungujú na pozadí.
+</sk>
+<sv-SE>
+• ”Radera” och ”Läst” i sms-aviseringen fungerar direkt i aviseringspanelen utan att stänga den. På en låst telefon raderas inte meddelandet.
+• För avsändare du inte kan svara (t.ex. ”BANK”) står det ”Läst” i stället för ”Svara”.
+• Påminnelser om att ringa tillbaka som ställs in från aviseringar syns i samtalsloggen och på kortet, kan avbrytas och finns kvar efter omstart. ”I kväll” räknas från tryckningen.
+• Aviseringar fungerar mer pålitligt i bakgrunden.
+</sv-SE>
+<th>
+• «ลบ» และ «อ่านแล้ว» ในการแจ้งเตือน SMS ทำงานได้ทันทีในแผงการแจ้งเตือนโดยไม่ปิดแผง เมื่อโทรศัพท์ล็อกอยู่ ข้อความจะไม่ถูกลบ
+• สำหรับผู้ส่งที่ตอบกลับไม่ได้ (เช่น «BANK») จะแสดง «อ่านแล้ว» แทน «ตอบกลับ»
+• การเตือนให้โทรกลับที่ตั้งจากการแจ้งเตือนจะแสดงในประวัติการโทรและการ์ด ยกเลิกได้ และไม่หายไปหลังรีสตาร์ต «เย็นนี้» นับจากตอนที่แตะ
+• การแจ้งเตือนทำงานในเบื้องหลังได้เสถียรขึ้น
+</th>
+<tr-TR>
+• SMS bildirimindeki «Sil» ve «Okundu» artık bildirim panelini kapatmadan doğrudan orada çalışıyor. Telefon kilitliyken mesaj silinmez.
+• Yanıt verilemeyen gönderenlerde (ör. «BANK») «Yanıtla» yerine «Okundu» görünür.
+• Bildirimlerden kurulan geri arama hatırlatıcıları arama kaydında ve kartta görünür, iptal edilebilir ve yeniden başlatmadan sonra kaybolmaz. «Bu akşam» dokunduğunuz andan itibaren hesaplanır.
+• Bildirimler arka planda daha güvenilir çalışır.
+</tr-TR>
+<vi>
+• «Xóa» và «Đã đọc» trong thông báo SMS hoạt động ngay trên bảng thông báo mà không đóng bảng. Khi điện thoại đang khóa, tin nhắn không bị xóa.
+• Với người gửi không thể trả lời (ví dụ «BANK»), nút «Đã đọc» thay cho «Trả lời».
+• Lời nhắc gọi lại đặt từ thông báo nay hiện trong nhật ký cuộc gọi và thẻ liên hệ, có thể hủy và vẫn còn sau khi khởi động lại. «Tối nay» tính từ lúc nhấn.
+• Thông báo hoạt động ổn định hơn khi chạy nền.
+</vi>
+<zh-CN>
+• 短信通知中的“删除”和“标为已读”现在直接在通知栏中生效，不会关闭通知栏。手机锁定时不会删除短信。
+• 对无法回复的发件人（如“BANK”），显示“标为已读”而不是“回复”。
+• 从通知设置的回电提醒现在会显示在通话记录和联系人卡片中，可以取消，重启后也不会丢失。“今晚”从点按时开始计算。
+• 通知在后台运行更可靠。
+</zh-CN>

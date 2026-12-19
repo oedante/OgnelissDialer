@@ -22,7 +22,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.ogneliss.dialer.MainActivity
 import com.ogneliss.dialer.R
-import com.ogneliss.dialer.concurrency.suspendRunCatching
+import com.ogneliss.dialer.concurrency.runInBackground
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.util.NotificationPermission
 import com.ogneliss.dialer.util.PermissionGuard
@@ -281,10 +281,18 @@ object MessageNotifications {
         /*
          * «УДАЛИТЬ» (2.1.0, автор: «в оповещении о SMS должно быть ещё
          * „Удалить“»). Как в стандартном приложении сообщений: удаляются
-         * сообщения, показанные в уведомлении, а не вся переписка. Без
-         * подтверждения — с экрана блокировки только после разблокировки,
-         * чтобы чужая рука не стёрла сообщение. Не записанное в хранилище
-         * удалять нечем — кнопка тогда только снимает уведомление.
+         * сообщения, показанные в уведомлении, а не вся переписка. Не
+         * записанное в хранилище удалять нечем — кнопка тогда только
+         * снимает уведомление.
+         *
+         * 2.10.8 (автор: «при удалении сообщения из шторки приложение
+         * пытается открыться и скрывается»): было — setAuthenticationRequired,
+         * чтобы с экрана блокировки чужая рука не стёрла сообщение. Шторка
+         * Android такую кнопку ведёт как запуск приложения: снимает блокировку
+         * и сворачивается — и на разблокированном телефоне тоже. Стало: кнопка
+         * обычная, шторка остаётся на месте, уведомление исчезает в ней.
+         * Защита экрана блокировки — в приёмнике: телефон заблокирован
+         * (PIN, узор, пароль) — не удаляется ничего (ActionReceiver).
          */
         val deletePending = PendingIntent.getBroadcast(
             context, id + 3 * ID_RANGE,
@@ -294,7 +302,6 @@ object MessageNotifications {
         val delete = NotificationCompat.Action.Builder(0, context.getString(R.string.sms_delete), deletePending)
             .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_DELETE)
             .setShowsUserInterface(false)
-            .setAuthenticationRequired(true)
             .build()
         val code = unread.lastOrNull()?.body?.let(OtpDetector::code)
         val copy = code?.let {
@@ -346,17 +353,43 @@ object MessageNotifications {
                     .setNumber(unread.size)
                     .build()
             )
-            .apply { if (copy != null) addAction(copy) }
-            .addAction(reply)
             /*
-             * Видно не больше трёх кнопок. С кодом — «Копировать код»,
-             * «Ответить», «Удалить»: «Прочитано» уступает место (смахнуть
-             * уведомление — то же «прочитано» для глаза). Без кода — все три.
+             * Видно не больше трёх кнопок. С кодом — «Копировать код»
+             * (он же отмечает прочитанным), «Ответить», «Удалить». Без кода —
+             * «Ответить», «Прочитано», «Удалить».
+             *
+             * 2.10.8: отправителю с буквами в адресе («BANK», «Почта»)
+             * ответить нельзя — SMS на такой адрес не уходит. Вместо «Ответить»
+             * у него «Прочитано»: было — с кодом от такого отправителя
+             * отметить прочитанным из шторки было нечем.
              */
-            .apply { if (copy == null) addAction(read) }
-            .addAction(delete)
+            .apply {
+                buttonsFor(hasCode = copy != null, canReply = dialable).forEach { button ->
+                    when (button) {
+                        Button.COPY -> copy?.let { addAction(it) }
+                        Button.REPLY -> addAction(reply)
+                        Button.READ -> addAction(read)
+                        Button.DELETE -> addAction(delete)
+                    }
+                }
+            }
             .build()
         NotificationPermission.notify(context, id, notification, "новое сообщение")
+    }
+
+    /** Кнопки уведомления о сообщении. */
+    internal enum class Button { COPY, REPLY, READ, DELETE }
+
+    /**
+     * Какие кнопки и в каком порядке (разбор — у уведомления в [showForAddress]):
+     * не больше трёх, «Удалить» последней, «Прочитано» — всегда, когда
+     * ответить нельзя.
+     */
+    internal fun buttonsFor(hasCode: Boolean, canReply: Boolean): List<Button> = buildList {
+        if (hasCode) add(Button.COPY)
+        if (canReply) add(Button.REPLY)
+        if (!hasCode || !canReply) add(Button.READ)
+        add(Button.DELETE)
     }
 
     /**
@@ -612,20 +645,20 @@ object MessageNotifications {
             ?.let { IconCompat.createWithBitmap(it) }
     }.getOrNull()
 
-    /** «Копировать код», «Ответить», «Прочитано», «Удалить», «Загрузить» из шторки. */
+    /**
+     * «Копировать код», «Ответить», «Прочитано», «Удалить», «Загрузить» из шторки.
+     *
+     * Всё — здесь, без окон приложения (2.10.8, автор: «нельзя удалить или
+     * пометить прочитанным без открытия приложения»): с Android 12 кнопка
+     * уведомления не может открыть окно из приёмника, а кнопка, которая
+     * открывает окно, сворачивает шторку. Работа — вне главного потока,
+     * процесс живёт до её конца (runInBackground).
+     */
     class ActionReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // Текст ответа — до goAsync: намерение читается здесь же
             val text = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_REPLY)?.toString()
-            val pending = goAsync()
-            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                try {
-                    suspendRunCatching { handle(context, intent, text) }
-                        .onFailure { Logger.e(TAG, "Кнопка уведомления не сработала: ${intent.action}", it) }
-                } finally {
-                    pending.finish()
-                }
-            }
+            runInBackground(TAG, "Кнопка уведомления ${intent.action}") { handle(context, intent, text) }
         }
 
         private suspend fun handle(context: Context, intent: Intent, text: String?) {
@@ -636,7 +669,6 @@ object MessageNotifications {
                 return
             }
             val address = intent.getStringExtra(EXTRA_ADDRESS) ?: return
-            val thread = intent.getLongExtra(EXTRA_THREAD, -1L)
             val subId = intent.getIntExtra(EXTRA_SUB, -1).takeIf { it >= 0 }
             when (intent.action) {
                 ACTION_COPY_CODE -> intent.getStringExtra(EXTRA_CODE)?.let { code ->
@@ -646,18 +678,43 @@ object MessageNotifications {
                     }
                 }
                 ACTION_DELETE -> {
+                    /*
+                     * Экран блокировки (2.10.8, разбор у кнопки): чужая рука
+                     * не стирает сообщение. Телефон без PIN, узора и пароля
+                     * разблокирует кто угодно — там удаляется сразу.
+                     */
+                    if (deviceLocked(context)) {
+                        Logger.i(TAG, "«Удалить» на заблокированном телефоне — не удаляю, уведомление на месте")
+                        return
+                    }
+                    // Уведомление — до записи в хранилище: шторка отзывается на кнопку сразу
+                    if (notifyId >= 0) cancelId(context, notifyId)
                     val keys = intent.getStringArrayExtra(EXTRA_KEYS).orEmpty().toList()
                     if (keys.isNotEmpty()) MessageStore.delete(context, keys)
-                    if (notifyId >= 0) cancelId(context, notifyId)
+                    com.ogneliss.dialer.widget.SectionWidgets.awaitUpdates()
                     return
                 }
                 ACTION_REPLY -> if (!text.isNullOrBlank() && !SmsSender.send(context, address, text, subId)) {
                     sendFailed(context, address)
                 }
             }
-            if (thread >= 0) MessageStore.markRead(context, thread)
+            // Уведомление — до записи в хранилище: шторка отзывается на кнопку сразу
             if (notifyId >= 0) cancelId(context, notifyId)
+            /*
+             * Нить — на момент нажатия, если при показе её не нашлось (2.10.8):
+             * было — тогда «Прочитано» только снимало уведомление, а сообщения
+             * оставались непрочитанными и возвращались со следующим SMS.
+             */
+            val thread = intent.getLongExtra(EXTRA_THREAD, -1L).takeIf { it >= 0 }
+                ?: MessageStore.threadIdOf(context, address)
+            if (thread != null) MessageStore.markRead(context, thread)
+            com.ogneliss.dialer.widget.SectionWidgets.awaitUpdates()
         }
+
+        /** Заблокирован ли телефон PIN, узором или паролем. */
+        private fun deviceLocked(context: Context): Boolean = runCatching {
+            context.getSystemService(android.app.KeyguardManager::class.java)?.isDeviceLocked == true
+        }.getOrDefault(false)
     }
 }
 

@@ -1,10 +1,7 @@
 package com.ogneliss.dialer.background
 
-import com.ogneliss.dialer.concurrency.suspendRunCatching
-
 import android.app.AlarmManager
 import android.app.PendingIntent
-import kotlinx.coroutines.launch
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,12 +11,15 @@ import com.ogneliss.dialer.MainActivity
 import com.ogneliss.dialer.util.NotificationPermission
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.call.CallNotifications
+import com.ogneliss.dialer.concurrency.runInBackground
 
 /**
  * «Напомнить перезвонить» — одна из самых частых просьб в отзывах
  * на сторонние диалеры. Работает через AlarmManager, полностью локально.
  */
 object CallbackReminder {
+
+    private const val TAG = "Reminders"
 
     /** Действие «отложить на 15 минут» из уведомления. */
     const val ACTION_SNOOZE = "com.ogneliss.dialer.REMINDER_SNOOZE"
@@ -144,36 +144,23 @@ object CallbackReminder {
             }
 
             /*
-             * Запись удаляется сразу после срабатывания.
-             *
-             * Иначе значок «напоминание установлено» остался бы висеть
-             * в журнале и контактах у номера, о котором уже напомнили,
-             * а в карточке предлагалось бы отменить несуществующее.
-             *
-             * goAsync: удаление идёт в базу, onReceive обязан вернуться
-             * сразу.
-             */
-            val pending = goAsync()
-            kotlinx.coroutines.CoroutineScope(
-                kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
-            ).launch {
-                suspendRunCatching { reminders.markFired(number) }
-                pending.finish()
-            }
-
-            /*
              * Отложение: ставим напоминание заново и убираем текущее.
              *
              * Уведомление снимаем явно: setAutoCancel срабатывает
              * только при нажатии на само уведомление, а не на кнопку
              * действия — иначе старое висело бы рядом с новым.
+             *
+             * 2.10.8: через хранилище — запись с новым сроком и будильник.
+             * Было: запись удалялась, как у сработавшего, а ставился один
+             * будильник — отложенное не было видно в журнале и карточке,
+             * его нельзя было отменить, и после перезагрузки оно пропадало.
              */
             if (intent.action == ACTION_SNOOZE) {
                 NotificationPermission.cancel(context, number.hashCode())
-                schedule(
-                    context, number, name,
-                    System.currentTimeMillis() + SNOOZE_MINUTES * 60_000L
-                )
+                val snoozedTo = System.currentTimeMillis() + SNOOZE_MINUTES * 60_000L
+                runInBackground(TAG, "Отложить напоминание") {
+                    reminders.schedule(number, intent.getStringExtra(EXTRA_NAME), snoozedTo)
+                }
                 return
             }
 
@@ -261,6 +248,21 @@ object CallbackReminder {
             NotificationPermission.notify(
                 context, number.hashCode(), n, "напоминание перезвонить"
             )
+            }
+            /*
+             * Запись удаляется сразу после срабатывания.
+             *
+             * Иначе значок «напоминание установлено» остался бы висеть
+             * в журнале и контактах у номера, о котором уже напомнили,
+             * а в карточке предлагалось бы отменить несуществующее.
+             *
+             * Удаление идёт в базу — вне главного потока. Там же ждём
+             * портрет (2.10.8): он приходит второй публикацией, и процесс
+             * должен дожить до неё.
+             */
+            runInBackground(TAG, "Сработавшее напоминание") {
+                reminders.markFired(number)
+                com.ogneliss.dialer.call.CallerCard.awaitLoads()
             }
         }
     }

@@ -70,6 +70,17 @@ object SectionWidgets {
     /** Счёт непрочитанных читает хранилище — не в главном потоке. */
     private val io = Executors.newSingleThreadExecutor()
 
+    /**
+     * Дождаться обновлений, поставленных раньше (2.10.8): приёмник кнопки
+     * в шторке («Прочитано», «Удалить») зовёт перед концом работы — иначе
+     * Android мог заморозить процесс раньше, чем счётчик на значке «SMS»
+     * обновится. Не в главном потоке; дольше [timeoutMs] не ждёт.
+     */
+    fun awaitUpdates(timeoutMs: Long = 2_000L) {
+        runCatching { io.submit {}.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS) }
+            .onFailure { Logger.w(TAG, "Значки не обновились за ${timeoutMs} мс", it) }
+    }
+
     /** Обновить значки «SMS» (счётчик и куда ведёт касание). */
     fun updateSms(context: Context) {
         val app = context.applicationContext

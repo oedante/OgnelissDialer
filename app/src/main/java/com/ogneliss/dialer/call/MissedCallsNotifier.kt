@@ -11,6 +11,7 @@ import android.telecom.TelecomManager
 import androidx.core.app.NotificationCompat
 import com.ogneliss.dialer.MainActivity
 import com.ogneliss.dialer.R
+import com.ogneliss.dialer.concurrency.runInBackground
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.util.NotificationPermission
 import com.ogneliss.dialer.util.PhoneFormatter
@@ -239,13 +240,12 @@ object MissedCallsNotifier {
      * её ловит runCatching (как silenceRinger в OgnelissInCallService).
      */
     @android.annotation.SuppressLint("MissingPermission")
-    fun clear(context: Context) {
+    fun clear(context: Context): kotlinx.coroutines.Job? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         // Нечего сбрасывать — систему не трогаем (разбор у savedCount);
         // один раз после обновления — отметить накопленные (разбор в шапке)
         if (savedCount(context) == 0) {
-            if (!prefs.getBoolean(KEY_LOG_SEEN, false)) markSeenInLog(context)
-            return
+            return if (!prefs.getBoolean(KEY_LOG_SEEN, false)) markSeenInLog(context) else null
         }
         saveCount(context, 0)
         cancel(context)
@@ -258,7 +258,7 @@ object MissedCallsNotifier {
             // всё равно убрано
             Logger.w("Missed", "Системный счётчик пропущенных не сброшен", it)
         }
-        markSeenInLog(context)
+        return markSeenInLog(context)
     }
 
     /**
@@ -268,11 +268,13 @@ object MissedCallsNotifier {
      * служба вызовов и приёмник. Нет разрешения на запись журнала (мы не
      * диалер по умолчанию — тогда журнал правит сама система) — пропускаем
      * молча: иначе запись в журнал приложения при каждом открытии.
+     *
+     * Возвращает работу (2.10.8): приёмник смахивания ждёт её до конца.
      */
-    private fun markSeenInLog(context: Context) {
+    private fun markSeenInLog(context: Context): kotlinx.coroutines.Job? {
         val app = context.applicationContext
-        if (!com.ogneliss.dialer.util.PermissionGuard.canWriteCallLog(app)) return
-        kotlinx.coroutines.CoroutineScope(
+        if (!com.ogneliss.dialer.util.PermissionGuard.canWriteCallLog(app)) return null
+        return kotlinx.coroutines.CoroutineScope(
             kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
         ).launch {
             runCatching {
@@ -303,11 +305,19 @@ object MissedCallsNotifier {
  * подделать рассылку стороннее приложение не может.
  */
 class MissedCallsReceiver : BroadcastReceiver() {
+    private companion object {
+        // Для журнала
+        const val MISSED_TAG = "Missed"
+        const val PORTRAIT_WHAT = "Портрет в уведомлении о пропущенных"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != TelecomManager.ACTION_SHOW_MISSED_CALLS_NOTIFICATION) return
         val count = intent.getIntExtra(TelecomManager.EXTRA_NOTIFICATION_COUNT, 0)
         val number = intent.getStringExtra(TelecomManager.EXTRA_NOTIFICATION_PHONE_NUMBER)
         // Пропущенный от звонка в тихие часы — без звука: иначе разбудил бы он (1.8.0)
         MissedCallsNotifier.show(context, count, number, silent = QuietCallGate.missedIsQuiet())
+        // Имя и портрет — второй публикацией (CallerCard): процесс живёт, пока они грузятся
+        runInBackground(MISSED_TAG, PORTRAIT_WHAT) { CallerCard.awaitLoads() }
     }
 }
