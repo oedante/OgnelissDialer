@@ -10,7 +10,10 @@ import android.os.Build
 import android.telephony.SmsManager
 import android.telephony.SmsMessage
 import android.telephony.SubscriptionManager
+import com.ogneliss.dialer.concurrency.runInBackground
 import com.ogneliss.dialer.log.Logger
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -129,28 +132,27 @@ object SmsSender {
     /**
      * Ответ сети на отправку и отчёт о доставке. Запись в хранилище —
      * только у приложения SMS по умолчанию (иначе её ведёт система).
+     *
+     * 2.10.8: чтение и запись хранилища — вне главного потока (было — прямо
+     * в onReceive, на каждую часть длинного SMS), процесс живёт до конца
+     * записи (runInBackground). Части — по очереди ([order]): «уже не
+     * отправлено» и «последняя часть ушла» читают то, что записала прежняя.
      */
     class StatusReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val uri = intent.getStringExtra(EXTRA_URI)?.let(Uri::parse)
             val part = intent.getIntExtra(EXTRA_PART, 0)
             val parts = intent.getIntExtra(EXTRA_PARTS, 1)
+            // Код ответа — до goAsync: после него приёмник его уже не знает
+            val code = resultCode
             when (intent.action) {
                 ACTION_SENT -> {
-                    val ok = resultCode == Activity.RESULT_OK
-                    if (!ok) Logger.w(TAG, "SMS не отправлено: код $resultCode, часть ${part + 1} из $parts")
+                    val ok = code == Activity.RESULT_OK
+                    if (!ok) Logger.w(TAG, "SMS не отправлено: код $code, часть ${part + 1} из $parts")
                     if (uri == null) return
-                    if (!ok) {
-                        /*
-                         * Одно уведомление на сообщение (2.1.0): было — на каждую
-                         * неотправленную часть, у длинного SMS — по три подряд.
-                         * Уже «не отправлено» — значит, о нём сказала прежняя часть.
-                         */
-                        val already = MessageStore.smsType(context, uri) == MessageStore.SMS_FAILED
-                        MessageStore.updateSms(context, uri, type = MessageStore.SMS_FAILED, errorCode = resultCode)
-                        if (!already) MessageNotifications.sendFailed(context, intent.getStringExtra(EXTRA_ADDRESS))
-                    } else if (part == parts - 1 && MessageStore.smsType(context, uri) != MessageStore.SMS_FAILED) {
-                        MessageStore.updateSms(context, uri, type = MessageStore.SMS_SENT)
+                    val address = intent.getStringExtra(EXTRA_ADDRESS)
+                    runInBackground(TAG, "Ответ сети на отправку") {
+                        order.withLock { onSent(context, uri, ok, code, part, parts, address) }
                     }
                 }
                 ACTION_DELIVERED -> {
@@ -165,10 +167,32 @@ object SmsSender {
                         else -> MessageStore.STATUS_FAILED
                     }
                     if (part == parts - 1 || stored == MessageStore.STATUS_FAILED) {
-                        MessageStore.updateSms(context, uri, status = stored)
+                        runInBackground(TAG, "Отчёт о доставке") {
+                            order.withLock { MessageStore.updateSms(context, uri, status = stored) }
+                        }
                     }
                 }
             }
+        }
+
+        private fun onSent(context: Context, uri: Uri, ok: Boolean, code: Int, part: Int, parts: Int, address: String?) {
+            if (!ok) {
+                /*
+                 * Одно уведомление на сообщение (2.1.0): было — на каждую
+                 * неотправленную часть, у длинного SMS — по три подряд.
+                 * Уже «не отправлено» — значит, о нём сказала прежняя часть.
+                 */
+                val already = MessageStore.smsType(context, uri) == MessageStore.SMS_FAILED
+                MessageStore.updateSms(context, uri, type = MessageStore.SMS_FAILED, errorCode = code)
+                if (!already) MessageNotifications.sendFailed(context, address)
+            } else if (part == parts - 1 && MessageStore.smsType(context, uri) != MessageStore.SMS_FAILED) {
+                MessageStore.updateSms(context, uri, type = MessageStore.SMS_SENT)
+            }
+        }
+
+        private companion object {
+            /** Ответы на части одного и разных SMS — по одному (разбор в шапке). */
+            val order = Mutex()
         }
     }
 }

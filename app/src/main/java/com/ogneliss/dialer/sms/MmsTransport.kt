@@ -16,6 +16,7 @@ import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.core.content.FileProvider
 import com.ogneliss.dialer.data.BlockingController
+import com.ogneliss.dialer.concurrency.runInBackground
 import com.ogneliss.dialer.concurrency.suspendRunCatching
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.sms.mms.MmsPdu
@@ -583,6 +584,16 @@ object MmsTransport {
     class SentReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != ACTION_SENT) return
+            // Код — до goAsync: после него приёмник его уже не знает
+            val code = resultCode
+            /*
+             * 2.10.8: файл, разбор ответа и запись в хранилище — вне главного
+             * потока (было — прямо в onReceive), процесс живёт до конца записи.
+             */
+            runInBackground(TAG, "Ответ сети на MMS") { onSent(context, intent, code) }
+        }
+
+        private fun onSent(context: Context, intent: Intent, resultCode: Int) {
             intent.getStringExtra(EXTRA_FILE)?.let { File(it).delete() }
             if (intent.getBooleanExtra(EXTRA_NOTIFY_RESP, false)) return
             val uri = intent.getStringExtra(EXTRA_URI)?.let(Uri::parse) ?: return
