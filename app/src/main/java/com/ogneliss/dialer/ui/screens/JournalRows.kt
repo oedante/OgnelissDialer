@@ -537,6 +537,26 @@ internal fun rememberJournalRows(
      * вызовов в середине журнала тоже меняет ключ.
      */
     val currentList by rememberUpdatedState(list)
+    /*
+     * ТО ЖЕ — СО ВСЕМ ОСТАЛЬНЫМ (2.10.10, автор: «при открытии данные оператора
+     * и другие данные не показываются до следующего открытия»).
+     *
+     * С 2.9.21 этот код — отдельная функция (журнал по частям), и `state`,
+     * `settings`, `rules`, `reminders`, `today` стали её параметрами — обычными
+     * значениями, а не State. derivedStateOf внутри remember { } запомнил их
+     * такими, какими они были при первом показе экрана, — та же ошибка, что
+     * разобрана выше про `list`. Ключ видел только список записей: подписи
+     * оператора и региона, пришедшие после первой сборки строк, контакты,
+     * заметки, правила, напоминания, настройки показа — всё это доходило до
+     * строк лишь при следующем открытии (тогда ключ считается заново).
+     *
+     * Теперь каждый — через rememberUpdatedState, как список.
+     */
+    val currentState by rememberUpdatedState(state)
+    val currentSettings by rememberUpdatedState(settings)
+    val currentRules by rememberUpdatedState(rules)
+    val currentReminders by rememberUpdatedState(reminders)
+    val currentToday by rememberUpdatedState(today)
     val rowsKey by remember {
         derivedStateOf {
             var h = currentList.size
@@ -559,16 +579,21 @@ internal fun rememberJournalRows(
              * Длина запроса делает ключ разным для «искали» и «не ищем»
              * в любом случае.
              */
-            h = 31 * h + state.query.length
-            h = 31 * h + state.numberInfo.size
+            h = 31 * h + currentState.query.length
+            /*
+             * Сведения о номерах — по содержимому (2.10.10): обновление журнала
+             * кладёт новую карту того же размера, и при смене подписи (контакт
+             * появился в книге — номер стал знакомым) размер ключа не менял.
+             */
+            h = 31 * h + currentState.numberInfo.hashCode()
             /*
              * Заметки — по самому списку, а не по числу (1.8.0): поправили
              * текст заметки — число то же, ключ был прежним, и строка
              * показывала старый текст до следующего звонка. Новый список
              * заметок приходит только при их изменении.
              */
-            h = 31 * h + System.identityHashCode(state.notes)
-            h = 31 * h + state.contacts.size
+            h = 31 * h + System.identityHashCode(currentState.notes)
+            h = 31 * h + currentState.contacts.size
 
             /*
              * Фотографии и группировка — тоже часть ключа.
@@ -587,7 +612,7 @@ internal fun rememberJournalRows(
              * с именами и номерами (1.8.0): прежний размер карты фотографий
              * в этом месте не обновлялся вовсе, разбор там же.
              */
-            h = 31 * h + state.sims.size
+            h = 31 * h + currentState.sims.size
             /*
              * Режим показа оператора — тоже часть ключа.
              *
@@ -595,9 +620,9 @@ internal fun rememberJournalRows(
              * не перестраивало бы уже собранные строки: список
              * менялся бы только после следующего звонка.
              */
-            h = 31 * h + settings.carrierInfo.ordinal
+            h = 31 * h + currentSettings.carrierInfo.ordinal
             // «Как показывать имя» (1.6.2): строки пересобираются с новым именем
-            h = 31 * h + settings.contactNameFormat.ordinal
+            h = 31 * h + currentSettings.contactNameFormat.ordinal
             /*
              * Имена из книги (1.7.0): переименовали контакт — число контактов
              * то же, а строки должны пересобраться. С 1.8.0 — и фото, и номера:
@@ -606,14 +631,14 @@ internal fun rememberJournalRows(
              * какой была при первом показе (та же ошибка, что разобрана выше
              * про список). Сменили фото — строка его не получала.
              */
-            h = 31 * h + state.contacts.sumOf { contact ->
+            h = 31 * h + currentState.contacts.sumOf { contact ->
                 var c = contact.displayName.hashCode()
                 c = 31 * c + (contact.photoUri?.hashCode() ?: 0)
                 contact.numbers.forEach { c = 31 * c + it.e164.hashCode() }
                 c
             }
             // Полночь (1.8.0): «Сегодня» становится «Вчера» — разбор у today
-            h = 31 * h + today.hashCode()
+            h = 31 * h + currentToday.hashCode()
 
             /*
              * ПРАВИЛА БЛОКИРОВКИ — ТОЖЕ ЧАСТЬ КЛЮЧА.
@@ -646,8 +671,8 @@ internal fun rememberJournalRows(
              * Считаем по содержимому: шаблон и вид правила, номер
              * и время срабатывания.
              */
-            h = 31 * h + rules.sumOf { it.pattern.hashCode() + it.kind.hashCode() }
-            h = 31 * h + reminders.sumOf { it.e164.hashCode() + it.atMillis.hashCode() }
+            h = 31 * h + currentRules.sumOf { it.pattern.hashCode() + it.kind.hashCode() }
+            h = 31 * h + currentReminders.sumOf { it.e164.hashCode() + it.atMillis.hashCode() }
             h
         }
     }
