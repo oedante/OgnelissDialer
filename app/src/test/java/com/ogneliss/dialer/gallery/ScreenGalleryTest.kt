@@ -896,7 +896,7 @@ class ScreenGalleryTest {
                 )
             }
             settle(600)
-        }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = {}) },
+        }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = { _, _ -> }) },
         Shot("sms_chat", prepare = { grantSmsRole() }, act = { _ ->
             mutate<com.ogneliss.dialer.ui.conversation.ConversationViewModel.UiState>(conversationVm()) {
                 it.copy(
@@ -905,7 +905,7 @@ class ScreenGalleryTest {
                 )
             }
             settle(600)
-        }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = {}) }
+        }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = { _, _ -> }) }
     )
 
     private fun messagesVm() = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.MessagesViewModel::class.java]

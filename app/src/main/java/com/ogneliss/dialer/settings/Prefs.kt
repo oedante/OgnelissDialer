@@ -508,14 +508,6 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
 
     suspend fun setRailItems(v: String) = edit("rail_items", "…") { it[PrefsKeys.RAIL_ITEMS] = v }
 
-    /**
-     * Разделы справа (2.9.3, проба по макету автора): колонка разделов у правого
-     * края вместо нижней панели — разбор в SideSectionRail. Выкл. — как было.
-     */
-    val panelSide: Flow<Boolean> = data.map { it[PrefsKeys.PANEL_SIDE] ?: false }
-
-    suspend fun setPanelSide(v: Boolean) = edit("panel_side", v.toString()) { it[PrefsKeys.PANEL_SIDE] = v }
-
     /** Текст SMS в уведомлениях скрыт (2.9.1). По умолчанию — нет, текст виден. */
     /** Текст SMS в уведомлениях (2.9.12): выбор, а не выбран — прежний переключатель 2.9.1. */
     val smsTextMode: Flow<com.ogneliss.dialer.sms.SmsTextMode> = data.map {

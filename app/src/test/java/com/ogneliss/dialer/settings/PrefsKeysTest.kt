@@ -99,7 +99,6 @@ class PrefsKeysTest {
         "NOTES_RETENTION_SCOPE" to "String:notes_retention_scope",
         "ONBOARDING_DONE" to "Boolean:onboarding_done",
         "OWN_NUMBER" to "String:own_number",
-        "PANEL_SIDE" to "Boolean:panel_side",
         "PANEL_SLOTS" to "String:panel_slots",
         "PINNED_NUMBERS" to "String:pinned_numbers",
         "QUIET_HOURS" to "String:quiet_hours",

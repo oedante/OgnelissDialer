@@ -91,7 +91,6 @@ class SettingsStateSource @Inject constructor(
         .combine(prefs.panelSlots) { a, v -> a.copy(panelSlots = v) }
         .combine(prefs.menuTools) { a, v -> a.copy(menuTools = v) }
         .combine(prefs.railItems) { a, v -> a.copy(railItems = v) }
-        .combine(prefs.panelSide) { a, v -> a.copy(panelSide = v) }
 
     /** Жесты и отклик. */
     /*
@@ -187,7 +186,6 @@ class SettingsStateSource @Inject constructor(
             panelSlots = a.panelSlots,
             menuTools = a.menuTools,
             railItems = a.railItems,
-            panelSide = a.panelSide,
             startSection = a.startSection,
             contactNameFormat = a.contactNameFormat,
             contactSort = a.contactSort,
@@ -247,7 +245,6 @@ class SettingsStateSource @Inject constructor(
         val panelSlots: String? = null,
         val menuTools: String? = null,
         val railItems: String? = null,
-        val panelSide: Boolean = false,
         val startSection: StartChoice = StartChoice.JOURNAL,
         val contactNameFormat: ContactNameFormat = ContactNameFormat.GIVEN_FIRST,
         val contactSort: ContactSort = ContactSort.GIVEN

@@ -25,7 +25,12 @@ data class ConversationRequest(
     /** Сообщение, к которому прокрутить (2.2.0, найденное поиском): Message.key. */
     val messageKey: String? = null,
     /** Из уведомления о входящем (2.10.4): участника группы — в ленту группы. */
-    val incoming: Boolean = false
+    val incoming: Boolean = false,
+    /**
+     * Ключ карточки абонента (2.11.0) — для панели «Сведения»: строка журнала,
+     * «contact:id». null — карточка по номеру беседы («number:…»).
+     */
+    val card: String? = null
 ) {
     /** Маршрут экрана переписки (RootScreen). */
     fun route(): String = buildString {
@@ -33,14 +38,17 @@ data class ConversationRequest(
         body?.takeIf { it.isNotEmpty() }?.let { append("&body=").append(Uri.encode(it)) }
         subId?.let { append("&sub=").append(it) }
         messageKey?.let { append("&msg=").append(Uri.encode(it)) }
+        card?.let { append("&card=").append(Uri.encode(it)) }
     }
 
     companion object {
-        const val ROUTE = "conversation?address={address}&body={body}&sub={sub}&msg={msg}"
+        const val ROUTE = "conversation?address={address}&body={body}&sub={sub}&msg={msg}&card={card}"
         const val ARG_ADDRESS = "address"
         const val ARG_BODY = "body"
         const val ARG_SUB = "sub"
         const val ARG_MSG = "msg"
+        /** Ключ карточки для панели «Сведения» (2.11.0). */
+        const val ARG_CARD = "card"
 
         /** Пометка намерения уведомления о входящем SMS (MessageNotifications). */
         const val EXTRA_INCOMING = "com.ogneliss.dialer.extra.SMS_INCOMING"

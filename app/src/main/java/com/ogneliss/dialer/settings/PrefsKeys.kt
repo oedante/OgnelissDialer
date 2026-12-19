@@ -164,11 +164,11 @@ internal object PrefsKeys {
     val SMS_TEXT_MODE = stringPreferencesKey("sms_text_mode")
     // 2.9.2: конструктор нижней панели — разбор в PanelSlots
     val PANEL_SLOTS = stringPreferencesKey("panel_slots")
-    // 2.9.3: порядок и показ «Инструментов» меню (FolderOrder) и разделы справа (проба)
+    // 2.9.3: порядок и показ «Инструментов» меню (FolderOrder). «Разделы справа» (panel_side) —
+    // убраны в 2.11.0: значение в файле настроек осталось, его больше никто не читает
     val MENU_TOOLS = stringPreferencesKey("menu_tools")
     /** 2.9.9: порядок и показ пунктов колонки справа (RailItem, FolderOrder). */
     val RAIL_ITEMS = stringPreferencesKey("rail_items")
-    val PANEL_SIDE = booleanPreferencesKey("panel_side")
     // 2.2.0
     val SMS_UNDO_SEND = stringPreferencesKey("sms_undo_send")
     val SMS_OTP_CLEANUP = stringPreferencesKey("sms_otp_cleanup")

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -41,7 +42,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -78,12 +78,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.sms.Message
 import com.ogneliss.dialer.sms.OtpDetector
 import com.ogneliss.dialer.sms.MessageNotifications
 import com.ogneliss.dialer.sms.SmsClipboard
-import com.ogneliss.dialer.sms.SmsRole
 import com.ogneliss.dialer.ui.components.scrollEdgeFade
 import com.ogneliss.dialer.ui.components.OgnelissDialog
 import com.ogneliss.dialer.ui.components.PhotoViewerDialog
@@ -144,13 +144,28 @@ import com.ogneliss.dialer.ui.components.rememberSelectionState
  *   «Запланировано на …» — для отложенного. Ничего не всплывает поверх.
  * • Долгое нажатие на «Отправить» — «Отправить позже» (время — то же
  *   окно, что у напоминаний).
+ *
+ * ── 2.11.0: БЕСЕДА (docs/CONVERSATION_CONCEPT.md) ──────────────────────────
+ * Автор: «диалер превратим в мессенджер, но оставим упор на звонок и выбор
+ * номера и собственной SIM». Сюда ведут журнал, контакты, поиск, заметки,
+ * напоминания и SMS:
+ * • шапка — портрет, имя, подпись и номер, на который звоним и пишем, оператор
+ *   и регион; касание — панель «Сведения» снизу (карточка без ленты истории);
+ * • лента — SMS всех номеров человека и звонки пузырями по сторонам (CallBubble):
+ *   касание пузыря звонка — перезвонить на его номер;
+ * • строка ввода: чипы номеров (если их больше одного), своя SIM, большая кнопка —
+ *   пустое поле: зелёная трубка (долгое нажатие — звонок с другой SIM), есть
+ *   текст — «Отправить»; трубки в шапке больше нет — она у пальца;
+ * • без роли SMS экран не закрывается: лента звонков и «Написать» — приложению
+ *   SMS человека (ConversationViewModel.handOff).
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ConversationScreen(
     onBack: () -> Unit,
     onOpenCard: (String) -> Unit,
-    onCall: (String) -> Unit,
+    /** Звонок (2.11.0): номер и слот SIM; −1 — карту выбирает обычный путь (SimRouter). */
+    onCall: (number: String, slotIndex: Int) -> Unit,
     /** Переслать текст (2.2.0): выбор получателя — в разделе SMS. */
     onForward: (String) -> Unit = {},
     /**
@@ -159,22 +174,28 @@ fun ConversationScreen(
      * действия. null — кнопки нет (галерея без разделов).
      */
     threadActions: (@Composable (address: String, dismiss: () -> Unit) -> Unit)? = null,
+    /**
+     * Панель «Сведения» (2.11.0): карточка абонента без ленты истории — шторкой снизу
+     * по касанию шапки. null — касание шапки открывает карточку экраном ([onOpenCard]).
+     */
+    infoPanel: (@Composable (onClose: () -> Unit) -> Unit)? = null,
+    /** Оператор и регион номера под именем (2.11.0) — по настройке журнала; null — строки нет. */
+    numberInfo: @Composable (e164: String, known: Boolean) -> String? = { _, _ -> null },
+    /** Стрелка «назад»: нет — беседа правой панелью рядом со списком (планшет, 2.11.0). */
+    showBack: Boolean = true,
     vm: ConversationViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     /*
-     * Без роли SMS — передать переписку приложению SMS и закрыть экран (2.1.0).
-     * Решается один раз при входе: роль на глазах не меняется.
+     * Без роли SMS (2.11.0): беседа открывается — звонки в ленте, «Написать» —
+     * приложению SMS человека. Было (2.1.0): переписка сразу передавалась
+     * приложению SMS, а экран закрывался — из журнала так в беседу не попасть.
      */
-    val ownsSms = remember { SmsRole.isDefault(context) }
-    if (!ownsSms) {
-        LaunchedEffect(Unit) {
-            SmsRole.handOff(context, vm.address, vm.initialBody, vm.requestedSubId)
-            onBack()
-        }
-        return
-    }
     val state by vm.state.collectAsStateWithLifecycle()
+    var infoOpen by rememberSaveable { mutableStateOf(false) }
+    val openInfo: () -> Unit = { if (infoPanel != null) infoOpen = true else onOpenCard(vm.address) }
+    // Звонок из беседы — на выбранный номер; карта — выбранная явно, иначе обычный путь
+    val callTarget: (String) -> Unit = { number -> onCall(number, vm.callSlot()) }
     // Шторка действий, выделение текста и просмотр картинки — по одному окну за раз
     var actionsFor by remember { mutableStateOf<Message?>(null) }
     var selectTextOf by remember { mutableStateOf<Message?>(null) }
@@ -219,61 +240,24 @@ fun ConversationScreen(
     ScreenScaffold(
         title = state.title,
         onBack = onBack,
+        showBack = showBack,
         pinnedTopBar = true,
         /*
-         * ПОРТРЕТ СОБЕСЕДНИКА В ШАПКЕ (2.1.3, как в мессенджерах): фото или
-         * буквы в его тоне — тем же, что у входящих сообщений; под именем —
-         * номер. Касание по шапке — карточка (отдельной кнопки «человек»
-         * справа больше нет: она дублировала бы портрет).
+         * ШАПКА БЕСЕДЫ (2.1.3: портрет и имя, как в мессенджерах; 2.11.0 — «сверху как
+         * шапка основная информация контакта»): портрет, имя, подпись и номер, на который
+         * звоним и пишем, оператор и регион. Касание — панель «Сведения».
          */
         titleContent = {
-            Row(
-                Modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .clickable(
-                        enabled = state.dialable,
-                        onClickLabel = stringResource(R.string.sms_open_card)
-                    ) { onOpenCard(vm.address) }
-                    .padding(end = Space.s),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                com.ogneliss.dialer.ui.components.RowAvatar(
-                    state.photoUri,
-                    size = HEADER_AVATAR,
-                    name = state.title.takeIf { state.subtitle != null }
-                )
-                Spacer(Modifier.width(Space.m))
-                Column {
-                    // Имя — titleMedium, как заголовок беседы в почте (не крупный заголовок экрана)
-                    Text(
-                        state.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    state.subtitle?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
+            ConversationHeader(
+                state = state,
+                info = if (state.dialable) numberInfo(
+                    com.ogneliss.dialer.util.PhoneFormatter.toE164(state.target.ifBlank { vm.address }),
+                    state.contactId != null
+                ) else null,
+                onClick = if (state.dialable) openInfo else null
+            )
         },
         actions = {
-            if (state.dialable) {
-                IconButton(onClick = { onCall(vm.address) }) {
-                    // Зелёная трубка, как везде; звонить нельзя — серая (2.1.0)
-                    Icon(
-                        OgnelissIcons.Call,
-                        contentDescription = stringResource(R.string.action_call),
-                        tint = com.ogneliss.dialer.util.LocalCallAvailability.current
-                            .callTint(com.ogneliss.dialer.ui.theme.CallGreen)
-                    )
-                }
-            }
             if (threadActions != null) {
                 IconButton(onClick = { threadActionsOpen = true }) {
                     Icon(OgnelissIcons.MoreVert, contentDescription = stringResource(R.string.action_more))
@@ -344,20 +328,25 @@ fun ConversationScreen(
                 onRemoveImage = vm::removeImage,
                 onSelectSim = vm::selectSim,
                 onSend = vm::send,
-                onSendLater = { scheduling = true }
+                onSendLater = { scheduling = true },
+                onSelectNumber = vm::selectNumber,
+                onCall = { callTarget(state.target.ifBlank { vm.address }) },
+                onCallWithSim = { sim ->
+                    vm.selectSim(sim.subscriptionId)
+                    onCall(state.target.ifBlank { vm.address }, sim.slotIndex)
+                },
+                onHandOff = { vm.handOff() }
             )
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
-            if (state.messages.isEmpty() && state.queued.isEmpty() && !state.loading) {
-                Box(Modifier.weight(1f).fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.sms_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
+            if (state.messages.isEmpty() && state.calls.isEmpty() && state.queued.isEmpty() && !state.loading) {
+                /*
+                 * ПУСТАЯ БЕСЕДА (2.11.0): человеку не звонили и не писали — крупный
+                 * портрет и имя посередине, без пояснений (правило автора 07.11.2026);
+                 * трубка и поле — на месте. Было: «Сообщений нет».
+                 */
+                EmptyConversation(state, Modifier.weight(1f).fillMaxWidth())
             } else {
                 // Входящие — в тоне собеседника (2.1.3, AvatarPalette.bubble):
                 // имя из книги есть, когда под заголовком стоит номер (subtitle)
@@ -397,7 +386,8 @@ fun ConversationScreen(
                     onDownload = vm::downloadMms,
                     onOpenImage = { viewing = it },
                     onCancelQueued = vm::cancelQueued,
-                    onSendQueuedNow = vm::sendQueuedNow
+                    onSendQueuedNow = vm::sendQueuedNow,
+                    onCallBack = callTarget
                 )
                 }
             }
@@ -448,6 +438,120 @@ fun ConversationScreen(
     }
 
     if (threadActionsOpen) threadActions?.invoke(vm.address) { threadActionsOpen = false }
+
+    /*
+     * ПАНЕЛЬ «СВЕДЕНИЯ» (2.11.0, автор: «расширенную информацию контакта можно выводить
+     * отдельно панелью»): шторка снизу на 94 % высоты — беседа видна над ней; внутри —
+     * карточка абонента без ленты истории (она здесь). Смахнуть вниз — назад к беседе.
+     * Сразу во всю высоту: у карточки внизу остров действий, на половине он был бы
+     * за краем экрана.
+     */
+    if (infoOpen && infoPanel != null) {
+        val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
+        val close: () -> Unit = {
+            sheetScope.launch { sheetState.hide() }.invokeOnCompletion { infoOpen = false }
+        }
+        ModalBottomSheet(
+            onDismissRequest = { infoOpen = false },
+            sheetState = sheetState,
+            containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED),
+            contentWindowInsets = { WindowInsets.navigationBars }
+        ) {
+            // Шторка — своё окно: масштаб приложения — как у остальных шторок
+            ScaledSheetContent {
+                Box(Modifier.fillMaxWidth().fillMaxHeight(INFO_PANEL_HEIGHT)) { infoPanel(close) }
+            }
+        }
+    }
+}
+
+/**
+ * Шапка беседы (2.11.0): портрет, имя, «Мобильный · +7 900 …» — номер, на который
+ * звоним и пишем, ниже — оператор и регион. У номера вне книги имени нет: заголовок —
+ * сам номер, ниже — оператор. Касание — панель «Сведения».
+ */
+@Composable
+private fun ConversationHeader(
+    state: ConversationViewModel.UiState,
+    info: String?,
+    onClick: (() -> Unit)?
+) {
+    val targetKey = remember(state.target) { com.ogneliss.dialer.sms.smsPinKey(state.target) }
+    val numberLine = if (state.subtitle == null || !state.dialable) null else listOfNotNull(
+        state.numbers.firstOrNull { it.key == targetKey }?.label,
+        com.ogneliss.dialer.util.PhoneFormatter.format(state.target)
+    ).joinToString(" · ")
+    Row(
+        Modifier
+            .clip(MaterialTheme.shapes.medium)
+            .then(
+                if (onClick != null) Modifier.clickable(
+                    onClickLabel = stringResource(R.string.sms_open_card),
+                    onClick = onClick
+                ) else Modifier
+            )
+            .padding(end = Space.s),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        com.ogneliss.dialer.ui.components.RowAvatar(
+            state.photoUri,
+            size = HEADER_AVATAR,
+            name = state.title.takeIf { state.subtitle != null }
+        )
+        Spacer(Modifier.width(Space.m))
+        Column {
+            // Имя — titleMedium, как заголовок беседы в почте (не крупный заголовок экрана)
+            Text(
+                state.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            listOfNotNull(numberLine, info).forEach { line ->
+                Text(
+                    line,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** Пустая беседа (2.11.0): портрет и имя посередине, без пояснений. */
+@Composable
+private fun EmptyConversation(state: ConversationViewModel.UiState, modifier: Modifier) {
+    Column(
+        modifier.padding(Space.xl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        com.ogneliss.dialer.ui.components.RowAvatar(
+            state.photoUri,
+            size = EMPTY_AVATAR,
+            name = state.title.takeIf { state.subtitle != null }
+        )
+        Spacer(Modifier.height(Space.l))
+        // ui-roles: содержимое — имя человека крупно под портретом, как в пустой беседе мессенджеров
+        Text(
+            state.title,
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        state.subtitle?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
 }
 
 // ── Список ───────────────────────────────────────────────────────────────────
@@ -475,9 +579,23 @@ private fun MessageList(
     onDownload: (Message) -> Unit,
     onOpenImage: (String) -> Unit,
     onCancelQueued: (Long) -> Unit,
-    onSendQueuedNow: (Long) -> Unit
+    onSendQueuedNow: (Long) -> Unit,
+    /** Касание пузыря звонка — перезвонить на его номер (2.11.0). */
+    onCallBack: (String) -> Unit
 ) {
     val messages = state.messages
+    /*
+     * НОМЕР У ЗВОНКА И СООБЩЕНИЯ (2.11.0): у человека с несколькими номерами под
+     * пузырём — подпись номера («Мобильный», «Рабочий»; без подписи в книге — номер):
+     * лента по всем его номерам, и видно, куда звонили и писали. Один номер — без неё.
+     */
+    val numberLabels = remember(state.numbers) {
+        if (state.numbers.size < 2) emptyMap()
+        else state.numbers.associate { it.key to (it.label ?: com.ogneliss.dialer.util.PhoneFormatter.format(it.value)) }
+    }
+    val labelOf: (String) -> String? = { number ->
+        if (numberLabels.isEmpty() || number.isBlank()) null else numberLabels[com.ogneliss.dialer.sms.smsPinKey(number)]
+    }
     val listState = rememberLazyListState()
     // К найденному — один раз, после первого чтения; до того список не дёргается к низу
     var focusDone by rememberSaveable { mutableStateOf(focusKey == null) }
@@ -553,6 +671,7 @@ private fun MessageList(
                             joinsOlder = joinsOlder,
                             lastOwn = entry.key == lastOwnKey,
                             starred = entry.key in state.starred,
+                            numberLabel = labelOf(entry.address),
                             onLongPress = { m ->
                                 if (selection.isActive) selection.toggle(m.key) else selection.start(m.key)
                             },
@@ -564,7 +683,16 @@ private fun MessageList(
                     }
                 }
             } else if (entry is ConversationViewModel.CallEvent) {
-                item(key = entry.key) { CallLine(entry) }
+                item(key = entry.key) {
+                    CallBubble(
+                        event = entry,
+                        incomingColor = incomingColor,
+                        numberLabel = labelOf(entry.number),
+                        // В режиме выбора звонки не выбираются — и не звонят
+                        onClick = if (selection.isActive || !state.dialable) null
+                        else ({ onCallBack(entry.number.ifBlank { state.target }) })
+                    )
+                }
             }
             // Подпись дня — над первым сообщением дня (в перевёрнутом списке — после)
             val older = newestFirst.getOrNull(index + 1)
@@ -617,20 +745,29 @@ private fun SelectableRow(
 }
 
 /**
- * Звонок в ленте переписки (2.2.0): тип значком (пропущенный — красным),
- * словом, длительность, время и SIM при двух картах. Строкой мельче
- * сообщений: это контекст переписки, а не её часть.
+ * Звонок в ленте беседы (2.2.0: строкой; 2.11.0 — пузырём, как в мессенджерах).
  *
  * ── По сторонам, как сообщения (2.4.5) ─────────────────────────────────────
- * Автор, по снимку переписки: «может входящий и исходящий, как и текст,
- * по разным сторонам экрана разнести?». Было: все звонки по центру —
- * столбик «Исходящий · 10:18» посередине, и кто кому звонил, видно только
- * по слову. Стало: исходящий — справа, как свои сообщения; входящий,
- * пропущенный, отклонённый — слева, как сообщения собеседника. Поля —
- * как у строки времени под пузырём: края звонков и пузырей на одной линии.
+ * Исходящий — справа, как свои сообщения; входящий, пропущенный, отклонённый —
+ * слева, как сообщения собеседника.
+ *
+ * ── Пузырём (2.11.0, автор: «диалер превратим в мессенджер, но оставим упор
+ * на звонок») ───────────────────────────────────────────────────────────────
+ * Было: строка мельче сообщений — «контекст переписки». Стало: звонок — такая же
+ * реплика беседы, пузырём в цвет своей стороны: тип значком и словом
+ * (пропущенный — цветом ошибки), длительность, ниже — время, номер (если номеров
+ * несколько) и карта. Касание — перезвонить на номер этого звонка, как в Telegram
+ * и WhatsApp.
  */
 @Composable
-private fun CallLine(event: ConversationViewModel.CallEvent) {
+private fun CallBubble(
+    event: ConversationViewModel.CallEvent,
+    incomingColor: Color,
+    /** Подпись номера звонка — у человека с несколькими номерами; null — нет. */
+    numberLabel: String?,
+    /** Перезвонить; null — пузырь не нажимается (режим выбора, буквенный отправитель). */
+    onClick: (() -> Unit)?
+) {
     val context = LocalContext.current
     val typeRes = when (event.type) {
         CallType.INCOMING -> R.string.call_incoming
@@ -650,30 +787,65 @@ private fun CallLine(event: ConversationViewModel.CallEvent) {
         else -> OgnelissIcons.CallReceived
     }
     val missed = event.type == CallType.MISSED
-    val color = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-    // 2.7.0: у стрелки свой цвет по настройке «Цветные стрелки вызовов»; подпись — как была
-    val arrowColor = com.ogneliss.dialer.ui.theme.callArrowTint(event.type, color)
+    // Свой звонок — справа, звонок собеседника (и пропущенный) — слева
+    val mine = event.type == CallType.OUTGOING
+    val container = if (mine) MaterialTheme.colorScheme.primaryContainer else incomingColor
+    val onContainer = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val titleColor = if (missed) MaterialTheme.colorScheme.error else onContainer
+    val metaColor = if (mine) onContainer.copy(alpha = META_ALPHA) else MaterialTheme.colorScheme.onSurfaceVariant
+    // 2.7.0: у стрелки свой цвет по настройке «Цветные стрелки вызовов»
+    val arrowColor = com.ogneliss.dialer.ui.theme.callArrowTint(event.type, if (missed) titleColor else metaColor)
     val time = remember(event.date) { DateUtils.formatDateTime(context, event.date, DateUtils.FORMAT_SHOW_TIME) }
     val duration = if (event.durationSec > 0) {
         String.format(java.util.Locale.ROOT, "%d:%02d", event.durationSec / 60, event.durationSec % 60)
     } else null
-    // Свой звонок — справа, звонок собеседника (и пропущенный) — слева
-    val mine = event.type == CallType.OUTGOING
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = Space.xs, vertical = Space.xs),
-        horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically
+    val shape = MaterialTheme.shapes.large
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = Space.xs),
+        horizontalAlignment = if (mine) Alignment.End else Alignment.Start
     ) {
-        Icon(icon, contentDescription = null, tint = arrowColor, modifier = Modifier.size(FlowUi.iconSizeInline))
-        Spacer(Modifier.width(Space.xs))
-        Text(
-            listOfNotNull(stringResource(typeRes), duration, time).joinToString(" · "),
-            style = MaterialTheme.typography.labelMedium,
-            color = color
-        )
-        event.simSlot?.let { slot ->
-            Spacer(Modifier.width(Space.xs))
-            com.ogneliss.dialer.ui.components.SimBadge(slot)
+        Surface(
+            color = container,
+            contentColor = onContainer,
+            shape = shape,
+            modifier = Modifier
+                .widthIn(max = 320.dp)
+                .clip(shape)
+                .then(
+                    if (onClick != null) Modifier.clickable(
+                        onClickLabel = stringResource(R.string.missed_call_back),
+                        role = androidx.compose.ui.semantics.Role.Button,
+                        onClick = onClick
+                    ) else Modifier
+                )
+        ) {
+            Row(
+                Modifier.padding(horizontal = Space.m, vertical = Space.s),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(icon, contentDescription = null, tint = arrowColor, modifier = Modifier.size(CALL_BUBBLE_ICON))
+                Spacer(Modifier.width(Space.s))
+                Column {
+                    Text(
+                        listOfNotNull(stringResource(typeRes), duration).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = titleColor
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            listOfNotNull(time, numberLabel).joinToString(" · "),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = metaColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        event.simSlot?.let { slot ->
+                            Spacer(Modifier.width(Space.xs))
+                            com.ogneliss.dialer.ui.components.SimBadge(slot)
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -833,6 +1005,8 @@ internal fun Bubble(
     lastOwn: Boolean,
     /** В избранном — звёздочка у времени (2.2.0). */
     starred: Boolean,
+    /** Подпись номера у времени (2.11.0): у человека с несколькими номерами; null — нет. */
+    numberLabel: String? = null,
     onLongPress: (Message) -> Unit,
     /** Режим выбора (2.2.0): касание отмечает; null — обычное касание. */
     onClick: ((Message) -> Unit)?,
@@ -972,7 +1146,7 @@ internal fun Bubble(
                 )
             }
             if (showTime || revealed || statusText != null) Text(
-                listOfNotNull(time, statusText).joinToString(" · "),
+                listOfNotNull(time, numberLabel, statusText).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
                 color = when {
                     failed -> MaterialTheme.colorScheme.error
@@ -1079,8 +1253,20 @@ private val FAILED_ICON = 20.dp
 private val GROUP_CORNER = 4.dp
 private val GROUP_GAP_HALF = 1.dp
 
-/** Портрет в шапке переписки — меньше строки списка: шапка ниже. */
-private val HEADER_AVATAR = 36.dp
+/** Портрет в шапке беседы — меньше строки списка: шапка ниже (2.11.0: 36 → 40, в шапке три строки). */
+private val HEADER_AVATAR = 40.dp
+
+/** Портрет пустой беседы (2.11.0). */
+private val EMPTY_AVATAR = 96.dp
+
+/** Значок типа в пузыре звонка (2.11.0). */
+private val CALL_BUBBLE_ICON = 20.dp
+
+/** Время и карта в своём пузыре звонка — приглушённым цветом пузыря (2.11.0). */
+private const val META_ALPHA = 0.72f
+
+/** Панель «Сведения» — доля высоты экрана: над ней видна шапка беседы (2.11.0). */
+private const val INFO_PANEL_HEIGHT = 0.94f
 
 /** Кнопка «Отправить» — размер стандартной кнопки-значка. */
 internal val SEND_BUTTON = 48.dp
@@ -1099,10 +1285,22 @@ internal const val TIME_GROUP_MS = 3 * 60_000L
  * Отступ — объединение клавиатуры и навигационной панели: без клавиатуры
  * панель стоит над жестовой полоской, с клавиатурой — вплотную к ней.
  * Слева — картинка (MMS доступно только приложению SMS по умолчанию),
- * поле до шести строк, справа — карта (при двух SIM) и «Отправить».
+ * поле до шести строк, справа — карта (при двух SIM) и большая кнопка.
  * Под полем при длинном тексте — «2 · 35»: сколько SMS уйдёт и сколько
  * знаков осталось в последней: человек видит, что платит за две.
+ *
+ * ── 2.11.0: упор на звонок, выбор номера и своей SIM ───────────────────────
+ * • Большая кнопка справа: поле пустое — зелёная трубка (звонок на выбранный
+ *   номер; долгое нажатие — звонок с другой карты), есть текст или картинки —
+ *   «Отправить» (долгое нажатие — «Отправить позже»), как микрофон и «Отправить»
+ *   в Telegram.
+ * • Над полем — чипы номеров человека, если их больше одного: на выбранный идут
+ *   и звонок, и SMS.
+ * • Карта — одна на звонок и SMS беседы.
+ * • Без роли SMS вместо поля — «Написать»: номер и карта уходят приложению SMS
+ *   человека (ConversationViewModel.handOff).
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ComposeBar(
     state: ConversationViewModel.UiState,
@@ -1112,9 +1310,19 @@ private fun ComposeBar(
     onSelectSim: (Int) -> Unit,
     onSend: () -> Unit,
     /** Долгое нажатие на «Отправить» — «Отправить позже» (2.2.0); с картинками нет. */
-    onSendLater: () -> Unit
+    onSendLater: () -> Unit,
+    /** Чип номера (2.11.0): звонить и писать на этот номер. */
+    onSelectNumber: (String) -> Unit,
+    /** Трубка (2.11.0): звонок на выбранный номер с выбранной картой. */
+    onCall: () -> Unit,
+    /** Долгое нажатие на трубку (2.11.0): звонок с этой карты. */
+    onCallWithSim: (com.ogneliss.dialer.data.SimSlot) -> Unit,
+    /** «Написать» без роли SMS (2.11.0). */
+    onHandOff: () -> Unit
 ) {
-    val canSendNow = !state.sending && (state.draft.isNotBlank() || state.images.isNotEmpty())
+    val smsMode = state.isDefaultSms
+    val hasContent = state.draft.isNotBlank() || state.images.isNotEmpty()
+    val canSendNow = smsMode && !state.sending && hasContent
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
@@ -1130,6 +1338,9 @@ private fun ComposeBar(
                 .fillMaxWidth()
                 .padding(horizontal = Space.s, vertical = Space.s)
         ) {
+            if (state.dialable && state.numbers.size > 1) {
+                NumberChips(state, onSelectNumber)
+            }
             if (state.images.isNotEmpty()) {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(Space.s),
@@ -1175,15 +1386,11 @@ private fun ComposeBar(
             }
             /*
              * ВЫРАВНИВАНИЕ (2.8.9, автор по снимку переписки: «в смс кнопки не выровнены
-             * на нижней панели»). Было: ряд по нижнему краю, значок картинки, карта
-             * и «Отправить» (48 dp) — у низа поля (56 dp) и ниже его середины;
-             * счётчик «2 · 35» жил внутри поля и стягивал кнопки ещё ниже.
-             * Стало: каждая кнопка — по середине полосы высотой в одну строку поля
-             * (COMPOSE_ROW). Ряд по-прежнему по нижнему краю: поле растёт вверх
-             * до шести строк, а кнопки остаются у последней, у пальца. Счётчик —
-             * строкой под рядом, под началом текста.
+             * на нижней панели»): каждая кнопка — по середине полосы высотой в одну строку
+             * поля (COMPOSE_ROW). Ряд по нижнему краю: поле растёт вверх до шести строк,
+             * а кнопки остаются у последней, у пальца. Счётчик — строкой под рядом.
              */
-            val attachShown = state.isDefaultSms && state.mmsEnabled
+            val attachShown = smsMode && state.mmsEnabled
             Row(verticalAlignment = Alignment.Bottom) {
                 // Картинки — MMS, только у приложения SMS по умолчанию и если оператор разрешает (2.1.0)
                 if (attachShown) {
@@ -1195,57 +1402,30 @@ private fun ComposeBar(
                 } else {
                     Spacer(Modifier.size(Space.s))
                 }
-                SmsComposeField(state.draft, onDraft, Modifier.weight(1f))
+                if (smsMode) {
+                    SmsComposeField(state.draft, onDraft, Modifier.weight(1f))
+                } else {
+                    HandOffButton(enabled = state.dialable, onClick = onHandOff, modifier = Modifier.weight(1f))
+                }
                 if (state.sims.size > 1) {
                     Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
                         SimPicker(state, onSelectSim)
                     }
                 }
-                // 2.1.0: отправить нельзя (нет SIM, режим полёта) — кнопка серая
-                val canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms
-                /*
-                 * «Отправить» — касание; долгое нажатие — «Отправить позже»
-                 * (2.2.0, как в мессенджерах). Своей кнопкой, а не
-                 * FilledIconButton: у той нет долгого нажатия. Вид — тот же.
-                 */
-                val container = when {
-                    !canSendNow -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                    canSms -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                }
-                val content = when {
-                    !canSendNow -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    canSms -> MaterialTheme.colorScheme.onPrimary
-                    else -> MaterialTheme.colorScheme.outline
-                }
-                val laterLabel = stringResource(R.string.sms_send_later)
-                /*
-                 * 2.8.9: не круг, а скруглённый квадрат — форма темы, как у кнопок
-                 * вызова на клавиатуре (автор: «кнопку отправки смс тоже можно сделать
-                 * с такой же настройкой»): «Скругление углов» в настройках.
-                 */
                 Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier
-                        .padding(start = Space.xs)
-                        .size(SEND_BUTTON)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(container)
-                        .combinedClickable(
+                    if (state.dialable && !hasContent) {
+                        CallActionButton(sims = state.sims, onCall = onCall, onCallWithSim = onCallWithSim)
+                    } else if (smsMode) {
+                        SendActionButton(
                             enabled = canSendNow,
-                            role = androidx.compose.ui.semantics.Role.Button,
-                            onClick = onSend,
-                            onLongClick = if (state.images.isEmpty()) onSendLater else null,
-                            onLongClickLabel = laterLabel
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(OgnelissIcons.Send, contentDescription = stringResource(R.string.sms_send), tint = content)
-                }
+                            onSend = onSend,
+                            onSendLater = if (state.images.isEmpty()) onSendLater else null
+                        )
+                    }
                 }
             }
             // Сколько SMS уйдёт и сколько знаков осталось — под началом текста (2.8.9: было в поле)
-            if (state.counter != null) {
+            if (smsMode && state.counter != null) {
                 Text(
                     state.counter,
                     style = MaterialTheme.typography.bodySmall,
@@ -1259,6 +1439,166 @@ private fun ComposeBar(
         }
     }
 }
+
+/**
+ * Номера человека чипами над полем (2.11.0): «Мобильный …4217», «Рабочий …0099».
+ * Выбранный — отмечен; на него идут и звонок, и SMS. Без подписи в книге — номер целиком.
+ */
+@Composable
+private fun NumberChips(state: ConversationViewModel.UiState, onSelect: (String) -> Unit) {
+    val targetKey = remember(state.target) { com.ogneliss.dialer.sms.smsPinKey(state.target) }
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        modifier = Modifier.fillMaxWidth().padding(start = Space.s, end = Space.s, bottom = Space.xs)
+    ) {
+        items(state.numbers, key = { it.key }) { number ->
+            val selected = number.key == targetKey
+            val formatted = com.ogneliss.dialer.util.PhoneFormatter.format(number.value)
+            val text = number.label?.let { label ->
+                val tail = number.value.filter { it.isDigit() }.takeLast(CHIP_TAIL_DIGITS)
+                "$label …$tail"
+            } ?: formatted
+            androidx.compose.material3.FilterChip(
+                selected = selected,
+                onClick = { onSelect(number.value) },
+                label = { Text(text, maxLines = 1) },
+                leadingIcon = if (selected) {
+                    { Icon(OgnelissIcons.Check, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline)) }
+                } else null,
+                modifier = Modifier.semantics { contentDescription = listOfNotNull(number.label, formatted).joinToString(", ") }
+            )
+        }
+    }
+}
+
+/**
+ * «Написать» без роли SMS (2.11.0): на месте поля — кнопка той же высоты и формы;
+ * номер и карта уходят приложению SMS человека.
+ */
+@Composable
+private fun HandOffButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.heightIn(min = COMPOSE_ROW)
+    ) {
+        Row(
+            Modifier.padding(horizontal = Space.l),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(OgnelissIcons.Textsms, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
+            Spacer(Modifier.width(Space.s))
+            Text(stringResource(R.string.action_write), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/**
+ * Зелёная трубка (2.11.0) — звонок на выбранный номер. Цвета — как у кнопок вызова
+ * клавиатуры (CallButtons): зелёная с белой трубкой; звонить нельзя (нет SIM, режим
+ * полёта) — серая, но нажимается: экстренный номер наберётся и так. Долгое нажатие —
+ * меню карт: звонок с выбранной (при двух SIM).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CallActionButton(
+    sims: List<com.ogneliss.dialer.data.SimSlot>,
+    onCall: () -> Unit,
+    onCallWithSim: (com.ogneliss.dialer.data.SimSlot) -> Unit
+) {
+    var simMenu by remember { mutableStateOf(false) }
+    val canCall = com.ogneliss.dialer.util.LocalCallAvailability.current.canCall
+    val container = if (canCall) com.ogneliss.dialer.ui.theme.CallGreen else MaterialTheme.colorScheme.surfaceContainerHighest
+    val content = if (canCall) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+    Box {
+        Box(
+            Modifier
+                .padding(start = Space.xs)
+                .size(SEND_BUTTON)
+                .clip(MaterialTheme.shapes.medium)
+                .background(container)
+                .combinedClickable(
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onCall,
+                    onLongClick = if (sims.size > 1) ({ simMenu = true }) else null,
+                    onLongClickLabel = stringResource(R.string.a11y_choose_sim)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(OgnelissIcons.Call, contentDescription = stringResource(R.string.action_call), tint = content)
+        }
+        DropdownMenu(expanded = simMenu, onDismissRequest = { simMenu = false }) {
+            ScaledSheetContent {
+                sims.forEach { sim ->
+                    val second = simSecondLine(sim)
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(simOrdinalName(sim), style = MaterialTheme.typography.bodyLarge)
+                                if (second != null) {
+                                    Text(
+                                        second,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        },
+                        onClick = { simMenu = false; onCallWithSim(sim) },
+                        modifier = Modifier.heightIn(min = FlowUi.menuItemHeight),
+                        leadingIcon = { com.ogneliss.dialer.ui.components.SimIcon(sim.slotIndex, Modifier.size(FlowUi.iconSizeInline)) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * «Отправить» — касание; долгое нажатие — «Отправить позже» (2.2.0, как в
+ * мессенджерах). Своей кнопкой, а не FilledIconButton: у той нет долгого нажатия.
+ * 2.8.9: не круг, а скруглённый квадрат — форма темы, как у кнопок вызова на
+ * клавиатуре («Скругление углов» в настройках).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SendActionButton(enabled: Boolean, onSend: () -> Unit, onSendLater: (() -> Unit)?) {
+    // 2.1.0: отправить нельзя (нет SIM, режим полёта) — кнопка серая
+    val canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms
+    val container = when {
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+        canSms -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val content = when {
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        canSms -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.outline
+    }
+    Box(
+        Modifier
+            .padding(start = Space.xs)
+            .size(SEND_BUTTON)
+            .clip(MaterialTheme.shapes.medium)
+            .background(container)
+            .combinedClickable(
+                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClick = onSend,
+                onLongClick = onSendLater,
+                onLongClickLabel = stringResource(R.string.sms_send_later)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(OgnelissIcons.Send, contentDescription = stringResource(R.string.sms_send), tint = content)
+    }
+}
+
+/** Последние цифры номера в чипе: «Мобильный …4217» (2.11.0). */
+private const val CHIP_TAIL_DIGITS = 4
 
 /**
  * Поле текста SMS — общее у переписки и ленты группы (2.10.4): та же форма, заливка

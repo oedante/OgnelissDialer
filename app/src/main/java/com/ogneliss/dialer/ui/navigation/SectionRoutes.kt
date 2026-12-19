@@ -2,7 +2,6 @@ package com.ogneliss.dialer.ui.navigation
 
 import com.ogneliss.dialer.settings.SwitchSetting
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -62,7 +61,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
          * в портрете всё как было — карточка открывается
          * отдельным экраном.
          */
-        ListDetailHost(vm = vm, nav = nav) { openCard ->
+        ListDetailHost(vm = vm, nav = nav, openSection = openSection) { openCard ->
             MainDialerScreen(
                 vm = vm,
                 prefilledNumber = prefilledNumber,
@@ -134,7 +133,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
         val pickMode = entry.arguments?.getString("pick").orEmpty()
         // В режиме выбора (закрепить, псевдозвонок) касание выбирает
         // контакт, а не открывает карточку — правая панель не нужна
-        ListDetailHost(vm = vm, nav = nav, enabled = pickMode.isEmpty()) { openCard ->
+        ListDetailHost(vm = vm, nav = nav, openSection = openSection, enabled = pickMode.isEmpty()) { openCard ->
         ContactsScreen(
             vm = vm,
             onOpenNotes = { openSection(MainSection.NOTES) },
@@ -323,6 +322,11 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
     /*
      * Переписка SMS (2.0.0): из журнала, карточки, уведомления
      * и ссылок sms: других приложений.
+     *
+     * 2.11.0 — БЕСЕДА (docs/CONVERSATION_CONCEPT.md): сюда же ведут касание строки
+     * журнала, контакта, результата поиска, заметки и напоминания (ListDetailHost):
+     * звонки и SMS человека одной лентой, сведения — панелью снизу. Обвязка —
+     * ConversationDestination, общая с правой панелью планшета.
      */
     composable(
         com.ogneliss.dialer.ui.conversation.ConversationRequest.ROUTE,
@@ -330,50 +334,16 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_ADDRESS) { defaultValue = ""; type = NavType.StringType },
             navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_BODY) { defaultValue = ""; type = NavType.StringType },
             navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_SUB) { defaultValue = -1; type = NavType.IntType },
-            navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_MSG) { defaultValue = ""; type = NavType.StringType }
+            navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_MSG) { defaultValue = ""; type = NavType.StringType },
+            navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_CARD) { defaultValue = ""; type = NavType.StringType }
         )
-    ) {
-        com.ogneliss.dialer.ui.conversation.ConversationScreen(
-            onBack = { nav.popBackStack() },
-            onOpenCard = { number ->
-                nav.navigate("subscriber/" + android.net.Uri.encode("number:$number"))
-            },
-            onCall = { number -> vm.call(number) },
-            // «Переслать» (2.2.0): раздел SMS, режим «Кому» с этим текстом
-            onForward = { text ->
-                com.ogneliss.dialer.ui.conversation.SmsForward.pending = text
-                nav.popBackStack()
-                openSection(MainSection.MESSAGES)
-            },
-            // «⋮» в шапке (Б14): карточки действий, как у строки списка SMS
-            threadActions = { address, dismiss ->
-                val dialer by vm.state.collectAsStateWithLifecycle()
-                val pinnedSms by vm.smsPinned.collectAsStateWithLifecycle()
-                val group = androidx.compose.runtime.remember(address, dialer.contacts) {
-                    com.ogneliss.dialer.ui.conversation.threadAsGroupInBook(address, dialer.contacts)
-                }
-                com.ogneliss.dialer.ui.screens.RecordActionCards(
-                    group = group,
-                    vm = vm,
-                    anchorY = null,
-                    origin = com.ogneliss.dialer.ui.screens.CardsOrigin.MESSAGES,
-                    onOpenCard = {
-                        dismiss()
-                        nav.navigate("subscriber/" + android.net.Uri.encode(group.key))
-                    },
-                    onOpenBlockLists = dismiss,
-                    onDeleteThread = {
-                        dismiss()
-                        com.ogneliss.dialer.ui.conversation.SmsThreadDelete.pending = address
-                        nav.popBackStack()
-                        openSection(MainSection.MESSAGES)
-                    },
-                    smsPinned = com.ogneliss.dialer.sms.smsPinKey(address) in pinnedSms,
-                    onToggleSmsPin = { vm.toggleSmsPin(address) },
-                    onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) },
-                    onDismiss = dismiss
-                )
-            }
+    ) { entry ->
+        ConversationDestination(
+            dialer = vm,
+            nav = nav,
+            openSection = openSection,
+            card = entry.arguments?.getString(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_CARD).orEmpty(),
+            onBack = { nav.popBackStack() }
         )
     }
 
@@ -417,7 +387,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
          * же настройки panelSwipeNav и в том же порядке карусели
          * журнал → SMS → контакты → заметки → напоминания.
          */
-        ListDetailHost(vm = vm, nav = nav) { openCard ->
+        ListDetailHost(vm = vm, nav = nav, openSection = openSection) { openCard ->
         NotesScreen(
             vm = vm,
             onOpenCard = openCard,
@@ -439,7 +409,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
         exitTransition = { if (isSectionList(targetState)) Motion.exitSibling(this) else Motion.exitForward(this) },
         popEnterTransition = { if (isSectionList(initialState)) Motion.enterSibling(this) else Motion.enterBackward(this) }
     ) {
-        ListDetailHost(vm = vm, nav = nav) { openCard ->
+        ListDetailHost(vm = vm, nav = nav, openSection = openSection) { openCard ->
         RemindersScreen(
             vm = vm,
             onOpenCard = openCard,
@@ -458,5 +428,5 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
 /** Редактор группы SMS (2.10.4): id пуст — новая группа. */
 private const val SMS_GROUP_EDIT_ROUTE = "sms_group_edit?id={id}&member={member}"
 
-private fun smsGroupEditRoute(id: String?, member: String? = null): String =
+internal fun smsGroupEditRoute(id: String?, member: String? = null): String =
     "sms_group_edit?id=" + android.net.Uri.encode(id.orEmpty()) + "&member=" + android.net.Uri.encode(member.orEmpty())

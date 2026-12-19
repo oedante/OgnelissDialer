@@ -211,7 +211,13 @@ fun SubscriberScreen(
      * Стрелка «назад». Нет — когда карточка стоит правой панелью рядом
      * с журналом (планшет): «назад» там — выбрать другую запись слева.
      */
-    showBack: Boolean = true
+    showBack: Boolean = true,
+    /**
+     * Панель «Сведения» поверх беседы (2.11.0, docs/CONVERSATION_CONCEPT.md): шторкой
+     * снизу, без ленты «История» — звонки и SMS уже в беседе под шторкой — и без
+     * отступов под строку состояния (шторка до неё не доходит).
+     */
+    panel: Boolean = false
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     /*
@@ -327,7 +333,9 @@ fun SubscriberScreen(
             .filter { it.isNotBlank() }
             .distinctBy { com.ogneliss.dialer.data.CallLogGrouper.tailKey(PhoneFormatter.toE164(it)) ?: it }
     }
-    val historyState = produceState(initialValue = group.entries, group.key, historyNumbers) {
+    val historyState = produceState(initialValue = group.entries, group.key, historyNumbers, panel) {
+        // Панель «Сведения» (2.11.0): ленты нет — и читать незачем
+        if (panel) return@produceState
         value = historyNumbers
             .flatMap { number -> suspendRunCatching { vm.historyFor(number) }.getOrDefault(emptyList()) }
             .distinctBy { it.id }
@@ -337,7 +345,8 @@ fun SubscriberScreen(
     val history by historyState
     // SMS с этими номерами — в ту же ленту (только с ролью SMS: без неё читать нельзя)
     val historyContext = LocalContext.current.applicationContext
-    val smsHistoryState = produceState(initialValue = emptyList<com.ogneliss.dialer.sms.Message>(), historyNumbers) {
+    val smsHistoryState = produceState(initialValue = emptyList<com.ogneliss.dialer.sms.Message>(), historyNumbers, panel) {
+        if (panel) return@produceState
         value = withContext(Dispatchers.IO) {
             suspendRunCatching {
                 com.ogneliss.dialer.sms.MessageStore.withNumbers(historyContext, historyNumbers)
@@ -979,7 +988,7 @@ fun SubscriberScreen(
             // со стеклом страницу рисует фон (cardGlassBackdrop)
             containerColor = if (cardGlass != null) Color.Transparent else tintedPage,
             // В edge-to-edge содержимое иначе уезжает под системные панели
-            contentWindowInsets = WindowInsets.safeDrawing,
+            contentWindowInsets = if (panel) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
             topBar = {
                 /*
                  * СВОРАЧИВАЮЩАЯСЯ ШАПКА С ПОРТРЕТОМ.
@@ -1025,6 +1034,7 @@ fun SubscriberScreen(
                     title = title,
                     onBack = onBack,
                     showBack = showBack,
+                    windowInsets = if (panel) WindowInsets(0, 0, 0, 0) else TopAppBarDefaults.windowInsets,
                     modifier = Modifier
                         .onGloballyPositioned { coords ->
                             barBottomInRoot = coords.positionInRoot().y + coords.size.height
@@ -1326,7 +1336,8 @@ fun SubscriberScreen(
                     vm = vm, knownContactId = knownContactId, sameNumberContacts = sameNumberContacts
                 )
 
-                cardHistorySection(
+                // В панели «Сведения» (2.11.0) истории нет: звонки и SMS — в беседе под шторкой
+                if (!panel) cardHistorySection(
                     vm = vm, state = state, historyNumbers = historyNumbers, historyState = historyState, smsHistoryState = smsHistoryState, historyFilterState = historyFilterState, timeline = timeline, historyExpandedState = historyExpandedState, callSlots = callSlots
                 )
 

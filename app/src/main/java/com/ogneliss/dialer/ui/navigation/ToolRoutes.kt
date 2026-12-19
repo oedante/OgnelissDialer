@@ -67,11 +67,9 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
             },
             onReset = { slotsScope.launch { vm.prefs.resetPanelSlots() } },
             onBack = { nav.popBackStack() },
-            // 2.9.3: разделы справа (проба) и «Инструменты меню»
-            side = settings.panelSide,
-            onSideChange = { v -> slotsScope.launch { vm.prefs.setPanelSide(v) } },
+            // 2.9.3: «Инструменты меню»
             onOpenMenuTools = { nav.navigate("menu_tools") },
-            // 2.9.9: порядок и показ колонки справа
+            // 2.9.9: порядок и показ колонки справа (лёжа и на планшете)
             onOpenRailItems = { nav.navigate("rail_items") }
         )
     }
