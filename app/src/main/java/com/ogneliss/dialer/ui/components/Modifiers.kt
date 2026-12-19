@@ -129,6 +129,7 @@ fun Modifier.panelSwipeNavigation(
             var dy = 0f
             var decided = false
             var claimed = false
+            var committed = false
 
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -142,10 +143,20 @@ fun Modifier.panelSwipeNavigation(
                     decided = true
                     claimed = abs(dx) > abs(dy) * HORIZONTAL_DOMINANCE
                 }
+                if (claimed && abs(dx) >= thresholdPx) committed = true
 
-                // Забранное событие не дойдёт до поля ввода: иначе оно
-                // получит курсор посреди свайпа
-                if (claimed) change.consume()
+                /*
+                 * Забранное событие не дойдёт до поля ввода: иначе оно
+                 * получит курсор посреди свайпа.
+                 *
+                 * 2.10.9: забираем, только когда палец прошёл весь порог
+                 * перехода, а не сразу за порогом касания (8 dp). Иначе
+                 * клавиша набора, по которой палец чуть съехал вбок,
+                 * теряла нажатие, а переход не случался — короткий сдвиг
+                 * его не даёт. Из письма пользователя: «не с первого раза
+                 * распознаёт нажатия».
+                 */
+                if (committed) change.consume()
             }
 
             if (!claimed || abs(dx) < thresholdPx) return@awaitEachGesture
@@ -206,6 +217,7 @@ fun Modifier.panelVerticalSwipeNavigation(
             var dy = 0f
             var decided = false
             var claimed = false
+            var committed = false
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -216,7 +228,9 @@ fun Modifier.panelVerticalSwipeNavigation(
                     decided = true
                     claimed = abs(dy) > abs(dx) * HORIZONTAL_DOMINANCE
                 }
-                if (claimed) change.consume()
+                // Как у горизонтального: забираем только после порога (2.10.9)
+                if (claimed && abs(dy) >= thresholdPx) committed = true
+                if (committed) change.consume()
             }
             if (!claimed || abs(dy) < thresholdPx) return@awaitEachGesture
             if (dy < 0) currentUp?.invoke() else currentDown?.invoke()

@@ -61,7 +61,7 @@ object ContactSearch {
         notes: Map<String, NumberNote> = emptyMap(),
         nowMillis: Long = System.currentTimeMillis()
     ): Result {
-        if (TextFold.isTextQuery(query)) return searchText(contacts, callLog, query.trim(), notes, order)
+        if (TextFold.isTextQuery(query)) return searchText(contacts, callLog, query.trim(), notes, order, nowMillis)
 
         val digits = query.filter { it.isDigit() }
         if (digits.isEmpty()) return Result.EMPTY
@@ -74,8 +74,7 @@ object ContactSearch {
         val ranked = rank(matchedContacts, callLog, digits, order, nowMillis)
 
         val matchedLog = callLog.filter { group ->
-            val nameMatches = group.displayName
-                ?.let { T9Engine.matchIndex(digits, it) >= 0 } ?: false
+            val nameMatches = nameMatchesT9(group.displayName, digits)
 
             /*
              * ПОИСК ПО ЗАМЕТКАМ.
@@ -135,12 +134,16 @@ object ContactSearch {
         }
     }
 
-    /** Качество совпадения записи журнала при наборе цифрами (разбор у rankLog). */
+    /**
+     * Качество совпадения записи журнала при наборе цифрами (разбор у rankLog).
+     * 2.10.9: имя и фамилия подряд — как начало слова; внутри слова — ниже
+     * начала слова (было — наравне с ним).
+     */
     private fun t9Tier(group: CallLogGroup, digits: String, notes: Map<String, NumberNote>): Int {
-        val at = group.displayName?.let { T9Engine.matchIndex(digits, it) } ?: -1
+        val quality = group.displayName?.let { SearchRanker.t9Quality(digits, it) } ?: SearchRanker.NO_MATCH
         return when {
-            at == 0 -> 0
-            at > 0 -> 1
+            quality == SearchRanker.NAME_START -> 0
+            quality == SearchRanker.WORD_START -> 1
             DialDigits.matches(group.number, digits) -> 1
             else -> 2
         }
@@ -148,7 +151,31 @@ object ContactSearch {
 
     /** Качество совпадения записи журнала при поиске буквами (разбор у rankLog). */
     private fun textTier(group: CallLogGroup, query: String): Int =
-        if (TextFold.contains(group.displayName, query)) TextFold.rank(group.displayName.orEmpty(), query).coerceAtMost(2) else 2
+        textQuality(group.displayName, query).coerceAtMost(2)
+
+    /*
+     * СОВПАДЕНИЕ ИМЕНИ (2.10.9): одно слово или подстрока, как раньше, либо
+     * имя и фамилия вместе в любом порядке — T9Engine.wordPrefixRanges и
+     * TextFold.wordPrefixRanges, разбор там. Общие для поиска, догрузки
+     * журнала (SearchPart.hasMatches) и экрана контактов: расхождение дало
+     * бы «не найдено» там, где совпадение есть.
+     */
+
+    /** Имя совпадает с набранными цифрами. */
+    fun nameMatchesT9(name: String?, digits: String): Boolean =
+        name != null && (T9Engine.matchIndex(digits, name) >= 0 || T9Engine.wordPrefixRanges(digits, name) != null)
+
+    /** Имя совпадает с запросом буквами. */
+    fun nameMatchesText(name: String?, query: String): Boolean =
+        TextFold.contains(name, query) || TextFold.wordPrefixRanges(name, query) != null
+
+    /** Качество совпадения буквами — шкала SearchRanker (0 лучше, 3 — нет). */
+    internal fun textQuality(name: String?, query: String): Int {
+        if (name == null) return SearchRanker.NO_MATCH
+        val single = TextFold.rank(name, query)
+        if (single == SearchRanker.NAME_START) return single
+        return if (TextFold.wordPrefixRanges(name, query) != null) SearchRanker.NAME_START else single
+    }
 
     /**
      * СОВПАДЕНИЕ КОНТАКТА: ИМЯ, НОМЕР ИЛИ ЗАМЕТКА.
@@ -175,7 +202,7 @@ object ContactSearch {
         digits: String,
         notes: Map<String, NumberNote>
     ): Boolean {
-        if (T9Engine.matchIndex(digits, contact.displayName) >= 0) return true
+        if (nameMatchesT9(contact.displayName, digits)) return true
         // 2.6.0: организация — по началу слова (разбор у orgMatchesT9)
         if (orgMatchesT9(contact, digits)) return true
 
@@ -202,30 +229,69 @@ object ContactSearch {
         nowMillis: Long
     ): List<Contact> {
         if (matched.size <= 1) return matched
-
-        val statsByE164 = callLog.associateBy { it.e164 }
-
-        val candidates = matched.mapNotNull { contact ->
-            val primary = contact.numbers.firstOrNull() ?: return@mapNotNull null
-            val group = statsByE164[primary.e164]
-            SearchRanker.Candidate(
-                displayName = contact.displayName,
-                number = primary.value,
-                e164 = primary.e164,
-                callCount = group?.count ?: 0,
-                lastCallDate = group?.lastDate ?: 0,
-                starred = contact.starred
-            )
+        val stats = callStats(callLog)
+        return SearchRanker.rankBy(matched, digits, order, nowMillis) { contact ->
+            // Номер, который начинается с набранного, — для прибавки за начало номера
+            val number = contact.numbers.firstOrNull {
+                T9Engine.normalizeNumber(it.value).startsWith(digits)
+            } ?: contact.numbers.firstOrNull()
+            candidate(contact, stats, number)
         }
+            // Контакты без номера в конец: позвонить им нельзя,
+            // но и терять нельзя — у контакта может быть только почта
+            .sortedBy { it.numbers.isEmpty() }
+    }
 
-        val ranked = SearchRanker.rank(candidates, digits, order, nowMillis)
-        val positions = ranked.withIndex().associate { (index, c) -> c.e164 to index }
+    /*
+     * ЗВОНКИ КОНТАКТА — ПО ВСЕМУ ЖУРНАЛУ И ВСЕМ ЕГО НОМЕРАМ (2.10.9, письмо
+     * пользователя: «даже если недавно разговаривали, нужный контакт в конце
+     * списка»).
+     *
+     * Было: число звонков и последний звонок брались из ОДНОЙ группы журнала
+     * по номеру (associateBy) — а групп у номера много: журнал группирует
+     * звонки подряд или по дням, и оставалась последняя из списка, то есть
+     * самая СТАРАЯ. Свежий разговор в счёт не шёл. И смотрелся только
+     * основной номер контакта: звонки на второй не учитывались вовсе.
+     *
+     * Стало: по каждому номеру — сумма звонков всех групп и самый поздний
+     * звонок; у контакта — по всем его номерам.
+     */
+    private class CallStats(var count: Int = 0, var last: Long = 0L)
 
-        // Контакты без номера в конец: сортировать их не по чему,
-        // но и терять нельзя — у контакта может быть только почта
-        return matched.sortedBy { contact ->
-            contact.numbers.firstOrNull()?.let { positions[it.e164] } ?: Int.MAX_VALUE
+    private fun callStats(callLog: List<CallLogGroup>): Map<String, CallStats> {
+        val stats = HashMap<String, CallStats>()
+        for (group in callLog) {
+            if (group.e164.isBlank()) continue
+            val s = stats.getOrPut(group.e164) { CallStats() }
+            s.count += group.count
+            if (group.lastDate > s.last) s.last = group.lastDate
         }
+        return stats
+    }
+
+    private fun candidate(
+        contact: Contact,
+        stats: Map<String, CallStats>,
+        number: PhoneNumber? = contact.numbers.firstOrNull(),
+        quality: Int = -1
+    ): SearchRanker.Candidate {
+        var count = 0
+        var last = 0L
+        contact.numbers.asSequence().map { it.e164 }.filter { it.isNotBlank() }.distinct().forEach { e164 ->
+            stats[e164]?.let {
+                count += it.count
+                if (it.last > last) last = it.last
+            }
+        }
+        return SearchRanker.Candidate(
+            displayName = contact.displayName,
+            number = number?.value.orEmpty(),
+            e164 = number?.e164.orEmpty(),
+            callCount = count,
+            lastCallDate = last,
+            starred = contact.starred,
+            quality = quality
+        )
     }
 
     /**
@@ -245,31 +311,34 @@ object ContactSearch {
      * для номера есть клавиатура набора.
      *
      * ── Порядок ────────────────────────────────────────────────────────────
-     * Сначала имена, которые начинаются с запроса, затем — где с него
-     * начинается слово («петр» → «Иван Петров»), затем остальное. Внутри —
-     * избранные, потом те, кому звонят чаще; при равенстве — порядок
-     * книги (сортировка устойчивая).
+     * Тот же счёт, что при наборе цифрами (SearchRanker, 2.10.9): качество
+     * совпадения — имя с запроса или имя и фамилия вместе (буквы, в отличие
+     * от цифр, однозначны), начало другого
+     * слова («петр» → «Иван Петров»), середина слова, — плюс избранное,
+     * частота и давность звонков. Было: качество строго первым, потом
+     * избранное и частота, давности не было вовсе.
      */
     private fun searchText(
         contacts: List<Contact>,
         callLog: List<CallLogGroup>,
         query: String,
         notes: Map<String, NumberNote>,
-        order: SortOrder = SortOrder.RELEVANCE
+        order: SortOrder = SortOrder.RELEVANCE,
+        nowMillis: Long = System.currentTimeMillis()
     ): Result {
         if (query.isEmpty()) return Result.EMPTY
 
         val matched = contacts.filter { contact ->
-            TextFold.contains(contact.displayName, query) ||
+            nameMatchesText(contact.displayName, query) ||
                 contact.numbers.any { TextFold.contains(notes[it.e164]?.note, query) } ||
                 orgMatchesText(contact, query)
         }
         val matchedLog = callLog.filter { group ->
-            TextFold.contains(group.displayName, query) ||
+            nameMatchesText(group.displayName, query) ||
                 TextFold.contains(notes[group.e164]?.note, query)
         }
         return Result(
-            rankText(matched, callLog, query, order),
+            rankText(matched, callLog, query, order, nowMillis),
             rankLog(matchedLog, order) { group -> textTier(group, query) }
         )
     }
@@ -279,23 +348,28 @@ object ContactSearch {
         matched: List<Contact>,
         callLog: List<CallLogGroup>,
         query: String,
-        order: SortOrder = SortOrder.RELEVANCE
+        order: SortOrder = SortOrder.RELEVANCE,
+        nowMillis: Long = System.currentTimeMillis()
     ): List<Contact> {
         if (matched.size <= 1) return matched
-        val callsByE164 = callLog.associate { it.e164 to it.count }
-        val lastByE164 = callLog.associate { it.e164 to it.lastDate }
-        val calls = { contact: Contact -> contact.numbers.sumOf { callsByE164[it.e164] ?: 0 } }
-        val last = { contact: Contact -> contact.numbers.maxOfOrNull { lastByE164[it.e164] ?: 0L } ?: 0L }
-        val quality = compareBy<Contact> { TextFold.rank(it.displayName, query) }
+        // 2.10.9: звонки — по всему журналу и всем номерам (разбор у callStats)
+        val stats = callStats(callLog)
+        val candidates = matched.map { candidate(it, stats, quality = textQuality(it.displayName, query)) }
+        val byIndex = matched.indices.toList()
+        val c = { i: Int -> candidates[i] }
+        val quality = compareBy<Int> { c(it).quality }
         // 2.8.5: «Порядок результатов» и при поиске буквами (было — всегда по релевантности)
-        return matched.sortedWith(
-            when (order) {
-                SortOrder.ALPHABET -> compareBy { it.displayName.lowercase() }
-                SortOrder.FREQUENCY -> quality.thenByDescending(calls).thenBy { it.displayName.lowercase() }
-                SortOrder.RECENCY -> quality.thenByDescending(last).thenBy { it.displayName.lowercase() }
-                SortOrder.RELEVANCE -> quality.thenByDescending { it.starred }.thenByDescending(calls)
-            }
-        )
+        val sorted = when (order) {
+            SortOrder.ALPHABET -> byIndex.sortedBy { matched[it].displayName.lowercase() }
+            SortOrder.FREQUENCY -> byIndex.sortedWith(
+                quality.thenByDescending { c(it).callCount }.thenBy { matched[it].displayName.lowercase() }
+            )
+            SortOrder.RECENCY -> byIndex.sortedWith(
+                quality.thenByDescending { c(it).lastCallDate }.thenBy { matched[it].displayName.lowercase() }
+            )
+            SortOrder.RELEVANCE -> SearchRanker.rankBy(byIndex, "", order, nowMillis, c)
+        }
+        return sorted.map { matched[it] }
     }
 
     /*
@@ -343,7 +417,7 @@ object ContactSearch {
     ): Boolean {
         val q = query.trim()
         if (q.isEmpty()) return true
-        if (TextFold.contains(contact.displayName, q)) return true
+        if (nameMatchesText(contact.displayName, q)) return true
         if (orgMatchesText(contact, q)) return true
         if (contact.numbers.any { TextFold.contains(notes[it.e164]?.note, q) }) return true
         if (TextFold.isTextQuery(q)) return false

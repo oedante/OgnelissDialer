@@ -257,7 +257,6 @@ fun RootScreen(
             dialKeyScale = settings.dialpadHeight,
             nameScale = settings.listNameScale,
             photoScale = settings.listPhotoScale,
-            missedBold = settings[SwitchSetting.CALL_LOG_MISSED_BOLD],
             twoLineNames = settings[SwitchSetting.LIST_NAME_TWO_LINES]
         )
     }

@@ -38,7 +38,6 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "list_name_scale" -> OgnelissIcons.Contacts
     "list_photo_scale" -> OgnelissIcons.PersonFilled
     "contacts_favourites" -> OgnelissIcons.Star
-    "call_log_missed_bold" -> OgnelissIcons.CallMissed
     "list_name_two_lines" -> OgnelissIcons.WrapText
     // SIM
     "sim_labels" -> OgnelissIcons.SimCard

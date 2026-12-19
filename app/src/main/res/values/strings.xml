@@ -1291,9 +1291,6 @@
     <string name="settings_contacts_favourites">Favourites above contacts</string>
     <string name="settings_contacts_favourites_text">The favourites row at the top of Contacts; the stars stay</string>
     <string name="keywords_contacts_favourites">favourites, starred, star, hide favourites, contacts</string>
-    <string name="settings_call_log_missed_bold">Missed calls in bold</string>
-    <string name="settings_call_log_missed_bold_text">Names of missed calls in bold, the rest in regular type</string>
-    <string name="keywords_call_log_missed_bold">missed, bold, call log, highlight, unanswered, font</string>
     <string name="settings_list_name_two_lines">Names on two lines</string>
     <string name="settings_list_name_two_lines_text">Long names in the call log and contacts wrap instead of being cut off</string>
     <string name="keywords_list_name_two_lines">two lines, long name, wrap, large font, cut off, contacts, call log</string>

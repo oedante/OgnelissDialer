@@ -242,7 +242,23 @@ fun Dialpad(
                                     )
                                     onDigit(key.digit)
                                 },
-                                onLongClick = { onLongDigit(key.digit) }
+                                /*
+                                 * 2.10.9: отклик и на удержание. Кто нажимает
+                                 * медленно, держит клавишу дольше полсекунды —
+                                 * это уже долгое нажатие, и без звука и
+                                 * вибрации казалось, что нажатие не прошло.
+                                 * Что вводит удержание — решает onLongDigit:
+                                 * если у клавиши нет особого действия, ту же
+                                 * цифру (письмо пользователя: «не с первого
+                                 * раза распознаёт нажатия»).
+                                 */
+                                onLongClick = {
+                                    feedback.onKeyPress(
+                                        view, key.digit,
+                                        appearance.haptic, appearance.keyTones
+                                    )
+                                    onLongDigit(key.digit)
+                                }
                             )
                     ) {
                         /*

@@ -142,4 +142,20 @@ class HighlightRangeTest {
     fun `поиск буквами номер не выделяет`() {
         assertEquals(null, numberHighlightRange("+7 900 111-00-01", "анна"))
     }
+
+    // ── 2.10.9: имя и фамилия — двумя кусками ──────────────────────────────
+
+    @Test
+    fun `имя и фамилия подряд подсвечиваются двумя кусками`() {
+        val name = "Иван Петров"
+        assertEquals(listOf(0..1, 5..7), highlightRanges(name, T9Engine.toDigits("ивпет")))
+        assertEquals(listOf(0..3, 5..7), highlightRanges(name, "пет иван"))
+    }
+
+    @Test
+    fun `одно слово — как раньше, одним куском`() {
+        assertEquals(listOfNotNull(highlightRange("Андрей", "253")), highlightRanges("Андрей", "253"))
+        assertEquals(listOfNotNull(highlightRange("Иван Петров", "петр")), highlightRanges("Иван Петров", "петр"))
+        assertEquals(emptyList<IntRange>(), highlightRanges("Андрей", "борис"))
+    }
 }

@@ -291,8 +291,12 @@ object MessageNotifications {
          * Android такую кнопку ведёт как запуск приложения: снимает блокировку
          * и сворачивается — и на разблокированном телефоне тоже. Стало: кнопка
          * обычная, шторка остаётся на месте, уведомление исчезает в ней.
-         * Защита экрана блокировки — в приёмнике: телефон заблокирован
-         * (PIN, узор, пароль) — не удаляется ничего (ActionReceiver).
+         *
+         * 2.10.9 (автор: «если хотите удалять и с экрана блокировки — делай»):
+         * удаляет и на заблокированном телефоне. В 2.10.8 приёмник там не
+         * удалял ничего, и кнопка выглядела сломанной. Кто скрыл содержимое
+         * уведомлений на экране блокировки, видит там «Новое сообщение» без
+         * кнопок (setPublicVersion) — удалить оттуда нечем.
          */
         val deletePending = PendingIntent.getBroadcast(
             context, id + 3 * ID_RANGE,
@@ -678,19 +682,11 @@ object MessageNotifications {
                     }
                 }
                 ACTION_DELETE -> {
-                    /*
-                     * Экран блокировки (2.10.8, разбор у кнопки): чужая рука
-                     * не стирает сообщение. Телефон без PIN, узора и пароля
-                     * разблокирует кто угодно — там удаляется сразу.
-                     */
-                    if (deviceLocked(context)) {
-                        Logger.i(TAG, "«Удалить» на заблокированном телефоне — не удаляю, уведомление на месте")
-                        return
-                    }
                     // Уведомление — до записи в хранилище: шторка отзывается на кнопку сразу
                     if (notifyId >= 0) cancelId(context, notifyId)
                     val keys = intent.getStringArrayExtra(EXTRA_KEYS).orEmpty().toList()
                     if (keys.isNotEmpty()) MessageStore.delete(context, keys)
+                    else Logger.i(TAG, "«Удалить»: в уведомлении нет записанных сообщений — только снято")
                     com.ogneliss.dialer.widget.SectionWidgets.awaitUpdates()
                     return
                 }
@@ -711,10 +707,6 @@ object MessageNotifications {
             com.ogneliss.dialer.widget.SectionWidgets.awaitUpdates()
         }
 
-        /** Заблокирован ли телефон PIN, узором или паролем. */
-        private fun deviceLocked(context: Context): Boolean = runCatching {
-            context.getSystemService(android.app.KeyguardManager::class.java)?.isDeviceLocked == true
-        }.getOrDefault(false)
     }
 }
 

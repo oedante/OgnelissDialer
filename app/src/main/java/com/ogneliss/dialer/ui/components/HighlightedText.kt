@@ -12,7 +12,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import com.ogneliss.dialer.t9.T9Engine
 import com.ogneliss.dialer.util.DialDigits
 import com.ogneliss.dialer.util.TextFold
@@ -64,7 +63,7 @@ fun HighlightedName(
      * иначе в такой строке его не видно.
      */
     val weight = if ((style.fontWeight ?: FontWeight.Normal) >= FontWeight.Bold) FontWeight.Black else FontWeight.Bold
-    val text: AnnotatedString = remember(name, query, weight) { boldRange(name, highlightRange(name, query), weight) }
+    val text: AnnotatedString = remember(name, query, weight) { boldRanges(name, highlightRanges(name, query), weight) }
 
     Text(
         text,
@@ -100,6 +99,31 @@ internal fun highlightRange(name: String, query: String): IntRange? {
     if (start < 0) return null
     val end = (start + digits.length).coerceAtMost(name.length)
     return if (end > start) start until end else null
+}
+
+/**
+ * Какие части имени подсветить (2.10.9): одна, как в highlightRange, или
+ * несколько — когда нашлось по имени и фамилии вместе (T9Engine и TextFold,
+ * wordPrefixRanges): «Ив Пет» выделяет «Ив» и «Пет» в «Иван Петров», а не
+ * ничего. Пусто — ничего.
+ *
+ * Порядок тот же, что у поиска (SearchRanker.t9Quality): совпадение с начала
+ * слова — одним куском; иначе, если сложилось из нескольких слов, — по
+ * кускам; иначе — середина слова.
+ */
+internal fun highlightRanges(name: String, query: String): List<IntRange> {
+    if (TextFold.isTextQuery(query)) {
+        highlightRange(name, query)?.let { return listOf(it) }
+        return TextFold.wordPrefixRanges(name, query.trim()).orEmpty()
+    }
+    val single = highlightRange(name, query)
+    val digits = query.filter { it.isDigit() }
+    if (single != null) {
+        val wordStart = single.first == 0 || !name[single.first - 1].isLetterOrDigit()
+        if (wordStart || name.none { it.isLetter() }) return listOf(single)
+    }
+    if (digits.isNotEmpty()) T9Engine.wordPrefixRanges(digits, name)?.let { return it }
+    return listOfNotNull(single)
 }
 
 /**
@@ -172,13 +196,18 @@ internal fun numberHighlightRange(formatted: String, query: String): IntRange? {
 }
 
 /** Строка с выделенным куском; без куска — как есть. */
-private fun boldRange(text: String, range: IntRange?, weight: FontWeight = FontWeight.Bold): AnnotatedString {
-    if (range == null) return AnnotatedString(text)
+private fun boldRange(text: String, range: IntRange?, weight: FontWeight = FontWeight.Bold): AnnotatedString =
+    boldRanges(text, listOfNotNull(range), weight)
+
+/** Строка с выделенными кусками (2.10.9: имя и фамилия — два куска). */
+private fun boldRanges(text: String, ranges: List<IntRange>, weight: FontWeight = FontWeight.Bold): AnnotatedString {
+    if (ranges.isEmpty()) return AnnotatedString(text)
     return buildAnnotatedString {
-        append(text.substring(0, range.first))
-        withStyle(SpanStyle(fontWeight = weight)) {
-            append(text.substring(range.first, range.last + 1))
+        append(text)
+        for (range in ranges) {
+            val start = range.first.coerceIn(0, text.length)
+            val end = (range.last + 1).coerceIn(start, text.length)
+            if (end > start) addStyle(SpanStyle(fontWeight = weight), start, end)
         }
-        append(text.substring(range.last + 1))
     }
 }

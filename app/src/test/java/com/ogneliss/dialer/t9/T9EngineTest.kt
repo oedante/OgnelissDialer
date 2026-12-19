@@ -96,4 +96,50 @@ class T9EngineTest {
     fun `из номера остаются только цифры`() {
         assertEquals("79671112233", T9Engine.normalizeNumber("+7 (967) 111-22-33"))
     }
+
+    // ── 2.10.9: имя и фамилия подряд (письмо пользователя) ─────────────────
+
+    private fun parts(query: String, name: String): String? =
+        T9Engine.wordPrefixRanges(T9Engine.toDigits(query), name)
+            ?.joinToString("|") { name.substring(it) }
+
+    @Test
+    fun `имя и начало фамилии без нуля находятся`() {
+        // Было: matchIndex искал в одном слове или с «0» на месте пробела
+        assertEquals(-1, T9Engine.matchIndex(T9Engine.toDigits("ивпет"), "Иван Петров"))
+        assertEquals("Ив|Пет", parts("ивпет", "Иван Петров"))
+        assertEquals("Иван|Петров", parts("иванпетров", "Иван Петров"))
+    }
+
+    @Test
+    fun `порядок слов любой`() {
+        // В книге «Иван Петров», а набирают фамилию первой — и наоборот
+        assertEquals("Ив|Пет", parts("петив", "Иван Петров"))
+        assertEquals("Пе|Иван", parts("иванпе", "Петров Иван"))
+    }
+
+    @Test
+    fun `ноль между частями можно набрать`() {
+        val query = T9Engine.toDigits("иван") + "0" + T9Engine.toDigits("пе")
+        val name = "Петров Иван"
+        assertEquals("Пе|Иван", T9Engine.wordPrefixRanges(query, name)?.joinToString("|") { name.substring(it) })
+    }
+
+    @Test
+    fun `одно слово, одно и то же слово дважды и чужая фамилия — не совпадение`() {
+        assertEquals(null, parts("иван", "Иван"))
+        assertEquals(null, parts("ивив", "Иван Петров"))
+        assertEquals(null, parts("ивсид", "Иван Петров"))
+    }
+
+    @Test
+    fun `по одной цифре на слово не ищет — это половина книги`() {
+        assertEquals(null, parts("ип", "Иван Петров"))
+        assertEquals("Ив|П", parts("ивп", "Иван Петров"))
+    }
+
+    @Test
+    fun `дефис и ё не сбивают куски`() {
+        assertEquals("Мари|Ёлк", parts("мариелк", "Анна-Мария Ёлкина"))
+    }
 }

@@ -91,15 +91,16 @@ class SwitchSettingTest {
             "call_bubble" to true,
             // 2.9.36: номер и «сколько прошло» в строке журнала
             "call_log_number" to false, "call_log_age" to false,
-            // 2.10.3: пропущенные жирным, «Избранные» над контактами (форум)
-            "call_log_missed_bold" to false, "contacts_favourites" to true,
+            // 2.10.3: «Избранные» над контактами (форум)
+            "contacts_favourites" to true,
             // 2.10.5: имена в две строки, вибрация при завершении (4PDA);
             // имена в две строки — по умолчанию включены (после 2.10.5, автор)
             "list_name_two_lines" to true, "vibrate_on_end" to true
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
-        // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15)
-        listOf("merge_calls").forEach { assertEquals(it, null, SwitchSetting.of(it)) }
+        // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);
+        // «Пропущенные — жирным» — по решению автора (2.10.9)
+        listOf("merge_calls", "call_log_missed_bold").forEach { assertEquals(it, null, SwitchSetting.of(it)) }
         assertEquals(was.size + 1 + added.size, SwitchSetting.entries.size)
     }
 

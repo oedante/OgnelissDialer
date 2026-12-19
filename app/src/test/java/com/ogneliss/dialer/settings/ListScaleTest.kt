@@ -25,10 +25,8 @@ class ListScaleTest {
         assertEquals(1f, defaults.listNameScale)
         assertEquals(1f, defaults.listPhotoScale)
         assertTrue(defaults[SwitchSetting.CONTACTS_FAVOURITES])
-        assertFalse(defaults[SwitchSetting.CALL_LOG_MISSED_BOLD])
         val appearance = Appearance()
         assertEquals(1f, appearance.nameScale)
-        assertFalse(appearance.missedBold)
         assertEquals(Dimens.avatarSize, appearance.avatarSize)
     }
 
@@ -60,7 +58,8 @@ class ListScaleTest {
         check(ListNameScale.KEY, SettingsCategory.APPEARANCE)
         check(ListPhotoScale.KEY, SettingsCategory.CONTACTS)
         check("contacts_favourites", SettingsCategory.CONTACTS)
-        check("call_log_missed_bold", SettingsCategory.CALL_LOG)
+        // «Пропущенные — жирным» убрана в 2.10.9
+        assertEquals(null, SettingsRegistry.byId("call_log_missed_bold"))
         assertEquals(ListNameScale.KEY, (SettingsRegistry.byId(ListNameScale.KEY)?.kind as SettingKind.Slider).key)
         assertEquals(ListPhotoScale.KEY, (SettingsRegistry.byId(ListPhotoScale.KEY)?.kind as SettingKind.Slider).key)
     }
