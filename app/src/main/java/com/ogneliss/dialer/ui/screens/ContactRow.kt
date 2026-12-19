@@ -221,7 +221,7 @@ internal fun ContactRow(
                          * Совпадение выделено так же, как в имени.
                          */
                         val orgShown = query.isNotBlank() &&
-                            !com.ogneliss.dialer.util.TextFold.contains(contact.displayName, query.trim()) &&
+                            !com.ogneliss.dialer.data.ContactSearch.nameMatchesText(contact.displayName, query.trim()) &&
                             com.ogneliss.dialer.data.ContactSearch.orgMatchesText(contact, query.trim()) &&
                             contact.organizationLine.isNotBlank()
                         if (orgShown) {

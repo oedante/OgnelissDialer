@@ -239,7 +239,9 @@ internal fun DtmfPanel(
 
             // Та же клавиатура, что на главном экране: одинаковые размеры
             // и одинаковый отклик — переучиваться не приходится
-            Dialpad(onDigit = onDigit, onLongDigit = {}, keyHeight = keyHeight)
+            // Удержание — та же цифра (2.10.9): у тонального набора нет
+            // особых действий, а пустое удержание глотало нажатие
+            Dialpad(onDigit = onDigit, onLongDigit = onDigit, keyHeight = keyHeight)
         }
     }
 }

@@ -1529,6 +1529,13 @@ private suspend fun handleLongDigit(
             val dialed = vm.dialSpeedDial(digit.digitToInt())
             if (!dialed) onAssignSpeedDial(digit.digitToInt())
         }
+        /*
+         * 2.10.9: у остальных удержание — обычная цифра. Раньше «1»–«9»
+         * при начатом номере не вводили ничего: кто нажимает медленно,
+         * терял цифры (письмо пользователя: «не с первого раза
+         * распознаёт нажатия»).
+         */
+        else -> vm.onQueryChange(query + digit)
     }
 }
 

@@ -284,7 +284,25 @@ fun CallLogCard(
 
                 Spacer(Modifier.width(Space.m))
 
-                Column(Modifier.weight(1f)) {
+                /*
+                 * ИМЯ НА ОДНОЙ ВЫСОТЕ ВО ВСЕХ СТРОКАХ (2.10.9, автор: «имя на разной
+                 * высоте в зависимости от данных контакта — номер, заметка, данные
+                 * оператора»).
+                 *
+                 * Было: столбец текста стоял по центру строки, и его высота зависела
+                 * от того, что под именем. У незнакомого номера (номер и оператор —
+                 * две строки) имя оказывалось ниже, чем у контакта с номером и
+                 * оператором (три строки), — список «прыгал».
+                 *
+                 * Стало: столбцу отведена высота трёх строк — имени и двух под ним,
+                 * — а содержимое прижато к его верху. Имя у всех на одном месте;
+                 * строк меньше — пусто снизу. Длиннее трёх (заметка или имя в две
+                 * строки) бывает редко — тогда столбец растёт, как раньше. Второй
+                 * строки имени не резервируем: при «Именах в две строки» каждая
+                 * строка журнала стала бы выше ради немногих длинных имён.
+                 */
+                val textBlock = callLogTextBlockHeight(MaterialTheme.typography.listName)
+                Column(Modifier.weight(1f).heightIn(min = textBlock)) {
                     /*
                      * Имя и значок напоминания в одной строке.
                      *
@@ -297,8 +315,10 @@ fun CallLogCard(
                         name = row.title,
                         query = searchQuery,
                         // Имя — Medium, 1.7.0: полужирное (1.5.6, как в списке писем
-                        // Mail) делало журнал тяжёлым; размер — как у почты (1.8.4)
-                        style = callLogNameStyle(MaterialTheme.typography.listName, row.hasMissed),
+                        // Mail) делало журнал тяжёлым; размер — как у почты (1.8.4).
+                        // 2.10.9: всегда так, как в контактах и SMS — «Пропущенные
+                        // жирным» убрана (разбор в SwitchSetting)
+                        style = MaterialTheme.typography.listName,
                         modifier = Modifier.weight(1f, fill = false),
                         // 2.10.5: «Имена в две строки» — при крупном шрифте (4PDA)
                         maxLines = LocalAppearance.current.nameLines
@@ -938,6 +958,27 @@ enum class GroupPosition {
     }
 }
 
+/**
+ * Высота столбца текста строки журнала: строка имени и две строки под ним
+ * с промежутком Space.xxs, как их ставит CallLogCard. Разбор — у столбца
+ * в CallLogCard.
+ */
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+private fun callLogTextBlockHeight(nameStyle: androidx.compose.ui.text.TextStyle): androidx.compose.ui.unit.Dp {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val small = MaterialTheme.typography.bodySmall
+    return with(density) { lineHeightDp(nameStyle) + (lineHeightDp(small) + Space.xxs) * 2 }
+}
+
+/** Высота строки текста; не задана — полтора размера шрифта (как у Text по умолчанию). */
+private fun androidx.compose.ui.unit.Density.lineHeightDp(style: androidx.compose.ui.text.TextStyle): androidx.compose.ui.unit.Dp =
+    when {
+        style.lineHeight.isSp -> style.lineHeight.toDp()
+        style.fontSize.isSp -> (style.fontSize * 1.5f).toDp()
+        else -> 20.dp
+    }
+
 /** Толщина кольца аватара (1.5.6): у Mail ≈ 2 dp при аватаре 57 dp, у нас 48 dp. */
 /** Кольцо аватара: 1 dp (до 1.6.1 — 1,5 dp, автор: «уменьшить и сделать светлее»). */
 private val AVATAR_RING_WIDTH = 1.dp
@@ -945,18 +986,3 @@ private val AVATAR_RING_WIDTH = 1.dp
 /** Доля цвета контейнера в заливке аватара (1.7.0): 60 % — на 40 % светлее. */
 private const val AVATAR_FILL_ALPHA = 0.6f
 
-/**
- * ИМЯ В СТРОКЕ ЖУРНАЛА — «ПРОПУЩЕННЫЕ ЖИРНЫМ» (2.10.3; форум, ismailoff1984: «в стандартной
- * звонилке жирным только пропущенные… а у вас все имена выглядят жирными, пропущенные
- * отмечены лишь розовой датой»). Включено — имя пропущенного или отклонённого
- * (CallLogRow.hasMissed, та же метка, что красит дату) полужирное, остальные — обычным
- * начертанием: разница видна боковым зрением. Выключено — все Medium, как было.
- */
-@Composable
-@androidx.compose.runtime.ReadOnlyComposable
-internal fun callLogNameStyle(base: androidx.compose.ui.text.TextStyle, missed: Boolean): androidx.compose.ui.text.TextStyle =
-    if (!LocalAppearance.current.missedBold) base
-    else base.copy(
-        fontWeight = if (missed) androidx.compose.ui.text.font.FontWeight.Bold
-        else androidx.compose.ui.text.font.FontWeight.Normal
-    )

@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.*
 import com.ogneliss.dialer.util.DialDigits
 import com.ogneliss.dialer.util.VoiceInput
 import com.ogneliss.dialer.util.VoiceQueryParser
-import com.ogneliss.dialer.t9.T9Engine
 
 /**
  * ПОИСК И ФИЛЬТРЫ ЖУРНАЛА (вынесено из DialerViewModel в 2.9.18, техдолг, этап 4б):
@@ -227,11 +226,11 @@ class SearchPart @Inject constructor(
         if (com.ogneliss.dialer.util.TextFold.isTextQuery(query)) {
             val text = query.trim()
             return state.contacts.any {
-                com.ogneliss.dialer.util.TextFold.contains(it.displayName, text) ||
+                ContactSearch.nameMatchesText(it.displayName, text) ||
                     ContactSearch.orgMatchesText(it, text)
             } ||
                 state.callLog.any { group ->
-                    com.ogneliss.dialer.util.TextFold.contains(group.displayName, text) ||
+                    ContactSearch.nameMatchesText(group.displayName, text) ||
                         com.ogneliss.dialer.util.TextFold.contains(state.notes[group.e164]?.note, text)
                 }
         }
@@ -246,7 +245,8 @@ class SearchPart @Inject constructor(
          * «ничего не найдено» там, где совпадение есть.
          */
         return state.contacts.any { contact ->
-            T9Engine.matchIndex(digits, contact.displayName) >= 0 ||
+            // 2.10.9: и имя с фамилией подряд — как в самом поиске
+            ContactSearch.nameMatchesT9(contact.displayName, digits) ||
                 contact.numbers.any { DialDigits.matches(it.value, digits) }
         } || state.callLog.any { group ->
             DialDigits.matches(group.number, digits)

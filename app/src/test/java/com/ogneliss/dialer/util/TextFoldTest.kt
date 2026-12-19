@@ -54,4 +54,24 @@ class TextFoldTest {
         assertFalse(TextFold.contains(null, "а"))
         assertTrue(TextFold.contains("Заметка", "мет"))
     }
+
+    // ── 2.10.9: несколько слов в любом порядке (письмо пользователя) ──────
+
+    private fun parts(text: String, query: String): String? =
+        TextFold.wordPrefixRanges(text, query)?.joinToString("|") { text.substring(it) }
+
+    @Test
+    fun `слова запроса — начала разных слов имени, в любом порядке`() {
+        assertEquals("Иван|Пет", parts("Иван Петров", "иван пет"))
+        assertEquals("Иван|Пет", parts("Иван Петров", "пет иван"))
+        assertEquals("Пе|Семён", parts("Петров Семён", "семен пе"))
+    }
+
+    @Test
+    fun `одно слово и повтор слова — не сюда`() {
+        assertEquals(null, parts("Иван Петров", "иван"))
+        assertEquals(null, parts("Иван Петров", "и и"))
+        assertEquals(null, parts("Иван Петров", "иван сид"))
+        assertEquals(null, TextFold.wordPrefixRanges(null, "иван пет"))
+    }
 }

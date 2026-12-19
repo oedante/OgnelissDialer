@@ -42,7 +42,15 @@ object SearchRanker {
         val callCount: Int = 0,
         /** Время последнего вызова; 0 — звонков не было. */
         val lastCallDate: Long = 0,
-        val starred: Boolean = false
+        val starred: Boolean = false,
+        /**
+         * Качество совпадения имени, если его уже знает вызывающий
+         * (поиск буквами, 2.10.9): 0 — с начала имени или имя и фамилия
+         * вместе, 1 — с начала другого слова, 2 — внутри слова, 3 — имя
+         * не совпало (нашлось по организации или заметке). −1 — считать
+         * по T9 из запроса.
+         */
+        val quality: Int = -1
     )
 
     /**
@@ -50,6 +58,23 @@ object SearchRanker {
      * Такое совпадение почти всегда и есть искомое.
      */
     private const val PREFIX_MATCH_BONUS = 1000.0
+
+    /*
+     * ВЕС СОВПАДЕНИЯ С НАЧАЛА ДРУГОГО СЛОВА (2.10.9, письмо пользователя:
+     * «даже если недавно разговаривали, нужный контакт в конце списка»).
+     *
+     * Было: всё, что не с начала имени, получало половину — 500, наравне
+     * с совпадением внутри слова. Набирая имя, человек находил всех, у кого
+     * имя стоит первым, а нужного «Петрова Ивана» — ниже них: разницу в 500
+     * не перекрывали ни свежий звонок (до 90), ни частота (около 90 у сотни
+     * звонков).
+     *
+     * Стало: начало другого слова — почти как начало имени (разница 50:
+     * при прочих равных имя первым всё же выше), а внутри слова — 400.
+     * Свежий собеседник теперь обгоняет тёзку, которому не звонили.
+     */
+    private const val WORD_START_BONUS = 950.0
+    private const val INSIDE_WORD_BONUS = 400.0
 
     /** Вес избранного: пользователь уже отметил, что человек важен. */
     private const val STARRED_BONUS = 500.0
@@ -65,21 +90,41 @@ object SearchRanker {
         query: String,
         order: SortOrder,
         nowMillis: Long = System.currentTimeMillis()
-    ): List<Candidate> = when (order) {
-        SortOrder.ALPHABET -> candidates.sortedBy { it.displayName.lowercase() }
+    ): List<Candidate> = rankBy(candidates, query, order, nowMillis) { it }
 
-        SortOrder.FREQUENCY -> candidates.sortedWith(
-            compareByDescending<Candidate> { it.callCount }
-                .thenBy { it.displayName.lowercase() }
-        )
+    /**
+     * То же для любых элементов (2.10.9): контакт ранжируется сам, а не через
+     * номер. Раньше выдача собиралась обратно по основному номеру, и два
+     * контакта с одним номером путались местами.
+     */
+    fun <T> rankBy(
+        items: List<T>,
+        query: String,
+        order: SortOrder,
+        nowMillis: Long = System.currentTimeMillis(),
+        candidate: (T) -> Candidate
+    ): List<T> {
+        if (items.size <= 1) return items
+        val pairs = items.map { it to candidate(it) }
+        val sorted = when (order) {
+            SortOrder.ALPHABET -> pairs.sortedBy { it.second.displayName.lowercase() }
 
-        SortOrder.RECENCY -> candidates.sortedWith(
-            compareByDescending<Candidate> { it.lastCallDate }
-                .thenBy { it.displayName.lowercase() }
-        )
+            SortOrder.FREQUENCY -> pairs.sortedWith(
+                compareByDescending<Pair<T, Candidate>> { it.second.callCount }
+                    .thenBy { it.second.displayName.lowercase() }
+            )
 
-        SortOrder.RELEVANCE -> candidates
-            .sortedByDescending { score(it, query, nowMillis) }
+            SortOrder.RECENCY -> pairs.sortedWith(
+                compareByDescending<Pair<T, Candidate>> { it.second.lastCallDate }
+                    .thenBy { it.second.displayName.lowercase() }
+            )
+
+            SortOrder.RELEVANCE -> pairs
+                .map { it to score(it.second, query, nowMillis) }
+                .sortedByDescending { it.second }
+                .map { it.first }
+        }
+        return sorted.map { it.first }
     }
 
     /**
@@ -94,18 +139,21 @@ object SearchRanker {
         val digits = query.filter { it.isDigit() }
 
         // 1. Качество совпадения
-        if (digits.isNotEmpty()) {
-            val matchIndex = T9Engine.matchIndex(digits, candidate.displayName)
-            score += when {
-                matchIndex == 0 -> PREFIX_MATCH_BONUS
-                matchIndex > 0 -> PREFIX_MATCH_BONUS / 2
-                else -> 0.0
-            }
-            // Совпадение с началом номера тоже сильный сигнал:
-            // человек часто помнит первые цифры
-            if (T9Engine.normalizeNumber(candidate.number).startsWith(digits)) {
-                score += PREFIX_MATCH_BONUS / 2
-            }
+        val quality = when {
+            candidate.quality >= 0 -> candidate.quality
+            digits.isNotEmpty() -> t9Quality(digits, candidate.displayName)
+            else -> NO_MATCH
+        }
+        score += when (quality) {
+            NAME_START -> PREFIX_MATCH_BONUS
+            WORD_START -> WORD_START_BONUS
+            INSIDE_WORD -> INSIDE_WORD_BONUS
+            else -> 0.0
+        }
+        // Совпадение с началом номера тоже сильный сигнал:
+        // человек часто помнит первые цифры
+        if (digits.isNotEmpty() && T9Engine.normalizeNumber(candidate.number).startsWith(digits)) {
+            score += PREFIX_MATCH_BONUS / 2
         }
 
         // 2. Избранное
@@ -127,6 +175,30 @@ object SearchRanker {
 
         return score
     }
+
+    /**
+     * Качество совпадения имени по T9 (разбор у Candidate.quality).
+     * Имя и фамилия, набранные подряд (T9Engine.wordPrefixRanges), — как
+     * начало слова: цифры неоднозначны, и «4225» — это и «Иван», и «Ива» +
+     * «П»; целое слово с начала надёжнее. Буквами (ContactSearch.textQuality)
+     * неоднозначности нет — там это как начало имени.
+     */
+    fun t9Quality(digits: String, name: String): Int {
+        val at = T9Engine.matchIndex(digits, name)
+        val single = when {
+            at == 0 -> NAME_START
+            at > 0 && !name[at - 1].isLetterOrDigit() -> WORD_START
+            at > 0 -> INSIDE_WORD
+            else -> NO_MATCH
+        }
+        if (single <= WORD_START) return single
+        return if (T9Engine.wordPrefixRanges(digits, name) != null) WORD_START else single
+    }
+
+    const val NAME_START = 0
+    const val WORD_START = 1
+    const val INSIDE_WORD = 2
+    const val NO_MATCH = 3
 
     private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 }

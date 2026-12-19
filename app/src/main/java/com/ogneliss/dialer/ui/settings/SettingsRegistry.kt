@@ -863,14 +863,7 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_call_log_number,
             groupRes = R.string.settings_group_log_view
         ),
-        // 2.10.3, форум, ismailoff1984: «в стандартной звонилке жирным только пропущенные»
-        SettingEntry(
-            "call_log_missed_bold", SettingsCategory.CALL_LOG,
-            R.string.settings_call_log_missed_bold, R.string.settings_call_log_missed_bold_text,
-            SettingKind.Switch(SwitchSetting.CALL_LOG_MISSED_BOLD),
-            keywordsRes = R.string.keywords_call_log_missed_bold,
-            groupRes = R.string.settings_group_log_view
-        ),
+        // «Пропущенные — жирным» (2.10.3) убрана в 2.10.9 — разбор в SwitchSetting
         /*
          * 2.10.5, 4PDA: имена в две строки при крупном шрифте. Действует и на
          * контакты, но живёт здесь: в «Оформлении» уже восемь основных пунктов —

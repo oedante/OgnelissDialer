@@ -427,4 +427,93 @@ class ContactSearchTest {
         )
         assertEquals(listOf("Аспетрович", "Петров", "Яна Петрова"), result.contacts.map { it.displayName })
     }
+
+    // ── 2.10.9: письмо пользователя — порядок и имя с фамилией ────────────
+
+    private val t9 = com.ogneliss.dialer.t9.T9Engine::toDigits
+
+    @Test
+    fun `звонки считаются по всем группам номера, а не по самой старой`() {
+        // Было: associateBy оставлял последнюю группу списка — самую старую,
+        // и вчерашний разговор в счёт не шёл
+        val andrey = contact(1, "Андрей", number = "+79000000001")
+        val anna = contact(2, "Анна", number = "+79000000002")
+        val log = listOf(
+            group("+79000000002", count = 1, lastDate = now - day),
+            group("+79000000001", count = 3, lastDate = now - 100 * day),
+            group("+79000000002", count = 1, lastDate = now - 200 * day)
+        )
+        val result = ContactSearch.search(listOf(andrey, anna), log, "2", SortOrder.RELEVANCE, nowMillis = now)
+        assertEquals("Анна", result.contacts.first().displayName)
+    }
+
+    @Test
+    fun `звонки на второй номер контакта тоже в счёт`() {
+        val alla = contact(1, "Алла", number = "+79000000001")
+        val andrey = Contact(
+            id = 2, lookupKey = "k2", displayName = "Андрей", photoUri = null, starred = false,
+            numbers = listOf(
+                PhoneNumber("+79000000002", "Mobile", "+79000000002"),
+                PhoneNumber("+79000000003", "Work", "+79000000003")
+            )
+        )
+        val log = listOf(group("+79000000003", count = 4, lastDate = now - day))
+        val result = ContactSearch.search(listOf(alla, andrey), log, "2", SortOrder.RELEVANCE, nowMillis = now)
+        assertEquals("Андрей", result.contacts.first().displayName)
+    }
+
+    @Test
+    fun `недавний собеседник с фамилией первой — выше тёзок без звонков`() {
+        // «Делаю поиск по имени — даже если недавно разговаривали, нужный
+        // контакт в конце списка»: начало второго слова проигрывало 500 очков
+        val contacts = listOf(
+            contact(1, "Иван Абрамов", number = "+79000000001"),
+            contact(2, "Иван Борисов", number = "+79000000002"),
+            contact(3, "Петров Иван", number = "+79000000003")
+        )
+        val log = listOf(group("+79000000003", count = 1, lastDate = now - 2 * day))
+        val result = ContactSearch.search(contacts, log, t9("иван"), SortOrder.RELEVANCE, nowMillis = now)
+        assertEquals("Петров Иван", result.contacts.first().displayName)
+    }
+
+    @Test
+    fun `буквами недавний собеседник выше давнего при равном совпадении`() {
+        val contacts = listOf(
+            contact(1, "Ольга Старая", number = "+79000000001"),
+            contact(2, "Ольга Новая", number = "+79000000002")
+        )
+        val log = listOf(
+            group("+79000000002", count = 1, lastDate = now - day),
+            group("+79000000001", count = 1, lastDate = now - 300 * day)
+        )
+        val result = ContactSearch.search(contacts, log, "ольга", SortOrder.RELEVANCE, nowMillis = now)
+        assertEquals("Ольга Новая", result.contacts.first().displayName)
+    }
+
+    @Test
+    fun `имя и фамилия подряд находят контакт и запись журнала`() {
+        // «Когда после имени начинать набирать фамилию, пишет, что контакт
+        // не найден»
+        val ivan = contact(1, "Иван Петров")
+        val other = contact(2, "Иван Сидоров")
+        val log = listOf(group("+79000000009", "Иван Петров"))
+        val byDigits = ContactSearch.search(listOf(ivan, other), log, t9("иванпе"), SortOrder.RELEVANCE, nowMillis = now)
+        assertEquals(listOf(ivan), byDigits.contacts)
+        assertEquals(1, byDigits.callLog.size)
+
+        val reversed = ContactSearch.search(listOf(ivan, other), log, t9("петрив"), SortOrder.RELEVANCE, nowMillis = now)
+        assertEquals(listOf(ivan), reversed.contacts)
+
+        val byText = ContactSearch.search(listOf(ivan, other), log, "пет иван", SortOrder.RELEVANCE, nowMillis = now)
+        assertEquals(listOf(ivan), byText.contacts)
+        assertEquals(1, byText.callLog.size)
+    }
+
+    @Test
+    fun `экран контактов находит имя и фамилию в любом порядке`() {
+        val ivan = contact(1, "Иван Петров")
+        assertTrue(ContactSearch.matchesListQuery(ivan, "петров иван"))
+        assertTrue(ContactSearch.matchesListQuery(ivan, "ив пе"))
+        assertTrue(!ContactSearch.matchesListQuery(ivan, "иван сидоров"))
+    }
 }

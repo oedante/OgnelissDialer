@@ -146,4 +146,56 @@ class SearchRankerTest {
         val single = listOf(candidate("Один"))
         assertEquals(single, SearchRanker.rank(single, "", SortOrder.RELEVANCE, now))
     }
+
+    // ── 2.10.9: письмо пользователя — «нужный контакт в конце списка» ─────
+
+    @Test
+    fun `начало фамилии со свежим звонком выше начала имени без звонков`() {
+        // «Гавр»: у «Гаврилов Никто» — с начала имени, у «Анна Гаврилова» —
+        // со второго слова; с «Гавриловой» говорили вчера
+        val query = com.ogneliss.dialer.t9.T9Engine.toDigits("гавр")
+        val result = SearchRanker.rank(
+            listOf(
+                candidate("Гаврилов Никто"),
+                candidate("Анна Гаврилова", calls = 1, lastCall = now - day)
+            ),
+            query = query, order = SortOrder.RELEVANCE, nowMillis = now
+        )
+        assertEquals("Анна Гаврилова", result.first().displayName)
+    }
+
+    @Test
+    fun `при прочих равных начало имени выше начала другого слова`() {
+        val query = com.ogneliss.dialer.t9.T9Engine.toDigits("гавр")
+        val result = SearchRanker.rank(
+            listOf(candidate("Анна Гаврилова"), candidate("Гаврилов Никто")),
+            query = query, order = SortOrder.RELEVANCE, nowMillis = now
+        )
+        assertEquals("Гаврилов Никто", result.first().displayName)
+    }
+
+    @Test
+    fun `совпадение внутри слова ниже начала слова, даже со звонками`() {
+        // «ван»: начало слова у «Ванин», середина — у «Иван»
+        val query = com.ogneliss.dialer.t9.T9Engine.toDigits("ван")
+        val result = SearchRanker.rank(
+            listOf(
+                candidate("Иван", calls = 3, lastCall = now - day),
+                candidate("Ванин")
+            ),
+            query = query, order = SortOrder.RELEVANCE, nowMillis = now
+        )
+        assertEquals("Ванин", result.first().displayName)
+    }
+
+    @Test
+    fun `качество по T9 — начало имени, слова, середина, нет`() {
+        val digits = com.ogneliss.dialer.t9.T9Engine::toDigits
+        assertEquals(SearchRanker.NAME_START, SearchRanker.t9Quality(digits("ива"), "Иван Петров"))
+        assertEquals(SearchRanker.WORD_START, SearchRanker.t9Quality(digits("пет"), "Иван Петров"))
+        // Имя с фамилией подряд — как начало слова: цифры неоднозначны
+        assertEquals(SearchRanker.WORD_START, SearchRanker.t9Quality(digits("ивпет"), "Иван Петров"))
+        assertEquals(SearchRanker.INSIDE_WORD, SearchRanker.t9Quality(digits("етр"), "Иван Петров"))
+        assertEquals(SearchRanker.NO_MATCH, SearchRanker.t9Quality("99999", "Иван Петров"))
+    }
 }

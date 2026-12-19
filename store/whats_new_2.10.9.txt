@@ -1,0 +1,189 @@
+<ru-RU>
+• Поиск находит имя и фамилию вместе, в любом порядке, цифрами и буквами, и ставит нужный контакт выше.
+• Клавиши набора не теряют нажатие, если палец чуть задержался или сдвинулся.
+• В журнале имя полужирное и на одной высоте во всех строках.
+• «Удалить» и «Прочитано» в уведомлении SMS работают прямо в шторке, «Удалить» — и на экране блокировки.
+• Напоминания перезвонить из уведомлений видны в журнале и не пропадают после перезагрузки.
+</ru-RU>
+<ar>
+• يجد البحث الاسم الأول واسم العائلة معًا وبأي ترتيب، بالأرقام أو بالحروف، ويضع جهة الاتصال المطلوبة في الأعلى.
+• لم تعد أزرار لوحة الطلب تفوّت الضغطات إذا تأخر الإصبع قليلًا أو انزلق.
+• في السجل تظهر الأسماء بخط أعرض وعلى الارتفاع نفسه في كل الصفوف.
+• يعمل «حذف» و«تمت القراءة» في إشعار الرسائل مباشرة في لوحة الإشعارات، و«حذف» أيضًا على شاشة القفل.
+• تذكيرات معاودة الاتصال من الإشعارات تظهر في السجل ولا تختفي بعد إعادة التشغيل.
+</ar>
+<cs-CZ>
+• Hledání najde jméno i příjmení dohromady, v libovolném pořadí, číslicemi i písmeny, a správný kontakt dá výš.
+• Klávesy číselníku neztrácejí stisk, když prst chvíli podrží nebo se posune.
+• Ve výpisu hovorů jsou jména polotučně a ve všech řádcích ve stejné výšce.
+• „Smazat“ a „Přečteno“ v oznámení SMS fungují přímo v panelu, „Smazat“ i na zamykací obrazovce.
+• Připomenutí zavolat zpět z oznámení jsou vidět ve výpisu a po restartu nezmizí.
+</cs-CZ>
+<da-DK>
+• Søgning finder for- og efternavn sammen, i vilkårlig rækkefølge, med tal eller bogstaver, og sætter den rigtige kontakt højere.
+• Tasterne mister ikke tryk, når fingeren bliver lidt længere eller glider.
+• I opkaldsloggen er navne halvfede og i samme højde i alle rækker.
+• „Slet“ og „Læst“ i SMS-notifikationen virker direkte i panelet, „Slet“ også på låseskærmen.
+• Påmindelser om at ringe tilbage fra notifikationer ses i loggen og forsvinder ikke efter genstart.
+</da-DK>
+<de-DE>
+• Die Suche findet Vor- und Nachnamen zusammen, in jeder Reihenfolge, per Ziffern oder Buchstaben, und zeigt den richtigen Kontakt höher.
+• Wähltasten verlieren keinen Druck, wenn der Finger kurz bleibt oder verrutscht.
+• In der Anrufliste sind Namen halbfett und überall gleich hoch.
+• „Löschen“ und „Als gelesen markieren“ in der SMS-Benachrichtigung wirken direkt in der Leiste, „Löschen“ auch gesperrt.
+• Rückruf-Erinnerungen aus Benachrichtigungen stehen in der Liste und bleiben nach Neustart.
+</de-DE>
+<en-US>
+• Search finds first and last name together, in any order, by digits or letters, and puts the right contact higher.
+• Dialpad keys no longer miss presses when your finger lingers or slides a little.
+• Call log names are semibold and sit at the same height in every row.
+• “Delete” and “Mark as read” in SMS notifications work right in the shade, “Delete” also on the lock screen.
+• Call-back reminders set from notifications show in the call log and survive a restart.
+</en-US>
+<es-ES>
+• La búsqueda encuentra nombre y apellido juntos, en cualquier orden, con números o letras, y sube el contacto correcto.
+• Las teclas del marcador no pierden pulsaciones si el dedo se detiene o se desliza.
+• En el registro, los nombres van en seminegrita y a la misma altura en cada fila.
+• «Eliminar» y «Marcar como leído» del SMS funcionan en el panel; «Eliminar», también bloqueado.
+• Los recordatorios de llamada creados desde notificaciones se ven en el registro y no se pierden al reiniciar.
+</es-ES>
+<fi-FI>
+• Haku löytää etu- ja sukunimen yhdessä missä järjestyksessä tahansa, numeroin tai kirjaimin, ja nostaa oikean yhteystiedon ylös.
+• Painallukset eivät katoa, vaikka sormi viipyisi tai liukuisi.
+• Puheluhistoriassa nimet ovat puolilihavoituja ja samalla korkeudella joka rivillä.
+• SMS-ilmoituksen ”Poista” ja ”Luettu” toimivat suoraan paneelissa, ”Poista” myös lukitusnäytöllä.
+• Ilmoituksista asetetut takaisinsoittomuistutukset näkyvät historiassa eivätkä katoa uudelleenkäynnistyksessä.
+</fi-FI>
+<fr-FR>
+• La recherche trouve prénom et nom ensemble, dans n’importe quel ordre, par chiffres ou lettres, et place le bon contact plus haut.
+• Le clavier ne rate plus d’appui si le doigt s’attarde ou glisse.
+• Dans le journal, les noms sont en demi-gras et à la même hauteur sur chaque ligne.
+• « Supprimer » et « Marquer comme lu » du SMS agissent dans le volet, « Supprimer » aussi verrouillé.
+• Les rappels créés depuis les notifications sont visibles dans le journal et survivent au redémarrage.
+</fr-FR>
+<hi-IN>
+• खोज अब पहला नाम और उपनाम एक साथ, किसी भी क्रम में, अंकों या अक्षरों से ढूँढती है और सही संपर्क को ऊपर रखती है।
+• उँगली थोड़ी रुकने या खिसकने पर भी डायलपैड की कुंजियाँ दबाव नहीं चूकतीं।
+• कॉल लॉग में नाम सेमीबोल्ड हैं और हर पंक्ति में एक ही ऊँचाई पर हैं।
+• SMS सूचना में «हटाएँ» और «पढ़ा गया» सीधे सूचना पैनल में काम करते हैं, «हटाएँ» लॉक स्क्रीन पर भी।
+• सूचनाओं से सेट किए गए कॉल-बैक रिमाइंडर कॉल लॉग में दिखते हैं और रीस्टार्ट के बाद नहीं खोते।
+</hi-IN>
+<hu-HU>
+• A keresés együtt találja meg a kereszt- és vezetéknevet, bármilyen sorrendben, számmal vagy betűvel, és feljebb teszi a keresett névjegyet.
+• A tárcsázó nem veszít el nyomást, ha az ujj elidőzik vagy elcsúszik.
+• A hívásnaplóban a nevek félkövérek, minden sorban azonos magasságban.
+• Az SMS-értesítés „Törlés” és „Olvasott” gombja a panelen működik, a „Törlés” a lezárási képernyőn is.
+• Az értesítésből beállított visszahívási emlékeztetők látszanak a naplóban, és újraindítás után is maradnak.
+</hu-HU>
+<id>
+• Pencarian menemukan nama depan dan belakang sekaligus, dalam urutan apa pun, dengan angka atau huruf, dan menaruh kontak yang tepat lebih atas.
+• Tombol dialpad tidak melewatkan tekanan saat jari tertahan atau bergeser.
+• Di log panggilan, nama tampil semi-tebal dan sejajar di setiap baris.
+• «Hapus» dan «Tandai dibaca» di notifikasi SMS bekerja langsung di panel, «Hapus» juga di layar kunci.
+• Pengingat telepon balik dari notifikasi tampil di log dan tidak hilang setelah restart.
+</id>
+<it-IT>
+• La ricerca trova nome e cognome insieme, in qualsiasi ordine, con cifre o lettere, e mette più in alto il contatto giusto.
+• Il tastierino non perde pressioni se il dito indugia o scivola.
+• Nel registro i nomi sono in semigrassetto e alla stessa altezza in ogni riga.
+• «Elimina» e «Segna come letto» nella notifica SMS funzionano nella tendina, «Elimina» anche dal blocco schermo.
+• I promemoria di richiamata creati dalle notifiche compaiono nel registro e restano dopo il riavvio.
+</it-IT>
+<iw-IL>
+• החיפוש מוצא שם פרטי ושם משפחה יחד, בכל סדר, בספרות או באותיות, ומציב את איש הקשר הנכון גבוה יותר.
+• מקשי החייגן לא מפספסים לחיצות כשהאצבע מתעכבת או מחליקה מעט.
+• ביומן השיחות השמות מודגשים למחצה ובאותו גובה בכל שורה.
+• «מחיקה» ו«נקרא» בהתראת SMS פועלים ישירות במגירה, ו«מחיקה» גם במסך הנעילה.
+• תזכורות לחזרה שנקבעו מהתראות מופיעות ביומן ולא נעלמות אחרי הפעלה מחדש.
+</iw-IL>
+<ja-JP>
+• 検索で名と姓を続けて、どの順番でも、数字でも文字でも見つけられ、目的の連絡先が上に表示されます。
+• 指が少し止まったりずれたりしても、ダイヤルキーの入力が抜けなくなりました。
+• 通話履歴の名前はやや太字になり、どの行でも同じ高さに並びます。
+• SMS 通知の「削除」と「既読にする」が通知パネル上で動作し、「削除」はロック画面でも使えます。
+• 通知から設定した折り返しリマインダーは履歴に表示され、再起動後も消えません。
+</ja-JP>
+<ko-KR>
+• 검색이 이름과 성을 함께, 어떤 순서로든, 숫자나 글자로 찾고 원하는 연락처를 위에 보여 줍니다.
+• 손가락이 조금 머물거나 미끄러져도 다이얼 키 입력이 빠지지 않습니다.
+• 통화 기록의 이름이 약간 굵게 표시되고 모든 줄에서 같은 높이에 놓입니다.
+• SMS 알림의 «삭제»와 «읽음으로 표시»가 알림창에서 바로 작동하며 «삭제»는 잠금 화면에서도 됩니다.
+• 알림에서 설정한 다시 걸기 알림이 통화 기록에 보이고 재시작 후에도 남아 있습니다.
+</ko-KR>
+<nl-NL>
+• Zoeken vindt voor- en achternaam samen, in elke volgorde, met cijfers of letters, en zet het juiste contact hoger.
+• Kiestoetsen missen geen tikken meer als je vinger even blijft of wat verschuift.
+• In de oproeplijst staan namen halfvet en in elke rij op dezelfde hoogte.
+• ‘Verwijderen’ en ‘Gelezen’ in de sms-melding werken direct in het paneel, ‘Verwijderen’ ook vergrendeld.
+• Terugbelherinneringen vanuit meldingen staan in de oproeplijst en blijven na een herstart.
+</nl-NL>
+<no-NO>
+• Søket finner fornavn og etternavn sammen, i hvilken som helst rekkefølge, med tall eller bokstaver, og setter riktig kontakt høyere.
+• Tastene mister ikke trykk når fingeren blir litt lenger eller glir.
+• I samtaleloggen er navn halvfete og i samme høyde i alle rader.
+• «Slett» og «Lest» i SMS-varselet virker rett i varselpanelet, «Slett» også på låseskjermen.
+• Påminnelser om å ringe tilbake fra varsler vises i loggen og forsvinner ikke etter omstart.
+</no-NO>
+<pl-PL>
+• Wyszukiwanie znajduje imię i nazwisko razem, w dowolnej kolejności, cyframi lub literami, i stawia właściwy kontakt wyżej.
+• Klawisze wybierania nie gubią naciśnięć, gdy palec chwilę zostanie lub się przesunie.
+• W rejestrze nazwy są półgrube i w każdym wierszu na tej samej wysokości.
+• „Usuń” i „Przeczytane” w powiadomieniu SMS działają wprost w panelu, „Usuń” też na ekranie blokady.
+• Przypomnienia o oddzwonieniu z powiadomień widać w rejestrze i nie znikają po restarcie.
+</pl-PL>
+<pt-BR>
+• A busca encontra nome e sobrenome juntos, em qualquer ordem, por números ou letras, e põe o contato certo mais acima.
+• As teclas do discador não perdem toques se o dedo demora ou desliza um pouco.
+• No registro, os nomes ficam em seminegrito e na mesma altura em todas as linhas.
+• “Excluir” e “Marcar como lida” na notificação de SMS funcionam direto na aba, “Excluir” também bloqueado.
+• Lembretes de retorno criados nas notificações aparecem no registro e não somem ao reiniciar.
+</pt-BR>
+<ro>
+• Căutarea găsește prenumele și numele împreună, în orice ordine, cu cifre sau litere, și pune contactul potrivit mai sus.
+• Tastele formatorului nu mai pierd apăsări dacă degetul zăbovește sau alunecă puțin.
+• În jurnal, numele sunt semiîngroșate și la aceeași înălțime pe fiecare rând.
+• „Șterge” și „Citit” din notificarea SMS funcționează direct în panou, „Șterge” și pe ecranul de blocare.
+• Mementourile de apel înapoi din notificări apar în jurnal și nu dispar după repornire.
+</ro>
+<sk>
+• Vyhľadávanie nájde meno a priezvisko spolu, v ľubovoľnom poradí, číslicami aj písmenami, a správny kontakt dá vyššie.
+• Klávesy číselníka nestrácajú stlačenie, keď prst chvíľu podrží alebo sa posunie.
+• V zozname hovorov sú mená polotučné a v každom riadku v rovnakej výške.
+• „Odstrániť“ a „Prečítané“ v upozornení SMS fungujú priamo v paneli, „Odstrániť“ aj na uzamknutej obrazovke.
+• Pripomenutia zavolať späť z upozornení sú vidieť v zozname a po reštarte nezmiznú.
+</sk>
+<sv-SE>
+• Sökningen hittar för- och efternamn tillsammans, i valfri ordning, med siffror eller bokstäver, och sätter rätt kontakt högre.
+• Knappsatsen tappar inte tryck när fingret dröjer kvar eller glider lite.
+• I samtalsloggen är namn halvfeta och på samma höjd på varje rad.
+• ”Radera” och ”Läst” i sms-aviseringen fungerar direkt i panelen, ”Radera” även på låsskärmen.
+• Påminnelser om att ringa tillbaka från aviseringar syns i loggen och försvinner inte efter omstart.
+</sv-SE>
+<th>
+• การค้นหาพบชื่อและนามสกุลพร้อมกัน ในลำดับใดก็ได้ ด้วยตัวเลขหรือตัวอักษร และแสดงรายชื่อที่ต้องการไว้สูงขึ้น
+• ปุ่มแป้นโทรไม่พลาดการกดอีกต่อไป แม้นิ้วจะค้างหรือเลื่อนเล็กน้อย
+• ในประวัติการโทร ชื่อเป็นตัวหนาปานกลางและอยู่ระดับเดียวกันทุกแถว
+• «ลบ» และ «อ่านแล้ว» ในการแจ้งเตือน SMS ทำงานได้ทันทีในแผงการแจ้งเตือน และ «ลบ» ใช้ได้บนหน้าจอล็อกด้วย
+• การเตือนให้โทรกลับที่ตั้งจากการแจ้งเตือนแสดงในประวัติและไม่หายหลังรีสตาร์ต
+</th>
+<tr-TR>
+• Arama, ad ve soyadı birlikte, herhangi bir sırayla, rakam ya da harfle bulur ve doğru kişiyi daha üste koyar.
+• Parmak biraz bekleyince ya da kayınca tuş takımı artık basışları kaçırmıyor.
+• Arama kaydında adlar yarı kalın ve her satırda aynı yükseklikte.
+• SMS bildirimindeki «Sil» ve «Okundu» doğrudan panelde çalışır, «Sil» kilit ekranında da.
+• Bildirimlerden kurulan geri arama hatırlatıcıları kayıtta görünür ve yeniden başlatmada kaybolmaz.
+</tr-TR>
+<vi>
+• Tìm kiếm tìm được cả tên và họ cùng lúc, theo thứ tự bất kỳ, bằng số hoặc chữ, và đưa liên hệ cần tìm lên cao hơn.
+• Phím quay số không còn bỏ lỡ lần nhấn khi ngón tay dừng lâu hay trượt nhẹ.
+• Trong nhật ký cuộc gọi, tên được in đậm vừa và nằm cùng độ cao ở mọi dòng.
+• «Xóa» và «Đã đọc» trong thông báo SMS hoạt động ngay trên bảng thông báo, «Xóa» cả trên màn hình khóa.
+• Lời nhắc gọi lại đặt từ thông báo hiện trong nhật ký và không mất sau khi khởi động lại.
+</vi>
+<zh-CN>
+• 搜索可同时查找名和姓，顺序不限，用数字或字母均可，并把要找的联系人排得更靠前。
+• 手指稍作停留或轻微滑动时，拨号键不再漏按。
+• 通话记录中的姓名为半粗体，且每行高度一致。
+• 短信通知中的“删除”和“标为已读”直接在通知栏中生效，“删除”在锁屏上也能用。
+• 从通知设置的回电提醒会显示在通话记录中，重启后也不会丢失。
+</zh-CN>
