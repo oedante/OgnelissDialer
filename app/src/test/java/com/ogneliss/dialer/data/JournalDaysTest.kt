@@ -74,4 +74,60 @@ class JournalDaysTest {
         assertEquals(morning, evening)
         assertEquals(true, nextDay > evening)
     }
+
+    // ── Группы SMS среди звонков (2.11.3, interleave) ─────────────────────────
+
+    private fun days(vararg times: Long): List<Pair<Long, List<Long>>> =
+        times.toList().groupBy { JournalDays.dayStart(it, now, zone) }.toList().sortedByDescending { it.first }
+
+    private fun interleave(rows: List<Pair<Long, List<Long>>>, extra: List<String>, times: Map<String, Long>) =
+        JournalDays.interleave(rows, extra, { it }, { times.getValue(it) }, now, zone)
+
+    @Test
+    fun `группа встаёт в свой день по времени`() {
+        val call18 = at(2026, 10, 31, 18)
+        val call10 = at(2026, 10, 31, 10)
+        val times = mapOf("семья" to at(2026, 10, 31, 12))
+        val result = interleave(days(call18, call10), listOf("семья"), times)
+        assertEquals(1, result.size)
+        assertEquals(listOf<Any>(call18, "семья", call10), result[0].second)
+    }
+
+    @Test
+    fun `день только с группой — свой, между днями звонков`() {
+        val today = at(2026, 10, 31, 9)
+        val older = at(2026, 10, 28, 9)
+        val times = mapOf("работа" to at(2026, 10, 30, 15))
+        val result = interleave(days(today, older), listOf("работа"), times)
+        assertEquals(
+            listOf(
+                JournalDays.dayStart(today, now, zone),
+                JournalDays.dayStart(times.getValue("работа"), now, zone),
+                JournalDays.dayStart(older, now, zone)
+            ),
+            result.map { it.first }
+        )
+        assertEquals(listOf<Any>("работа"), result[1].second)
+    }
+
+    @Test
+    fun `группы одного дня — от новой к старой, новее всех — первой`() {
+        val call = at(2026, 10, 31, 12)
+        val times = mapOf("а" to at(2026, 10, 31, 8), "б" to at(2026, 10, 31, 20), "в" to at(2026, 10, 31, 10))
+        val result = interleave(days(call), listOf("а", "б", "в"), times)
+        assertEquals(listOf<Any>("б", call, "в", "а"), result.single().second)
+    }
+
+    @Test
+    fun `при равном времени звонок выше группы`() {
+        val call = at(2026, 10, 31, 12)
+        val result = interleave(days(call), listOf("г"), mapOf("г" to call))
+        assertEquals(listOf<Any>(call, "г"), result.single().second)
+    }
+
+    @Test
+    fun `без групп — те же дни`() {
+        val rows = days(at(2026, 10, 31, 12))
+        assertEquals(true, JournalDays.interleave(rows, emptyList<String>(), { it }, { 0L }, now, zone) === rows)
+    }
 }

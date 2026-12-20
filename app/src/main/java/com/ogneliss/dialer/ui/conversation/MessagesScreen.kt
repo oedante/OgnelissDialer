@@ -1028,12 +1028,7 @@ internal fun ThreadRow(
     /** Кто прислал последнее (группа, 2.10.4): строка «Имя: текст». */
     sender: String? = null,
     /** Строка вместо последнего сообщения: у группы без переписок — участники. */
-    emptyLine: String? = null,
-    /**
-     * Дата, если не сегодня, и без закрепления (2.11.2): строка группы в журнале стоит
-     * вне заголовков дней — одно время читалось бы как сегодняшнее.
-     */
-    fullDate: Boolean = false
+    emptyLine: String? = null
 ) {
     val context = LocalContext.current
     val unread = thread.unread > 0
@@ -1057,9 +1052,9 @@ internal fun ThreadRow(
      * день уже в заголовке, и «7 нояб. 2026 г.» под «СЕГОДНЯ» повторял его.
      * У закреплённых заголовка дня нет — сегодня время, раньше дата.
      */
-    val time = remember(thread.last.date, pinned, fullDate) {
+    val time = remember(thread.last.date, pinned) {
         val date = thread.last.date
-        if (!(pinned || fullDate) || DateUtils.isToday(date)) DateUtils.formatDateTime(context, date, DateUtils.FORMAT_SHOW_TIME)
+        if (!pinned || DateUtils.isToday(date)) DateUtils.formatDateTime(context, date, DateUtils.FORMAT_SHOW_TIME)
         else DateUtils.formatDateTime(
             context, date,
             DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR

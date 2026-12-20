@@ -1,0 +1,108 @@
+<ru-RU>
+• Группы SMS в журнале-мессенджере — по времени последнего сообщения, среди звонков своего дня, как в SMS.
+• При выборе звонков группы остаются на месте.
+</ru-RU>
+<ar>
+• تظهر مجموعات الرسائل في سجل المكالمات بنمط المراسلة حسب وقت آخر رسالة، بين مكالمات يومها، كما في الرسائل.
+• عند تحديد المكالمات تبقى المجموعات في مكانها.
+</ar>
+<cs-CZ>
+• Skupiny SMS v protokolu ve stylu chatu jsou řazeny podle času poslední zprávy mezi hovory daného dne, stejně jako v SMS.
+• Při výběru hovorů zůstávají skupiny na svém místě.
+</cs-CZ>
+<da-DK>
+• SMS-grupper i opkaldsloggen i chatstil vises efter tidspunktet for seneste besked, blandt dagens opkald, ligesom i SMS.
+• Når du vælger opkald, bliver grupperne på deres plads.
+</da-DK>
+<de-DE>
+• SMS-Gruppen im Anrufprotokoll im Chat-Stil erscheinen nach der Zeit der letzten Nachricht zwischen den Anrufen ihres Tages, wie in SMS.
+• Beim Auswählen von Anrufen bleiben die Gruppen an ihrem Platz.
+</de-DE>
+<en-US>
+• SMS groups in the messenger-style call log are now sorted by their last message time, among the calls of that day, just like in SMS.
+• Groups stay in place while you select calls.
+</en-US>
+<es-ES>
+• Los grupos de SMS en el registro de llamadas estilo chat se ordenan por la hora del último mensaje, entre las llamadas de su día, como en SMS.
+• Al seleccionar llamadas, los grupos se quedan en su sitio.
+</es-ES>
+<fi-FI>
+• Puhelulokin chat-näkymässä tekstiviestiryhmät näkyvät viimeisimmän viestin ajan mukaan päivän puhelujen joukossa, kuten viesteissä.
+• Kun valitset puheluita, ryhmät pysyvät paikallaan.
+</fi-FI>
+<fr-FR>
+• Les groupes SMS du journal façon messagerie sont triés selon l'heure du dernier message, parmi les appels du jour, comme dans SMS.
+• Lors de la sélection d'appels, les groupes restent en place.
+</fr-FR>
+<hi-IN>
+• मैसेंजर-शैली कॉल लॉग में SMS समूह अब आखिरी संदेश के समय के अनुसार, उस दिन की कॉल के बीच दिखते हैं, जैसे SMS में।
+• कॉल चुनते समय समूह अपनी जगह पर रहते हैं।
+</hi-IN>
+<hu-HU>
+• A csevegő stílusú hívásnaplóban az SMS-csoportok az utolsó üzenet ideje szerint, az adott nap hívásai között jelennek meg, mint az SMS-ben.
+• Hívások kijelölésekor a csoportok a helyükön maradnak.
+</hu-HU>
+<id>
+• Grup SMS di log panggilan gaya pesan kini diurutkan menurut waktu pesan terakhir, di antara panggilan hari itu, seperti di SMS.
+• Saat memilih panggilan, grup tetap di tempatnya.
+</id>
+<it-IT>
+• I gruppi SMS nel registro chiamate in stile chat sono ordinati per ora dell'ultimo messaggio, tra le chiamate del giorno, come negli SMS.
+• Durante la selezione delle chiamate i gruppi restano al loro posto.
+</it-IT>
+<iw-IL>
+• קבוצות SMS ביומן השיחות בסגנון צ'אט מוצגות לפי זמן ההודעה האחרונה, בין שיחות אותו יום, כמו ב-SMS.
+• בעת בחירת שיחות הקבוצות נשארות במקומן.
+</iw-IL>
+<ja-JP>
+• チャット風の通話履歴で、SMSグループが最後のメッセージの時刻順に、その日の通話の間に表示されるようになりました（SMSと同じ）。
+• 通話を選択している間、グループは移動しません。
+</ja-JP>
+<ko-KR>
+• 메신저형 통화 기록에서 SMS 그룹이 마지막 메시지 시간순으로 그날의 통화 사이에 표시됩니다(SMS와 동일).
+• 통화를 선택하는 동안 그룹은 제자리에 있습니다.
+</ko-KR>
+<nl-NL>
+• Sms-groepen in het gesprekslogboek in chatstijl staan nu op tijd van het laatste bericht, tussen de gesprekken van die dag, net als in sms.
+• Bij het selecteren van gesprekken blijven groepen op hun plek.
+</nl-NL>
+<no-NO>
+• SMS-grupper i samtaleloggen i chatstil vises etter tidspunktet for siste melding, blant dagens anrop, som i SMS.
+• Når du velger anrop, blir gruppene stående på plass.
+</no-NO>
+<pl-PL>
+• Grupy SMS w rejestrze połączeń w stylu czatu są układane według czasu ostatniej wiadomości, wśród połączeń danego dnia, jak w SMS.
+• Podczas zaznaczania połączeń grupy zostają na swoim miejscu.
+</pl-PL>
+<pt-BR>
+• Os grupos de SMS no registro de chamadas estilo chat agora seguem o horário da última mensagem, entre as chamadas do dia, como no SMS.
+• Ao selecionar chamadas, os grupos ficam no lugar.
+</pt-BR>
+<ro>
+• Grupurile SMS din jurnalul de apeluri în stil chat sunt ordonate după ora ultimului mesaj, printre apelurile zilei, ca în SMS.
+• La selectarea apelurilor, grupurile rămân pe loc.
+</ro>
+<sk>
+• Skupiny SMS v denníku hovorov v štýle chatu sú zoradené podľa času poslednej správy medzi hovormi daného dňa, rovnako ako v SMS.
+• Pri výbere hovorov zostávajú skupiny na svojom mieste.
+</sk>
+<sv-SE>
+• SMS-grupper i samtalsloggen i chattstil visas efter tiden för senaste meddelandet, bland dagens samtal, precis som i SMS.
+• När du markerar samtal stannar grupperna kvar på sin plats.
+</sv-SE>
+<th>
+• กลุ่ม SMS ในบันทึกการโทรแบบแชทจะเรียงตามเวลาของข้อความล่าสุด แทรกอยู่ระหว่างสายของวันนั้น เหมือนใน SMS
+• ขณะเลือกสาย กลุ่มจะอยู่กับที่
+</th>
+<tr-TR>
+• Sohbet tarzı arama kaydında SMS grupları artık son mesaj saatine göre, o günün aramaları arasında gösterilir; SMS'teki gibi.
+• Aramaları seçerken gruplar yerinde kalır.
+</tr-TR>
+<vi>
+• Nhóm SMS trong nhật ký cuộc gọi kiểu trò chuyện giờ được sắp theo thời gian tin nhắn cuối, xen giữa các cuộc gọi trong ngày, giống như SMS.
+• Khi chọn cuộc gọi, các nhóm vẫn giữ nguyên vị trí.
+</vi>
+<zh-CN>
+• 聊天式通话记录中的短信群组现按最后一条消息的时间排列，与当天的通话穿插显示，与短信列表一致。
+• 选择通话时，群组保持原位。
+</zh-CN>
