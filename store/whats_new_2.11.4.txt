@@ -1,0 +1,108 @@
+<ru-RU>
+• Закреплённые группы SMS в журнале-мессенджере — в «Закреплённых», как в SMS; остальные — по времени.
+• Долгое нажатие на группу в журнале — закрепить, скрыть, изменить или удалить.
+</ru-RU>
+<ar>
+• المجموعات المثبتة في سجل المكالمات بنمط المراسلة تظهر في «المثبتة» كما في الرسائل؛ والباقي حسب الوقت.
+• اضغط مطولًا على مجموعة في السجل لتثبيتها أو إخفائها أو تعديلها أو حذفها.
+</ar>
+<cs-CZ>
+• Připnuté skupiny SMS v protokolu ve stylu chatu jsou v sekci Připnuté, stejně jako v SMS; ostatní podle času.
+• Dlouhým stiskem skupiny v protokolu ji připnete, skryjete, upravíte nebo smažete.
+</cs-CZ>
+<da-DK>
+• Fastgjorte SMS-grupper i opkaldsloggen i chatstil vises under Fastgjorte, ligesom i SMS; resten efter tid.
+• Tryk længe på en gruppe i loggen for at fastgøre, skjule, redigere eller slette den.
+</da-DK>
+<de-DE>
+• Angeheftete SMS-Gruppen im Anrufprotokoll im Chat-Stil stehen unter „Angeheftet“, wie in SMS; die übrigen nach Zeit.
+• Langes Tippen auf eine Gruppe im Protokoll: anheften, ausblenden, bearbeiten oder löschen.
+</de-DE>
+<en-US>
+• Pinned SMS groups in the messenger-style call log now appear under Pinned, just like in SMS; the rest stay sorted by time.
+• Long-press a group in the call log to pin, hide, edit or delete it.
+</en-US>
+<es-ES>
+• Los grupos de SMS fijados en el registro estilo chat aparecen en Fijados, como en SMS; el resto, por hora.
+• Mantén pulsado un grupo en el registro para fijarlo, ocultarlo, editarlo o eliminarlo.
+</es-ES>
+<fi-FI>
+• Kiinnitetyt tekstiviestiryhmät näkyvät puhelulokin chat-näkymässä Kiinnitetyt-osiossa kuten viesteissä; muut ajan mukaan.
+• Pitkä painallus ryhmään lokissa: kiinnitä, piilota, muokkaa tai poista.
+</fi-FI>
+<fr-FR>
+• Les groupes SMS épinglés du journal façon messagerie sont dans « Épinglés », comme dans SMS ; les autres par heure.
+• Appui long sur un groupe du journal : épingler, masquer, modifier ou supprimer.
+</fr-FR>
+<hi-IN>
+• मैसेंजर-शैली कॉल लॉग में पिन किए गए SMS समूह अब «पिन किए गए» में दिखते हैं, जैसे SMS में; बाकी समय के अनुसार।
+• लॉग में समूह को देर तक दबाकर पिन करें, छिपाएँ, बदलें या हटाएँ।
+</hi-IN>
+<hu-HU>
+• A csevegő stílusú hívásnaplóban a rögzített SMS-csoportok a Rögzítettek között vannak, mint az SMS-ben; a többi idő szerint.
+• Hosszan nyomva egy csoportot a naplóban: rögzítés, elrejtés, szerkesztés vagy törlés.
+</hu-HU>
+<id>
+• Grup SMS yang disematkan di log panggilan gaya pesan kini ada di Disematkan, seperti di SMS; sisanya menurut waktu.
+• Tekan lama grup di log untuk menyematkan, menyembunyikan, mengedit, atau menghapusnya.
+</id>
+<it-IT>
+• I gruppi SMS fissati nel registro in stile chat sono in «Fissati», come negli SMS; gli altri per ora.
+• Tieni premuto un gruppo nel registro per fissarlo, nasconderlo, modificarlo o eliminarlo.
+</it-IT>
+<iw-IL>
+• קבוצות SMS מוצמדות ביומן בסגנון צ'אט מופיעות ב«מוצמדים», כמו ב-SMS; השאר לפי זמן.
+• לחיצה ארוכה על קבוצה ביומן: הצמדה, הסתרה, עריכה או מחיקה.
+</iw-IL>
+<ja-JP>
+• チャット風の通話履歴で、固定したSMSグループが「固定」に表示されるようになりました（SMSと同じ）。その他は時刻順です。
+• 履歴でグループを長押しすると、固定・非表示・編集・削除ができます。
+</ja-JP>
+<ko-KR>
+• 메신저형 통화 기록에서 고정한 SMS 그룹이 SMS처럼 '고정됨'에 표시됩니다. 나머지는 시간순입니다.
+• 기록에서 그룹을 길게 누르면 고정, 숨기기, 편집, 삭제를 할 수 있습니다.
+</ko-KR>
+<nl-NL>
+• Vastgezette sms-groepen in het gesprekslogboek in chatstijl staan nu bij Vastgezet, net als in sms; de rest op tijd.
+• Houd een groep in het logboek ingedrukt om vast te zetten, te verbergen, te bewerken of te verwijderen.
+</nl-NL>
+<no-NO>
+• Festede SMS-grupper i samtaleloggen i chatstil vises under Festet, som i SMS; resten etter tid.
+• Trykk lenge på en gruppe i loggen for å feste, skjule, redigere eller slette den.
+</no-NO>
+<pl-PL>
+• Przypięte grupy SMS w rejestrze w stylu czatu są w sekcji Przypięte, jak w SMS; pozostałe według czasu.
+• Przytrzymaj grupę w rejestrze, aby ją przypiąć, ukryć, edytować lub usunąć.
+</pl-PL>
+<pt-BR>
+• Os grupos de SMS fixados no registro estilo chat agora ficam em Fixados, como no SMS; os demais por horário.
+• Toque e segure um grupo no registro para fixar, ocultar, editar ou excluir.
+</pt-BR>
+<ro>
+• Grupurile SMS fixate din jurnalul în stil chat apar la Fixate, ca în SMS; celelalte după oră.
+• Apăsați lung pe un grup din jurnal pentru a-l fixa, ascunde, edita sau șterge.
+</ro>
+<sk>
+• Pripnuté skupiny SMS v denníku v štýle chatu sú v sekcii Pripnuté, rovnako ako v SMS; ostatné podľa času.
+• Dlhým stlačením skupiny v denníku ju pripnete, skryjete, upravíte alebo odstránite.
+</sk>
+<sv-SE>
+• Fästa SMS-grupper i samtalsloggen i chattstil visas under Fästa, precis som i SMS; övriga efter tid.
+• Tryck länge på en grupp i loggen för att fästa, dölja, redigera eller ta bort den.
+</sv-SE>
+<th>
+• กลุ่ม SMS ที่ปักหมุดในบันทึกการโทรแบบแชทจะอยู่ในส่วน «ปักหมุด» เหมือนใน SMS ส่วนที่เหลือเรียงตามเวลา
+• กดค้างที่กลุ่มในบันทึกเพื่อปักหมุด ซ่อน แก้ไข หรือลบ
+</th>
+<tr-TR>
+• Sohbet tarzı arama kaydında sabitlenen SMS grupları artık SMS'teki gibi Sabitlenenler'de; diğerleri saate göre.
+• Kayıtta bir gruba uzun basarak sabitleyin, gizleyin, düzenleyin veya silin.
+</tr-TR>
+<vi>
+• Nhóm SMS đã ghim trong nhật ký cuộc gọi kiểu trò chuyện giờ nằm ở mục Đã ghim, giống như SMS; còn lại theo thời gian.
+• Nhấn giữ một nhóm trong nhật ký để ghim, ẩn, sửa hoặc xóa.
+</vi>
+<zh-CN>
+• 聊天式通话记录中已置顶的短信群组现显示在“已置顶”中，与短信列表一致；其余按时间排列。
+• 在通话记录中长按群组即可置顶、隐藏、编辑或删除。
+</zh-CN>
