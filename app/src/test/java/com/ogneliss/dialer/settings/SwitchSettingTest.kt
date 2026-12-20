@@ -71,7 +71,6 @@ class SwitchSettingTest {
         Triple("block_tagged", "block_tagged_spam", true),
         Triple("sms_delivery_reports", "sms_delivery_reports", false),
         Triple("sms_notifications_off", "sms_notifications_off", false),
-        Triple("sms_calls_in_thread", "sms_calls_in_thread", true),
         Triple("file_logging", "file_logging", true)
     )
 
@@ -99,8 +98,9 @@ class SwitchSettingTest {
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);
-        // «Пропущенные — жирным» — по решению автора (2.10.9)
-        listOf("merge_calls", "call_log_missed_bold").forEach { assertEquals(it, null, SwitchSetting.of(it)) }
+        // «Пропущенные — жирным» — по решению автора (2.10.9); «Звонки в переписке» — звонки
+        // в беседе всегда (2.11.0)
+        listOf("merge_calls", "call_log_missed_bold", "sms_calls_in_thread").forEach { assertEquals(it, null, SwitchSetting.of(it)) }
         assertEquals(was.size + 1 + added.size, SwitchSetting.entries.size)
     }
 

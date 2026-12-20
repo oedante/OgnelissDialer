@@ -1015,8 +1015,6 @@
     <string name="undo_send_3">3 секунды</string>
     <string name="undo_send_5">5 секунд</string>
     <string name="undo_send_10">10 секунд</string>
-    <string name="settings_sms_calls_in_thread">Звонки в переписке</string>
-    <string name="settings_sms_calls_in_thread_text">Звонки с собеседником между сообщениями, с номером SIM</string>
     <string name="settings_sms_otp_cleanup">Автоудаление кодов</string>
     <string name="settings_sms_otp_cleanup_text">Входящие с кодом удаляются через выбранное время</string>
     <string name="otp_cleanup_off">Не удалять</string>
@@ -1157,10 +1155,6 @@
     <string name="menu_tools_edit">Настроить инструменты</string>
     <string name="menu_tools_summary">Что показывать в «Меню» и в каком порядке</string>
     <string name="menu_tool_off_panel">Нет на нижней панели</string>
-    <string name="panel_side_title">Разделы</string>
-    <string name="panel_side_bottom">Внизу</string>
-    <string name="panel_side_right">Справа (проба)</string>
-    <string name="panel_side_right_text">Колонка у правого края вместо нижней панели: разделы сверху вниз, кнопка действия — внизу, «Меню» — в шапке</string>
     <string name="imei_title">IMEI</string>
     <string name="imei_sim">SIM %1$d</string>
     <string name="imei_unavailable">IMEI Android показывает только системной звонилке и приложению SMS по умолчанию. Его можно посмотреть в настройках телефона: «О телефоне».</string>
@@ -1190,7 +1184,7 @@
     <string name="spam_sim_scope_sim1">Только SIM 1</string>
     <string name="spam_sim_scope_sim2">Только SIM 2</string>
     <string name="rail_items_title">Колонка справа</string>
-    <string name="rail_items_summary">Порядок и показ: первый — у кнопки действия</string>
+    <string name="rail_items_summary">Лёжа и на планшете. Порядок и показ: первый — у кнопки действия</string>
     <string name="rail_items_near_action">У кнопки действия</string>
     <string name="call_ambient_abstract">Абстракция</string>
     <string name="call_ambient_sunset">Закат</string>

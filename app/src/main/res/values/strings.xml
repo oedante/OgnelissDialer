@@ -1036,8 +1036,6 @@
     <string name="undo_send_3">3 seconds</string>
     <string name="undo_send_5">5 seconds</string>
     <string name="undo_send_10">10 seconds</string>
-    <string name="settings_sms_calls_in_thread">Calls in conversation</string>
-    <string name="settings_sms_calls_in_thread_text">Calls with this person between messages, with the SIM</string>
     <string name="settings_sms_otp_cleanup">Delete codes automatically</string>
     <string name="settings_sms_otp_cleanup_text">Incoming messages with a code are deleted after the chosen time</string>
     <string name="otp_cleanup_off">Don’t delete</string>
@@ -1178,10 +1176,6 @@
     <string name="menu_tools_edit">Set up tools</string>
     <string name="menu_tools_summary">What the Menu shows and in what order</string>
     <string name="menu_tool_off_panel">Not on the bottom bar</string>
-    <string name="panel_side_title">Sections</string>
-    <string name="panel_side_bottom">At the bottom</string>
-    <string name="panel_side_right">On the right (trial)</string>
-    <string name="panel_side_right_text">A column at the right edge instead of the bottom bar: sections from top to bottom, the action button at the bottom, the Menu at the top</string>
     <string name="imei_title">IMEI</string>
     <string name="imei_sim">SIM %1$d</string>
     <string name="imei_unavailable">Android gives the IMEI only to the system phone app and to the default SMS app. You can see it in the phone settings: About phone.</string>
@@ -1211,7 +1205,7 @@
     <string name="spam_sim_scope_sim1">SIM 1 only</string>
     <string name="spam_sim_scope_sim2">SIM 2 only</string>
     <string name="rail_items_title">Right column</string>
-    <string name="rail_items_summary">Order and visibility: the first is next to the action button</string>
+    <string name="rail_items_summary">In landscape and on tablets. Order and visibility: the first is next to the action button</string>
     <string name="rail_items_near_action">Next to the action button</string>
     <string name="call_ambient_abstract">Abstract</string>
     <string name="call_ambient_sunset">Sunset</string>

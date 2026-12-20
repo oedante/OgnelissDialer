@@ -143,10 +143,13 @@ fun ScreenTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     tone: PageTone = PageTone.LIST,
     /** Свои цвета — только шапке поверх обложки карточки (прозрачная, белые значки). */
-    colors: TopAppBarColors? = null
+    colors: TopAppBarColors? = null,
+    /** Отступы от системных панелей; в шторке (панель «Сведения», 2.11.0) — без них. */
+    windowInsets: androidx.compose.foundation.layout.WindowInsets = TopAppBarDefaults.windowInsets
 ) {
     TopAppBar(
         modifier = modifier,
+        windowInsets = windowInsets,
         // Отступ заголовка — как в почте (FlowUi.topBarTitleInset, 1.8.4)
         title = {
             Box(Modifier.padding(start = if (showBack) FlowUi.topBarTitleInset else 0.dp)) {

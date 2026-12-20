@@ -192,8 +192,7 @@ enum class SwitchSetting(
         "sms_notifications_off", { false },
         mirror = { c, v -> SmsSettings.put(c, SmsSettings.KEY_NOTIFICATIONS_OFF, v) }
     ),
-    /** Звонки в ленте переписки (2.2.0). */
-    SMS_CALLS_IN_THREAD("sms_calls_in_thread", { true }),
+    // «Звонки в переписке» (2.2.0) убраны в 2.11.0: в беседе звонки — всегда (docs/CONVERSATION_CONCEPT.md)
 
     // ── Обслуживание ────────────────────────────────────────────────────────
     FILE_LOGGING("file_logging", { true });

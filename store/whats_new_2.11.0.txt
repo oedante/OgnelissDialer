@@ -1,0 +1,162 @@
+<ru-RU>
+• Журнал стал мессенджером: касание звонка, контакта или результата поиска открывает беседу — звонки и SMS человека одной лентой.
+• Сверху — имя, номер и оператор; касание открывает сведения панелью снизу.
+• Внизу — зелёная трубка: звонок на выбранный номер с выбранной SIM, а с текстом — «Отправить».
+• Убран вариант оформления «Разделы справа».
+</ru-RU>
+<ar>
+• أصبح السجل تطبيق مراسلة: النقر على مكالمة أو جهة اتصال أو نتيجة بحث يفتح محادثة تضم مكالمات الشخص ورسائله القصيرة في شريط واحد.
+• في الأعلى: الاسم والرقم والمشغّل؛ النقر يفتح التفاصيل في لوحة سفلية.
+• في الأسفل: زر اتصال أخضر للرقم وشريحة SIM المختارين، ومع النص يصبح «إرسال».
+• أُزيل خيار التصميم «الأقسام على اليمين».
+</ar>
+<cs-CZ>
+• Výpis hovorů je teď messenger: klepnutí na hovor, kontakt nebo výsledek hledání otevře konverzaci – hovory a SMS s danou osobou v jednom proudu.
+• Nahoře jméno, číslo a operátor; klepnutím se otevřou podrobnosti v dolním panelu.
+• Dole zelené sluchátko: hovor na zvolené číslo ze zvolené SIM, s textem se z něj stane Odeslat.
+• Odstraněna možnost vzhledu „Sekce vpravo“.
+</cs-CZ>
+<da-DK>
+• Opkaldsloggen er nu en messenger: tryk på et opkald, en kontakt eller et søgeresultat åbner en samtale med personens opkald og sms'er i ét forløb.
+• Øverst: navn, nummer og operatør; tryk for detaljer i et panel forneden.
+• Nederst: en grøn opkaldsknap til det valgte nummer og SIM; med tekst bliver den til Send.
+• Layoutvalget "Sektioner til højre" er fjernet.
+</da-DK>
+<de-DE>
+• Die Anrufliste ist jetzt ein Messenger: Ein Tipp auf Anruf, Kontakt oder Suchtreffer öffnet eine Unterhaltung mit allen Anrufen und SMS dieser Person in einem Verlauf.
+• Oben: Name, Nummer und Anbieter; ein Tipp zeigt Details in einem unteren Bereich.
+• Unten: grüne Anruftaste für die gewählte Nummer und SIM; mit Text wird sie zu „Senden“.
+• Die Layoutoption „Bereiche rechts“ wurde entfernt.
+</de-DE>
+<en-US>
+• The call log is now a messenger: tapping a call, contact or search result opens a conversation with all calls and SMS with that person in one feed.
+• At the top: name, number and carrier; tap it for details in a bottom panel.
+• At the bottom: a green call button for the chosen number and SIM; with text it becomes Send.
+• The "Sections on the right" layout option is removed.
+</en-US>
+<es-ES>
+• El registro ahora es un mensajero: al tocar una llamada, un contacto o un resultado de búsqueda se abre una conversación con las llamadas y SMS de esa persona en un solo hilo.
+• Arriba: nombre, número y operador; al tocarlo, los detalles aparecen en un panel inferior.
+• Abajo: botón verde de llamada al número y SIM elegidos; con texto se convierte en Enviar.
+• Se eliminó la opción de diseño «Secciones a la derecha».
+</es-ES>
+<fi-FI>
+• Puheluloki on nyt viestisovellus: puhelun, yhteystiedon tai hakutuloksen napautus avaa keskustelun, jossa henkilön puhelut ja tekstiviestit ovat samassa ketjussa.
+• Ylhäällä nimi, numero ja operaattori; napautus avaa tiedot alapaneeliin.
+• Alhaalla vihreä soittopainike valitulle numerolle ja SIM-kortille; tekstin kanssa siitä tulee Lähetä.
+• Asetteluvaihtoehto ”Osiot oikealla” on poistettu.
+</fi-FI>
+<fr-FR>
+• Le journal devient une messagerie : toucher un appel, un contact ou un résultat de recherche ouvre une conversation avec les appels et SMS de la personne dans un seul fil.
+• En haut : nom, numéro et opérateur ; un toucher affiche les détails dans un panneau en bas.
+• En bas : bouton d'appel vert vers le numéro et la SIM choisis ; avec du texte, il devient Envoyer.
+• L'option de mise en page « Sections à droite » est supprimée.
+</fr-FR>
+<hi-IN>
+• कॉल लॉग अब मैसेंजर जैसा है: किसी कॉल, संपर्क या खोज परिणाम पर टैप करने से बातचीत खुलती है — उस व्यक्ति की कॉल और SMS एक ही सूची में।
+• ऊपर: नाम, नंबर और ऑपरेटर; टैप करने पर विवरण नीचे के पैनल में खुलता है।
+• नीचे: चुने गए नंबर और SIM के लिए हरा कॉल बटन; टेक्स्ट होने पर यह "भेजें" बन जाता है।
+• "दाईं ओर अनुभाग" लेआउट विकल्प हटा दिया गया है।
+</hi-IN>
+<hu-HU>
+• A hívásnapló mostantól üzenetküldő: egy hívásra, névjegyre vagy keresési találatra koppintva megnyílik a beszélgetés, a személy hívásaival és SMS-eivel egy folyamban.
+• Felül név, szám és szolgáltató; koppintásra a részletek alsó panelen nyílnak meg.
+• Alul zöld hívásgomb a kiválasztott számra és SIM-re; szöveggel Küldés gombbá válik.
+• Megszűnt a „Szakaszok jobbra” elrendezési lehetőség.
+</hu-HU>
+<id>
+• Log panggilan kini seperti messenger: ketuk panggilan, kontak, atau hasil pencarian untuk membuka percakapan berisi panggilan dan SMS orang itu dalam satu alur.
+• Di atas: nama, nomor, dan operator; ketuk untuk detail di panel bawah.
+• Di bawah: tombol panggil hijau ke nomor dan SIM pilihan; jika ada teks, menjadi Kirim.
+• Opsi tata letak "Bagian di kanan" dihapus.
+</id>
+<it-IT>
+• Il registro ora è un messenger: toccando una chiamata, un contatto o un risultato di ricerca si apre una conversazione con chiamate e SMS della persona in un unico flusso.
+• In alto: nome, numero e operatore; toccando si aprono i dettagli in un pannello in basso.
+• In basso: pulsante verde di chiamata al numero e alla SIM scelti; con del testo diventa Invia.
+• Rimossa l'opzione di layout «Sezioni a destra».
+</it-IT>
+<iw-IL>
+• יומן השיחות הוא עכשיו מסנג'ר: הקשה על שיחה, איש קשר או תוצאת חיפוש פותחת שיחה עם כל השיחות וה-SMS של האדם ברצף אחד.
+• למעלה: שם, מספר ומפעיל; הקשה פותחת פרטים בחלונית תחתונה.
+• למטה: כפתור חיוג ירוק למספר ול-SIM שנבחרו; כשיש טקסט הוא הופך ל"שליחה".
+• אפשרות הפריסה "מקטעים בצד ימין" הוסרה.
+</iw-IL>
+<ja-JP>
+• 履歴がメッセンジャーになりました。通話・連絡先・検索結果をタップすると、その人との通話とSMSが1つの流れで並ぶ会話が開きます。
+• 上部に名前・番号・通信事業者。タップすると下部パネルに詳細を表示。
+• 下部に緑の発信ボタン。選んだ番号とSIMで発信し、文字を入力すると「送信」に変わります。
+• レイアウトオプション「右側にセクション」を削除しました。
+</ja-JP>
+<ko-KR>
+• 통화 기록이 메신저처럼 바뀌었습니다. 통화, 연락처, 검색 결과를 탭하면 그 사람과의 통화와 SMS가 한 흐름으로 보이는 대화가 열립니다.
+• 위쪽: 이름, 번호, 통신사. 탭하면 아래 패널에 상세 정보가 열립니다.
+• 아래쪽: 선택한 번호와 SIM으로 거는 녹색 통화 버튼. 텍스트를 입력하면 '보내기'로 바뀝니다.
+• '오른쪽 섹션' 레이아웃 옵션을 삭제했습니다.
+</ko-KR>
+<nl-NL>
+• De oproeplijst is nu een messenger: tik op een oproep, contact of zoekresultaat en een gesprek opent met alle oproepen en sms'jes van die persoon in één tijdlijn.
+• Bovenaan: naam, nummer en provider; tik voor details in een paneel onderaan.
+• Onderaan: een groene belknop voor het gekozen nummer en de simkaart; met tekst wordt het Verzenden.
+• De indelingsoptie 'Secties rechts' is verwijderd.
+</nl-NL>
+<no-NO>
+• Anropsloggen er nå en messenger: trykk på et anrop, en kontakt eller et søkeresultat for å åpne en samtale med personens anrop og SMS i én tråd.
+• Øverst: navn, nummer og operatør; trykk for detaljer i et panel nederst.
+• Nederst: en grønn ringeknapp til valgt nummer og SIM; med tekst blir den Send.
+• Oppsettvalget «Seksjoner til høyre» er fjernet.
+</no-NO>
+<pl-PL>
+• Rejestr połączeń działa teraz jak komunikator: dotknięcie połączenia, kontaktu lub wyniku wyszukiwania otwiera rozmowę z połączeniami i SMS-ami tej osoby w jednym wątku.
+• U góry: imię, numer i operator; dotknięcie pokazuje szczegóły w dolnym panelu.
+• Na dole: zielony przycisk połączenia na wybrany numer i kartę SIM; z tekstem zmienia się w Wyślij.
+• Usunięto opcję układu „Sekcje po prawej”.
+</pl-PL>
+<pt-BR>
+• O registro agora é um mensageiro: tocar em uma chamada, contato ou resultado de busca abre uma conversa com as chamadas e SMS da pessoa em um só fluxo.
+• No topo: nome, número e operadora; toque para ver os detalhes em um painel inferior.
+• Embaixo: botão verde de ligar para o número e o SIM escolhidos; com texto, ele vira Enviar.
+• A opção de layout "Seções à direita" foi removida.
+</pt-BR>
+<ro>
+• Jurnalul de apeluri e acum un messenger: atingerea unui apel, contact sau rezultat de căutare deschide o conversație cu apelurile și SMS-urile persoanei într-un singur fir.
+• Sus: nume, număr și operator; o atingere afișează detaliile într-un panou de jos.
+• Jos: buton verde de apel către numărul și SIM-ul alese; cu text devine Trimite.
+• A fost eliminată opțiunea de aspect „Secțiuni în dreapta”.
+</ro>
+<sk>
+• Denník hovorov je teraz messenger: ťuknutie na hovor, kontakt alebo výsledok hľadania otvorí konverzáciu s hovormi a SMS danej osoby v jednom prúde.
+• Hore meno, číslo a operátor; ťuknutím sa otvoria podrobnosti v dolnom paneli.
+• Dole zelené slúchadlo: hovor na zvolené číslo zo zvolenej SIM, s textom sa zmení na Odoslať.
+• Odstránená možnosť rozloženia „Sekcie vpravo“.
+</sk>
+<sv-SE>
+• Samtalsloggen är nu en messenger: tryck på ett samtal, en kontakt eller ett sökresultat för att öppna en konversation med personens samtal och sms i ett flöde.
+• Överst: namn, nummer och operatör; tryck för detaljer i en panel längst ner.
+• Längst ner: en grön samtalsknapp till valt nummer och SIM; med text blir den Skicka.
+• Layoutalternativet ”Sektioner till höger” har tagits bort.
+</sv-SE>
+<th>
+• บันทึกการโทรกลายเป็นแอปแชตแล้ว: แตะสาย รายชื่อ หรือผลการค้นหาเพื่อเปิดบทสนทนาที่รวมสายและ SMS ของบุคคลนั้นไว้ในฟีดเดียว
+• ด้านบน: ชื่อ หมายเลข และผู้ให้บริการ แตะเพื่อดูรายละเอียดในแผงด้านล่าง
+• ด้านล่าง: ปุ่มโทรสีเขียวไปยังหมายเลขและซิมที่เลือก เมื่อมีข้อความจะเปลี่ยนเป็น "ส่ง"
+• นำตัวเลือกเลย์เอาต์ "ส่วนต่างๆ ทางขวา" ออกแล้ว
+</th>
+<tr-TR>
+• Arama kaydı artık bir mesajlaşma uygulaması: bir aramaya, kişiye veya arama sonucuna dokunmak, o kişinin aramalarını ve SMS'lerini tek akışta gösteren bir sohbet açar.
+• Üstte: ad, numara ve operatör; dokununca ayrıntılar alt panelde açılır.
+• Altta: seçilen numara ve SIM için yeşil arama düğmesi; metin yazınca Gönder olur.
+• "Sağda bölümler" düzen seçeneği kaldırıldı.
+</tr-TR>
+<vi>
+• Nhật ký cuộc gọi giờ như ứng dụng nhắn tin: chạm vào cuộc gọi, liên hệ hoặc kết quả tìm kiếm để mở cuộc trò chuyện gồm cuộc gọi và SMS của người đó trong một dòng.
+• Phía trên: tên, số và nhà mạng; chạm để xem chi tiết trong bảng phía dưới.
+• Phía dưới: nút gọi màu xanh tới số và SIM đã chọn; khi có văn bản, nút thành Gửi.
+• Đã bỏ tùy chọn bố cục "Các mục ở bên phải".
+</vi>
+<zh-CN>
+• 通话记录变成了聊天界面：点按通话、联系人或搜索结果即可打开对话，与此人的通话和短信显示在同一时间线中。
+• 顶部：姓名、号码和运营商；点按后在底部面板中显示详情。
+• 底部：绿色拨号按钮，用所选号码和 SIM 卡拨打；输入文字后变为“发送”。
+• 已移除“右侧分区”布局选项。
+</zh-CN>

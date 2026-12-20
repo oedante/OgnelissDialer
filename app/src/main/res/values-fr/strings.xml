@@ -1005,8 +1005,6 @@
     <string name="undo_send_3">3 secondes</string>
     <string name="undo_send_5">5 secondes</string>
     <string name="undo_send_10">10 secondes</string>
-    <string name="settings_sms_calls_in_thread">Appels dans la conversation</string>
-    <string name="settings_sms_calls_in_thread_text">Appels avec cette personne entre les messages, avec la SIM</string>
     <string name="settings_sms_otp_cleanup">Supprimer les codes automatiquement</string>
     <string name="settings_sms_otp_cleanup_text">Les messages avec un code sont supprimés après le délai choisi</string>
     <string name="otp_cleanup_off">Ne pas supprimer</string>
@@ -1147,10 +1145,6 @@
     <string name="menu_tools_edit">Configurer les outils</string>
     <string name="menu_tools_summary">Ce que le menu affiche et dans quel ordre</string>
     <string name="menu_tool_off_panel">Absent de la barre du bas</string>
-    <string name="panel_side_title">Sections</string>
-    <string name="panel_side_bottom">En bas</string>
-    <string name="panel_side_right">À droite (essai)</string>
-    <string name="panel_side_right_text">Une colonne au bord droit au lieu de la barre du bas : sections de haut en bas, bouton d’action en bas, menu en haut</string>
     <string name="imei_title">IMEI</string>
     <string name="imei_sim">SIM %1$d</string>
     <string name="imei_unavailable">Android ne donne l’IMEI qu’à l’application Téléphone du système et à l’application SMS par défaut. Vous le trouverez dans les réglages du téléphone : « À propos du téléphone ».</string>
@@ -1180,7 +1174,7 @@
     <string name="spam_sim_scope_sim1">SIM 1 seulement</string>
     <string name="spam_sim_scope_sim2">SIM 2 seulement</string>
     <string name="rail_items_title">Colonne de droite</string>
-    <string name="rail_items_summary">Ordre et affichage : le premier près du bouton d’action</string>
+    <string name="rail_items_summary">En paysage et sur tablette. Ordre et affichage : le premier près du bouton d’action</string>
     <string name="rail_items_near_action">Près du bouton d’action</string>
     <string name="call_ambient_abstract">Abstrait</string>
     <string name="call_ambient_sunset">Coucher de soleil</string>

@@ -67,11 +67,20 @@ private fun DetailPlaceholder() {
  * ── enabled ────────────────────────────────────────────────────────────────
  * false — всегда как на телефоне. Нужен контактам в режиме выбора:
  * там касание выбирает контакт, и правая панель стояла бы пустой.
+ *
+ * ── 2.11.0: БЕСЕДА ВМЕСТО КАРТОЧКИ (docs/CONVERSATION_CONCEPT.md) ───────────
+ * Автор: «диалер превратим в мессенджер». Касание строки журнала, контакта,
+ * результата поиска, заметки, напоминания открывает беседу с человеком —
+ * звонки и SMS одной лентой; карточка — панелью «Сведения» внутри беседы.
+ * Номер беседы по ключу — ConversationTarget. Карточкой, как раньше, —
+ * «Мой контакт», скрытый номер, контакт без номеров.
  */
 @Composable
 internal fun ListDetailHost(
     vm: DialerViewModel,
     nav: androidx.navigation.NavController,
+    /** Переход между разделами — «Переслать» и «Удалить переписку» из беседы (2.11.0). */
+    openSection: (com.ogneliss.dialer.ui.components.MainSection) -> Unit,
     enabled: Boolean = true,
     list: @Composable (openCard: (String) -> Unit) -> Unit
 ) {
@@ -85,8 +94,16 @@ internal fun ListDetailHost(
 
     val openCard: (String) -> Unit = { key ->
         if (listDetail) selectedKey = key
-        // Ключ кодируется: в нём бывают символы, недопустимые в маршруте
-        else nav.navigate("subscriber/" + android.net.Uri.encode(key))
+        else {
+            val number = com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
+            if (number != null) {
+                nav.navigate(
+                    com.ogneliss.dialer.ui.conversation.ConversationRequest(number, null, null, card = key).route()
+                )
+            }
+            // Ключ кодируется: в нём бывают символы, недопустимые в маршруте
+            else nav.navigate("subscriber/" + android.net.Uri.encode(key))
+        }
     }
 
     if (!listDetail) {
@@ -114,13 +131,28 @@ internal fun ListDetailHost(
                                     androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
                                 )
                             ) {
-                                SubscriberScreen(
-                                    groupKey = key,
-                                    vm = vm,
-                                    onOpenBlockLists = { nav.navigate("blocklists") },
-                                    onBack = { selectedKey = null },
-                                    showBack = false
-                                )
+                                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше
+                                val number = remember(key) {
+                                    com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
+                                }
+                                if (number != null) {
+                                    com.ogneliss.dialer.ui.navigation.ConversationPane(
+                                        dialer = vm,
+                                        nav = nav,
+                                        openSection = openSection,
+                                        card = key,
+                                        number = number,
+                                        onClose = { selectedKey = null }
+                                    )
+                                } else {
+                                    SubscriberScreen(
+                                        groupKey = key,
+                                        vm = vm,
+                                        onOpenBlockLists = { nav.navigate("blocklists") },
+                                        onBack = { selectedKey = null },
+                                        showBack = false
+                                    )
+                                }
                             }
                         }
                     }

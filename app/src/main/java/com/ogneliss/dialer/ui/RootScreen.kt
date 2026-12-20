@@ -411,7 +411,12 @@ fun RootScreen(
          * кнопок (ActionRail), у контактов и заметок — нижняя панель и поиск, списку оставалась
          * узкая полоса.
          */
-        val sideMode = settings.panelSide || railLayout.mode != LayoutMode.PHONE
+        /*
+         * 2.11.0 (автор: «уберём вариант оформления с боковым расположением панели»): телефон
+         * стоя — всегда нижняя панель, выбора «Разделы справа» больше нет. Колонка — только
+         * на широких окнах, как с 2.9.31.
+         */
+        val sideMode = railLayout.mode != LayoutMode.PHONE
         val sideRailState = remember { com.ogneliss.dialer.ui.components.SideRailState() }
         val currentSection: MainSection? = when {
             currentRoute.startsWith(MainSection.CONTACTS.route) ->

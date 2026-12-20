@@ -141,12 +141,32 @@ object MessageStore {
      */
     fun withNumbers(context: Context, numbers: Collection<String>, window: Int = 3000): List<Message> {
         if (!SmsRole.canRead(context) || numbers.isEmpty()) return emptyList()
-        fun key(n: String): String {
-            val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(n)
-            return com.ogneliss.dialer.data.CallLogGrouper.tailKey(e164) ?: e164.ifBlank { n.trim() }
-        }
-        val keys = numbers.map(::key).filter { it.isNotBlank() }.toSet()
-        return latest(context, window).filter { key(it.address) in keys }
+        val keys = numbers.map(::numberKey).filter { it.isNotBlank() }.toSet()
+        return latest(context, window).filter { numberKey(it.address) in keys }
+    }
+
+    /**
+     * Нити переписки с этими номерами — только существующие (2.11.0, беседа):
+     * по таблице нитей (все нити телефона, без окна последних сообщений), а если
+     * прошивка её не отдала — по последним сообщениям ([withNumbers]). Новых нитей
+     * не создаёт: беседа открывается из журнала и для номеров, которым не писали.
+     */
+    fun threadsWith(context: Context, numbers: Collection<String>): List<Long> {
+        if (!SmsRole.canRead(context) || numbers.isEmpty()) return emptyList()
+        val keys = numbers.map(::numberKey).filter { it.isNotBlank() }.toSet()
+        val summaries = threadSummaries(context)
+        val ids = if (summaries.isNotEmpty()) summaries.filter { numberKey(it.address) in keys }.map { it.threadId }
+        else withNumbers(context, numbers).map { it.threadId }
+        return ids.filter { it > 0 }.distinct()
+    }
+
+    /**
+     * Ключ номера для сравнения адресов: последние десять цифр E.164 («8 912…» и
+     * «+7 912…» — один), короткий — сам номер, буквенный — без учёта регистра.
+     */
+    private fun numberKey(n: String): String {
+        val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(n)
+        return com.ogneliss.dialer.data.CallLogGrouper.tailKey(e164) ?: e164.ifBlank { n.trim() }.lowercase()
     }
 
     /**

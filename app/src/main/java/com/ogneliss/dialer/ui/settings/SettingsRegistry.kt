@@ -1095,14 +1095,6 @@ object SettingsRegistry {
             advanced = true
         ),
         SettingEntry(
-            "sms_calls_in_thread", SettingsCategory.MESSAGES,
-            R.string.settings_sms_calls_in_thread, R.string.settings_sms_calls_in_thread_text,
-            SettingKind.Switch(SwitchSetting.SMS_CALLS_IN_THREAD),
-            keywordsRes = R.string.keywords_sms,
-            groupRes = R.string.settings_group_messages,
-            advanced = true
-        ),
-        SettingEntry(
             "sms_otp_cleanup", SettingsCategory.MESSAGES,
             R.string.settings_sms_otp_cleanup, R.string.settings_sms_otp_cleanup_text,
             SettingKind.Choice("sms_otp_cleanup"),

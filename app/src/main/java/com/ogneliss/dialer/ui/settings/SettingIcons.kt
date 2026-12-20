@@ -67,7 +67,6 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "sms_notifications_off" -> OgnelissIcons.NotificationsOff
     "sms_text_mode" -> OgnelissIcons.Lock
     "sms_undo_send" -> OgnelissIcons.Restore
-    "sms_calls_in_thread" -> OgnelissIcons.Call
     "sms_otp_cleanup" -> OgnelissIcons.DeleteSweep
     "sms_folders" -> OgnelissIcons.Forum
     "sms_backup" -> OgnelissIcons.Save

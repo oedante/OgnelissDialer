@@ -62,8 +62,10 @@ import com.ogneliss.dialer.ui.theme.Space
  * меняется местами («Поменяются местами»); «Журнал» с панели не убрать — его
  * место можно только отдать другому разделу панели. Под макетом — «Как по
  * умолчанию», если порядок меняли, «Инструменты меню» (2.9.3: что показывать
- * в «Меню», MenuTool) и где стоят разделы — внизу или справа (2.9.3, проба:
- * SideSectionRail).
+ * в «Меню», MenuTool) и «Колонка справа» (порядок разделов колонки лёжа и на
+ * планшете). Выбора «Разделы справа» для телефона стоя больше нет (2.11.0, автор:
+ * «уберём вариант оформления с боковым расположением панели»): стоя — всегда
+ * нижняя панель.
  *
  * Сохраняет вызывающий (RootScreen): сразу, без кнопки «Готово», как
  * остальные настройки. Правила мест — settings/PanelSlots.kt (PanelSlotsTest).
@@ -76,12 +78,9 @@ internal fun PanelSlotsScreen(
     onPlace: (index: Int, item: PanelSlot) -> Unit,
     onReset: () -> Unit,
     onBack: () -> Unit,
-    /** Разделы справа (2.9.3, проба) — колонка SideSectionRail вместо нижней панели. */
-    side: Boolean = false,
-    onSideChange: (Boolean) -> Unit = {},
     /** «Инструменты меню» (2.9.3) — порядок и показ строк «Меню»; null — пункта нет. */
     onOpenMenuTools: (() -> Unit)? = null,
-    /** «Колонка справа» — порядок и показ (2.9.9, RailItem); видна, когда выбраны разделы справа. */
+    /** «Колонка справа» — порядок и показ (2.9.9, RailItem): колонка лёжа и на планшете. */
     onOpenRailItems: (() -> Unit)? = null
 ) {
     // Номер места, для которого открыта шторка выбора; null — шторки нет
@@ -135,32 +134,11 @@ internal fun PanelSlotsScreen(
                 )
             }
             /*
-             * ГДЕ РАЗДЕЛЫ (2.9.3, проба по макету автора): внизу — панель, как
-             * всегда; справа — колонка у края (SideSectionRail) с теми же местами
-             * сверху вниз. Только телефон в портрете и раскладушка: у планшета
-             * своя полоса слева, лёжа — своя колонка кнопок.
+             * КОЛОНКА СПРАВА (2.9.9): лёжа, на раскладушке и на планшете разделы — колонкой
+             * у правого края (SideSectionRail), здесь — её порядок и показ. Телефон стоя —
+             * всегда нижняя панель: выбор «Разделы справа» убран в 2.11.0.
              */
-            // Подпись группы — как подписи групп настроек (SectionCaption)
-            com.ogneliss.dialer.ui.components.SectionCaption(
-                stringResource(R.string.panel_side_title),
-                Modifier.padding(start = FlowUi.groupInset + Space.l, top = Space.l, bottom = Space.xs)
-            )
-            OgnelissCard {
-                SheetChoiceRow(
-                    selected = !side,
-                    label = stringResource(R.string.panel_side_bottom),
-                    onClick = { onSideChange(false) }
-                )
-                SheetDivider()
-                SheetChoiceRow(
-                    selected = side,
-                    label = stringResource(R.string.panel_side_right),
-                    supporting = stringResource(R.string.panel_side_right_text),
-                    onClick = { onSideChange(true) }
-                )
-            }
-            // 2.9.9: колонка справа — свой порядок и показ (первый — у кнопки действия)
-            if (side && onOpenRailItems != null) {
+            if (onOpenRailItems != null) {
                 Spacer(Modifier.height(Space.m))
                 OgnelissCard {
                     SettingsActionRow(

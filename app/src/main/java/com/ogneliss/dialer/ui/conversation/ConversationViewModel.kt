@@ -1,6 +1,5 @@
 package com.ogneliss.dialer.ui.conversation
 
-import com.ogneliss.dialer.settings.SwitchSetting
 import android.content.Context
 import android.net.Uri
 import android.provider.ContactsContract
@@ -9,7 +8,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.compose.runtime.Immutable
+import com.ogneliss.dialer.call.SimRouter
 import com.ogneliss.dialer.data.CallLogSource
+import com.ogneliss.dialer.data.SimPreferenceRepository
 import com.ogneliss.dialer.data.CallType
 import com.ogneliss.dialer.data.SimRepository
 import com.ogneliss.dialer.data.SimSlot
@@ -23,6 +24,7 @@ import com.ogneliss.dialer.settings.Prefs
 import com.ogneliss.dialer.sms.SmsQueue
 import com.ogneliss.dialer.sms.SmsSettings
 import com.ogneliss.dialer.sms.smsPinKey
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,6 +47,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -75,9 +78,21 @@ import javax.inject.Inject
  *   (настройка «Отмена отправки») или на выбранное время («Отправить
  *   позже» — долгое нажатие на «Отправить»). MMS с картинками — сразу.
  * • Избранное — копии отмеченных сообщений (sms_starred).
- * • Звонки с собеседником — в ленте между сообщениями (настройка
- *   «Звонки в переписке»), с номером SIM; не старше первого сообщения
- *   ленты, иначе давняя история звонков вытеснила бы переписку.
+ * • Звонки с собеседником — в ленте между сообщениями, с номером SIM.
+ *
+ * ── 2.11.0: БЕСЕДА С ЧЕЛОВЕКОМ (docs/CONVERSATION_CONCEPT.md) ──────────────
+ * Автор: «диалер превратим в мессенджер, но оставим упор на звонок и выбор
+ * номера и собственной SIM». Экран переписки стал беседой — в него ведут
+ * журнал, контакты, поиск, заметки, напоминания и список SMS:
+ * • номера человека — из книги ([UiState.numbers]); лента — SMS всех его
+ *   нитей и звонки по всем номерам, а не одной нити по одному номеру;
+ * • выбранный номер ([UiState.target]) — на него звонок и SMS; карта —
+ *   одна на звонок и SMS ([UiState.subId]); выбранная явно ([UiState.simChosen])
+ *   уходит в звонок, иначе звонок идёт обычным путём (SimRouter);
+ * • звонки — всегда, без настройки «Звонки в переписке» и без отсечки
+ *   «не старше первого сообщения»: звонок — главное в беседе;
+ * • без роли SMS беседа открывается: лента звонков, а «Написать» передаёт
+ *   номер и карту приложению SMS человека ([handOff]).
  */
 @HiltViewModel
 class ConversationViewModel @Inject constructor(
@@ -90,7 +105,11 @@ class ConversationViewModel @Inject constructor(
     private val drafts: SmsDraftDao,
     private val starredDao: StarredSmsDao,
     private val queue: SmsQueue,
-    @ApplicationScope private val appScope: CoroutineScope
+    @ApplicationScope private val appScope: CoroutineScope,
+    /** Карта по номеру и «Карта для звонков и SMS» (2.11.0): какую SIM показать до выбора. */
+    private val simRouter: SimRouter,
+    /** Запомненная для номера карта (2.11.0). */
+    private val simPrefs: SimPreferenceRepository
 ) : ViewModel() {
 
     private companion object {
@@ -101,8 +120,8 @@ class ConversationViewModel @Inject constructor(
         const val MAX_IMAGES = 3
         /** Черновик в базу — после паузы в наборе, не на каждую букву. */
         const val DRAFT_SAVE_DELAY_MS = 600L
-        /** Звонков в ленте — последние; дальше ленту листают ради сообщений. */
-        const val CALLS_LIMIT = 100
+        /** Звонков в ленте — последние по каждому номеру человека (2.11.0: было 100 на нить). */
+        const val CALLS_LIMIT = 150
     }
 
     /** Звонок в ленте переписки (2.2.0). */
@@ -113,10 +132,19 @@ class ConversationViewModel @Inject constructor(
         val date: Long,
         val durationSec: Long,
         /** Слот SIM при двух картах; null — одна карта или неизвестно. */
-        val simSlot: Int?
+        val simSlot: Int?,
+        /** Номер звонка (2.11.0): у человека их бывает несколько; касание — перезвонить на него. */
+        val number: String = ""
     ) {
         val key: String get() = "call:$id"
     }
+
+    /**
+     * Номер человека (2.11.0): из книги — с подписью («Мобильный»), открытый
+     * номер вне книги — без неё. [key] — smsPinKey: «8 912…» и «+7 912…» — один.
+     */
+    @Immutable
+    data class PersonNumber(val value: String, val label: String?, val key: String)
 
     /** SMS в очереди (2.2.0): ждёт окна «Отменить» или выбранного времени. */
     @Immutable
@@ -157,19 +185,34 @@ class ConversationViewModel @Inject constructor(
         val sending: Boolean = false,
         /** «2 SMS · осталось 35» — для длинного текста; null — одна SMS с запасом. */
         val counter: String? = null,
-        /** Звонки в ленте (2.2.0): от старых к новым; пусто — настройка выключена. */
+        /** Звонки в ленте (2.2.0): от старых к новым, по всем номерам человека (2.11.0). */
         val calls: List<CallEvent> = emptyList(),
+        /** Номера человека (2.11.0): из книги, иначе один открытый номер; у буквенного — пусто. */
+        val numbers: List<PersonNumber> = emptyList(),
+        /** Выбранный номер (2.11.0): на него звонок и SMS. Сначала — открытый. */
+        val target: String = "",
+        /** Контакт из книги (2.11.0); null — номера в книге нет. */
+        val contactId: Long? = null,
+        /** Карту выбрали в беседе или она пришла в намерении (2.11.0): уходит и в звонок. */
+        val simChosen: Boolean = false,
         /** Очередь отправки этой переписки (2.2.0). */
         val queued: List<Queued> = emptyList(),
         /** Ключи избранных сообщений (2.2.0). */
         val starred: Set<String> = emptySet()
     )
 
+    private val dialableAddress = address.any { it.isDigit() } && address.none { it.isLetter() }
+
     private val _state = MutableStateFlow(
         UiState(
             title = PhoneFormatter.format(address),
-            dialable = address.any { it.isDigit() } && address.none { it.isLetter() },
-            draft = savedState.get<String>(KEY_DRAFT).orEmpty()
+            dialable = dialableAddress,
+            draft = savedState.get<String>(KEY_DRAFT).orEmpty(),
+            // Роль известна сразу: строка ввода не мигает «Написать» → поле (2.11.0)
+            isDefaultSms = runCatching { SmsRole.isDefault(app) }.getOrDefault(false),
+            numbers = if (dialableAddress) listOf(PersonNumber(address, null, smsPinKey(address))) else emptyList(),
+            target = address,
+            simChosen = requestedSubId != null
         )
     )
     val state: StateFlow<UiState> = _state
@@ -178,8 +221,17 @@ class ConversationViewModel @Inject constructor(
     val smsTextScale: StateFlow<Float> = prefs.smsTextScale
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, 1f)
 
-    private var threadId: Long? = null
+    /**
+     * Нити переписки со всеми номерами человека (2.11.0); null — искать. Пустой
+     * результат не запоминается: первое SMS создаст нить, и следующее чтение её найдёт.
+     */
+    @Volatile private var threadIds: List<Long>? = null
 
+    /** Номера человека прочитаны из книги (или читать нечего): лента ждёт их (2.11.0). */
+    private val contactReady = CompletableDeferred<Unit>()
+
+    /** Ключи номеров человека — для очереди отправки (2.11.0: SMS на любой его номер). */
+    private val numberKeys = MutableStateFlow(setOf(draftKey))
     /** Подписка «Карты для звонков и SMS» (2.9.1); null — не выбрана или карты нет. */
     @Volatile private var outgoingSubId: Int? = null
 
@@ -189,17 +241,26 @@ class ConversationViewModel @Inject constructor(
             savedState[KEY_DRAFT_SEEDED] = true
             savedState.get<String>(ConversationRequest.ARG_BODY)?.takeIf { it.isNotEmpty() }?.let(::onDraft)
         }
-        viewModelScope.launch { loadContact() }
+        viewModelScope.launch {
+            try {
+                loadContact()
+            } finally {
+                contactReady.complete(Unit)
+            }
+        }
         viewModelScope.launch {
             val slots = runCatching { sims.slotsAsync() }.getOrDefault(emptyList())
-            val requested = savedState.get<Int>(ConversationRequest.ARG_SUB)?.takeIf { it >= 0 }
+            val requested = requestedSubId
             // 2.9.1: «Карта для звонков и SMS» — с неё, а не с карты последнего сообщения
             outgoingSubId = runCatching { prefs.defaultSim.first() }.getOrDefault(-1)
                 .let { slot -> slots.firstOrNull { it.slotIndex == slot }?.subscriptionId }
+            // 2.11.0: карта номера — запомненная или по правилу, как у звонка из журнала
+            _state.update { it.copy(sims = slots) }
+            val predicted = if (dialableAddress) predictedSub(address) else null
             _state.update {
                 // Переписка ещё читается — карту последнего сообщения выберет refresh()
                 val fallback = if (!it.loading && slots.size > 1) SmsSender.resolveSubId(app, null) else null
-                it.copy(sims = slots, subId = requested ?: outgoingSubId ?: it.subId ?: fallback)
+                it.copy(subId = requested ?: outgoingSubId ?: predicted ?: it.subId ?: fallback)
             }
         }
         // Черновик из базы (2.2.0) — если экран открыт заново, а не повёрнут, и текста из намерения нет
@@ -213,10 +274,11 @@ class ConversationViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            queue.all().map { list ->
+            // 2.11.0: очередь — по всем номерам человека: SMS могли уйти на второй номер
+            queue.all().combine(numberKeys) { list, keys ->
                 // Отправляемые (пометка, 2.4.2) не показываются: они уже уходят, отменить нельзя
                 com.ogneliss.dialer.sms.SmsQueueRules.waiting(list)
-                    .filter { it.addressKey == draftKey }.map { Queued(it.id, it.body, it.atMillis, it.scheduled) }
+                    .filter { it.addressKey in keys }.map { Queued(it.id, it.body, it.atMillis, it.scheduled) }
             }.collect { q -> _state.update { it.copy(queued = q) } }
         }
         viewModelScope.launch {
@@ -229,25 +291,44 @@ class ConversationViewModel @Inject constructor(
 
     @OptIn(FlowPreview::class)
     private fun observe() = viewModelScope.launch {
-        MessageStore.changes(app).debounce(250).collect { refresh() }
+        MessageStore.changes(app).debounce(250).collect { reload(full = false) }
     }
 
-    /** Перечитать переписку и права; отметить прочитанным. */
-    fun refresh() = viewModelScope.launch {
+    /** Перечитать переписку, звонки и права; отметить прочитанным. */
+    fun refresh() = reload(full = true)
+
+    /**
+     * [full] — заново найти нити номеров человека (возврат на экран).
+     * Изменения хранилища SMS (новое сообщение) пересчёта не требуют, если нити
+     * уже найдены: нить с другим номером того же человека появляется редко,
+     * а поиск нитей — чтение таблицы всех нитей телефона.
+     */
+    private fun reload(full: Boolean) = viewModelScope.launch {
+        contactReady.await()
+        if (full) threadIds = null
         val isDefault = SmsRole.isDefault(app)
         val mms = withContext(io) { MmsTransport.isEnabled(app, _state.value.subId) }
         val messages = withContext(io) {
             if (!SmsRole.canRead(app)) return@withContext emptyList()
-            val thread = threadId ?: MessageStore.threadIdOf(app, address)?.also { threadId = it }
-            val list = thread?.let { MessageStore.thread(app, it) }.orEmpty()
+            /*
+             * 2.11.0: нити всех номеров человека — только существующие (MessageStore.threadsWith).
+             * Было: threadIdOf — он создаёт нить, а беседу теперь открывает и журнал: у каждого
+             * номера, которому звонили, появлялась бы пустая нить в хранилище SMS.
+             */
+            val ids = threadIds ?: findThreads(isDefault).also { if (it.isNotEmpty()) threadIds = it }
+            val list = ids.flatMap { MessageStore.thread(app, it) }
+                .distinctBy { it.key }
+                .sortedBy { it.date }
             // Открытая переписка — прочитана; уведомление о ней больше не нужно
-            if (thread != null && list.any { !it.outgoing && !it.read }) {
-                MessageStore.markRead(app, thread)
-                MessageNotifications.cancel(app, thread)
+            ids.forEach { id ->
+                if (list.any { it.threadId == id && !it.outgoing && !it.read }) {
+                    MessageStore.markRead(app, id)
+                    MessageNotifications.cancel(app, id)
+                }
             }
             list
         }
-        val calls = loadCalls(messages)
+        val calls = loadCalls()
         _state.update { s ->
             s.copy(
                 messages = messages,
@@ -297,7 +378,45 @@ class ConversationViewModel @Inject constructor(
 
     fun removeImage(uri: Uri) = _state.update { it.copy(images = it.images - uri) }
 
+    /**
+     * Выбор номера человека (2.11.0): на него — звонок и SMS. Карту, не выбранную
+     * явно, подбираем заново: у второго номера может быть своя запомненная.
+     */
+    fun selectNumber(value: String) {
+        if (value == _state.value.target) return
+        _state.update { it.copy(target = value) }
+        if (_state.value.simChosen) return
+        viewModelScope.launch {
+            val predicted = predictedSub(value) ?: return@launch
+            if (!_state.value.simChosen) selectSimInternal(predicted)
+        }
+    }
+
+    /**
+     * Карта для звонка из беседы (2.11.0): выбранная явно — её слот, иначе −1:
+     * звонок идёт обычным путём (Карта для звонков, запомненная, правило, вопрос).
+     */
+    fun callSlot(): Int {
+        val s = _state.value
+        if (!s.simChosen) return -1
+        return s.sims.firstOrNull { it.subscriptionId == s.subId }?.slotIndex ?: -1
+    }
+
+    /**
+     * «Написать» без роли SMS (2.11.0): номер, текст и карта — приложению SMS
+     * человека. Своя ссылка sms: вернулась бы сюда же (ExternalApps.sms).
+     */
+    fun handOff(): Boolean {
+        val s = _state.value
+        return SmsRole.handOff(app, s.target.ifBlank { address }, s.draft.takeIf { it.isNotBlank() }, s.subId)
+    }
+
     fun selectSim(subId: Int) {
+        _state.update { it.copy(simChosen = true) }
+        selectSimInternal(subId)
+    }
+
+    private fun selectSimInternal(subId: Int) {
         _state.update { it.copy(subId = subId) }
         // MMS разрешает оператор карты — другая карта, другой ответ
         viewModelScope.launch {
@@ -331,17 +450,19 @@ class ConversationViewModel @Inject constructor(
         if (s.images.isEmpty() && undo > 0) {
             clearDraft()
             viewModelScope.launch {
-                queue.enqueue(address, text, s.subId, System.currentTimeMillis() + undo * 1000L, scheduled = false)
+                queue.enqueue(s.target.ifBlank { address }, text, s.subId, System.currentTimeMillis() + undo * 1000L, scheduled = false)
             }
             return
         }
         _state.update { it.copy(sending = true) }
         viewModelScope.launch {
             val ok = withContext(io) {
+                // 2.11.0: на выбранный номер человека
+                val to = s.target.ifBlank { address }
                 if (s.images.isNotEmpty() && s.mmsEnabled) {
-                    MmsTransport.send(app, address, text, s.images, s.subId)
+                    MmsTransport.send(app, to, text, s.images, s.subId)
                 } else {
-                    SmsSender.send(app, address, text, s.subId)
+                    SmsSender.send(app, to, text, s.subId)
                 }
             }
             Logger.i(TAG, if (ok) "Сообщение отправляется" else "Сообщение не отправлено — черновик оставлен")
@@ -363,7 +484,7 @@ class ConversationViewModel @Inject constructor(
         val text = s.draft.trim()
         if (text.isEmpty() || s.images.isNotEmpty() || !SmsRole.isDefault(app)) return
         clearDraft()
-        viewModelScope.launch { queue.enqueue(address, text, s.subId, atMillis, scheduled = true) }
+        viewModelScope.launch { queue.enqueue(s.target.ifBlank { address }, text, s.subId, atMillis, scheduled = true) }
     }
 
     /** «Отменить»: убрать из очереди, текст — обратно в поле (к уже набранному). */
@@ -407,16 +528,51 @@ class ConversationViewModel @Inject constructor(
         }
     }
 
-    /** Звонки с собеседником в ленту (2.2.0): настройка, номер, не старше первого сообщения. */
-    private suspend fun loadCalls(messages: List<Message>): List<CallEvent> {
-        if (messages.isEmpty() || !_state.value.dialable) return emptyList()
-        if (!runCatching { prefs.flow(SwitchSetting.SMS_CALLS_IN_THREAD).first() }.getOrDefault(true)) return emptyList()
-        val oldest = messages.first().date
+    /**
+     * Звонки в ленту (2.2.0; 2.11.0 — по всем номерам человека, всегда и без отсечки
+     * «не старше первого сообщения»: в беседе звонок — главное). У буквенного
+     * отправителя звонков нет.
+     */
+    private suspend fun loadCalls(): List<CallEvent> {
+        val s = _state.value
+        if (!s.dialable) return emptyList()
+        val numbers = s.numbers.map { it.value }.ifEmpty { listOf(address) }
         return withContext(io) {
-            runCatching { callLog.historyFor(address, CALLS_LIMIT) }.getOrDefault(emptyList())
-                .filter { it.date >= oldest }
-                .map { CallEvent(it.id, it.type, it.date, it.durationSec, sims.slotForAccountId(it.phoneAccountId)) }
+            numbers.flatMap { n -> runCatching { callLog.historyFor(n, CALLS_LIMIT) }.getOrDefault(emptyList()) }
+                .distinctBy { it.id }
+                .map { CallEvent(it.id, it.type, it.date, it.durationSec, sims.slotForAccountId(it.phoneAccountId), it.number) }
                 .sortedBy { it.date }
+        }
+    }
+
+    /**
+     * Нити переписки со всеми номерами человека (2.11.0). Буквенный отправитель
+     * («Bank») — по таблице нитей, а если она пуста — нитью по адресу, как до 2.11.0
+     * (её открывает только раздел SMS, где переписка уже есть).
+     */
+    private fun findThreads(isDefault: Boolean): List<Long> {
+        val values = (listOf(address) + _state.value.numbers.map { it.value }).distinct()
+        val found = runCatching { MessageStore.threadsWith(app, values) }
+            .onFailure { Logger.w(TAG, "Нити переписки не найдены", it) }.getOrDefault(emptyList())
+        if (found.isNotEmpty() || dialableAddress || !isDefault) return found
+        return listOfNotNull(MessageStore.threadIdOf(app, address))
+    }
+
+    /**
+     * Какую карту показать, пока её не выбрали (2.11.0) — так же, как звонок из журнала:
+     * «Карта для звонков и SMS», запомненная для номера, правило «Карты по номеру».
+     * null — решать нечему: для SMS — карта последнего сообщения, для звонка — вопрос.
+     */
+    private suspend fun predictedSub(number: String): Int? {
+        val slots = _state.value.sims
+        if (slots.size < 2) return null
+        fun subOf(slot: Int?): Int? = slot?.let { sl -> slots.firstOrNull { it.slotIndex == sl }?.subscriptionId }
+        val outgoing = runCatching { prefs.defaultSim.first() }.getOrDefault(-1)
+        subOf(outgoing.takeIf { it >= 0 })?.let { return it }
+        val remembered = withContext(io) { simPrefs.slotFor(PhoneFormatter.toE164(number)) }
+        subOf(remembered)?.let { return it }
+        return withContext(kotlinx.coroutines.Dispatchers.Default) {
+            subOf(runCatching { simRouter.ruleSlot(number) }.getOrNull())
         }
     }
 
@@ -437,7 +593,7 @@ class ConversationViewModel @Inject constructor(
         if (message.isMms || message.body.isBlank()) return
         viewModelScope.launch {
             val ok = withContext(io) {
-                SmsSender.send(app, address, message.body, message.subId ?: _state.value.subId).also { sent ->
+                SmsSender.send(app, message.address.ifBlank { address }, message.body, message.subId ?: _state.value.subId).also { sent ->
                     if (sent && message.id > 0) MessageStore.delete(app, listOf(message.key))
                 }
             }
@@ -457,26 +613,73 @@ class ConversationViewModel @Inject constructor(
 
     private fun counterFor(text: String): String? = smsPartsCounter(text)
 
-    /** Имя и фото из книги — заголовок экрана. */
+    /**
+     * Имя, фото и номера из книги — шапка и выбор номера (2.11.0: и все номера
+     * контакта с подписями «Мобильный», «Рабочий»). Открытый номер — всегда
+     * в списке и выбран: с него пришли (строка журнала, переписка).
+     */
     private suspend fun loadContact() {
-        if (!PermissionGuard.canReadContacts(app) || address.isBlank()) return
+        if (!dialableAddress || !PermissionGuard.canReadContacts(app) || address.isBlank()) return
+        data class Found(val name: String?, val photo: String?, val id: Long?)
         val found = withContext(io) {
             runCatching {
                 app.contentResolver.query(
                     Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(address)),
-                    arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME, ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI),
+                    arrayOf(
+                        ContactsContract.PhoneLookup.DISPLAY_NAME,
+                        ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI,
+                        ContactsContract.PhoneLookup._ID
+                    ),
                     null, null, null
-                )?.use { c -> if (c.moveToFirst()) c.getString(0) to c.getString(1) else null }
+                )?.use { c ->
+                    if (c.moveToFirst()) Found(c.getString(0), c.getString(1), c.getLong(2).takeIf { it > 0 }) else null
+                }
             }.getOrNull()
         } ?: return
+        val bookNumbers = found.id?.let { id -> withContext(io) { contactNumbers(id) } }.orEmpty()
+        val openedKey = smsPinKey(address)
+        // Открытый номер — первым, если его нет в книге в том же виде (8… и +7… — один номер)
+        val numbers = (if (bookNumbers.any { it.key == openedKey }) bookNumbers
+        else listOf(PersonNumber(address, null, openedKey)) + bookNumbers)
+            .distinctBy { it.key }
+        numberKeys.value = numbers.mapTo(HashSet()) { it.key } + draftKey
         _state.update {
             it.copy(
-                title = found.first ?: it.title,
-                subtitle = if (found.first != null) PhoneFormatter.format(address) else null,
-                photoUri = found.second
+                title = found.name ?: it.title,
+                subtitle = if (found.name != null) PhoneFormatter.format(address) else null,
+                photoUri = found.photo,
+                contactId = found.id,
+                numbers = numbers,
+                // Открытый номер — выбран; в книге он мог быть записан иначе — берём как открыли
+                target = address
             )
         }
     }
+
+    /** Номера контакта с подписями типа — в порядке книги, основной первым. */
+    private fun contactNumbers(contactId: Long): List<PersonNumber> = runCatching {
+        val out = ArrayList<PersonNumber>()
+        app.contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(
+                ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ContactsContract.CommonDataKinds.Phone.TYPE,
+                ContactsContract.CommonDataKinds.Phone.LABEL
+            ),
+            "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
+            arrayOf(contactId.toString()),
+            "${ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY} DESC, ${ContactsContract.CommonDataKinds.Phone.IS_PRIMARY} DESC"
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val number = c.getString(0)?.takeIf { it.isNotBlank() } ?: continue
+                val label = ContactsContract.CommonDataKinds.Phone
+                    .getTypeLabel(app.resources, c.getInt(1), c.getString(2))
+                    ?.toString()?.takeIf { it.isNotBlank() }
+                out += PersonNumber(number, label, smsPinKey(number))
+            }
+        }
+        out.distinctBy { it.key }
+    }.onFailure { Logger.w(TAG, "Номера контакта не прочитаны", it) }.getOrDefault(emptyList())
 }
 
 /**
