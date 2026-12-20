@@ -39,6 +39,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "list_photo_scale" -> OgnelissIcons.PersonFilled
     "contacts_favourites" -> OgnelissIcons.Star
     "list_name_two_lines" -> OgnelissIcons.WrapText
+    "conversation_journal" -> OgnelissIcons.Forum
     // SIM
     "sim_labels" -> OgnelissIcons.SimCard
     "sim_rules" -> OgnelissIcons.CallSplit
@@ -67,6 +68,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "sms_notifications_off" -> OgnelissIcons.NotificationsOff
     "sms_text_mode" -> OgnelissIcons.Lock
     "sms_undo_send" -> OgnelissIcons.Restore
+    "sms_calls_in_thread" -> OgnelissIcons.Call
     "sms_otp_cleanup" -> OgnelissIcons.DeleteSweep
     "sms_folders" -> OgnelissIcons.Forum
     "sms_backup" -> OgnelissIcons.Save

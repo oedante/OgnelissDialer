@@ -306,6 +306,17 @@ object MessageStore {
                 ct == "text/plain" -> c.string("text")?.takeIf { it.isNotBlank() }?.let { texts += it }
                 ct == "application/smil" -> Unit
                 textOnly -> attachments += Message.Attachment("", ct, null)
+                // Визитка (2.11.2): текст части — для карточки в пузыре (VCards)
+                VCards.isCardPart(ct, c.string("name") ?: c.string("cl")) -> {
+                    val id = c.long("_id")
+                    attachments += Message.Attachment(
+                        uri = ContentUris.withAppendedId(MMS_PART_URI, id).toString(),
+                        contentType = ct,
+                        name = c.string("name") ?: c.string("cl"),
+                        text = c.string("text")?.takeIf { it.contains("BEGIN:VCARD", ignoreCase = true) }
+                            ?: partText(context, id)
+                    )
+                }
                 else -> attachments += Message.Attachment(
                     uri = ContentUris.withAppendedId(MMS_PART_URI, c.long("_id")).toString(),
                     contentType = ct,
@@ -316,6 +327,20 @@ object MessageStore {
         }
         return texts.joinToString("\n") to attachments
     }
+
+    /** Текст части MMS (визитка), не больше VCards.MAX_LENGTH; null — не прочитан или больше. */
+    private fun partText(context: Context, partId: Long): String? = runCatching {
+        context.contentResolver.openInputStream(ContentUris.withAppendedId(MMS_PART_URI, partId))?.use { input ->
+            val buf = ByteArray(VCards.MAX_LENGTH + 1)
+            var n = 0
+            while (n < buf.size) {
+                val r = input.read(buf, n, buf.size - n)
+                if (r < 0) break
+                n += r
+            }
+            if (n > VCards.MAX_LENGTH) null else String(buf, 0, n, Charsets.UTF_8)
+        }
+    }.onFailure { Logger.w(TAG, "Визитка MMS не прочитана", it) }.getOrNull()
 
     /** Собеседник MMS: отправитель входящего, первый получатель исходящего. */
     private fun mmsAddress(context: Context, mmsId: Long, outgoing: Boolean): String? {

@@ -876,6 +876,17 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_list_name_two_lines,
             groupRes = R.string.settings_group_log_view
         ),
+        /*
+         * 2.11.2 (автор: «новую версию журнала сделаем для начала опциональной, по умолчанию —
+         * классическая»): беседа 2.11.0 — по выбору. Выкл. — касание строки открывает карточку.
+         */
+        SettingEntry(
+            "conversation_journal", SettingsCategory.CALL_LOG,
+            R.string.settings_conversation_journal, R.string.settings_conversation_journal_text,
+            SettingKind.Switch(SwitchSetting.CONVERSATION_JOURNAL),
+            keywordsRes = R.string.keywords_conversation_journal,
+            groupRes = R.string.settings_group_log_view
+        ),
         SettingEntry(
             "call_log_age", SettingsCategory.CALL_LOG,
             R.string.settings_call_log_age, R.string.settings_call_log_age_text,
@@ -1091,6 +1102,15 @@ object SettingsRegistry {
             R.string.settings_sms_text_mode, R.string.settings_sms_text_mode_text,
             SettingKind.Choice("sms_text_mode"),
             keywordsRes = R.string.keywords_sms_notifications,
+            groupRes = R.string.settings_group_messages,
+            advanced = true
+        ),
+        // «Звонки в переписке» (2.2.0): убраны в 2.11.0, возвращены в 2.11.2 — для классической переписки
+        SettingEntry(
+            "sms_calls_in_thread", SettingsCategory.MESSAGES,
+            R.string.settings_sms_calls_in_thread, R.string.settings_sms_calls_in_thread_text,
+            SettingKind.Switch(SwitchSetting.SMS_CALLS_IN_THREAD),
+            keywordsRes = R.string.keywords_sms,
             groupRes = R.string.settings_group_messages,
             advanced = true
         ),

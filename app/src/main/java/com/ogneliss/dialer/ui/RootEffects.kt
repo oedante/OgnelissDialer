@@ -110,9 +110,27 @@ internal fun ExternalRequestEffects(
     openSectionRoute: String?,
     prefillToken: Int,
     openCardForNumber: String?,
-    openConversation: ConversationRequest?
+    openConversation: ConversationRequest?,
+    /** Номер из tel: (ACTION_DIAL, ACTION_VIEW) — набор с ним; null — нет. */
+    prefilledNumber: String? = null,
+    /** «Добавить вызов» с экрана вызова: набор без номера. */
+    openDialpad: Boolean = false
 ) {
     val openSectionFromOutside: (MainSection) -> Unit = { section -> sections.openFromOutside(section) }
+
+    /*
+     * НОМЕР ИЗВНЕ — НАБОР НА ВИДУ (2.11.2). «Позвонить» в другом приложении (tel:) или
+     * «Добавить вызов», пока у нас открыт другой экран — переписка, контакты, настройки, —
+     * вставляли номер в набор журнала под ними: человек не видел ничего. Теперь журнал
+     * с набором — наверх, основанием (как значок раздела). Только новые намерения
+     * (prefillToken > 0): холодный запуск и так открывает журнал (StartSection — только
+     * для значка приложения).
+     */
+    LaunchedEffect(prefillToken) {
+        if (prefillToken > 0 && (!prefilledNumber.isNullOrBlank() || openDialpad)) {
+            openSectionFromOutside(MainSection.JOURNAL)
+        }
+    }
     /*
      * Переход на карточку из уведомления.
      *

@@ -214,8 +214,14 @@ internal fun SmsHistoryRow(
 ) {
     val configuration = LocalConfiguration.current
     val locale = ConfigurationCompat.getLocales(configuration)[0] ?: java.util.Locale.getDefault()
-    val body = message.body.replace('\n', ' ').trim().ifEmpty {
-        stringResource(if (message.attachments.isNotEmpty()) R.string.sms_picture else R.string.sms_mms)
+    // Визитка — «Контакт: имя» (2.11.2, VCards), а не строки BEGIN:VCARD…
+    val cardName = remember(message.key, message.body) { com.ogneliss.dialer.sms.VCards.previewName(message) }
+    val body = when {
+        cardName == null -> message.body.replace('\n', ' ').trim().ifEmpty {
+            stringResource(if (message.attachments.isNotEmpty()) R.string.sms_picture else R.string.sms_mms)
+        }
+        cardName.isEmpty() -> stringResource(R.string.sms_contact)
+        else -> stringResource(R.string.sms_contact_card, cardName)
     }
     val text = if (message.outgoing) stringResource(R.string.sms_you, body) else body
     val time = if (timeOnly) {

@@ -125,7 +125,9 @@ fun MainDialerScreen(
     /** «Закреплённые» — при полном списке закреплённых (2.1.0, RecordActionCards). */
     onOpenPinned: () -> Unit = {},
     /** «В группу SMS» в карточках → «Новая группа» с этим номером (2.10.5). */
-    onNewSmsGroup: ((String) -> Unit)? = null
+    onNewSmsGroup: ((String) -> Unit)? = null,
+    /** Строка группы SMS в журнале-беседе (2.11.2) → общая лента группы, id группы. */
+    onOpenGroup: ((String) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settingsState.collectAsStateWithLifecycle()
@@ -517,6 +519,20 @@ fun MainDialerScreen(
         vm = vm, state = state, settings = settings, rules = rules, reminders = reminders, activeFilter = activeFilter, listState = listState, hiddenKeys = hiddenKeys, list = list, today = today, infoLabels = infoLabels, contactPhotos = contactPhotos
     )
     val rows = journalRows.rows
+
+    /*
+     * Группы SMS — блоком над звонками, только в журнале-беседе (2.11.2, JournalGroups):
+     * владелец — «группы при новом дизайне должны быть в журнале».
+     */
+    val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()
+    val journalGroups = com.ogneliss.dialer.ui.conversation.JournalGroups.rememberRows(
+        enabled = onOpenGroup != null && settings[SwitchSetting.CONVERSATION_JOURNAL],
+        groups = smsGroups
+    )
+    val groupContacts = remember(state.contacts, journalGroups.isNotEmpty()) {
+        if (journalGroups.isEmpty()) emptyMap()
+        else com.ogneliss.dialer.ui.conversation.contactIndex(state.contacts)
+    }
     val startHint = journalRows.startHint
     val endHint = journalRows.endHint
     val contactRows = journalRows.contactRows
@@ -1313,6 +1329,27 @@ fun MainDialerScreen(
                         }
                     }
 
+
+                    // Группы SMS (2.11.2): при журнале целиком — не при поиске, отборе и выборе
+                    if (journalGroups.isNotEmpty() && onOpenGroup != null && state.query.isEmpty() &&
+                        !activeFilter.isActive && !selection.isActive
+                    ) {
+                        item(key = "groups_header", contentType = "date_header") {
+                            LetterHeader(stringResource(R.string.sms_groups_header))
+                        }
+                        itemsIndexed(
+                            journalGroups,
+                            key = { _, g -> g.summary.key },
+                            contentType = { _, _ -> "journal_group_row" }
+                        ) { index, g ->
+                            com.ogneliss.dialer.ui.conversation.JournalGroupRow(
+                                item = g,
+                                contacts = groupContacts,
+                                position = groupPositionOf(index, journalGroups.size),
+                                onOpen = { onOpenGroup(g.summary.group.id) }
+                            )
+                        }
+                    }
 
                     dateGroups.forEach { (day, rowsInBucket) ->
                         item(key = "day_$day", contentType = "date_header") {

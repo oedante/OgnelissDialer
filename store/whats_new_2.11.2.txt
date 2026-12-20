@@ -1,0 +1,189 @@
+<ru-RU>
+• Классический журнал и SMS снова по умолчанию; журнал как мессенджер — настройкой (Настройки → Журнал вызовов).
+• В журнале-мессенджере — группы SMS.
+• Номер в SMS: касание — позвонить, написать, сохранить или скопировать.
+• Визитки из SMS и MMS — карточкой с кнопкой «Сохранить контакт».
+• Часть текста SMS выделяется прямо в сообщении: выберите его и удерживайте текст.
+</ru-RU>
+<ar>
+• عاد سجل المكالمات والرسائل الكلاسيكي افتراضيًا؛ وأصبح سجل المكالمات بنمط المراسلة خيارًا في الإعدادات ← سجل المكالمات.
+• تظهر مجموعات الرسائل في سجل المكالمات بنمط المراسلة.
+• رقم في رسالة SMS: انقر للاتصال أو المراسلة أو الحفظ أو النسخ.
+• بطاقات جهات الاتصال من SMS وMMS تظهر كبطاقة مع زر «حفظ جهة الاتصال».
+• حدّد جزءًا من نص الرسالة داخلها مباشرة: اختر الرسالة ثم اضغط مطولًا على النص.
+</ar>
+<cs-CZ>
+• Klasický seznam hovorů a SMS jsou opět výchozí; seznam hovorů jako messenger je nyní volba (Nastavení → Seznam hovorů).
+• Skupiny SMS se zobrazují v seznamu hovorů ve stylu messengeru.
+• Číslo v SMS: klepnutím zavoláte, napíšete, uložíte nebo zkopírujete.
+• Vizitky z SMS a MMS se zobrazí jako karta s tlačítkem „Uložit kontakt“.
+• Část textu SMS označíte přímo ve zprávě: vyberte ji a podržte text.
+</cs-CZ>
+<da-DK>
+• Den klassiske opkaldsliste og SMS er standard igen; opkaldslisten som messenger er nu en indstilling (Indstillinger → Opkaldsliste).
+• SMS-grupper vises i opkaldslisten i messenger-stil.
+• Nummer i en SMS: tryk for at ringe, skrive, gemme eller kopiere.
+• Visitkort fra SMS og MMS vises som et kort med knappen "Gem kontakt".
+• Markér en del af SMS-teksten direkte i beskeden: vælg den, og hold fingeren på teksten.
+</da-DK>
+<de-DE>
+• Klassische Anrufliste und SMS sind wieder Standard; die Anrufliste als Messenger ist jetzt eine Einstellung (Einstellungen → Anrufliste).
+• SMS-Gruppen erscheinen in der Anrufliste im Messenger-Stil.
+• Nummer in einer SMS: Tippen zum Anrufen, Schreiben, Speichern oder Kopieren.
+• Visitenkarten aus SMS und MMS erscheinen als Karte mit „Kontakt speichern“.
+• Teile des SMS-Texts direkt in der Nachricht markieren: Nachricht auswählen und Text gedrückt halten.
+</de-DE>
+<en-US>
+• The classic call log and SMS are the default again; the messenger-style call log is now a setting (Settings → Call log).
+• SMS groups appear in the messenger-style call log.
+• Numbers in SMS: tap to call, message, save or copy.
+• Contact cards from SMS and MMS show as a card with "Save contact".
+• Select part of an SMS right in the message: select it, then press and hold the text.
+</en-US>
+<es-ES>
+• El registro de llamadas y los SMS clásicos vuelven a ser los predeterminados; el registro estilo mensajería es ahora un ajuste (Ajustes → Registro de llamadas).
+• Los grupos de SMS aparecen en el registro estilo mensajería.
+• Número en un SMS: toca para llamar, escribir, guardar o copiar.
+• Las tarjetas de contacto de SMS y MMS se muestran como tarjeta con «Guardar contacto».
+• Selecciona parte del texto dentro del mensaje: selecciónalo y mantén pulsado el texto.
+</es-ES>
+<fi-FI>
+• Perinteinen puheluloki ja tekstiviestit ovat taas oletuksena; viestisovelluksen tyylinen puheluloki on nyt asetus (Asetukset → Puheluloki).
+• Tekstiviestiryhmät näkyvät viestisovelluksen tyylisessä puhelulokissa.
+• Numero tekstiviestissä: napauta soittaaksesi, kirjoittaaksesi, tallentaaksesi tai kopioidaksesi.
+• Tekstiviestien ja MMS-viestien käyntikortit näkyvät korttina, jossa on Tallenna yhteystieto.
+• Valitse osa tekstistä suoraan viestissä: valitse viesti ja paina tekstiä pitkään.
+</fi-FI>
+<fr-FR>
+• Le journal d’appels et les SMS classiques redeviennent la valeur par défaut ; le journal façon messagerie devient une option (Paramètres → Journal d’appels).
+• Les groupes SMS apparaissent dans le journal façon messagerie.
+• Numéro dans un SMS : touchez pour appeler, écrire, enregistrer ou copier.
+• Les cartes de contact des SMS et MMS s’affichent en carte avec « Enregistrer le contact ».
+• Sélectionnez une partie du texte dans le message : choisissez-le, puis maintenez le texte.
+</fr-FR>
+<hi-IN>
+• क्लासिक कॉल लॉग और SMS फिर से डिफ़ॉल्ट हैं; मैसेंजर जैसा कॉल लॉग अब एक सेटिंग है (सेटिंग्स → कॉल लॉग)।
+• मैसेंजर जैसे कॉल लॉग में SMS समूह दिखते हैं।
+• SMS में नंबर: टैप करके कॉल करें, संदेश भेजें, सहेजें या कॉपी करें।
+• SMS और MMS से आए संपर्क कार्ड "संपर्क सहेजें" बटन वाले कार्ड के रूप में दिखते हैं।
+• संदेश के अंदर ही टेक्स्ट का हिस्सा चुनें: संदेश चुनें, फिर टेक्स्ट को दबाकर रखें।
+</hi-IN>
+<hu-HU>
+• Ismét a klasszikus hívásnapló és SMS az alapértelmezett; az üzenetküldő stílusú hívásnapló mostantól beállítás (Beállítások → Hívásnapló).
+• Az SMS-csoportok megjelennek az üzenetküldő stílusú hívásnaplóban.
+• Szám az SMS-ben: koppintással hívás, üzenet, mentés vagy másolás.
+• Az SMS-ben és MMS-ben kapott névjegyek kártyaként jelennek meg „Névjegy mentése” gombbal.
+• Az SMS szövegének része közvetlenül az üzenetben jelölhető ki: válassza ki, majd tartsa lenyomva a szöveget.
+</hu-HU>
+<id>
+• Log panggilan dan SMS klasik kembali menjadi bawaan; log panggilan bergaya messenger kini menjadi setelan (Setelan → Log panggilan).
+• Grup SMS muncul di log panggilan bergaya messenger.
+• Nomor di SMS: ketuk untuk menelepon, mengirim pesan, menyimpan, atau menyalin.
+• Kartu kontak dari SMS dan MMS tampil sebagai kartu dengan tombol "Simpan kontak".
+• Pilih sebagian teks SMS langsung di pesan: pilih pesannya, lalu tekan lama teksnya.
+</id>
+<it-IT>
+• Il registro chiamate e gli SMS classici tornano predefiniti; il registro in stile messaggistica è ora un’impostazione (Impostazioni → Registro chiamate).
+• I gruppi SMS compaiono nel registro in stile messaggistica.
+• Numero in un SMS: tocca per chiamare, scrivere, salvare o copiare.
+• I biglietti da visita da SMS e MMS appaiono come scheda con «Salva contatto».
+• Seleziona parte del testo direttamente nel messaggio: selezionalo e tieni premuto il testo.
+</it-IT>
+<iw-IL>
+• יומן השיחות וה-SMS הקלאסיים חזרו להיות ברירת המחדל; יומן השיחות בסגנון מסנג'ר הוא עכשיו הגדרה (הגדרות ← יומן שיחות).
+• קבוצות SMS מופיעות ביומן השיחות בסגנון מסנג'ר.
+• מספר ב-SMS: הקשה לחיוג, לכתיבה, לשמירה או להעתקה.
+• כרטיסי איש קשר מ-SMS ו-MMS מוצגים ככרטיס עם "שמירת איש קשר".
+• אפשר לבחור חלק מהטקסט ישירות בהודעה: בוחרים אותה ולוחצים לחיצה ארוכה על הטקסט.
+</iw-IL>
+<ja-JP>
+• 従来の通話履歴とSMSが再び既定になりました。メッセンジャー風の通話履歴は設定で選べます（設定 → 通話履歴）。
+• メッセンジャー風の通話履歴にSMSグループを表示します。
+• SMS内の番号：タップで発信、メッセージ、保存、コピー。
+• SMSやMMSで届いた連絡先カードを「連絡先を保存」付きのカードで表示します。
+• SMSの一部をメッセージ内で直接選択できます：メッセージを選択し、テキストを長押し。
+</ja-JP>
+<ko-KR>
+• 기존 통화 기록과 SMS가 다시 기본값이 되었고, 메신저형 통화 기록은 이제 설정에서 선택합니다(설정 → 통화 기록).
+• 메신저형 통화 기록에 SMS 그룹이 표시됩니다.
+• SMS 속 번호: 탭하여 전화, 메시지, 저장 또는 복사.
+• SMS와 MMS로 받은 연락처 카드가 '연락처 저장' 버튼이 있는 카드로 표시됩니다.
+• 메시지 안에서 바로 텍스트 일부를 선택: 메시지를 선택한 뒤 텍스트를 길게 누르세요.
+</ko-KR>
+<nl-NL>
+• Het klassieke oproeplogboek en sms zijn weer standaard; het logboek in messengerstijl is nu een instelling (Instellingen → Oproeplogboek).
+• Sms-groepen staan in het logboek in messengerstijl.
+• Nummer in een sms: tik om te bellen, te schrijven, op te slaan of te kopiëren.
+• Visitekaartjes uit sms en mms verschijnen als kaart met "Contact opslaan".
+• Selecteer een deel van de sms-tekst in het bericht zelf: selecteer het en houd de tekst ingedrukt.
+</nl-NL>
+<no-NO>
+• Den klassiske samtaleloggen og SMS er standard igjen; samtalelogg som messenger er nå en innstilling (Innstillinger → Samtalelogg).
+• SMS-grupper vises i samtaleloggen i messenger-stil.
+• Nummer i SMS: trykk for å ringe, skrive, lagre eller kopiere.
+• Visittkort fra SMS og MMS vises som et kort med «Lagre kontakt».
+• Marker deler av SMS-teksten rett i meldingen: velg den og hold fingeren på teksten.
+</no-NO>
+<pl-PL>
+• Klasyczny rejestr połączeń i SMS znów są domyślne; rejestr w stylu komunikatora jest teraz ustawieniem (Ustawienia → Rejestr połączeń).
+• Grupy SMS są widoczne w rejestrze w stylu komunikatora.
+• Numer w SMS: dotknij, aby zadzwonić, napisać, zapisać lub skopiować.
+• Wizytówki z SMS i MMS wyświetlają się jako karta z przyciskiem „Zapisz kontakt”.
+• Zaznacz część tekstu bezpośrednio w wiadomości: wybierz ją i przytrzymaj tekst.
+</pl-PL>
+<pt-BR>
+• O registro de chamadas e os SMS clássicos voltaram a ser o padrão; o registro estilo mensageiro agora é uma opção (Configurações → Registro de chamadas).
+• Os grupos de SMS aparecem no registro estilo mensageiro.
+• Número em um SMS: toque para ligar, escrever, salvar ou copiar.
+• Cartões de contato recebidos por SMS e MMS aparecem como cartão com "Salvar contato".
+• Selecione parte do texto dentro da mensagem: selecione-a e mantenha o texto pressionado.
+</pt-BR>
+<ro>
+• Jurnalul de apeluri și SMS-urile clasice sunt din nou implicite; jurnalul în stil mesagerie este acum o setare (Setări → Jurnal de apeluri).
+• Grupurile SMS apar în jurnalul în stil mesagerie.
+• Număr într-un SMS: atingeți pentru a suna, a scrie, a salva sau a copia.
+• Cărțile de vizită din SMS și MMS apar ca un card cu „Salvează contactul”.
+• Selectați o parte din text direct în mesaj: selectați-l, apoi țineți apăsat pe text.
+</ro>
+<sk>
+• Klasický zoznam hovorov a SMS sú opäť predvolené; zoznam hovorov ako messenger je teraz voľba (Nastavenia → Zoznam hovorov).
+• Skupiny SMS sa zobrazujú v zozname hovorov v štýle messengera.
+• Číslo v SMS: ťuknutím zavoláte, napíšete, uložíte alebo skopírujete.
+• Vizitky zo SMS a MMS sa zobrazia ako karta s tlačidlom „Uložiť kontakt“.
+• Časť textu SMS označíte priamo v správe: vyberte ju a podržte text.
+</sk>
+<sv-SE>
+• Den klassiska samtalsloggen och SMS är standard igen; samtalsloggen som messenger är nu en inställning (Inställningar → Samtalslogg).
+• SMS-grupper visas i samtalsloggen i messenger-stil.
+• Nummer i SMS: tryck för att ringa, skriva, spara eller kopiera.
+• Visitkort från SMS och MMS visas som ett kort med ”Spara kontakt”.
+• Markera en del av SMS-texten direkt i meddelandet: välj det och håll fingret på texten.
+</sv-SE>
+<th>
+• บันทึกการโทรและ SMS แบบคลาสสิกกลับมาเป็นค่าเริ่มต้น ส่วนบันทึกการโทรแบบแชทเป็นการตั้งค่า (การตั้งค่า → บันทึกการโทร)
+• กลุ่ม SMS แสดงในบันทึกการโทรแบบแชท
+• หมายเลขใน SMS: แตะเพื่อโทร ส่งข้อความ บันทึก หรือคัดลอก
+• นามบัตรผู้ติดต่อจาก SMS และ MMS แสดงเป็นการ์ดพร้อมปุ่ม "บันทึกผู้ติดต่อ"
+• เลือกบางส่วนของข้อความได้ในข้อความเลย: เลือกข้อความ แล้วกดค้างที่ข้อความ
+</th>
+<tr-TR>
+• Klasik arama kaydı ve SMS yeniden varsayılan; mesajlaşma tarzı arama kaydı artık bir ayar (Ayarlar → Arama kaydı).
+• SMS grupları mesajlaşma tarzı arama kaydında görünür.
+• SMS'teki numara: aramak, yazmak, kaydetmek veya kopyalamak için dokunun.
+• SMS ve MMS ile gelen kartvizitler "Kişiyi kaydet" düğmeli bir kart olarak görünür.
+• SMS metninin bir kısmını doğrudan mesajda seçin: mesajı seçin ve metne basılı tutun.
+</tr-TR>
+<vi>
+• Nhật ký cuộc gọi và SMS cổ điển lại là mặc định; nhật ký kiểu ứng dụng nhắn tin giờ là một tùy chọn (Cài đặt → Nhật ký cuộc gọi).
+• Nhóm SMS hiển thị trong nhật ký kiểu ứng dụng nhắn tin.
+• Số điện thoại trong SMS: chạm để gọi, nhắn tin, lưu hoặc sao chép.
+• Danh thiếp từ SMS và MMS hiển thị dạng thẻ có nút "Lưu liên hệ".
+• Chọn một phần văn bản ngay trong tin nhắn: chọn tin nhắn rồi nhấn giữ văn bản.
+</vi>
+<zh-CN>
+• 经典通话记录和短信重新成为默认；聊天式通话记录现为可选设置（设置 → 通话记录）。
+• 聊天式通话记录中显示短信群组。
+• 短信中的号码：点按即可拨打、发短信、保存或复制。
+• 通过短信和彩信收到的名片显示为卡片，带“保存联系人”按钮。
+• 可在消息中直接选择部分文字：先选中消息，再长按文字。
+</zh-CN>

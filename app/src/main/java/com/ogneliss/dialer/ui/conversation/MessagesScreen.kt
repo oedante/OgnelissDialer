@@ -1007,7 +1007,7 @@ private val FAILED_ICON = 18.dp
  * строки SMS выглядели крупнее и «другими» рядом с журналом.
  */
 @Composable
-private fun ThreadRow(
+internal fun ThreadRow(
     thread: MessagesViewModel.Thread,
     /** Недописанное (2.2.0): «Черновик: …» вместо последнего сообщения. */
     draft: String? = null,
@@ -1028,13 +1028,23 @@ private fun ThreadRow(
     /** Кто прислал последнее (группа, 2.10.4): строка «Имя: текст». */
     sender: String? = null,
     /** Строка вместо последнего сообщения: у группы без переписок — участники. */
-    emptyLine: String? = null
+    emptyLine: String? = null,
+    /**
+     * Дата, если не сегодня, и без закрепления (2.11.2): строка группы в журнале стоит
+     * вне заголовков дней — одно время читалось бы как сегодняшнее.
+     */
+    fullDate: Boolean = false
 ) {
     val context = LocalContext.current
     val unread = thread.unread > 0
-    // Пустой текст — MMS: «Картинка» или «MMS», как в журнале
-    val body = thread.last.body.replace('\n', ' ').trim().ifEmpty {
-        stringResource(if (thread.last.attachments.isNotEmpty()) R.string.sms_picture else R.string.sms_mms)
+    // Пустой текст — MMS: «Картинка» или «MMS», как в журнале; визитка — «Контакт: имя» (2.11.2)
+    val cardName = remember(thread.last.key, thread.last.body) { com.ogneliss.dialer.sms.VCards.previewName(thread.last) }
+    val body = when {
+        cardName == null -> thread.last.body.replace('\n', ' ').trim().ifEmpty {
+            stringResource(if (thread.last.attachments.isNotEmpty()) R.string.sms_picture else R.string.sms_mms)
+        }
+        cardName.isEmpty() -> stringResource(R.string.sms_contact)
+        else -> stringResource(R.string.sms_contact_card, cardName)
     }
     val line = when {
         emptyLine != null -> emptyLine
@@ -1047,9 +1057,9 @@ private fun ThreadRow(
      * день уже в заголовке, и «7 нояб. 2026 г.» под «СЕГОДНЯ» повторял его.
      * У закреплённых заголовка дня нет — сегодня время, раньше дата.
      */
-    val time = remember(thread.last.date, pinned) {
+    val time = remember(thread.last.date, pinned, fullDate) {
         val date = thread.last.date
-        if (!pinned || DateUtils.isToday(date)) DateUtils.formatDateTime(context, date, DateUtils.FORMAT_SHOW_TIME)
+        if (!(pinned || fullDate) || DateUtils.isToday(date)) DateUtils.formatDateTime(context, date, DateUtils.FORMAT_SHOW_TIME)
         else DateUtils.formatDateTime(
             context, date,
             DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR
