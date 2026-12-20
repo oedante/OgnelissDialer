@@ -421,10 +421,17 @@ object MessageNotifications {
         return (stored + own).sortedBy { it.date }.takeLast(8)
     }
 
-    private fun textOf(context: Context, m: Message): String = when {
-        m.body.isNotBlank() -> m.body
-        m.attachments.isNotEmpty() -> context.getString(R.string.sms_picture)
-        else -> context.getString(R.string.sms_mms)
+    private fun textOf(context: Context, m: Message): String {
+        // Визитка (2.11.2) — «Контакт: имя», а не строки BEGIN:VCARD…
+        VCards.previewName(m)?.let { name ->
+            return if (name.isEmpty()) context.getString(R.string.sms_contact)
+            else context.getString(R.string.sms_contact_card, name)
+        }
+        return when {
+            m.body.isNotBlank() -> m.body
+            m.attachments.isNotEmpty() -> context.getString(R.string.sms_picture)
+            else -> context.getString(R.string.sms_mms)
+        }
     }
 
     /**

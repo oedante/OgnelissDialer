@@ -873,6 +873,9 @@
     <string name="sms_copied_text">Текст скопирован</string>
     <string name="sms_copy_code_action">Копировать %1$s</string>
     <string name="sms_copy_number">Копировать %1$s</string>
+    <string name="sms_contact_save">Сохранить контакт</string>
+    <string name="sms_contact_card">Контакт: %1$s</string>
+    <string name="sms_contact">Контакт</string>
     <string name="sms_copy_text">Копировать текст</string>
     <string name="sms_delete">Удалить</string>
     <string name="sms_empty">Сообщений пока нет</string>
@@ -1011,6 +1014,8 @@
     <string name="widget_shape_round_small">Слабое скругление</string>
     <string name="widget_shape_square">Квадрат</string>
     <string name="settings_sms_undo_send">Отмена отправки</string>
+    <string name="settings_sms_calls_in_thread">Звонки в переписке</string>
+    <string name="settings_sms_calls_in_thread_text">Звонки с собеседником между сообщениями, с номером SIM</string>
     <string name="settings_sms_undo_send_text">После «Отправить» сообщение несколько секунд ждёт с «Отменить» под ним</string>
     <string name="undo_send_off">Выключена</string>
     <string name="undo_send_3">3 секунды</string>
@@ -1270,6 +1275,9 @@
     <string name="settings_list_name_two_lines">Имена в две строки</string>
     <string name="settings_list_name_two_lines_text">Длинное имя в журнале и контактах переносится, а не обрезается</string>
     <string name="keywords_list_name_two_lines">две строки, длинное имя, перенос, крупный шрифт, обрезается, контакты, журнал</string>
+    <string name="settings_conversation_journal">Журнал как мессенджер</string>
+    <string name="settings_conversation_journal_text">Касание строки — звонки и SMS человека одной лентой, а не карточка</string>
+    <string name="keywords_conversation_journal">мессенджер, беседа, чат, лента, звонки и смс, карточка, журнал</string>
     <string name="settings_call_log_age">Сколько прошло с вызова</string>
     <string name="settings_call_log_age_text">Рядом с датой: «2 ч 15 мин назад»</string>
     <string name="keywords_call_log_age">журнал, назад, прошло, сколько прошло, давно, последний звонок</string>

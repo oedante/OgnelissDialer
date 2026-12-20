@@ -55,7 +55,10 @@ internal fun ConversationDestination(
     vm: ConversationViewModel = hiltViewModel()
 ) {
     val panelKey = card.ifEmpty { "number:" + vm.address }
+    // 2.11.2: беседа — по настройке «Журнал как мессенджер»; по умолчанию — классическая переписка
+    val settings by dialer.settingsState.collectAsStateWithLifecycle()
     ConversationScreen(
+        classic = !settings[com.ogneliss.dialer.settings.SwitchSetting.CONVERSATION_JOURNAL],
         onBack = onBack,
         onOpenCard = { number ->
             nav.navigate("subscriber/" + android.net.Uri.encode("number:$number"))

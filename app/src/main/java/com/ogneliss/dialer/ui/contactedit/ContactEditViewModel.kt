@@ -145,7 +145,9 @@ class ContactEditViewModel @Inject constructor(
     }
 
     private suspend fun startNew(number: String, name: String) {
-        val draft = ContactDraft(
+        // Визитка из SMS (2.11.2, «Сохранить» в пузыре): все её поля, а не только имя и номер
+        val card = com.ogneliss.dialer.sms.VCardHandoff.take(name)
+        val draft = card?.let(::draftOf) ?: ContactDraft(
             given = name.trim(),
             phones = listOf(EditableValue(nextKey++, number.trim(), ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE))
         )
@@ -158,6 +160,43 @@ class ContactEditViewModel @Inject constructor(
             original = draft,
             accounts = accounts,
             account = accounts.firstOrNull { it.key == remembered } ?: accounts.firstOrNull()
+        )
+    }
+
+    /**
+     * Черновик из визитки (2.11.2): N — по частям, без N — FN целиком в имя; типы номеров
+     * и почты — ближайшие из книги Android. Без номеров — одна пустая строка, как у нового.
+     */
+    private fun draftOf(card: com.ogneliss.dialer.sms.VCard): ContactDraft {
+        val named = card.given.isNotBlank() || card.middle.isNotBlank() || card.family.isNotBlank()
+        val phoneType = { kind: com.ogneliss.dialer.sms.VCard.Kind ->
+            when (kind) {
+                com.ogneliss.dialer.sms.VCard.Kind.MOBILE -> ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
+                com.ogneliss.dialer.sms.VCard.Kind.HOME -> ContactsContract.CommonDataKinds.Phone.TYPE_HOME
+                com.ogneliss.dialer.sms.VCard.Kind.WORK -> ContactsContract.CommonDataKinds.Phone.TYPE_WORK
+                com.ogneliss.dialer.sms.VCard.Kind.FAX -> ContactsContract.CommonDataKinds.Phone.TYPE_FAX_WORK
+                com.ogneliss.dialer.sms.VCard.Kind.OTHER -> ContactsContract.CommonDataKinds.Phone.TYPE_OTHER
+            }
+        }
+        val emailType = { kind: com.ogneliss.dialer.sms.VCard.Kind ->
+            when (kind) {
+                com.ogneliss.dialer.sms.VCard.Kind.HOME -> ContactsContract.CommonDataKinds.Email.TYPE_HOME
+                com.ogneliss.dialer.sms.VCard.Kind.WORK -> ContactsContract.CommonDataKinds.Email.TYPE_WORK
+                else -> ContactsContract.CommonDataKinds.Email.TYPE_OTHER
+            }
+        }
+        val phones = card.phones.map { EditableValue(nextKey++, it.value, phoneType(it.kind)) }
+            .ifEmpty { listOf(EditableValue(nextKey++, "", ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)) }
+        return ContactDraft(
+            given = if (named) card.given else card.formattedName,
+            middle = if (named) card.middle else "",
+            family = if (named) card.family else "",
+            phones = phones,
+            emails = card.emails.map { EditableValue(nextKey++, it.value, emailType(it.kind)) },
+            company = card.company,
+            title = card.title,
+            birthday = card.birthday,
+            note = card.note
         )
     }
 

@@ -894,6 +894,9 @@
     <string name="sms_copied_text">Text copied</string>
     <string name="sms_copy_code_action">Copy %1$s</string>
     <string name="sms_copy_number">Copy %1$s</string>
+    <string name="sms_contact_save">Save contact</string>
+    <string name="sms_contact_card">Contact: %1$s</string>
+    <string name="sms_contact">Contact</string>
     <string name="sms_copy_text">Copy text</string>
     <string name="sms_delete">Delete</string>
     <string name="sms_empty">No messages yet</string>
@@ -1032,6 +1035,8 @@
     <string name="widget_shape_round_small">Slightly rounded</string>
     <string name="widget_shape_square">Square</string>
     <string name="settings_sms_undo_send">Undo send</string>
+    <string name="settings_sms_calls_in_thread">Calls in conversation</string>
+    <string name="settings_sms_calls_in_thread_text">Calls with this person between messages, with the SIM</string>
     <string name="settings_sms_undo_send_text">After Send, the message waits a few seconds with Undo under it</string>
     <string name="undo_send_off">Off</string>
     <string name="undo_send_3">3 seconds</string>
@@ -1289,6 +1294,9 @@
     <string name="settings_list_name_two_lines">Names on two lines</string>
     <string name="settings_list_name_two_lines_text">Long names in the call log and contacts wrap instead of being cut off</string>
     <string name="keywords_list_name_two_lines">two lines, long name, wrap, large font, cut off, contacts, call log</string>
+    <string name="settings_conversation_journal">Call log as a messenger</string>
+    <string name="settings_conversation_journal_text">Tap a row: calls and SMS with the person in one feed, not the card</string>
+    <string name="keywords_conversation_journal">messenger, conversation, chat, feed, calls and sms, card, call log</string>
     <string name="settings_call_log_age">Time since the call</string>
     <string name="settings_call_log_age_text">Next to the date: “2 h 15 min ago”</string>
     <string name="keywords_call_log_age">call log, ago, elapsed, time since, how long ago, last call</string>

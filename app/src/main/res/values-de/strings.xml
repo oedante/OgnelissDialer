@@ -864,6 +864,9 @@
     <string name="sms_copied_text">Text kopiert</string>
     <string name="sms_copy_code_action">%1$s kopieren</string>
     <string name="sms_copy_number">%1$s kopieren</string>
+    <string name="sms_contact_save">Kontakt speichern</string>
+    <string name="sms_contact_card">Kontakt: %1$s</string>
+    <string name="sms_contact">Kontakt</string>
     <string name="sms_copy_text">Text kopieren</string>
     <string name="sms_delete">Löschen</string>
     <string name="sms_empty">Noch keine Nachrichten</string>
@@ -1002,6 +1005,8 @@
     <string name="widget_shape_round_small">Leicht abgerundet</string>
     <string name="widget_shape_square">Quadrat</string>
     <string name="settings_sms_undo_send">Senden rückgängig machen</string>
+    <string name="settings_sms_calls_in_thread">Anrufe im Chatverlauf</string>
+    <string name="settings_sms_calls_in_thread_text">Anrufe mit dieser Person zwischen den Nachrichten, mit SIM</string>
     <string name="settings_sms_undo_send_text">Nach „Senden“ wartet die Nachricht einige Sekunden mit „Rückgängig“ darunter</string>
     <string name="undo_send_off">Aus</string>
     <string name="undo_send_3">3 Sekunden</string>
@@ -1259,6 +1264,9 @@
     <string name="settings_list_name_two_lines">Namen in zwei Zeilen</string>
     <string name="settings_list_name_two_lines_text">Lange Namen in Anrufliste und Kontakten werden umbrochen statt abgeschnitten</string>
     <string name="keywords_list_name_two_lines">zwei zeilen, langer name, umbruch, große schrift, abgeschnitten, kontakte, anrufliste</string>
+    <string name="settings_conversation_journal">Anrufliste als Messenger</string>
+    <string name="settings_conversation_journal_text">Tippen auf eine Zeile: Anrufe und SMS der Person in einem Verlauf statt Karte</string>
+    <string name="keywords_conversation_journal">messenger, unterhaltung, chat, verlauf, anrufe und sms, karte, anrufliste</string>
     <string name="settings_call_log_age">Zeit seit dem Anruf</string>
     <string name="settings_call_log_age_text">Neben dem Datum: „vor 2 Std. 15 Min.“</string>
     <string name="keywords_call_log_age">Anrufliste, vor, vergangen, seit, wie lange her, letzter Anruf</string>

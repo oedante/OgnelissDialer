@@ -144,6 +144,28 @@ fun RootScreen(
 
     val vm: DialerViewModel = hiltViewModel()
 
+    /*
+     * НОМЕР И ВИЗИТКА ИЗ SMS (2.11.2, MessageLinkParts): касание номера в пузыре — шторка
+     * «Позвонить, Написать, Создать контакт, Копировать»; «Сохранить» у визитки — свой
+     * редактор с её полями (VCardHandoff). Обработчик — у корня: пузыри есть в переписке,
+     * беседе и группе, а звонок, переход и редактор — здесь.
+     */
+    var linkPhone by rememberSaveable { mutableStateOf<String?>(null) }
+    val messageLinks = remember(nav) {
+        com.ogneliss.dialer.ui.conversation.MessageLinkHandler(
+            openPhone = { linkPhone = it },
+            saveContact = { card ->
+                com.ogneliss.dialer.sms.VCardHandoff.offer(card)
+                nav.navigate(
+                    com.ogneliss.dialer.ui.navigation.contactEditRoute(
+                        number = card.phones.firstOrNull()?.value.orEmpty(),
+                        name = card.displayName
+                    )
+                )
+            }
+        )
+    }
+
     // Экран после звонка показывается поверх ЛЮБОГО экрана приложения:
     // пользователь мог уйти в настройки, пока шёл разговор
     LaunchedEffect(permissionsJustGranted) {
@@ -227,10 +249,33 @@ fun RootScreen(
     }
 
     // Уведомления, значки разделов, «Написать» — открыть нужное (ExternalRequestEffects)
-    ExternalRequestEffects(nav, vm, sections, openBlockLists, openSectionRoute, prefillToken, openCardForNumber, openConversation)
+    ExternalRequestEffects(
+        nav, vm, sections, openBlockLists, openSectionRoute, prefillToken, openCardForNumber, openConversation,
+        prefilledNumber = prefilledNumber, openDialpad = openDialpad
+    )
 
     // Окно после звонка — поверх любого экрана (PostCallHost)
     PostCallHost(vm, prefillToken, prefilledNumber, openConversation, openCardForNumber)
+
+    // Шторка номера из SMS (2.11.2): разбор у messageLinks выше
+    linkPhone?.let { number ->
+        val contact = remember(number) {
+            com.ogneliss.dialer.ui.conversation.contactIn(
+                com.ogneliss.dialer.ui.conversation.contactIndex(vm.state.value.contacts), number
+            )
+        }
+        com.ogneliss.dialer.ui.conversation.PhoneLinkSheet(
+            number = number,
+            contactName = contact?.displayName,
+            onCall = { vm.call(number) },
+            onWrite = {
+                nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(number, body = null, subId = null).route())
+            },
+            onCreateContact = { vm.createContact(number, null) },
+            onAttachToContact = { vm.addNumberToExistingContact(number) },
+            onDismiss = { linkPhone = null }
+        )
+    }
 
     /*
      * Здесь было окно «Удалить из журнала?» для удаления свайпом.
@@ -426,6 +471,7 @@ fun RootScreen(
 
         CompositionLocalProvider(
             LocalNavigationRailShown provides showRail,
+            com.ogneliss.dialer.ui.conversation.LocalMessageLinkHandler provides messageLinks,
             com.ogneliss.dialer.ui.components.LocalSideRail provides (if (sideMode) sideRailState else null)
         ) {
         Row(

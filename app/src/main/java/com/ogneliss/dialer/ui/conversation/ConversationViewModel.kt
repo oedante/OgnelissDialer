@@ -21,6 +21,7 @@ import com.ogneliss.dialer.data.db.StarredSmsEntity
 import com.ogneliss.dialer.di.ApplicationScope
 import com.ogneliss.dialer.di.IoDispatcher
 import com.ogneliss.dialer.settings.Prefs
+import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.sms.SmsQueue
 import com.ogneliss.dialer.sms.SmsSettings
 import com.ogneliss.dialer.sms.smsPinKey
@@ -122,6 +123,8 @@ class ConversationViewModel @Inject constructor(
         const val DRAFT_SAVE_DELAY_MS = 600L
         /** Звонков в ленте — последние по каждому номеру человека (2.11.0: было 100 на нить). */
         const val CALLS_LIMIT = 150
+        /** Звонков в классической переписке — последние (2.2.0): дальше ленту листают ради сообщений. */
+        const val CLASSIC_CALLS_LIMIT = 100
     }
 
     /** Звонок в ленте переписки (2.2.0). */
@@ -230,6 +233,14 @@ class ConversationViewModel @Inject constructor(
     /** Номера человека прочитаны из книги (или читать нечего): лента ждёт их (2.11.0). */
     private val contactReady = CompletableDeferred<Unit>()
 
+    /**
+     * Классическая переписка (2.11.2, по умолчанию): одна нить открытого номера, звонки —
+     * по настройке «Звонки в переписке» и не старше первого сообщения, как до 2.11.0.
+     * false — беседа («Журнал как мессенджер»): все номера человека и все звонки.
+     * Читается до первой ленты (contactReady).
+     */
+    @Volatile private var classic = true
+
     /** Ключи номеров человека — для очереди отправки (2.11.0: SMS на любой его номер). */
     private val numberKeys = MutableStateFlow(setOf(draftKey))
     /** Подписка «Карты для звонков и SMS» (2.9.1); null — не выбрана или карты нет. */
@@ -243,6 +254,7 @@ class ConversationViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
+                classic = !runCatching { prefs.flow(SwitchSetting.CONVERSATION_JOURNAL).first() }.getOrDefault(false)
                 loadContact()
             } finally {
                 contactReady.complete(Unit)
@@ -328,7 +340,7 @@ class ConversationViewModel @Inject constructor(
             }
             list
         }
-        val calls = loadCalls()
+        val calls = loadCalls(messages)
         _state.update { s ->
             s.copy(
                 messages = messages,
@@ -533,9 +545,25 @@ class ConversationViewModel @Inject constructor(
      * «не старше первого сообщения»: в беседе звонок — главное). У буквенного
      * отправителя звонков нет.
      */
-    private suspend fun loadCalls(): List<CallEvent> {
+    private suspend fun loadCalls(messages: List<Message>): List<CallEvent> {
         val s = _state.value
         if (!s.dialable) return emptyList()
+        /*
+         * Классическая переписка (2.2.0–2.10.10, 2.11.2): по настройке «Звонки в переписке»,
+         * только открытый номер и не старше первого сообщения — иначе давняя история
+         * звонков вытеснила бы переписку.
+         */
+        if (classic) {
+            if (messages.isEmpty()) return emptyList()
+            if (!runCatching { prefs.flow(SwitchSetting.SMS_CALLS_IN_THREAD).first() }.getOrDefault(true)) return emptyList()
+            val oldest = messages.first().date
+            return withContext(io) {
+                runCatching { callLog.historyFor(address, CLASSIC_CALLS_LIMIT) }.getOrDefault(emptyList())
+                    .filter { it.date >= oldest }
+                    .map { CallEvent(it.id, it.type, it.date, it.durationSec, sims.slotForAccountId(it.phoneAccountId), it.number) }
+                    .sortedBy { it.date }
+            }
+        }
         val numbers = s.numbers.map { it.value }.ifEmpty { listOf(address) }
         return withContext(io) {
             numbers.flatMap { n -> runCatching { callLog.historyFor(n, CALLS_LIMIT) }.getOrDefault(emptyList()) }
@@ -551,6 +579,11 @@ class ConversationViewModel @Inject constructor(
      * (её открывает только раздел SMS, где переписка уже есть).
      */
     private fun findThreads(isDefault: Boolean): List<Long> {
+        // Классическая переписка (2.11.2): нить открытого номера, как до 2.11.0 (её открывает раздел SMS)
+        if (classic) {
+            return if (isDefault) listOfNotNull(MessageStore.threadIdOf(app, address))
+            else runCatching { MessageStore.threadsWith(app, listOf(address)) }.getOrDefault(emptyList())
+        }
         val values = (listOf(address) + _state.value.numbers.map { it.value }).distinct()
         val found = runCatching { MessageStore.threadsWith(app, values) }
             .onFailure { Logger.w(TAG, "Нити переписки не найдены", it) }.getOrDefault(emptyList())
@@ -636,7 +669,9 @@ class ConversationViewModel @Inject constructor(
                 }
             }.getOrNull()
         } ?: return
-        val bookNumbers = found.id?.let { id -> withContext(io) { contactNumbers(id) } }.orEmpty()
+        // Классическая переписка (2.11.2) — один открытый номер, без выбора номеров человека
+        val bookNumbers = if (classic) emptyList()
+        else found.id?.let { id -> withContext(io) { contactNumbers(id) } }.orEmpty()
         val openedKey = smsPinKey(address)
         // Открытый номер — первым, если его нет в книге в том же виде (8… и +7… — один номер)
         val numbers = (if (bookNumbers.any { it.key == openedKey }) bookNumbers

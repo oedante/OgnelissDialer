@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -78,9 +77,7 @@ import com.ogneliss.dialer.sms.SmsRole
 import com.ogneliss.dialer.sms.smsPinKey
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
-import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.components.ListSheetGroup
-import com.ogneliss.dialer.ui.components.OgnelissDialog
 import com.ogneliss.dialer.ui.components.PhotoViewerDialog
 import com.ogneliss.dialer.ui.components.READABLE_MAX_WIDTH
 import com.ogneliss.dialer.ui.components.RowAvatar
@@ -154,7 +151,13 @@ fun GroupChatScreen(
     var actionsOpen by remember { mutableStateOf(false) }
     var pickOpen by remember { mutableStateOf(false) }
     var actionsFor by remember { mutableStateOf<Message?>(null) }
-    var selectTextOf by remember { mutableStateOf<Message?>(null) }
+    /*
+     * ВЫДЕЛЕНИЕ ЧАСТИ ТЕКСТА — В САМОМ ПУЗЫРЕ (2.11.2; было — окно «Выделить текст»).
+     * «Выделить текст» в действиях сообщения делает текст этого пузыря выделяемым: долгое
+     * нажатие по тексту — выделение с ручками, как в любом поле. «Назад» — обычный пузырь.
+     */
+    var selectableKey by rememberSaveable { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(enabled = selectableKey != null) { selectableKey = null }
     var viewing by rememberSaveable { mutableStateOf<String?>(null) }
 
     // На экране — уведомления о неотправленном участникам не нужны; вернулись — перечитать
@@ -249,6 +252,7 @@ fun GroupChatScreen(
                         modifier = Modifier.weight(1f),
                         onReply = groupVm::replyTo,
                         onLongPress = { actionsFor = it },
+                        selectableKey = selectableKey,
                         onOpenSender = onOpenConversation,
                         onRetry = groupVm::retry,
                         onDownload = groupVm::downloadMms,
@@ -307,21 +311,10 @@ fun GroupChatScreen(
             message = message,
             canDelete = state.isDefaultSms,
             onCopy = { value, kind -> SmsClipboard.copy(context, value, kind) },
-            onSelectText = { selectTextOf = message },
+            onSelectText = { selectableKey = message.key },
             onRetry = { groupVm.retry(message) },
             onDelete = { groupVm.delete(message) },
             onDismiss = { actionsFor = null }
-        )
-    }
-
-    selectTextOf?.let { message ->
-        OgnelissDialog(
-            onDismissRequest = { selectTextOf = null },
-            title = stringResource(R.string.sms_select_text),
-            content = {
-                SelectionContainer { Text(message.body, style = MaterialTheme.typography.bodyLarge) }
-            },
-            confirmButton = { DialogTextButton(stringResource(R.string.nav_close), onClick = { selectTextOf = null }) }
         )
     }
 
@@ -341,6 +334,8 @@ private fun GroupMessageList(
     modifier: Modifier,
     onReply: (Message) -> Unit,
     onLongPress: (Message) -> Unit,
+    /** Сообщение, текст которого выделяется в пузыре (2.11.2); null — нет. */
+    selectableKey: String?,
     onOpenSender: (String) -> Unit,
     onRetry: (Message) -> Unit,
     onDownload: (Message) -> Unit,
@@ -405,7 +400,8 @@ private fun GroupMessageList(
                 val inkColor = remember(name, scheme, highContrast) {
                     AvatarPalette.colors(name, dark, highContrast, scheme.surface).second
                 }
-                SwipeToReply(onReply = { onReply(entry) }, label = replyLabel) {
+                val selectable = entry.key == selectableKey
+                SwipeToReply(onReply = { onReply(entry) }, label = replyLabel, enabled = !selectable) {
                     if (entry.outgoing) {
                         Column(horizontalAlignment = Alignment.End, modifier = Modifier.fillMaxWidth()) {
                             if (!joinsOlder) ToLabel(name)
@@ -418,6 +414,7 @@ private fun GroupMessageList(
                                 starred = false,
                                 onLongPress = onLongPress,
                                 onClick = null,
+                                textSelectable = selectable,
                                 onRetry = onRetry,
                                 onDownload = onDownload,
                                 onOpenImage = onOpenImage
@@ -456,6 +453,7 @@ private fun GroupMessageList(
                                 starred = false,
                                 onLongPress = onLongPress,
                                 onClick = null,
+                                textSelectable = selectable,
                                 onRetry = onRetry,
                                 onDownload = onDownload,
                                 onOpenImage = onOpenImage
@@ -496,7 +494,13 @@ private fun ToLabel(name: String) {
  * отпустили — ответ. В RTL — вправо. TalkBack — действие «Ответить».
  */
 @Composable
-private fun SwipeToReply(onReply: () -> Unit, label: String, content: @Composable () -> Unit) {
+private fun SwipeToReply(
+    onReply: () -> Unit,
+    label: String,
+    /** false — текст пузыря выделяется (2.11.2): сдвиг вбок — ручкам выделения, не ответу. */
+    enabled: Boolean = true,
+    content: @Composable () -> Unit
+) {
     val density = LocalDensity.current
     val limit = with(density) { REPLY_SWIPE.toPx() }
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else -1f
@@ -509,6 +513,7 @@ private fun SwipeToReply(onReply: () -> Unit, label: String, content: @Composabl
             .fillMaxWidth()
             .semantics { customActions = listOf(CustomAccessibilityAction(label) { onReply(); true }) }
             .draggable(
+                enabled = enabled,
                 orientation = Orientation.Horizontal,
                 state = rememberDraggableState { delta ->
                     // Только в сторону ответа и не дальше полутора порогов

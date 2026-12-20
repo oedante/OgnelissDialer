@@ -84,7 +84,9 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                 // Полный список закреплённых — экран «Закреплённые» (2.1.0)
                 onOpenPinned = { nav.navigate("pinned") },
                 // «В группу SMS» → «Новая группа» (2.10.5)
-                onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
+                onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) },
+                // Группа в журнале-беседе (2.11.2) → её общая лента
+                onOpenGroup = { id -> nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(id)) }
             )
         }
     }

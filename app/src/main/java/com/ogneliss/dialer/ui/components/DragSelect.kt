@@ -50,6 +50,11 @@ import kotlin.math.abs
 fun <T> Modifier.dragSelect(
     selection: SelectionState<T>,
     listState: LazyListState,
+    /**
+     * Можно ли начать жест — спрашивается на касании (2.11.2): в переписке при одном
+     * выбранном сообщении левый край отдан ручкам выделения текста в пузыре.
+     */
+    startAllowed: () -> Boolean = { true },
     keyOf: (Any) -> T?
 ): Modifier = composed {
     val density = LocalDensity.current
@@ -58,6 +63,7 @@ fun <T> Modifier.dragSelect(
     val edgePx = with(density) { EDGE.toPx() }
     val stepPx = with(density) { SCROLL_STEP.toPx() }
     val currentKeyOf by rememberUpdatedState(keyOf)
+    val currentStartAllowed by rememberUpdatedState(startAllowed)
 
     var dragging by remember { mutableStateOf(false) }
     var autoScroll by remember { mutableFloatStateOf(0f) }
@@ -93,7 +99,7 @@ fun <T> Modifier.dragSelect(
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val inColumn = if (rtl) down.position.x > size.width - columnPx else down.position.x < columnPx
-            if (!inColumn) return@awaitEachGesture
+            if (!inColumn || !currentStartAllowed()) return@awaitEachGesture
             val slop = viewConfiguration.touchSlop
             // Ждём движения: по вертикали и в режиме выбора — наш жест
             var started = false

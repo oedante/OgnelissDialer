@@ -34,7 +34,13 @@ data class Message(
 
     /** Вложение MMS: картинка или другой файл части. */
     @Immutable
-    data class Attachment(val uri: String, val contentType: String, val name: String?) {
+    data class Attachment(
+        val uri: String,
+        val contentType: String,
+        val name: String?,
+        /** Текст части-визитки (2.11.2, VCards.isCardPart); у прочих частей — null. */
+        val text: String? = null
+    ) {
         val isImage: Boolean get() = contentType.startsWith("image/")
     }
 

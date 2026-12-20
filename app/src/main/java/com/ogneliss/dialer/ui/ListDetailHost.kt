@@ -2,6 +2,7 @@ package com.ogneliss.dialer.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.foundation.layout.*
@@ -74,6 +75,12 @@ private fun DetailPlaceholder() {
  * звонки и SMS одной лентой; карточка — панелью «Сведения» внутри беседы.
  * Номер беседы по ключу — ConversationTarget. Карточкой, как раньше, —
  * «Мой контакт», скрытый номер, контакт без номеров.
+ *
+ * ── 2.11.2: БЕСЕДА — ПО ВЫБОРУ ──────────────────────────────────────────────
+ * Автор: «новую версию журнала сделаем для начала опциональной. По умолчанию
+ * должна быть классическая версия журнала и SMS, как раньше». Беседа — при
+ * включённой «Журнал как мессенджер» (SwitchSetting.CONVERSATION_JOURNAL);
+ * выключена (по умолчанию) — карточка абонента, как до 2.11.0.
  */
 @Composable
 internal fun ListDetailHost(
@@ -92,10 +99,14 @@ internal fun ListDetailHost(
     // «Назад» за пальцем (2.9.38, Б3): обработчик — ниже обеих панелей, ход — карточке
     val back = com.ogneliss.dialer.ui.components.rememberPredictiveBackProgress()
 
+    // 2.11.2: беседа — только при «Журнал как мессенджер»; по умолчанию — карточка, как до 2.11.0
+    val settings by vm.settingsState.collectAsStateWithLifecycle()
+    val conversation = settings[com.ogneliss.dialer.settings.SwitchSetting.CONVERSATION_JOURNAL]
     val openCard: (String) -> Unit = { key ->
         if (listDetail) selectedKey = key
         else {
-            val number = com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
+            val number = if (!vm.settingsState.value[com.ogneliss.dialer.settings.SwitchSetting.CONVERSATION_JOURNAL]) null
+            else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
             if (number != null) {
                 nav.navigate(
                     com.ogneliss.dialer.ui.conversation.ConversationRequest(number, null, null, card = key).route()
@@ -131,9 +142,11 @@ internal fun ListDetailHost(
                                     androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
                                 )
                             ) {
-                                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше
-                                val number = remember(key) {
-                                    com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
+                                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше.
+                                // 2.11.2: беседа — только при «Журнал как мессенджер»
+                                val number = remember(key, conversation) {
+                                    if (!conversation) null
+                                    else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
                                 }
                                 if (number != null) {
                                     com.ogneliss.dialer.ui.navigation.ConversationPane(

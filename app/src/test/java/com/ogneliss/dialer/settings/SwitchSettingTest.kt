@@ -71,6 +71,7 @@ class SwitchSettingTest {
         Triple("block_tagged", "block_tagged_spam", true),
         Triple("sms_delivery_reports", "sms_delivery_reports", false),
         Triple("sms_notifications_off", "sms_notifications_off", false),
+        Triple("sms_calls_in_thread", "sms_calls_in_thread", true),
         Triple("file_logging", "file_logging", true)
     )
 
@@ -94,13 +95,15 @@ class SwitchSettingTest {
             "contacts_favourites" to true,
             // 2.10.5: имена в две строки, вибрация при завершении (4PDA);
             // имена в две строки — по умолчанию включены (после 2.10.5, автор)
-            "list_name_two_lines" to true, "vibrate_on_end" to true
+            "list_name_two_lines" to true, "vibrate_on_end" to true,
+            // 2.11.2: журнал как мессенджер — по умолчанию выключен, классический журнал (автор)
+            "conversation_journal" to false
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);
-        // «Пропущенные — жирным» — по решению автора (2.10.9); «Звонки в переписке» — звонки
-        // в беседе всегда (2.11.0)
-        listOf("merge_calls", "call_log_missed_bold", "sms_calls_in_thread").forEach { assertEquals(it, null, SwitchSetting.of(it)) }
+        // «Пропущенные — жирным» — по решению автора (2.10.9). «Звонки в переписке» убраны
+        // в 2.11.0 и возвращены в 2.11.2 — для классической переписки
+        listOf("merge_calls", "call_log_missed_bold").forEach { assertEquals(it, null, SwitchSetting.of(it)) }
         assertEquals(was.size + 1 + added.size, SwitchSetting.entries.size)
     }
 
