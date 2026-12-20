@@ -59,6 +59,11 @@
   "filled": false,
   "autoMirror": true
  },
+ "AttachFile": {
+  "symbol": "attach_file",
+  "filled": false,
+  "autoMirror": false
+ },
  "Backspace": {
   "symbol": "backspace",
   "filled": false,

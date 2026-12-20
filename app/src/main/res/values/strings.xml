@@ -911,6 +911,7 @@
     <string name="sms_send">Send</string>
     <string name="sms_send_failed">Message not sent</string>
     <string name="sms_sim_default">Default SIM</string>
+    <string name="sms_switch_sim">Switch SIM</string>
     <string name="sms_status_delivered">Delivered</string>
     <string name="sms_status_failed">Not sent — tap to retry</string>
     <string name="sms_status_not_downloaded">MMS not downloaded — tap to download</string>

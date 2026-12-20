@@ -1005,6 +1005,53 @@ object OgnelissIcons {
         }
     }
 
+    val AttachFile: ImageVector by lazy {
+        rounded("AttachFile") {
+            moveTo(720f, -330f)
+            quadTo(720f, -226f, 647f, -153f)
+            quadTo(574f, -80f, 470f, -80f)
+            quadTo(366f, -80f, 293f, -153f)
+            quadTo(220f, -226f, 220f, -330f)
+            lineTo(220f, -700f)
+            quadTo(220f, -775f, 272.5f, -827.5f)
+            quadTo(325f, -880f, 400f, -880f)
+            quadTo(475f, -880f, 527.5f, -827.5f)
+            quadTo(580f, -775f, 580f, -700f)
+            lineTo(580f, -350f)
+            quadTo(580f, -304f, 548f, -272f)
+            quadTo(516f, -240f, 470f, -240f)
+            quadTo(424f, -240f, 392f, -272f)
+            quadTo(360f, -304f, 360f, -350f)
+            lineTo(360f, -680f)
+            quadTo(360f, -697f, 371.5f, -708.5f)
+            quadTo(383f, -720f, 400f, -720f)
+            quadTo(417f, -720f, 428.5f, -708.5f)
+            quadTo(440f, -697f, 440f, -680f)
+            lineTo(440f, -350f)
+            quadTo(440f, -337f, 448.5f, -328.5f)
+            quadTo(457f, -320f, 470f, -320f)
+            quadTo(483f, -320f, 491.5f, -328.5f)
+            quadTo(500f, -337f, 500f, -350f)
+            lineTo(500f, -700f)
+            quadTo(499f, -742f, 470.5f, -771f)
+            quadTo(442f, -800f, 400f, -800f)
+            quadTo(358f, -800f, 329f, -771f)
+            quadTo(300f, -742f, 300f, -700f)
+            lineTo(300f, -330f)
+            quadTo(299f, -259f, 349f, -209.5f)
+            quadTo(399f, -160f, 470f, -160f)
+            quadTo(540f, -160f, 589f, -209.5f)
+            quadTo(638f, -259f, 640f, -330f)
+            lineTo(640f, -680f)
+            quadTo(640f, -697f, 651.5f, -708.5f)
+            quadTo(663f, -720f, 680f, -720f)
+            quadTo(697f, -720f, 708.5f, -708.5f)
+            quadTo(720f, -697f, 720f, -680f)
+            lineTo(720f, -330f)
+            close()
+        }
+    }
+
     val Backspace: ImageVector by lazy {
         rounded("Backspace", autoMirror = true) {
             moveTo(360f, -200f)
