@@ -1,6 +1,7 @@
 package com.ogneliss.dialer.ui.conversation
 
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,14 +14,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.Contact
+import com.ogneliss.dialer.data.JournalDays
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.sms.MessageStore
 import com.ogneliss.dialer.sms.SmsGroup
 import com.ogneliss.dialer.sms.SmsGroups
 import com.ogneliss.dialer.sms.SmsRole
 import com.ogneliss.dialer.sms.smsPinKey
+import com.ogneliss.dialer.ui.components.CallLogRowState
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.theme.LocalAppearance
@@ -30,22 +36,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * ГРУППЫ SMS В ЖУРНАЛЕ (2.11.2).
  *
  * Владелец, 20.12.2026: «группы при новом дизайне должны быть в журнале». В журнале-беседе
  * (настройка «Журнал как мессенджер») переписка с человеком открывается из журнала, а группы
- * были только в разделе SMS. Теперь они — блоком «Группы» над звонками, после закреплённых:
- * та же строка, что в списке SMS (значок группы, название, «Имя: последнее сообщение»,
- * непрочитанные), касание — общая лента группы (GroupChatScreen).
+ * были только в разделе SMS. Строка группы — та же, что в списке SMS (значок группы, название,
+ * «Имя: последнее сообщение», непрочитанные), касание — общая лента группы (GroupChatScreen).
  *
- * Блоком, а не между звонками по времени: строки журнала — звонки по дням, а группа
- * со вчерашним SMS в дне без звонков потребовала бы своего заголовка дня. Групп мало
- * (их заводит сам человек), и сверху они всегда под рукой, как закреплённые.
+ * ── 2.11.3: по времени, а не блоком ────────────────────────────────────────
+ * В 2.11.2 группы стояли блоком «Группы» над звонками. Владелец, 20.12.2026: «группы SMS
+ * в журнале, как и в SMS, должны отображаться по времени последнего звонка или SMS». Теперь
+ * группа — в своём дне среди звонков, по времени последнего сообщения (JournalDays.interleave);
+ * день, где были только SMS группы, получает свой заголовок, как в списке SMS. Закрепление
+ * группы в SMS журнал не трогает: «Закреплённые» журнала — свои, как и у переписок.
  *
  * Скрытые группы («Скрыть из списка») в журнале тоже не видны. В классическом журнале
- * блока нет: там всё как до 2.11.0.
+ * групп нет: там всё как до 2.11.0. При поиске и отборе звонков — тоже: это выдача
+ * по звонкам.
  */
 @Immutable
 internal data class JournalGroup(
@@ -63,12 +73,12 @@ internal object JournalGroups {
 
     /**
      * Последний прочитанный набор — начальное значение при возврате в журнал. Без него
-     * блок появлялся бы кадром позже строк и сдвигал ленту, сохранённую по ключу.
+     * группы появлялись бы кадром позже строк и сдвигали ленту, сохранённую по ключу.
      */
     @Volatile
     private var cached: List<JournalGroup> = emptyList()
 
-    /** Строки групп: закреплённые сверху, остальные — по последнему сообщению. */
+    /** Строки групп — от последнего сообщения к давним; по дням их раскладывает [rememberDays]. */
     fun load(context: Context, groups: List<SmsGroup>): List<JournalGroup> {
         val shown = groups.filterNot { it.hidden }
         if (shown.isEmpty() || !SmsRole.canRead(context)) return emptyList()
@@ -84,9 +94,7 @@ internal object JournalGroups {
                 summary = GroupSummary(g, last, list.sumOf { unread[it.threadId] ?: 0 }),
                 addresses = list.associate { smsPinKey(it.address) to it.address }
             )
-        }.sortedWith(
-            compareByDescending<JournalGroup> { it.summary.group.pinned }.thenByDescending { it.summary.date }
-        )
+        }.sortedByDescending { it.summary.date }
     }
 
     /** Строки групп для журнала; [enabled] = false — пусто (классический журнал). */
@@ -111,11 +119,53 @@ internal object JournalGroups {
         }
         return loaded
     }
+
+    /**
+     * Группы — в дни журнала (2.11.3): строки дня — звонки ([CallLogRowState]) и группы
+     * ([JournalGroup]) по времени. Подписи дней, где есть только группы, и день строки группы
+     * для плавающей даты — здесь же. Без групп — дни и подписи журнала как есть.
+     */
+    @Composable
+    fun rememberDays(
+        dateGroups: List<Pair<Long, List<CallLogRowState>>>,
+        groups: List<JournalGroup>,
+        dayLabels: Map<Long, String>,
+        dayLabelForKey: (Any) -> String?
+    ): JournalGroupDays {
+        val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+        val todayText = stringResource(R.string.date_group_today)
+        val yesterdayText = stringResource(R.string.date_group_yesterday)
+        return remember(dateGroups, groups, dayLabels, dayLabelForKey, locale, todayText, yesterdayText) {
+            if (groups.isEmpty()) JournalGroupDays(dateGroups, dayLabels, dayLabelForKey)
+            else {
+                val now = System.currentTimeMillis()
+                val days = JournalDays.interleave(dateGroups, groups, { it.group.lastDate }, { it.summary.date }, now)
+                val dayMonth = DateFormat.getBestDateTimePattern(locale, "dMMMM")
+                val dayMonthYear = DateFormat.getBestDateTimePattern(locale, "dMMMMy")
+                val labels = dayLabels + days.filter { it.first !in dayLabels }.associate { (day, _) ->
+                    day to JournalDays.label(day, now, locale, todayText, yesterdayText, dayMonth, dayMonthYear)
+                }
+                val dayOfGroup = groups.associate { it.summary.key to JournalDays.dayStart(it.summary.date, now) }
+                JournalGroupDays(days, labels) { key -> dayOfGroup[key]?.let { labels[it] } ?: dayLabelForKey(key) }
+            }
+        }
+    }
 }
 
 /**
- * Строка группы в журнале — та же, что в списке SMS (MessagesScreen, GroupItem), с датой
- * у вчерашних: заголовков дней над блоком нет.
+ * Дни журнала с группами SMS (2.11.3, [JournalGroups.rememberDays]): в строках дня —
+ * [CallLogRowState] и [JournalGroup] вперемешку, по времени.
+ */
+@Immutable
+internal class JournalGroupDays(
+    val days: List<Pair<Long, List<Any>>>,
+    val dayLabels: Map<Long, String>,
+    val dayLabelForKey: (Any) -> String?
+)
+
+/**
+ * Строка группы в журнале — та же, что в списке SMS (MessagesScreen, GroupItem): в своём дне,
+ * со временем последнего сообщения. Без значка закрепления: «Закреплённые» журнала — свои.
  */
 @Composable
 internal fun JournalGroupRow(
@@ -149,12 +199,11 @@ internal fun JournalGroupRow(
             title = group.name.ifBlank { memberNames },
             photoUri = null,
             initialsFrom = null,
-            pinned = group.pinned,
+            pinned = false,
             simSlot = null,
             avatar = { GroupAvatar(group.color, group.icon) },
             sender = sender,
             emptyLine = if (last == null) memberNames else null,
-            fullDate = true,
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .clickable(onClick = onOpen)

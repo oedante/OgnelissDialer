@@ -57,6 +57,8 @@ import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.OwnNumberDialog
 import com.ogneliss.dialer.ui.components.*
+import com.ogneliss.dialer.ui.conversation.JournalGroup
+import com.ogneliss.dialer.ui.conversation.JournalGroupRow
 import com.ogneliss.dialer.ui.components.swipe.rememberSwipeRevealController
 import com.ogneliss.dialer.util.DialString
 import com.ogneliss.dialer.util.PhoneFormatter
@@ -521,8 +523,9 @@ fun MainDialerScreen(
     val rows = journalRows.rows
 
     /*
-     * Группы SMS — блоком над звонками, только в журнале-беседе (2.11.2, JournalGroups):
-     * владелец — «группы при новом дизайне должны быть в журнале».
+     * Группы SMS — только в журнале-беседе (2.11.2, JournalGroups): владелец — «группы при новом
+     * дизайне должны быть в журнале». С 2.11.3 — в своих днях среди звонков, по времени
+     * последнего сообщения, как в списке SMS.
      */
     val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()
     val journalGroups = com.ogneliss.dialer.ui.conversation.JournalGroups.rememberRows(
@@ -538,10 +541,23 @@ fun MainDialerScreen(
     val contactRows = journalRows.contactRows
     val pinnedRows = journalRows.pinnedRows
     val pinnedWithoutCalls = journalRows.pinnedWithoutCalls
-    val dateGroups = journalRows.dateGroups
+    /*
+     * Группы — при журнале целиком: не при поиске и отборе звонков. И не раньше звонков: дни
+     * журнала разбиваются в фоне и приходят кадром позже — группы без них на миг стояли бы
+     * одни и съезжали вниз (а журнал без звонков или только с закреплёнными — дождались).
+     */
+    val groupsShown = onOpenGroup != null && state.query.isEmpty() && !activeFilter.isActive &&
+        (journalRows.dateGroups.isNotEmpty() || (!state.loading && rows.size == journalRows.pinnedRows.size))
+    val journalDays = com.ogneliss.dialer.ui.conversation.JournalGroups.rememberDays(
+        dateGroups = journalRows.dateGroups,
+        groups = if (groupsShown) journalGroups else emptyList(),
+        dayLabels = journalRows.dayLabels,
+        dayLabelForKey = journalRows.dayLabelForKey
+    )
+    val dateGroups = journalDays.days
     val dayLocale = journalRows.dayLocale
-    val dayLabels = journalRows.dayLabels
-    val dayLabelForKey = journalRows.dayLabelForKey
+    val dayLabels = journalDays.dayLabels
+    val dayLabelForKey = journalDays.dayLabelForKey
     val liveRow = journalRows.liveRow
 
 
@@ -1330,27 +1346,10 @@ fun MainDialerScreen(
                     }
 
 
-                    // Группы SMS (2.11.2): при журнале целиком — не при поиске, отборе и выборе
-                    if (journalGroups.isNotEmpty() && onOpenGroup != null && state.query.isEmpty() &&
-                        !activeFilter.isActive && !selection.isActive
-                    ) {
-                        item(key = "groups_header", contentType = "date_header") {
-                            LetterHeader(stringResource(R.string.sms_groups_header))
-                        }
-                        itemsIndexed(
-                            journalGroups,
-                            key = { _, g -> g.summary.key },
-                            contentType = { _, _ -> "journal_group_row" }
-                        ) { index, g ->
-                            com.ogneliss.dialer.ui.conversation.JournalGroupRow(
-                                item = g,
-                                contacts = groupContacts,
-                                position = groupPositionOf(index, journalGroups.size),
-                                onOpen = { onOpenGroup(g.summary.group.id) }
-                            )
-                        }
-                    }
-
+                    /*
+                     * Строки дня — звонки и группы SMS вперемешку, по времени (2.11.3,
+                     * JournalGroups.rememberDays). Без групп в дне только звонки.
+                     */
                     dateGroups.forEach { (day, rowsInBucket) ->
                         item(key = "day_$day", contentType = "date_header") {
                             val dayText = dayLabels[day].orEmpty()
@@ -1360,35 +1359,44 @@ fun MainDialerScreen(
 
                         itemsIndexed(
                             items = rowsInBucket,
-                            key = { _, r -> r.key },
-                            contentType = { _, _ -> "call_log_row" }
-                        ) { index, row ->
-                            CallLogRow(
-                                groupPosition = groupPositionOf(index, rowsInBucket.size),
-                                row = liveRow(row),
-                                timeOnly = true,
-                                vm = vm,
-                                state = state,
-                                settings = settings,
-                                selection = selection,
-                                swipeController = swipeController,
-                                swipeTuning = swipeTuning,
-                                startHint = startHint,
-                                endHint = endHint,
-                                rightExtra = rightExtra,
-                                leftExtra = leftExtra,
-                                scope = scope,
-                                listScrolling = listScrolling,
-                                onOpenSubscriber = onOpenSubscriber,
-                                onLongPress = {
-                                    selectedAnchorY = touchAnchor.screenY
-                                    selectedGroup = it
-                                },
-                                onNeedNumberPicker = { g, options ->
-                                    pickerOptions = options
-                                    pickerFor = g
-                                }
-                            )
+                            key = { _, r -> if (r is JournalGroup) r.summary.key else (r as CallLogRowState).key },
+                            contentType = { _, r -> if (r is JournalGroup) "journal_group_row" else "call_log_row" }
+                        ) { index, entry ->
+                            when (entry) {
+                                // Группа: при выборе звонков касание её не открывает — выбор не теряется
+                                is JournalGroup -> JournalGroupRow(
+                                    item = entry,
+                                    contacts = groupContacts,
+                                    position = groupPositionOf(index, rowsInBucket.size),
+                                    onOpen = { if (!selection.isActive) onOpenGroup?.invoke(entry.summary.group.id) }
+                                )
+                                is CallLogRowState -> CallLogRow(
+                                    groupPosition = groupPositionOf(index, rowsInBucket.size),
+                                    row = liveRow(entry),
+                                    timeOnly = true,
+                                    vm = vm,
+                                    state = state,
+                                    settings = settings,
+                                    selection = selection,
+                                    swipeController = swipeController,
+                                    swipeTuning = swipeTuning,
+                                    startHint = startHint,
+                                    endHint = endHint,
+                                    rightExtra = rightExtra,
+                                    leftExtra = leftExtra,
+                                    scope = scope,
+                                    listScrolling = listScrolling,
+                                    onOpenSubscriber = onOpenSubscriber,
+                                    onLongPress = {
+                                        selectedAnchorY = touchAnchor.screenY
+                                        selectedGroup = it
+                                    },
+                                    onNeedNumberPicker = { g, options ->
+                                        pickerOptions = options
+                                        pickerFor = g
+                                    }
+                                )
+                            }
                         }
                     }
 

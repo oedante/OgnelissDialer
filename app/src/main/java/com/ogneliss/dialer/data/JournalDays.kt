@@ -74,6 +74,44 @@ object JournalDays {
         return (format(dayMonth, locale, zone, date) + " · " + weekday).uppercase(locale)
     }
 
+    /**
+     * Строки другого рода — в дни журнала, по времени (2.11.3: группы SMS среди звонков).
+     *
+     * Владелец, 20.12.2026: «группы SMS в журнале, как и в SMS, должны отображаться по времени
+     * последнего звонка или SMS». [days] — дни, как их разбил журнал: по убыванию, и строки дня
+     * тоже от новых к старым. Каждая из [extra] встаёт в свой день перед первой строкой, что
+     * старше её; при равном времени — после строки журнала. День, где есть только [extra], —
+     * свой, на своём месте среди дней.
+     *
+     * Без [extra] возвращаются те же [days] — без копий.
+     */
+    fun <A : Any, B : Any> interleave(
+        days: List<Pair<Long, List<A>>>,
+        extra: List<B>,
+        dateOfRow: (A) -> Long,
+        dateOfExtra: (B) -> Long,
+        nowMillis: Long,
+        zone: TimeZone = TimeZone.getDefault()
+    ): List<Pair<Long, List<Any>>> {
+        if (extra.isEmpty()) return days
+        val extraByDay = extra.sortedByDescending(dateOfExtra).groupBy { dayStart(dateOfExtra(it), nowMillis, zone) }
+        val merged = days.map { (day, rows) ->
+            val add = extraByDay[day] ?: return@map day to rows
+            val out = ArrayList<Any>(rows.size + add.size)
+            var next = 0
+            rows.forEach { row ->
+                val time = dateOfRow(row)
+                while (next < add.size && dateOfExtra(add[next]) > time) out += add[next++]
+                out += row
+            }
+            while (next < add.size) out += add[next++]
+            day to out
+        }
+        val rowDays = days.mapTo(HashSet()) { it.first }
+        val extraOnly = extraByDay.filterKeys { it !in rowDays }.toList()
+        return if (extraOnly.isEmpty()) merged else (merged + extraOnly).sortedByDescending { it.first }
+    }
+
     private fun format(pattern: String, locale: Locale, zone: TimeZone, date: Date): String =
         SimpleDateFormat(pattern, locale).apply { timeZone = zone }.format(date)
 
