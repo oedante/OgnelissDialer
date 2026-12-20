@@ -63,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -1284,8 +1285,9 @@ internal const val TIME_GROUP_MS = 3 * 60_000L
  *
  * Отступ — объединение клавиатуры и навигационной панели: без клавиатуры
  * панель стоит над жестовой полоской, с клавиатурой — вплотную к ней.
- * Слева — картинка (MMS доступно только приложению SMS по умолчанию),
- * поле до шести строк, справа — карта (при двух SIM) и большая кнопка.
+ * Слева — своя SIM (при двух картах: касание — следующая, удержание — меню),
+ * поле до шести строк со скрепкой внутри (картинки MMS — только у приложения
+ * SMS по умолчанию), справа — большая кнопка (2.11.1).
  * Под полем при длинном тексте — «2 · 35»: сколько SMS уйдёт и сколько
  * знаков осталось в последней: человек видит, что платит за две.
  *
@@ -1296,7 +1298,7 @@ internal const val TIME_GROUP_MS = 3 * 60_000L
  *   в Telegram.
  * • Над полем — чипы номеров человека, если их больше одного: на выбранный идут
  *   и звонок, и SMS.
- * • Карта — одна на звонок и SMS беседы.
+ * • Карта — одна на звонок и SMS беседы: кнопка слева от поля (SimSwitchButton).
  * • Без роли SMS вместо поля — «Написать»: номер и карта уходят приложению SMS
  *   человека (ConversationViewModel.handOff).
  */
@@ -1390,27 +1392,42 @@ private fun ComposeBar(
              * поля (COMPOSE_ROW). Ряд по нижнему краю: поле растёт вверх до шести строк,
              * а кнопки остаются у последней, у пальца. Счётчик — строкой под рядом.
              */
+            /*
+             * 2.11.1 (автор: «кнопку с рисунком уберём и сделаем её внутри текстовой строки
+             * в виде скрепки, а вместо неё поставим кнопку выбора SIM»): слева — своя SIM
+             * (SimSwitchButton, при двух картах), в поле справа — скрепка (картинки MMS:
+             * только у приложения SMS по умолчанию и если оператор разрешает, 2.1.0),
+             * справа от поля — трубка или «Отправить». Было: картинка слева, SIM — между
+             * полем и большой кнопкой.
+             */
             val attachShown = smsMode && state.mmsEnabled
+            val simShown = state.sims.size > 1
             Row(verticalAlignment = Alignment.Bottom) {
-                // Картинки — MMS, только у приложения SMS по умолчанию и если оператор разрешает (2.1.0)
-                if (attachShown) {
+                if (simShown) {
                     Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
-                        IconButton(onClick = onPickImages) {
-                            Icon(OgnelissIcons.AddPhotoAlternate, contentDescription = stringResource(R.string.sms_attach_picture))
-                        }
+                        SimSwitchButton(state, onSelectSim)
                     }
                 } else {
                     Spacer(Modifier.size(Space.s))
                 }
                 if (smsMode) {
-                    SmsComposeField(state.draft, onDraft, Modifier.weight(1f))
+                    SmsComposeField(
+                        state.draft, onDraft, Modifier.weight(1f),
+                        trailing = if (attachShown) {
+                            {
+                                IconButton(onClick = onPickImages) {
+                                    // Скрепка наклонена, как в мессенджерах
+                                    Icon(
+                                        OgnelissIcons.AttachFile,
+                                        contentDescription = stringResource(R.string.sms_attach_picture),
+                                        modifier = Modifier.rotate(ATTACH_TILT)
+                                    )
+                                }
+                            }
+                        } else null
+                    )
                 } else {
                     HandOffButton(enabled = state.dialable, onClick = onHandOff, modifier = Modifier.weight(1f))
-                }
-                if (state.sims.size > 1) {
-                    Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
-                        SimPicker(state, onSelectSim)
-                    }
                 }
                 Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
                     if (state.dialable && !hasContent) {
@@ -1430,8 +1447,9 @@ private fun ComposeBar(
                     state.counter,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // Под началом текста: слева от поля — кнопка SIM с отступом или узкий отступ
                     modifier = Modifier.padding(
-                        start = (if (attachShown) com.ogneliss.dialer.ui.theme.Dimens.MIN_TOUCH_TARGET else Space.s) + Space.l,
+                        start = (if (simShown) SEND_BUTTON + Space.xs else Space.s) + Space.l,
                         top = Space.xxs
                     )
                 )
@@ -1600,84 +1618,132 @@ private fun SendActionButton(enabled: Boolean, onSend: () -> Unit, onSendLater: 
 /** Последние цифры номера в чипе: «Мобильный …4217» (2.11.0). */
 private const val CHIP_TAIL_DIGITS = 4
 
+/** Наклон скрепки в поле (2.11.1) — как в мессенджерах. */
+private const val ATTACH_TILT = 45f
+
 /**
  * Поле текста SMS — общее у переписки и ленты группы (2.10.4): та же форма, заливка
  * и клавиатура, чтобы строка ввода выглядела одинаково везде, где пишут SMS.
+ *
+ * [trailing] — кнопка внутри поля справа (2.11.1: скрепка). Форма и заливка — у
+ * подложки, а не у TextField: у TextField значки встают по середине высоты, и при
+ * шести строках скрепка уезжала бы от пальца вверх; здесь она — у последней строки,
+ * на одной линии с трубкой и «Отправить».
  */
 @Composable
-internal fun SmsComposeField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    TextField(
-        value = value,
-        onValueChange = onValueChange,
-        placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
-        maxLines = 6,
-        // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
-        keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
-        /*
-         * 2.8.9 (автор: «панель ввода текста в смс тоже должна зависеть
-         * от настроек скругления»): форма темы shapes.medium, как у
-         * «Отправить» и кнопок вызова на клавиатуре. Было extraLarge —
-         * 28 dp при высоте 56: «пилюля» при любом скруглении, кроме «Малого».
-         */
+internal fun SmsComposeField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    /*
+     * 2.8.9 (автор: «панель ввода текста в смс тоже должна зависеть
+     * от настроек скругления»): форма темы shapes.medium, как у
+     * «Отправить» и кнопок вызова на клавиатуре. Было extraLarge —
+     * 28 dp при высоте 56: «пилюля» при любом скруглении, кроме «Малого».
+     */
+    Surface(
         shape = MaterialTheme.shapes.medium,
-        colors = TextFieldDefaults.colors(
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-        ),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = modifier.heightIn(min = COMPOSE_ROW)
-    )
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            TextField(
+                value = value,
+                onValueChange = onValueChange,
+                placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
+                maxLines = 6,
+                // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
+                keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
+                shape = MaterialTheme.shapes.medium,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent
+                ),
+                modifier = Modifier.weight(1f).heightIn(min = COMPOSE_ROW)
+            )
+            if (trailing != null) {
+                Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) { trailing() }
+            }
+        }
+    }
 }
 
 /**
- * Карта отправки по касанию — меню карт.
+ * СВОЯ SIM — КНОПКОЙ СЛЕВА ОТ ПОЛЯ (2.11.1).
  *
- * 2.1.0: подпись — порядковый номер слота «SIM 1» / «SIM 2», как в окне
- * выбора SIM при звонке (SimChoiceCards). Было: sim.label — имя карты
- * в системе, а оно на части прошивок техническое («Карта 3», номер
- * подписки), и по нему не понять, какая это карта (автор, 07.11.2026).
+ * Автор, 20.12.2026: «вместо [кнопки с картинкой] поставим кнопку выбора SIM… можно
+ * даже не выбор, а по нажатию менять, а при удержании показывать окно выбора».
+ * Касание — следующая карта (SIM 1 → SIM 2 → SIM 1) с лёгким отзывом вибрацией;
+ * удержание — меню карт с именем и оператором. Карта — одна на звонок и SMS беседы
+ * (ConversationViewModel.selectSim). Было (2.1.1–2.11.0): кнопка между полем и
+ * «Отправить», касание — сразу меню.
+ *
+ * Размер — как у соседей: квадрат 48 dp формы темы (shapes.medium) в заливке поля,
+ * по середине полосы строки (COMPOSE_ROW), — кнопка читается частью строки ввода,
+ * а не отдельным значком. Внутри — «▯1»: значок карты и цифра цветом карты
+ * (SimColors), как пометка SIM в журнале; смена карты — плавной сменой цифры.
+ *
+ * 2.1.0: подпись — порядковый номер слота «SIM 1» / «SIM 2», как в окне выбора SIM
+ * при звонке (SimChoiceCards): имя карты в системе на части прошивок техническое.
  * Имя, заданное человеком, или оператор — второй строкой в меню.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SimPicker(state: ConversationViewModel.UiState, onSelectSim: (Int) -> Unit) {
+private fun SimSwitchButton(state: ConversationViewModel.UiState, onSelectSim: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val current = state.sims.firstOrNull { it.subscriptionId == state.subId }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val sims = remember(state.sims) { state.sims.sortedBy { it.slotIndex } }
+    val currentIndex = sims.indexOfFirst { it.subscriptionId == state.subId }
+    val current = sims.getOrNull(currentIndex)
+    val name = current?.let { simOrdinalName(it) } ?: stringResource(R.string.sms_sim_default)
     Box {
-        /*
-         * КОМПАКТНО: «▯1» ВМЕСТО «▯ SIM 1» (2.1.1).
-         *
-         * Автор, 09.11.2026: «значок выбора SIM сделаем компактней, а то много
-         * места занимает». Было: кнопка с текстом «SIM 1» — около 110 dp, и
-         * поле сообщения сужалось на треть строки. Стало: кнопка размером
-         * с соседние (48 dp) — значок карты и цифра цветом карты (SimColors),
-         * как пометка SIM в строках журнала и SMS. «SIM 1» словами, имя
-         * карты и оператор — в меню по касанию; TalkBack читает «SIM 1».
-         */
-        val name = current?.let { simOrdinalName(it) } ?: stringResource(R.string.sms_sim_default)
-        IconButton(
-            onClick = { open = true },
-            modifier = Modifier.semantics { contentDescription = name }
+        Box(
+            Modifier
+                .padding(end = Space.xs)
+                .size(SEND_BUTTON)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .combinedClickable(
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClickLabel = stringResource(R.string.sms_switch_sim),
+                    onClick = {
+                        if (sims.isNotEmpty()) {
+                            // Нет выбранной (-1) — первая; последняя — снова первая
+                            val next = sims[(currentIndex + 1) % sims.size]
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                            onSelectSim(next.subscriptionId)
+                        }
+                    },
+                    onLongClick = { open = true },
+                    onLongClickLabel = stringResource(R.string.a11y_choose_sim)
+                )
+                .semantics { contentDescription = name },
+            contentAlignment = Alignment.Center
         ) {
-            if (current != null) {
-                val simColor = com.ogneliss.dialer.ui.theme.SimColors.of(current.slotIndex)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    com.ogneliss.dialer.ui.components.SimIcon(current.slotIndex, Modifier.size(FlowUi.iconSizeInline))
-                    Text(
-                        (current.slotIndex + 1).toString(),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = simColor,
-                        modifier = Modifier.padding(start = Space.xxs)
-                    )
+            androidx.compose.animation.Crossfade(targetState = current?.slotIndex, label = "sim") { slot ->
+                if (slot != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.ogneliss.dialer.ui.components.SimIcon(slot, Modifier.size(FlowUi.iconSizeInline))
+                        Text(
+                            (slot + 1).toString(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = com.ogneliss.dialer.ui.theme.SimColors.of(slot),
+                            modifier = Modifier.padding(start = Space.xxs)
+                        )
+                    }
+                } else {
+                    Icon(OgnelissIcons.SimCard, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
                 }
-            } else {
-                Icon(OgnelissIcons.SimCard, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             ScaledSheetContent {
-                state.sims.forEach { sim ->
+                sims.forEach { sim ->
                     val second = simSecondLine(sim)
                     DropdownMenuItem(
                         text = {

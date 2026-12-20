@@ -1,0 +1,108 @@
+<ru-RU>
+• В строке ввода беседы слева от поля — кнопка своей SIM: касание меняет карту, удержание открывает выбор.
+• Картинки прикрепляются скрепкой внутри поля.
+</ru-RU>
+<ar>
+• في شريط الكتابة بالمحادثة، على يسار الحقل، زر شريحة SIM: النقر يبدّل الشريحة، والضغط المطوّل يفتح الاختيار.
+• تُرفق الصور عبر مشبك داخل الحقل.
+</ar>
+<cs-CZ>
+• V řádku pro psaní v konverzaci je vlevo od pole tlačítko vaší SIM: klepnutí přepne kartu, podržení otevře výběr.
+• Obrázky se přikládají sponkou uvnitř pole.
+</cs-CZ>
+<da-DK>
+• I skrivelinjen i samtalen er der til venstre for feltet en knap til dit SIM: et tryk skifter kort, et langt tryk åbner valget.
+• Billeder vedhæftes med en papirclips inde i feltet.
+</da-DK>
+<de-DE>
+• In der Eingabezeile der Unterhaltung sitzt links vom Feld eine Taste für die eigene SIM: Tippen wechselt die Karte, langes Drücken öffnet die Auswahl.
+• Bilder werden über die Büroklammer im Feld angehängt.
+</de-DE>
+<en-US>
+• The conversation compose bar now has your SIM button to the left of the field: tap to switch cards, press and hold to choose.
+• Attach pictures with the paperclip inside the field.
+</en-US>
+<es-ES>
+• En la barra de escritura de la conversación, a la izquierda del campo, hay un botón de tu SIM: tocar cambia de tarjeta y mantener pulsado abre la selección.
+• Las imágenes se adjuntan con el clip dentro del campo.
+</es-ES>
+<fi-FI>
+• Keskustelun kirjoitusrivillä kentän vasemmalla puolella on oman SIM-kortin painike: napautus vaihtaa korttia, pitkä painallus avaa valinnan.
+• Kuvat liitetään kentän sisällä olevalla paperiliittimellä.
+</fi-FI>
+<fr-FR>
+• Dans la barre de saisie de la conversation, à gauche du champ, un bouton pour votre SIM : un appui change de carte, un appui long ouvre le choix.
+• Les images se joignent avec le trombone dans le champ.
+</fr-FR>
+<hi-IN>
+• बातचीत की लिखने वाली पंक्ति में फ़ील्ड के बाईं ओर आपकी SIM का बटन: टैप करने पर कार्ड बदलता है, दबाकर रखने पर चुनाव खुलता है।
+• तस्वीरें फ़ील्ड के अंदर पेपरक्लिप से जोड़ी जाती हैं।
+</hi-IN>
+<hu-HU>
+• A beszélgetés beviteli sorában a mezőtől balra a saját SIM gombja: koppintásra kártyát vált, hosszú nyomásra megnyílik a választó.
+• A képeket a mezőben lévő gemkapoccsal lehet csatolni.
+</hu-HU>
+<id>
+• Di baris tulis percakapan, di kiri kolom ada tombol SIM Anda: ketuk untuk mengganti kartu, tekan lama untuk memilih.
+• Gambar dilampirkan dengan klip kertas di dalam kolom.
+</id>
+<it-IT>
+• Nella barra di scrittura della conversazione, a sinistra del campo, c'è il pulsante della tua SIM: un tocco cambia scheda, una pressione prolungata apre la scelta.
+• Le immagini si allegano con la graffetta dentro il campo.
+</it-IT>
+<iw-IL>
+• בשורת הכתיבה של השיחה, משמאל לשדה, יש כפתור ל-SIM שלך: הקשה מחליפה כרטיס, לחיצה ארוכה פותחת את הבחירה.
+• תמונות מצרפים באמצעות מהדק בתוך השדה.
+</iw-IL>
+<ja-JP>
+• 会話の入力欄の左に自分の SIM ボタンを配置。タップでカードを切り替え、長押しで選択画面を開きます。
+• 画像は入力欄内のクリップから添付できます。
+</ja-JP>
+<ko-KR>
+• 대화 입력줄의 입력란 왼쪽에 내 SIM 버튼이 생겼습니다. 탭하면 카드가 바뀌고, 길게 누르면 선택 창이 열립니다.
+• 사진은 입력란 안의 클립으로 첨부합니다.
+</ko-KR>
+<nl-NL>
+• In de invoerregel van het gesprek staat links van het veld een knop voor je eigen simkaart: tikken wisselt van kaart, lang drukken opent de keuze.
+• Afbeeldingen voeg je toe met de paperclip in het veld.
+</nl-NL>
+<no-NO>
+• I skrivelinjen i samtalen er det til venstre for feltet en knapp for ditt SIM: et trykk bytter kort, et langt trykk åpner valget.
+• Bilder legges ved med binderset inne i feltet.
+</no-NO>
+<pl-PL>
+• W wierszu pisania rozmowy, na lewo od pola, jest przycisk Twojej karty SIM: dotknięcie zmienia kartę, przytrzymanie otwiera wybór.
+• Zdjęcia dołącza się spinaczem wewnątrz pola.
+</pl-PL>
+<pt-BR>
+• Na barra de escrita da conversa, à esquerda do campo, há um botão do seu chip: tocar troca o chip, manter pressionado abre a escolha.
+• As imagens são anexadas pelo clipe dentro do campo.
+</pt-BR>
+<ro>
+• În bara de scriere a conversației, în stânga câmpului, este butonul SIM-ului tău: o atingere schimbă cartela, o apăsare lungă deschide alegerea.
+• Imaginile se atașează cu agrafa din interiorul câmpului.
+</ro>
+<sk>
+• V riadku na písanie v konverzácii je vľavo od poľa tlačidlo vašej SIM: ťuknutie prepne kartu, podržanie otvorí výber.
+• Obrázky sa prikladajú sponkou vnútri poľa.
+</sk>
+<sv-SE>
+• I skrivraden i konversationen finns till vänster om fältet en knapp för ditt SIM: ett tryck byter kort, ett långt tryck öppnar valet.
+• Bilder bifogas med gemet inuti fältet.
+</sv-SE>
+<th>
+• ในแถบพิมพ์ของบทสนทนา ด้านซ้ายของช่องมีปุ่ม SIM ของคุณ: แตะเพื่อสลับซิม กดค้างเพื่อเปิดตัวเลือก
+• แนบรูปภาพได้ด้วยคลิปหนีบกระดาษภายในช่อง
+</th>
+<tr-TR>
+• Sohbetin yazma satırında, alanın solunda kendi SIM düğmeniz var: dokunmak kartı değiştirir, basılı tutmak seçimi açar.
+• Resimler alanın içindeki ataşla eklenir.
+</tr-TR>
+<vi>
+• Trên thanh soạn tin của cuộc trò chuyện, bên trái ô nhập có nút SIM của bạn: chạm để đổi SIM, nhấn giữ để chọn.
+• Đính kèm ảnh bằng kẹp giấy bên trong ô nhập.
+</vi>
+<zh-CN>
+• 会话输入栏左侧新增本机 SIM 按钮：轻触切换 SIM 卡，长按打开选择。
+• 图片通过输入框内的回形针添加。
+</zh-CN>

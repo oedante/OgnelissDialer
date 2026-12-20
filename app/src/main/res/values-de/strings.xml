@@ -881,6 +881,7 @@
     <string name="sms_send">Senden</string>
     <string name="sms_send_failed">Nachricht nicht gesendet</string>
     <string name="sms_sim_default">Standard-SIM</string>
+    <string name="sms_switch_sim">SIM wechseln</string>
     <string name="sms_status_delivered">Zugestellt</string>
     <string name="sms_status_failed">Nicht gesendet – zum Wiederholen tippen</string>
     <string name="sms_status_not_downloaded">MMS nicht geladen – zum Laden tippen</string>

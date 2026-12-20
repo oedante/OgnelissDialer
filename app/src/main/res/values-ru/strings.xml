@@ -890,6 +890,7 @@
     <string name="sms_send">Отправить</string>
     <string name="sms_send_failed">Сообщение не отправлено</string>
     <string name="sms_sim_default">SIM по умолчанию</string>
+    <string name="sms_switch_sim">Сменить SIM</string>
     <string name="sms_status_delivered">Доставлено</string>
     <string name="sms_status_failed">Не отправлено — нажмите, чтобы повторить</string>
     <string name="sms_status_not_downloaded">MMS не загружено — нажмите, чтобы загрузить</string>

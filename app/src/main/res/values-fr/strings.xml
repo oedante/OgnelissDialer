@@ -880,6 +880,7 @@
     <string name="sms_send">Envoyer</string>
     <string name="sms_send_failed">Message non envoyé</string>
     <string name="sms_sim_default">SIM par défaut</string>
+    <string name="sms_switch_sim">Changer de SIM</string>
     <string name="sms_status_delivered">Distribué</string>
     <string name="sms_status_failed">Non envoyé — touchez pour réessayer</string>
     <string name="sms_status_not_downloaded">MMS non téléchargé — touchez pour télécharger</string>
