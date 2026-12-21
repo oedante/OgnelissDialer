@@ -3,11 +3,13 @@ package com.ogneliss.dialer.ui.conversation
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import android.net.Uri
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -26,6 +28,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
+import androidx.compose.runtime.Stable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +56,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -214,6 +225,7 @@ fun ConversationScreen(
      * приложению SMS, а экран закрывался — из журнала так в беседу не попасть.
      */
     val state by vm.state.collectAsStateWithLifecycle()
+    val recentEmoji by vm.recentEmoji.collectAsStateWithLifecycle()
     var infoOpen by rememberSaveable { mutableStateOf(false) }
     val openInfo: () -> Unit = { if (infoPanel != null) infoOpen = true else onOpenCard(vm.address) }
     // Звонок из беседы — на выбранный номер; карта — выбранная явно, иначе обычный путь
@@ -363,7 +375,9 @@ fun ConversationScreen(
                     onCall(state.target.ifBlank { vm.address }, sim.slotIndex)
                 },
                 onHandOff = { vm.handOff() },
-                classic = classic
+                classic = classic,
+                recentEmoji = recentEmoji,
+                onEmojiPicked = vm::rememberEmoji
             )
         }
     ) { pad ->
@@ -712,7 +726,8 @@ private fun MessageList(
                             onRetry = onRetry,
                             onDownload = onDownload,
                             onOpenImage = onOpenImage,
-                            textSelectable = selection.count == 1 && selection.isSelected(entry.key)
+                            textSelectable = selection.count == 1 && selection.isSelected(entry.key),
+                            rhythm = !classic
                         )
                     }
                 }
@@ -901,7 +916,8 @@ private fun CallLine(event: ConversationViewModel.CallEvent) {
  * реплика беседы, пузырём в цвет своей стороны: тип значком и словом
  * (пропущенный — цветом ошибки), длительность, ниже — время, номер (если номеров
  * несколько) и карта. Касание — перезвонить на номер этого звонка, как в Telegram
- * и WhatsApp.
+ * и WhatsApp. 2.11.6: в пузыре — одна строка, высотой как SMS в строку; время,
+ * номер и карта — под пузырём, как у SMS (разбор — «Ритм высоты пузырей»).
  */
 @Composable
 private fun CallBubble(
@@ -964,35 +980,86 @@ private fun CallBubble(
                 )
         ) {
             Row(
-                Modifier.padding(horizontal = Space.m, vertical = Space.s),
+                Modifier
+                    .heightStep(bubbleStep())
+                    .padding(horizontal = Space.m, vertical = Space.s),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(icon, contentDescription = null, tint = arrowColor, modifier = Modifier.size(CALL_BUBBLE_ICON))
                 Spacer(Modifier.width(Space.s))
-                Column {
-                    Text(
-                        listOfNotNull(stringResource(typeRes), duration).joinToString(" · "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = titleColor
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            listOfNotNull(time, numberLabel).joinToString(" · "),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = metaColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        event.simSlot?.let { slot ->
-                            Spacer(Modifier.width(Space.xs))
-                            com.ogneliss.dialer.ui.components.SimBadge(slot)
-                        }
-                    }
-                }
+                Text(
+                    listOfNotNull(stringResource(typeRes), duration).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = titleColor
+                )
+            }
+        }
+        // Время, номер и карта — под пузырём, как у SMS (2.11.6: были второй строкой в пузыре)
+        Row(
+            Modifier.padding(horizontal = Space.xs, vertical = Space.xxs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                listOfNotNull(time, numberLabel).joinToString(" · "),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            event.simSlot?.let { slot ->
+                Spacer(Modifier.width(Space.xs))
+                com.ogneliss.dialer.ui.components.SimBadge(slot)
             }
         }
     }
 }
+
+/*
+ * РИТМ ВЫСОТЫ ПУЗЫРЕЙ БЕСЕДЫ (2.11.6).
+ *
+ * Автор: «в беседе высота постоянно разная в зависимости от наполнения. Надо сделать
+ * более красивым, например взять минимальную и остальные делать кратно ей (×2, ×3)».
+ * Шаг — высота пузыря SMS в одну строку (строка текста SMS с его размером из настроек
+ * и отступы пузыря). Пузырь выше — растягивается до ближайшей кратной шагу, текст —
+ * по середине: в одну строку — ×1, в две — ×2, в три и четыре — ×3. Звонок — в одну
+ * строку (время и карта — под пузырём, как у SMS), то есть ×1, как короткое SMS.
+ * Добавка не больше шага, и длинные сообщения не раздуваются.
+ * Классическая переписка — как была: в ней ритма не просили.
+ */
+
+/** Шаг высоты — пузырь SMS в одну строку текста. */
+@Composable
+private fun bubbleStep(): androidx.compose.ui.unit.Dp {
+    val style = smsBodyStyle()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val line = with(density) {
+        when {
+            style.lineHeight.isSp -> style.lineHeight.toDp()
+            style.lineHeight.isEm && style.fontSize.isSp -> (style.fontSize * style.lineHeight.value).toDp()
+            style.fontSize.isSp -> (style.fontSize * LINE_HEIGHT_FALLBACK).toDp()
+            else -> Space.xl
+        }
+    }
+    return line + Space.s * 2
+}
+
+/** Высота — ближайшая сверху кратная [step] (null — своя); содержимое — по середине. */
+private fun Modifier.heightStep(step: androidx.compose.ui.unit.Dp?): Modifier =
+    if (step == null) this else layout { measurable, constraints ->
+        val stepPx = step.roundToPx().coerceAtLeast(1)
+        val placeable = measurable.measure(constraints.copy(minHeight = 0))
+        // Доли пикселя шрифта не должны давать лишний шаг: допуск STEP_SLACK
+        val over = (placeable.height - STEP_SLACK.roundToPx()).coerceAtLeast(1)
+        val steps = (over + stepPx - 1) / stepPx
+        val height = (steps * stepPx).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+    }
+
+/** Допуск к шагу высоты: строка шрифта бывает на пиксель выше своей высоты строки. */
+private val STEP_SLACK = 2.dp
+
+/** Высота строки, когда у стиля она не задана, — от размера шрифта. */
+private const val LINE_HEIGHT_FALLBACK = 1.5f
 
 /**
  * SMS в очереди (2.2.0): свой пузырь бледнее отправленного, под ним —
@@ -1162,7 +1229,9 @@ internal fun Bubble(
      * с ручками, а не действия с сообщением (у пузыря долгое нажатие на это время снято,
      * иначе они спорили бы за один жест). Разбор — у MessageList.
      */
-    textSelectable: Boolean = false
+    textSelectable: Boolean = false,
+    /** Беседа (2.11.6): высота пузыря — кратная однострочному (bubbleStep); классика — как была. */
+    rhythm: Boolean = false
 ) {
     val context = LocalContext.current
     val mine = message.outgoing
@@ -1260,7 +1329,11 @@ internal fun Bubble(
                         onLongClickLabel = if (textSelectable) null else stringResource(R.string.sms_message_actions)
                     )
             ) {
-                Column(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
+                Column(
+                    Modifier
+                        .heightStep(if (rhythm) bubbleStep() else null)
+                        .padding(horizontal = Space.m, vertical = Space.s)
+                ) {
                     message.subject?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.titleSmall)
                     }
@@ -1437,17 +1510,22 @@ private val EMPTY_AVATAR = 96.dp
 /** Значок типа в пузыре звонка (2.11.0). */
 private val CALL_BUBBLE_ICON = 20.dp
 
-/** Время и карта в своём пузыре звонка — приглушённым цветом пузыря (2.11.0). */
+/** Стрелка своего звонка — приглушённым цветом пузыря (2.11.0; время и карта с 2.11.6 — под пузырём). */
 private const val META_ALPHA = 0.72f
 
 /** Панель «Сведения» — доля высоты экрана: над ней видна шапка беседы (2.11.0). */
 private const val INFO_PANEL_HEIGHT = 0.94f
 
-/** Кнопка «Отправить» — размер стандартной кнопки-значка. */
-internal val SEND_BUTTON = 48.dp
-
 /** Высота одной строки поля сообщения (TextField): по её середине стоят кнопки ряда (2.8.9). */
 internal val COMPOSE_ROW = 56.dp
+
+/**
+ * Кнопки строки ввода — SIM, трубка, «Отправить» — квадрат высотой в строку поля (2.11.6).
+ * Автор по снимку беседы: «SIM и кнопка вызова различаются по высоте со строкой текста».
+ * Было 48 dp — размер стандартной кнопки-значка — при поле в 56: кнопки стояли ниже
+ * верха поля и выше его низа. Теперь верх и низ у всех трёх — одни.
+ */
+internal val SEND_BUTTON = COMPOSE_ROW
 
 /** Сообщения одной стороны не дальше этого друг от друга — под одним временем. */
 internal const val TIME_GROUP_MS = 3 * 60_000L
@@ -1496,11 +1574,30 @@ private fun ComposeBar(
     /** «Написать» без роли SMS (2.11.0). */
     onHandOff: () -> Unit,
     /** Классическая переписка (2.11.2): справа — всегда «Отправить», трубка — в шапке. */
-    classic: Boolean = false
+    classic: Boolean = false,
+    /** Недавние смайлы панели (2.11.6). */
+    recentEmoji: List<String> = emptyList(),
+    /** Смайл выбран в панели — в недавние (2.11.6). */
+    onEmojiPicked: (String) -> Unit = {}
 ) {
     val smsMode = state.isDefaultSms
     val hasContent = state.draft.isNotBlank() || state.images.isNotEmpty()
     val canSendNow = smsMode && !state.sending && hasContent
+
+    /*
+     * ПОЛЕ С КУРСОРОМ (2.11.6): смайл из панели встаёт в место курсора. Текст — из
+     * состояния беседы, курсор и набор клавиатуры — свои, как у поля со строкой
+     * (BasicTextField(String)). Текст сменился не отсюда (черновик из базы, очистка
+     * после отправки) — курсор в конец.
+     */
+    var fieldState by remember { mutableStateOf(TextFieldValue(state.draft, TextRange(state.draft.length))) }
+    val fieldValue = if (fieldState.text == state.draft) fieldState
+    else TextFieldValue(state.draft, TextRange(state.draft.length))
+    val onFieldChange: (TextFieldValue) -> Unit = { v ->
+        fieldState = v
+        if (v.text != state.draft) onDraft(v.text)
+    }
+    val emoji = rememberEmojiPanelState()
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
@@ -1587,8 +1684,10 @@ private fun ComposeBar(
                     Spacer(Modifier.size(Space.s))
                 }
                 if (smsMode) {
-                    SmsComposeField(
-                        state.draft, onDraft, Modifier.weight(1f),
+                    SmsComposeCursorField(
+                        fieldValue, onFieldChange, Modifier.weight(1f),
+                        focusRequester = emoji.focusRequester,
+                        leading = { EmojiToggleButton(emoji) },
                         trailing = if (attachShown) {
                             {
                                 IconButton(onClick = onPickImages) {
@@ -1623,20 +1722,132 @@ private fun ComposeBar(
                     state.counter,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Под началом текста: слева от поля — кнопка SIM с отступом или узкий отступ
+                    // Под началом текста: слева от поля — кнопка SIM с отступом или узкий отступ,
+                    // в поле — кнопка смайлов (2.11.6)
                     modifier = Modifier.padding(
-                        start = (if (simShown) SEND_BUTTON + Space.xs else Space.s) + Space.l,
+                        start = (if (simShown) SEND_BUTTON + Space.xs else Space.s) + EMOJI_BUTTON + Space.l - LEADING_OVERLAP,
                         top = Space.xxs
                     )
+                )
+            }
+            if (smsMode) {
+                EmojiPanelSlot(
+                    emoji,
+                    recent = recentEmoji,
+                    onPick = { e ->
+                        val edit = EmojiEditing.insert(fieldValue.text, fieldValue.selection.start, fieldValue.selection.end, e)
+                        onFieldChange(TextFieldValue(edit.text, TextRange(edit.cursor)))
+                        onEmojiPicked(e)
+                    },
+                    onBackspace = {
+                        val edit = EmojiEditing.deleteBefore(fieldValue.text, fieldValue.selection.start, fieldValue.selection.end)
+                        onFieldChange(TextFieldValue(edit.text, TextRange(edit.cursor)))
+                    }
                 )
             }
         }
     }
 }
 
+// ── Панель смайлов в строке ввода (2.11.6) ────────────────────────────────────
+
 /**
- * Номера человека чипами над полем (2.11.0): «Мобильный …4217», «Рабочий …0099».
- * Выбранный — отмечен; на него идут и звонок, и SMS. Без подписи в книге — номер целиком.
+ * Панель смайлов на месте клавиатуры (2.11.6, разбор — EmojiPanel).
+ *
+ * ── Высота — клавиатуры ────────────────────────────────────────────────────
+ * Панель встаёт ровно туда, где была клавиатура, и той же высоты (последняя
+ * увиденная; пока клавиатуры не было — EMOJI_PANEL_DEFAULT): лента и строка
+ * ввода не прыгают. Пока клавиатура уезжает или выезжает, панель занимает
+ * остаток — вместе они всегда одной высоты.
+ *
+ * ── Переключение ───────────────────────────────────────────────────────────
+ * Кнопка в поле: смайл — спрятать клавиатуру и открыть панель (поле остаётся
+ * в фокусе, курсор на месте), клавиатура — обратно. Касание поля при открытой
+ * панели открывает клавиатуру, и панель уходит, когда та поднялась. «Назад» —
+ * закрыть панель.
+ */
+@Stable
+internal class EmojiPanelState(
+    val focusRequester: FocusRequester,
+    private val keyboard: androidx.compose.ui.platform.SoftwareKeyboardController?
+) {
+    var open by mutableStateOf(false)
+
+    fun toggle() {
+        if (open) {
+            // Панель уйдёт сама, когда клавиатура встанет (EmojiPanelSlot)
+            runCatching { focusRequester.requestFocus() }
+            keyboard?.show()
+        } else {
+            keyboard?.hide()
+            open = true
+        }
+    }
+}
+
+@Composable
+internal fun rememberEmojiPanelState(): EmojiPanelState {
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    return remember(keyboard) { EmojiPanelState(FocusRequester(), keyboard) }
+}
+
+/** Кнопка в поле: смайл — открыть панель, клавиатура — вернуть клавиатуру. */
+@Composable
+private fun EmojiToggleButton(state: EmojiPanelState) {
+    IconButton(onClick = { state.toggle() }) {
+        Icon(
+            if (state.open) OgnelissIcons.Keyboard else OgnelissIcons.Mood,
+            contentDescription = stringResource(if (state.open) R.string.emoji_keyboard else R.string.emoji_open)
+        )
+    }
+}
+
+/**
+ * Место панели под строкой ввода. Высота — клавиатуры за вычетом того, что
+ * клавиатура занимает сейчас (см. EmojiPanelState).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun EmojiPanelSlot(
+    state: EmojiPanelState,
+    recent: List<String>,
+    onPick: (String) -> Unit,
+    onBackspace: () -> Unit
+) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val navPx = WindowInsets.navigationBars.getBottom(density)
+    // Клавиатура сейчас и куда она движется (выезжает — её полная высота, уезжает — 0)
+    val keyboardPx = (WindowInsets.ime.getBottom(density) - navPx).coerceAtLeast(0)
+    val keyboardTargetPx = (WindowInsets.imeAnimationTarget.getBottom(density) - navPx).coerceAtLeast(0)
+    // Высота панели — последняя полная высота клавиатуры
+    var panelPx by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(keyboardTargetPx) { if (keyboardTargetPx > 0) panelPx = keyboardTargetPx }
+    val targetPx = if (panelPx > 0) panelPx else with(density) { EMOJI_PANEL_DEFAULT.roundToPx() }
+    // Касание поля или кнопка «Клавиатура»: клавиатура встала — панель уходит
+    val keyboardUp = keyboardTargetPx > 0 && keyboardPx >= keyboardTargetPx
+    LaunchedEffect(keyboardUp) { if (keyboardUp) state.open = false }
+    androidx.activity.compose.BackHandler(enabled = state.open) { state.open = false }
+    if (!state.open) return
+    val shownPx = (targetPx - keyboardPx).coerceAtLeast(0)
+    if (shownPx == 0) return
+    EmojiPanel(
+        recent = recent,
+        onPick = onPick,
+        onBackspace = onBackspace,
+        modifier = Modifier.height(with(density) { shownPx.toDp() })
+    )
+}
+
+/**
+ * Номера человека чипами над полем (2.11.0). Выбранный — отмечен; на него идут
+ * и звонок, и SMS.
+ *
+ * 2.11.6, автор по снимку беседы: «"рабочий", "мобильный" и так далее лучше
+ * преобразовать в иконки и последние 4 цифры номера, которые разворачиваются при
+ * длительном нажатии». Было «Рабочий …0099» словом: три номера не помещались в ряд.
+ * Стало — значок типа (телефон, дом, портфель; прочие — трубка) и «0099»; удержание
+ * раскрывает чип — подпись и номер целиком, повторное удержание сворачивает.
+ * Касание, как раньше, выбирает номер. TalkBack читает подпись и номер всегда.
  */
 @Composable
 private fun NumberChips(state: ConversationViewModel.UiState, onSelect: (String) -> Unit) {
@@ -1646,23 +1857,80 @@ private fun NumberChips(state: ConversationViewModel.UiState, onSelect: (String)
         modifier = Modifier.fillMaxWidth().padding(start = Space.s, end = Space.s, bottom = Space.xs)
     ) {
         items(state.numbers, key = { it.key }) { number ->
-            val selected = number.key == targetKey
-            val formatted = com.ogneliss.dialer.util.PhoneFormatter.format(number.value)
-            val text = number.label?.let { label ->
-                val tail = number.value.filter { it.isDigit() }.takeLast(CHIP_TAIL_DIGITS)
-                "$label …$tail"
-            } ?: formatted
-            androidx.compose.material3.FilterChip(
-                selected = selected,
-                onClick = { onSelect(number.value) },
-                label = { Text(text, maxLines = 1) },
-                leadingIcon = if (selected) {
-                    { Icon(OgnelissIcons.Check, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline)) }
-                } else null,
-                modifier = Modifier.semantics { contentDescription = listOfNotNull(number.label, formatted).joinToString(", ") }
-            )
+            NumberChip(number, selected = number.key == targetKey, onSelect = { onSelect(number.value) })
         }
     }
+}
+
+/**
+ * Чип номера (2.11.6): значок типа и последние цифры; удержание — номер целиком.
+ * Свой, а не FilterChip: у того нет долгого нажатия. Вид — как у FilterChip:
+ * форма и высота чипа, рамка у невыбранного, заливка secondaryContainer у выбранного.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NumberChip(number: ConversationViewModel.PersonNumber, selected: Boolean, onSelect: () -> Unit) {
+    var expanded by rememberSaveable(number.key) { mutableStateOf(false) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val formatted = remember(number.value) { com.ogneliss.dialer.util.PhoneFormatter.format(number.value) }
+    val tail = remember(number.value) { number.value.filter { it.isDigit() }.takeLast(CHIP_TAIL_DIGITS) }
+    val text = if (expanded) listOfNotNull(number.label, formatted).joinToString(" · ") else tail
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = androidx.compose.material3.FilterChipDefaults.shape,
+        color = if (selected) colors.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        border = if (selected) null else androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .heightIn(min = androidx.compose.material3.FilterChipDefaults.Height)
+            .semantics(mergeDescendants = true) {
+                contentDescription = listOfNotNull(number.label, formatted).joinToString(", ")
+                this.selected = selected
+            }
+    ) {
+        Row(
+            Modifier
+                .combinedClickable(
+                    role = androidx.compose.ui.semantics.Role.Tab,
+                    onClick = onSelect,
+                    onLongClick = {
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        expanded = !expanded
+                    },
+                    onLongClickLabel = stringResource(
+                        if (expanded) R.string.conv_number_collapse else R.string.conv_number_expand
+                    )
+                )
+                .animateContentSize()
+                .padding(horizontal = Space.m, vertical = Space.xs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                numberTypeIcon(number.type),
+                contentDescription = null,
+                modifier = Modifier.size(FlowUi.iconSizeInline)
+            )
+            Spacer(Modifier.width(Space.s))
+            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * Значок типа номера (2.11.6): мобильный — телефон, домашний — дом, рабочий —
+ * портфель; прочие и номер вне книги — трубка.
+ */
+private fun numberTypeIcon(type: Int?): androidx.compose.ui.graphics.vector.ImageVector = when (type) {
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE,
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_WORK_MOBILE -> OgnelissIcons.Smartphone
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_HOME,
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_FAX_HOME -> OgnelissIcons.Home
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_WORK,
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_COMPANY_MAIN,
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_FAX_WORK,
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_WORK_PAGER -> OgnelissIcons.Work
+    else -> OgnelissIcons.Call
 }
 
 /**
@@ -1791,7 +2059,7 @@ private fun SendActionButton(enabled: Boolean, onSend: () -> Unit, onSendLater: 
     }
 }
 
-/** Последние цифры номера в чипе: «Мобильный …4217» (2.11.0). */
+/** Последние цифры номера в чипе: «4217» рядом со значком типа (2.11.0; значок — 2.11.6). */
 private const val CHIP_TAIL_DIGITS = 4
 
 /** Наклон скрепки в поле (2.11.1) — как в мессенджерах. */
@@ -1813,34 +2081,84 @@ internal fun SmsComposeField(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    /*
-     * 2.8.9 (автор: «панель ввода текста в смс тоже должна зависеть
-     * от настроек скругления»): форма темы shapes.medium, как у
-     * «Отправить» и кнопок вызова на клавиатуре. Было extraLarge —
-     * 28 dp при высоте 56: «пилюля» при любом скруглении, кроме «Малого».
-     */
+    ComposeFieldFrame(modifier, leading = null, trailing = trailing) { fieldModifier ->
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
+            maxLines = 6,
+            // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
+            keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
+            shape = MaterialTheme.shapes.medium,
+            colors = composeFieldColors(),
+            modifier = fieldModifier
+        )
+    }
+}
+
+/**
+ * Поле с курсором и выделением (2.11.6): смайл из панели встаёт в место курсора.
+ * [leading] — кнопка в поле слева (смайлы), [focusRequester] — вернуть клавиатуру.
+ */
+@Composable
+internal fun SmsComposeCursorField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    ComposeFieldFrame(modifier, leading = leading, trailing = trailing) { fieldModifier ->
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
+            maxLines = 6,
+            keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
+            shape = MaterialTheme.shapes.medium,
+            colors = composeFieldColors(),
+            modifier = if (focusRequester != null) fieldModifier.focusRequester(focusRequester) else fieldModifier
+        )
+    }
+}
+
+/**
+ * Подложка поля: форма и заливка, кнопки в поле — у последней строки (2.11.1).
+ *
+ * 2.8.9 (автор: «панель ввода текста в смс тоже должна зависеть от настроек
+ * скругления»): форма темы shapes.medium, как у «Отправить» и кнопок вызова на
+ * клавиатуре. Было extraLarge — 28 dp при высоте 56: «пилюля» при любом
+ * скруглении, кроме «Малого».
+ *
+ * Кнопка слева (2.11.6: смайлы) — поверх края поля: у TextField свой отступ текста
+ * 16 dp, и с кнопкой в 48 dp текст начинался бы далеко от неё. Поле заходит под
+ * кнопку на LEADING_OVERLAP, кнопка — над ним и забирает касание себе.
+ */
+@Composable
+private fun ComposeFieldFrame(
+    modifier: Modifier,
+    leading: (@Composable () -> Unit)?,
+    trailing: (@Composable () -> Unit)?,
+    field: @Composable (Modifier) -> Unit
+) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = modifier.heightIn(min = COMPOSE_ROW)
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            TextField(
-                value = value,
-                onValueChange = onValueChange,
-                placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
-                maxLines = 6,
-                // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
-                keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
-                shape = MaterialTheme.shapes.medium,
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
-                modifier = Modifier.weight(1f).heightIn(min = COMPOSE_ROW)
+            if (leading != null) {
+                Box(
+                    Modifier.height(COMPOSE_ROW).zIndex(1f),
+                    contentAlignment = Alignment.Center
+                ) { leading() }
+            }
+            field(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = COMPOSE_ROW)
+                    .then(if (leading != null) Modifier.pullStart(LEADING_OVERLAP) else Modifier)
             )
             if (trailing != null) {
                 Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) { trailing() }
@@ -1848,6 +2166,31 @@ internal fun SmsComposeField(
         }
     }
 }
+
+@Composable
+private fun composeFieldColors() = TextFieldDefaults.colors(
+    focusedIndicatorColor = Color.Transparent,
+    unfocusedIndicatorColor = Color.Transparent,
+    disabledIndicatorColor = Color.Transparent,
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent
+)
+
+/** Сдвинуть элемент к началу на [by], расширив на столько же: конец остаётся на месте. */
+private fun Modifier.pullStart(by: androidx.compose.ui.unit.Dp): Modifier = layout { measurable, constraints ->
+    val px = by.roundToPx()
+    val wide = if (constraints.hasBoundedWidth) {
+        constraints.copy(minWidth = constraints.minWidth + px, maxWidth = constraints.maxWidth + px)
+    } else constraints
+    val placeable = measurable.measure(wide)
+    layout((placeable.width - px).coerceAtLeast(0), placeable.height) { placeable.placeRelative(-px, 0) }
+}
+
+/** На сколько поле заходит под кнопку смайлов: текст ближе к ней (2.11.6). */
+private val LEADING_OVERLAP = Space.s
+
+/** Кнопка смайлов в поле — стандартная кнопка-значок (2.11.6). */
+private val EMOJI_BUTTON = 48.dp
 
 /**
  * СВОЯ SIM — КНОПКОЙ СЛЕВА ОТ ПОЛЯ (2.11.1).
@@ -1859,7 +2202,8 @@ internal fun SmsComposeField(
  * (ConversationViewModel.selectSim). Было (2.1.1–2.11.0): кнопка между полем и
  * «Отправить», касание — сразу меню.
  *
- * Размер — как у соседей: квадрат 48 dp формы темы (shapes.medium) в заливке поля,
+ * Размер — как у соседей: квадрат высотой в строку поля (SEND_BUTTON, 2.11.6; было
+ * 48 dp) формы темы (shapes.medium) в заливке поля,
  * по середине полосы строки (COMPOSE_ROW), — кнопка читается частью строки ввода,
  * а не отдельным значком. Внутри — «▯1»: значок карты и цифра цветом карты
  * (SimColors), как пометка SIM в журнале; смена карты — плавной сменой цифры.

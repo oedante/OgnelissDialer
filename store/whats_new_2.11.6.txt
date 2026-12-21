@@ -1,0 +1,135 @@
+<ru-RU>
+• Номера в беседе — значком типа и 4 последними цифрами; удержание показывает номер целиком.
+• Панель смайлов в строке ввода; недавние запоминаются.
+• SIM, поле и кнопка вызова — одной высоты; высота пузырей кратна однострочному, звонок — в одну строку.
+</ru-RU>
+<ar>
+• الأرقام في المحادثة تظهر برمز نوعها وآخر 4 أرقام؛ الضغط المطول يعرض الرقم كاملًا.
+• لوحة رموز تعبيرية في سطر الكتابة؛ مع حفظ الرموز المستخدمة مؤخرًا.
+• زر SIM والحقل وزر الاتصال بارتفاع واحد؛ ارتفاع الفقاعات من مضاعفات الفقاعة ذات السطر الواحد، والمكالمة في سطر واحد.
+</ar>
+<cs-CZ>
+• Čísla v konverzaci jako ikona typu a poslední 4 číslice; dlouhým stiskem zobrazíte celé číslo.
+• Panel emoji v řádku pro psaní; nedávno použité se pamatují.
+• SIM, pole a tlačítko hovoru mají stejnou výšku; výška bublin je násobkem jednořádkové, hovor je na jeden řádek.
+</cs-CZ>
+<da-DK>
+• Numre i samtalen vises med typeikon og de sidste 4 cifre; et langt tryk viser hele nummeret.
+• Emoji-panel i skrivelinjen; senest brugte huskes.
+• SIM, felt og opkaldsknap har samme højde; boblernes højde er et multiplum af én linje, og opkald fylder én linje.
+</da-DK>
+<de-DE>
+• Nummern im Gespräch als Typsymbol und letzte 4 Ziffern; langes Drücken zeigt die ganze Nummer.
+• Emoji-Leiste in der Eingabezeile; zuletzt verwendete werden gemerkt.
+• SIM, Feld und Anruftaste gleich hoch; Blasenhöhe ein Vielfaches einer Zeile, Anrufe einzeilig.
+</de-DE>
+<en-US>
+• Numbers in a conversation show a type icon and the last 4 digits; long press reveals the full number.
+• Emoji panel in the message bar; recent emoji are remembered.
+• SIM, text field and call button share one height; bubble heights are multiples of a one-line bubble, calls take one line.
+</en-US>
+<es-ES>
+• Los números de la conversación muestran un icono de tipo y los 4 últimos dígitos; mantén pulsado para ver el número completo.
+• Panel de emojis en la barra de escritura; se recuerdan los recientes.
+• SIM, campo y botón de llamada con la misma altura; las burbujas miden múltiplos de una línea y las llamadas ocupan una.
+</es-ES>
+<fi-FI>
+• Keskustelun numerot näkyvät tyyppikuvakkeena ja 4 viimeisenä numerona; pitkä painallus näyttää koko numeron.
+• Emojipaneeli kirjoitusrivillä; viimeksi käytetyt muistetaan.
+• SIM, kenttä ja soittopainike ovat samankorkuisia; kuplien korkeus on yhden rivin monikerta, puhelu yhdellä rivillä.
+</fi-FI>
+<fr-FR>
+• Les numéros de la conversation affichent une icône de type et les 4 derniers chiffres ; un appui long montre le numéro complet.
+• Panneau d’émojis dans la barre de saisie ; les récents sont mémorisés.
+• SIM, champ et bouton d’appel de même hauteur ; les bulles font un multiple d’une ligne, les appels une seule ligne.
+</fr-FR>
+<hi-IN>
+• बातचीत में नंबर अब प्रकार के आइकन और आखिरी 4 अंकों के साथ; देर तक दबाने पर पूरा नंबर दिखता है।
+• लिखने की पंक्ति में इमोजी पैनल; हाल के इमोजी याद रहते हैं।
+• SIM, फ़ील्ड और कॉल बटन एक ही ऊँचाई के; बबल की ऊँचाई एक पंक्ति के गुणज में, कॉल एक पंक्ति में।
+</hi-IN>
+<hu-HU>
+• A beszélgetésben a számok típusikonnal és az utolsó 4 számjeggyel jelennek meg; hosszú nyomás a teljes számot mutatja.
+• Emojipanel az írósorban; a legutóbbiakat megjegyzi.
+• A SIM, a mező és a hívás gomb egyforma magas; a buborékok magassága egy sor többszöröse, a hívás egy sor.
+</hu-HU>
+<id>
+• Nomor di percakapan tampil dengan ikon jenis dan 4 digit terakhir; tekan lama untuk melihat nomor lengkap.
+• Panel emoji di baris pesan; emoji terbaru diingat.
+• SIM, kolom, dan tombol panggil sama tinggi; tinggi gelembung kelipatan satu baris, panggilan satu baris.
+</id>
+<it-IT>
+• I numeri nella conversazione mostrano un’icona del tipo e le ultime 4 cifre; tieni premuto per il numero completo.
+• Pannello emoji nella barra di scrittura; i recenti vengono ricordati.
+• SIM, campo e pulsante di chiamata della stessa altezza; le bolle sono multipli di una riga, le chiamate su una riga.
+</it-IT>
+<iw-IL>
+• מספרים בשיחה מוצגים עם סמל סוג ו-4 הספרות האחרונות; לחיצה ארוכה מציגה את המספר המלא.
+• לוח אימוג׳י בשורת הכתיבה; האחרונים נשמרים.
+• SIM, השדה וכפתור החיוג באותו גובה; גובה הבועות בכפולות של שורה אחת, ושיחה בשורה אחת.
+</iw-IL>
+<ja-JP>
+• 会話の番号を種類アイコンと下4桁で表示。長押しで番号全体を表示します。
+• 入力欄に絵文字パネルを追加。最近使った絵文字を記憶します。
+• SIM・入力欄・発信ボタンの高さを統一。吹き出しの高さは1行の倍数に、通話は1行に。
+</ja-JP>
+<ko-KR>
+• 대화의 번호를 유형 아이콘과 끝 4자리로 표시하며, 길게 누르면 전체 번호가 보입니다.
+• 입력줄에 이모지 패널 추가, 최근 사용한 이모지를 기억합니다.
+• SIM, 입력란, 통화 버튼 높이를 통일하고 말풍선 높이는 한 줄의 배수로, 통화는 한 줄로 표시합니다.
+</ko-KR>
+<nl-NL>
+• Nummers in het gesprek tonen een type-icoon en de laatste 4 cijfers; lang drukken toont het hele nummer.
+• Emojipaneel in de invoerregel; recente emoji worden onthouden.
+• SIM, veld en belknop even hoog; ballonhoogte is een veelvoud van één regel, oproepen nemen één regel.
+</nl-NL>
+<no-NO>
+• Numre i samtalen vises med typeikon og de 4 siste sifrene; langt trykk viser hele nummeret.
+• Emoji-panel i skrivelinjen; nylig brukte huskes.
+• SIM, felt og ringeknapp har samme høyde; boblene er et multiplum av én linje, og anrop tar én linje.
+</no-NO>
+<pl-PL>
+• Numery w rozmowie z ikoną typu i 4 ostatnimi cyframi; długie naciśnięcie pokazuje cały numer.
+• Panel emoji w wierszu pisania; ostatnio użyte są zapamiętywane.
+• SIM, pole i przycisk połączenia tej samej wysokości; dymki mają wielokrotność jednej linii, połączenie zajmuje jedną.
+</pl-PL>
+<pt-BR>
+• Os números da conversa mostram um ícone de tipo e os 4 últimos dígitos; toque longo mostra o número completo.
+• Painel de emojis na barra de mensagem; os recentes ficam salvos.
+• SIM, campo e botão de ligar com a mesma altura; balões em múltiplos de uma linha, ligações em uma linha.
+</pt-BR>
+<ro>
+• Numerele din conversație apar cu pictograma tipului și ultimele 4 cifre; apăsarea lungă arată numărul complet.
+• Panou de emoji în rândul de scriere; cele recente sunt memorate.
+• SIM, câmpul și butonul de apel au aceeași înălțime; bulele au multipli de un rând, apelurile un singur rând.
+</ro>
+<sk>
+• Čísla v konverzácii ako ikona typu a posledné 4 číslice; dlhým stlačením zobrazíte celé číslo.
+• Panel emoji v riadku na písanie; nedávno použité sa pamätajú.
+• SIM, pole a tlačidlo hovoru majú rovnakú výšku; výška bublín je násobkom jedného riadka, hovor je na jeden riadok.
+</sk>
+<sv-SE>
+• Nummer i samtalet visas med typikon och de 4 sista siffrorna; långt tryck visar hela numret.
+• Emojipanel i skrivraden; senast använda sparas.
+• SIM, fält och samtalsknapp har samma höjd; bubblorna är en multipel av en rad, samtal tar en rad.
+</sv-SE>
+<th>
+• หมายเลขในการสนทนาแสดงเป็นไอคอนประเภทและเลข 4 ตัวท้าย กดค้างเพื่อดูหมายเลขเต็ม
+• แผงอีโมจิในแถวพิมพ์ข้อความ จดจำอีโมจิที่ใช้ล่าสุด
+• ปุ่ม SIM ช่องพิมพ์ และปุ่มโทรสูงเท่ากัน ความสูงบับเบิลเป็นทวีคูณของหนึ่งบรรทัด และการโทรใช้บรรทัดเดียว
+</th>
+<tr-TR>
+• Sohbetteki numaralar tür simgesi ve son 4 rakamla gösterilir; uzun basınca numaranın tamamı görünür.
+• Yazma satırında emoji paneli; son kullanılanlar hatırlanır.
+• SIM, alan ve arama düğmesi aynı yükseklikte; baloncuklar tek satırın katları, aramalar tek satır.
+</tr-TR>
+<vi>
+• Số trong cuộc trò chuyện hiển thị biểu tượng loại và 4 chữ số cuối; nhấn giữ để xem số đầy đủ.
+• Bảng emoji trong dòng soạn tin; nhớ các emoji dùng gần đây.
+• SIM, ô nhập và nút gọi cao bằng nhau; bong bóng cao theo bội số một dòng, cuộc gọi chỉ một dòng.
+</vi>
+<zh-CN>
+• 会话中的号码显示为类型图标和末 4 位；长按可显示完整号码。
+• 输入栏新增表情面板，并记住最近使用的表情。
+• SIM、输入框和通话按钮高度一致；气泡高度为单行的整数倍，通话只占一行。
+</zh-CN>

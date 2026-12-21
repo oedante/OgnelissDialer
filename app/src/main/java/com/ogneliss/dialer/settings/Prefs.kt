@@ -352,6 +352,17 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     /** Размер шрифта (2.2.1): множитель поверх системного, 0,8…1,6. */
     val fontScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.FONT_SCALE] ?: FontScale.DEFAULT) }
     val smsTextScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.SMS_TEXT_SCALE] ?: FontScale.DEFAULT) }
+
+    /** Недавние смайлы панели строки ввода (2.11.6, EmojiCatalog): последний выбранный — первым. */
+    val recentEmoji: Flow<List<String>> = data.map { p ->
+        p[PrefsKeys.EMOJI_RECENT]?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
+    }.distinctUntilChanged()
+
+    /** Выбранный смайл — первым в недавних; без повторов, не больше EmojiCatalog.RECENT_MAX. */
+    suspend fun addRecentEmoji(emoji: String) = edit("emoji_recent", emoji) { p ->
+        val now = p[PrefsKeys.EMOJI_RECENT]?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
+        p[PrefsKeys.EMOJI_RECENT] = com.ogneliss.dialer.ui.conversation.EmojiEditing.pushRecent(now, emoji).joinToString(" ")
+    }
     val dialpadHeight: Flow<Float> = data.map { DialpadHeight.clamp(it[PrefsKeys.DIALPAD_HEIGHT] ?: DialpadHeight.DEFAULT) }
     /** Размер имён и фото в списках (2.10.3): разбор у ListNameScale. */
     val listNameScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.LIST_NAME_SCALE] ?: FontScale.DEFAULT) }

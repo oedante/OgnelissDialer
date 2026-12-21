@@ -145,9 +145,10 @@ class ConversationViewModel @Inject constructor(
     /**
      * Номер человека (2.11.0): из книги — с подписью («Мобильный»), открытый
      * номер вне книги — без неё. [key] — smsPinKey: «8 912…» и «+7 912…» — один.
+     * [type] — тип номера в книге (Phone.TYPE_…, 2.11.6: значок в чипе); null — вне книги.
      */
     @Immutable
-    data class PersonNumber(val value: String, val label: String?, val key: String)
+    data class PersonNumber(val value: String, val label: String?, val key: String, val type: Int? = null)
 
     /** SMS в очереди (2.2.0): ждёт окна «Отменить» или выбранного времени. */
     @Immutable
@@ -223,6 +224,15 @@ class ConversationViewModel @Inject constructor(
     /** Размер текста SMS в переписке (2.8.5, настройка «Размер текста SMS»). */
     val smsTextScale: StateFlow<Float> = prefs.smsTextScale
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, 1f)
+
+    /** Недавние смайлы панели строки ввода (2.11.6). */
+    val recentEmoji: StateFlow<List<String>> = prefs.recentEmoji
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Смайл выбран в панели — в недавние; запись переживёт закрытие беседы. */
+    fun rememberEmoji(emoji: String) {
+        appScope.launch { prefs.addRecentEmoji(emoji) }
+    }
 
     /**
      * Нити переписки со всеми номерами человека (2.11.0); null — искать. Пустой
@@ -710,7 +720,7 @@ class ConversationViewModel @Inject constructor(
                 val label = ContactsContract.CommonDataKinds.Phone
                     .getTypeLabel(app.resources, c.getInt(1), c.getString(2))
                     ?.toString()?.takeIf { it.isNotBlank() }
-                out += PersonNumber(number, label, smsPinKey(number))
+                out += PersonNumber(number, label, smsPinKey(number), type = c.getInt(1))
             }
         }
         out.distinctBy { it.key }

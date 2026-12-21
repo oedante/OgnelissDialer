@@ -79,6 +79,7 @@ class PrefsKeysTest {
         "CORNER_SIZE" to "String:corner_size",
         "DEFAULT_SIM" to "Int:default_sim",
         "DIALPAD_HEIGHT" to "Float:dialpad_height",
+        "EMOJI_RECENT" to "String:emoji_recent",
         "EXTERNAL_LOOKUP_IDS" to "Set:external_lookup_ids",
         "FAKE_CALL_AT" to "Long:fake_call_at",
         "FAKE_CALL_NUMBER" to "String:fake_call_number",
