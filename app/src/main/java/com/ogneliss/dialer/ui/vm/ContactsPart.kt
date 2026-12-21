@@ -44,6 +44,13 @@ interface ContactsActions {
 
     /** Показать ([shown]) или скрыть книгу [key] в контактах (2.9.36). */
     fun setContactBookShown(key: String, shown: Boolean): Job
+
+    /**
+     * Сделать номер [number] контакта основным или снять отметку (2.11.7,
+     * разбор у PrimaryNumber). Не вышло — только журнал: см. setPrimaryNumber
+     * у ContactEditRepository.
+     */
+    fun setPrimaryNumber(contactId: Long, number: String, primary: Boolean): Job
 }
 
 // @Stable — разбор у VmContext (2.9.17)
@@ -58,8 +65,25 @@ class ContactsPart @Inject constructor(
     private val pinnedPart: PinnedPart,
     /** Скрытые адресные книги (2.9.36). */
     private val prefs: com.ogneliss.dialer.settings.Prefs,
+    /** Основной номер (2.11.7). */
+    private val contactEdit: ContactEditRepository,
     ctx: VmContext
 ) : VmPart(ctx), ContactsActions {
+    override fun setPrimaryNumber(contactId: Long, number: String, primary: Boolean) = viewModelScope.launch {
+        if (!contactEdit.setPrimaryNumber(contactId, number, primary)) return@launch
+        /*
+         * Книга — сразу, мимо отметки ContactsStamp: флаг «По умолчанию» не
+         * обязательно двигает время правки контакта, и обычное обновление могло
+         * решить, что книга не менялась, — галочка появилась бы только после
+         * следующей правки. Пустой ответ не записывается (как reloadContacts).
+         */
+        suspendRunCatching { contactsRepo.loadAll() }
+            .onFailure { Logger.w(TAG, "Книга после отметки основного номера не прочитана", it) }
+            .getOrNull()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { loaded -> _state.update { it.copy(contacts = loaded) } }
+    }
+
     override fun contactBooks(contacts: List<Contact>): List<ContactBook> =
         ContactBooks.list(contacts, contactsRepo.bookLabels)
 

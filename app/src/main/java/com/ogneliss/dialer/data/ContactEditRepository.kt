@@ -327,6 +327,84 @@ class ContactEditRepository @Inject constructor(
             }
         }
 
+    /**
+     * ОСНОВНОЙ НОМЕР (2.11.7, разбор у PrimaryNumber): поставить или снять флаг
+     * «По умолчанию» у номера контакта. true — записано.
+     *
+     * Как в системных «Контактах» (ContactSaveService): ставится IS_PRIMARY
+     * и IS_SUPER_PRIMARY одной строке, а у остальных номеров контакта флаги
+     * снимает сам провайдер. Снимается — у всех строк номеров контакта.
+     *
+     * Меняются только записи, которые можно менять (ContactAccountRules): SIM
+     * и книги только для чтения провайдер правке не отдаёт. Номер есть только
+     * в такой записи — false, и в журнал, без сообщения: отметить нечего,
+     * данные не теряются (правило владельца 08.11.2026, docs/guides/ERRORS.md).
+     */
+    suspend fun setPrimaryNumber(contactId: Long, number: String, primary: Boolean): Boolean =
+        withContext(io) {
+            if (!PermissionGuard.canWriteContacts(context)) return@withContext false
+            runCatching {
+                val rules = rules()
+                val writable = ArrayList<Long>()
+                resolver.query(
+                    RawContacts.CONTENT_URI,
+                    arrayOf(RawContacts._ID, RawContacts.ACCOUNT_TYPE),
+                    "${RawContacts.CONTACT_ID} = ? AND ${RawContacts.DELETED} = 0",
+                    arrayOf(contactId.toString()),
+                    null
+                )?.use { c ->
+                    while (c.moveToNext()) if (rules.isWritable(c.getString(1))) writable += c.getLong(0)
+                }
+                if (writable.isEmpty()) {
+                    Logger.i(TAG, "Основной номер: у контакта нет записей для правки")
+                    return@runCatching false
+                }
+                val wanted = PhoneFormatter.toE164(number).ifBlank { number }
+                // Строки номеров изменяемых записей: id и совпадает ли с выбранным
+                val rows = ArrayList<Pair<Long, Boolean>>()
+                resolver.query(
+                    Data.CONTENT_URI,
+                    arrayOf(Data._ID, Data.DATA1),
+                    "${Data.RAW_CONTACT_ID} IN (${writable.joinToString(",") { "?" }}) AND ${Data.MIMETYPE} = ?",
+                    (writable.map { it.toString() } + Phone.CONTENT_ITEM_TYPE).toTypedArray(),
+                    "${Data._ID} ASC"
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        val value = c.getString(1).orEmpty()
+                        if (value.isBlank()) continue
+                        rows += c.getLong(0) to (PhoneFormatter.toE164(value).ifBlank { value } == wanted)
+                    }
+                }
+                val ops = ArrayList<ContentProviderOperation>()
+                if (primary) {
+                    val target = rows.firstOrNull { it.second }?.first
+                    if (target == null) {
+                        Logger.i(TAG, "Основной номер: номера нет в записях для правки")
+                        return@runCatching false
+                    }
+                    ops += ContentProviderOperation
+                        .newUpdate(ContentUris.withAppendedId(Data.CONTENT_URI, target))
+                        .withValue(Data.IS_PRIMARY, 1)
+                        .withValue(Data.IS_SUPER_PRIMARY, 1)
+                        .build()
+                } else {
+                    rows.forEach { (id, _) ->
+                        ops += ContentProviderOperation
+                            .newUpdate(ContentUris.withAppendedId(Data.CONTENT_URI, id))
+                            .withValue(Data.IS_PRIMARY, 0)
+                            .withValue(Data.IS_SUPER_PRIMARY, 0)
+                            .build()
+                    }
+                }
+                if (ops.isNotEmpty()) resolver.applyBatch(ContactsContract.AUTHORITY, ops)
+                Logger.i(TAG, if (primary) "Основной номер отмечен" else "Отметка основного номера снята")
+                true
+            }.getOrElse {
+                Logger.e(TAG, "Не удалось записать основной номер", it)
+                false
+            }
+        }
+
     private fun contactIdOf(rawId: Long): Long? =
         resolver.query(
             ContentUris.withAppendedId(RawContacts.CONTENT_URI, rawId),

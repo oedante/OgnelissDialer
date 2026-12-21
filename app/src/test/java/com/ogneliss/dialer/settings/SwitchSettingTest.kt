@@ -97,7 +97,9 @@ class SwitchSettingTest {
             // имена в две строки — по умолчанию включены (после 2.10.5, автор)
             "list_name_two_lines" to true, "vibrate_on_end" to true,
             // 2.11.2: журнал как мессенджер — по умолчанию выключен, классический журнал (автор)
-            "conversation_journal" to false
+            "conversation_journal" to false,
+            // 2.11.7: звонок из журнала на основной номер (4PDA) — по умолчанию выключен
+            "call_log_primary" to false
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);

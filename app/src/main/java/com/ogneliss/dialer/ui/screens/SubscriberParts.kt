@@ -270,6 +270,9 @@ internal fun SmsHistoryRow(
  */
 internal val NUMBER_ROW_HEIGHT = 56.dp
 
+/** Галочка основного номера (2.11.7): меньше строки номера, чтобы не спорить с цифрами. */
+private val PRIMARY_MARK = 18.dp
+
 /**
  * «Через 2 ч 15 мин» — сколько осталось до напоминания.
  *
@@ -523,6 +526,8 @@ internal fun NumberAction(
 internal fun NumberRow(
     number: String,
     label: String?,
+    /** Основной номер контакта (2.11.7, разбор у PrimaryNumber) — галочка после номера. */
+    primary: Boolean = false,
     onCall: () -> Unit,
     onSms: () -> Unit,
     onLongPress: () -> Unit,
@@ -551,7 +556,26 @@ internal fun NumberRow(
         // Отступ и вторая строка — как у строк настроек (2.4.0)
         Spacer(Modifier.width(Space.l))
         Column(Modifier.weight(1f)) {
-            Text(formatted, style = MaterialTheme.typography.bodyLarge)
+            if (primary) {
+                /*
+                 * Галочка — сразу за номером, а не справа у края: справа кнопки
+                 * действий, и отметка читалась бы как ещё одна кнопка. Цвет —
+                 * основной цвет темы, как выбранное в списках выбора.
+                 */
+                val primaryDescription = stringResource(R.string.number_primary)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(formatted, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(Space.xs))
+                    Icon(
+                        OgnelissIcons.CheckCircle,
+                        contentDescription = primaryDescription,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(PRIMARY_MARK)
+                    )
+                }
+            } else {
+                Text(formatted, style = MaterialTheme.typography.bodyLarge)
+            }
             label?.let {
                 Text(
                     it,

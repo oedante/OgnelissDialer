@@ -553,6 +553,7 @@
     <string name="settings_group_screen_swipe">Перелистывание экранов</string>
     <string name="settings_group_feedback">Вибрация и звук</string>
     <string name="settings_group_log_view">Вид журнала</string>
+    <string name="settings_group_log_calls">Звонок из журнала</string>
     <string name="settings_group_search_stats">Поиск и статистика</string>
     <string name="settings_group_notes">Заметки</string>
     <string name="settings_group_fake_call">Псевдозвонок</string>
@@ -898,6 +899,9 @@
     <string name="sms_switch_sim">Сменить SIM</string>
     <string name="conv_number_expand">Показать номер целиком</string>
     <string name="conv_number_collapse">Свернуть номер</string>
+    <string name="number_primary">Основной номер</string>
+    <string name="number_primary_set">Сделать основным</string>
+    <string name="number_primary_clear">Не основной</string>
     <string name="emoji_open">Смайлы</string>
     <string name="emoji_keyboard">Клавиатура</string>
     <string name="emoji_backspace">Стереть</string>
@@ -1293,6 +1297,9 @@
     <string name="settings_conversation_journal">Журнал как мессенджер</string>
     <string name="settings_conversation_journal_text">Касание строки — звонки и SMS человека одной лентой, а не карточка</string>
     <string name="keywords_conversation_journal">мессенджер, беседа, чат, лента, звонки и смс, карточка, журнал</string>
+    <string name="settings_call_log_primary">Звонить на основной номер</string>
+    <string name="settings_call_log_primary_text">Контакту из журнала — на номер, отмеченный галочкой в карточке, а не на тот, с которого звонили</string>
+    <string name="keywords_call_log_primary">основной номер, номер по умолчанию, главный номер, галочка, несколько номеров, перезвонить, журнал</string>
     <string name="settings_call_log_age">Сколько прошло с вызова</string>
     <string name="settings_call_log_age_text">Рядом с датой: «2 ч 15 мин назад»</string>
     <string name="keywords_call_log_age">журнал, назад, прошло, сколько прошло, давно, последний звонок</string>

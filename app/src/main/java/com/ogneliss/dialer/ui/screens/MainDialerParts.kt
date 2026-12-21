@@ -676,9 +676,10 @@ internal fun CallLogRow(
              */
             vm.performSwipe(vm.handsetAction(), group) { swipeController.close() }
         },
-        // Долгое нажатие на время (трубку) — выбор SIM для этого номера (1.8.0)
+        // Долгое нажатие на время (трубку) — выбор SIM для этого номера (1.8.0);
+        // 2.11.7: номер — тот же, что у касания (основной, если включено)
         onCallLongPress = if (state.sims.size > 1) {
-            { r -> vm.chooseSim(r.number, DialerViewModel.SimAction.CALL, r.title) }
+            { r -> vm.chooseSim(vm.journalCallNumber(group), DialerViewModel.SimAction.CALL, r.title) }
         } else null,
         searchQuery = state.query,
         selected = selection.isSelected(row.key),

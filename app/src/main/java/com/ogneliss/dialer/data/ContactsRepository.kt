@@ -90,7 +90,9 @@ class ContactsRepository @Inject constructor(
             ContactsContract.CommonDataKinds.Phone.NUMBER,
             ContactsContract.CommonDataKinds.Phone.TYPE,
             ContactsContract.CommonDataKinds.Phone.LABEL,
-            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_ALTERNATIVE
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_ALTERNATIVE,
+            // 2.11.7: основной номер — «По умолчанию» книги (разбор у PrimaryNumber)
+            ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY
         )
         context.contentResolver.query(
             ContactsContract.CommonDataKinds.Phone.CONTENT_URI, proj, null, null,
@@ -105,7 +107,7 @@ class ContactsRepository @Inject constructor(
                 val label = ContactsContract.CommonDataKinds.Phone
                     .getTypeLabel(context.resources, c.getInt(5), c.getString(6)).toString()
                 byId.getOrPut(id) { mutableListOf() }
-                    .add(PhoneNumber(number, label, PhoneFormatter.toE164(number)))
+                    .add(PhoneNumber(number, label, PhoneFormatter.toE164(number), primary = c.getInt(8) != 0))
             }
         }
 
@@ -129,7 +131,8 @@ class ContactsRepository @Inject constructor(
                 // Избранное из таблицы контактов, а не из присоединённого
                 // поля таблицы данных — см. пояснение в loadStarredIds
                 starred = id in starredIds,
-                numbers = byId[id]?.distinctBy { it.e164 } ?: emptyList(),
+                // 2.11.7: без повторов и основной первым — PrimaryNumber.merge
+                numbers = byId[id]?.let(PrimaryNumber::merge) ?: emptyList(),
                 emails = emails[id].orEmpty(),
                 events = events[id].orEmpty(),
                 // Пусто, если совпадает с основной формой: меньше в кэше.

@@ -33,7 +33,15 @@ internal data class NumberCardsTarget(
     /** Номер как в книге — на него звонят и пишут. */
     val number: String,
     /** Тип номера из книги: «Мобильный», «Рабочий». */
-    val label: String?
+    val label: String?,
+    /**
+     * Контакт, у которого номер можно сделать основным (2.11.7, разбор
+     * у PrimaryNumber); null — действия нет: номер не из книги или он у
+     * контакта единственный.
+     */
+    val primaryOf: Long? = null,
+    /** Номер уже основной — действие снимает отметку. */
+    val primary: Boolean = false
 )
 
 /**
@@ -93,6 +101,20 @@ internal fun NumberActionCards(
             OgnelissIcons.Share, stringResource(R.string.action_share),
             onClick = { ExternalApps.share(context, number) }
         )
+    ) + listOfNotNull(
+        /*
+         * ОСНОВНОЙ НОМЕР (2.11.7): поставить или снять отметку. Снятие — синим
+         * значком, как «Не спам» и «Разблокировать»: так в карточках выглядит
+         * отмена того, что уже сделано.
+         */
+        target.primaryOf?.let { contactId ->
+            CardAction(
+                OgnelissIcons.CheckCircle,
+                stringResource(if (target.primary) R.string.number_primary_clear else R.string.number_primary_set),
+                onClick = { haptics(); vm.setPrimaryNumber(contactId, number, !target.primary) },
+                tint = if (target.primary) scheme.primary else null
+            )
+        }
     )
 
     /*

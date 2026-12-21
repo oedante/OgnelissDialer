@@ -550,6 +550,7 @@
     <string name="settings_group_screen_swipe">Changer d’écran</string>
     <string name="settings_group_feedback">Vibration et son</string>
     <string name="settings_group_log_view">Affichage du journal</string>
+    <string name="settings_group_log_calls">Appeler depuis le journal</string>
     <string name="settings_group_search_stats">Recherche et statistiques</string>
     <string name="settings_group_notes">Notes</string>
     <string name="settings_group_fake_call">Faux appel</string>
@@ -888,6 +889,9 @@
     <string name="sms_switch_sim">Changer de SIM</string>
     <string name="conv_number_expand">Afficher le numéro complet</string>
     <string name="conv_number_collapse">Masquer le numéro</string>
+    <string name="number_primary">Numéro par défaut</string>
+    <string name="number_primary_set">Par défaut</string>
+    <string name="number_primary_clear">Plus par défaut</string>
     <string name="emoji_open">Émojis</string>
     <string name="emoji_keyboard">Clavier</string>
     <string name="emoji_backspace">Effacer</string>
@@ -1282,6 +1286,9 @@
     <string name="settings_conversation_journal">Journal façon messagerie</string>
     <string name="settings_conversation_journal_text">Toucher une ligne : appels et SMS de la personne en un fil, pas la fiche</string>
     <string name="keywords_conversation_journal">messagerie, conversation, chat, fil, appels et sms, fiche, journal</string>
+    <string name="settings_call_log_primary">Appeler le numéro par défaut</string>
+    <string name="settings_call_log_primary_text">Un contact appelé depuis le journal l’est sur le numéro coché dans sa fiche, pas sur celui de l’appel</string>
+    <string name="keywords_call_log_primary">numéro par défaut, numéro principal, coche, plusieurs numéros, rappeler, journal</string>
     <string name="settings_call_log_age">Temps écoulé depuis l’appel</string>
     <string name="settings_call_log_age_text">À côté de la date : « il y a 2 h 15 min »</string>
     <string name="keywords_call_log_age">journal, il y a, écoulé, depuis, combien de temps, dernier appel</string>
