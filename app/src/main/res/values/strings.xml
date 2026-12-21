@@ -866,6 +866,8 @@
     <string name="quiet_hours_22_08">10 PM – 8 AM</string>
     <string name="quiet_hours_23_07">11 PM – 7 AM</string>
     <string name="quiet_hours_always">All day</string>
+    <string name="quiet_hours_custom">Custom time</string>
+    <string name="quiet_hours_custom_value">%1$s – %2$s</string>
     <string name="block_reason_quiet_hours">quiet hours</string>
     <string name="quiet_call_notification">Incoming call · quiet hours</string>
     <!-- Имя от оператора — маркировка звонков (1.8.0) -->

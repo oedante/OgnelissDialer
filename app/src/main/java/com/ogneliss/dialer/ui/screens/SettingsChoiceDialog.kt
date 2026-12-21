@@ -12,11 +12,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
+import com.ogneliss.dialer.call.QuietHours
 import com.ogneliss.dialer.settings.SettingsCommands
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.ui.DialerViewModel
@@ -155,6 +158,30 @@ fun SettingsChoiceDialog(
      * шторку и выбрал другое. Закрывается, как всегда, смахиванием и касанием мимо.
      */
     val previewable = settingKey in CALL_PREVIEW_KEYS
+
+    /*
+     * СВОЁ ВРЕМЯ ТИХИХ ЧАСОВ (2.11.5): «Своё время» открывает окно с полями «С» и «До»
+     * поверх шторки. Сохранил — вариант и промежуток записываются разом, шторка
+     * закрывается; отменил — остаётся шторка и прежний выбор. Под вариантом —
+     * сохранённый промежуток: видно, что включится.
+     */
+    val quietKey = settingKey == com.ogneliss.dialer.settings.Choices.QUIET_HOURS.key
+    var choosingQuietTime by remember { mutableStateOf(false) }
+    val quietCustomHint = if (quietKey) {
+        SettingsCommands.quietCustomLabel(ctx, settingsSnapshot.quietCustom)
+    } else null
+    if (choosingQuietTime) {
+        QuietHoursDialog(
+            initial = settingsSnapshot.quietCustom,
+            onSave = { time ->
+                vm.setQuietCustom(time)
+                choosingQuietTime = false
+                onDismiss()
+            },
+            onDismiss = { choosingQuietTime = false }
+        )
+    }
+
     ChoiceSheet(title = vm.choiceTitle(ctx, settingKey), onDismiss = onDismiss) {
         Column(
             Modifier
@@ -166,13 +193,17 @@ fun SettingsChoiceDialog(
                     SheetChoiceRow(
                         selected = value == current,
                         label = label,
-                        supporting = choiceHint(settingKey, value),
+                        supporting = if (quietKey && value == QuietHours.CUSTOM.name) {
+                            quietCustomHint
+                        } else choiceHint(settingKey, value),
                         // Шрифт — каждый вариант своим шрифтом (как в почте)
                         labelFont = if (settingKey == "ui_font") {
                             com.ogneliss.dialer.ui.theme.uiFontFamily(com.ogneliss.dialer.settings.UiFont.from(value))
                         } else null,
                         onClick = {
-                            if (value == SettingsCommands.CALL_BG_CUSTOM) {
+                            if (quietKey && value == QuietHours.CUSTOM.name) {
+                                choosingQuietTime = true
+                            } else if (value == SettingsCommands.CALL_BG_CUSTOM) {
                                 pickBackground.launch(
                                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                 )

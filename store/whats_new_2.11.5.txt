@@ -1,0 +1,108 @@
+<ru-RU>
+• Тихие часы для незнакомых: новый вариант «Своё время» — начало и конец задаёте сами.
+• Своё время можно задать и в отдельных правилах для SIM 2.
+</ru-RU>
+<ar>
+• ساعات الهدوء للأرقام المجهولة: خيار جديد «وقت مخصص» — حدد البداية والنهاية بنفسك.
+• يمكن ضبط الوقت المخصص أيضًا في القواعد المنفصلة لشريحة SIM 2.
+</ar>
+<cs-CZ>
+• Tiché hodiny pro neznámá čísla: nová volba Vlastní čas — začátek a konec si nastavíte sami.
+• Vlastní čas lze nastavit i v samostatných pravidlech pro SIM 2.
+</cs-CZ>
+<da-DK>
+• Stille timer for ukendte numre: ny mulighed Egen tid – du vælger selv start og slut.
+• Egen tid kan også indstilles i de separate regler for SIM 2.
+</da-DK>
+<de-DE>
+• Ruhezeiten für unbekannte Nummern: neue Option „Eigene Zeit“ – Beginn und Ende legen Sie selbst fest.
+• Die eigene Zeit lässt sich auch in den separaten Regeln für SIM 2 festlegen.
+</de-DE>
+<en-US>
+• Quiet hours for unknown numbers: new Custom time option — set the start and end yourself.
+• Custom time is also available in the separate rules for SIM 2.
+</en-US>
+<es-ES>
+• Horas de silencio para números desconocidos: nueva opción Hora personalizada; tú eliges el inicio y el fin.
+• La hora personalizada también se puede fijar en las reglas propias de la SIM 2.
+</es-ES>
+<fi-FI>
+• Hiljaiset tunnit tuntemattomille numeroille: uusi Oma aika -vaihtoehto – valitset alun ja lopun itse.
+• Oman ajan voi asettaa myös SIM 2:n erillisiin sääntöihin.
+</fi-FI>
+<fr-FR>
+• Heures calmes pour les inconnus : nouvelle option Horaire personnalisé, vous choisissez le début et la fin.
+• L’horaire personnalisé est aussi disponible dans les règles propres à la SIM 2.
+</fr-FR>
+<hi-IN>
+• अनजान नंबरों के लिए शांत घंटे: नया विकल्प «अपना समय» — शुरुआत और अंत आप खुद चुनें।
+• अपना समय SIM 2 के अलग नियमों में भी सेट किया जा सकता है।
+</hi-IN>
+<hu-HU>
+• Csendes órák ismeretlen számokhoz: új Saját idő lehetőség – a kezdetet és a véget Ön adja meg.
+• A saját idő a SIM 2 külön szabályaiban is beállítható.
+</hu-HU>
+<id>
+• Jam tenang untuk nomor tak dikenal: opsi baru Waktu sendiri — atur sendiri awal dan akhirnya.
+• Waktu sendiri juga bisa diatur di aturan terpisah untuk SIM 2.
+</id>
+<it-IT>
+• Ore di silenzio per i numeri sconosciuti: nuova opzione Orario personalizzato, inizio e fine li scegli tu.
+• L’orario personalizzato si può impostare anche nelle regole separate della SIM 2.
+</it-IT>
+<iw-IL>
+• שעות שקט למספרים לא מוכרים: אפשרות חדשה „זמן מותאם” — בוחרים בעצמכם התחלה וסוף.
+• אפשר לקבוע זמן מותאם גם בכללים הנפרדים של SIM 2.
+</iw-IL>
+<ja-JP>
+• 知らない番号のサイレント時間に新しい「カスタム時間」を追加。開始と終了を自分で設定できます。
+• カスタム時間は SIM 2 の個別ルールでも設定できます。
+</ja-JP>
+<ko-KR>
+• 모르는 번호 무음 시간에 새 옵션 '직접 설정' 추가 — 시작과 끝을 직접 정하세요.
+• 직접 설정한 시간은 SIM 2의 별도 규칙에서도 쓸 수 있습니다.
+</ko-KR>
+<nl-NL>
+• Stille uren voor onbekende nummers: nieuwe optie Eigen tijd – je kiest zelf begin en einde.
+• Eigen tijd kun je ook instellen in de aparte regels voor SIM 2.
+</nl-NL>
+<no-NO>
+• Stille timer for ukjente numre: nytt valg Egen tid – du velger selv start og slutt.
+• Egen tid kan også stilles inn i de egne reglene for SIM 2.
+</no-NO>
+<pl-PL>
+• Godziny ciszy dla nieznanych numerów: nowa opcja Własny czas — początek i koniec ustawiasz sam.
+• Własny czas można też ustawić w osobnych regułach dla SIM 2.
+</pl-PL>
+<pt-BR>
+• Horário silencioso para números desconhecidos: nova opção Horário próprio — você define o início e o fim.
+• O horário próprio também pode ser definido nas regras separadas do SIM 2.
+</pt-BR>
+<ro>
+• Ore de liniște pentru numere necunoscute: opțiune nouă Ora proprie — alegi singur începutul și sfârșitul.
+• Ora proprie se poate seta și în regulile separate pentru SIM 2.
+</ro>
+<sk>
+• Tiché hodiny pre neznáme čísla: nová možnosť Vlastný čas – začiatok a koniec si nastavíte sami.
+• Vlastný čas sa dá nastaviť aj v samostatných pravidlách pre SIM 2.
+</sk>
+<sv-SE>
+• Tysta timmar för okända nummer: nytt val Egen tid – du väljer själv start och slut.
+• Egen tid kan också ställas in i de separata reglerna för SIM 2.
+</sv-SE>
+<th>
+• ช่วงเวลาเงียบสำหรับเบอร์ที่ไม่รู้จัก: ตัวเลือกใหม่ «เวลาของฉัน» — กำหนดเวลาเริ่มและสิ้นสุดเองได้
+• ตั้งเวลาของฉันในกฎแยกของ SIM 2 ได้ด้วย
+</th>
+<tr-TR>
+• Bilinmeyen numaralar için sessiz saatler: yeni Özel saat seçeneği — başlangıcı ve bitişi siz belirleyin.
+• Özel saat, SIM 2'nin ayrı kurallarında da ayarlanabilir.
+</tr-TR>
+<vi>
+• Giờ yên lặng cho số lạ: thêm tùy chọn Giờ tùy chỉnh — bạn tự đặt giờ bắt đầu và kết thúc.
+• Giờ tùy chỉnh cũng đặt được trong quy tắc riêng của SIM 2.
+</vi>
+<zh-CN>
+• 陌生号码免打扰时段：新增“自定义时间”，开始和结束时间由你设定。
+• 自定义时间也可在 SIM 2 的单独规则中设置。
+</zh-CN>

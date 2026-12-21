@@ -10,6 +10,7 @@ import com.ogneliss.dialer.data.ArchiveRules
 import com.ogneliss.dialer.data.GroupingSettings
 import com.ogneliss.dialer.data.NotesRetention
 import com.ogneliss.dialer.data.PinnedContacts
+import com.ogneliss.dialer.data.RuleTime
 import com.ogneliss.dialer.log.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -385,7 +386,13 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             blockHidden = p[PrefsKeys.SPAM_SIM2_HIDDEN] ?: SwitchSetting.BLOCK_HIDDEN.read(p),
             blockNotInContacts = p[PrefsKeys.SPAM_SIM2_NOT_IN_CONTACTS] ?: SwitchSetting.BLOCK_NOT_IN_CONTACTS.read(p),
             blockTaggedSpam = p[PrefsKeys.SPAM_SIM2_TAGGED] ?: SwitchSetting.BLOCK_TAGGED_SPAM.read(p),
-            quietHours = QuietHours.from(p[PrefsKeys.SPAM_SIM2_QUIET] ?: p[PrefsKeys.QUIET_HOURS])
+            quietHours = QuietHours.from(p[PrefsKeys.SPAM_SIM2_QUIET] ?: p[PrefsKeys.QUIET_HOURS]),
+            // 2.11.5: своё время — оба конца разом, свои или общие (пишутся всегда вместе)
+            quietCustom = if (p[PrefsKeys.SPAM_SIM2_QUIET_FROM] != null) {
+                QuietHours.customOf(p[PrefsKeys.SPAM_SIM2_QUIET_FROM], p[PrefsKeys.SPAM_SIM2_QUIET_TO])
+            } else {
+                QuietHours.customOf(p[PrefsKeys.QUIET_FROM], p[PrefsKeys.QUIET_TO])
+            }
         )
     }.distinctUntilChanged()
 
@@ -397,6 +404,14 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         edit("spam_sim2_block_tagged_spam", v) { it[PrefsKeys.SPAM_SIM2_TAGGED] = v }
     suspend fun setSpamSim2QuietHours(v: QuietHours) =
         edit("spam_sim2_quiet_hours", v.name) { it[PrefsKeys.SPAM_SIM2_QUIET] = v.name }
+
+    /** Своё время тихих часов SIM 2 (2.11.5): промежуток и вариант «Своё время» — одной записью. */
+    suspend fun setSpamSim2QuietCustom(t: RuleTime) =
+        edit("spam_sim2_quiet_hours", "${QuietHours.CUSTOM.name} ${t.fromMinute}–${t.toMinute}") {
+            it[PrefsKeys.SPAM_SIM2_QUIET_FROM] = t.fromMinute
+            it[PrefsKeys.SPAM_SIM2_QUIET_TO] = t.toMinute
+            it[PrefsKeys.SPAM_SIM2_QUIET] = QuietHours.CUSTOM.name
+        }
 
     /** Размер портрета на экране вызова (1.5.7): разбор в CallPhotoSize. */
     val callPhotoSize: Flow<CallPhotoSize> = data.map { CallPhotoSize.from(it[PrefsKeys.CALL_PHOTO_SIZE]) }
@@ -575,6 +590,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
 
     /** Тихие часы для незнакомых (1.8.0). Выключены по умолчанию: правило для тех, кто его выбрал. */
     val quietHours: Flow<QuietHours> = data.map { QuietHours.from(it[PrefsKeys.QUIET_HOURS]) }
+    /** Своё время тихих часов (2.11.5, QuietHours.CUSTOM); не выбирали — с 22:00 до 07:00. */
+    val quietCustom: Flow<RuleTime> = data.map { QuietHours.customOf(it[PrefsKeys.QUIET_FROM], it[PrefsKeys.QUIET_TO]) }
+        .distinctUntilChanged()
     /** Эвристическая автоблокировка. ВЫКЛЮЧЕНА по умолчанию: ложное
      *  срабатывание вредит сильнее, чем пропущенный спам. */
     /** Порог 0..100. Высокий по умолчанию — консервативно. */
@@ -752,6 +770,14 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     }
     suspend fun setQuietHours(v: QuietHours) =
         edit("quiet_hours", v.name) { it[PrefsKeys.QUIET_HOURS] = v.name }
+
+    /** Своё время тихих часов (2.11.5): промежуток и вариант «Своё время» — одной записью. */
+    suspend fun setQuietCustom(t: RuleTime) =
+        edit("quiet_hours", "${QuietHours.CUSTOM.name} ${t.fromMinute}–${t.toMinute}") {
+            it[PrefsKeys.QUIET_FROM] = t.fromMinute
+            it[PrefsKeys.QUIET_TO] = t.toMinute
+            it[PrefsKeys.QUIET_HOURS] = QuietHours.CUSTOM.name
+        }
     suspend fun setNotesRetention(v: NotesRetention.Period) =
         edit("notes_retention", v.name) { it[PrefsKeys.NOTES_RETENTION] = v.name }
 

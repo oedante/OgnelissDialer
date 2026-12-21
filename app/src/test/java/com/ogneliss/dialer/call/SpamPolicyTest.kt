@@ -1,6 +1,7 @@
 package com.ogneliss.dialer.call
 
 import com.ogneliss.dialer.data.NumberCategory
+import com.ogneliss.dialer.data.RuleTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -276,6 +277,67 @@ class SpamPolicyTest {
         assertFalse(QuietHours.OFF.contains(3 * 60))
         assertEquals(QuietHours.OFF, QuietHours.from(null))
         assertEquals(QuietHours.NIGHT_23_07, QuietHours.from("NIGHT_23_07"))
+    }
+
+    // ── Своё время тихих часов (2.11.5) ─────────────────────────────────────
+
+    /** С 21:30 до 06:45 — через полночь, с минутами. */
+    private val ownNight = SpamPolicy.Settings(
+        quietHours = QuietHours.CUSTOM,
+        quietCustom = RuleTime(21 * 60 + 30, 6 * 60 + 45)
+    )
+
+    @Test
+    fun `своё время глушит незнакомого в своём промежутке`() {
+        val d = SpamPolicy.evaluate(input(settings = ownNight, minuteOfDay = 21 * 60 + 30))
+        assertEquals(SpamPolicy.Action.SILENCE, d.action)
+        assertEquals(SpamPolicy.Reason.QUIET_HOURS, d.reason)
+        val early = SpamPolicy.evaluate(input(settings = ownNight, minuteOfDay = 6 * 60 + 44))
+        assertEquals(SpamPolicy.Action.SILENCE, early.action)
+    }
+
+    @Test
+    fun `своё время не трогает минуты вне промежутка`() {
+        for (minute in listOf(21 * 60 + 29, 6 * 60 + 45, 12 * 60)) {
+            val d = SpamPolicy.evaluate(input(settings = ownNight, minuteOfDay = minute))
+            assertEquals("минута $minute", SpamPolicy.Action.ALLOW, d.action)
+        }
+    }
+
+    @Test
+    fun `своё время днём — без перехода через полночь`() {
+        val day = SpamPolicy.Settings(quietHours = QuietHours.CUSTOM, quietCustom = RuleTime(13 * 60, 15 * 60))
+        assertEquals(SpamPolicy.Action.SILENCE, SpamPolicy.evaluate(input(settings = day, minuteOfDay = 14 * 60)).action)
+        assertEquals(SpamPolicy.Action.ALLOW, SpamPolicy.evaluate(input(settings = day, minuteOfDay = 15 * 60)).action)
+        assertEquals(SpamPolicy.Action.ALLOW, SpamPolicy.evaluate(input(settings = day, minuteOfDay = 23 * 60)).action)
+    }
+
+    @Test
+    fun `промежуток читает только своё время`() {
+        val custom = RuleTime(13 * 60, 15 * 60)
+        // У готовых вариантов свой промежуток ничего не меняет
+        assertFalse(QuietHours.NIGHT_22_08.contains(14 * 60, custom))
+        assertFalse(QuietHours.OFF.contains(14 * 60, custom))
+        assertTrue(QuietHours.CUSTOM.contains(14 * 60, custom))
+        // Своё время, которого не выбирали, — с 22:00 до 07:00
+        assertTrue(QuietHours.CUSTOM.contains(23 * 60))
+        assertFalse(QuietHours.CUSTOM.contains(7 * 60))
+        assertEquals(QuietHours.CUSTOM, QuietHours.from("CUSTOM"))
+    }
+
+    @Test
+    fun `своё время из настроек — без одного конца или вне суток по умолчанию`() {
+        assertEquals(RuleTime(90, 400), QuietHours.customOf(90, 400))
+        assertEquals(QuietHours.DEFAULT_CUSTOM, QuietHours.customOf(null, 400))
+        assertEquals(QuietHours.DEFAULT_CUSTOM, QuietHours.customOf(90, null))
+        assertEquals(QuietHours.DEFAULT_CUSTOM, QuietHours.customOf(-1, 400))
+        assertEquals(QuietHours.DEFAULT_CUSTOM, QuietHours.customOf(90, 24 * 60))
+    }
+
+    @Test
+    fun `только списки — и своё время выключено`() {
+        val d = SpamPolicy.evaluate(input(settings = ownNight.listsOnly(), minuteOfDay = 23 * 60))
+        assertEquals(SpamPolicy.Action.ALLOW, d.action)
     }
 
     @Test

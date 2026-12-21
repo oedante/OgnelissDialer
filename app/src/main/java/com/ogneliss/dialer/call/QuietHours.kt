@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.call
 
+import com.ogneliss.dialer.data.RuleTime
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -26,12 +27,21 @@ import java.util.concurrent.ConcurrentHashMap
  * в SpamPolicy после них.
  *
  * ── Значения ───────────────────────────────────────────────────────────────
- * Готовые промежутки, а не два поля времени: «с 22 до 8» и «с 23 до 7»
- * покрывают почти всех, а окно выбора часов и минут — лишние три касания
- * для настройки, которую задают один раз. «Круглосуточно» — для тех, кому
- * незнакомые не звонят по делу вовсе (но кто не хочет их блокировать).
+ * Готовые промежутки: «с 22 до 8» и «с 23 до 7» покрывают почти всех, и выбрать
+ * их — одно касание. «Круглосуточно» — для тех, кому незнакомые не звонят
+ * по делу вовсе (но кто не хочет их блокировать).
  *
- * Хранится строкой: имена менять нельзя.
+ * ── Своё время (2.11.5) ────────────────────────────────────────────────────
+ * Пользователи просили настраиваемые тихие часы: готовых промежутков хватает
+ * не всем (кто ложится в 21:30, кто встаёт в 6). Пятый вариант — «Своё время»:
+ * начало и конец выбираются в окне с полями «С» и «До», как время правила списка.
+ * Промежуток — RuleTime и считается так же; хранится отдельно от варианта
+ * (PrefsKeys.QUIET_FROM, QUIET_TO), и выбранный раз промежуток остаётся,
+ * пока человек переключается между вариантами.
+ *
+ * Хранится строкой: имена менять нельзя. Версия до 2.11.5 не знает CUSTOM
+ * и прочтёт его как «Выключены»: после отката незнакомые звонят со звуком,
+ * но ни один звонок не заглушён по ошибке.
  */
 enum class QuietHours(
     /** Начало, минуты от полуночи; конец не включается. */
@@ -41,22 +51,43 @@ enum class QuietHours(
     OFF(0, 0),
     NIGHT_22_08(22 * 60, 8 * 60),
     NIGHT_23_07(23 * 60, 7 * 60),
-    ALWAYS(0, 24 * 60);
+    ALWAYS(0, 24 * 60),
+
+    /** Своё время (2.11.5): промежуток — [custom] у [contains]; здесь — промежуток по умолчанию. */
+    CUSTOM(22 * 60, 7 * 60);
 
     /**
-     * Попадает ли минута суток в тихие часы.
+     * Попадает ли минута суток в тихие часы. [custom] — свой промежуток, его читает
+     * только CUSTOM.
      *
      * Ночные промежутки переходят через полночь: начало больше конца,
      * и «внутри» — это «после начала ИЛИ до конца».
      */
-    fun contains(minuteOfDay: Int): Boolean = when {
+    fun contains(minuteOfDay: Int, custom: RuleTime = DEFAULT_CUSTOM): Boolean = when {
         this == OFF -> false
+        this == CUSTOM -> custom.contains(minuteOfDay)
         startMinute <= endMinute -> minuteOfDay in startMinute until endMinute
         else -> minuteOfDay >= startMinute || minuteOfDay < endMinute
     }
 
     companion object {
         val DEFAULT = OFF
+
+        /** Свой промежуток, пока его не выбирали: с 22:00 до 07:00. */
+        val DEFAULT_CUSTOM = RuleTime(CUSTOM.startMinute, CUSTOM.endMinute)
+
+        /**
+         * Свой промежуток из настроек: нет одного из концов или он вне суток — по
+         * умолчанию. Начало, равное концу, окно выбора не сохраняет; пришло из копии
+         * настроек — круглые сутки, как у RuleTime.
+         */
+        fun customOf(fromMinute: Int?, toMinute: Int?): RuleTime {
+            if (fromMinute == null || toMinute == null) return DEFAULT_CUSTOM
+            if (fromMinute !in 0 until RuleTime.MINUTES_IN_DAY || toMinute !in 0 until RuleTime.MINUTES_IN_DAY) {
+                return DEFAULT_CUSTOM
+            }
+            return RuleTime(fromMinute, toMinute)
+        }
 
         /** Окно «перезвонил — значит срочно». */
         const val REPEAT_WINDOW_MS = 15 * 60 * 1000L
