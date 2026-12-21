@@ -399,6 +399,11 @@
   "filled": false,
   "autoMirror": false
  },
+ "Lightbulb": {
+  "symbol": "lightbulb",
+  "filled": false,
+  "autoMirror": false
+ },
  "List": {
   "symbol": "list",
   "filled": false,
@@ -456,6 +461,11 @@
  },
  "MobileVibrate": {
   "symbol": "mobile_vibrate",
+  "filled": false,
+  "autoMirror": false
+ },
+ "Mood": {
+  "symbol": "mood",
   "filled": false,
   "autoMirror": false
  },

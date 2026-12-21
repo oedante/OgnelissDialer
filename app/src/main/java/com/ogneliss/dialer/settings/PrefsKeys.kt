@@ -138,6 +138,8 @@ internal object PrefsKeys {
     val FONT_SCALE = floatPreferencesKey("font_scale")
     /** Размер текста SMS в переписке (2.8.5), отдельно от размера шрифта приложения. */
     val SMS_TEXT_SCALE = floatPreferencesKey("sms_text_scale")
+    /** Недавние смайлы панели строки ввода (2.11.6): через пробел, последний выбранный — первым. */
+    val EMOJI_RECENT = stringPreferencesKey("emoji_recent")
     /** Высота клавиатуры набора (2.9.36), множитель высоты клавиши — DialpadHeight. */
     val DIALPAD_HEIGHT = floatPreferencesKey("dialpad_height")
     /** Размер имён и фото в списках (2.10.3), множители 0,8…1,6 — ListNameScale. */
