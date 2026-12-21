@@ -1317,7 +1317,7 @@
     <string name="settings_conversation_journal_text">Tap a row: calls and SMS with the person in one feed, not the card</string>
     <string name="keywords_conversation_journal">messenger, conversation, chat, feed, calls and sms, card, call log</string>
     <string name="settings_call_log_primary">Call the default number</string>
-    <string name="settings_call_log_primary_text">A contact called from the log is dialled on the number checked in their card, not the one the call came from</string>
+    <string name="settings_call_log_primary_text">Calls from the log go to the checked number, not the one that called</string>
     <string name="keywords_call_log_primary">default number, primary number, main number, check mark, several numbers, call back, log</string>
     <string name="settings_call_log_age">Time since the call</string>
     <string name="settings_call_log_age_text">Next to the date: “2 h 15 min ago”</string>

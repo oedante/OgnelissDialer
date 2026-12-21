@@ -1298,7 +1298,7 @@
     <string name="settings_conversation_journal_text">Касание строки — звонки и SMS человека одной лентой, а не карточка</string>
     <string name="keywords_conversation_journal">мессенджер, беседа, чат, лента, звонки и смс, карточка, журнал</string>
     <string name="settings_call_log_primary">Звонить на основной номер</string>
-    <string name="settings_call_log_primary_text">Контакту из журнала — на номер, отмеченный галочкой в карточке, а не на тот, с которого звонили</string>
+    <string name="settings_call_log_primary_text">Звонок из журнала — на номер с галочкой, а не на тот, что звонил</string>
     <string name="keywords_call_log_primary">основной номер, номер по умолчанию, главный номер, галочка, несколько номеров, перезвонить, журнал</string>
     <string name="settings_call_log_age">Сколько прошло с вызова</string>
     <string name="settings_call_log_age_text">Рядом с датой: «2 ч 15 мин назад»</string>

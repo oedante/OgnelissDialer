@@ -1287,7 +1287,7 @@
     <string name="settings_conversation_journal_text">Toucher une ligne : appels et SMS de la personne en un fil, pas la fiche</string>
     <string name="keywords_conversation_journal">messagerie, conversation, chat, fil, appels et sms, fiche, journal</string>
     <string name="settings_call_log_primary">Appeler le numéro par défaut</string>
-    <string name="settings_call_log_primary_text">Un contact appelé depuis le journal l’est sur le numéro coché dans sa fiche, pas sur celui de l’appel</string>
+    <string name="settings_call_log_primary_text">Appel depuis le journal vers le numéro coché, pas celui qui a appelé</string>
     <string name="keywords_call_log_primary">numéro par défaut, numéro principal, coche, plusieurs numéros, rappeler, journal</string>
     <string name="settings_call_log_age">Temps écoulé depuis l’appel</string>
     <string name="settings_call_log_age_text">À côté de la date : « il y a 2 h 15 min »</string>

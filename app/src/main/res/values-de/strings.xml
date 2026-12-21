@@ -1287,7 +1287,7 @@
     <string name="settings_conversation_journal_text">Tippen auf eine Zeile: Anrufe und SMS der Person in einem Verlauf statt Karte</string>
     <string name="keywords_conversation_journal">messenger, unterhaltung, chat, verlauf, anrufe und sms, karte, anrufliste</string>
     <string name="settings_call_log_primary">Standardnummer anrufen</string>
-    <string name="settings_call_log_primary_text">Ein Kontakt aus der Anrufliste wird über die in seiner Karte markierte Nummer angerufen, nicht über die des Anrufs</string>
+    <string name="settings_call_log_primary_text">Anrufe aus der Anrufliste an die markierte Nummer, nicht an die anrufende</string>
     <string name="keywords_call_log_primary">Standardnummer, Hauptnummer, Häkchen, mehrere Nummern, zurückrufen, Anrufliste</string>
     <string name="settings_call_log_age">Zeit seit dem Anruf</string>
     <string name="settings_call_log_age_text">Neben dem Datum: „vor 2 Std. 15 Min.“</string>
