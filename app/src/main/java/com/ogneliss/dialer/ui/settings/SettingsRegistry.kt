@@ -887,6 +887,17 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_conversation_journal,
             groupRes = R.string.settings_group_log_view
         ),
+        /*
+         * 2.11.7, 4PDA: звонок контакту из журнала — на основной номер (галочка
+         * в карточке; разбор у PrimaryNumber). По умолчанию выкл. — как раньше.
+         */
+        SettingEntry(
+            "call_log_primary", SettingsCategory.CALL_LOG,
+            R.string.settings_call_log_primary, R.string.settings_call_log_primary_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_PRIMARY),
+            keywordsRes = R.string.keywords_call_log_primary,
+            groupRes = R.string.settings_group_log_calls
+        ),
         SettingEntry(
             "call_log_age", SettingsCategory.CALL_LOG,
             R.string.settings_call_log_age, R.string.settings_call_log_age_text,

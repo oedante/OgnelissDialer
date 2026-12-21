@@ -1,0 +1,108 @@
+<ru-RU>
+• Основной номер контакта: удержите номер в карточке и выберите «Сделать основным» — он отмечается галочкой и встаёт первым.
+• Звонок контакту из журнала можно направлять на основной номер, даже если контакт звонил с другого (Настройки → Журнал вызовов).
+</ru-RU>
+<ar>
+• الرقم الأساسي لجهة الاتصال: اضغط مطولًا على الرقم في بطاقة جهة الاتصال واختر «تعيين كافتراضي»، فتظهر بجانبه علامة صح ويصبح الأول.
+• يمكن توجيه الاتصال بجهة الاتصال من السجل إلى رقمها الأساسي حتى إن اتصلت من رقم آخر (الإعدادات ← سجل المكالمات).
+</ar>
+<cs-CZ>
+• Výchozí číslo kontaktu: podržte číslo na kartě kontaktu a zvolte „Nastavit jako výchozí“ — dostane zaškrtnutí a přesune se nahoru.
+• Hovor kontaktu z historie lze směrovat na výchozí číslo, i když kontakt volal z jiného (Nastavení → Historie hovorů).
+</cs-CZ>
+<da-DK>
+• Standardnummer for en kontakt: hold fingeren på et nummer på kontaktkortet, og vælg „Angiv som standard“ — det får et flueben og rykker øverst.
+• Opkald til en kontakt fra opkaldsloggen kan gå til standardnummeret, selv om kontakten ringede fra et andet (Indstillinger → Opkaldslog).
+</da-DK>
+<de-DE>
+• Standardnummer eines Kontakts: Nummer in der Kontaktkarte gedrückt halten und „Als Standard“ wählen – sie bekommt ein Häkchen und steht oben.
+• Anrufe aus der Anrufliste können an die Standardnummer gehen, auch wenn der Kontakt von einer anderen Nummer anrief (Einstellungen → Anrufliste).
+</de-DE>
+<en-US>
+• Default number for a contact: long-press a number in the contact card and choose “Set as default” — it gets a check mark and moves to the top.
+• Calls to a contact from the call log can go to their default number, even if they called from another one (Settings → Call log).
+</en-US>
+<es-ES>
+• Número predeterminado de un contacto: mantén pulsado un número en la ficha y elige «Predeterminado»; se marca con una casilla y pasa al primer lugar.
+• Las llamadas a un contacto desde el registro pueden ir a su número predeterminado, aunque te haya llamado desde otro (Ajustes → Registro de llamadas).
+</es-ES>
+<fi-FI>
+• Yhteystiedon oletusnumero: paina numeroa pitkään yhteystietokortissa ja valitse ”Aseta oletukseksi” – se saa valintamerkin ja siirtyy ensimmäiseksi.
+• Puhelut yhteystiedolle puhelulokista voivat mennä oletusnumeroon, vaikka hän soitti toisesta numerosta (Asetukset → Puheluloki).
+</fi-FI>
+<fr-FR>
+• Numéro par défaut d’un contact : appuyez longuement sur un numéro dans la fiche et choisissez « Par défaut » — il est coché et passe en tête.
+• Les appels à un contact depuis le journal peuvent aller vers son numéro par défaut, même s’il a appelé d’un autre numéro (Paramètres → Journal d’appels).
+</fr-FR>
+<hi-IN>
+• संपर्क का मुख्य नंबर: संपर्क कार्ड में किसी नंबर को देर तक दबाएँ और «डिफ़ॉल्ट बनाएँ» चुनें — उस पर सही का निशान लगेगा और वह सबसे ऊपर आएगा।
+• कॉल लॉग से संपर्क को कॉल मुख्य नंबर पर जा सकती है, भले ही उन्होंने किसी दूसरे नंबर से कॉल किया हो (सेटिंग्स → कॉल लॉग)।
+</hi-IN>
+<hu-HU>
+• A névjegy alapértelmezett száma: nyomja hosszan a számot a névjegykártyán, és válassza az „Alapértelmezett” lehetőséget – pipát kap, és az első helyre kerül.
+• A híváslistából indított hívás az alapértelmezett számra mehet, akkor is, ha a névjegy másik számról hívott (Beállítások → Híváslista).
+</hu-HU>
+<id>
+• Nomor utama kontak: tekan lama nomor di kartu kontak lalu pilih “Jadikan default” — nomor diberi tanda centang dan pindah ke atas.
+• Panggilan ke kontak dari log bisa diarahkan ke nomor utamanya, meski kontak menelepon dari nomor lain (Setelan → Log panggilan).
+</id>
+<it-IT>
+• Numero predefinito di un contatto: tieni premuto un numero nella scheda e scegli «Predefinito»: riceve un segno di spunta e passa in cima.
+• Le chiamate a un contatto dal registro possono andare al suo numero predefinito, anche se ha chiamato da un altro (Impostazioni → Registro chiamate).
+</it-IT>
+<iw-IL>
+• מספר ברירת מחדל לאיש קשר: לחיצה ארוכה על מספר בכרטיס איש הקשר ובחירה ב„הגדר כברירת מחדל” — הוא מסומן בווי ועולה לראש הרשימה.
+• שיחה לאיש קשר מיומן השיחות יכולה לעבור למספר ברירת המחדל, גם אם הוא התקשר ממספר אחר (הגדרות ← יומן שיחות).
+</iw-IL>
+<ja-JP>
+• 連絡先の既定の番号：連絡先カードで番号を長押しして「既定に設定」を選ぶと、チェックマークが付き一番上に表示されます。
+• 通話履歴から連絡先への発信を既定の番号に向けられます。相手が別の番号から電話してきた場合も同様です（設定 → 通話履歴）。
+</ja-JP>
+<ko-KR>
+• 연락처 기본 번호: 연락처 카드에서 번호를 길게 누르고 '기본으로 설정'을 선택하면 체크 표시가 붙고 맨 위로 이동합니다.
+• 통화 기록에서 연락처에 거는 전화를 기본 번호로 보낼 수 있습니다. 상대가 다른 번호로 전화했더라도 마찬가지입니다(설정 → 통화 기록).
+</ko-KR>
+<nl-NL>
+• Standaardnummer van een contact: houd een nummer op de contactkaart ingedrukt en kies ‘Als standaard’ — het krijgt een vinkje en komt bovenaan.
+• Bellen naar een contact vanuit de belgeschiedenis kan naar het standaardnummer gaan, ook als het contact van een ander nummer belde (Instellingen → Belgeschiedenis).
+</nl-NL>
+<no-NO>
+• Standardnummer for en kontakt: hold inne et nummer på kontaktkortet og velg «Angi som standard» – det får en hake og flyttes øverst.
+• Anrop til en kontakt fra anropsloggen kan gå til standardnummeret, selv om kontakten ringte fra et annet (Innstillinger → Anropslogg).
+</no-NO>
+<pl-PL>
+• Domyślny numer kontaktu: przytrzymaj numer na karcie kontaktu i wybierz „Ustaw jako domyślny” — dostaje znacznik i trafia na górę.
+• Połączenie z kontaktem z rejestru może iść na numer domyślny, nawet jeśli kontakt dzwonił z innego (Ustawienia → Rejestr połączeń).
+</pl-PL>
+<pt-BR>
+• Número padrão do contato: toque e segure um número no cartão do contato e escolha "Definir como padrão" — ele recebe uma marca de seleção e vai para o topo.
+• Ligações para um contato a partir do registro podem ir para o número padrão, mesmo que ele tenha ligado de outro (Configurações → Registro de chamadas).
+</pt-BR>
+<ro>
+• Numărul implicit al unui contact: apăsați lung un număr pe fișa contactului și alegeți „Setează ca implicit” — primește o bifă și urcă primul.
+• Apelurile către un contact din jurnal pot merge la numărul implicit, chiar dacă acesta a sunat de pe altul (Setări → Jurnal apeluri).
+</ro>
+<sk>
+• Predvolené číslo kontaktu: podržte číslo na karte kontaktu a zvoľte „Nastaviť ako predvolené“ — dostane značku a presunie sa navrch.
+• Hovor kontaktu z histórie môže ísť na predvolené číslo, aj keď kontakt volal z iného (Nastavenia → História hovorov).
+</sk>
+<sv-SE>
+• Standardnummer för en kontakt: håll ned ett nummer på kontaktkortet och välj ”Ange som standard” – det får en bock och hamnar överst.
+• Samtal till en kontakt från samtalsloggen kan gå till standardnumret, även om kontakten ringde från ett annat (Inställningar → Samtalslogg).
+</sv-SE>
+<th>
+• หมายเลขหลักของรายชื่อ: กดค้างที่หมายเลขในการ์ดรายชื่อแล้วเลือก "ตั้งเป็นค่าเริ่มต้น" หมายเลขจะมีเครื่องหมายถูกและขึ้นไปอยู่บนสุด
+• การโทรหารายชื่อจากประวัติการโทรสามารถไปที่หมายเลขหลักได้ แม้อีกฝ่ายจะโทรมาจากหมายเลขอื่น (การตั้งค่า → ประวัติการโทร)
+</th>
+<tr-TR>
+• Kişinin varsayılan numarası: kişi kartında bir numaraya uzun basın ve "Varsayılan yap"ı seçin — numara onay işareti alır ve en üste çıkar.
+• Arama kaydından bir kişiye yapılan arama, kişi başka bir numaradan aramış olsa bile varsayılan numaraya gidebilir (Ayarlar → Arama kaydı).
+</tr-TR>
+<vi>
+• Số mặc định của liên hệ: nhấn giữ một số trong thẻ liên hệ và chọn “Đặt làm mặc định” — số được đánh dấu tích và lên đầu.
+• Cuộc gọi tới liên hệ từ nhật ký có thể đi tới số mặc định, kể cả khi liên hệ đã gọi từ số khác (Cài đặt → Nhật ký cuộc gọi).
+</vi>
+<zh-CN>
+• 联系人的默认号码：在联系人卡片中长按号码并选择“设为默认”，该号码会打勾并移到最前。
+• 从通话记录拨打联系人时可改拨其默认号码，即使对方是从其他号码打来的（设置 → 通话记录）。
+</zh-CN>

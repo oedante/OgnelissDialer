@@ -162,10 +162,19 @@ internal fun LazyListScope.cardNumbersSection(
              * Второй строкой и мелко: при выборе номера
              * читают цифры, а тип — уточнение.
              */
-            val label = cardContact?.numbers
+            val bookNumber = cardContact?.numbers
                 ?.firstOrNull { it.value == number || it.e164 == number }
-                ?.label
-                ?.takeIf { it.isNotBlank() }
+            val label = bookNumber?.label?.takeIf { it.isNotBlank() }
+            /*
+             * ОСНОВНОЙ НОМЕР (2.11.7, разбор у PrimaryNumber): галочка у номера
+             * и «Сделать основным» в карточках по удержанию. Только у номера
+             * из книги и только когда номеров в книге больше одного: у
+             * единственного выбирать не из чего. «Мой контакт» (id < 0) — без
+             * отметки: его номера не в книге.
+             */
+            val canMarkPrimary = bookNumber != null && cardContact != null &&
+                cardContact.id >= 0 && cardContact.numbers.size > 1
+            val primary = bookNumber?.primary == true && canMarkPrimary
 
             /*
              * СТРОКА НОМЕРА — САМА КНОПКА ВЫЗОВА (1.5.8, обзор, У1).
@@ -175,11 +184,16 @@ internal fun LazyListScope.cardNumbersSection(
             NumberRow(
                 number = number,
                 label = label,
+                primary = primary,
                 onCall = { vm.call(number) },
                 onSms = { vm.openSms(number) },
                 onLongPress = {
                     numberCardsAnchor = touchAnchor.screenY
-                    numberCards = NumberCardsTarget(number, label)
+                    numberCards = NumberCardsTarget(
+                        number, label,
+                        primaryOf = cardContact?.id?.takeIf { canMarkPrimary },
+                        primary = primary
+                    )
                 },
                 onSmsLongPress = if (multiSim) { { vm.chooseSim(number, DialerViewModel.SimAction.SMS, title) } } else null
             )

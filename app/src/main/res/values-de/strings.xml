@@ -552,6 +552,7 @@
     <string name="settings_group_screen_swipe">Zwischen Bildschirmen wechseln</string>
     <string name="settings_group_feedback">Vibration und Ton</string>
     <string name="settings_group_log_view">Protokollansicht</string>
+    <string name="settings_group_log_calls">Anrufen aus der Anrufliste</string>
     <string name="settings_group_search_stats">Suche und Statistik</string>
     <string name="settings_group_notes">Notizen</string>
     <string name="settings_group_fake_call">Fingierter Anruf</string>
@@ -889,6 +890,9 @@
     <string name="sms_switch_sim">SIM wechseln</string>
     <string name="conv_number_expand">Ganze Nummer zeigen</string>
     <string name="conv_number_collapse">Nummer einklappen</string>
+    <string name="number_primary">Standardnummer</string>
+    <string name="number_primary_set">Als Standard</string>
+    <string name="number_primary_clear">Kein Standard</string>
     <string name="emoji_open">Emojis</string>
     <string name="emoji_keyboard">Tastatur</string>
     <string name="emoji_backspace">Löschen</string>
@@ -1282,6 +1286,9 @@
     <string name="settings_conversation_journal">Anrufliste als Messenger</string>
     <string name="settings_conversation_journal_text">Tippen auf eine Zeile: Anrufe und SMS der Person in einem Verlauf statt Karte</string>
     <string name="keywords_conversation_journal">messenger, unterhaltung, chat, verlauf, anrufe und sms, karte, anrufliste</string>
+    <string name="settings_call_log_primary">Standardnummer anrufen</string>
+    <string name="settings_call_log_primary_text">Anrufe aus der Anrufliste an die markierte Nummer, nicht an die anrufende</string>
+    <string name="keywords_call_log_primary">Standardnummer, Hauptnummer, Häkchen, mehrere Nummern, zurückrufen, Anrufliste</string>
     <string name="settings_call_log_age">Zeit seit dem Anruf</string>
     <string name="settings_call_log_age_text">Neben dem Datum: „vor 2 Std. 15 Min.“</string>
     <string name="keywords_call_log_age">Anrufliste, vor, vergangen, seit, wie lange her, letzter Anruf</string>

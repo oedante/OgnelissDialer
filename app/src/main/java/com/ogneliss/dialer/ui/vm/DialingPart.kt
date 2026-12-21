@@ -56,6 +56,11 @@ interface DialingActions {
     fun dismissSimRequest()
     fun chooseSim(number: String, action: SimAction, displayName: String? = null)
     fun performSwipe(action: SwipeAction, group: CallLogGroup, onBeforeDialog: () -> Unit = {})
+    /**
+     * Номер для звонка по строке журнала (2.11.7): основной номер контакта, если
+     * включено «Звонить на основной номер», иначе номер строки. Разбор у PrimaryNumber.
+     */
+    fun journalCallNumber(group: CallLogGroup): String
     fun openEmail(address: String)
     suspend fun dialSpeedDial(digit: Int): Boolean
 }
@@ -299,9 +304,18 @@ class DialingPart @Inject constructor(
         }
     }
 
+    override fun journalCallNumber(group: CallLogGroup): String {
+        val number = PrimaryNumber.callNumber(
+            group, state.value.contacts, settings.settingsState.value[SwitchSetting.CALL_LOG_PRIMARY]
+        )
+        if (number != group.number) Logger.d(TAG, "Звонок по строке журнала — на основной номер контакта")
+        return number
+    }
+
     override fun handleSwipe(action: SwipeAction, group: CallLogGroup) = viewModelScope.launch {
         when (action) {
-            SwipeAction.CALL -> actions.placeCall(group.number)
+            // 2.11.7: основной номер контакта, если включено (journalCallNumber)
+            SwipeAction.CALL -> actions.placeCall(journalCallNumber(group))
             /*
              * «Позвонить с SIM N» (2.9.8, форум, Bublikov34): карта — в самом действии,
              * без вопроса. Слот пуст (одна карта, вторую вынули) — звонок по общим
@@ -311,7 +325,7 @@ class DialingPart @Inject constructor(
                 val slot = SwipeAction.simSlotOf(action) ?: -1
                 val present = state.value.sims.any { it.slotIndex == slot }
                 if (!present) Logger.i(TAG, "Свайп «с SIM ${slot + 1}»: карты в слоте нет — звонок по общим правилам")
-                call(group.number, if (present) slot else -1)
+                call(journalCallNumber(group), if (present) slot else -1)
             }
             SwipeAction.SMS -> actions.openSms(group.number)
             /*
@@ -582,13 +596,15 @@ class DialingPart @Inject constructor(
          * SimRouter), иначе CallActions.placeCall спросит SimRouter. Выбрать другую
          * карту — долгим нажатием на трубку, как раньше.
          */
-        if (simRouter.ruleSlot(group.number) != null) {
-            call(group.number)
+        // 2.11.7: звонок — на основной номер контакта, если включено (journalCallNumber)
+        val number = journalCallNumber(group)
+        if (simRouter.ruleSlot(number) != null) {
+            call(number)
             return
         }
         // Сначала возвращаем строку, потом показываем выбор
         onBeforeDialog()
-        chooseSim(group.number, SimAction.CALL, group.displayName)
+        chooseSim(number, SimAction.CALL, group.displayName)
     }
 
 

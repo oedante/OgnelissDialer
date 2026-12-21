@@ -229,7 +229,17 @@ data class Contact(
 data class ContactEvent(val label: String, val date: String)
 
 @Immutable
-data class PhoneNumber(val value: String, val label: String, val e164: String)
+data class PhoneNumber(
+    val value: String,
+    val label: String,
+    val e164: String,
+    /**
+     * Основной номер контакта (2.11.7, разбор у PrimaryNumber): флаг книги
+     * IS_SUPER_PRIMARY — тот же, что ставят «Контакты» телефона («По умолчанию»)
+     * и «Запомнить выбор» при звонке. Основной стоит в списке первым.
+     */
+    val primary: Boolean = false
+)
 
 /**
  * SIM-карта в слоте.

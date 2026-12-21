@@ -97,6 +97,8 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "colored_call_arrows" -> OgnelissIcons.CallReceived
     "call_log_duration" -> OgnelissIcons.Schedule
     "call_log_number" -> OgnelissIcons.Dialpad
+    // 2.11.7: основной номер отмечен в карточке той же галочкой
+    "call_log_primary" -> OgnelissIcons.CheckCircle
     "call_log_age" -> OgnelissIcons.History
     "start_section" -> OgnelissIcons.OpenInNew
     "call_hide_contact_number" -> OgnelissIcons.Lock
