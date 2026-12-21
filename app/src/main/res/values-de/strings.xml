@@ -836,6 +836,8 @@
     <string name="quiet_hours_22_08">22:00–08:00 Uhr</string>
     <string name="quiet_hours_23_07">23:00–07:00 Uhr</string>
     <string name="quiet_hours_always">Rund um die Uhr</string>
+    <string name="quiet_hours_custom">Eigene Zeit</string>
+    <string name="quiet_hours_custom_value">%1$s–%2$s Uhr</string>
     <string name="block_reason_quiet_hours">Ruhezeit</string>
     <string name="quiet_call_notification">Eingehender Anruf · Ruhezeit</string>
     <!-- Имя от оператора — маркировка звонков (1.8.0) -->

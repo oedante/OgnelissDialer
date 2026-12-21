@@ -835,6 +835,8 @@
     <string name="quiet_hours_22_08">De 22 h à 8 h</string>
     <string name="quiet_hours_23_07">De 23 h à 7 h</string>
     <string name="quiet_hours_always">Toute la journée</string>
+    <string name="quiet_hours_custom">Horaire personnalisé</string>
+    <string name="quiet_hours_custom_value">De %1$s à %2$s</string>
     <string name="block_reason_quiet_hours">heures calmes</string>
     <string name="quiet_call_notification">Appel entrant · heures calmes</string>
     <!-- Имя от оператора — маркировка звонков (1.8.0) -->

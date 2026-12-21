@@ -191,6 +191,7 @@ class SpamInputCollector @Inject constructor(
         }
         val tagged = async { safe("blockTaggedSpam", true) { prefs.flow(SwitchSetting.BLOCK_TAGGED_SPAM).first() } }
         val quiet = async { safe("quietHours", QuietHours.OFF) { prefs.quietHours.first() } }
+        val quietCustom = async { safe("quietCustom", QuietHours.DEFAULT_CUSTOM) { prefs.quietCustom.first() } }
         val scope = async { safe("spamSimScope", SpamSimScope.ALL) { prefs.spamSimScope.first() } }
         // 2.9.12: свои правила SIM 2 — для «Свои для каждой SIM»; не прочитались — общие
         val sim2 = async { safe<SpamPolicy.Settings?>("spamSim2Rules", null) { prefs.spamSim2Rules.first() } }
@@ -201,6 +202,7 @@ class SpamInputCollector @Inject constructor(
             blockNotInContacts = unknown.await(),
             blockTaggedSpam = tagged.await(),
             quietHours = quiet.await(),
+            quietCustom = quietCustom.await(),
             simScope = simScope,
             sim2 = if (simScope == SpamSimScope.SEPARATE) sim2.await() else null
         )

@@ -210,6 +210,9 @@ class InvariantsTest {
         // Ночь через полночь: 10 и 8 часов тишины ровно
         assertEquals(600, (0 until 1440).count { QuietHours.NIGHT_22_08.contains(it) })
         assertEquals(480, (0 until 1440).count { QuietHours.NIGHT_23_07.contains(it) })
+        // 2.11.5: своё время с 21:30 до 06:45 — 9 ч 15 мин тишины, ни минутой больше
+        val own = com.ogneliss.dialer.data.RuleTime(21 * 60 + 30, 6 * 60 + 45)
+        assertEquals(555, (0 until 1440).count { QuietHours.CUSTOM.contains(it, own) })
     }
 
     // ── Автодозвон ──────────────────────────────────────────────────────────

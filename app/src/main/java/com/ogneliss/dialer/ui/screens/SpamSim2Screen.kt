@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogneliss.dialer.R
@@ -56,8 +57,10 @@ import kotlinx.coroutines.launch
 fun SpamSim2Screen(vm: DialerViewModel, onBack: () -> Unit) {
     val rules by vm.prefs.spamSim2Rules.collectAsStateWithLifecycle(SpamPolicy.Settings())
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     /** Шторка выбора тихих часов открыта. */
     var choosingQuiet by remember { mutableStateOf(false) }
+    var choosingQuietTime by remember { mutableStateOf(false) }
 
     ScreenScaffold(
         tone = com.ogneliss.dialer.ui.theme.PageTone.TINTED,
@@ -96,7 +99,7 @@ fun SpamSim2Screen(vm: DialerViewModel, onBack: () -> Unit) {
                 )
                 SettingsChoiceRow(
                     title = stringResource(R.string.settings_quiet_hours),
-                    currentValue = stringResource(SettingsCommands.quietHoursLabelRes(rules.quietHours)),
+                    currentValue = SettingsCommands.quietHoursLabel(ctx, rules.quietHours, rules.quietCustom),
                     icon = OgnelissIcons.Schedule,
                     onClick = { choosingQuiet = true }
                 )
@@ -110,11 +113,24 @@ fun SpamSim2Screen(vm: DialerViewModel, onBack: () -> Unit) {
             options = QuietHours.entries.map { it to SettingsCommands.quietHoursLabelRes(it) },
             current = rules.quietHours,
             onSelect = { v ->
-                scope.launch { vm.prefs.setSpamSim2QuietHours(v) }
+                // 2.11.5: «Своё время» — сначала окно с полями «С» и «До»
+                if (v == QuietHours.CUSTOM) choosingQuietTime = true
+                else scope.launch { vm.prefs.setSpamSim2QuietHours(v) }
                 choosingQuiet = false
             },
             onDismiss = { choosingQuiet = false },
             titleRes = R.string.settings_quiet_hours
+        )
+    }
+
+    if (choosingQuietTime) {
+        QuietHoursDialog(
+            initial = rules.quietCustom,
+            onSave = { time ->
+                scope.launch { vm.prefs.setSpamSim2QuietCustom(time) }
+                choosingQuietTime = false
+            },
+            onDismiss = { choosingQuietTime = false }
         )
     }
 }

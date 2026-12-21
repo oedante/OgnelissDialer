@@ -111,6 +111,9 @@ internal object PrefsKeys {
     val SPAM_SIM2_NOT_IN_CONTACTS = booleanPreferencesKey("spam_sim2_block_not_in_contacts")
     val SPAM_SIM2_TAGGED = booleanPreferencesKey("spam_sim2_block_tagged_spam")
     val SPAM_SIM2_QUIET = stringPreferencesKey("spam_sim2_quiet_hours")
+    // 2.11.5: своё время тихих часов SIM 2; нет ключа — как у общих
+    val SPAM_SIM2_QUIET_FROM = intPreferencesKey("spam_sim2_quiet_hours_from")
+    val SPAM_SIM2_QUIET_TO = intPreferencesKey("spam_sim2_quiet_hours_to")
     /** Размер портрета на экране вызова (1.5.7). */
     val CALL_PHOTO_SIZE = stringPreferencesKey("call_photo_size")
     /** Ответ на вызов: касанием или сдвигом (1.5.8). */
@@ -186,6 +189,9 @@ internal object PrefsKeys {
     val NOTES_RETENTION_SCOPE = stringPreferencesKey("notes_retention_scope")
     /** Тихие часы для незнакомых (1.8.0): разбор в call/QuietHours.kt. */
     val QUIET_HOURS = stringPreferencesKey("quiet_hours")
+    /** Своё время тихих часов (2.11.5, QuietHours.CUSTOM): начало и конец, минуты от полуночи. */
+    val QUIET_FROM = intPreferencesKey("quiet_hours_from")
+    val QUIET_TO = intPreferencesKey("quiet_hours_to")
     val EXTERNAL_LOOKUP_IDS = stringSetPreferencesKey("external_lookup_ids")
     // Служебное
     val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")

@@ -120,6 +120,8 @@ data class SettingsState(
     val autoRedialPace: RedialPace = RedialPace.DEFAULT,
     /** Тихие часы для незнакомых (1.8.0): разбор в call/QuietHours.kt. */
     val quietHours: QuietHours = QuietHours.DEFAULT,
+    /** Своё время тихих часов (2.11.5): действует при QuietHours.CUSTOM. */
+    val quietCustom: com.ogneliss.dialer.data.RuleTime = QuietHours.DEFAULT_CUSTOM,
     /** Текст SMS в уведомлениях (2.9.12; в 2.9.1 — переключатель «Скрывать текст»): SmsTextMode. */
     val smsTextMode: com.ogneliss.dialer.sms.SmsTextMode = com.ogneliss.dialer.sms.SmsTextMode.SHOW,
     // 2.2.0

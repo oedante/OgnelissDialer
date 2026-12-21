@@ -275,6 +275,8 @@ class SettingsCommands @Inject constructor(
         if (key == Choices.UI_SCALE.key && state.uiScale == UiScale.AUTO) {
             return context.getString(R.string.ui_scale_auto_now, currentScalePercent(context, state))
         }
+        // Своё время тихих часов — сам промежуток, а не «Своё время» (2.11.5)
+        if (key == Choices.QUIET_HOURS.key) return quietHoursLabel(context, state.quietHours, state.quietCustom)
         Choices.of(key)?.let { return context.getString(it.currentLabelRes(state)) }
         return when (key) {
             // Подпись берётся по сохранённому значению, а не по состоянию
@@ -536,7 +538,26 @@ class SettingsCommands @Inject constructor(
             QuietHours.NIGHT_22_08 -> R.string.quiet_hours_22_08
             QuietHours.NIGHT_23_07 -> R.string.quiet_hours_23_07
             QuietHours.ALWAYS -> R.string.quiet_hours_always
+            QuietHours.CUSTOM -> R.string.quiet_hours_custom
         }
+
+        /**
+         * Своё время тихих часов строкой (2.11.5): «С 21:30 до 06:45» — в формате часов
+         * телефона, 12 или 24 часа, как время правила списка.
+         */
+        fun quietCustomLabel(context: Context, time: com.ogneliss.dialer.data.RuleTime): String {
+            val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+            return context.getString(
+                R.string.quiet_hours_custom_value,
+                com.ogneliss.dialer.ui.screens.formatRuleMinute(time.fromMinute, is24Hour),
+                com.ogneliss.dialer.ui.screens.formatRuleMinute(time.toMinute, is24Hour)
+            )
+        }
+
+        /** Подпись тихих часов у строки настройки: у своего времени — сам промежуток (2.11.5). */
+        fun quietHoursLabel(context: Context, hours: QuietHours, custom: com.ogneliss.dialer.data.RuleTime): String =
+            if (hours == QuietHours.CUSTOM) quietCustomLabel(context, custom)
+            else context.getString(quietHoursLabelRes(hours))
 
         /** Подпись порядка списка контактов (1.6.2). */
         fun contactSortLabelRes(sort: ContactSort): Int = when (sort) {

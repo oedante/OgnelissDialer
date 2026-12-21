@@ -845,6 +845,8 @@
     <string name="quiet_hours_22_08">С 22:00 до 08:00</string>
     <string name="quiet_hours_23_07">С 23:00 до 07:00</string>
     <string name="quiet_hours_always">Круглосуточно</string>
+    <string name="quiet_hours_custom">Своё время</string>
+    <string name="quiet_hours_custom_value">С %1$s до %2$s</string>
     <string name="block_reason_quiet_hours">тихие часы</string>
     <string name="quiet_call_notification">Входящий · тихие часы</string>
     <!-- Имя от оператора — маркировка звонков (1.8.0) -->

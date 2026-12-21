@@ -1,6 +1,7 @@
 package com.ogneliss.dialer.call
 
 import com.ogneliss.dialer.data.NumberCategory
+import com.ogneliss.dialer.data.RuleTime
 import com.ogneliss.dialer.log.Logger
 
 /**
@@ -78,6 +79,8 @@ object SpamPolicy {
         val blockTaggedSpam: Boolean = true,
         /** Тихие часы для незнакомых (1.8.0): разбор в QuietHours. */
         val quietHours: QuietHours = QuietHours.OFF,
+        /** Свой промежуток тихих часов (2.11.5): действует, когда выбран QuietHours.CUSTOM. */
+        val quietCustom: RuleTime = QuietHours.DEFAULT_CUSTOM,
         /** Для какой SIM правила выше (2.9.8): разбор в SpamSimScope. */
         val simScope: SpamSimScope = SpamSimScope.ALL,
         /**
@@ -245,7 +248,7 @@ object SpamPolicy {
     }
 
     private fun isQuietNow(input: SpamInput, s: Settings): Boolean =
-        input.minuteOfDay >= 0 && s.quietHours.contains(input.minuteOfDay)
+        input.minuteOfDay >= 0 && s.quietHours.contains(input.minuteOfDay, s.quietCustom)
 
     private fun allow(masked: String, reason: Reason): Decision {
         Logger.i(TAG, "ПРОПУЩЕН $masked: $reason")

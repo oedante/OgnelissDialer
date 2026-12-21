@@ -7,7 +7,6 @@ import com.ogneliss.dialer.data.NotesRetention
 import com.ogneliss.dialer.ui.SettingsState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -123,7 +122,9 @@ class SettingsStateSource @Inject constructor(
     }
 
     /** Фильтрация вызовов. Тихие часы (1.8.0) — сюда же: это правило входящих. */
-    private val spam: Flow<Spam> = prefs.quietHours.map { Spam(it) }
+    private val spam: Flow<Spam> = combine(prefs.quietHours, prefs.quietCustom) { hours, custom ->
+        Spam(hours, custom)
+    }
 
     /** Помощь во время и после вызова (1.8.0): автодозвон и памятка. */
     private val callHelp: Flow<CallHelp> = combine(
@@ -203,6 +204,7 @@ class SettingsStateSource @Inject constructor(
             journalStyle = c.journalStyle,
 
             quietHours = s.quietHours,
+            quietCustom = s.quietCustom,
 
             autoRedialMode = h.autoRedialMode,
             autoRedialPace = h.autoRedialPace,
@@ -271,7 +273,8 @@ class SettingsStateSource @Inject constructor(
     )
 
     private data class Spam(
-        val quietHours: QuietHours
+        val quietHours: QuietHours,
+        val quietCustom: com.ogneliss.dialer.data.RuleTime
     )
 
     private data class Sms(

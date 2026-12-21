@@ -255,7 +255,7 @@ internal fun RuleTimeChoice(
  * только для чтения: такое поле забирает касание себе и ставит курсор вместо часов.
  */
 @Composable
-private fun TimeField(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TimeField(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         shape = com.ogneliss.dialer.ui.theme.OgnelissShapeTokens.dialKey,
