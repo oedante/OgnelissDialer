@@ -137,6 +137,7 @@ internal fun ContactCardInBubble(
     textStyle: androidx.compose.ui.text.TextStyle
 ) {
     val handler = LocalMessageLinkHandler.current
+    // Под `if (active)` handler уже не null: Kotlin 2 выводит это из active (умное приведение)
     val active = enabled && handler != null
     Column(Modifier.widthIn(min = CARD_MIN_WIDTH).padding(vertical = Space.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -168,7 +169,7 @@ internal fun ContactCardInBubble(
                     .padding(top = Space.xs)
                     .then(
                         if (active) Modifier.clickable(onClickLabel = stringResource(R.string.action_call)) {
-                            handler?.openPhone?.invoke(phone.value)
+                            handler.openPhone(phone.value)
                         } else Modifier
                     )
             )
@@ -178,7 +179,7 @@ internal fun ContactCardInBubble(
         }
         if (active) {
             TextButton(
-                onClick = { handler?.saveContact?.invoke(card) },
+                onClick = { handler.saveContact(card) },
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp),
                 modifier = Modifier.padding(top = Space.xxs)
             ) {
