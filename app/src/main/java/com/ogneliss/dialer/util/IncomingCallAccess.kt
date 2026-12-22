@@ -159,6 +159,28 @@ object IncomingCallAccess {
     fun likelyBlocked(context: Context): Boolean =
         shell == Shell.MIUI && state(context) == State.MISSING
 
+    /**
+     * ЧТО ВКЛЮЧИТЬ — ДЛЯ ПОЛОСЫ «ТЕЛЕФОН НЕ ДАЛ ПОКАЗАТЬ ЭКРАН ВЫЗОВА» (2.11.12).
+     *
+     * Форум, пользователь с 4PDA, Honor 20: полоса появляется после каждого входящего,
+     * кнопка «Разрешить» вела в свойства приложения, а там «Предоставлены все
+     * разрешения» — человек не понимал, что ещё разрешать. Запрет же — у прошивки:
+     * на Huawei и Honor в «Запуске приложений». Теперь полоса говорит, что разрешения
+     * приложения ни при чём и какой переключатель нужен, а кнопка ведёт на тот экран.
+     * Порядок — как у [open]: что открывается первым, то и называем.
+     */
+    enum class Fix { FULL_SCREEN, MIUI, VIVO, OVERLAY, APP_LAUNCH, AUTOSTART, APP_SETTINGS }
+
+    fun fix(context: Context): Fix = when {
+        !fullScreenAllowed(context) -> Fix.FULL_SCREEN
+        shell == Shell.MIUI -> Fix.MIUI
+        shell == Shell.VIVO -> Fix.VIVO
+        shell == Shell.COLOR_OS && !lowRam(context) && !AppPermissions.canDrawOverlays(context) -> Fix.OVERLAY
+        AutoStart.huaweiFamily -> Fix.APP_LAUNCH
+        AutoStart.isSupported() -> Fix.AUTOSTART
+        else -> Fix.APP_SETTINGS
+    }
+
     /** Шаг мастера «Экран входящего вызова»: что разрешить. */
     enum class Step { MIUI, OVERLAY }
 
@@ -228,6 +250,12 @@ object IncomingCallAccess {
                     }
                 Shell.OTHER -> Unit
             }
+            /*
+             * Запуск в фоне (2.11.12): Huawei и Honor — «Запуск приложений», Transsion —
+             * автозапуск «Phone Master», ColorOS с выданным «Поверх» — автозапуск.
+             * Было: здесь сразу свойства приложения, где «все разрешения выданы» (Honor 20).
+             */
+            if (shell == Shell.OTHER || shell == Shell.COLOR_OS) addAll(AutoStart.shellScreens())
             add(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
         }
 

@@ -118,9 +118,28 @@ internal fun rootTopStrips(
  * «Телефон не дал показать экран вызова» (1.8.1): тем же видом, что
  * приглашение стать телефоном по умолчанию, — с кнопкой на нужный экран
  * прошивки и крестиком.
+ *
+ * 2.11.12 (форум, Honor 20: «все разрешения даны»): второй строкой — что именно
+ * включить на этом телефоне и что разрешения приложения тут ни при чём
+ * (IncomingCallAccess.fix); кнопка — «Открыть», экран тот же, что назван.
  */
 @Composable
 private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val fix = remember { com.ogneliss.dialer.util.IncomingCallAccess.fix(context) }
+    val app = stringResource(R.string.app_label)
+    val step = when (fix) {
+        com.ogneliss.dialer.util.IncomingCallAccess.Fix.FULL_SCREEN -> stringResource(R.string.incoming_blocked_fix_full_screen)
+        com.ogneliss.dialer.util.IncomingCallAccess.Fix.MIUI -> stringResource(R.string.incoming_blocked_fix_miui)
+        com.ogneliss.dialer.util.IncomingCallAccess.Fix.VIVO -> stringResource(R.string.incoming_blocked_fix_vivo)
+        com.ogneliss.dialer.util.IncomingCallAccess.Fix.OVERLAY -> stringResource(R.string.incoming_blocked_fix_overlay)
+        com.ogneliss.dialer.util.IncomingCallAccess.Fix.APP_LAUNCH -> stringResource(R.string.incoming_blocked_fix_app_launch, app)
+        com.ogneliss.dialer.util.IncomingCallAccess.Fix.AUTOSTART -> stringResource(R.string.incoming_blocked_fix_autostart, app)
+        com.ogneliss.dialer.util.IncomingCallAccess.Fix.APP_SETTINGS -> stringResource(R.string.incoming_blocked_fix_app_settings, app)
+    }
+    // Полноэкранные уведомления — разрешение Android, остальное — запреты прошивки
+    val hint = if (fix == com.ogneliss.dialer.util.IncomingCallAccess.Fix.FULL_SCREEN) step
+    else stringResource(R.string.incoming_blocked_not_permissions) + " " + step
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(
             Modifier
@@ -129,11 +148,17 @@ private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss:
                 .padding(start = Space.m, top = Space.s, bottom = Space.s),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
-            Text(
-                stringResource(R.string.incoming_blocked_banner),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.incoming_blocked_banner),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                )
+            }
             TextButton(onClick = onFix) { Text(stringResource(R.string.incoming_blocked_action)) }
             IconButton(onClick = onDismiss) {
                 Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))

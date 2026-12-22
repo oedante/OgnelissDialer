@@ -530,7 +530,16 @@
     <string name="permissions_open">Öffnen</string>
     <string name="incoming_access_text">Anzeige auf dem Sperrbildschirm und Pop-ups im Hintergrund</string>
     <string name="incoming_blocked_banner">Das Telefon hat den Anrufbildschirm nicht angezeigt</string>
-    <string name="incoming_blocked_action">Erlauben</string>
+    <string name="incoming_blocked_action">Öffnen</string>
+    <!-- 2.11.12: что включить — второй строкой полосы (IncomingCallAccess.fix) -->
+    <string name="incoming_blocked_not_permissions">An den App-Berechtigungen liegt es nicht: Das System des Telefons hat das Anruffenster blockiert.</string>
+    <string name="incoming_blocked_fix_full_screen">Erlauben Sie „Vollbildbenachrichtigungen“: Ohne sie erscheint ein Anruf auf dem Sperrbildschirm nur als Banner.</string>
+    <string name="incoming_blocked_fix_miui">Aktivieren Sie unter „Weitere Berechtigungen“ „Auf Sperrbildschirm anzeigen“ und „Pop-up-Fenster im Hintergrund anzeigen“.</string>
+    <string name="incoming_blocked_fix_vivo">Aktivieren Sie „Pop-ups im Hintergrund“ und „Auf dem Sperrbildschirm anzeigen“.</string>
+    <string name="incoming_blocked_fix_overlay">Aktivieren Sie „Über anderen Apps einblenden“.</string>
+    <string name="incoming_blocked_fix_app_launch">Schalten Sie unter „App-Start“ für %1$s „Automatisch verwalten“ aus und lassen Sie „Autostart“, „Sekundärstart“ und „Im Hintergrund ausführen“ an.</string>
+    <string name="incoming_blocked_fix_autostart">Erlauben Sie %1$s Autostart und Ausführung im Hintergrund.</string>
+    <string name="incoming_blocked_fix_app_settings">Erlauben Sie %1$s die Ausführung im Hintergrund ohne Einschränkungen.</string>
     <string name="menu_my_contact">Mein Kontakt</string>
     <string name="settings_own_number_text">Nötig, um die eigene Karte zu teilen</string>
     <string name="blocked_by_rule">Gesperrt</string>
