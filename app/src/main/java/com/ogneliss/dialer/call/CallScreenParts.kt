@@ -33,6 +33,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.platform.LocalContext
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.ui.unit.Dp
@@ -95,11 +99,27 @@ internal fun CallPhotoBackground(photoUri: String) {
  * «по ширине экрана» на деле не выполнялось. Стало: ширина всегда экранная,
  * а когда высоты не хватает на квадрат, фото обрезается сверху и снизу
  * поровну (ContentScale.Crop): у фото контакта лицо обычно в середине.
+ *
+ * ФОТО ЦЕЛИКОМ, НА РАЗМЫТОЙ ПОДЛОЖКЕ (2.11.9, автор по видео звонка: «если
+ * фото выбрано по ширине экрана, то при установке звонка фото уходит за
+ * экран»). Обрезка 2.10.3 съедала верх фото: при ответе высоты под фото
+ * остаётся две трети ширины, и квадрат терял по шестой части сверху и
+ * снизу, а сверху ещё и полосу под строкой состояния — на телефоне шириной
+ * 392 dp не видно было около 90 dp фото, у человека — макушки и лба.
+ * Стало: фото целиком, ниже строки состояния, по высоте (ContentScale.Fit);
+ * полоса по-прежнему во всю ширину — по бокам и под строкой состояния то же
+ * фото, растянутое и размытое, под лёгкой вуалью цвета страницы. Размытие —
+ * крошечной копией (её растягивание размывает на любой версии Android),
+ * с Android 12 — ещё и Modifier.blur.
  */
 @Composable
-internal fun BoxScope.CallPhotoTop(photoUri: String, height: Dp) {
+internal fun BoxScope.CallPhotoTop(photoUri: String, height: Dp, statusBar: Dp) {
     if (height <= 0.dp) return
     val page = MaterialTheme.colorScheme.surface
+    val context = LocalContext.current
+    val backdrop = remember(photoUri) {
+        ImageRequest.Builder(context).data(photoUri).size(PHOTO_TOP_BACKDROP_PX).build()
+    }
     Box(
         Modifier
             .align(Alignment.TopCenter)
@@ -107,25 +127,43 @@ internal fun BoxScope.CallPhotoTop(photoUri: String, height: Dp) {
             .height(height)
     ) {
         AsyncImage(
-            model = photoUri,
+            model = backdrop,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().blur(PHOTO_TOP_BACKDROP_BLUR)
         )
+        Box(Modifier.fillMaxSize().background(page.copy(alpha = PHOTO_TOP_BACKDROP_VEIL)))
+        // Само фото — целиком, под строкой состояния ничего не прячется
+        AsyncImage(
+            model = photoUri,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize().padding(top = statusBar)
+        )
+        // Затемнение под часы и значки — полоса строки состояния и чуть ниже
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(statusBar + Space.l)
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent)))
+        )
+        // Снизу фото уходит в цвет страницы: края нет, имя стоит на ровном фоне
         Box(
             Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.45f),
-                        0.22f to Color.Transparent,
-                        0.86f to Color.Transparent,
-                        1f to page
-                    )
-                )
+                .background(Brush.verticalGradient(0.86f to Color.Transparent, 1f to page))
         )
     }
 }
+
+/** Подложка фото «по ширине» (2.11.9): сторона крошечной копии, px — растянутая, она размыта. */
+private const val PHOTO_TOP_BACKDROP_PX = 48
+
+/** Размытие подложки с Android 12 (ниже Modifier.blur ничего не делает). */
+private val PHOTO_TOP_BACKDROP_BLUR = 24.dp
+
+/** Вуаль цвета страницы над подложкой: само фото — ярче её. */
+private const val PHOTO_TOP_BACKDROP_VEIL = 0.35f
 
 /**
  * Сколько фото «по ширине» уходит под имя (2.6.0): нижняя полоса, где фото
