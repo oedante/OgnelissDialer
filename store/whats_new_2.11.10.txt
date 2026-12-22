@@ -1,0 +1,162 @@
+<ru-RU>
+• Контакты: выбранный фильтр больше не сбрасывается.
+• Набор очищается после звонка найденному контакту.
+• Свой цвет для каждой SIM-карты — им окрашены её пометки и кнопки вызова и SMS.
+• Входящий плашкой сверху: длинное имя — целиком, в две строки.
+</ru-RU>
+<ar>
+• جهات الاتصال: لم يعد الفلتر المختار يُعاد ضبطه.
+• تُمسح لوحة الطلب بعد الاتصال بجهة اتصال تم العثور عليها.
+• لون خاص لكل شريحة SIM — تُلوَّن به علاماتها وأزرار الاتصال والرسائل الخاصة بها.
+• المكالمة الواردة كشريط في الأعلى: الاسم الطويل يظهر كاملاً في سطرين.
+</ar>
+<cs-CZ>
+• Kontakty: zvolený filtr se už neresetuje.
+• Číselník se po hovoru s nalezeným kontaktem vymaže.
+• Vlastní barva pro každou SIM kartu — má ji její označení i tlačítka hovoru a SMS.
+• Příchozí hovor jako pruh nahoře: dlouhé jméno celé, na dvou řádcích.
+</cs-CZ>
+<da-DK>
+• Kontakter: det valgte filter nulstilles ikke længere.
+• Tastaturet ryddes efter opkald til en fundet kontakt.
+• Egen farve til hvert SIM-kort – den bruges til kortets mærker og knapperne til opkald og SMS.
+• Indgående opkald som banner øverst: langt navn vises helt, på to linjer.
+</da-DK>
+<de-DE>
+• Kontakte: Der gewählte Filter wird nicht mehr zurückgesetzt.
+• Die Wähltastatur wird nach einem Anruf an einen gefundenen Kontakt geleert.
+• Eigene Farbe für jede SIM-Karte – damit werden ihre Markierungen und die Anruf- und SMS-Tasten eingefärbt.
+• Eingehender Anruf als Banner oben: Lange Namen vollständig, in zwei Zeilen.
+</de-DE>
+<en-US>
+• Contacts: the selected filter no longer resets.
+• The dialpad clears after calling a contact you found.
+• A color of your own for each SIM card — used for its marks and its call and SMS buttons.
+• Incoming call as a banner on top: long names shown in full, on two lines.
+</en-US>
+<es-ES>
+• Contactos: el filtro elegido ya no se restablece.
+• El marcador se vacía tras llamar a un contacto encontrado.
+• Color propio para cada tarjeta SIM: se usa en sus marcas y en sus botones de llamada y SMS.
+• Llamada entrante como banner arriba: el nombre largo se ve completo, en dos líneas.
+</es-ES>
+<fi-FI>
+• Yhteystiedot: valittu suodatin ei enää nollaudu.
+• Numeronvalitsin tyhjenee, kun soitat löydetylle yhteystiedolle.
+• Oma väri jokaiselle SIM-kortille – sitä käytetään kortin merkinnöissä sekä puhelu- ja tekstiviestipainikkeissa.
+• Saapuva puhelu bannerina ylhäällä: pitkä nimi näkyy kokonaan kahdella rivillä.
+</fi-FI>
+<fr-FR>
+• Contacts : le filtre choisi n’est plus réinitialisé.
+• Le clavier se vide après l’appel d’un contact trouvé.
+• Une couleur propre à chaque carte SIM : elle colore ses repères et ses boutons d’appel et de SMS.
+• Appel entrant en bandeau en haut : un nom long s’affiche en entier, sur deux lignes.
+</fr-FR>
+<hi-IN>
+• संपर्क: चुना गया फ़िल्टर अब रीसेट नहीं होता।
+• खोजे गए संपर्क को कॉल करने के बाद डायलपैड साफ़ हो जाता है।
+• हर SIM कार्ड के लिए अपना रंग — उसी से उसके निशान और कॉल व SMS बटन रंगे जाते हैं।
+• ऊपर बैनर के रूप में इनकमिंग कॉल: लंबा नाम पूरा, दो पंक्तियों में।
+</hi-IN>
+<hu-HU>
+• Névjegyek: a kiválasztott szűrő már nem áll vissza.
+• A tárcsázó kiürül, miután felhívtál egy megtalált névjegyet.
+• Saját szín minden SIM-kártyához – ez színezi a jelöléseit, valamint a hívás- és SMS-gombjait.
+• Bejövő hívás sávként felül: a hosszú név teljes egészében, két sorban látszik.
+</hu-HU>
+<id>
+• Kontak: filter yang dipilih tidak lagi direset.
+• Papan panggil dikosongkan setelah menelepon kontak yang ditemukan.
+• Warna sendiri untuk setiap kartu SIM — dipakai untuk penandanya serta tombol panggilan dan SMS-nya.
+• Panggilan masuk sebagai banner di atas: nama panjang tampil utuh dalam dua baris.
+</id>
+<it-IT>
+• Contatti: il filtro scelto non si azzera più.
+• Il tastierino si svuota dopo aver chiamato un contatto trovato.
+• Un colore proprio per ogni scheda SIM: colora i suoi indicatori e i suoi pulsanti di chiamata e SMS.
+• Chiamata in arrivo come banner in alto: il nome lungo si vede per intero, su due righe.
+</it-IT>
+<iw-IL>
+• אנשי קשר: המסנן שנבחר כבר לא מתאפס.
+• לוח החיוג מתרוקן אחרי שיחה לאיש קשר שנמצא.
+• צבע משלו לכל כרטיס SIM — בו נצבעים הסימונים שלו ולחצני השיחה וה־SMS שלו.
+• שיחה נכנסת כפס בראש המסך: שם ארוך מוצג במלואו, בשתי שורות.
+</iw-IL>
+<ja-JP>
+• 連絡先：選んだフィルタがリセットされなくなりました。
+• 見つけた連絡先に発信すると、ダイヤルパッドがクリアされます。
+• SIM カードごとに好きな色を設定でき、そのカードの表示や通話・SMS ボタンに使われます。
+• 上部バナーでの着信：長い名前も 2 行で全体を表示します。
+</ja-JP>
+<ko-KR>
+• 연락처: 선택한 필터가 더 이상 초기화되지 않습니다.
+• 찾은 연락처에 전화를 걸면 다이얼패드가 비워집니다.
+• SIM 카드마다 원하는 색을 지정할 수 있으며, 해당 카드의 표시와 통화·SMS 버튼에 사용됩니다.
+• 상단 배너로 오는 수신 전화: 긴 이름도 두 줄로 전체가 보입니다.
+</ko-KR>
+<nl-NL>
+• Contacten: het gekozen filter wordt niet meer gereset.
+• Het kiesscherm wordt leeggemaakt na het bellen van een gevonden contact.
+• Een eigen kleur voor elke simkaart – voor de markeringen en de bel- en sms-knoppen van die kaart.
+• Inkomende oproep als banner bovenaan: een lange naam staat er helemaal, op twee regels.
+</nl-NL>
+<no-NO>
+• Kontakter: det valgte filteret tilbakestilles ikke lenger.
+• Tastaturet tømmes etter en samtale til en kontakt du fant.
+• Egen farge for hvert SIM-kort – brukes på kortets merker og på knappene for anrop og SMS.
+• Innkommende anrop som banner øverst: lange navn vises i sin helhet, på to linjer.
+</no-NO>
+<pl-PL>
+• Kontakty: wybrany filtr już się nie resetuje.
+• Klawiatura wybierania czyści się po połączeniu ze znalezionym kontaktem.
+• Własny kolor dla każdej karty SIM – barwi jej oznaczenia oraz przyciski połączenia i SMS.
+• Połączenie przychodzące jako baner u góry: długa nazwa widoczna w całości, w dwóch wierszach.
+</pl-PL>
+<pt-BR>
+• Contatos: o filtro escolhido não é mais redefinido.
+• O teclado de discagem é limpo após ligar para um contato encontrado.
+• Cor própria para cada chip SIM: usada nas marcações dele e nos botões de chamada e SMS.
+• Chamada recebida como banner no topo: nome longo aparece inteiro, em duas linhas.
+</pt-BR>
+<ro>
+• Contacte: filtrul ales nu se mai resetează.
+• Tastatura de apelare se golește după apelul unui contact găsit.
+• O culoare proprie pentru fiecare cartelă SIM — colorează marcajele ei și butoanele de apel și SMS.
+• Apel primit ca banner sus: numele lung apare întreg, pe două rânduri.
+</ro>
+<sk>
+• Kontakty: zvolený filter sa už neresetuje.
+• Číselník sa po hovore s nájdeným kontaktom vymaže.
+• Vlastná farba pre každú SIM kartu — má ju jej označenie aj tlačidlá hovoru a SMS.
+• Prichádzajúci hovor ako pruh hore: dlhé meno celé, na dvoch riadkoch.
+</sk>
+<sv-SE>
+• Kontakter: det valda filtret återställs inte längre.
+• Knappsatsen töms efter samtal till en kontakt du hittat.
+• Egen färg för varje SIM-kort – används för kortets markeringar och knapparna för samtal och sms.
+• Inkommande samtal som banner överst: långa namn visas helt, på två rader.
+</sv-SE>
+<th>
+• รายชื่อติดต่อ: ตัวกรองที่เลือกจะไม่ถูกรีเซ็ตอีกต่อไป
+• แป้นโทรจะถูกล้างหลังโทรหารายชื่อที่ค้นพบ
+• กำหนดสีของแต่ละซิมการ์ดได้เอง ใช้กับเครื่องหมายของซิมนั้นและปุ่มโทรและ SMS
+• สายเรียกเข้าแบบแบนเนอร์ด้านบน: ชื่อยาวแสดงครบ เป็นสองบรรทัด
+</th>
+<tr-TR>
+• Kişiler: seçilen filtre artık sıfırlanmıyor.
+• Bulunan bir kişiyi aradıktan sonra tuş takımı temizleniyor.
+• Her SIM kart için kendi renginiz — kartın işaretlerinde ve arama ile SMS düğmelerinde kullanılır.
+• Üstte şerit olarak gelen arama: uzun ad iki satırda tamamen görünür.
+</tr-TR>
+<vi>
+• Danh bạ: bộ lọc đã chọn không còn bị đặt lại.
+• Bàn phím quay số được xóa sau khi gọi một liên hệ tìm thấy.
+• Màu riêng cho từng thẻ SIM — dùng cho dấu hiệu của thẻ và các nút gọi, SMS của thẻ đó.
+• Cuộc gọi đến dạng biểu ngữ phía trên: tên dài hiển thị đầy đủ trên hai dòng.
+</vi>
+<zh-CN>
+• 联系人：所选筛选条件不再被重置。
+• 拨打找到的联系人后，拨号盘会被清空。
+• 可为每张 SIM 卡设置专属颜色，用于该卡的标记以及通话和短信按钮。
+• 顶部横幅来电：长名称完整显示为两行。
+</zh-CN>
