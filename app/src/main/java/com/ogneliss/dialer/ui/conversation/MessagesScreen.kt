@@ -88,6 +88,7 @@ import com.ogneliss.dialer.data.CallLogGroup
 import com.ogneliss.dialer.data.CallLogGrouper
 import com.ogneliss.dialer.data.CallType
 import com.ogneliss.dialer.data.Contact
+import com.ogneliss.dialer.data.NoteDisplay
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.settings.ThemeMode
 import com.ogneliss.dialer.ui.DialerViewModel
@@ -271,6 +272,19 @@ fun MessagesScreen(
     // Номер → контакт: точное E.164 и последние 10 цифр (как журнал)
     val byNumber = remember(dialer.contacts) { contactIndex(dialer.contacts) }
     fun contactOf(address: String): Contact? = contactIn(byNumber, address)
+
+    /*
+     * ЗАГОЛОВОК ПЕРЕПИСКИ — КАК В ЖУРНАЛЕ (2.11.8, 4PDA: «в журнале сразу видно, кто
+     * звонил, а в SMS приходится сопоставлять номер»). Правила NoteDisplay: имя есть —
+     * заметка второй строкой; имени нет — заметка вместо номера; нет ничего — номер.
+     */
+    val notes = dialer.notes
+    fun rowDisplay(address: String, contact: Contact?): NoteDisplay.Result = NoteDisplay.resolve(
+        displayName = contact?.displayName,
+        note = notes[PhoneFormatter.toE164(address)]?.note,
+        formattedNumber = PhoneFormatter.format(address)
+    )
+    fun rowTitle(address: String): String = rowDisplay(address, contactOf(address)).title
 
     /*
      * СВАЙПЫ (2.1.0) — свои, из «Настройки → SMS»: smsSwipeRight /
@@ -730,7 +744,7 @@ fun MessagesScreen(
                     // Избранное (2.2.0): не переписки, а отмеченные сообщения
                     StarredList(
                         starred = state.starred,
-                        titleOf = { address -> contactOf(address)?.displayName ?: PhoneFormatter.format(address) },
+                        titleOf = { address -> rowTitle(address) },
                         onOpen = { e -> onOpenMessage(e.address, e.msgKey) },
                         onUnstar = { e -> messagesVm.unstar(e.msgKey) },
                         bottomPadding = clearance
@@ -791,10 +805,13 @@ fun MessagesScreen(
                                 tuning = swipeTuning,
                                 listScrolling = listState.isScrollInProgress
                             ) {
+                                val display = rowDisplay(thread.address, contact)
                                 ThreadRow(
                                     thread = thread,
                                     draft = state.drafts[smsPinKey(thread.address)],
-                                    title = contact?.displayName ?: PhoneFormatter.format(thread.address),
+                                    title = display.title,
+                                    note = display.subtitle?.takeUnless { display.titleFromNote },
+                                    titleFromNote = display.titleFromNote,
                                     photoUri = contact?.photoUri,
                                     initialsFrom = contact?.displayName,
                                     pinned = pinned,
@@ -842,15 +859,12 @@ fun MessagesScreen(
                         val group = summary.group
                         val row = remember(summary) { summary.asThread() }
                         val last = summary.last
-                        val memberNames = remember(group.members, memberAddress, byNumber) {
-                            group.members.joinToString(", ") { k ->
-                                val address = memberAddress[k] ?: k
-                                contactOf(address)?.displayName ?: PhoneFormatter.format(address)
-                            }
+                        val memberNames = remember(group.members, memberAddress, byNumber, notes) {
+                            group.members.joinToString(", ") { k -> rowTitle(memberAddress[k] ?: k) }
                         }
-                        // Кто прислал последнее: имя из книги (первое слово) или номер
+                        // Кто прислал последнее: имя из книги (первое слово), заметка или номер
                         val sender = last?.takeUnless { it.outgoing }?.let { m ->
-                            contactOf(m.address)?.displayName?.substringBefore(' ') ?: PhoneFormatter.format(m.address)
+                            contactOf(m.address)?.displayName?.substringBefore(' ') ?: rowTitle(m.address)
                         }
                         Column {
                             if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
@@ -929,7 +943,7 @@ fun MessagesScreen(
                             itemsIndexed(state.found, key = { _, m -> "found_" + m.key }, contentType = { _, _ -> "found" }) { _, m ->
                                 FoundMessageRow(
                                     message = m,
-                                    title = contactOf(m.address)?.displayName ?: PhoneFormatter.format(m.address),
+                                    title = rowTitle(m.address),
                                     query = query,
                                     onClick = { onOpenMessage(m.address, m.key) }
                                 )
@@ -1028,7 +1042,14 @@ internal fun ThreadRow(
     /** Кто прислал последнее (группа, 2.10.4): строка «Имя: текст». */
     sender: String? = null,
     /** Строка вместо последнего сообщения: у группы без переписок — участники. */
-    emptyLine: String? = null
+    emptyLine: String? = null,
+    /**
+     * Заметка номера (2.11.8, 4PDA: «в SMS видеть заметки, как в журнале») — строкой
+     * под именем, курсивом. Имени нет — заметка уже в заголовке, здесь null.
+     */
+    note: String? = null,
+    /** Заголовок — заметка, а не имя из книги: портрет — «i», как в журнале. */
+    titleFromNote: Boolean = false
 ) {
     val context = LocalContext.current
     val unread = thread.unread > 0
@@ -1093,7 +1114,11 @@ internal fun ThreadRow(
                     )
                 else Modifier
             ) {
-                if (avatar != null) avatar() else RowAvatar(photoUri, name = initialsFrom)
+                when {
+                    avatar != null -> avatar()
+                    titleFromNote -> com.ogneliss.dialer.ui.components.NoteRowAvatar(photoUri)
+                    else -> RowAvatar(photoUri, name = initialsFrom)
+                }
             }
             if (unread) Box(
                 Modifier
@@ -1139,6 +1164,18 @@ internal fun ThreadRow(
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (unread) FontWeight.SemiBold else null,
                     color = if (unread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            // Заметка — под именем, курсивом, как в журнале (CallLogCard): пометка человека,
+            // а не имя из книги. Одна строка: ниже ещё последнее сообщение
+            note?.let { noteText ->
+                Text(
+                    noteText,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(Modifier.height(Space.xxs))

@@ -1,0 +1,108 @@
+<ru-RU>
+• Заметки к номерам — теперь и в SMS: под именем контакта или вместо номера, если контакта нет, а также в шапке переписки.
+• Мессенджеры по номерам: если у контакта WhatsApp или Telegram на нескольких номерах, в «Ещё» — своя кнопка для каждого номера; удержание номера в карточке показывает мессенджеры этого номера.
+</ru-RU>
+<ar>
+• ملاحظات الأرقام تظهر الآن في الرسائل القصيرة أيضًا: تحت اسم جهة الاتصال، أو بدلًا من الرقم إذا لم تكن هناك جهة اتصال، وفي رأس المحادثة.
+• المراسلة حسب الرقم: إذا كان لدى جهة الاتصال واتساب أو تيليجرام على عدة أرقام، يعرض «المزيد» زرًا منفصلًا لكل رقم؛ والضغط المطوّل على رقم في بطاقة جهة الاتصال يعرض تطبيقات المراسلة لهذا الرقم.
+</ar>
+<cs-CZ>
+• Poznámky k číslům se nyní zobrazují i v SMS: pod jménem kontaktu, nebo místo čísla, pokud kontakt neexistuje, a také v záhlaví konverzace.
+• Messengery podle čísla: má-li kontakt WhatsApp nebo Telegram na více číslech, nabídka „Více“ ukáže samostatné tlačítko pro každé číslo; podržení čísla na kartě kontaktu ukáže messengery tohoto čísla.
+</cs-CZ>
+<da-DK>
+• Noter til numre vises nu også i SMS: under kontaktens navn eller i stedet for nummeret, hvis der ikke er en kontakt, og i samtalens overskrift.
+• Beskedapps pr. nummer: har en kontakt WhatsApp eller Telegram på flere numre, viser „Mere“ en knap for hvert nummer; hold fingeren på et nummer på kontaktkortet for at se det nummers beskedapps.
+</da-DK>
+<de-DE>
+• Notizen zu Nummern erscheinen jetzt auch in SMS: unter dem Kontaktnamen oder statt der Nummer, wenn es keinen Kontakt gibt, und im Kopf der Unterhaltung.
+• Messenger pro Nummer: Hat ein Kontakt WhatsApp oder Telegram auf mehreren Nummern, zeigt „Mehr“ für jede Nummer eine eigene Schaltfläche; langes Drücken auf eine Nummer in der Kontaktkarte zeigt die Messenger dieser Nummer.
+</de-DE>
+<en-US>
+• Number notes now show in SMS too: under the contact’s name, or instead of the number when there is no contact, and in the conversation header.
+• Messengers per number: if a contact has WhatsApp or Telegram on several numbers, “More” shows a separate button for each number; long-pressing a number in the contact card shows that number’s messengers.
+</en-US>
+<es-ES>
+• Las notas de los números ahora también aparecen en los SMS: bajo el nombre del contacto, o en lugar del número si no hay contacto, y en la cabecera de la conversación.
+• Mensajería por número: si un contacto tiene WhatsApp o Telegram en varios números, «Más» muestra un botón para cada número; al mantener pulsado un número en la ficha aparecen las apps de mensajería de ese número.
+</es-ES>
+<fi-FI>
+• Numeroiden muistiinpanot näkyvät nyt myös tekstiviesteissä: yhteystiedon nimen alla tai numeron tilalla, jos yhteystietoa ei ole, sekä keskustelun otsikossa.
+• Viestisovellukset numeroittain: jos yhteystiedolla on WhatsApp tai Telegram useassa numerossa, ”Lisää” näyttää oman painikkeen kullekin numerolle; numeron pitkä painallus yhteystietokortissa näyttää sen numeron viestisovellukset.
+</fi-FI>
+<fr-FR>
+• Les notes des numéros s’affichent désormais aussi dans les SMS : sous le nom du contact, ou à la place du numéro s’il n’y a pas de contact, et dans l’en-tête de la conversation.
+• Messageries par numéro : si un contact a WhatsApp ou Telegram sur plusieurs numéros, « Plus » affiche un bouton pour chaque numéro ; un appui long sur un numéro dans la fiche affiche les messageries de ce numéro.
+</fr-FR>
+<hi-IN>
+• नंबर के नोट अब SMS में भी दिखते हैं: संपर्क के नाम के नीचे, या संपर्क न होने पर नंबर की जगह, और बातचीत के शीर्ष पर भी।
+• नंबर के अनुसार मैसेंजर: अगर किसी संपर्क के कई नंबरों पर WhatsApp या Telegram है, तो «और» में हर नंबर के लिए अलग बटन दिखता है; संपर्क कार्ड में नंबर को देर तक दबाने पर उसी नंबर के मैसेंजर दिखते हैं।
+</hi-IN>
+<hu-HU>
+• A számokhoz írt jegyzetek mostantól az SMS-ekben is megjelennek: a névjegy neve alatt, vagy a szám helyett, ha nincs névjegy, valamint a beszélgetés fejlécében.
+• Üzenetküldők számonként: ha egy névjegynek több számán is van WhatsApp vagy Telegram, a „Továbbiak” minden számhoz külön gombot mutat; a névjegykártyán egy számot hosszan nyomva az adott szám üzenetküldői jelennek meg.
+</hu-HU>
+<id>
+• Catatan nomor kini juga tampil di SMS: di bawah nama kontak, atau menggantikan nomor jika tidak ada kontak, serta di kepala percakapan.
+• Messenger per nomor: jika kontak punya WhatsApp atau Telegram di beberapa nomor, “Lainnya” menampilkan tombol terpisah untuk tiap nomor; tekan lama nomor di kartu kontak untuk melihat messenger nomor itu.
+</id>
+<it-IT>
+• Le note dei numeri ora compaiono anche negli SMS: sotto il nome del contatto, o al posto del numero se il contatto non c’è, e nell’intestazione della conversazione.
+• Messaggistica per numero: se un contatto ha WhatsApp o Telegram su più numeri, «Altro» mostra un pulsante per ciascun numero; tenendo premuto un numero nella scheda del contatto compaiono le app di messaggistica di quel numero.
+</it-IT>
+<iw-IL>
+• הערות למספרים מוצגות עכשיו גם ב-SMS: מתחת לשם איש הקשר, או במקום המספר כשאין איש קשר, וגם בכותרת השיחה.
+• אפליקציות מסרים לפי מספר: אם לאיש קשר יש WhatsApp או Telegram בכמה מספרים, ב„עוד” מופיע כפתור נפרד לכל מספר; לחיצה ארוכה על מספר בכרטיס איש הקשר מציגה את אפליקציות המסרים של אותו מספר.
+</iw-IL>
+<ja-JP>
+• 番号のメモが SMS にも表示されるようになりました。連絡先名の下、連絡先がない場合は番号の代わりに表示され、会話のヘッダーにも表示されます。
+• 番号ごとのメッセンジャー：連絡先の複数の番号に WhatsApp や Telegram がある場合、「その他」に番号ごとのボタンが表示されます。連絡先カードで番号を長押しすると、その番号のメッセンジャーが表示されます。
+</ja-JP>
+<ko-KR>
+• 번호 메모가 이제 SMS에도 표시됩니다. 연락처 이름 아래에, 연락처가 없으면 번호 대신 표시되며 대화 상단에도 나타납니다.
+• 번호별 메신저: 연락처의 여러 번호에 WhatsApp이나 Telegram이 있으면 '더보기'에 번호마다 별도 버튼이 표시됩니다. 연락처 카드에서 번호를 길게 누르면 그 번호의 메신저가 표시됩니다.
+</ko-KR>
+<nl-NL>
+• Notities bij nummers staan nu ook in sms: onder de naam van het contact, of in plaats van het nummer als er geen contact is, en in de kop van het gesprek.
+• Messengers per nummer: heeft een contact WhatsApp of Telegram op meerdere nummers, dan toont „Meer” een knop per nummer; lang drukken op een nummer in de contactkaart toont de messengers van dat nummer.
+</nl-NL>
+<no-NO>
+• Notater til numre vises nå også i SMS: under kontaktens navn, eller i stedet for nummeret hvis det ikke finnes en kontakt, og øverst i samtalen.
+• Meldingsapper per nummer: har en kontakt WhatsApp eller Telegram på flere numre, viser «Mer» en egen knapp for hvert nummer; trykk lenge på et nummer på kontaktkortet for å se meldingsappene for det nummeret.
+</no-NO>
+<pl-PL>
+• Notatki do numerów są teraz widoczne także w SMS: pod nazwą kontaktu lub zamiast numeru, gdy nie ma kontaktu, a także w nagłówku rozmowy.
+• Komunikatory według numeru: jeśli kontakt ma WhatsApp lub Telegram na kilku numerach, „Więcej” pokazuje osobny przycisk dla każdego numeru; przytrzymanie numeru na karcie kontaktu pokazuje komunikatory tego numeru.
+</pl-PL>
+<pt-BR>
+• As notas dos números agora aparecem também no SMS: abaixo do nome do contato, ou no lugar do número quando não há contato, e no cabeçalho da conversa.
+• Mensageiros por número: se um contato tem WhatsApp ou Telegram em vários números, “Mais” mostra um botão para cada número; tocar e segurar um número no cartão do contato mostra os mensageiros desse número.
+</pt-BR>
+<ro>
+• Notițele numerelor apar acum și în SMS: sub numele contactului sau în locul numărului, dacă nu există contact, și în antetul conversației.
+• Mesagerie pe număr: dacă un contact are WhatsApp sau Telegram pe mai multe numere, „Mai multe” afișează câte un buton pentru fiecare număr; o apăsare lungă pe un număr din fișa contactului afișează aplicațiile de mesagerie ale acelui număr.
+</ro>
+<sk>
+• Poznámky k číslam sa teraz zobrazujú aj v SMS: pod menom kontaktu alebo namiesto čísla, ak kontakt neexistuje, a tiež v hlavičke konverzácie.
+• Messengery podľa čísla: ak má kontakt WhatsApp alebo Telegram na viacerých číslach, ponuka „Viac“ ukáže samostatné tlačidlo pre každé číslo; podržaním čísla na karte kontaktu sa zobrazia messengery tohto čísla.
+</sk>
+<sv-SE>
+• Anteckningar till nummer visas nu även i sms: under kontaktens namn, eller i stället för numret om det inte finns någon kontakt, och i konversationens sidhuvud.
+• Meddelandeappar per nummer: har en kontakt WhatsApp eller Telegram på flera nummer visar ”Mer” en knapp för varje nummer; tryck länge på ett nummer på kontaktkortet för att se det numrets meddelandeappar.
+</sv-SE>
+<th>
+• โน้ตของหมายเลขแสดงใน SMS แล้วด้วย: ใต้ชื่อรายชื่อ หรือแทนหมายเลขเมื่อไม่มีรายชื่อ และที่ส่วนหัวของการสนทนา
+• แอปแชตตามหมายเลข: หากรายชื่อมี WhatsApp หรือ Telegram ในหลายหมายเลข เมนู "เพิ่มเติม" จะแสดงปุ่มแยกสำหรับแต่ละหมายเลข และการกดค้างที่หมายเลขในการ์ดรายชื่อจะแสดงแอปแชตของหมายเลขนั้น
+</th>
+<tr-TR>
+• Numara notları artık SMS'te de görünüyor: kişi adının altında ya da kişi yoksa numaranın yerine, ayrıca sohbet başlığında.
+• Numaraya göre mesajlaşma: Bir kişinin birden fazla numarasında WhatsApp veya Telegram varsa "Diğer" her numara için ayrı bir düğme gösterir; kişi kartında bir numaraya uzun basınca o numaranın mesajlaşma uygulamaları görünür.
+</tr-TR>
+<vi>
+• Ghi chú của số giờ cũng hiện trong SMS: dưới tên liên hệ, hoặc thay cho số nếu không có liên hệ, và ở đầu cuộc trò chuyện.
+• Ứng dụng nhắn tin theo số: nếu liên hệ có WhatsApp hoặc Telegram trên nhiều số, mục “Thêm” hiện một nút riêng cho từng số; nhấn giữ một số trong thẻ liên hệ để xem các ứng dụng nhắn tin của số đó.
+</vi>
+<zh-CN>
+• 号码备注现在也会显示在短信中：显示在联系人姓名下方；没有联系人时代替号码显示，并显示在会话顶部。
+• 按号码选择聊天应用：如果联系人的多个号码都有 WhatsApp 或 Telegram，“更多”中会为每个号码单独显示按钮；在联系人卡片中长按号码，会显示该号码的聊天应用。
+</zh-CN>

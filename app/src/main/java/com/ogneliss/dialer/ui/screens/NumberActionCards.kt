@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -12,6 +13,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.call.ExternalApps
+import com.ogneliss.dialer.data.ContactMessengers
+import com.ogneliss.dialer.data.NumberMessengers
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.data.SimCallPlan
 import com.ogneliss.dialer.data.SpamMarkType
@@ -26,6 +29,12 @@ import com.ogneliss.dialer.ui.components.rememberNumberInfoLabels
 import com.ogneliss.dialer.ui.theme.BlockRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.util.PhoneFormatter
+import com.ogneliss.dialer.settings.SettingsCommands
+import com.ogneliss.dialer.settings.SwipeAction
+import com.ogneliss.dialer.settings.SwitchSetting
+import com.ogneliss.dialer.ui.components.swipe.RevealActionFactory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Номер карточки контакта, по которому открыты карточки действий. */
 @Immutable
@@ -41,7 +50,14 @@ internal data class NumberCardsTarget(
      */
     val primaryOf: Long? = null,
     /** Номер уже основной — действие снимает отметку. */
-    val primary: Boolean = false
+    val primary: Boolean = false,
+    /**
+     * Контакт книги, чьи мессенджеры искать у номера (2.11.8, NumberMessengers);
+     * null — номер не из книги: мессенджеры только по номеру, по настройке.
+     */
+    val contactId: Long? = null,
+    /** Сколько номеров у контакта в книге: строку мессенджера без номера — только единственному. */
+    val numbersCount: Int = 0
 )
 
 /**
@@ -84,9 +100,44 @@ internal fun NumberActionCards(
         it.isBlock && it.isMask && RulePattern.matches(it.pattern, e164)
     }
 
+    /*
+     * МЕССЕНДЖЕРЫ ЭТОГО НОМЕРА (2.11.8, 4PDA: «при долгом нажатии на номер в карточке
+     * нет мессенджеров»). Из книги — те, что на этом номере (NumberMessengers);
+     * при «Мессенджерах для любого номера» — и остальные установленные, по номеру.
+     */
+    val appContext = context.applicationContext
+    val settings by vm.settingsState.collectAsStateWithLifecycle()
+    val anyNumber = settings[SwitchSetting.MESSENGERS_ANY_NUMBER]
+    val messengers by produceState(
+        NumberMessengersState(), target.contactId, number, target.numbersCount, anyNumber
+    ) {
+        value = withContext(Dispatchers.IO) {
+            val inBook = target.contactId
+                ?.let { id -> NumberMessengers.forNumber(ContactMessengers.linksFor(appContext, id), number, target.numbersCount) }
+                .orEmpty()
+            val byNumber = if (anyNumber) {
+                ExternalApps.installedMessengers(appContext).filter { kind -> inBook.none { it.kind == kind } }
+            } else emptyList()
+            NumberMessengersState(inBook, byNumber)
+        }
+    }
+    val write = messengerOrder(messengers).map { (kind, link) ->
+        val visual = RevealActionFactory.iconOf(kind)
+        CardAction(
+            visual?.first ?: OgnelissIcons.Chat,
+            stringResource(SettingsCommands.swipeActionLabelRes(kind)),
+            // Строкой книги — мессенджер сам знает чат; не открылся — по номеру
+            onClick = {
+                if (link == null || !ContactMessengers.open(appContext, link)) {
+                    ExternalApps.messengerByNumber(appContext, kind, number)
+                }
+            },
+            tint = visual?.second
+        )
+    }
+
     // 2.10.4: звонок и SMS — строками карточки номера (NumbersActionsCard), как в журнале
     // и контактах; «Позвонить» и «SMS» в ряду нет. Карты — те же, что в выборе SIM
-    val settings by vm.settingsState.collectAsStateWithLifecycle()
     val sims = remember(state.sims, settings.outgoingSim) { SimCallPlan.outgoing(state.sims, settings.outgoingSim.slot) }
     val cardNumbers = remember(number, target.label, state.numberInfo) {
         listOf(CardNumber(number, target.label?.takeIf { it.isNotBlank() }, state.numberInfo[e164]?.operatorHint, current = true))
@@ -153,7 +204,8 @@ internal fun NumberActionCards(
         anchorY = anchorY,
         onDismiss = onDismiss,
         quick = quick,
-        sections = listOf(
+        sections = listOfNotNull(
+            write.takeIf { it.isNotEmpty() }?.let { CardActionSection(stringResource(R.string.cards_section_write), it) },
             CardActionSection(stringResource(R.string.cards_section_number), listOf(spam, block))
         ),
         simCard = { close ->
@@ -204,3 +256,23 @@ internal fun NumberActionCards(
         }
     }
 }
+
+/** Мессенджеры номера: строки книги на этом номере и установленные — по номеру. */
+@Immutable
+private data class NumberMessengersState(
+    val inBook: List<ContactMessengers.Link> = emptyList(),
+    val byNumber: List<SwipeAction> = emptyList()
+)
+
+/** Кнопки по порядку «Написать» карточки: Telegram, WhatsApp, Viber; строка книги — если есть. */
+private fun messengerOrder(state: NumberMessengersState): List<Pair<SwipeAction, ContactMessengers.Link?>> =
+    MESSENGER_KINDS.mapNotNull { kind ->
+        val link = state.inBook.firstOrNull { it.kind == kind }
+        when {
+            link != null -> kind to link
+            kind in state.byNumber -> kind to null
+            else -> null
+        }
+    }
+
+private val MESSENGER_KINDS = listOf(SwipeAction.TELEGRAM, SwipeAction.WHATSAPP, SwipeAction.VIBER)

@@ -111,6 +111,11 @@ internal fun ConversationDestination(
         },
         // Оператор и регион под именем — по настройке журнала «Оператор и регион»
         numberInfo = { e164, known -> numberInfoLine(dialer, e164, known) },
+        // Заметка номера (2.11.8) — под именем или вместо номера, как в журнале
+        noteOf = { e164 ->
+            val state by dialer.state.collectAsStateWithLifecycle()
+            state.notes[e164]?.note
+        },
         showBack = showBack,
         vm = vm
     )

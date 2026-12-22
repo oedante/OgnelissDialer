@@ -33,6 +33,7 @@ import com.ogneliss.dialer.data.CallLogGroup
 import com.ogneliss.dialer.data.CallType
 import com.ogneliss.dialer.data.Contact
 import com.ogneliss.dialer.data.ContactMessengers
+import com.ogneliss.dialer.data.NumberMessengers
 import com.ogneliss.dialer.data.NumberNote
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.data.SpamMarkType
@@ -54,6 +55,7 @@ import com.ogneliss.dialer.ui.theme.NoteTeal
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.util.PhoneFormatter
+import com.ogneliss.dialer.util.NumberDisplay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -170,20 +172,22 @@ fun RecordActionCards(
 
     // Мессенджеры: те, что есть у контакта в книге, и — при настройке
     // «Мессенджеры для любого номера» — установленные (как «Написать»
-    // в карточке абонента)
-    val messengerKinds by produceState(
-        emptyList<SwipeAction>(), contact?.id, settings[SwitchSetting.MESSENGERS_ANY_NUMBER]
+    // в карточке абонента). 2.11.8: из книги — по кнопке на каждый номер,
+    // если мессенджер у контакта на нескольких (NumberMessengers.choices)
+    val messengers by produceState(
+        RecordMessengers(), contact?.id, group.number, settings[SwitchSetting.MESSENGERS_ANY_NUMBER]
     ) {
         value = withContext(Dispatchers.IO) {
-            val inBook = contact?.id
-                ?.let { id -> ContactMessengers.linksFor(appContext, id).map { it.kind } }
+            val links = contact?.id
+                ?.let { id -> ContactMessengers.linksFor(appContext, id) }
                 .orEmpty()
+            val inBook = links.mapTo(HashSet()) { it.kind }
             val installed = if (settings[SwitchSetting.MESSENGERS_ANY_NUMBER]) {
-                ExternalApps.installedMessengers(appContext)
+                ExternalApps.installedMessengers(appContext).filter { it !in inBook }
             } else {
                 emptyList()
             }
-            MESSENGER_ORDER.filter { it in inBook || it in installed }
+            RecordMessengers(NumberMessengers.choices(links, group.number), installed)
         }
     }
 
@@ -358,18 +362,41 @@ fun RecordActionCards(
 
     // ── Разделы «Ещё» ─────────────────────────────────────────────────────
     val write = buildList {
-        messengerKinds.forEach { kind ->
+        MESSENGER_ORDER.forEach { kind ->
             val visual = RevealActionFactory.iconOf(kind)
-            add(
-                CardAction(
-                    visual?.first ?: OgnelissIcons.Chat,
-                    stringResource(SettingsCommands.swipeActionLabelRes(kind)),
-                    // handleSwipe открывает чат на том номере контакта,
-                    // где мессенджер есть, иначе — по номеру записи
-                    onClick = { vm.handleSwipe(kind, group) },
-                    tint = visual?.second
+            val label = stringResource(SettingsCommands.swipeActionLabelRes(kind))
+            val ofKind = messengers.choices.filter { it.link.kind == kind }
+            /*
+             * ПО КНОПКЕ НА НОМЕР (2.11.8, 4PDA: «у человека несколько номеров, на каждом
+             * WhatsApp — по какому откроется?»). Мессенджер на одном номере — одна кнопка,
+             * как раньше; на нескольких — по кнопке с последними цифрами номера, номер
+             * записи первым. Чат открывается строкой книги этого номера; не открылся —
+             * обычным путём (handleSwipe: номер записи, иначе по номеру).
+             */
+            ofKind.forEach { choice ->
+                add(
+                    CardAction(
+                        visual?.first ?: OgnelissIcons.Chat,
+                        if (choice.showNumber) label + "\n" + NumberDisplay.shortLabel(choice.link.e164.orEmpty())
+                        else label,
+                        onClick = {
+                            if (!ContactMessengers.open(appContext, choice.link)) vm.handleSwipe(kind, group)
+                        },
+                        tint = visual?.second
+                    )
                 )
-            )
+            }
+            // Нет в книге, но установлен (настройка «Мессенджеры для любого номера») — по номеру записи
+            if (ofKind.isEmpty() && kind in messengers.byNumber) {
+                add(
+                    CardAction(
+                        visual?.first ?: OgnelissIcons.Chat,
+                        label,
+                        onClick = { vm.handleSwipe(kind, group) },
+                        tint = visual?.second
+                    )
+                )
+            }
         }
         contact?.emails?.firstOrNull()?.let { address ->
             add(
@@ -671,6 +698,13 @@ private fun previewTypeIcon(type: CallType) = when (type) {
     CallType.BLOCKED -> OgnelissIcons.Block
     else -> OgnelissIcons.CallReceived
 }
+
+/** Мессенджеры записи: кнопки из книги и установленные — по номеру (2.11.8). */
+@androidx.compose.runtime.Immutable
+private data class RecordMessengers(
+    val choices: List<NumberMessengers.Choice> = emptyList(),
+    val byNumber: List<SwipeAction> = emptyList()
+)
 
 /** Порядок мессенджеров — как в «Написать» карточки абонента. */
 private val MESSENGER_ORDER = listOf(

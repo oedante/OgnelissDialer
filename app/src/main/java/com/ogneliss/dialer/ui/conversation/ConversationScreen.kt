@@ -75,6 +75,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -105,6 +106,7 @@ import com.ogneliss.dialer.ui.components.listSheetContainerColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import com.ogneliss.dialer.data.CallType
+import com.ogneliss.dialer.data.NoteDisplay
 import com.ogneliss.dialer.ui.components.SelectionAction
 import com.ogneliss.dialer.ui.components.SelectionBottomBar
 import com.ogneliss.dialer.ui.components.SelectionMark
@@ -192,6 +194,11 @@ fun ConversationScreen(
     infoPanel: (@Composable (onClose: () -> Unit) -> Unit)? = null,
     /** Оператор и регион номера под именем (2.11.0) — по настройке журнала; null — строки нет. */
     numberInfo: @Composable (e164: String, known: Boolean) -> String? = { _, _ -> null },
+    /**
+     * Заметка номера (2.11.8, 4PDA): имя есть — строкой под ним, курсивом; имени нет —
+     * заметка вместо номера, номер ниже (NoteDisplay, как в журнале). null — заметки нет.
+     */
+    noteOf: @Composable (e164: String) -> String? = { null },
     /** Стрелка «назад»: нет — беседа правой панелью рядом со списком (планшет, 2.11.0). */
     showBack: Boolean = true,
     /**
@@ -226,6 +233,13 @@ fun ConversationScreen(
      */
     val state by vm.state.collectAsStateWithLifecycle()
     val recentEmoji by vm.recentEmoji.collectAsStateWithLifecycle()
+    // Заметка выбранного номера (2.11.8): у буквенного отправителя номера нет — и заметки
+    val shownNumber = state.target.ifBlank { vm.address }
+    val note = if (state.dialable) noteOf(com.ogneliss.dialer.util.PhoneFormatter.toE164(shownNumber)) else null
+    val heading = remember(state.title, state.subtitle, note, shownNumber) {
+        headingWithNote(state, note, shownNumber)
+    }
+    val shownTitle = heading?.title ?: state.title
     var infoOpen by rememberSaveable { mutableStateOf(false) }
     val openInfo: () -> Unit = { if (infoPanel != null) infoOpen = true else onOpenCard(vm.address) }
     // Звонок из беседы — на выбранный номер; карта — выбранная явно, иначе обычный путь
@@ -271,7 +285,7 @@ fun ConversationScreen(
     }
 
     ScreenScaffold(
-        title = state.title,
+        title = shownTitle,
         onBack = onBack,
         showBack = showBack,
         pinnedTopBar = true,
@@ -282,9 +296,10 @@ fun ConversationScreen(
          */
         titleContent = {
             // 2.11.2: классическая переписка — прежняя шапка (портрет, имя, номер; касание — карточка)
-            if (classic) ClassicHeader(state, onClick = if (state.dialable) ({ onOpenCard(vm.address) }) else null)
+            if (classic) ClassicHeader(state, heading, onClick = if (state.dialable) ({ onOpenCard(vm.address) }) else null)
             else ConversationHeader(
                 state = state,
+                heading = heading,
                 info = if (state.dialable) numberInfo(
                     com.ogneliss.dialer.util.PhoneFormatter.toE164(state.target.ifBlank { vm.address }),
                     state.contactId != null
@@ -398,7 +413,7 @@ fun ConversationScreen(
                  * портрет и имя посередине, без пояснений (правило автора 07.11.2026);
                  * трубка и поле — на месте. Было: «Сообщений нет».
                  */
-                EmptyConversation(state, Modifier.weight(1f).fillMaxWidth())
+                EmptyConversation(state, heading, Modifier.weight(1f).fillMaxWidth())
             } else {
                 // Входящие — в тоне собеседника (2.1.3, AvatarPalette.bubble):
                 // имя из книги есть, когда под заголовком стоит номер (subtitle)
@@ -449,7 +464,7 @@ fun ConversationScreen(
 
     if (scheduling) {
         com.ogneliss.dialer.ui.components.ReminderTimeDialog(
-            displayName = state.title,
+            displayName = shownTitle,
             initialMillis = System.currentTimeMillis() + SCHEDULE_DEFAULT_MS,
             onSave = { at -> vm.sendLater(at); scheduling = false },
             onDismiss = { scheduling = false },
@@ -472,7 +487,7 @@ fun ConversationScreen(
     }
 
     viewing?.let { uri ->
-        PhotoViewerDialog(uri = uri, title = state.title, onDismiss = { viewing = null })
+        PhotoViewerDialog(uri = uri, title = shownTitle, onDismiss = { viewing = null })
     }
 
     if (threadActionsOpen) threadActions?.invoke(vm.address) { threadActionsOpen = false }
@@ -512,14 +527,21 @@ fun ConversationScreen(
 @Composable
 private fun ConversationHeader(
     state: ConversationViewModel.UiState,
+    /** Заголовок с заметкой (2.11.8); null — заметки нет. */
+    heading: NoteDisplay.Result?,
     info: String?,
     onClick: (() -> Unit)?
 ) {
     val targetKey = remember(state.target) { com.ogneliss.dialer.sms.smsPinKey(state.target) }
-    val numberLine = if (state.subtitle == null || !state.dialable) null else listOfNotNull(
-        state.numbers.firstOrNull { it.key == targetKey }?.label,
-        com.ogneliss.dialer.util.PhoneFormatter.format(state.target)
-    ).joinToString(" · ")
+    val numberLine = when {
+        !state.dialable -> null
+        // Имени нет, заголовок — заметка: номер строкой под ней
+        state.subtitle == null -> heading?.numberUnderNote()
+        else -> listOfNotNull(
+            state.numbers.firstOrNull { it.key == targetKey }?.label,
+            com.ogneliss.dialer.util.PhoneFormatter.format(state.target)
+        ).joinToString(" · ")
+    }
     Row(
         Modifier
             .clip(MaterialTheme.shapes.medium)
@@ -541,11 +563,12 @@ private fun ConversationHeader(
         Column {
             // Имя — titleMedium, как заголовок беседы в почте (не крупный заголовок экрана)
             Text(
-                state.title,
+                heading?.title ?: state.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            heading?.noteUnderName()?.let { HeaderNoteLine(it) }
             listOfNotNull(numberLine, info).forEach { line ->
                 Text(
                     line,
@@ -561,7 +584,7 @@ private fun ConversationHeader(
 
 /** Пустая беседа (2.11.0): портрет и имя посередине, без пояснений. */
 @Composable
-private fun EmptyConversation(state: ConversationViewModel.UiState, modifier: Modifier) {
+private fun EmptyConversation(state: ConversationViewModel.UiState, heading: NoteDisplay.Result?, modifier: Modifier) {
     Column(
         modifier.padding(Space.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -575,13 +598,22 @@ private fun EmptyConversation(state: ConversationViewModel.UiState, modifier: Mo
         Spacer(Modifier.height(Space.l))
         // ui-roles: содержимое — имя человека крупно под портретом, как в пустой беседе мессенджеров
         Text(
-            state.title,
+            heading?.title ?: state.title,
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-        state.subtitle?.let {
+        heading?.noteUnderName()?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+        (state.subtitle ?: heading?.numberUnderNote())?.let {
             Text(
                 it,
                 style = MaterialTheme.typography.bodyMedium,
@@ -799,7 +831,7 @@ private fun SelectableRow(
  * или буквы в его тоне, под именем — номер. Касание — карточка абонента.
  */
 @Composable
-private fun ClassicHeader(state: ConversationViewModel.UiState, onClick: (() -> Unit)?) {
+private fun ClassicHeader(state: ConversationViewModel.UiState, heading: NoteDisplay.Result?, onClick: (() -> Unit)?) {
     Row(
         Modifier
             .clip(MaterialTheme.shapes.medium)
@@ -819,12 +851,13 @@ private fun ClassicHeader(state: ConversationViewModel.UiState, onClick: (() -> 
         Column {
             // Имя — titleMedium, как заголовок беседы в почте (не крупный заголовок экрана)
             Text(
-                state.title,
+                heading?.title ?: state.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            state.subtitle?.let {
+            heading?.noteUnderName()?.let { HeaderNoteLine(it) }
+            (state.subtitle ?: heading?.numberUnderNote())?.let {
                 Text(
                     it,
                     style = MaterialTheme.typography.bodySmall,
@@ -834,6 +867,40 @@ private fun ClassicHeader(state: ConversationViewModel.UiState, onClick: (() -> 
             }
         }
     }
+}
+
+/**
+ * Заголовок шапки с заметкой номера (2.11.8, 4PDA): правила журнала (NoteDisplay) —
+ * имя есть, заметка строкой под ним; имени нет — заметка вместо номера, номер ниже.
+ * null — заметки нет: шапка как была.
+ */
+private fun headingWithNote(state: ConversationViewModel.UiState, note: String?, number: String): NoteDisplay.Result? {
+    if (note.isNullOrBlank()) return null
+    return NoteDisplay.resolve(
+        // Имя из книги есть, когда под заголовком стоит номер (subtitle)
+        displayName = state.title.takeIf { state.subtitle != null },
+        note = note,
+        formattedNumber = com.ogneliss.dialer.util.PhoneFormatter.format(number)
+    )
+}
+
+/** Заметка строкой под именем; у заголовка из заметки — null. */
+private fun NoteDisplay.Result.noteUnderName(): String? = subtitle?.takeUnless { titleFromNote }
+
+/** Номер под заметкой, когда заметка стоит заголовком. */
+private fun NoteDisplay.Result.numberUnderNote(): String? = subtitle?.takeIf { titleFromNote }
+
+/** Заметка под именем в шапке — курсивом, как в журнале: пометка человека, а не имя из книги. */
+@Composable
+private fun HeaderNoteLine(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        fontStyle = FontStyle.Italic,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 /** Портрет в шапке классической переписки — меньше строки списка: шапка ниже. */
