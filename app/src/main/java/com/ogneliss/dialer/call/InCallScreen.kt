@@ -306,7 +306,7 @@ internal fun InCallScreen(
     // Над фото на весь экран — нет: фото и есть фон (2.10.3)
     if (customLayer) customBg?.let { CallCustomBackground(it.image) }
     else if ((bare && !ambient && !photoBackground) || photoTop) PlainCallBackground()
-    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight)
+    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight, statusBarTop)
     // Полоса цвета панели под навигацией — только когда есть панель
     // (разбор у LocalControlsOnAmbient)
     if (!bare) NavBarUnderPanel()

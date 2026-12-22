@@ -1,0 +1,81 @@
+<ru-RU>
+• Экран вызова: фото «По ширине экрана» теперь видно целиком — и при наборе, и после ответа. Оно не уходит под строку состояния и не обрезается, а по бокам — мягкая размытая подложка из того же фото.
+</ru-RU>
+<ar>
+• شاشة المكالمة: صورة «بعرض الشاشة» تظهر الآن كاملة أثناء الطلب وبعد الرد. لم تعد تختفي تحت شريط الحالة ولا تُقص، وعلى الجانبين خلفية ناعمة مموّهة من الصورة نفسها.
+</ar>
+<cs-CZ>
+• Obrazovka hovoru: fotka „Na šířku obrazovky“ je nyní vidět celá — při vytáčení i po přijetí. Nezajíždí pod stavový řádek a neořezává se, po stranách je jemné rozmazané pozadí ze stejné fotky.
+</cs-CZ>
+<da-DK>
+• Opkaldsskærm: billedet „I skærmens bredde“ ses nu helt – både ved opkald og efter svar. Det skjules ikke under statuslinjen og beskæres ikke, og i siderne er der en blød, sløret baggrund af samme billede.
+</da-DK>
+<de-DE>
+• Anrufbildschirm: Das Foto „Volle Breite“ ist jetzt ganz zu sehen – beim Wählen und nach dem Annehmen. Es rutscht nicht mehr unter die Statusleiste und wird nicht beschnitten; an den Seiten liegt ein weicher, unscharfer Hintergrund aus demselben Foto.
+</de-DE>
+<en-US>
+• Call screen: the “Full width” photo is now shown in full — while dialing and after the call is answered. It no longer slides under the status bar or gets cropped; the sides show a soft blurred backdrop made from the same photo.
+</en-US>
+<es-ES>
+• Pantalla de llamada: la foto «Ancho de pantalla» ahora se ve entera, al marcar y después de contestar. Ya no queda bajo la barra de estado ni se recorta; a los lados hay un fondo suave y difuminado de la misma foto.
+</es-ES>
+<fi-FI>
+• Puhelunäkymä: ”Näytön levyinen” kuva näkyy nyt kokonaan – sekä soitettaessa että vastaamisen jälkeen. Se ei enää jää tilarivin alle eikä rajaudu, ja reunoilla on pehmeä, sumennettu tausta samasta kuvasta.
+</fi-FI>
+<fr-FR>
+• Écran d’appel : la photo « Pleine largeur » s’affiche désormais en entier, pendant la numérotation comme après la réponse. Elle ne passe plus sous la barre d’état et n’est plus rognée ; sur les côtés, un fond doux et flouté tiré de la même photo.
+</fr-FR>
+<hi-IN>
+• कॉल स्क्रीन: «स्क्रीन की चौड़ाई» वाली फ़ोटो अब पूरी दिखती है — डायल करते समय भी और कॉल उठने के बाद भी। यह अब स्टेटस बार के नीचे नहीं जाती और कटती नहीं; किनारों पर उसी फ़ोटो की हल्की धुंधली पृष्ठभूमि रहती है।
+</hi-IN>
+<hu-HU>
+• Hívásképernyő: a „Képernyőszélesség” fotó most teljes egészében látszik – tárcsázáskor és a hívás fogadása után is. Már nem csúszik az állapotsor alá, és nem vágódik le; két oldalán ugyanabból a fotóból készült lágy, elmosott háttér van.
+</hu-HU>
+<id>
+• Layar panggilan: foto “Selebar layar” kini tampil utuh — saat memanggil maupun setelah dijawab. Foto tidak lagi masuk ke bawah bilah status atau terpotong; di sisi-sisinya ada latar lembut buram dari foto yang sama.
+</id>
+<it-IT>
+• Schermata di chiamata: la foto «Larghezza schermo» ora si vede per intero, durante la composizione e dopo la risposta. Non finisce più sotto la barra di stato e non viene ritagliata; ai lati c’è uno sfondo morbido e sfocato della stessa foto.
+</it-IT>
+<iw-IL>
+• מסך השיחה: התמונה „ברוחב המסך” מוצגת עכשיו במלואה — בזמן החיוג וגם אחרי המענה. היא כבר לא נעלמת מתחת לשורת המצב ולא נחתכת, ובצדדים יש רקע רך ומטושטש מאותה תמונה.
+</iw-IL>
+<ja-JP>
+• 通話画面：「画面幅」の写真が、発信中も応答後も全体表示されるようになりました。ステータスバーの下に隠れたり切り取られたりせず、両側には同じ写真から作ったやわらかいぼかし背景が表示されます。
+</ja-JP>
+<ko-KR>
+• 통화 화면: '화면 너비' 사진이 이제 발신 중에도, 통화 연결 후에도 전체가 보입니다. 상태 표시줄 아래로 들어가거나 잘리지 않으며, 양옆에는 같은 사진으로 만든 부드러운 흐림 배경이 표시됩니다.
+</ko-KR>
+<nl-NL>
+• Belscherm: de foto „Schermbreedte” is nu helemaal te zien – tijdens het bellen en na het opnemen. Hij schuift niet meer onder de statusbalk en wordt niet bijgesneden; aan de zijkanten staat een zachte, vervaagde achtergrond van dezelfde foto.
+</nl-NL>
+<no-NO>
+• Anropsskjermen: bildet «Skjermbredde» vises nå i sin helhet – både under oppringing og etter svar. Det havner ikke lenger under statuslinjen og beskjæres ikke; på sidene er det en myk, uskarp bakgrunn av samme bilde.
+</no-NO>
+<pl-PL>
+• Ekran połączenia: zdjęcie „Na szerokość ekranu” jest teraz widoczne w całości – podczas wybierania i po odebraniu. Nie chowa się już pod paskiem stanu i nie jest przycinane, a po bokach jest miękkie, rozmyte tło z tego samego zdjęcia.
+</pl-PL>
+<pt-BR>
+• Tela de chamada: a foto “Largura da tela” agora aparece inteira, ao discar e depois do atendimento. Ela não fica mais sob a barra de status nem é cortada; nas laterais há um fundo suave e desfocado da mesma foto.
+</pt-BR>
+<ro>
+• Ecranul de apel: fotografia „Lățimea ecranului” se vede acum în întregime, la formare și după răspuns. Nu mai intră sub bara de stare și nu mai este decupată; pe margini apare un fundal fin, estompat, din aceeași fotografie.
+</ro>
+<sk>
+• Obrazovka hovoru: fotka „Na šírku obrazovky“ je teraz viditeľná celá – pri vytáčaní aj po prijatí. Už sa neschováva pod stavový riadok a neorezáva sa, po stranách je jemné rozmazané pozadie z tej istej fotky.
+</sk>
+<sv-SE>
+• Samtalsskärmen: bilden ”Skärmbredd” syns nu i sin helhet – både när du ringer och efter svar. Den hamnar inte längre under statusfältet och beskärs inte; på sidorna finns en mjuk, suddig bakgrund av samma bild.
+</sv-SE>
+<th>
+• หน้าจอการโทร: รูป "ความกว้างหน้าจอ" แสดงเต็มรูปแล้ว ทั้งขณะโทรออกและหลังรับสาย ไม่ซ่อนอยู่ใต้แถบสถานะและไม่ถูกตัด ส่วนด้านข้างเป็นพื้นหลังเบลอนุ่ม ๆ จากรูปเดียวกัน
+</th>
+<tr-TR>
+• Arama ekranı: "Ekran genişliği" fotoğrafı artık arama sırasında da yanıtlandıktan sonra da tamamen görünüyor. Durum çubuğunun altına girmiyor ve kırpılmıyor; yanlarda aynı fotoğraftan yumuşak, bulanık bir arka plan var.
+</tr-TR>
+<vi>
+• Màn hình cuộc gọi: ảnh “Theo chiều rộng màn hình” giờ hiển thị trọn vẹn — cả khi đang gọi lẫn sau khi bắt máy. Ảnh không còn bị che dưới thanh trạng thái hay bị cắt; hai bên là nền mờ mềm mại từ chính ảnh đó.
+</vi>
+<zh-CN>
+• 通话界面：“屏幕宽度”照片现在拨号时和接通后都能完整显示，不再被状态栏遮住，也不会被裁切；两侧是由同一张照片生成的柔和模糊背景。
+</zh-CN>

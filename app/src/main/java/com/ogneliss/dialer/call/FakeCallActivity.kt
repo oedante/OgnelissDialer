@@ -508,7 +508,7 @@ internal fun FakeCallScreen(
     // Как у настоящего вызова: панели нет над живым и ровным фоном (1.6.2)
     if (customLayer) customBg?.let { CallCustomBackground(it.image) }
     else if ((bare && !ambient && !photoBackground) || photoTop) PlainCallBackground()
-    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight)
+    if (photoTop) CallPhotoTop(photoUri.orEmpty(), photoHeight, statusBarTop)
     if (!bare) NavBarUnderPanel()
     Surface(
         Modifier.fillMaxSize().safeDrawingPadding(),
