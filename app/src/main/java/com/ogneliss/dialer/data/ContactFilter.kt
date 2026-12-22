@@ -73,6 +73,12 @@ enum class ContactFilter {
 
         private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 
+        /**
+         * Сохранённый отбор (2.11.10, Prefs.contactFilter): имя значения; неизвестное
+         * или пустое — «Все».
+         */
+        fun from(name: String?): ContactFilter = entries.firstOrNull { it.name == name } ?: ALL
+
         fun daysFor(filter: ContactFilter): Int? = when (filter) {
             STALE_HALF_YEAR -> 182
             STALE_YEAR -> 365

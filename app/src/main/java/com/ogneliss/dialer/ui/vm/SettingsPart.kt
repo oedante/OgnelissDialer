@@ -30,6 +30,8 @@ interface SettingsActions {
     fun setSlider(key: String, value: Float): Job
     fun setCallBackground(key: String, uri: android.net.Uri): Job
     fun setSimLabel(slotIndex: Int, label: String): Job
+    /** Цвет карты (2.11.10, SimFill). */
+    fun setSimFill(slotIndex: Int, fill: com.ogneliss.dialer.settings.SimFill): Job
     fun choiceValue(key: String): String
     fun choiceValueOf(key: String, settings: SettingsState): String
     fun choiceLabel(context: Context, key: String): String
@@ -111,6 +113,10 @@ class SettingsPart @Inject constructor(
 
     override fun setSimLabel(slotIndex: Int, label: String) = viewModelScope.launch {
         settingsCommands.setSimLabel(slotIndex, label)
+    }
+
+    override fun setSimFill(slotIndex: Int, fill: com.ogneliss.dialer.settings.SimFill) = viewModelScope.launch {
+        settingsCommands.setSimFill(slotIndex, fill)
     }
 
     override fun choiceValue(key: String): String =

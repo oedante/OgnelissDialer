@@ -211,6 +211,9 @@ fun MainDialerScreen(
                     searching = false
                     dialpadExpanded = true
                 } else if (vm.state.value.query.isEmpty()) {
+                    // 2.11.10: звонок очищает запрос (DialingPart.clearDialedQuery) — и пустая
+                    // строка поиска буквами после него не остаётся открытой
+                    searching = false
                     dialpadExpanded = openAtStart
                 }
             }

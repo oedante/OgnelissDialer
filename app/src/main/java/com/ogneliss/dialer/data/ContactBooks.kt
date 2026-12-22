@@ -62,6 +62,13 @@ object ContactBooks {
             .sortedWith(compareBy<ContactBook>({ rank(it.key) }, { it.label.lowercase() }))
     }
 
+    /**
+     * У всех контактов [contacts] книги известны (2.11.10). Нет — список из кэша или
+     * чтение книг не удалось целиком (ContactsRepository.loadAll): такой список
+     * не помечается прочитанным, следующее обновление читает книгу снова.
+     */
+    fun allKnown(contacts: List<Contact>): Boolean = contacts.none { it.books.isEmpty() }
+
     /** Сколько книг из списка скрыто — для числа на кнопке «Фильтры» (0 или 1). */
     fun hiddenAmong(books: List<ContactBook>, hidden: Set<String>): Int =
         if (books.any { it.key in hidden }) 1 else 0

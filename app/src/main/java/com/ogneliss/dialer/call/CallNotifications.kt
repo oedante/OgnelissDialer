@@ -159,17 +159,27 @@ object CallNotifications {
         card: CallerCard.Info? = null
     ): Notification {
         val open = pending(context, InCallActivity::class.java, 0)
-        val person = caller(callerName, number, card)
+        /*
+         * 2.11.10: длинное ФИО — в две строки (разбор у CallerNameLines): первая часть —
+         * имя плашки, остальное — строкой ниже, вместо «Входящий вызов» (его и так
+         * видно по кнопкам). Свою подпись («Тихий вызов» тихих часов) строка сохраняет.
+         */
+        val lines = CallerNameLines.split(callerName)
+        val typeLabel = card?.typeLabel?.takeIf { CallerCard.showNumberType }
+        val line2 = if (lines.second != null) {
+            listOfNotNull(lines.second, typeLabel, text.takeIf { it != context.getString(R.string.incall_incoming) })
+        } else {
+            // «Мобильный · Входящий вызов» — тип номера, как в стандартных звонилках (2.1.0);
+            // 2.9.15 — если не выключен в настройках (CallerCard.showNumberType)
+            listOfNotNull(typeLabel, text)
+        }.joinToString(" · ")
+        val person = caller(lines.first, number, card)
         val builder = NotificationCompat.Builder(context, if (alert) CHANNEL_INCOMING else CHANNEL_ONGOING)
             .setSmallIcon(R.drawable.ic_call)
             // 2.9.10: в шапке — «Ogneliss • Звонок» (автор: «в уведомлении писать на локальном языке звонок или SMS»)
             .setSubText(context.getString(R.string.notif_source_call))
-            .setContentTitle(callerName)
-            // «Мобильный · Входящий вызов» — тип номера, как в стандартных звонилках (2.1.0);
-            // 2.9.15 — если не выключен в настройках (CallerCard.showNumberType)
-            .setContentText(
-                listOfNotNull(card?.typeLabel?.takeIf { CallerCard.showNumberType }, text).joinToString(" · ")
-            )
+            .setContentTitle(lines.first)
+            .setContentText(line2)
             .apply { card?.photo?.let { setLargeIcon(it) } }
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setOngoing(true)

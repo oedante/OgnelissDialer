@@ -741,7 +741,7 @@ private fun ActionCell(
     width: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit
 ) {
-    val tones = revealTones(availableColor(action.color))
+    val tones = revealTones(actionColor(action))
     Box(
         Modifier
             .width(width)
@@ -853,7 +853,7 @@ private fun DirectActionHint(
      *   дорастает, а рядом появляется подпись — что произойдёт.
      * • Всё — по положению пальца, без пружин и вспышек.
      */
-    val tones = revealTones(availableColor(action.color))
+    val tones = revealTones(actionColor(action))
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val fromLeft = fromStart != rtl
     // Значок и круг появляются на первой трети пути, подпись и «готовность» — дальше
@@ -1064,6 +1064,17 @@ private const val MAX_SWIPE_TANGENT = 0.36f
  * звонка и синий SMS становятся серыми, остальное (мессенджеры, удаление)
  * — как было. Действие по-прежнему срабатывает: разбор в CallAvailability.
  */
+/**
+ * Цвет кнопки действия: недоступное — серым (availableColor); «Позвонить с SIM N» —
+ * заливкой своей карты, если цвет выбран (2.11.10, SimColors.fill).
+ */
+@Composable
+private fun actionColor(action: RevealAction): androidx.compose.ui.graphics.Color {
+    val base = availableColor(action.color)
+    if (base != action.color) return base
+    return action.simBadge?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it - 1) } ?: base
+}
+
 @Composable
 private fun availableColor(color: androidx.compose.ui.graphics.Color): androidx.compose.ui.graphics.Color {
     val availability = com.ogneliss.dialer.util.LocalCallAvailability.current

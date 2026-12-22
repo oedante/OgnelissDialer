@@ -211,7 +211,17 @@ fun ContactsScreen(
      * неизвестно чего. Фильтр доступен в любой момент и находится там,
      * где контакты и разбирают.
      */
-    var contactFilter by remember { mutableStateOf(ContactFilter.ALL) }
+    /*
+     * 2.11.10: отбор хранится (Prefs.contactFilter; форум: «эпизодически слетает
+     * фильтр» — жил только пока экран в памяти, карточка и другой раздел его
+     * сбрасывали). Выбор контакта для закрепления — свой, временный: там нужен
+     * весь список.
+     */
+    var pickFilter by remember { mutableStateOf(ContactFilter.ALL) }
+    val contactFilter = if (pickForPinning) pickFilter else settings.contactFilter
+    val setContactFilter: (ContactFilter) -> Unit = { picked ->
+        if (pickForPinning) pickFilter = picked else vm.setContactFilter(picked)
+    }
     var contactFiltersOpen by remember { mutableStateOf(false) }
 
     /*
@@ -230,7 +240,7 @@ fun ContactsScreen(
     if (contactFiltersOpen) {
         ContactFilterSheet(
             current = contactFilter,
-            onSelect = { contactFilter = it },
+            onSelect = setContactFilter,
             onDismiss = { contactFiltersOpen = false },
             books = books,
             hiddenBooks = hiddenBooks,
@@ -647,7 +657,7 @@ fun ContactsScreen(
                         query = search,
                         onQueryChange = { search = it },
                         filter = contactFilter,
-                        onFilterChange = { contactFilter = it }
+                        onFilterChange = setContactFilter
                     )
                 } else {
                     // Та же панель, что у журнала (1.6.0): разбор в ListPanel

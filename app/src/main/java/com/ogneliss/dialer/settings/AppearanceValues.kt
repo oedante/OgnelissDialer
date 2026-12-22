@@ -319,3 +319,23 @@ data class ThemeLook(
     val corners: CornerSize = CornerSize.MEDIUM,
     val font: UiFont = UiFont.SYSTEM
 )
+
+/**
+ * ЦВЕТ SIM-КАРТЫ (2.11.10; форум: «добавить опцию в настройках сим-карт заливка
+ * цветом помимо возможности подписи каждой сим-карты — удобно при двух картах»;
+ * автор: «цвета SIM должны влиять на кнопки SMS и вызова»).
+ *
+ * AUTO — как до 2.11.10: пометки карт своей палитрой по слоту (SimColors: первая
+ * фиолетовая, вторая янтарная), кнопки вызова зелёные, «Отправить» — цвет
+ * оформления. Цвет выбран — им пометки этой карты везде (журнал, беседа, выбор
+ * карты, экран вызова) и заливка её кнопок: вызов с этой SIM на клавиатуре,
+ * «Отправить» и вызов в беседе, свайп «Позвонить с SIM N». Оттенки — SimColors.
+ * Хранится по слоту, как подпись (Prefs.simFills).
+ */
+enum class SimFill {
+    AUTO, GREEN, BLUE, VIOLET, AMBER, TEAL, PINK, RED, GREY;
+
+    companion object {
+        fun from(name: String?): SimFill = entries.firstOrNull { it.name == name } ?: AUTO
+    }
+}

@@ -87,6 +87,7 @@ class SettingsStateSource @Inject constructor(
         .combine(prefs.startSection) { a, v -> a.copy(startSection = v) }
         .combine(prefs.contactNameFormat) { a, v -> a.copy(contactNameFormat = v) }
         .combine(prefs.contactSort) { a, v -> a.copy(contactSort = v) }
+        .combine(prefs.contactFilter) { a, v -> a.copy(contactFilter = v) }
         .combine(prefs.panelSlots) { a, v -> a.copy(panelSlots = v) }
         .combine(prefs.menuTools) { a, v -> a.copy(menuTools = v) }
         .combine(prefs.railItems) { a, v -> a.copy(railItems = v) }
@@ -111,6 +112,8 @@ class SettingsStateSource @Inject constructor(
     ) { grouping, labels, carrier, style, sim ->
         Calls(grouping, labels, carrier, style, sim)
     }
+        // 2.11.10: цвета карт — шестой поток, отдельным .combine
+        .combine(prefs.simFills) { c, v -> c.copy(simFills = v) }
 
     /** Заметки: срок хранения и область очистки. */
     private val notes: Flow<Notes> = combine(
@@ -190,6 +193,7 @@ class SettingsStateSource @Inject constructor(
             startSection = a.startSection,
             contactNameFormat = a.contactNameFormat,
             contactSort = a.contactSort,
+            contactFilter = a.contactFilter,
             notesRetention = n.retention,
             notesRetentionScope = n.scope,
             language = n.language,
@@ -200,6 +204,7 @@ class SettingsStateSource @Inject constructor(
             groupingMode = c.groupingMode,
             outgoingSim = c.outgoingSim,
             simLabels = c.simLabels,
+            simFills = c.simFills,
             carrierInfo = c.carrierInfo,
             journalStyle = c.journalStyle,
 
@@ -249,7 +254,8 @@ class SettingsStateSource @Inject constructor(
         val railItems: String? = null,
         val startSection: StartChoice = StartChoice.JOURNAL,
         val contactNameFormat: ContactNameFormat = ContactNameFormat.GIVEN_FIRST,
-        val contactSort: ContactSort = ContactSort.GIVEN
+        val contactSort: ContactSort = ContactSort.GIVEN,
+        val contactFilter: com.ogneliss.dialer.data.ContactFilter = com.ogneliss.dialer.data.ContactFilter.ALL
     )
 
     private data class Notes(
@@ -269,7 +275,8 @@ class SettingsStateSource @Inject constructor(
         val simLabels: Map<Int, String>,
         val carrierInfo: CarrierInfoMode,
         val journalStyle: JournalStyle = JournalStyle.GROUPS,
-        val outgoingSim: OutgoingSim = OutgoingSim.ASK
+        val outgoingSim: OutgoingSim = OutgoingSim.ASK,
+        val simFills: Map<Int, SimFill> = emptyMap()
     )
 
     private data class Spam(

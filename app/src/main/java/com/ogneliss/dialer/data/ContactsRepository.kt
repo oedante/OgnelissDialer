@@ -9,6 +9,7 @@ import com.ogneliss.dialer.di.IoDispatcher
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.util.PermissionGuard
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -120,7 +121,23 @@ class ContactsRepository @Inject constructor(
 
         val starredIds = loadStarredIds()
         // 2.9.36: книги контактов — для фильтра «Адресные книги» (разбор у ContactBooks)
-        val books = loadBooks()
+        var books = loadBooks()
+        /*
+         * 2.11.10 (форум: «эпизодически слетает фильтр»): книги — вторым запросом, после
+         * номеров. Сбой этого запроса или книга, которую прошивка в эту секунду
+         * перезаписывает (SIM перечитывается после включения и смены карты — у её
+         * контактов новые id), оставляли контакты без книг, а такие фильтр не прячет:
+         * скрытая SIM появлялась в списке. Не хватает — ещё раз, чуть позже; чего
+         * нет и тогда, не помечается прочитанным (ContactBooks.allKnown, JournalPart):
+         * следующее обновление перечитает книгу.
+         */
+        if (meta.keys.any { books[it].isNullOrEmpty() }) {
+            delay(BOOKS_RETRY_MS)
+            books = books + loadBooks()
+        }
+        meta.keys.count { books[it].isNullOrEmpty() }.takeIf { it > 0 }?.let { missing ->
+            Logger.w("Contacts", "Книги не известны у $missing из ${meta.size} контактов — фильтр книг их не прячет")
+        }
 
         meta.map { (id, m) ->
             Contact(
@@ -148,6 +165,11 @@ class ContactsRepository @Inject constructor(
         }.also { list ->
             Logger.i("Contacts", "Контактов: ${list.size}, с формой «Фамилия Имя»: ${list.count { it.nameAlt.isNotEmpty() }}")
         }
+    }
+
+    private companion object {
+        /** Повтор чтения книг, когда у части контактов их нет (2.11.10). */
+        const val BOOKS_RETRY_MS = 400L
     }
 
     /**

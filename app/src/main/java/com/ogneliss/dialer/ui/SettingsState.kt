@@ -94,9 +94,13 @@ data class SettingsState(
     val contactNameFormat: ContactNameFormat = ContactNameFormat.GIVEN_FIRST,
     /** Порядок списка контактов: по имени или по фамилии (1.6.2). */
     val contactSort: ContactSort = ContactSort.GIVEN,
+    /** Отбор списка контактов (2.11.10): хранится — разбор у Prefs.contactFilter. */
+    val contactFilter: com.ogneliss.dialer.data.ContactFilter = com.ogneliss.dialer.data.ContactFilter.ALL,
     /** По умолчанию все вызовы абонента одной карточкой — см. Prefs. */
     val groupingMode: GroupingMode = GroupingMode.BY_CONTACT,
     val simLabels: Map<Int, String> = emptyMap(),
+    /** Цвета карт по слоту (2.11.10): только выбранные, разбор у SimFill. */
+    val simFills: Map<Int, com.ogneliss.dialer.settings.SimFill> = emptyMap(),
     val swipeRight: SwipeAction = SwipeAction.CALL,
     val swipeLeft: SwipeAction = SwipeAction.SMS,
     val sortOrder: SortOrder = SortOrder.RELEVANCE,

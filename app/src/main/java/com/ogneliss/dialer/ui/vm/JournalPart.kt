@@ -822,7 +822,14 @@ class JournalPart @Inject constructor(
          * и пустой ответ при известных контактах её не трогают — следующее
          * обновление прочитает книгу снова.
          */
-        if (freshContacts != null && !(providerAnsweredEmpty && previousContacts.isNotEmpty())) {
+        /*
+         * 2.11.10: и не когда у части контактов не прочитались книги (ContactBooks.allKnown,
+         * разбор у ContactsRepository.loadAll): иначе «книга не менялась» оставила бы
+         * скрытую SIM видимой до следующей правки книги.
+         */
+        if (freshContacts != null && !(providerAnsweredEmpty && previousContacts.isNotEmpty()) &&
+            ContactBooks.allKnown(freshContacts)
+        ) {
             contactsReadStamp = contactsRead.stamp
         }
 

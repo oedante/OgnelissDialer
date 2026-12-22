@@ -155,6 +155,9 @@ internal object PrefsKeys {
     /** Пользовательские имена слотов: "Рабочая", "Личная". */
     val SIM_LABEL_1 = stringPreferencesKey("sim_label_1")
     val SIM_LABEL_2 = stringPreferencesKey("sim_label_2")
+    /** Цвет карты по слоту (2.11.10): SimFill, разбор там же. */
+    val SIM_FILL_1 = stringPreferencesKey("sim_fill_1")
+    val SIM_FILL_2 = stringPreferencesKey("sim_fill_2")
     /** Автодозвон (1.8.0): выключен, предлагать, сразу — разбор в RedialPolicy. */
     val AUTO_REDIAL = stringPreferencesKey("auto_redial")
     /** Сколько раз и как часто (1.8.0): готовые сочетания RedialPace. */
@@ -187,6 +190,8 @@ internal object PrefsKeys {
     val CONTACT_FOLDERS = stringPreferencesKey("contact_folders")
     /** 2.9.36: скрытые адресные книги в контактах — ключи ContactBooks (разбор там же). */
     val HIDDEN_CONTACT_BOOKS = stringSetPreferencesKey("hidden_contact_books")
+    /** 2.11.10: отбор контактов («Все», «Избранные», «Часто»…) — ContactFilter, разбор в Prefs. */
+    val CONTACT_FILTER = stringPreferencesKey("contact_filter")
     val NOTES_RETENTION = stringPreferencesKey("notes_retention")
     val NOTES_RETENTION_SCOPE = stringPreferencesKey("notes_retention_scope")
     /** Тихие часы для незнакомых (1.8.0): разбор в call/QuietHours.kt. */

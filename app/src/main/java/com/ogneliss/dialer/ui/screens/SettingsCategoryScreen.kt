@@ -495,7 +495,10 @@ fun SettingsCategoryScreen(
             sims = uiState.sims,
             currentLabels = state.simLabels,
             onSave = { slot, label -> vm.setSimLabel(slot, label) },
-            onDismiss = { editingSimLabels = false }
+            onDismiss = { editingSimLabels = false },
+            // 2.11.10: и цвет карты (SimFill)
+            currentFills = state.simFills,
+            onSaveFill = { slot, fill -> vm.setSimFill(slot, fill) }
         )
     }
 
