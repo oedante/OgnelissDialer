@@ -45,6 +45,9 @@ interface ContactsActions {
     /** Показать ([shown]) или скрыть книгу [key] в контактах (2.9.36). */
     fun setContactBookShown(key: String, shown: Boolean): Job
 
+    /** Отбор контактов (2.11.10): хранится до смены — разбор у Prefs.contactFilter. */
+    fun setContactFilter(filter: ContactFilter): Job
+
     /**
      * Сделать номер [number] контакта основным или снять отметку (2.11.7,
      * разбор у PrimaryNumber). Не вышло — только журнал: см. setPrimaryNumber
@@ -90,6 +93,10 @@ class ContactsPart @Inject constructor(
     override fun setContactBookShown(key: String, shown: Boolean) = viewModelScope.launch {
         val hidden = prefs.hiddenContactBooks.first()
         prefs.setHiddenContactBooks(if (shown) hidden - key else hidden + key)
+    }
+
+    override fun setContactFilter(filter: ContactFilter) = viewModelScope.launch {
+        prefs.setContactFilter(filter)
     }
 
     /** Снятие избранного или удаление нескольких контактов сразу. */

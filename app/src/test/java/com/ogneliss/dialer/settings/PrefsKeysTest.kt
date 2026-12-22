@@ -73,6 +73,7 @@ class PrefsKeysTest {
         "CARRIER_INFO" to "String:carrier_info",
         "CONSENT_VERSION" to "Int:consent_version",
         "CONTACT_ACCOUNT" to "String:contact_account",
+        "CONTACT_FILTER" to "String:contact_filter",
         "CONTACT_FOLDERS" to "String:contact_folders",
         "CONTACT_NAME_FORMAT" to "String:contact_name_format",
         "CONTACT_SORT" to "String:contact_sort",

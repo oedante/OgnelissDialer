@@ -143,4 +143,12 @@ class ContactFilterTest {
             ContactFilter.apply(contacts, ContactFilter.ALL, emptyMap(), emptyMap(), now)
         )
     }
+
+    @Test
+    fun `сохранённый отбор читается по имени, неизвестный — «все»`() {
+        ContactFilter.entries.forEach { assertEquals(it, ContactFilter.from(it.name)) }
+        assertEquals(ContactFilter.ALL, ContactFilter.from(null))
+        assertEquals(ContactFilter.ALL, ContactFilter.from(""))
+        assertEquals(ContactFilter.ALL, ContactFilter.from("REMOVED_FILTER"))
+    }
 }

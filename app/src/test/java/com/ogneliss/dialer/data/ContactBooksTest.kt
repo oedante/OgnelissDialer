@@ -1,6 +1,7 @@
 package com.ogneliss.dialer.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -74,5 +75,13 @@ class ContactBooksTest {
         val books = listOf(ContactBook("g", "a@example.com", 3))
         assertEquals(0, ContactBooks.hiddenAmong(books, setOf("removed")))
         assertEquals(1, ContactBooks.hiddenAmong(books, setOf("g")))
+    }
+
+    @Test
+    fun `список с контактом без книг не считается прочитанным`() {
+        assertTrue(ContactBooks.allKnown(listOf(contact(1, "g"), contact(2, ContactBooks.DEVICE))))
+        assertTrue(ContactBooks.allKnown(emptyList()))
+        // Кэш или несчитанные книги: такой контакт фильтр не прячет — список перечитается
+        assertFalse(ContactBooks.allKnown(listOf(contact(1, "g"), contact(2))))
     }
 }

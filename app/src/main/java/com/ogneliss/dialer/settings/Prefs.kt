@@ -447,6 +447,18 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     val contactSort: Flow<ContactSort> = data.map { ContactSort.from(it[PrefsKeys.CONTACT_SORT]) }
 
     /**
+     * ОТБОР КОНТАКТОВ ХРАНИТСЯ (2.11.10; форум: «почему-то эпизодически слетает
+     * фильтр»). Было (2.2.2–2.11.9): «Все», «Избранные», «Часто»… жили, пока экран
+     * контактов в памяти, — карточка контакта, другой раздел, закрытое свайпом
+     * приложение сбрасывали отбор на «Все», и снаружи это выглядело случайным.
+     * Скрытые книги хранились и раньше (hiddenContactBooks). Стало: отбор — тоже
+     * здесь, до смены рукой; заголовок раздела и число на «Фильтрах» показывают,
+     * что он включён. Выбор контакта для закрепления — свой отбор, с «Все».
+     */
+    val contactFilter: Flow<com.ogneliss.dialer.data.ContactFilter> =
+        data.map { com.ogneliss.dialer.data.ContactFilter.from(it[PrefsKeys.CONTACT_FILTER]) }
+
+    /**
      * Аккаунт, в который человек сохранил последний новый контакт (1.7.0):
      * в редакторе он стоит первым. Пусто — ещё не выбирали.
      */
@@ -739,6 +751,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         edit("contact_name_format", v.name) { it[PrefsKeys.CONTACT_NAME_FORMAT] = v.name }
     suspend fun setContactSort(v: ContactSort) =
         edit("contact_sort", v.name) { it[PrefsKeys.CONTACT_SORT] = v.name }
+    suspend fun setContactFilter(v: com.ogneliss.dialer.data.ContactFilter) =
+        edit("contact_filter", v.name) { it[PrefsKeys.CONTACT_FILTER] = v.name }
     suspend fun setContactAccount(key: String) =
         edit("contact_account", "…") { it[PrefsKeys.CONTACT_ACCOUNT] = key }
     suspend fun setGroupingMode(v: GroupingMode) =

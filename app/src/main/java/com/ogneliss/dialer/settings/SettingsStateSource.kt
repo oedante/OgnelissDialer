@@ -87,6 +87,7 @@ class SettingsStateSource @Inject constructor(
         .combine(prefs.startSection) { a, v -> a.copy(startSection = v) }
         .combine(prefs.contactNameFormat) { a, v -> a.copy(contactNameFormat = v) }
         .combine(prefs.contactSort) { a, v -> a.copy(contactSort = v) }
+        .combine(prefs.contactFilter) { a, v -> a.copy(contactFilter = v) }
         .combine(prefs.panelSlots) { a, v -> a.copy(panelSlots = v) }
         .combine(prefs.menuTools) { a, v -> a.copy(menuTools = v) }
         .combine(prefs.railItems) { a, v -> a.copy(railItems = v) }
@@ -190,6 +191,7 @@ class SettingsStateSource @Inject constructor(
             startSection = a.startSection,
             contactNameFormat = a.contactNameFormat,
             contactSort = a.contactSort,
+            contactFilter = a.contactFilter,
             notesRetention = n.retention,
             notesRetentionScope = n.scope,
             language = n.language,
@@ -249,7 +251,8 @@ class SettingsStateSource @Inject constructor(
         val railItems: String? = null,
         val startSection: StartChoice = StartChoice.JOURNAL,
         val contactNameFormat: ContactNameFormat = ContactNameFormat.GIVEN_FIRST,
-        val contactSort: ContactSort = ContactSort.GIVEN
+        val contactSort: ContactSort = ContactSort.GIVEN,
+        val contactFilter: com.ogneliss.dialer.data.ContactFilter = com.ogneliss.dialer.data.ContactFilter.ALL
     )
 
     private data class Notes(
