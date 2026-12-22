@@ -528,7 +528,16 @@
     <string name="permissions_open">Ouvrir</string>
     <string name="incoming_access_text">Affichage sur l’écran de verrouillage et en arrière-plan</string>
     <string name="incoming_blocked_banner">Le téléphone n’a pas affiché l’écran d’appel</string>
-    <string name="incoming_blocked_action">Autoriser</string>
+    <string name="incoming_blocked_action">Ouvrir</string>
+    <!-- 2.11.12: что включить — второй строкой полосы (IncomingCallAccess.fix) -->
+    <string name="incoming_blocked_not_permissions">Les autorisations de l’application ne sont pas en cause : le système du téléphone a bloqué la fenêtre d’appel.</string>
+    <string name="incoming_blocked_fix_full_screen">Autorisez les « Notifications plein écran » : sans elles, un appel sur l’écran verrouillé n’apparaît qu’en bandeau.</string>
+    <string name="incoming_blocked_fix_miui">Dans « Autres autorisations », activez « Afficher sur l’écran de verrouillage » et « Afficher les fenêtres pop-up en arrière-plan ».</string>
+    <string name="incoming_blocked_fix_vivo">Activez « Fenêtres pop-up en arrière-plan » et « Affichage sur l’écran de verrouillage ».</string>
+    <string name="incoming_blocked_fix_overlay">Activez « Superposition sur d’autres applis ».</string>
+    <string name="incoming_blocked_fix_app_launch">Dans « Lancement d’applications », désactivez « Gérer automatiquement » pour %1$s et laissez activés « Lancement automatique », « Lancement secondaire » et « Exécution en arrière-plan ».</string>
+    <string name="incoming_blocked_fix_autostart">Autorisez %1$s à démarrer automatiquement et à fonctionner en arrière-plan.</string>
+    <string name="incoming_blocked_fix_app_settings">Autorisez %1$s à fonctionner en arrière-plan sans restriction.</string>
     <string name="menu_my_contact">Ma fiche</string>
     <string name="settings_own_number_text">Sert à partager votre propre fiche</string>
     <string name="blocked_by_rule">Bloqué</string>

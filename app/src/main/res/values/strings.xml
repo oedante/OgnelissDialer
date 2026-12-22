@@ -559,7 +559,16 @@
     <string name="permissions_open">Open</string>
     <string name="incoming_access_text">Lock screen display and background pop-ups</string>
     <string name="incoming_blocked_banner">The phone did not show the call screen</string>
-    <string name="incoming_blocked_action">Allow</string>
+    <string name="incoming_blocked_action">Open</string>
+    <!-- 2.11.12: что включить — второй строкой полосы (IncomingCallAccess.fix) -->
+    <string name="incoming_blocked_not_permissions">The app’s permissions are not the issue: the phone’s system blocked the call window.</string>
+    <string name="incoming_blocked_fix_full_screen">Allow “Full-screen notifications”: without them an incoming call on the lock screen shows only as a banner.</string>
+    <string name="incoming_blocked_fix_miui">In “Other permissions” turn on “Show on Lock screen” and “Display pop-up windows while running in the background”.</string>
+    <string name="incoming_blocked_fix_vivo">Turn on “Background pop-ups” and “Display on lock screen”.</string>
+    <string name="incoming_blocked_fix_overlay">Turn on “Display over other apps”.</string>
+    <string name="incoming_blocked_fix_app_launch">In “App launch” turn off “Manage automatically” for %1$s and keep “Auto-launch”, “Secondary launch” and “Run in background” on.</string>
+    <string name="incoming_blocked_fix_autostart">Allow %1$s to auto-start and run in the background.</string>
+    <string name="incoming_blocked_fix_app_settings">Allow %1$s to run in the background without restrictions.</string>
     <string name="menu_my_contact">My contact</string>
     <string name="settings_own_number_text">Used to share your own card</string>
     <string name="blocked_by_rule">Blocked</string>

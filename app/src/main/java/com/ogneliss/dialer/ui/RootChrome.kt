@@ -118,9 +118,16 @@ internal fun rootTopStrips(
  * «Телефон не дал показать экран вызова» (1.8.1): тем же видом, что
  * приглашение стать телефоном по умолчанию, — с кнопкой на нужный экран
  * прошивки и крестиком.
+ *
+ * 2.11.12 (форум, Honor 20: «все разрешения даны»): второй строкой — что именно
+ * включить на этом телефоне и что разрешения приложения тут ни при чём
+ * (IncomingCallAccess.fix); кнопка — «Открыть», экран тот же, что назван.
  */
 @Composable
 private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    // Язык сменился — активность пересоздаётся, и текст собирается заново
+    val hint = remember(context) { com.ogneliss.dialer.util.IncomingCallAccess.fixText(context) }
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(
             Modifier
@@ -129,11 +136,17 @@ private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss:
                 .padding(start = Space.m, top = Space.s, bottom = Space.s),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
-            Text(
-                stringResource(R.string.incoming_blocked_banner),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.incoming_blocked_banner),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                )
+            }
             TextButton(onClick = onFix) { Text(stringResource(R.string.incoming_blocked_action)) }
             IconButton(onClick = onDismiss) {
                 Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))

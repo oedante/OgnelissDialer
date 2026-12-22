@@ -525,7 +525,16 @@
     <string name="permissions_open">Открыть</string>
     <string name="incoming_access_text">Показ на экране блокировки и окна в фоне</string>
     <string name="incoming_blocked_banner">Телефон не дал показать экран вызова</string>
-    <string name="incoming_blocked_action">Разрешить</string>
+    <string name="incoming_blocked_action">Открыть</string>
+    <!-- 2.11.12: что включить — второй строкой полосы (IncomingCallAccess.fix) -->
+    <string name="incoming_blocked_not_permissions">Разрешения приложения тут ни при чём — окно вызова запретила прошивка телефона.</string>
+    <string name="incoming_blocked_fix_full_screen">Разрешите «Полноэкранные уведомления»: без них входящий на заблокированном экране виден только плашкой.</string>
+    <string name="incoming_blocked_fix_miui">В «Других разрешениях» включите «Экран блокировки» и «Всплывающие окна, когда приложение работает в фоне».</string>
+    <string name="incoming_blocked_fix_vivo">Включите «Всплывающие окна в фоне» и «Показ на экране блокировки».</string>
+    <string name="incoming_blocked_fix_overlay">Включите «Поверх других приложений».</string>
+    <string name="incoming_blocked_fix_app_launch">В «Запуске приложений» выключите для %1$s «Управлять автоматически» и оставьте включёнными «Автозапуск», «Косвенный запуск» и «Работа в фоне».</string>
+    <string name="incoming_blocked_fix_autostart">Разрешите %1$s автозапуск и работу в фоне.</string>
+    <string name="incoming_blocked_fix_app_settings">Разрешите %1$s работу в фоне без ограничений.</string>
     <string name="menu_my_contact">Мой контакт</string>
     <string name="settings_own_number_text">Нужен, чтобы делиться своей карточкой</string>
     <string name="blocked_by_rule">Заблокирован</string>

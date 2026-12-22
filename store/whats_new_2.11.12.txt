@@ -1,0 +1,81 @@
+<ru-RU>
+• Если телефон не дал показать экран входящего, полоса в приложении теперь объясняет, что включить на этом телефоне, и открывает нужный экран. На Huawei и Honor — «Запуск приложений».
+</ru-RU>
+<ar>
+• إذا منع الهاتف عرض شاشة المكالمة الواردة، يوضح الشريط في التطبيق الآن ما يجب تفعيله على هذا الهاتف ويفتح الشاشة المطلوبة. على Huawei وHonor — «تشغيل التطبيقات».
+</ar>
+<cs-CZ>
+• Pokud telefon nedovolil zobrazit obrazovku příchozího hovoru, lišta v aplikaci nyní vysvětlí, co na tomto telefonu zapnout, a otevře správnou obrazovku. Na Huawei a Honor – „Spouštění aplikací“.
+</cs-CZ>
+<da-DK>
+• Hvis telefonen ikke lod skærmen for indgående opkald blive vist, forklarer bjælken i appen nu, hvad der skal slås til på denne telefon, og åbner den rette skærm. På Huawei og Honor – "Appstart".
+</da-DK>
+<de-DE>
+• Hat das Telefon den Bildschirm für eingehende Anrufe nicht angezeigt, erklärt die Leiste in der App jetzt, was auf diesem Telefon einzuschalten ist, und öffnet den richtigen Bildschirm. Bei Huawei und Honor – „App-Start“.
+</de-DE>
+<en-US>
+• If the phone did not let the incoming call screen show, the bar in the app now explains what to turn on for this phone and opens the right screen. On Huawei and Honor, that is "App launch".
+</en-US>
+<es-ES>
+• Si el teléfono no dejó mostrar la pantalla de llamada entrante, la barra de la app ahora explica qué activar en este teléfono y abre la pantalla correcta. En Huawei y Honor, «Inicio de aplicaciones».
+</es-ES>
+<fi-FI>
+• Jos puhelin ei antanut näyttää saapuvan puhelun näyttöä, sovelluksen palkki kertoo nyt, mitä tässä puhelimessa pitää ottaa käyttöön, ja avaa oikean näytön. Huaweissa ja Honorissa – ”Sovellusten käynnistys”.
+</fi-FI>
+<fr-FR>
+• Si le téléphone n’a pas laissé s’afficher l’écran d’appel entrant, le bandeau de l’application explique désormais quoi activer sur ce téléphone et ouvre le bon écran. Sur Huawei et Honor : « Lancement d’applications ».
+</fr-FR>
+<hi-IN>
+• अगर फ़ोन ने इनकमिंग कॉल स्क्रीन नहीं दिखाने दी, तो ऐप की पट्टी अब बताती है कि इस फ़ोन पर क्या चालू करना है और सही स्क्रीन खोलती है। Huawei और Honor पर — "ऐप लॉन्च"।
+</hi-IN>
+<hu-HU>
+• Ha a telefon nem engedte megjelenni a bejövő hívás képernyőjét, az alkalmazás sávja most elmondja, mit kell bekapcsolni ezen a telefonon, és megnyitja a megfelelő képernyőt. Huawei és Honor esetén: „Alkalmazásindítás”.
+</hu-HU>
+<id>
+• Jika ponsel tidak mengizinkan layar panggilan masuk tampil, bilah di aplikasi kini menjelaskan apa yang perlu diaktifkan di ponsel ini dan membuka layar yang tepat. Di Huawei dan Honor — "Peluncuran aplikasi".
+</id>
+<it-IT>
+• Se il telefono non ha lasciato apparire la schermata della chiamata in arrivo, la barra nell’app ora spiega cosa attivare su questo telefono e apre la schermata giusta. Su Huawei e Honor: «Avvio app».
+</it-IT>
+<iw-IL>
+• אם הטלפון לא אפשר להציג את מסך השיחה הנכנסת, הפס באפליקציה מסביר עכשיו מה להפעיל בטלפון הזה ופותח את המסך הנכון. ב-Huawei וב-Honor – "הפעלת אפליקציות".
+</iw-IL>
+<ja-JP>
+• 着信画面が表示されなかった場合、アプリのバーがこの端末で何をオンにすればよいかを説明し、該当する画面を開きます。Huawei と Honor では「アプリ起動」です。
+</ja-JP>
+<ko-KR>
+• 휴대폰이 수신 전화 화면을 표시하지 못하게 한 경우, 앱의 표시줄이 이제 이 휴대폰에서 무엇을 켜야 하는지 알려 주고 해당 화면을 엽니다. Huawei와 Honor에서는 "앱 실행"입니다.
+</ko-KR>
+<nl-NL>
+• Liet de telefoon het scherm voor inkomende oproepen niet zien, dan legt de balk in de app nu uit wat je op deze telefoon moet inschakelen en opent het juiste scherm. Op Huawei en Honor: "App starten".
+</nl-NL>
+<no-NO>
+• Hvis telefonen ikke lot skjermen for innkommende anrop vises, forklarer linjen i appen nå hva som må slås på for denne telefonen, og åpner riktig skjerm. På Huawei og Honor – «Appstart».
+</no-NO>
+<pl-PL>
+• Jeśli telefon nie pozwolił wyświetlić ekranu połączenia przychodzącego, pasek w aplikacji wyjaśnia teraz, co włączyć na tym telefonie, i otwiera właściwy ekran. Na Huawei i Honor – „Uruchamianie aplikacji”.
+</pl-PL>
+<pt-BR>
+• Se o telefone não deixou a tela de chamada recebida aparecer, a barra no app agora explica o que ativar neste telefone e abre a tela certa. Em Huawei e Honor, é "Inicialização de apps".
+</pt-BR>
+<ro>
+• Dacă telefonul nu a lăsat să apară ecranul apelului primit, bara din aplicație explică acum ce trebuie activat pe acest telefon și deschide ecranul potrivit. Pe Huawei și Honor – „Lansare aplicații”.
+</ro>
+<sk>
+• Ak telefón nedovolil zobraziť obrazovku prichádzajúceho hovoru, lišta v aplikácii teraz vysvetlí, čo na tomto telefóne zapnúť, a otvorí správnu obrazovku. Na Huawei a Honor – „Spúšťanie aplikácií“.
+</sk>
+<sv-SE>
+• Om telefonen inte lät skärmen för inkommande samtal visas förklarar fältet i appen nu vad som ska slås på i den här telefonen och öppnar rätt skärm. På Huawei och Honor – ”Appstart”.
+</sv-SE>
+<th>
+• หากโทรศัพท์ไม่ยอมให้แสดงหน้าจอสายเรียกเข้า แถบในแอปจะอธิบายว่าต้องเปิดอะไรในโทรศัพท์เครื่องนี้และเปิดหน้าจอที่ถูกต้องให้ สำหรับ Huawei และ Honor คือ "การเปิดแอป"
+</th>
+<tr-TR>
+• Telefon gelen arama ekranının gösterilmesine izin vermediyse uygulamadaki şerit artık bu telefonda neyin açılması gerektiğini açıklıyor ve doğru ekranı açıyor. Huawei ve Honor'da: "Uygulama başlatma".
+</tr-TR>
+<vi>
+• Nếu điện thoại không cho hiện màn hình cuộc gọi đến, thanh trong ứng dụng giờ sẽ giải thích cần bật gì trên điện thoại này và mở đúng màn hình. Trên Huawei và Honor — "Khởi chạy ứng dụng".
+</vi>
+<zh-CN>
+• 如果手机没有让来电界面显示，应用中的提示条现在会说明这台手机上需要开启什么，并打开对应的设置页面。华为和荣耀上为“应用启动管理”。
+</zh-CN>
