@@ -512,6 +512,17 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     }
 
     /**
+     * Цвета карт по слоту (2.11.10, SimFill): в карте только выбранные — AUTO не хранится,
+     * у такой карты прежняя палитра.
+     */
+    val simFills: Flow<Map<Int, SimFill>> = data.map { p ->
+        buildMap {
+            SimFill.from(p[PrefsKeys.SIM_FILL_1]).takeIf { it != SimFill.AUTO }?.let { put(0, it) }
+            SimFill.from(p[PrefsKeys.SIM_FILL_2]).takeIf { it != SimFill.AUTO }?.let { put(1, it) }
+        }
+    }.distinctUntilChanged()
+
+    /**
      * Автодозвон (1.8.0). По умолчанию — «Предлагать»: экран после «занято»
      * спрашивает, а без согласия ничего не набирается. Разбор — RedialPolicy.
      */
@@ -768,6 +779,13 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         when (slotIndex) {
             0 -> it[PrefsKeys.SIM_LABEL_1] = label
             1 -> it[PrefsKeys.SIM_LABEL_2] = label
+        }
+    }
+
+    suspend fun setSimFill(slotIndex: Int, fill: SimFill) = edit("sim_fill_${slotIndex + 1}", fill.name) {
+        when (slotIndex) {
+            0 -> it[PrefsKeys.SIM_FILL_1] = fill.name
+            1 -> it[PrefsKeys.SIM_FILL_2] = fill.name
         }
     }
 

@@ -99,6 +99,8 @@ data class SettingsState(
     /** По умолчанию все вызовы абонента одной карточкой — см. Prefs. */
     val groupingMode: GroupingMode = GroupingMode.BY_CONTACT,
     val simLabels: Map<Int, String> = emptyMap(),
+    /** Цвета карт по слоту (2.11.10): только выбранные, разбор у SimFill. */
+    val simFills: Map<Int, com.ogneliss.dialer.settings.SimFill> = emptyMap(),
     val swipeRight: SwipeAction = SwipeAction.CALL,
     val swipeLeft: SwipeAction = SwipeAction.SMS,
     val sortOrder: SortOrder = SortOrder.RELEVANCE,

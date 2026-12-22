@@ -320,6 +320,8 @@ fun RootScreen(
     }
     CompositionLocalProvider(
         LocalAppearance provides appearance,
+        // 2.11.10: свои цвета SIM-карт — пометки и кнопки вызова и SMS (SimColors)
+        com.ogneliss.dialer.ui.theme.LocalSimFills provides settings.simFills,
         com.ogneliss.dialer.ui.components.LocalCallAgeNow provides callAgeNow,
         com.ogneliss.dialer.ui.components.LocalAvatarPictures provides avatarPictures,
         com.ogneliss.dialer.ui.components.LocalPanelSlots provides panelSlots,

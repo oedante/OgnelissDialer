@@ -1771,14 +1771,27 @@ private fun ComposeBar(
                 } else {
                     HandOffButton(enabled = state.dialable, onClick = onHandOff, modifier = Modifier.weight(1f))
                 }
+                /*
+                 * 2.11.10: свой цвет карты (SimFill) — заливкой кнопок: «Отправить» — карты,
+                 * с которой уйдёт SMS; трубка — выбранной явно или единственной (как
+                 * ConversationViewModel.callSlot). Цвет не выбран — прежние зелёная и цвета
+                 * оформления.
+                 */
+                val smsSlot = state.sims.firstOrNull { it.subscriptionId == state.subId }?.slotIndex
+                    ?: state.sims.singleOrNull()?.slotIndex
+                val callSlot = if (state.simChosen) smsSlot else state.sims.singleOrNull()?.slotIndex
                 Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
                     if (!classic && state.dialable && !hasContent) {
-                        CallActionButton(sims = state.sims, onCall = onCall, onCallWithSim = onCallWithSim)
+                        CallActionButton(
+                            sims = state.sims, onCall = onCall, onCallWithSim = onCallWithSim,
+                            fill = callSlot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
+                        )
                     } else if (smsMode) {
                         SendActionButton(
                             enabled = canSendNow,
                             onSend = onSend,
-                            onSendLater = if (state.images.isEmpty()) onSendLater else null
+                            onSendLater = if (state.images.isEmpty()) onSendLater else null,
+                            fill = smsSlot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
                         )
                     }
                 }
@@ -2036,11 +2049,13 @@ private fun HandOffButton(enabled: Boolean, onClick: () -> Unit, modifier: Modif
 private fun CallActionButton(
     sims: List<com.ogneliss.dialer.data.SimSlot>,
     onCall: () -> Unit,
-    onCallWithSim: (com.ogneliss.dialer.data.SimSlot) -> Unit
+    onCallWithSim: (com.ogneliss.dialer.data.SimSlot) -> Unit,
+    /** Свой цвет карты звонка (2.11.10, SimColors.fill); null — зелёная. */
+    fill: Color? = null
 ) {
     var simMenu by remember { mutableStateOf(false) }
     val canCall = com.ogneliss.dialer.util.LocalCallAvailability.current.canCall
-    val container = if (canCall) com.ogneliss.dialer.ui.theme.CallGreen else MaterialTheme.colorScheme.surfaceContainerHighest
+    val container = if (canCall) fill ?: com.ogneliss.dialer.ui.theme.CallGreen else MaterialTheme.colorScheme.surfaceContainerHighest
     val content = if (canCall) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
     Box {
         Box(
@@ -2094,17 +2109,23 @@ private fun CallActionButton(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SendActionButton(enabled: Boolean, onSend: () -> Unit, onSendLater: (() -> Unit)?) {
+private fun SendActionButton(
+    enabled: Boolean,
+    onSend: () -> Unit,
+    onSendLater: (() -> Unit)?,
+    /** Свой цвет карты, с которой уйдёт SMS (2.11.10, SimColors.fill); null — цвет оформления. */
+    fill: Color? = null
+) {
     // 2.1.0: отправить нельзя (нет SIM, режим полёта) — кнопка серая
     val canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms
     val container = when {
         !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-        canSms -> MaterialTheme.colorScheme.primary
+        canSms -> fill ?: MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.surfaceContainerHighest
     }
     val content = when {
         !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        canSms -> MaterialTheme.colorScheme.onPrimary
+        canSms -> if (fill != null) Color.White else MaterialTheme.colorScheme.onPrimary
         else -> MaterialTheme.colorScheme.outline
     }
     Box(

@@ -112,6 +112,8 @@ class SettingsStateSource @Inject constructor(
     ) { grouping, labels, carrier, style, sim ->
         Calls(grouping, labels, carrier, style, sim)
     }
+        // 2.11.10: цвета карт — шестой поток, отдельным .combine
+        .combine(prefs.simFills) { c, v -> c.copy(simFills = v) }
 
     /** Заметки: срок хранения и область очистки. */
     private val notes: Flow<Notes> = combine(
@@ -202,6 +204,7 @@ class SettingsStateSource @Inject constructor(
             groupingMode = c.groupingMode,
             outgoingSim = c.outgoingSim,
             simLabels = c.simLabels,
+            simFills = c.simFills,
             carrierInfo = c.carrierInfo,
             journalStyle = c.journalStyle,
 
@@ -272,7 +275,8 @@ class SettingsStateSource @Inject constructor(
         val simLabels: Map<Int, String>,
         val carrierInfo: CarrierInfoMode,
         val journalStyle: JournalStyle = JournalStyle.GROUPS,
-        val outgoingSim: OutgoingSim = OutgoingSim.ASK
+        val outgoingSim: OutgoingSim = OutgoingSim.ASK,
+        val simFills: Map<Int, SimFill> = emptyMap()
     )
 
     private data class Spam(

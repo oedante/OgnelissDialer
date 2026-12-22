@@ -109,6 +109,8 @@ class PrefsKeysTest {
         "RAIL_ITEMS" to "String:rail_items",
         "SCHEMA_VERSION" to "Int:schema_version",
         "SIM_CACHE" to "String:sim_cache",
+        "SIM_FILL_1" to "String:sim_fill_1",
+        "SIM_FILL_2" to "String:sim_fill_2",
         "SIM_LABEL_1" to "String:sim_label_1",
         "SIM_LABEL_2" to "String:sim_label_2",
         "SIM_RULES" to "String:sim_rules",

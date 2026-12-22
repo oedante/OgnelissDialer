@@ -223,6 +223,8 @@ class SettingsCommands @Inject constructor(
     suspend fun setSimLabel(slotIndex: Int, label: String) =
         prefs.setSimLabel(slotIndex, label.trim())
 
+    suspend fun setSimFill(slotIndex: Int, fill: SimFill) = prefs.setSimFill(slotIndex, fill)
+
     suspend fun resetAll() = prefs.resetAll()
 
     /** Размер шрифта (2.2.1): множитель 0,8…1,6. */

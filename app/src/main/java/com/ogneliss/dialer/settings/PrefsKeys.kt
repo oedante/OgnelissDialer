@@ -155,6 +155,9 @@ internal object PrefsKeys {
     /** Пользовательские имена слотов: "Рабочая", "Личная". */
     val SIM_LABEL_1 = stringPreferencesKey("sim_label_1")
     val SIM_LABEL_2 = stringPreferencesKey("sim_label_2")
+    /** Цвет карты по слоту (2.11.10): SimFill, разбор там же. */
+    val SIM_FILL_1 = stringPreferencesKey("sim_fill_1")
+    val SIM_FILL_2 = stringPreferencesKey("sim_fill_2")
     /** Автодозвон (1.8.0): выключен, предлагать, сразу — разбор в RedialPolicy. */
     val AUTO_REDIAL = stringPreferencesKey("auto_redial")
     /** Сколько раз и как часто (1.8.0): готовые сочетания RedialPace. */

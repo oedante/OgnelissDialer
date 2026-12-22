@@ -68,24 +68,35 @@ fun CallButtons(
      * нажимается: экстренный номер наберётся и так (разбор в CallAvailability).
      */
     val canCall = com.ogneliss.dialer.util.LocalCallAvailability.current.canCall
-    val callColors = if (!canCall) IconButtonDefaults.filledIconButtonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        disabledContentColor = MaterialTheme.colorScheme.outline
-    ) else IconButtonDefaults.filledIconButtonColors(
-        containerColor = CallGreen,
-        contentColor = Color.White,
-        /*
-         * Номер не набран (1.3.6, 07.10.2026, автор: клавиатура «из другого
-         * приложения»). Было: системный серый «недоступно» — такого серого
-         * больше нигде нет. Стало: тоновая зелёная — светлый фон (16%)
-         * и зелёный значок: видно, что это кнопка вызова, просто
-         * пока не активна. Белый значок на бледно-зелёном не читался бы.
-         */
-        disabledContainerColor = CallGreen.copy(alpha = 0.16f),
-        disabledContentColor = CallGreen.copy(alpha = 0.75f)
-    )
+    /*
+     * 2.11.10: у карты свой цвет (SimFill, «Названия и цвета SIM-карт») — её кнопка
+     * залита им, а не зелёным: две кнопки различаются с первого взгляда, не только
+     * подписью. Одна кнопка на одну карту — её цветом; одна кнопка на две карты
+     * (система спросит или выберет сама) — зелёная: карта заранее не известна.
+     */
+    @Composable
+    fun callColors(fill: Color?): IconButtonColors {
+        val tone = fill ?: CallGreen
+        return if (!canCall) IconButtonDefaults.filledIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            disabledContentColor = MaterialTheme.colorScheme.outline
+        ) else IconButtonDefaults.filledIconButtonColors(
+            containerColor = tone,
+            contentColor = Color.White,
+            /*
+             * Номер не набран (1.3.6, 07.10.2026, автор: клавиатура «из другого
+             * приложения»). Было: системный серый «недоступно» — такого серого
+             * больше нигде нет. Стало: тоновая зелёная — светлый фон (16%)
+             * и зелёный значок: видно, что это кнопка вызова, просто
+             * пока не активна. Белый значок на бледно-зелёном не читался бы.
+             * 2.11.10: со своим цветом карты — тем же приёмом в её цвете.
+             */
+            disabledContainerColor = tone.copy(alpha = 0.16f),
+            disabledContentColor = tone.copy(alpha = 0.75f)
+        )
+    }
 
     /*
      * ПРЯМОУГОЛЬНЫЕ КНОПКИ С ПОДПИСЬЮ ВНУТРИ (2.8.9, автор по снимку клавиатуры:
@@ -109,7 +120,7 @@ fun CallButtons(
             val label = stringResource(R.string.action_call)
             CallButton(
                 enabled = enabled,
-                colors = callColors,
+                colors = callColors(sims.singleOrNull()?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it.slotIndex) }),
                 description = label,
                 title = label,
                 subtitle = null,
@@ -124,7 +135,7 @@ fun CallButtons(
                 val named = sim.label.isNotBlank() && sim.label != slot
                 CallButton(
                     enabled = enabled,
-                    colors = callColors,
+                    colors = callColors(com.ogneliss.dialer.ui.theme.SimColors.fill(sim.slotIndex)),
                     description = label,
                     title = slot,
                     subtitle = sim.label.takeIf { named },

@@ -240,6 +240,8 @@ class InCallActivity : ComponentActivity() {
             // Тема, акцент, скругление, шрифт (1.8.4–1.9.0)
             val themeLook by prefs.themeLook.collectAsStateWithLifecycle(start.themeLook)
             val fontScale by prefs.fontScale.collectAsStateWithLifecycle(initialValue = start.fontScale)
+            // 2.11.10: свои цвета SIM — пометка карты у звонящего (SimColors)
+            val simFills by prefs.simFills.collectAsStateWithLifecycle(initialValue = emptyMap())
             OgnelissDialerTheme(themeMode = theme, dynamicColor = dynamic, uiScale = uiScale, fontScale = fontScale, look = themeLook) {
                 // Раскладка окна: телефон, лёжа, раскладушка, планшет.
                 // Разбор — в ui/adaptive/WindowLayout.kt
@@ -248,6 +250,7 @@ class InCallActivity : ComponentActivity() {
                     com.ogneliss.dialer.ui.theme.LocalAppearance provides
                         com.ogneliss.dialer.ui.theme.Appearance(buttonLabels = buttonLabels),
                     com.ogneliss.dialer.ui.components.LocalAvatarPictures provides avatarPictures,
+                    com.ogneliss.dialer.ui.theme.LocalSimFills provides simFills,
                     LocalAmbientStyle provides ambientStyle,
                     // 2.9.7: подписи состояния по настройке и свой фон, готовый к первому кадру
                     LocalCallStatusLabels provides statusLabels,
