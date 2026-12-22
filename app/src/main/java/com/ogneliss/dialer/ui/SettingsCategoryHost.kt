@@ -113,6 +113,10 @@ internal fun SettingsCategoryHost(
     val backupImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { vm.importBackup(uri) }
     }
+    // Импорт контактов из .vcf (2.11.11): выбранный файл — на экран импорта
+    val contactsImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) nav.navigate(com.ogneliss.dialer.ui.navigation.contactImportRoute(uri))
+    }
 
     SettingsCategoryScreen(
         category = category,
@@ -132,6 +136,8 @@ internal fun SettingsCategoryHost(
                 runCatching { backupExportLauncher.launch(vm.suggestedBackupFileName()) }
             } else if (key == "backup_import") {
                 runCatching { backupImportLauncher.launch(arrayOf("application/json", "*/*")) }
+            } else if (key == "contacts_import") {
+                runCatching { contactsImportLauncher.launch(com.ogneliss.dialer.ui.navigation.VCARD_PICK_TYPES) }
             } else runSettingAction(key, context, nav, vm, onOwnNumber) { build, fileName ->
                 pendingText = build
                 saveLauncher.launch(fileName)
@@ -166,9 +172,9 @@ private fun runSettingAction(
         "block_list" -> nav.navigate("blocklists")
         "spam_overview" -> nav.navigate("spam")
         "speed_dial" -> nav.navigate("speeddial")
-        "backup_export", "backup_import" -> {
-            // Окно выбора файла — у раздела настроек (2.9.29); сюда ключ не доходит:
-            // он в ACTIONS_OF_SETTINGS_SCREEN
+        "backup_export", "backup_import", "contacts_import" -> {
+            // Окно выбора файла — у раздела настроек (2.9.29; импорт .vcf — 2.11.11);
+            // сюда ключ не доходит: он в ACTIONS_OF_SETTINGS_SCREEN
         }
 
         "calllog_export" -> saveToFile?.invoke({ vm.buildCallLogCsv() }, vm.callLogCsvFileName())
@@ -314,7 +320,8 @@ private fun runSettingAction(
  * открывает раздел и подсвечивает пункт, а не выполняет действие.
  */
 private val ACTIONS_OF_SETTINGS_SCREEN = setOf(
-    "sim_labels", "calllog_export", "log_save", "sms_backup", "sms_restore", "backup_export", "backup_import"
+    "sim_labels", "calllog_export", "log_save", "sms_backup", "sms_restore", "backup_export", "backup_import",
+    "contacts_import"
 )
 
 

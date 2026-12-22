@@ -191,7 +191,9 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             // Полный список закреплённых — экран «Закреплённые» (2.1.0)
             onOpenPinned = { nav.navigate("pinned") },
             // «В группу SMS» → «Новая группа» (2.10.5)
-            onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
+            onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) },
+            // «Импорт из файла» в меню (2.11.11): выбранный файл — на экран импорта
+            onImportContacts = { uri -> nav.navigate(contactImportRoute(uri)) }
         )
         }
     }
@@ -229,6 +231,32 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                 vm.contactSaved()
                 nav.popBackStack()
             }
+        )
+    }
+
+    /*
+     * Импорт контактов из файла .vcf (2.11.11, форум): файл из проводника, «Поделиться»,
+     * меню «Контактов» и «Настройки → Данные». Одна визитка — сразу редактор вместо
+     * этого экрана; несколько — список с отметками (ContactImportScreen).
+     */
+    composable(
+        CONTACT_IMPORT_ROUTE,
+        arguments = listOf(
+            navArgument(com.ogneliss.dialer.ui.contactimport.ARG_IMPORT_URI) { defaultValue = ""; type = NavType.StringType }
+        )
+    ) {
+        com.ogneliss.dialer.ui.contactimport.ContactImportScreen(
+            onClose = { nav.popBackStack() },
+            onOpenEditor = { number, name ->
+                nav.navigate(contactEditRoute(number = number, name = name)) {
+                    popUpTo(CONTACT_IMPORT_ROUTE) { inclusive = true }
+                }
+            },
+            onOpenContacts = {
+                nav.popBackStack()
+                openSection(MainSection.CONTACTS)
+            },
+            onImported = { vm.contactSaved() }
         )
     }
 

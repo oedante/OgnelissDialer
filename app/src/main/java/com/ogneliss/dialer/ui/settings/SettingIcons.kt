@@ -143,6 +143,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     // Обслуживание
     "backup_export" -> OgnelissIcons.Save
     "backup_import" -> OgnelissIcons.Restore
+    "contacts_import" -> OgnelissIcons.Contacts
     "calllog_export" -> OgnelissIcons.FileDownload
     "file_logging" -> OgnelissIcons.Code
     "log_save" -> OgnelissIcons.FileDownload

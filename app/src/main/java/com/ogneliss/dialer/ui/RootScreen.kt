@@ -118,6 +118,10 @@ fun RootScreen(
     openConversation: ConversationRequest? = null,
     /** Открыть раздел (2.1.0): касание по значку «SMS» или «Контакты» на главном экране. */
     openSectionRoute: String? = null,
+    /** Файл .vcf из проводника или «Поделиться» (2.11.11) — экран импорта; null — нет. */
+    importContacts: android.net.Uri? = null,
+    /** Экран импорта открыт — намерение больше не нужно. */
+    onImportContactsHandled: () -> Unit = {},
     /**
      * Навигация (2.9.16, техдолг, этап 3): приложение не передаёт — своя, как была.
      * Передаёт тест RootScreenGalleryTest: обходит все маршруты настоящего NavHost
@@ -253,6 +257,14 @@ fun RootScreen(
         nav, vm, sections, openBlockLists, openSectionRoute, prefillToken, openCardForNumber, openConversation,
         prefilledNumber = prefilledNumber, openDialpad = openDialpad
     )
+
+    // Файл .vcf извне (2.11.11): экран импорта поверх того, что открыто; «Назад» — туда же
+    LaunchedEffect(importContacts) {
+        importContacts?.let { uri ->
+            nav.navigate(com.ogneliss.dialer.ui.navigation.contactImportRoute(uri))
+            onImportContactsHandled()
+        }
+    }
 
     // Окно после звонка — поверх любого экрана (PostCallHost)
     PostCallHost(vm, prefillToken, prefilledNumber, openConversation, openCardForNumber)

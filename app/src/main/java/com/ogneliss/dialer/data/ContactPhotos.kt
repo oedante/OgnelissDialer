@@ -84,6 +84,43 @@ object ContactPhotos {
         }
     }
 
+    /**
+     * ФОТО ИЗ ВИЗИТКИ (2.11.11, импорт .vcf): байты снимка как в файле (JPEG, PNG,
+     * миниатюра 96 пикселей или снимок камеры) → квадрат по центру, JPEG не больше
+     * [OUTPUT_SIDE]; маленькое не растягивается. null — это не снимок.
+     */
+    fun fromBytes(bytes: ByteArray): ByteArray? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+        var sample = 1
+        while (min(bounds.outWidth, bounds.outHeight) / (sample * 2) >= OUTPUT_SIDE) sample *= 2
+        val decoded = BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }
+        ) ?: return@runCatching null
+        val degrees = when (
+            ExifInterface(bytes.inputStream()).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        ) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+        val side = min(decoded.width, decoded.height)
+        val out = min(side, OUTPUT_SIDE)
+        val matrix = Matrix().apply {
+            if (out != side) postScale(out.toFloat() / side, out.toFloat() / side)
+            if (degrees != 0f) postRotate(degrees)
+        }
+        val square = Bitmap.createBitmap(
+            decoded, (decoded.width - side) / 2, (decoded.height - side) / 2, side, side, matrix, true
+        )
+        jpeg(square).also {
+            if (square !== decoded) square.recycle()
+            decoded.recycle()
+        }
+    }.getOrNull()
+
     /** Уменьшенная копия JPEG — для запасного пути записи (строка Photo). */
     fun downscale(jpeg: ByteArray, side: Int): ByteArray? = runCatching {
         val bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: return@runCatching null

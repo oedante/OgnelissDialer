@@ -165,6 +165,9 @@
     <string name="settings_backup_export_text">Заметки, метки, списки и быстрый набор — в файл</string>
     <string name="settings_backup_import">Импорт из файла</string>
     <string name="settings_backup_import_text">Добавляет данные из копии. Существующие записи сохраняются.</string>
+    <string name="settings_contacts_import">Импорт контактов из файла</string>
+    <string name="settings_contacts_import_text">Контакты из файла .vcf — в адресную книгу телефона</string>
+    <string name="keywords_contacts_import">vcf vcard импорт восстановить копия резервная контакты адресная книга файл визитка</string>
     <string name="settings_block_hidden">Блокировать скрытые номера</string>
     <string name="settings_block_list">Чёрный список</string>
     <string name="settings_block_tagged">Блокировать номера с меткой «спам»</string>
@@ -787,6 +790,22 @@
     <string name="contact_edit_account_title">Где сохранить контакт</string>
     <string name="contact_edit_account_google">Google · %1$s</string>
     <string name="contact_account_device">Телефон</string>
+    <!-- 2.11.11: импорт контактов из файла .vcf (ContactImportScreen) -->
+    <string name="contact_import_title">Импорт контактов</string>
+    <string name="contact_import_open_with">Импорт в контакты</string>
+    <string name="contact_import_reading">Читаю файл…</string>
+    <string name="contact_import_unreadable">Не удалось прочитать файл. Откройте его ещё раз.</string>
+    <string name="contact_import_empty">В файле нет контактов</string>
+    <string name="contact_import_count">Контактов в файле: %1$d</string>
+    <string name="contact_import_select_all">Отметить все</string>
+    <string name="contact_import_select_none">Снять все</string>
+    <string name="contact_import_duplicate">Уже есть в контактах</string>
+    <string name="contact_import_start">Импортировать (%1$d)</string>
+    <string name="contact_import_progress">Импорт: %1$d из %2$d</string>
+    <string name="contact_import_done">Добавлено контактов: %1$d</string>
+    <string name="contact_import_open_contacts">Открыть контакты</string>
+    <string name="contact_import_permission_text">Без доступа к контактам импорт невозможен.</string>
+    <string name="contact_import_permission_button">Открыть настройки приложения</string>
     <string name="contact_edit_photo_pick">Добавить фото</string>
     <string name="contact_edit_photo_change">Сменить фото</string>
     <string name="contact_edit_photo_remove">Удалить фото</string>
@@ -1016,6 +1035,7 @@
     <string name="settings_incoming_banner_text">Вызов плашкой сверху, пока телефоном пользуются</string>
     <string name="keywords_incoming_banner">всплывающее компактное маленькое окно плашка сверху уведомление весь экран входящий</string>
     <string name="menu_pin_home">На главный экран</string>
+    <string name="menu_import_contacts">Импорт из файла</string>
     <string name="menu_section_icons">Значки «SMS» и «Контакты»</string>
     <string name="widget_sms_description">Значок SMS с числом непрочитанных</string>
     <string name="widget_contacts_description">Открывает «Контакты» в Ogneliss Dialer</string>

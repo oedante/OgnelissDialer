@@ -211,6 +211,9 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
         currentIntent = intent
         // ?: — раздел запуска (выше) мог быть уже выбран: не затирать его пустым
         sectionRoute = sectionRouteOf(intent) ?: sectionRoute
+        // Файл визиток (2.11.11) — только при первом создании: поворот экрана
+        // пересоздаёт активность с тем же намерением, и импорт открылся бы второй раз
+        if (savedInstanceState == null) contactImportUri = contactImportUriOf(intent)
 
         /*
          * ЧТЕНИЕ СОГЛАСИЯ И РАЗДЕЛА ЗАПУСКА — ПОСЛЕ super.onCreate (2.7.3).
@@ -433,7 +436,10 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
                         openConversation = com.ogneliss.dialer.ui.conversation.ConversationRequest.from(currentIntent),
                         // Значок раздела на главном экране (2.1.0, widget/SectionWidgets);
                         // 2.6.0 — и значок приложения при отдельных значках разделов
-                        openSectionRoute = sectionRoute
+                        openSectionRoute = sectionRoute,
+                        // Файл .vcf из проводника или «Поделиться» (2.11.11)
+                        importContacts = contactImportUri,
+                        onImportContactsHandled = { contactImportUri = null }
                     )
                         // Чего не выдала роль — одним системным окном, без своих страниц (2.1.0)
                         com.ogneliss.dialer.ui.screens.MissingPermissionsRequest(isDefaultDialer = isDefault)
@@ -524,8 +530,20 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
         setIntent(intent)
         currentIntent = intent
         sectionRoute = sectionRouteOf(intent)
+        contactImportUri = contactImportUriOf(intent)
         intentToken++
     }
+
+    /**
+     * Файл визиток из проводника или «Поделиться» (2.11.11) — экран импорта; null — нет.
+     * Сбрасывается, когда экран открыт (onContactImportHandled), — иначе открылся бы снова.
+     */
+    private var contactImportUri by mutableStateOf<android.net.Uri?>(null)
+
+    private fun contactImportUriOf(intent: Intent?): android.net.Uri? =
+        com.ogneliss.dialer.ui.contactimport.ContactImportRequest.uriOf(intent) { uri ->
+            contentResolver.getType(uri)
+        }
 
     /** Какой раздел открыть по намерению; null — остаться, где был. */
     private var sectionRoute by mutableStateOf<String?>(null)
