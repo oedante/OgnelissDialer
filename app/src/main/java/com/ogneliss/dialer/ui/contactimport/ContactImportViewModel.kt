@@ -2,6 +2,7 @@ package com.ogneliss.dialer.ui.contactimport
 
 import android.content.Context
 import android.net.Uri
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,6 +51,11 @@ class ContactImportViewModel @Inject constructor(
 
     enum class Phase { LOADING, UNREADABLE, EMPTY, READY, IMPORTING, DONE, NO_PERMISSION }
 
+    /**
+     * Состояние экрана. @Immutable: списки и множества здесь не меняются — каждое изменение
+     * копирует состояние (copy), — и Compose может пропускать перерисовку строк и частей экрана.
+     */
+    @Immutable
     data class UiState(
         val phase: Phase = Phase.LOADING,
         val fileName: String? = null,

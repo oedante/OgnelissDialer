@@ -165,7 +165,7 @@ class ContactEditViewModel @Inject constructor(
             original = draft,
             accounts = accounts,
             account = accounts.firstOrNull { it.key == remembered } ?: accounts.firstOrNull(),
-            // Фото визитки из файла — уже квадратом 720 (ContactImportRepository.photoOf)
+            // Фото визитки из файла — уже квадратом 720 (ContactImportRepository.read → ContactPhotos.fromBytes)
             newPhoto = offer?.photo
         )
     }

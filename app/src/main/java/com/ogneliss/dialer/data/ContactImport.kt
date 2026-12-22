@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.OpenableColumns
+import androidx.compose.runtime.Immutable
 import com.ogneliss.dialer.di.IoDispatcher
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.sms.VCard
@@ -47,7 +48,8 @@ class ContactImportRepository @Inject constructor(
     private val edit: ContactEditRepository
 ) {
 
-    /** Визитка файла: [index] — её место в файле (номер блока, VCardFile.blocks). */
+    /** Визитка файла: [index] — её место в файле (номер блока, VCardFile.blocks). Строка списка экрана. */
+    @Immutable
     data class Entry(val index: Int, val card: VCard, val duplicate: Boolean = false)
 
     class Preview(
