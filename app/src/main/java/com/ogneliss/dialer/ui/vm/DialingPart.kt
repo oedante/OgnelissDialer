@@ -222,6 +222,21 @@ class DialingPart @Inject constructor(
                 ?: -1
         }
         actions.placeCall(number, slot)
+        clearDialedQuery()
+    }
+
+    /*
+     * НАБОР ОЧИЩАЕТСЯ ПОСЛЕ ЛЮБОГО ЗВОНКА, НЕ ТОЛЬКО С КНОПКИ КЛАВИАТУРЫ (2.11.10,
+     * форум: «очищать "наборник" после того как я через T9 нашёл контакт и позвонил»).
+     * Кнопка вызова клавиатуры поле очищала (callFromDialpad), а касание найденного
+     * контакта, свайп «Позвонить» и звонок из его карточки — нет. Человек закрывает
+     * приложение жестом «назад» — с Android 12 экран при этом не закрывается, а уходит
+     * в фон, — и при следующем заходе в наборе висели прошлые цифры, а журнал был
+     * отфильтрован по ним. Теперь звонок, ушедший при набранном запросе, очищает его,
+     * откуда бы он ни ушёл.
+     */
+    private fun clearDialedQuery() {
+        if (state.value.query.isNotEmpty()) search.onQueryChange("")
     }
 
     /**
@@ -315,7 +330,10 @@ class DialingPart @Inject constructor(
     override fun handleSwipe(action: SwipeAction, group: CallLogGroup) = viewModelScope.launch {
         when (action) {
             // 2.11.7: основной номер контакта, если включено (journalCallNumber)
-            SwipeAction.CALL -> actions.placeCall(journalCallNumber(group))
+            SwipeAction.CALL -> {
+                actions.placeCall(journalCallNumber(group))
+                clearDialedQuery()
+            }
             /*
              * «Позвонить с SIM N» (2.9.8, форум, Bublikov34): карта — в самом действии,
              * без вопроса. Слот пуст (одна карта, вторую вынули) — звонок по общим
