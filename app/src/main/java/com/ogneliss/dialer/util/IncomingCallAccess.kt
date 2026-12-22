@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import com.ogneliss.dialer.R
 import com.ogneliss.dialer.log.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -179,6 +180,28 @@ object IncomingCallAccess {
         AutoStart.huaweiFamily -> Fix.APP_LAUNCH
         AutoStart.isSupported() -> Fix.AUTOSTART
         else -> Fix.APP_SETTINGS
+    }
+
+    /**
+     * Вторая строка полосы: что включить. Не полноэкранные уведомления (это разрешение
+     * Android) — сначала «разрешения приложения тут ни при чём». Текст собирается здесь,
+     * а не в Compose: подстановка имени приложения в stringResource — лишние
+     * неустойчивые аргументы (проверка стабильности Compose).
+     */
+    fun fixText(context: Context): String {
+        val app = context.getString(R.string.app_label)
+        val fix = fix(context)
+        val step = when (fix) {
+            Fix.FULL_SCREEN -> context.getString(R.string.incoming_blocked_fix_full_screen)
+            Fix.MIUI -> context.getString(R.string.incoming_blocked_fix_miui)
+            Fix.VIVO -> context.getString(R.string.incoming_blocked_fix_vivo)
+            Fix.OVERLAY -> context.getString(R.string.incoming_blocked_fix_overlay)
+            Fix.APP_LAUNCH -> context.getString(R.string.incoming_blocked_fix_app_launch, app)
+            Fix.AUTOSTART -> context.getString(R.string.incoming_blocked_fix_autostart, app)
+            Fix.APP_SETTINGS -> context.getString(R.string.incoming_blocked_fix_app_settings, app)
+        }
+        return if (fix == Fix.FULL_SCREEN) step
+        else context.getString(R.string.incoming_blocked_not_permissions) + " " + step
     }
 
     /** Шаг мастера «Экран входящего вызова»: что разрешить. */

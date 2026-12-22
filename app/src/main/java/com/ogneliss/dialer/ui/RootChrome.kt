@@ -126,20 +126,8 @@ internal fun rootTopStrips(
 @Composable
 private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val fix = remember { com.ogneliss.dialer.util.IncomingCallAccess.fix(context) }
-    val app = stringResource(R.string.app_label)
-    val step = when (fix) {
-        com.ogneliss.dialer.util.IncomingCallAccess.Fix.FULL_SCREEN -> stringResource(R.string.incoming_blocked_fix_full_screen)
-        com.ogneliss.dialer.util.IncomingCallAccess.Fix.MIUI -> stringResource(R.string.incoming_blocked_fix_miui)
-        com.ogneliss.dialer.util.IncomingCallAccess.Fix.VIVO -> stringResource(R.string.incoming_blocked_fix_vivo)
-        com.ogneliss.dialer.util.IncomingCallAccess.Fix.OVERLAY -> stringResource(R.string.incoming_blocked_fix_overlay)
-        com.ogneliss.dialer.util.IncomingCallAccess.Fix.APP_LAUNCH -> stringResource(R.string.incoming_blocked_fix_app_launch, app)
-        com.ogneliss.dialer.util.IncomingCallAccess.Fix.AUTOSTART -> stringResource(R.string.incoming_blocked_fix_autostart, app)
-        com.ogneliss.dialer.util.IncomingCallAccess.Fix.APP_SETTINGS -> stringResource(R.string.incoming_blocked_fix_app_settings, app)
-    }
-    // Полноэкранные уведомления — разрешение Android, остальное — запреты прошивки
-    val hint = if (fix == com.ogneliss.dialer.util.IncomingCallAccess.Fix.FULL_SCREEN) step
-    else stringResource(R.string.incoming_blocked_not_permissions) + " " + step
+    // Язык сменился — активность пересоздаётся, и текст собирается заново
+    val hint = remember(context) { com.ogneliss.dialer.util.IncomingCallAccess.fixText(context) }
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(
             Modifier
