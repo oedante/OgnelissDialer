@@ -144,13 +144,18 @@ class ContactEditViewModel @Inject constructor(
         viewModelScope.launch { if (isNew) startNew(number, name) else startEdit(number) }
     }
 
+    /** Строки визитки, которых редактор не показывает (адрес, сайт), — в новый контакт (2.11.11). */
+    private var cardExtra: List<com.ogneliss.dialer.data.RowValue> = emptyList()
+
     private suspend fun startNew(number: String, name: String) {
-        // Визитка из SMS (2.11.2, «Сохранить» в пузыре): все её поля, а не только имя и номер
-        val card = com.ogneliss.dialer.sms.VCardHandoff.take(name)
-        val draft = card?.let(::draftOf) ?: ContactDraft(
+        // Визитка из SMS (2.11.2, «Сохранить» в пузыре) или файла .vcf (2.11.11): все её поля,
+        // фото и строки, которых редактор не показывает, — а не только имя и номер
+        val offer = com.ogneliss.dialer.sms.VCardHandoff.take(name)
+        val draft = offer?.let { com.ogneliss.dialer.data.VCardContact.draft(it.card, { nextKey++ }) } ?: ContactDraft(
             given = name.trim(),
             phones = listOf(EditableValue(nextKey++, number.trim(), ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE))
         )
+        cardExtra = offer?.let { com.ogneliss.dialer.data.VCardContact.extraRows(it.card) }.orEmpty()
         val accounts = repo.accounts()
         val remembered = prefs.contactAccount.first()
         _state.value = UiState(
@@ -159,44 +164,9 @@ class ContactEditViewModel @Inject constructor(
             // Пустой черновик — без вопроса «не сохранять?» при выходе
             original = draft,
             accounts = accounts,
-            account = accounts.firstOrNull { it.key == remembered } ?: accounts.firstOrNull()
-        )
-    }
-
-    /**
-     * Черновик из визитки (2.11.2): N — по частям, без N — FN целиком в имя; типы номеров
-     * и почты — ближайшие из книги Android. Без номеров — одна пустая строка, как у нового.
-     */
-    private fun draftOf(card: com.ogneliss.dialer.sms.VCard): ContactDraft {
-        val named = card.given.isNotBlank() || card.middle.isNotBlank() || card.family.isNotBlank()
-        val phoneType = { kind: com.ogneliss.dialer.sms.VCard.Kind ->
-            when (kind) {
-                com.ogneliss.dialer.sms.VCard.Kind.MOBILE -> ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
-                com.ogneliss.dialer.sms.VCard.Kind.HOME -> ContactsContract.CommonDataKinds.Phone.TYPE_HOME
-                com.ogneliss.dialer.sms.VCard.Kind.WORK -> ContactsContract.CommonDataKinds.Phone.TYPE_WORK
-                com.ogneliss.dialer.sms.VCard.Kind.FAX -> ContactsContract.CommonDataKinds.Phone.TYPE_FAX_WORK
-                com.ogneliss.dialer.sms.VCard.Kind.OTHER -> ContactsContract.CommonDataKinds.Phone.TYPE_OTHER
-            }
-        }
-        val emailType = { kind: com.ogneliss.dialer.sms.VCard.Kind ->
-            when (kind) {
-                com.ogneliss.dialer.sms.VCard.Kind.HOME -> ContactsContract.CommonDataKinds.Email.TYPE_HOME
-                com.ogneliss.dialer.sms.VCard.Kind.WORK -> ContactsContract.CommonDataKinds.Email.TYPE_WORK
-                else -> ContactsContract.CommonDataKinds.Email.TYPE_OTHER
-            }
-        }
-        val phones = card.phones.map { EditableValue(nextKey++, it.value, phoneType(it.kind)) }
-            .ifEmpty { listOf(EditableValue(nextKey++, "", ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)) }
-        return ContactDraft(
-            given = if (named) card.given else card.formattedName,
-            middle = if (named) card.middle else "",
-            family = if (named) card.family else "",
-            phones = phones,
-            emails = card.emails.map { EditableValue(nextKey++, it.value, emailType(it.kind)) },
-            company = card.company,
-            title = card.title,
-            birthday = card.birthday,
-            note = card.note
+            account = accounts.firstOrNull { it.key == remembered } ?: accounts.firstOrNull(),
+            // Фото визитки из файла — уже квадратом 720 (ContactImportRepository.read → ContactPhotos.fromBytes)
+            newPhoto = offer?.photo
         )
     }
 
@@ -295,7 +265,7 @@ class ContactEditViewModel @Inject constructor(
         viewModelScope.launch {
             val event = if (isNew) {
                 val account = s.account
-                val id = if (account != null) repo.saveNew(account, s.draft, photo) else null
+                val id = if (account != null) repo.saveNew(account, s.draft, photo, cardExtra) else null
                 if (account != null && id != null) {
                     prefs.setContactAccount(account.key)
                     Event.Saved(id)

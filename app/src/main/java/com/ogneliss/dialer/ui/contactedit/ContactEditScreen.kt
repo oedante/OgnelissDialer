@@ -313,27 +313,12 @@ fun ContactEditScreen(
     }
 
     if (accountSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { accountSheet = false },
-            containerColor = listSheetContainerColor(),
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ) {
-            ScaledSheetContent {
-                Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding)) {
-                    com.ogneliss.dialer.ui.components.SheetTitle(stringResource(R.string.contact_edit_account_title))
-                    ListSheetGroup {
-                        state.accounts.forEachIndexed { index, account ->
-                            SheetChoiceRow(
-                                selected = account.key == state.account?.key,
-                                label = accountLabel(account),
-                                onClick = { vm.chooseAccount(account); accountSheet = false }
-                            )
-                            if (index < state.accounts.lastIndex) SheetDivider()
-                        }
-                    }
-                }
-            }
-        }
+        ContactAccountSheet(
+            accounts = state.accounts,
+            selected = state.account,
+            onPick = { vm.chooseAccount(it); accountSheet = false },
+            onDismiss = { accountSheet = false }
+        )
     }
 
     typeSheet?.let { (key, isPhone) ->
@@ -437,8 +422,43 @@ private fun PhotoBlock(state: ContactEditViewModel.UiState, onPick: () -> Unit, 
  * автора 07.11.2026, без пояснений; значок (облако-контакты или телефон)
  * остался.
  */
+/**
+ * «Где сохранить контакт» — шторка выбора аккаунта. Общая с импортом .vcf (2.11.11,
+ * ContactImportScreen): туда же ложатся контакты из файла.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AccountGroup(account: ContactAccount?, onClick: () -> Unit) {
+internal fun ContactAccountSheet(
+    accounts: List<ContactAccount>,
+    selected: ContactAccount?,
+    onPick: (ContactAccount) -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = listSheetContainerColor(),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        ScaledSheetContent {
+            Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding)) {
+                com.ogneliss.dialer.ui.components.SheetTitle(stringResource(R.string.contact_edit_account_title))
+                ListSheetGroup {
+                    accounts.forEachIndexed { index, account ->
+                        SheetChoiceRow(
+                            selected = account.key == selected?.key,
+                            label = accountLabel(account),
+                            onClick = { onPick(account) }
+                        )
+                        if (index < accounts.lastIndex) SheetDivider()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun AccountGroup(account: ContactAccount?, onClick: () -> Unit) {
     SettingsGroup(title = stringResource(R.string.contact_edit_group_account)) {
         Row(
             Modifier
@@ -466,7 +486,7 @@ private fun AccountGroup(account: ContactAccount?, onClick: () -> Unit) {
 
 /** Google — с адресом аккаунта: у многих их два, рабочий и личный. */
 @Composable
-private fun accountLabel(account: ContactAccount): String = when (account.kind) {
+internal fun accountLabel(account: ContactAccount): String = when (account.kind) {
     ContactAccount.Kind.GOOGLE -> stringResource(R.string.contact_edit_account_google, account.label)
     else -> account.label
 }

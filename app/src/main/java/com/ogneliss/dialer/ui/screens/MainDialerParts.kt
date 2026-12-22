@@ -122,7 +122,12 @@ internal fun OverflowMenu(
      */
     onFilters: (() -> Unit)? = null,
     /** Сколько условий фильтра включено — число на кнопке; 0 — без числа (выбран «Все»). */
-    filtersCount: Int = 0
+    filtersCount: Int = 0,
+    /**
+     * «Импорт из файла» (2.11.11, меню «Контактов»): контакты из файла .vcf — строкой
+     * «Действий». Закрывает меню сам обработчик. null — строки нет.
+     */
+    onImportContacts: (() -> Unit)? = null
 ) {
     /*
      * Разделы справа (2.9.8, автор: «на панель перенесём из „Ещё“ инструменты»):
@@ -148,6 +153,7 @@ internal fun OverflowMenu(
     )
     val settingsLabel = stringResource(R.string.nav_settings)
     val helpLabel = stringResource(R.string.faq_title)
+    val importLabel = stringResource(R.string.menu_import_contacts)
     val archive = onArchive?.let { MenuFolder(OgnelissIcons.Archive, stringResource(R.string.archive_title), onClick = it) }
 
     // 2.10.4: шторкой снизу при любом расположении панели (разбор у MenuSheet)
@@ -293,7 +299,8 @@ internal fun OverflowMenu(
                     }
                 } + listOfNotNull(
                     // 2.10.4: «Архив» уже есть в «⋮» SMS — второй строкой не повторяем (снимок автора)
-                    archive.takeIf { sideRail != null && listActions.none { it.icon == OgnelissIcons.Archive } }
+                    archive.takeIf { sideRail != null && listActions.none { it.icon == OgnelissIcons.Archive } },
+                    onImportContacts?.let { MenuFolder(OgnelissIcons.FileDownload, importLabel, onClick = it) }
                 )
                 if (actions.isNotEmpty()) {
                     MenuActionRows(stringResource(R.string.menu_section_actions), actions)

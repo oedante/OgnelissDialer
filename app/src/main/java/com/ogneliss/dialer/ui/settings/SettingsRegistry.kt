@@ -1291,6 +1291,17 @@ object SettingsRegistry {
             SettingKind.Action("backup_import"),
             groupRes = R.string.settings_group_backup
         ),
+        /*
+         * Импорт контактов из .vcf (2.11.11, форум: «как из .vcf файла восстановить контакты» —
+         * системные «Контакты» удалены). Окно выбора файла — сразу, дальше экран импорта.
+         */
+        SettingEntry(
+            "contacts_import", SettingsCategory.MAINTENANCE,
+            R.string.settings_contacts_import, R.string.settings_contacts_import_text,
+            SettingKind.Action("contacts_import"),
+            keywordsRes = R.string.keywords_contacts_import,
+            groupRes = R.string.settings_group_backup
+        ),
         SettingEntry(
             "sms_backup", SettingsCategory.MAINTENANCE,
             R.string.settings_sms_backup, R.string.settings_sms_backup_text,

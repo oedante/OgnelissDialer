@@ -252,24 +252,18 @@ class ContactEditRepository @Inject constructor(
      * Новый контакт в [account]. Возвращает id контакта или null при ошибке.
      * Фото пишется после — ему нужен id новой записи.
      */
-    suspend fun saveNew(account: ContactAccount, draft: ContactDraft, photo: PhotoChange): Long? =
+    suspend fun saveNew(
+        account: ContactAccount,
+        draft: ContactDraft,
+        photo: PhotoChange,
+        /** Строки, которых редактор не показывает (адрес, сайт из визитки, 2.11.11). */
+        extra: List<RowValue> = emptyList()
+    ): Long? =
         withContext(io) {
             if (!PermissionGuard.canWriteContacts(context)) return@withContext null
             runCatching {
-                val ops = arrayListOf(
-                    ContentProviderOperation.newInsert(RawContacts.CONTENT_URI)
-                        .withValue(RawContacts.ACCOUNT_TYPE, account.type)
-                        .withValue(RawContacts.ACCOUNT_NAME, account.name)
-                        .build()
-                )
-                ContactEditPlan.forNew(draft).forEach { op ->
-                    if (op is EditOp.Insert) {
-                        ops += ContentProviderOperation.newInsert(Data.CONTENT_URI)
-                            .withValueBackReference(Data.RAW_CONTACT_ID, 0)
-                            .withValues(values(op.row, insert = true))
-                            .build()
-                    }
-                }
+                val ops = ArrayList<ContentProviderOperation>()
+                addNewContactOps(ops, account, newContactRows(draft, extra))
                 val results = resolver.applyBatch(ContactsContract.AUTHORITY, ops)
                 val rawId = results.firstOrNull()?.uri?.let { ContentUris.parseId(it) }
                     ?: return@runCatching null
@@ -281,6 +275,31 @@ class ContactEditRepository @Inject constructor(
                 null
             }
         }
+
+    /** Строки нового контакта: всё непустое из черновика и [extra]. */
+    internal fun newContactRows(draft: ContactDraft, extra: List<RowValue>): List<RowValue> =
+        ContactEditPlan.forNew(draft).mapNotNull { (it as? EditOp.Insert)?.row } + extra
+
+    /**
+     * Новая запись в [account] и её строки — в конец [ops]; строки ссылаются на запись
+     * по её месту в пачке. Общее у редактора и импорта .vcf (2.11.11): импорт кладёт
+     * в одну пачку много контактов, и провайдер может отпустить блокировку между ними
+     * (withYieldAllowed) — иначе тысяча контактов держала бы книгу всю запись.
+     */
+    internal fun addNewContactOps(ops: MutableList<ContentProviderOperation>, account: ContactAccount, rows: List<RowValue>) {
+        val rawIndex = ops.size
+        ops += ContentProviderOperation.newInsert(RawContacts.CONTENT_URI)
+            .withValue(RawContacts.ACCOUNT_TYPE, account.type)
+            .withValue(RawContacts.ACCOUNT_NAME, account.name)
+            .withYieldAllowed(rawIndex > 0)
+            .build()
+        rows.forEach { row ->
+            ops += ContentProviderOperation.newInsert(Data.CONTENT_URI)
+                .withValueBackReference(Data.RAW_CONTACT_ID, rawIndex)
+                .withValues(values(row, insert = true))
+                .build()
+        }
+    }
 
     /** Правка: только изменённое, одной пачкой. true — сохранено. */
     suspend fun saveEdit(loaded: LoadedContact, draft: ContactDraft, photo: PhotoChange): Boolean =
@@ -405,7 +424,7 @@ class ContactEditRepository @Inject constructor(
             }
         }
 
-    private fun contactIdOf(rawId: Long): Long? =
+    internal fun contactIdOf(rawId: Long): Long? =
         resolver.query(
             ContentUris.withAppendedId(RawContacts.CONTENT_URI, rawId),
             arrayOf(RawContacts.CONTACT_ID), null, null, null
@@ -422,7 +441,7 @@ class ContactEditRepository @Inject constructor(
      * вызова. Если прошивка этот путь не поддерживает — запасной: строка
      * Photo с уменьшенным снимком (как было до Android 4).
      */
-    private fun writePhoto(rawId: Long, jpeg: ByteArray) {
+    internal fun writePhoto(rawId: Long, jpeg: ByteArray) {
         val written = runCatching {
             val uri = Uri.withAppendedPath(
                 ContentUris.withAppendedId(RawContacts.CONTENT_URI, rawId),
@@ -504,6 +523,27 @@ internal fun rowValues(row: RowValue, insert: Boolean): ContentValues = ContentV
         is RowValue.Note -> {
             if (insert) put(Data.MIMETYPE, Note.CONTENT_ITEM_TYPE)
             put(Note.NOTE, row.text)
+        }
+        // 2.11.11, импорт .vcf: адрес частями — FORMATTED_ADDRESS книга соберёт сама
+        is RowValue.Address -> {
+            if (insert) put(Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredPostal.CONTENT_ITEM_TYPE)
+            put(ContactsContract.CommonDataKinds.StructuredPostal.TYPE, row.type)
+            put(ContactsContract.CommonDataKinds.StructuredPostal.STREET, row.street.ifEmpty { null })
+            put(ContactsContract.CommonDataKinds.StructuredPostal.POBOX, row.poBox.ifEmpty { null })
+            put(ContactsContract.CommonDataKinds.StructuredPostal.CITY, row.city.ifEmpty { null })
+            put(ContactsContract.CommonDataKinds.StructuredPostal.REGION, row.region.ifEmpty { null })
+            put(ContactsContract.CommonDataKinds.StructuredPostal.POSTCODE, row.postcode.ifEmpty { null })
+            put(ContactsContract.CommonDataKinds.StructuredPostal.COUNTRY, row.country.ifEmpty { null })
+        }
+        is RowValue.Website -> {
+            if (insert) put(Data.MIMETYPE, ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE)
+            put(ContactsContract.CommonDataKinds.Website.URL, row.url)
+            put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_OTHER)
+        }
+        is RowValue.Nickname -> {
+            if (insert) put(Data.MIMETYPE, ContactsContract.CommonDataKinds.Nickname.CONTENT_ITEM_TYPE)
+            put(ContactsContract.CommonDataKinds.Nickname.NAME, row.name)
+            put(ContactsContract.CommonDataKinds.Nickname.TYPE, ContactsContract.CommonDataKinds.Nickname.TYPE_DEFAULT)
         }
     }
 }

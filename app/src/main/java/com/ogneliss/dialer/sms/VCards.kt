@@ -22,7 +22,10 @@ import java.nio.charset.Charset
  * QUOTED-PRINTABLE с мягким переносом «=» и CHARSET (2.1), экранирование \n \, \; \\ (3.0, 4.0),
  * группы «item1.TEL», типы TYPE=CELL, TYPE="cell,voice" и голые CELL (2.1), tel: у 4.0.
  * Поля: FN, N, TEL, EMAIL, ORG, TITLE, BDAY, NOTE — то, что умеет редактор (ContactDraft).
- * Фото, адреса и прочее пропускаются. Чистый Kotlin — модульные тесты (VCardsTest).
+ * 2.11.11 (импорт файлов .vcf, VCardFile): ещё NICKNAME, ADR, URL — их редактор не показывает,
+ * но пишет в новый контакт, — и PHOTO (base64 и data:) по просьбе [VCards.parseWithPhoto].
+ * Прочее (группы, мессенджеры, свои поля прошивок) пропускается. Чистый Kotlin — модульные
+ * тесты (VCardsTest, VCardFileTest).
  */
 @Immutable
 data class VCard(
@@ -37,10 +40,31 @@ data class VCard(
     val title: String = "",
     /** «1988-12-05» или «--12-05» (без года); пусто — нет или не разобрано. */
     val birthday: String = "",
-    val note: String = ""
+    val note: String = "",
+    /** NICKNAME (2.11.11): первое из перечисленных. */
+    val nickname: String = "",
+    /** ADR (2.11.11). */
+    val addresses: List<Address> = emptyList(),
+    /** URL (2.11.11). */
+    val websites: List<String> = emptyList()
 ) {
     @Immutable
     data class Value(val value: String, val kind: Kind)
+
+    /** Адрес из ADR: улица — вместе с «доп. адресом» (квартира, корпус), как в «Контактах» Android. */
+    @Immutable
+    data class Address(
+        val street: String = "",
+        val poBox: String = "",
+        val city: String = "",
+        val region: String = "",
+        val postcode: String = "",
+        val country: String = "",
+        val kind: Kind = Kind.OTHER
+    ) {
+        val isEmpty: Boolean
+            get() = listOf(street, poBox, city, region, postcode, country).all { it.isBlank() }
+    }
 
     enum class Kind { MOBILE, HOME, WORK, FAX, OTHER }
 
@@ -61,20 +85,26 @@ data class VCard(
  * перезапуска процесса редактор откроется хотя бы с ними.
  */
 object VCardHandoff {
-    @Volatile
-    private var pending: VCard? = null
+    /** Визитка и её фото (2.11.11: визитка из файла .vcf — с фото, если оно в ней было). */
+    class Offer(val card: VCard, val photo: ByteArray?)
 
-    fun offer(card: VCard) {
-        pending = card
+    @Volatile
+    private var pending: Offer? = null
+
+    fun offer(card: VCard, photo: ByteArray? = null) {
+        pending = Offer(card, photo)
     }
 
     /** Визитка, если она для этого имени; забирается в любом случае. */
-    fun take(name: String): VCard? {
-        val card = pending
+    fun take(name: String): Offer? {
+        val offer = pending
         pending = null
-        return card?.takeIf { it.displayName.trim() == name.trim() }
+        return offer?.takeIf { it.card.displayName.trim() == name.trim() }
     }
 }
+
+/** Визитка с фото — разбор с [VCards.parseWithPhoto]; [photo] — байты снимка как в файле. */
+class VCardWithPhoto(val card: VCard, val photo: ByteArray?)
 
 object VCards {
 
@@ -83,6 +113,12 @@ object VCards {
 
     /** Больше не разбираем: визитка с фото — десятки КБ, без фото — сотни байт. */
     const val MAX_LENGTH = 64 * 1024
+
+    /** Визитка из файла (2.11.11): с большим фото бывает и мегабайты. */
+    const val FILE_CARD_MAX_LENGTH = 8 * 1024 * 1024
+
+    /** Фото больше — пропускаем: столько книга всё равно не хранит. */
+    const val PHOTO_MAX_BYTES = 6 * 1024 * 1024
 
     /** Типы частей MMS с визиткой. */
     private val PART_TYPES = listOf("text/x-vcard", "text/vcard", "text/directory")
@@ -133,12 +169,24 @@ object VCards {
     }
 
     /** Одна визитка: блок от BEGIN:VCARD до END:VCARD; null — не визитка или в ней пусто. */
-    fun parse(block: String): VCard? {
-        if (block.length > MAX_LENGTH) return null
+    fun parse(block: String): VCard? = parseBlock(block, MAX_LENGTH, withPhoto = false)?.card
+
+    /**
+     * Визитка из файла (2.11.11): предел больше, фото — по просьбе [withPhoto]. Без фото
+     * список читается быстро и не держит снимки в памяти; фото берутся при записи.
+     */
+    fun parseWithPhoto(block: String, withPhoto: Boolean = true): VCardWithPhoto? =
+        parseBlock(block, FILE_CARD_MAX_LENGTH, withPhoto)
+
+    private fun parseBlock(block: String, maxLength: Int, withPhoto: Boolean): VCardWithPhoto? {
+        if (block.length > maxLength) return null
         var card = VCard()
         var inside = false
+        var photo: ByteArray? = null
         val phones = ArrayList<VCard.Value>()
         val emails = ArrayList<VCard.Value>()
+        val addresses = ArrayList<VCard.Address>()
+        val websites = ArrayList<String>()
         for (line in unfold(block)) {
             val prop = Property.of(line) ?: continue
             if (!inside) {
@@ -165,41 +213,107 @@ object VCards {
                 "TITLE" -> card = card.copy(title = prop.text())
                 "BDAY" -> card = card.copy(birthday = birthday(prop.text()))
                 "NOTE" -> card = card.copy(note = prop.text())
+                "NICKNAME" -> if (card.nickname.isEmpty()) {
+                    card = card.copy(nickname = splitUnescaped(prop.decodedRaw(), ',').map { unescape(it).trim() }
+                        .firstOrNull { it.isNotEmpty() }.orEmpty())
+                }
+                "ADR" -> address(prop.components(), addressKind(prop.types)).takeUnless { it.isEmpty }?.let { addresses += it }
+                "URL" -> prop.text().takeIf { it.isNotEmpty() }?.let { websites += it }
+                "PHOTO" -> if (withPhoto && photo == null) photo = photo(prop)
             }
         }
         if (!inside) return null
         card = card.copy(
             phones = phones.distinctBy { it.value.filter(Char::isDigit) },
-            emails = emails.distinctBy { it.value.lowercase() }
+            emails = emails.distinctBy { it.value.lowercase() },
+            addresses = addresses.distinct(),
+            websites = websites.distinct()
         )
-        return card.takeUnless { it.isEmpty }
+        return if (card.isEmpty) null else VCardWithPhoto(card, photo)
+    }
+
+    /** ADR: п/я; доп. адрес; улица; город; регион; индекс; страна. */
+    private fun address(p: List<String>, kind: VCard.Kind): VCard.Address {
+        fun at(i: Int) = p.getOrElse(i) { "" }.trim()
+        val street = listOf(at(2), at(1)).filter { it.isNotEmpty() }.joinToString(" ")
+        return VCard.Address(
+            street = street, poBox = at(0), city = at(3), region = at(4), postcode = at(5), country = at(6), kind = kind
+        )
+    }
+
+    private fun addressKind(types: Set<String>): VCard.Kind = when {
+        "work" in types -> VCard.Kind.WORK
+        "home" in types -> VCard.Kind.HOME
+        else -> VCard.Kind.OTHER
+    }
+
+    /**
+     * PHOTO: base64 (2.1 «ENCODING=BASE64», 3.0 «ENCODING=b») или «data:image/…;base64,…» (4.0).
+     * Ссылки (VALUE=URI, http) не скачиваются: в сеть импорт не ходит.
+     */
+    private fun photo(prop: Property): ByteArray? {
+        val raw = prop.raw.trim()
+        val base64 = when {
+            raw.startsWith("data:", ignoreCase = true) ->
+                raw.substringAfter(',', "").takeIf { raw.substringBefore(',').contains("base64", ignoreCase = true) }
+            prop.params.any { it.first == "ENCODING" && (it.second.equals("B", true) || it.second.equals("BASE64", true)) } -> raw
+            else -> null
+        } ?: return null
+        if (base64.length > PHOTO_MAX_BYTES / 3 * 4 + 1024) return null
+        return runCatching { java.util.Base64.getMimeDecoder().decode(base64) }.getOrNull()?.takeIf { it.isNotEmpty() }
     }
 
     /**
      * Логические строки: перенос 3.0/4.0 (строка с пробела или табуляции продолжает прежнюю,
      * сам пробел — часть переноса) и мягкий перенос QUOTED-PRINTABLE («=» в конце строки).
+     * 2.11.11: base64 версии 2.1 (фото) идёт строками без отступа и без «:» — они тоже
+     * продолжают свойство; строка собирается в StringBuilder — фото в сотни строк
+     * не копируется заново на каждой.
      */
     internal fun unfold(block: String): List<String> {
         val out = ArrayList<String>()
+        val current = StringBuilder()
+        var has = false
+        var qp = false
+        var base64 = false
+        fun endProperty() {
+            if (has) out += current.toString()
+            current.setLength(0)
+            has = false
+        }
         for (line in block.split("\r\n", "\n", "\r")) {
-            val last = out.lastOrNull()
             when {
-                last != null && last.endsWith('=') && isQuotedPrintable(last) ->
-                    out[out.lastIndex] = last.dropLast(1) + line
-                last != null && line.isNotEmpty() && (line[0] == ' ' || line[0] == '\t') ->
-                    out[out.lastIndex] = last + line.substring(1)
-                line.isBlank() -> Unit
-                else -> out += line
+                has && qp && current.endsWith('=') -> {
+                    current.setLength(current.length - 1)
+                    current.append(line)
+                }
+                has && line.isNotEmpty() && (line[0] == ' ' || line[0] == '\t') -> current.append(line, 1, line.length)
+                has && base64 && line.isNotBlank() && ':' !in line -> current.append(line.trim())
+                line.isBlank() -> {
+                    // Пустая строка заканчивает base64 версии 2.1
+                    base64 = false
+                }
+                else -> {
+                    endProperty()
+                    current.append(line)
+                    has = true
+                    val head = line.substringBefore(':')
+                    qp = head.contains("QUOTED-PRINTABLE", ignoreCase = true)
+                    base64 = isBase64Head(head)
+                }
             }
         }
+        endProperty()
         return out
     }
 
-    private fun isQuotedPrintable(line: String): Boolean {
-        val colon = line.indexOf(':')
-        val head = if (colon >= 0) line.substring(0, colon) else line
-        return head.contains("QUOTED-PRINTABLE", ignoreCase = true)
-    }
+    /** Начало свойства с base64: «;ENCODING=BASE64», «;ENCODING=b», голое «;BASE64» (2.1). */
+    private fun isBase64Head(head: String): Boolean =
+        head.split(';').drop(1).any { p ->
+            val v = p.substringAfter('=').trim().trim('"')
+            v.equals("BASE64", ignoreCase = true) ||
+                (p.substringBefore('=').trim().equals("ENCODING", ignoreCase = true) && v.equals("B", ignoreCase = true))
+        }
 
     /** Номер из TEL: без «tel:» и параметров ссылки; меньше трёх цифр — не номер. */
     internal fun phone(value: String): String? {
@@ -326,6 +440,9 @@ object VCards {
                 .map { it.trim().trim('"').lowercase() }
                 .filter { it.isNotEmpty() }
                 .toSet()
+
+        /** Значение без разбора экранирования — для списков через запятую (NICKNAME). */
+        fun decodedRaw(): String = decoded()
 
         private fun decoded(): String {
             val qp = params.any { it.first == "ENCODING" && it.second.equals("QUOTED-PRINTABLE", ignoreCase = true) }

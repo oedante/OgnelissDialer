@@ -1,0 +1,135 @@
+<ru-RU>
+• Импорт контактов из файла .vcf: откройте файл или поделитесь им и выберите «Импорт в контакты». Ещё — «Импорт из файла» в меню «Контактов» и в «Настройки → Данные».
+• Одна визитка открывается в редакторе, несколько — списком: отметьте нужные и выберите, куда сохранить. Уже имеющиеся не отмечены.
+• Переносятся номера, почта, организация, день рождения, адреса, сайты, заметка и фото.
+</ru-RU>
+<ar>
+• استيراد جهات الاتصال من ملف ‎.vcf: افتح الملف أو شاركه واختر «استيراد إلى جهات الاتصال». أو «استيراد من ملف» في قائمة جهات الاتصال وفي «الإعدادات ← البيانات».
+• تُفتح البطاقة الواحدة في المحرر، والبطاقات المتعددة في قائمة: حدّد ما تحتاجه واختر مكان الحفظ. جهات الاتصال الموجودة غير محددة.
+• تُنقل الأرقام والبريد والمؤسسة وتاريخ الميلاد والعناوين والمواقع والملاحظة والصورة.
+</ar>
+<cs-CZ>
+• Import kontaktů ze souboru .vcf: otevřete soubor nebo jej sdílejte a zvolte „Importovat do kontaktů“. Také „Import ze souboru“ v nabídce Kontaktů a v Nastavení → Data.
+• Jedna vizitka se otevře v editoru, více vizitek v seznamu: označte potřebné a zvolte, kam uložit. Již existující nejsou označené.
+• Přenášejí se čísla, e‑maily, organizace, narozeniny, adresy, weby, poznámka a fotka.
+</cs-CZ>
+<da-DK>
+• Import af kontakter fra en .vcf-fil: åbn filen eller del den, og vælg "Importér til kontakter". Også "Importér fra fil" i menuen Kontakter og i Indstillinger → Data.
+• Ét visitkort åbnes i editoren, flere vises som liste: markér dem, du vil have, og vælg, hvor de gemmes. Eksisterende er ikke markeret.
+• Numre, e-mail, organisation, fødselsdag, adresser, websteder, note og foto overføres.
+</da-DK>
+<de-DE>
+• Kontakte aus einer .vcf-Datei importieren: Datei öffnen oder teilen und „In Kontakte importieren“ wählen. Auch „Aus Datei importieren“ im Menü „Kontakte“ und unter „Einstellungen → Daten“.
+• Eine Visitenkarte öffnet sich im Editor, mehrere als Liste: gewünschte markieren und Speicherort wählen. Bereits vorhandene sind nicht markiert.
+• Übernommen werden Nummern, E-Mail, Firma, Geburtstag, Adressen, Websites, Notiz und Foto.
+</de-DE>
+<en-US>
+• Import contacts from a .vcf file: open or share the file and choose "Import to contacts". Also "Import from file" in the Contacts menu and in Settings → Data.
+• A single card opens in the editor, several appear as a list: tick the ones you need and choose where to save. Existing contacts are not ticked.
+• Numbers, email, company, birthday, addresses, websites, note and photo are imported.
+</en-US>
+<es-ES>
+• Importar contactos desde un archivo .vcf: abre o comparte el archivo y elige «Importar a contactos». También «Importar desde archivo» en el menú de Contactos y en Ajustes → Datos.
+• Una tarjeta se abre en el editor; varias, en una lista: marca las que quieras y elige dónde guardarlas. Las ya existentes no se marcan.
+• Se importan números, correo, empresa, cumpleaños, direcciones, sitios web, nota y foto.
+</es-ES>
+<fi-FI>
+• Yhteystietojen tuonti .vcf-tiedostosta: avaa tai jaa tiedosto ja valitse ”Tuo yhteystietoihin”. Myös ”Tuo tiedostosta” Yhteystiedot-valikossa ja kohdassa Asetukset → Tiedot.
+• Yksi käyntikortti avautuu muokkaimeen, useampi luettelona: valitse tarvittavat ja tallennuspaikka. Jo olemassa olevia ei ole valittu.
+• Siirtyvät numerot, sähköposti, organisaatio, syntymäpäivä, osoitteet, verkkosivut, muistiinpano ja kuva.
+</fi-FI>
+<fr-FR>
+• Importer des contacts depuis un fichier .vcf : ouvrez ou partagez le fichier et choisissez « Importer dans les contacts ». Aussi « Importer depuis un fichier » dans le menu Contacts et dans Paramètres → Données.
+• Une seule fiche s’ouvre dans l’éditeur, plusieurs en liste : cochez celles voulues et choisissez où les enregistrer. Celles déjà présentes ne sont pas cochées.
+• Numéros, e‑mail, société, anniversaire, adresses, sites, note et photo sont importés.
+</fr-FR>
+<hi-IN>
+• .vcf फ़ाइल से संपर्क आयात करें: फ़ाइल खोलें या साझा करें और "संपर्कों में आयात करें" चुनें। संपर्क मेनू में और सेटिंग्स → डेटा में "फ़ाइल से आयात करें" भी है।
+• एक कार्ड संपादक में खुलता है, कई कार्ड सूची में: ज़रूरी कार्ड चुनें और सहेजने की जगह चुनें। पहले से मौजूद संपर्क चुने नहीं होते।
+• नंबर, ईमेल, संगठन, जन्मदिन, पते, वेबसाइट, नोट और फ़ोटो आयात होते हैं।
+</hi-IN>
+<hu-HU>
+• Névjegyek importálása .vcf fájlból: nyissa meg vagy ossza meg a fájlt, és válassza az „Importálás a névjegyekbe” lehetőséget. Az „Importálás fájlból” a Névjegyek menüben és a Beállítások → Adatok alatt is elérhető.
+• Egy névjegykártya a szerkesztőben nyílik meg, több listában: jelölje ki a kívántakat, és válassza ki a mentés helyét. A már meglévők nincsenek kijelölve.
+• Átkerülnek a számok, e-mail, cég, születésnap, címek, webhelyek, megjegyzés és fotó.
+</hu-HU>
+<id>
+• Impor kontak dari file .vcf: buka atau bagikan file lalu pilih "Impor ke kontak". Juga "Impor dari file" di menu Kontak dan di Setelan → Data.
+• Satu kartu terbuka di editor, beberapa kartu tampil sebagai daftar: centang yang diperlukan dan pilih tempat menyimpan. Kontak yang sudah ada tidak dicentang.
+• Nomor, email, organisasi, ulang tahun, alamat, situs web, catatan, dan foto ikut diimpor.
+</id>
+<it-IT>
+• Importa contatti da un file .vcf: apri o condividi il file e scegli «Importa nei contatti». Anche «Importa da file» nel menu Contatti e in Impostazioni → Dati.
+• Un solo biglietto si apre nell’editor, più biglietti in un elenco: seleziona quelli che servono e scegli dove salvarli. Quelli già presenti non sono selezionati.
+• Vengono importati numeri, email, azienda, compleanno, indirizzi, siti web, nota e foto.
+</it-IT>
+<iw-IL>
+• ייבוא אנשי קשר מקובץ ‎.vcf: פתחו או שתפו את הקובץ ובחרו "ייבוא לאנשי הקשר". גם "ייבוא מקובץ" בתפריט אנשי הקשר ובהגדרות ← נתונים.
+• כרטיס אחד נפתח בעורך, כמה כרטיסים מוצגים ברשימה: סמנו את הדרושים ובחרו היכן לשמור. אנשי קשר קיימים אינם מסומנים.
+• מועברים מספרים, דוא"ל, ארגון, יום הולדת, כתובות, אתרים, הערה ותמונה.
+</iw-IL>
+<ja-JP>
+• .vcf ファイルから連絡先をインポート：ファイルを開くか共有して「連絡先にインポート」を選択。連絡先メニューと「設定 → データ」の「ファイルからインポート」からも可能です。
+• 1 件の名刺はエディタで開き、複数の場合は一覧表示：必要なものにチェックし、保存先を選びます。既存の連絡先はチェックされません。
+• 番号、メール、会社、誕生日、住所、ウェブサイト、メモ、写真が取り込まれます。
+</ja-JP>
+<ko-KR>
+• .vcf 파일에서 연락처 가져오기: 파일을 열거나 공유한 뒤 "연락처로 가져오기"를 선택하세요. 연락처 메뉴와 설정 → 데이터의 "파일에서 가져오기"도 있습니다.
+• 카드 한 장은 편집기에서 열리고, 여러 장은 목록으로 표시됩니다. 필요한 항목을 선택하고 저장 위치를 고르세요. 이미 있는 연락처는 선택되지 않습니다.
+• 번호, 이메일, 회사, 생일, 주소, 웹사이트, 메모, 사진을 가져옵니다.
+</ko-KR>
+<nl-NL>
+• Contacten importeren uit een .vcf-bestand: open of deel het bestand en kies "Importeren in contacten". Ook "Importeren uit bestand" in het menu Contacten en in Instellingen → Gegevens.
+• Eén visitekaartje opent in de editor, meerdere als lijst: vink de gewenste aan en kies waar ze worden opgeslagen. Bestaande contacten zijn niet aangevinkt.
+• Nummers, e-mail, organisatie, verjaardag, adressen, websites, notitie en foto worden overgenomen.
+</nl-NL>
+<no-NO>
+• Import av kontakter fra en .vcf-fil: åpne eller del filen og velg «Importer til kontakter». Også «Importer fra fil» i Kontakter-menyen og i Innstillinger → Data.
+• Ett visittkort åpnes i redigeringsprogrammet, flere vises som liste: merk de du trenger og velg hvor de lagres. Eksisterende er ikke merket.
+• Numre, e-post, organisasjon, bursdag, adresser, nettsteder, notat og bilde overføres.
+</no-NO>
+<pl-PL>
+• Import kontaktów z pliku .vcf: otwórz lub udostępnij plik i wybierz „Importuj do kontaktów”. Także „Importuj z pliku” w menu Kontaktów i w Ustawienia → Dane.
+• Jedna wizytówka otwiera się w edytorze, kilka — na liście: zaznacz potrzebne i wybierz, gdzie zapisać. Już istniejące nie są zaznaczone.
+• Przenoszone są numery, e-mail, firma, urodziny, adresy, strony WWW, notatka i zdjęcie.
+</pl-PL>
+<pt-BR>
+• Importar contatos de um arquivo .vcf: abra ou compartilhe o arquivo e escolha "Importar para contatos". Também "Importar de arquivo" no menu Contatos e em Configurações → Dados.
+• Um único cartão abre no editor; vários aparecem em lista: marque os desejados e escolha onde salvar. Os já existentes não ficam marcados.
+• São importados números, e-mail, empresa, aniversário, endereços, sites, nota e foto.
+</pt-BR>
+<ro>
+• Import de contacte din fișier .vcf: deschideți sau partajați fișierul și alegeți „Importă în contacte”. De asemenea, „Importă din fișier” în meniul Contacte și în Setări → Date.
+• O singură carte de vizită se deschide în editor, mai multe apar într-o listă: bifați-le pe cele dorite și alegeți unde se salvează. Cele existente nu sunt bifate.
+• Se importă numere, e-mail, organizație, zi de naștere, adrese, site-uri, notă și fotografie.
+</ro>
+<sk>
+• Import kontaktov zo súboru .vcf: otvorte súbor alebo ho zdieľajte a zvoľte „Importovať do kontaktov“. Aj „Import zo súboru“ v ponuke Kontaktov a v Nastavenia → Údaje.
+• Jedna vizitka sa otvorí v editore, viac vizitiek v zozname: označte potrebné a zvoľte, kam uložiť. Už existujúce nie sú označené.
+• Prenášajú sa čísla, e‑maily, organizácia, narodeniny, adresy, weby, poznámka a fotka.
+</sk>
+<sv-SE>
+• Importera kontakter från en .vcf-fil: öppna eller dela filen och välj ”Importera till kontakter”. Även ”Importera från fil” i Kontakter-menyn och i Inställningar → Data.
+• Ett visitkort öppnas i redigeraren, flera visas som lista: markera de du behöver och välj var de sparas. Befintliga är inte markerade.
+• Nummer, e-post, organisation, födelsedag, adresser, webbplatser, anteckning och foto överförs.
+</sv-SE>
+<th>
+• นำเข้ารายชื่อจากไฟล์ .vcf: เปิดหรือแชร์ไฟล์แล้วเลือก "นำเข้าไปยังรายชื่อ" หรือใช้ "นำเข้าจากไฟล์" ในเมนูรายชื่อและใน การตั้งค่า → ข้อมูล
+• นามบัตรใบเดียวจะเปิดในตัวแก้ไข หลายใบจะแสดงเป็นรายการ: เลือกรายการที่ต้องการและเลือกที่บันทึก รายชื่อที่มีอยู่แล้วจะไม่ถูกเลือก
+• นำเข้าหมายเลข อีเมล องค์กร วันเกิด ที่อยู่ เว็บไซต์ บันทึก และรูปภาพ
+</th>
+<tr-TR>
+• .vcf dosyasından kişileri içe aktarın: dosyayı açın veya paylaşın ve "Kişilere aktar"ı seçin. Ayrıca Kişiler menüsünde ve Ayarlar → Veriler'de "Dosyadan içe aktar".
+• Tek kartvizit düzenleyicide açılır, birden fazlası liste olarak görünür: gerekenleri işaretleyin ve nereye kaydedileceğini seçin. Mevcut kişiler işaretli değildir.
+• Numaralar, e-posta, kuruluş, doğum günü, adresler, web siteleri, not ve fotoğraf aktarılır.
+</tr-TR>
+<vi>
+• Nhập danh bạ từ tệp .vcf: mở hoặc chia sẻ tệp rồi chọn "Nhập vào danh bạ". Ngoài ra có "Nhập từ tệp" trong menu Danh bạ và trong Cài đặt → Dữ liệu.
+• Một danh thiếp mở trong trình chỉnh sửa, nhiều danh thiếp hiện dạng danh sách: đánh dấu mục cần và chọn nơi lưu. Liên hệ đã có không được đánh dấu.
+• Số điện thoại, email, tổ chức, ngày sinh, địa chỉ, trang web, ghi chú và ảnh đều được nhập.
+</vi>
+<zh-CN>
+• 从 .vcf 文件导入联系人：打开或分享文件，选择“导入到联系人”。也可在联系人菜单和“设置 → 数据”中使用“从文件导入”。
+• 单张名片在编辑器中打开，多张以列表显示：勾选需要的并选择保存位置。已有的联系人不会被勾选。
+• 导入号码、邮箱、单位、生日、地址、网站、备注和照片。
+</zh-CN>

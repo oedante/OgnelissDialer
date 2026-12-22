@@ -195,6 +195,9 @@
     <string name="settings_backup_export_text">Notes, tags, lists and speed dial to a file</string>
     <string name="settings_backup_import">Import from file</string>
     <string name="settings_backup_import_text">Adds data from a backup. Existing entries are kept.</string>
+    <string name="settings_contacts_import">Import contacts from a file</string>
+    <string name="settings_contacts_import_text">Contacts from a .vcf file go to the address book of the phone</string>
+    <string name="keywords_contacts_import">vcf vcard import restore backup contacts address book file</string>
     <string name="settings_block_hidden">Block private numbers</string>
     <string name="settings_block_list">Block list</string>
     <string name="settings_block_tagged">Block numbers tagged as spam</string>
@@ -808,6 +811,22 @@
     <string name="contact_edit_account_title">Where to save the contact</string>
     <string name="contact_edit_account_google">Google · %1$s</string>
     <string name="contact_account_device">Phone</string>
+    <!-- 2.11.11: импорт контактов из файла .vcf (ContactImportScreen) -->
+    <string name="contact_import_title">Import contacts</string>
+    <string name="contact_import_open_with">Import to contacts</string>
+    <string name="contact_import_reading">Reading the file…</string>
+    <string name="contact_import_unreadable">The file could not be read. Open it again.</string>
+    <string name="contact_import_empty">There are no contacts in this file</string>
+    <string name="contact_import_count">Contacts in the file: %1$d</string>
+    <string name="contact_import_select_all">Select all</string>
+    <string name="contact_import_select_none">Clear all</string>
+    <string name="contact_import_duplicate">Already in contacts</string>
+    <string name="contact_import_start">Import (%1$d)</string>
+    <string name="contact_import_progress">Importing: %1$d of %2$d</string>
+    <string name="contact_import_done">Contacts added: %1$d</string>
+    <string name="contact_import_open_contacts">Open contacts</string>
+    <string name="contact_import_permission_text">Contacts cannot be imported without access to contacts.</string>
+    <string name="contact_import_permission_button">Open app settings</string>
     <string name="contact_edit_photo_pick">Add photo</string>
     <string name="contact_edit_photo_change">Change photo</string>
     <string name="contact_edit_photo_remove">Remove photo</string>
@@ -1037,6 +1056,7 @@
     <string name="settings_incoming_banner_text">A banner at the top while you use the phone</string>
     <string name="keywords_incoming_banner">popup heads-up compact small window top notification full screen incoming</string>
     <string name="menu_pin_home">To home screen</string>
+    <string name="menu_import_contacts">Import from file</string>
     <string name="menu_section_icons">SMS and Contacts icons</string>
     <string name="widget_sms_description">SMS icon with the number of unread messages</string>
     <string name="widget_contacts_description">Opens Contacts in Ogneliss Dialer</string>

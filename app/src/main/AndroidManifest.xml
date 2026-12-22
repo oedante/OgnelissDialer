@@ -195,6 +195,28 @@
                 <data android:scheme="mms" />
                 <data android:scheme="mmsto" />
             </intent-filter>
+            <!--
+              Импорт контактов из файла .vcf (2.11.11, форум: системные «Контакты» удалены,
+              и файл копии открыть было нечем). «Открыть» в проводнике и «Поделиться» файлом
+              визиток ведут на экран импорта (ContactImportRequest → ContactImportScreen).
+              Подпись в окне выбора приложения — «Импорт в контакты».
+            -->
+            <intent-filter android:label="@string/contact_import_open_with">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="text/x-vcard" />
+                <data android:mimeType="text/vcard" />
+                <data android:mimeType="text/directory" />
+            </intent-filter>
+            <intent-filter android:label="@string/contact_import_open_with">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/x-vcard" />
+                <data android:mimeType="text/vcard" />
+                <data android:mimeType="text/directory" />
+            </intent-filter>
         </activity>
 
         <!-- Экран активного вызова.

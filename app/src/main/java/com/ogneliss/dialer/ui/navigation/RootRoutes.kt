@@ -82,6 +82,18 @@ internal fun contactEditRoute(id: Long = -1L, number: String = "", name: String?
     "contact_edit?id=$id&number=" + android.net.Uri.encode(number) +
         "&name=" + android.net.Uri.encode(name.orEmpty())
 
+/** Импорт контактов из файла .vcf (2.11.11): файл — строкой Uri. */
+internal const val CONTACT_IMPORT_ROUTE = "contact_import?uri={uri}"
+
+internal fun contactImportRoute(uri: android.net.Uri): String =
+    "contact_import?uri=" + android.net.Uri.encode(uri.toString())
+
+/**
+ * Типы файла визиток для окна выбора файла (2.11.11). Последний — любой: проводники
+ * и облака часто помечают .vcf как application/octet-stream, и без него файл не выбрать.
+ */
+internal val VCARD_PICK_TYPES = arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")
+
 /** Соседи контактов в карусели (2.1.0): переход растворением, а не сдвигом. */
 internal val SIBLING_ROUTES = setOf(
     MainSection.JOURNAL.route,

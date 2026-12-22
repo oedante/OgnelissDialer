@@ -121,6 +121,23 @@ sealed interface RowValue {
     data class Organization(val company: String, val title: String) : RowValue
     data class Birthday(val date: String) : RowValue
     data class Note(val text: String) : RowValue
+
+    /*
+     * 2.11.11 (импорт .vcf, VCardContact): только в новый контакт — редактор их не
+     * показывает и не правит, но визитка их несёт, и терять их при импорте нельзя.
+     */
+    data class Nickname(val name: String) : RowValue
+    data class Website(val url: String) : RowValue
+    data class Address(
+        val street: String,
+        val poBox: String,
+        val city: String,
+        val region: String,
+        val postcode: String,
+        val country: String,
+        /** Тип строки адреса в книге (StructuredPostal.TYPE_*). */
+        val type: Int
+    ) : RowValue
 }
 
 /** Шаг записи. [rawId] = null у вставки — в новую запись (создание контакта). */

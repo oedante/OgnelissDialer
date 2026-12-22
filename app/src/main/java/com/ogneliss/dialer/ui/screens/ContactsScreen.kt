@@ -131,7 +131,9 @@ fun ContactsScreen(
     /** «В группу SMS» в карточках → «Новая группа» с этим номером (2.10.5). */
     onNewSmsGroup: ((String) -> Unit)? = null,
     /** Своя карточка — «Мой контакт» в меню (2.4.0, как в журнале). */
-    onOpenOwnCard: () -> Unit = {}
+    onOpenOwnCard: () -> Unit = {},
+    /** «Импорт из файла» в меню (2.11.11): выбранный файл .vcf; null — пункта нет. */
+    onImportContacts: ((android.net.Uri) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     // «Мой контакт» в меню — как в журнале и SMS (2.4.0)
@@ -202,6 +204,10 @@ fun ContactsScreen(
         search = ""
     }
     var menuOpen by remember { mutableStateOf(false) }
+    // Импорт .vcf (2.11.11): окно выбора файла — системное, доступ только к выбранному
+    val pickVcf = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) onImportContacts?.invoke(uri) }
 
     /*
      * Фильтр списка вместо отдельного экрана аудита.
@@ -723,7 +729,13 @@ fun ContactsScreen(
                                 filtersCount = (if (contactFilter != ContactFilter.ALL) 1 else 0) + booksHidden,
                                 onSearch = { menuOpen = false; searching = true },
                                 // 2.1.0: значок «Контакты» на главный экран (SectionWidgets)
-                                onPinToHome = pinToHome
+                                onPinToHome = pinToHome,
+                                onImportContacts = onImportContacts?.let {
+                                    {
+                                        menuOpen = false
+                                        runCatching { pickVcf.launch(com.ogneliss.dialer.ui.navigation.VCARD_PICK_TYPES) }
+                                    }
+                                }
                             )
                         }
                     )
