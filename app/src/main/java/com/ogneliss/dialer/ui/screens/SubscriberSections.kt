@@ -192,7 +192,10 @@ internal fun LazyListScope.cardNumbersSection(
                     numberCards = NumberCardsTarget(
                         number, label,
                         primaryOf = cardContact?.id?.takeIf { canMarkPrimary },
-                        primary = primary
+                        primary = primary,
+                        // 2.11.8: мессенджеры этого номера — из книги контакта
+                        contactId = cardContact?.id?.takeIf { bookNumber != null && it >= 0 },
+                        numbersCount = cardContact?.numbers?.size ?: 0
                     )
                 },
                 onSmsLongPress = if (multiSim) { { vm.chooseSim(number, DialerViewModel.SimAction.SMS, title) } } else null

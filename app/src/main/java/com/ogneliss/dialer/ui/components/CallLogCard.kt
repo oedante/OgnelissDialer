@@ -263,14 +263,8 @@ fun CallLogCard(
                      * Задана и показывается в списках — она, а значок заметки «i» —
                      * маленьким в углу: что имя — ваша пометка, видно и так.
                      */
-                    val unknownPicture = LocalAvatarPictures.current.forLists(known = false)
-                    if (row.titleFromNote && unknownPicture != null && LocalAppearance.current.showPhoto) {
-                        Box {
-                            Avatar(row.photoUri, name = null)
-                            NoteBadge(Modifier.align(Alignment.BottomEnd))
-                        }
-                    } else if (row.titleFromNote) {
-                        NoteAvatar()
+                    if (row.titleFromNote) {
+                        NoteRowAvatar(row.photoUri)
                     } else {
                         // Имя — только у контактов: незнакомый номер с именем
                         // из определителя остаётся значком (1.3.5)
@@ -892,6 +886,22 @@ private fun typeLabelRes(type: CallType) = when (type) {
  * Пропущенный его не перекрашивает (1.4.0): о пропуске говорит красная
  * строка даты, как у остальных записей.
  */
+/**
+ * Портрет строки, у которой заголовок — заметка (журнал; 2.11.8 — и список SMS).
+ * Своя картинка неизвестных номеров задана и показывается в списках — она
+ * с маленькой «i» в углу; иначе бирюзовая «i» во весь круг.
+ */
+@Composable
+internal fun NoteRowAvatar(photoUri: String? = null) {
+    val unknownPicture = LocalAvatarPictures.current.forLists(known = false)
+    if (unknownPicture != null && LocalAppearance.current.showPhoto) {
+        Box {
+            Avatar(photoUri, name = null)
+            NoteBadge(Modifier.align(Alignment.BottomEnd))
+        }
+    } else NoteAvatar()
+}
+
 /** Значок заметки в углу аватара (2.8.5): та же «i», что у NoteAvatar, — на трети диаметра. */
 @Composable
 private fun NoteBadge(modifier: Modifier = Modifier) {
