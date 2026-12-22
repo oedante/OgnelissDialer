@@ -137,7 +137,12 @@ class VCardsTest {
         VCardHandoff.offer(card)
         assertNull(VCardHandoff.take("Пётр"))
         VCardHandoff.offer(card)
-        assertEquals(card, VCardHandoff.take("Иван"))
+        val taken = VCardHandoff.take("Иван")
+        assertEquals(card, taken?.card)
+        assertNull(taken?.photo)
         assertNull(VCardHandoff.take("Иван"))
+        // 2.11.11: визитка из файла — с фото
+        VCardHandoff.offer(card, byteArrayOf(1, 2, 3))
+        assertEquals(3, VCardHandoff.take("Иван")?.photo?.size)
     }
 }
