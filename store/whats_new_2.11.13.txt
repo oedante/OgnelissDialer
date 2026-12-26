@@ -1,0 +1,216 @@
+<ru-RU>
+• Щипок в журнале и SMS — «Ждут ответа»: пропущенные без перезвона и непрочитанные; развести пальцы — всё.
+• Любой шрифт телефона или свой из файла.
+• Защита: блокировать номера других регионов России — звонят контакты и ваш регион.
+• Отбой сдвигом; при малом скруглении кнопки вызова почти квадратные.
+• SMS: переписка без уведомлений, контакт текстом из скрепки, поиск отправителей в группах.
+• Номер на экране вызова не дублируется, вибрация при своём сбросе, цвет SIM и при одной карте.
+</ru-RU>
+<ar>
+• القرص في السجل والرسائل: «بانتظار الرد» — الفائتة بلا رد وغير المقروءة؛ وبالمباعدة يظهر الكل.
+• أي خط مثبّت على الهاتف أو خط من ملف.
+• الحماية: حظر أرقام المناطق الأخرى في روسيا — تمر جهات الاتصال ومنطقتك فقط.
+• إنهاء المكالمة بالسحب؛ أزرار المكالمة شبه مربعة مع التدوير الصغير.
+• الرسائل: محادثة بلا إشعارات، وإرسال جهة اتصال كنص من المشبك، والبحث عن المرسلين في المجموعات.
+• لا يتكرر الرقم على شاشة المكالمة، واهتزاز عند إلغائك قبل الرد، ولون الشريحة حتى مع شريحة واحدة.
+</ar>
+<cs-CZ>
+• Sevření prstů v historii a SMS: „Čeká na odpověď“ — zmeškané bez zpětného volání a nepřečtené; roztažení — vše.
+• Libovolné písmo z telefonu nebo ze souboru.
+• Ochrana: blokovat čísla z jiných regionů Ruska — projdou kontakty a váš region.
+• Ukončení hovoru posunutím; při malém zaoblení hranatá tlačítka hovoru.
+• SMS: konverzace bez oznámení, kontakt jako text, hledání odesílatelů ve skupinách.
+• Číslo se při hovoru neopakuje, vibrace při vlastním zrušení, barva SIM i s jednou kartou.
+</cs-CZ>
+<da-DK>
+• Knib i loggen og SMS: "Venter på svar" — ubesvarede uden genopkald og ulæste; spred for alt.
+• Enhver skrifttype på telefonen eller fra en fil.
+• Beskyttelse: bloker numre fra andre regioner i Rusland — kontakter og din region kommer igennem.
+• Afslut opkald ved at skubbe; firkantede opkaldsknapper ved lille rundhed.
+• SMS: samtale uden notifikationer, kontakt som tekst, søg afsendere i grupper.
+• Nummeret vises ikke dobbelt ved opkald, vibration når du afbryder, SIM-farve også med ét kort.
+</da-DK>
+<de-DE>
+• Zusammenziehen in Anrufliste und SMS: „Warten auf Antwort“ — verpasste ohne Rückruf und ungelesene.
+• Jede Schrift des Telefons oder aus einer Datei.
+• Schutz: Nummern aus anderen Regionen Russlands blockieren — Kontakte und Ihre Region kommen durch.
+• Auflegen durch Schieben; eckige Anruftasten bei kleiner Rundung.
+• SMS: Unterhaltung stumm, Kontakt als Text, Absendersuche in Gruppen.
+• Nummer im Anruf nicht doppelt, Vibration beim eigenen Abbrechen, SIM-Farbe auch bei einer Karte.
+</de-DE>
+<en-US>
+• Pinch in the call log and SMS for "Awaiting reply": missed calls not called back and unread; spread for all.
+• Any font on the phone, or one from a file.
+• Protection: block numbers from other regions of Russia — contacts and your region still ring.
+• Slide to end a call; square call buttons with small corner rounding.
+• SMS: mute a conversation, send a contact as text, find senders for groups.
+• No doubled number on the call screen, vibration when you cancel, SIM color with one SIM too.
+</en-US>
+<es-ES>
+• Pellizca en el registro y SMS: «Esperan respuesta», perdidas sin devolver y no leídos.
+• Cualquier fuente del teléfono o de un archivo.
+• Protección: bloquear números de otras regiones de Rusia; pasan contactos y tu región.
+• Colgar deslizando; botones de llamada cuadrados con redondeo pequeño.
+• SMS: silenciar una conversación, contacto como texto, buscar remitentes en grupos.
+• El número no se repite al llamar, vibración al cancelar tú, color de SIM también con una sola.
+</es-ES>
+<fi-FI>
+• Nipistys lokissa ja SMS:ssä: ”Odottaa vastausta” — vastaamattomat ja lukemattomat.
+• Mikä tahansa puhelimen fontti tai tiedostosta.
+• Suojaus: estä numerot Venäjän muilta alueilta — yhteystiedot ja oma alue pääsevät läpi.
+• Puhelun lopetus liu’uttamalla; neliömäiset painikkeet pienellä pyöristyksellä.
+• SMS: keskustelu ilman ilmoituksia, yhteystieto tekstinä, lähettäjien haku ryhmiin.
+• Numero ei toistu puhelussa, värinä kun peruutat, SIM-väri myös yhdellä kortilla.
+</fi-FI>
+<fr-FR>
+• Pincez dans le journal et les SMS : « En attente de réponse », manqués non rappelés, non lus.
+• Toute police du téléphone ou d’un fichier.
+• Protection : bloquer les numéros des autres régions de Russie ; contacts et région passent.
+• Raccrocher en glissant ; boutons d’appel carrés si l’arrondi est petit.
+• SMS : conversation en sourdine, contact en texte, expéditeurs trouvés pour les groupes.
+• Numéro non dupliqué à l’appel, vibration si vous annulez, couleur SIM même avec une seule.
+</fr-FR>
+<hi-IN>
+• कॉल लॉग और SMS में पिंच करें — "जवाब बाकी": बिना कॉल बैक वाली मिस्ड कॉल और अपठित; उंगलियाँ फैलाएँ तो सब।
+• फ़ोन का कोई भी फ़ॉन्ट या फ़ाइल से अपना।
+• सुरक्षा: रूस के दूसरे क्षेत्रों के नंबर ब्लॉक करें — संपर्क और आपका क्षेत्र आते रहेंगे।
+• खिसकाकर कॉल खत्म करें; छोटी गोलाई पर कॉल बटन लगभग चौकोर।
+• SMS: एक बातचीत की सूचनाएँ बंद, पेपरक्लिप से संपर्क टेक्स्ट में, समूहों में भेजने वालों की खोज।
+• कॉल स्क्रीन पर नंबर दो बार नहीं, खुद रद्द करने पर कंपन, एक SIM पर भी SIM का रंग।
+</hi-IN>
+<hu-HU>
+• Csippentés a naplóban és SMS-ben: „Válaszra vár” — visszahívatlan nem fogadott és olvasatlan; széthúzva minden.
+• Bármely betűtípus a telefonról vagy fájlból.
+• Védelem: más oroszországi régiók számainak tiltása — névjegyek és saját régió átjut.
+• Hívás befejezése csúsztatással; szögletes hívásgombok kis kerekítésnél.
+• SMS: némított beszélgetés, névjegy szövegként, feladók keresése csoportokhoz.
+• A szám nem dupla híváskor, rezgés saját megszakításkor, SIM-szín egy kártyával is.
+</hu-HU>
+<id>
+• Cubit di log dan SMS: "Menunggu balasan" — tak terjawab belum dibalas dan belum dibaca.
+• Font apa pun di ponsel atau dari file.
+• Perlindungan: blokir nomor dari wilayah lain di Rusia — kontak dan wilayah Anda tetap masuk.
+• Geser untuk mengakhiri panggilan; tombol panggilan persegi dengan sudut kecil.
+• SMS: bisukan percakapan, kirim kontak sebagai teks, cari pengirim untuk grup.
+• Nomor tak ganda saat panggilan, getar saat Anda membatalkan, warna SIM juga dengan satu SIM.
+</id>
+<it-IT>
+• Pizzica nel registro e negli SMS: «In attesa di risposta», perse non richiamate e non letti.
+• Qualsiasi font del telefono o da file.
+• Protezione: blocca i numeri di altre regioni della Russia; passano contatti e la tua regione.
+• Chiudi scorrendo; pulsanti di chiamata quadrati con arrotondamento piccolo.
+• SMS: conversazione silenziata, contatto come testo, ricerca mittenti nei gruppi.
+• Numero non doppio in chiamata, vibrazione quando annulli, colore SIM anche con una sola.
+</it-IT>
+<iw-IL>
+• צביטה ביומן וב-SMS: „ממתינים לתשובה” — שיחות שלא נענו בלי חזרה והודעות שלא נקראו; הרחקת אצבעות מציגה הכול.
+• כל גופן שמותקן בטלפון, או גופן משלכם מקובץ.
+• הגנה: חסימת מספרים מאזורים אחרים ברוסיה — אנשי קשר והאזור שלכם עוברים.
+• ניתוק בהחלקה; בעיגול קטן כפתורי השיחה כמעט מרובעים.
+• SMS: שיחה בלי התראות, איש קשר כטקסט מהמהדק, חיפוש שולחים בקבוצות.
+• המספר לא מופיע פעמיים במסך השיחה, רטט כשאתם מבטלים, צבע SIM גם עם כרטיס אחד.
+</iw-IL>
+<ja-JP>
+• 通話履歴とSMSでピンチすると「返信待ち」：折り返していない不在着信と未読だけ。広げると全件。
+• 端末にインストールされた任意のフォント、またはファイルから自分のフォント。
+• 保護：ロシアの他地域の番号をブロック。連絡先と自分の地域は着信。
+• スライドで通話終了。角丸「小」では通話ボタンがほぼ四角に。
+• SMS：会話ごとの通知オフ、クリップから連絡先をテキストで送信、グループで送信者を検索。
+• 通話画面で番号が二重に表示されない、自分で取り消したときも振動、SIMが1枚でもSIMの色。
+</ja-JP>
+<ko-KR>
+• 통화 기록과 SMS에서 핀치하면 「답장 대기」: 회신 안 한 부재중과 읽지 않은 메시지. 벌리면 전체.
+• 휴대폰에 설치된 모든 글꼴 또는 파일에서 내 글꼴.
+• 보호: 러시아 다른 지역 번호 차단 — 연락처와 내 지역은 연결됩니다.
+• 밀어서 통화 종료. 모서리 둥글기 「작게」에서는 통화 버튼이 거의 사각형.
+• SMS: 대화별 알림 끄기, 클립에서 연락처를 텍스트로, 그룹에 추가할 때 발신자 검색.
+• 통화 화면에서 번호가 두 번 표시되지 않음, 직접 취소할 때 진동, SIM이 하나여도 SIM 색상.
+</ko-KR>
+<nl-NL>
+• Knijp in de oproeplijst en sms: "Wacht op antwoord" — gemist zonder terugbellen en ongelezen.
+• Elk lettertype van de telefoon of uit een bestand.
+• Bescherming: nummers uit andere regio’s van Rusland blokkeren — contacten en je regio komen door.
+• Ophangen door te schuiven; vierkante belknoppen bij kleine afronding.
+• Sms: gesprek dempen, contact als tekst, afzenders zoeken voor groepen.
+• Nummer niet dubbel bij bellen, trilling als je annuleert, simkleur ook met één simkaart.
+</nl-NL>
+<no-NO>
+• Knip i loggen og SMS: «Venter på svar» — ubesvarte uten tilbakeringing og uleste; spre for alt.
+• Hvilken som helst skrift på telefonen eller fra fil.
+• Beskyttelse: blokker numre fra andre regioner i Russland — kontakter og din region kommer gjennom.
+• Avslutt ved å skyve; firkantede anropsknapper med liten avrunding.
+• SMS: demp en samtale, kontakt som tekst, søk avsendere for grupper.
+• Nummeret vises ikke dobbelt ved anrop, vibrering når du avbryter, SIM-farge også med ett kort.
+</no-NO>
+<pl-PL>
+• Uszczypnięcie w rejestrze i SMS: „Czekają na odpowiedź” — nieodebrane bez oddzwonienia i nieprzeczytane.
+• Dowolna czcionka z telefonu lub z pliku.
+• Ochrona: blokuj numery z innych regionów Rosji — kontakty i Twój region przechodzą.
+• Kończenie przesunięciem; kwadratowe przyciski połączenia przy małym zaokrągleniu.
+• SMS: wyciszenie rozmowy, kontakt jako tekst, szukanie nadawców w grupach.
+• Numer się nie dubluje, wibracja przy własnym anulowaniu, kolor SIM też przy jednej karcie.
+</pl-PL>
+<pt-BR>
+• Pinça no registro e SMS para "Aguardando resposta": perdidas sem retorno e não lidas; afaste para ver tudo.
+• Qualquer fonte do telefone ou de um arquivo.
+• Proteção: bloquear números de outras regiões da Rússia; contatos e sua região passam.
+• Encerrar deslizando; botões de chamada quadrados com arredondamento pequeno.
+• SMS: silenciar conversa, contato como texto, buscar remetentes nos grupos.
+• Número não duplicado na chamada, vibração ao cancelar, cor do SIM também com um só.
+</pt-BR>
+<ro>
+• Ciupire în jurnal și SMS: „Așteaptă răspuns” — ratate fără apel înapoi și necitite; depărtare — tot.
+• Orice font de pe telefon sau din fișier.
+• Protecție: blocați numerele din alte regiuni ale Rusiei — contactele și regiunea dvs. trec.
+• Închidere prin glisare; butoane de apel pătrate la rotunjire mică.
+• SMS: conversație fără notificări, contact ca text, căutare expeditori în grupuri.
+• Numărul nu apare dublu la apel, vibrație când anulați, culoarea SIM și cu o cartelă.
+</ro>
+<sk>
+• Stiahnutie prstov v histórii a SMS: „Čaká na odpoveď“ — zmeškané bez spätného volania a neprečítané.
+• Ľubovoľné písmo z telefónu alebo zo súboru.
+• Ochrana: blokovať čísla z iných regiónov Ruska — prejdú kontakty a váš región.
+• Ukončenie hovoru posunutím; hranaté tlačidlá pri malom zaoblení.
+• SMS: konverzácia bez upozornení, kontakt ako text, hľadanie odosielateľov v skupinách.
+• Číslo sa pri hovore neopakuje, vibrácia pri vlastnom zrušení, farba SIM aj s jednou kartou.
+</sk>
+<sv-SE>
+• Nyp i loggen och sms: ”Väntar på svar” — missade utan återuppringning och olästa; spreta för allt.
+• Valfritt typsnitt på telefonen eller från fil.
+• Skydd: blockera nummer från andra regioner i Ryssland — kontakter och din region kommer fram.
+• Avsluta genom att dra; fyrkantiga samtalsknappar med liten rundning.
+• Sms: tysta en konversation, kontakt som text, sök avsändare för grupper.
+• Numret visas inte dubbelt vid samtal, vibration när du avbryter, SIM-färg även med ett kort.
+</sv-SE>
+<th>
+• บีบนิ้วในประวัติการโทรและ SMS เพื่อดู "รอตอบกลับ": สายที่ไม่ได้รับซึ่งยังไม่โทรกลับและข้อความที่ยังไม่อ่าน กางนิ้วเพื่อดูทั้งหมด
+• ฟอนต์ใดก็ได้ที่ติดตั้งในโทรศัพท์ หรือฟอนต์ของคุณจากไฟล์
+• การป้องกัน: บล็อกหมายเลขจากภูมิภาคอื่นของรัสเซีย รายชื่อติดต่อและภูมิภาคของคุณโทรเข้าได้
+• เลื่อนเพื่อวางสาย ปุ่มโทรเกือบเป็นสี่เหลี่ยมเมื่อมุมโค้งเล็ก
+• SMS: ปิดการแจ้งเตือนรายบทสนทนา ส่งรายชื่อเป็นข้อความจากคลิป ค้นหาผู้ส่งในกลุ่ม
+• หมายเลขไม่ซ้ำบนหน้าจอโทร สั่นเมื่อคุณยกเลิกเอง สี SIM แม้มี SIM เดียว
+</th>
+<tr-TR>
+• Kayıtta ve SMS’te sıkıştırın: “Yanıt bekleyenler” — geri aranmamış cevapsızlar ve okunmamışlar; açınca tümü.
+• Telefondaki veya dosyadaki herhangi bir yazı tipi.
+• Koruma: Rusya’nın diğer bölgelerinden numaraları engelle — kişiler ve bölgeniz geçer.
+• Kaydırarak bitirme; küçük yuvarlamada kare arama düğmeleri.
+• SMS: konuşmayı sessize alma, kişiyi metin olarak gönderme, gruplarda gönderen arama.
+• Arama ekranında numara çift değil, iptal edince titreşim, tek SIM’de de SIM rengi.
+</tr-TR>
+<vi>
+• Chụm ngón trong nhật ký và SMS để xem "Chờ trả lời": cuộc nhỡ chưa gọi lại và tin chưa đọc; mở ngón để xem tất cả.
+• Bất kỳ phông chữ nào trên điện thoại hoặc từ tệp.
+• Bảo vệ: chặn số từ các vùng khác của Nga — danh bạ và vùng của bạn vẫn gọi được.
+• Trượt để kết thúc cuộc gọi; nút gọi vuông khi bo góc nhỏ.
+• SMS: tắt thông báo một cuộc trò chuyện, gửi danh bạ dạng văn bản, tìm người gửi cho nhóm.
+• Số không hiện hai lần khi gọi, rung khi bạn tự hủy, màu SIM cả khi chỉ một SIM.
+</vi>
+<zh-CN>
+• 在通话记录和短信中双指捏合显示“待回复”：未回拨的未接来电和未读短信；张开显示全部。
+• 可选手机中安装的任意字体，或从文件导入自己的字体。
+• 防护：拦截俄罗斯其他地区的号码——联系人和本地区号码照常来电。
+• 滑动挂断；圆角选“小”时通话按钮近似方形。
+• 短信：单个会话免打扰，从回形针以文字发送联系人，群组中可搜索发件人。
+• 通话界面号码不再重复显示，自己取消时也振动，单卡也显示 SIM 颜色。
+</zh-CN>
