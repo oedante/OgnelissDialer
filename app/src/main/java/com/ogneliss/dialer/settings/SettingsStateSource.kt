@@ -81,6 +81,7 @@ class SettingsStateSource @Inject constructor(
         .combine(prefs.cornerSize) { a, v -> a.copy(cornerSize = v) }
         .combine(prefs.listDensity) { a, v -> a.copy(listDensity = v) }
         .combine(prefs.uiFont) { a, v -> a.copy(uiFont = v) }
+        .combine(prefs.uiFontFile) { a, v -> a.copy(uiFontFile = v) }
         .combine(prefs.callPhotoSize) { a, v -> a.copy(callPhotoSize = v) }
         .combine(prefs.answerMode) { a, v -> a.copy(answerMode = v) }
         .combine(prefs.widgetShape) { a, v -> a.copy(widgetShape = v) }
@@ -184,6 +185,7 @@ class SettingsStateSource @Inject constructor(
             cornerSize = a.cornerSize,
             listDensity = a.listDensity,
             uiFont = a.uiFont,
+            uiFontFile = a.uiFontFile,
             callPhotoSize = a.callPhotoSize,
             answerMode = a.answerMode,
             widgetShape = a.widgetShape,
@@ -246,6 +248,7 @@ class SettingsStateSource @Inject constructor(
         val cornerSize: CornerSize = CornerSize.MEDIUM,
         val listDensity: ListDensity = ListDensity.NORMAL,
         val uiFont: UiFont = UiFont.SYSTEM,
+        val uiFontFile: String? = null,
         val callPhotoSize: CallPhotoSize = CallPhotoSize.LARGE,
         val answerMode: AnswerMode = AnswerMode.TAP,
         val widgetShape: WidgetShape = WidgetShape.AUTO,

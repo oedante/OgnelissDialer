@@ -148,6 +148,7 @@ class PrefsKeysTest {
         "THEME" to "String:theme",
         "THEME_PRESET" to "String:theme_preset",
         "UI_FONT" to "String:ui_font",
+        "UI_FONT_FILE" to "String:ui_font_file",
         "UI_SCALE" to "String:ui_scale",
         "WIDGET_SHAPE" to "String:widget_shape"
         )

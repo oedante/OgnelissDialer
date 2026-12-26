@@ -46,7 +46,9 @@ object ContactMessengers {
 
     private fun kindOf(mime: String): SwipeAction? = when {
         mime.contains("com.whatsapp.profile") -> SwipeAction.WHATSAPP
-        mime.contains("org.telegram.messenger") && mime.endsWith(".profile") -> SwipeAction.TELEGRAM
+        // Telegram X («challegram») и клиенты на коде Telegram пишут в книгу свой
+        // тип строки — по слову в нём, а не по одному пакету (2.11.13, форум)
+        mime.endsWith(".profile") && (mime.contains("telegram") || mime.contains("challegram")) -> SwipeAction.TELEGRAM
         mime.contains("com.viber.voip.viber_number_message") -> SwipeAction.VIBER
         else -> null
     }

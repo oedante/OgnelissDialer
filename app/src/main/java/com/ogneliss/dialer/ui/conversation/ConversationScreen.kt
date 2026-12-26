@@ -1622,6 +1622,59 @@ internal const val TIME_GROUP_MS = 3 * 60_000L
  *   человека (ConversationViewModel.handOff).
  */
 @OptIn(ExperimentalFoundationApi::class)
+/**
+ * СКРЕПКА БЕСЕДЫ (2.11.13): «Картинка» (MMS, 2.1.0) и «Контакт» — текстом имя и номера
+ * (ContactShareText). Без MMS в меню один «Контакт» — касание открывает выбор сразу.
+ * Было (2.11.1): скрепка только для картинок и только при MMS.
+ */
+@Composable
+private fun AttachButton(pictures: Boolean, onPickImages: () -> Unit, onContactText: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var open by remember { mutableStateOf(false) }
+    val pickContact = rememberLauncherForActivityResult(ActivityResultContracts.PickContact()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.ogneliss.dialer.data.ContactShareText.read(context, uri)
+            }
+            // Без номеров — вставлять нечего; не критично, только журнал (ContactShareText)
+            if (text != null) onContactText(text)
+        }
+    }
+    val pickContactSafe: () -> Unit = {
+        // Приложения «Контакты» нет — выбор не открыть; не критично, только журнал
+        runCatching { pickContact.launch(null) }
+            .onFailure { com.ogneliss.dialer.log.Logger.w("AttachButton", "Выбор контакта не открылся: ${it.javaClass.simpleName}") }
+    }
+    Box {
+        IconButton(onClick = { if (pictures) open = true else pickContactSafe() }) {
+            // Скрепка наклонена, как в мессенджерах
+            Icon(
+                OgnelissIcons.AttachFile,
+                contentDescription = stringResource(R.string.sms_attach),
+                modifier = Modifier.rotate(ATTACH_TILT)
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ScaledSheetContent {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sms_attach_picture), style = MaterialTheme.typography.bodyLarge) },
+                    onClick = { open = false; onPickImages() },
+                    modifier = Modifier.heightIn(min = FlowUi.menuItemHeight),
+                    leadingIcon = { Icon(OgnelissIcons.Image, contentDescription = null) }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sms_attach_contact), style = MaterialTheme.typography.bodyLarge) },
+                    onClick = { open = false; pickContactSafe() },
+                    modifier = Modifier.heightIn(min = FlowUi.menuItemHeight),
+                    leadingIcon = { Icon(OgnelissIcons.Person, contentDescription = null) }
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun ComposeBar(
     state: ConversationViewModel.UiState,
@@ -1740,7 +1793,8 @@ private fun ComposeBar(
              * справа от поля — трубка или «Отправить». Было: картинка слева, SIM — между
              * полем и большой кнопкой.
              */
-            val attachShown = smsMode && state.mmsEnabled
+            // 2.11.13: скрепка — и без MMS: в ней «Контакт» текстом (ContactShareText)
+            val attachShown = smsMode
             val simShown = state.sims.size > 1
             Row(verticalAlignment = Alignment.Bottom) {
                 if (simShown) {
@@ -1757,14 +1811,17 @@ private fun ComposeBar(
                         leading = { EmojiToggleButton(emoji) },
                         trailing = if (attachShown) {
                             {
-                                IconButton(onClick = onPickImages) {
-                                    // Скрепка наклонена, как в мессенджерах
-                                    Icon(
-                                        OgnelissIcons.AttachFile,
-                                        contentDescription = stringResource(R.string.sms_attach_picture),
-                                        modifier = Modifier.rotate(ATTACH_TILT)
-                                    )
-                                }
+                                AttachButton(
+                                    pictures = state.mmsEnabled,
+                                    onPickImages = onPickImages,
+                                    onContactText = { text ->
+                                        // Контакт — с новой строки, если в поле уже есть текст
+                                        val before = fieldValue.text.substring(0, fieldValue.selection.min.coerceIn(0, fieldValue.text.length))
+                                        val insert = if (before.isNotEmpty() && !before.endsWith("\n")) "\n$text" else text
+                                        val edit = EmojiEditing.insert(fieldValue.text, fieldValue.selection.start, fieldValue.selection.end, insert)
+                                        onFieldChange(TextFieldValue(edit.text, TextRange(edit.cursor)))
+                                    }
+                                )
                             }
                         } else null
                     )

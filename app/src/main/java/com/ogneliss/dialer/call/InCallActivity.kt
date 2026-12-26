@@ -233,6 +233,8 @@ class InCallActivity : ComponentActivity() {
                 .collectAsStateWithLifecycle(initialValue = start.answerMode)
             // «Ответить» слева (2.1.1): разбор в Prefs.swapAnswer
             val swapAnswer by prefs.flow(SwitchSetting.SWAP_ANSWER).collectAsStateWithLifecycle(initialValue = start.swapAnswer)
+            // Отбой сдвигом (2.11.13, SlideToHangup): первый кадр — кнопка, флаг приходит сразу следом
+            val slideToHangup by prefs.flow(SwitchSetting.SLIDE_TO_HANGUP).collectAsStateWithLifecycle(initialValue = false)
             // Имя «Фамилия Имя» (1.6.2): разбор в data/ContactNames.kt
             val nameFormat by prefs.contactNameFormat
                 .collectAsStateWithLifecycle(initialValue = start.nameFormat)
@@ -251,6 +253,7 @@ class InCallActivity : ComponentActivity() {
                         com.ogneliss.dialer.ui.theme.Appearance(buttonLabels = buttonLabels),
                     com.ogneliss.dialer.ui.components.LocalAvatarPictures provides avatarPictures,
                     com.ogneliss.dialer.ui.theme.LocalSimFills provides simFills,
+                    LocalSlideToHangup provides slideToHangup,
                     LocalAmbientStyle provides ambientStyle,
                     // 2.9.7: подписи состояния по настройке и свой фон, готовый к первому кадру
                     LocalCallStatusLabels provides statusLabels,

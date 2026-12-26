@@ -180,7 +180,8 @@ private fun NumberRow(
         val scheme = MaterialTheme.colorScheme
         // Нельзя — серая, но нажимается (экстренный номер наберётся и так), как CallButtons
         val unavailable = scheme.surfaceContainerHighest to scheme.onSurfaceVariant
-        val call = if (availability.canCall) CallGreen to Color.White else unavailable
+        // Цвет карты (2.11.13): у кнопки своей SIM — её цвет, одна кнопка при одной SIM — тоже
+        val call = if (availability.canCall) availability.callTint(CallGreen) to Color.White else unavailable
         val sms = if (availability.canSms) MessageBlue to Color.White else unavailable
 
         // Сверху по краю: пометка SIM под звонком не сдвигает соседние кнопки
@@ -188,9 +189,10 @@ private fun NumberRow(
             if (sims.size > 1) {
                 // Две SIM — две кнопки вызова, под каждой — пометка карты
                 sims.forEach { sim ->
+                    val simFill = com.ogneliss.dialer.ui.theme.SimColors.fill(sim.slotIndex)
                     ActionButton(
                         icon = OgnelissIcons.Call,
-                        colors = call,
+                        colors = if (availability.canCall && simFill != null) simFill to Color.White else call,
                         simSlot = sim.slotIndex,
                         description = stringResource(
                             R.string.a11y_call_with_sim, sim.label, option.number.takeLast(4)

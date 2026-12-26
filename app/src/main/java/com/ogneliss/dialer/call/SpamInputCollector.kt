@@ -148,6 +148,15 @@ class SpamInputCollector @Inject constructor(
             }
         }
 
+        // Свой регион (2.11.13): реестр в памяти — поиск быстрый; своего номера нет — null
+        val regionDeferred = async {
+            safe<Boolean?>("sameRegion", null) {
+                val own = prefs.ownNumber.first()
+                if (own.isBlank()) null
+                else numberInfo.sameRegion(e164, com.ogneliss.dialer.util.PhoneFormatter.toE164(own))
+            }
+        }
+
         val settings = settingsDeferred.await()
         val isInContacts = contactDeferred.await()
 
@@ -176,7 +185,8 @@ class SpamInputCollector @Inject constructor(
             category = NumberCategory.UNKNOWN,
             settings = settings,
             minuteOfDay = minuteOfDay,
-            repeatCall = repeatDeferred.await()
+            repeatCall = repeatDeferred.await(),
+            sameRegion = regionDeferred.await()
         )
     }
 
@@ -189,6 +199,7 @@ class SpamInputCollector @Inject constructor(
         val unknown = async {
             safe("blockNotInContacts", false) { prefs.flow(SwitchSetting.BLOCK_NOT_IN_CONTACTS).first() }
         }
+        val regions = async { safe("blockOtherRegions", false) { prefs.flow(SwitchSetting.BLOCK_OTHER_REGIONS).first() } }
         val tagged = async { safe("blockTaggedSpam", true) { prefs.flow(SwitchSetting.BLOCK_TAGGED_SPAM).first() } }
         val quiet = async { safe("quietHours", QuietHours.OFF) { prefs.quietHours.first() } }
         val quietCustom = async { safe("quietCustom", QuietHours.DEFAULT_CUSTOM) { prefs.quietCustom.first() } }
@@ -200,11 +211,13 @@ class SpamInputCollector @Inject constructor(
         SpamPolicy.Settings(
             blockHidden = hidden.await(),
             blockNotInContacts = unknown.await(),
+            blockOtherRegions = regions.await(),
             blockTaggedSpam = tagged.await(),
             quietHours = quiet.await(),
             quietCustom = quietCustom.await(),
             simScope = simScope,
-            sim2 = if (simScope == SpamSimScope.SEPARATE) sim2.await() else null
+            // Регион — одно правило на обе карты: свой номер у человека один
+            sim2 = if (simScope == SpamSimScope.SEPARATE) sim2.await()?.copy(blockOtherRegions = regions.await()) else null
         )
     }
 

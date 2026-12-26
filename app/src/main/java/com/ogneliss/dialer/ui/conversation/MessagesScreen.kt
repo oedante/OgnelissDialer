@@ -110,6 +110,7 @@ import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.util.PhoneFormatter
 import com.ogneliss.dialer.util.RoleAccess
+import kotlinx.coroutines.launch
 
 /**
  * РАЗДЕЛ «SMS» (2.0.0) — список переписок.
@@ -436,6 +437,9 @@ fun MessagesScreen(
         }
     }
     val pinnedSet = remember(pinnedKeys) { pinnedKeys.toSet() }
+    // Переписки без уведомлений (2.11.13): файл настроек SMS, без потока — меняются только здесь
+    var mutedSet by remember { mutableStateOf(com.ogneliss.dialer.sms.SmsSettings.mutedKeys(context)) }
+    val muteScope = androidx.compose.runtime.rememberCoroutineScope()
     /*
      * Группы в общем списке (2.10.4): не в архиве и не в папках — кроме «Непрочитанных»;
      * скрытые — только в «Фильтрах». Поиск находит группу по названию и по участникам.
@@ -815,6 +819,7 @@ fun MessagesScreen(
                                     photoUri = contact?.photoUri,
                                     initialsFrom = contact?.displayName,
                                     pinned = pinned,
+                                    muted = smsPinKey(thread.address) in mutedSet,
                                     // Карта — только при двух и больше: с одной выбирать не из чего
                                     simSlot = slot.takeIf { dialer.sims.size > 1 },
                                     selectionActive = selection.isActive,
@@ -900,10 +905,24 @@ fun MessagesScreen(
                         is SmsListEntry.Group -> GroupItem(entry.summary, position)
                     }
 
+                    /*
+                     * Щипок (2.11.13, как в Mail): свести — «Непрочитанные», развести — «Все».
+                     * Папка «Непрочитанные» скрыта в настройках — сведение ничего не делает.
+                     */
+                    val pinchFilter = com.ogneliss.dialer.ui.components.rememberPinchFilter(
+                        onPinchIn = {
+                            (SmsFolder.UNREAD in visibleFolders && folder != SmsFolder.UNREAD)
+                                .also { if (it) folderName = SmsFolder.UNREAD.name }
+                        },
+                        onPinchOut = {
+                            (folder != SmsFolder.ALL).also { if (it) folderName = SmsFolder.ALL.name }
+                        }
+                    )
                     LazyColumn(
                         // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
                         // Снизу тени нет: лента уходит под остров (PanelIsland)
                         Modifier.fillMaxSize().trackTouch(touchAnchor).scrollEdgeFade(listState, bottomEdge = false)
+                            .then(pinchFilter)
                             // Выбор протягиванием по кружкам (2.1.3, DragSelect)
                             .dragSelect(selection, listState) { key ->
                                 (key as? String)?.removePrefix("pin_")?.takeIf { it.startsWith("thread:") }
@@ -978,6 +997,16 @@ fun MessagesScreen(
             onDeleteThread = { cardsFor = null; deleteThreads(listOf(thread)) },
             smsPinned = smsPinKey(thread.address) in pinnedSet,
             onToggleSmsPin = { vm.toggleSmsPin(thread.address) },
+            smsMuted = smsPinKey(thread.address) in mutedSet,
+            onToggleSmsMute = {
+                val mute = smsPinKey(thread.address) !in mutedSet
+                com.ogneliss.dialer.sms.SmsSettings.setMuted(context, thread.address, mute)
+                mutedSet = com.ogneliss.dialer.sms.SmsSettings.mutedKeys(context)
+                // Висящее уведомление этой переписки снимается сразу (запрос к базе — не на главном потоке)
+                if (mute) muteScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    com.ogneliss.dialer.sms.MessageNotifications.showForAddress(context.applicationContext, thread.address)
+                }
+            },
             onNewSmsGroup = onNewGroupWith,
             onDismiss = { cardsFor = null }
         )
@@ -1031,6 +1060,8 @@ internal fun ThreadRow(
     pinned: Boolean,
     simSlot: Int?,
     modifier: Modifier,
+    /** Без уведомлений (2.11.13): перечёркнутый колокольчик у имени. */
+    muted: Boolean = false,
     /** Режим выбора (2.1.0): кружок вместо портрета, как в журнале. */
     selectionActive: Boolean = false,
     selected: Boolean = false,
@@ -1150,6 +1181,15 @@ internal fun ThreadRow(
                             OgnelissIcons.PushPin,
                             contentDescription = stringResource(R.string.pinned_header),
                             tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                    if (muted) {
+                        Spacer(Modifier.width(Space.xs))
+                        Icon(
+                            OgnelissIcons.NotificationsOff,
+                            contentDescription = stringResource(R.string.sms_muted_a11y),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
                         )
                     }

@@ -301,7 +301,15 @@ enum class ListDensity {
  * как в почте), Noto Serif и Roboto Condensed — шрифты системы.
  */
 enum class UiFont {
-    SYSTEM, ROBOTO, SERIF, CONDENSED;
+    SYSTEM, ROBOTO, SERIF, CONDENSED,
+    /**
+     * Шрифт, установленный на телефоне (2.11.13, форум: «использовать системные
+     * шрифты или которые установлены на телефоне»): файл из шрифтов системы
+     * и оболочки производителя. Путь — PrefsKeys.UI_FONT_FILE, список — DeviceFonts.
+     */
+    PHONE,
+    /** Свой файл .ttf или .otf (2.11.13): копия в папке приложения, путь — там же. */
+    FILE;
 
     companion object {
         fun from(name: String?): UiFont = entries.firstOrNull { it.name == name } ?: SYSTEM
@@ -317,7 +325,9 @@ data class ThemeLook(
     val preset: ThemePreset = ThemePreset.CLASSIC,
     val accent: Int? = null,
     val corners: CornerSize = CornerSize.MEDIUM,
-    val font: UiFont = UiFont.SYSTEM
+    val font: UiFont = UiFont.SYSTEM,
+    /** Файл шрифта для PHONE и FILE (2.11.13); у остальных не читается. */
+    val fontFile: String? = null
 )
 
 /**

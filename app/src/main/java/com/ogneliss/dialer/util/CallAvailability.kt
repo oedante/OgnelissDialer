@@ -46,11 +46,29 @@ import androidx.core.content.ContextCompat
 @Immutable
 data class CallAvailability(
     val canCall: Boolean = true,
-    val canSms: Boolean = true
+    val canSms: Boolean = true,
+    /**
+     * Слот единственной активной SIM (2.11.13); две карты, нет карт или нет
+     * разрешения — null. Нужен цвету звонка: при одной карте звонок уйдёт с неё.
+     */
+    val singleSimSlot: Int? = null
 ) {
-    /** Цвет звонка: зелёный, а когда звонить нельзя — серый. */
+    /**
+     * Цвет звонка: зелёный, а когда звонить нельзя — серый.
+     *
+     * ОДНА КАРТА — ЕЁ ЦВЕТОМ (2.11.13, переписка владельца с пользователем: «на свайп
+     * это тоже должно влиять… и по долгому нажатию, и в карточке»). С 2.11.10 своим
+     * цветом были только кнопки с явной картой. При одной SIM звонок с любой
+     * зелёной кнопки уходит с неё — зелёный (CallGreen) меняется на её цвет, если
+     * он выбран (SimColors.fill). Две карты — зелёный, как было: карта не известна.
+     */
     @Composable
-    fun callTint(green: Color): Color = if (canCall) green else MaterialTheme.colorScheme.outline
+    fun callTint(green: Color): Color = when {
+        !canCall -> MaterialTheme.colorScheme.outline
+        green == com.ogneliss.dialer.ui.theme.CallGreen ->
+            singleSimSlot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) } ?: green
+        else -> green
+    }
 
     /** Цвет SMS: свой, а когда писать нельзя — серый. */
     @Composable
@@ -66,17 +84,22 @@ fun rememberCallAvailability(): CallAvailability {
     var airplane by remember { mutableStateOf(isAirplane(context)) }
     // null — неизвестно (нет разрешения или система не ответила): не гасим
     var simCount by remember { mutableStateOf(activeSimCount(context)) }
+    var singleSlot by remember { mutableStateOf(singleSimSlot(context)) }
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
                 airplane = isAirplane(c)
                 simCount = activeSimCount(c)
+                singleSlot = singleSimSlot(c)
             }
         }
         // Карту вставили, вынули, выключили в настройках — пересчитать
         val sm = context.getSystemService(SubscriptionManager::class.java)
         val listener = object : SubscriptionManager.OnSubscriptionsChangedListener() {
-            override fun onSubscriptionsChanged() { simCount = activeSimCount(context) }
+            override fun onSubscriptionsChanged() {
+                simCount = activeSimCount(context)
+                singleSlot = singleSimSlot(context)
+            }
         }
         runCatching {
             // С Android 11 — с исполнителем: вариант без него устарел
@@ -103,12 +126,23 @@ fun rememberCallAvailability(): CallAvailability {
     val voice = remember(context) { isVoiceDevice(context) }
     val callPermission = PermissionGuard.canCall(context)
     val noSim = simCount == 0
-    return remember(airplane, voice, callPermission, noSim) {
+    return remember(airplane, voice, callPermission, noSim, singleSlot) {
         CallAvailability(
             canCall = voice && callPermission && !airplane && !noSim,
-            canSms = !airplane && !noSim
+            canSms = !airplane && !noSim,
+            singleSimSlot = singleSlot
         )
     }
+}
+
+/** Слот карты, если активна ровно одна (2.11.13, CallAvailability.singleSimSlot). */
+@android.annotation.SuppressLint("MissingPermission")
+private fun singleSimSlot(context: Context): Int? {
+    if (!PermissionGuard.canReadPhoneState(context)) return null
+    return runCatching {
+        context.getSystemService(SubscriptionManager::class.java)
+            ?.activeSubscriptionInfoList?.singleOrNull()?.simSlotIndex?.takeIf { it >= 0 }
+    }.getOrNull()
 }
 
 @android.annotation.SuppressLint("MissingPermission")

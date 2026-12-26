@@ -99,7 +99,13 @@ class SwitchSettingTest {
             // 2.11.2: журнал как мессенджер — по умолчанию выключен, классический журнал (автор)
             "conversation_journal" to false,
             // 2.11.7: звонок из журнала на основной номер (4PDA) — по умолчанию выключен
-            "call_log_primary" to false
+            "call_log_primary" to false,
+            // 2.11.13: вибрация и при сбросе до ответа, заблокированные в журнале (видны, как было),
+            // отбой сдвигом и блокировка других регионов (форум и переписка) — выключены
+            "vibrate_on_cancel" to true, "call_log_blocked" to true,
+            "slide_to_hangup" to false, "block_other_regions" to false,
+            // 2.11.13: латиница на клавишах — как было
+            "dialpad_latin" to true
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);

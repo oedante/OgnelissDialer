@@ -143,8 +143,9 @@ fun GroupEditScreen(
     val chosen = remember(members) { members.toSet() }
     /*
      * Кандидаты: без запроса — недавние переписки (в том числе буквенные отправители:
-     * группа «Банки» — законный случай), с запросом — набранный номер и контакты
-     * по имени или номеру (NewMessage.suggestions). Уже выбранные не повторяются.
+     * группа «Банки» — законный случай), с запросом — набранный номер, недавние переписки
+     * по названию или цифрам и контакты по имени или номеру (NewMessage.suggestions).
+     * Уже выбранные не повторяются.
      */
     val candidates = remember(query, recent, dialer.contacts, chosen) {
         val q = query.trim()
@@ -152,7 +153,18 @@ fun GroupEditScreen(
             recent.map { it to null }
         } else {
             val typed = NewMessage.typedNumber(q)?.let { listOf(it to null) }.orEmpty()
-            typed + NewMessage.suggestions(q, dialer.contacts).map { it.number to it.label.takeIf { l -> l.isNotBlank() } }
+            /*
+             * Недавние переписки по запросу (2.11.13, переписка владельца с пользователем:
+             * «службы доставки не находятся поиском при добавлении в группу»): буквенные
+             * отправители — по названию («Bank», «OZON»), номера не из книги — по цифрам.
+             * Было: с запросом искались только контакты, буквенного отправителя было не найти.
+             */
+            val digits = q.filter(Char::isDigit)
+            val fromRecent = recent.filter { address ->
+                if (address.any(Char::isLetter)) address.contains(q, ignoreCase = true)
+                else digits.length >= 3 && address.filter(Char::isDigit).contains(digits)
+            }.map { it to null }
+            typed + fromRecent + NewMessage.suggestions(q, dialer.contacts).map { it.number to it.label.takeIf { l -> l.isNotBlank() } }
         }
         list.distinctBy { (address, _) -> smsPinKey(address) }
             .filter { (address, _) -> smsPinKey(address) !in chosen }

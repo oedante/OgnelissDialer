@@ -172,6 +172,20 @@ class SpamPolicyTest {
         assertEquals(SpamPolicy.Reason.NOT_IN_CONTACTS, d.reason)
     }
 
+    @Test
+    fun `другой регион блокируется, свой и непонятный — нет, контакт — всегда звонит`() {
+        val rule = SpamPolicy.Settings(blockOtherRegions = true)
+        val other = SpamPolicy.evaluate(input(settings = rule).copy(sameRegion = false))
+        assertTrue(other.block)
+        assertEquals(SpamPolicy.Reason.OTHER_REGION, other.reason)
+        assertFalse(SpamPolicy.evaluate(input(settings = rule).copy(sameRegion = true)).block)
+        // Регион не понять (нет своего номера, номер не российский) — на догадку не блокируем
+        assertFalse(SpamPolicy.evaluate(input(settings = rule).copy(sameRegion = null)).block)
+        assertFalse(SpamPolicy.evaluate(input(isInContacts = true, settings = rule).copy(sameRegion = false)).block)
+        // Правило выключено — чужой регион звонит
+        assertFalse(SpamPolicy.evaluate(input().copy(sameRegion = false)).block)
+    }
+
     // ── Три уровня ответа ──────────────────────────────────────────────────
 
     @Test

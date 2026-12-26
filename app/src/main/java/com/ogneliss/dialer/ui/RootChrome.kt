@@ -81,12 +81,35 @@ internal fun rootTopStrips(
             }
         }
     }
-    if (!isDefaultDialer) {
+    /*
+     * ПОЛОСУ РОЛИ МОЖНО ЗАКРЫТЬ (2.11.13, форум: «как убрать надпись „Без этой
+     * роли…“ — хочу набор и журнал здесь, а экран вызова и звонилку — системные,
+     * с записью»). Крестик прячет её насовсем: стать телефоном по умолчанию
+     * можно в «Настройки → Приложения по умолчанию». Стал телефоном — отметка
+     * снимается: если роль потом уйдёт, полоса напомнит снова.
+     */
+    val rolePrefs = remember(context) {
+        context.getSharedPreferences(ROLE_BANNER_PREFS, android.content.Context.MODE_PRIVATE)
+    }
+    var roleBannerHidden by remember { mutableStateOf(rolePrefs.getBoolean(KEY_ROLE_BANNER_HIDDEN, false)) }
+    LaunchedEffect(isDefaultDialer) {
+        if (isDefaultDialer && roleBannerHidden) {
+            roleBannerHidden = false
+            rolePrefs.edit().remove(KEY_ROLE_BANNER_HIDDEN).apply()
+        }
+    }
+    val roleShown = !isDefaultDialer && !roleBannerHidden
+    if (roleShown) {
         // Окно роли не открылось — сразу «Приложения по умолчанию», без
         // объяснений (2.1.0, правило автора «выполнить, а не объяснять»)
-        DefaultDialerBanner(padTop = !callToReturn) {
-            if (!onRequestDefault()) onOpenSystemSettings()
-        }
+        DefaultDialerBanner(
+            padTop = !callToReturn,
+            onRequest = { if (!onRequestDefault()) onOpenSystemSettings() },
+            onDismiss = {
+                roleBannerHidden = true
+                rolePrefs.edit().putBoolean(KEY_ROLE_BANNER_HIDDEN, true).apply()
+            }
+        )
     }
     if (blockedShown) {
         IncomingBlockedBanner(
@@ -103,13 +126,13 @@ internal fun rootTopStrips(
     val smsStripShown = smsProblem != null &&
         stripRoute?.destination?.route != MainSection.MESSAGES.route
     if (smsStripShown) smsProblem.let { problem ->
-        Box(Modifier.statusBarSpace(!callToReturn && isDefaultDialer && !blockedShown)) {
+        Box(Modifier.statusBarSpace(!callToReturn && !roleShown && !blockedShown)) {
             com.ogneliss.dialer.ui.conversation.SmsProblemStrip(problem) {
                 com.ogneliss.dialer.sms.SmsHealth.fix(context, problem)
             }
         }
     }
-    val topStripShown = callToReturn || !isDefaultDialer || blockedShown || smsStripShown
+    val topStripShown = callToReturn || roleShown || blockedShown || smsStripShown
     return topStripShown
 }
 
@@ -155,15 +178,20 @@ private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss:
     }
 }
 
+/** Где лежит отметка «полоса роли закрыта» (2.11.13). */
+private const val ROLE_BANNER_PREFS = "role_banner"
+private const val KEY_ROLE_BANNER_HIDDEN = "hidden"
+
 @Composable
-private fun DefaultDialerBanner(padTop: Boolean, onRequest: () -> Unit) {
+private fun DefaultDialerBanner(padTop: Boolean, onRequest: () -> Unit, onDismiss: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(
             Modifier
                 .fillMaxWidth()
                 // Подложка — до верха экрана, текст — под строкой состояния (1.5.8)
                 .statusBarSpace(padTop)
-                .padding(Space.m),
+                // Справа — крестик со своим полем касания, как у соседней полосы
+                .padding(start = Space.m, top = Space.s, bottom = Space.s),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             Text(
@@ -172,9 +200,11 @@ private fun DefaultDialerBanner(padTop: Boolean, onRequest: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium
             )
             TextButton(onClick = onRequest) { Text(stringResource(R.string.onboarding_default_action)) }
+            IconButton(onClick = onDismiss) {
+                Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))
+            }
         }
     }
-
 }
 
 

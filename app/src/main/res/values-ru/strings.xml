@@ -42,6 +42,7 @@
     <string name="callback_suggestion_text">Напомнить перезвонить?</string>
     <string name="callback_suggestion_title">Сброшен вызов: %1$s</string>
     <string name="confirm_block_unknown">Курьеры, поликлиники, школы и банки звонят с номеров, которых нет в контактах. Они перестанут до вас дозваниваться. Сначала добавьте исключения в белый список.</string>
+    <string name="confirm_block_other_regions">Номера других регионов, которых нет в контактах, перестанут до вас дозваниваться: курьеры, банки и колл-центры из другого города. Регион мобильного номера — где его выдали, а не где сейчас человек. Сначала укажите свой номер: «SIM-карты → Мой номер телефона».</string>
     <string name="confirm_delete_contact_text">Контакт будет удалён из всех аккаунтов, где он хранится, включая Google. Отменить это с телефона нельзя.</string>
     <string name="confirm_delete_contact_title">Удалить контакт?</string>
     <string name="confirm_delete_contact_pinned">Контакт закреплён вверху журнала — он будет убран и из закреплённых.</string>
@@ -174,6 +175,8 @@
     <string name="settings_block_tagged_text">Номера с меткой «спам» или «мошенники» не дозваниваются</string>
     <string name="settings_block_unknown">Блокировать номера не из контактов</string>
     <string name="settings_block_unknown_text">Звонки от незнакомых номеров не проходят</string>
+    <string name="settings_block_other_regions">Блокировать номера других регионов</string>
+    <string name="settings_block_other_regions_text">Дозваниваются только контакты и номера вашего региона</string>
     <string name="settings_blocked_system">Системный список блокировки</string>
     <string name="settings_blocked_system_text">Общий с Android; телефон вообще не звонит</string>
     <string name="settings_callback_suggestion">Предлагать напоминание после сброса</string>
@@ -290,7 +293,15 @@
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>
     <string name="ui_font_condensed">Roboto Condensed</string>
-    <string name="ui_font_system_hint">Шрифт телефона, как раньше</string>
+    <string name="ui_font_phone">Другой шрифт телефона…</string>
+    <string name="ui_font_file">Из файла…</string>
+    <string name="ui_font_phone_hint">Шрифты, установленные на телефоне</string>
+    <string name="ui_font_file_hint">Свой файл .ttf или .otf</string>
+    <string name="ui_font_phone_title">Шрифты телефона</string>
+    <string name="ui_font_phone_loading">Ищем шрифты…</string>
+    <string name="ui_font_phone_empty">На этом телефоне подходящих шрифтов не нашлось. Можно выбрать файл шрифта.</string>
+    <string name="ui_font_sample">Аа Жж Aa</string>
+    <string name="ui_font_system_hint">Шрифт из настроек телефона, как раньше</string>
     <string name="ui_font_roboto_hint">Встроен в приложение: одинаков на любом телефоне, как в Ogneliss Mail</string>
     <string name="color_theme_section">Тема</string>
     <string name="accent_title">Акцент</string>
@@ -451,6 +462,9 @@
     <string name="pinned_header">Закреплённые</string>
     <string name="action_pin">Закрепить вверху</string>
     <string name="action_unpin">Открепить</string>
+    <string name="sms_mute_thread">Без уведомлений</string>
+    <string name="sms_unmute_thread">Включить уведомления</string>
+    <string name="sms_muted_a11y">Без уведомлений</string>
     <string name="subscriber_export">Выгрузить историю вызовов</string>
     <string name="subscriber_export_progress">Готовим…</string>
     <string name="settings_pinned">Закреплённые вверху</string>
@@ -490,6 +504,7 @@
     <string name="block_reason_user_tag">вы отметили как спам</string>
     <string name="block_reason_hidden">скрытый номер</string>
     <string name="block_reason_not_in_contacts">нет в контактах</string>
+    <string name="block_reason_other_region">другой регион</string>
     <string name="settings_panel_swipe_nav">Перелистывание по нижней панели</string>
     <string name="settings_panel_swipe_nav_text">Свайп по нижней панели — переход между разделами</string>
     <string name="reminder_snooze">Через 15 минут</string>
@@ -735,7 +750,7 @@
     <string name="faq_q_transfer">Как перенести заметки и списки на новый телефон?</string>
     <string name="faq_a_transfer">Обычно они переедут сами: если при настройке нового телефона скопировать данные со старого (по кабелю или Wi‑Fi), с ним переедут заметки, метки, чёрный и белый списки, напоминания, черновики и настройки. Отложенные SMS не переезжают — их отправит старый телефон. В облако приложение ничего не сохраняет, поэтому без такого копирования — файлом: %1$s, а на новом телефоне — %2$s; данные добавятся к тем, что уже есть. Журнал вызовов и контакты переносят Android и ваш аккаунт.</string>
     <string name="faq_q_switch">Как переходить между разделами и настроить нижнюю панель?</string>
-    <string name="faq_a_switch">Кнопками нижней панели: «Журнал», «SMS», «Контакты» — и «Заметки» с «Напоминаниями», если поставить их на панель. Какие разделы на панели, в каком порядке и где она (внизу или колонкой справа) — %1$s. В «Меню» есть все разделы; лишнее выключается значком у «Инструментов». Можно и провести пальцем по панели: влево — к следующему разделу, вправо — к предыдущему. Для «SMS» и «Контактов» можно включить отдельные значки в списке приложений: %2$s. Значок приложения тогда открывает журнал.</string>
+    <string name="faq_a_switch">Кнопками нижней панели: «Журнал», «SMS», «Контакты» — и «Заметки» с «Напоминаниями», если поставить их на панель. Какие разделы на панели, в каком порядке — %1$s. В «Меню» есть все разделы; лишнее выключается значком у «Инструментов». Можно и провести пальцем по панели: влево — к следующему разделу, вправо — к предыдущему. Для «SMS» и «Контактов» можно включить отдельные значки в списке приложений: %2$s. Значок приложения тогда открывает журнал. Сведите два пальца над журналом — останутся пропущенные, на которые не перезвонили (над SMS — непрочитанные); разведите — снова всё.</string>
     <string name="faq_q_search">Как найти контакт по имени?</string>
     <string name="faq_a_search">Кнопкой «Поиск» на нижней панели. В журнале она ищет по имени, номеру и заметке, в контактах — по имени; «е» и «ё» не различаются. Цифрами ищет и клавиатура набора — по номеру и по T9, кириллицей и латиницей сразу.</string>
     <string name="faq_q_undo">Запись из журнала удалена по ошибке. Можно вернуть?</string>
@@ -743,7 +758,7 @@
     <string name="faq_q_spam">Как заблокировать спам и нежелательные номера?</string>
     <string name="faq_a_spam">Долгое нажатие на запись → «Блок»: номер попадёт в чёрный список и больше не дозвонится. Там же, в «Ещё», — метка «Спам»: такие номера тоже не дозваниваются, а метка видна в журнале и на экране вызова. Маски номеров, скрытые и незнакомые номера, белый список исключений — в разделе %1$s. Блокировка незнакомых номеров не пропустит и курьеров, поликлиники, школы — сначала добавьте их в белый список. С двумя SIM правила можно сделать своими для каждой: «Правила — для карты» → «Свои для каждой SIM», затем «Правила для SIM 2» — например, на личной блокировать незнакомых, на рабочей только спам. У каждого правила белого и чёрного списка — своя SIM (обе, только SIM 1 или только SIM 2) и время: всегда или по времени суток, например с 7:00 до 18:00, — коснитесь правила, чтобы поменять.</string>
     <string name="faq_q_slide">Как отвечать на вызов сдвигом — или вернуть кнопки?</string>
-    <string name="faq_a_slide">%1$s. «Касанием» — две обычные кнопки. «Сдвигом» — кнопку нужно сдвинуть: вправо — ответить, влево — отклонить; так вызов не принять и не сбросить случайно, доставая телефон из кармана. С TalkBack вызов всегда принимается кнопками.</string>
+    <string name="faq_a_slide">%1$s. «Касанием» — две обычные кнопки. «Сдвигом» — кнопку нужно сдвинуть: вправо — ответить, влево — отклонить; так вызов не принять и не сбросить случайно, доставая телефон из кармана. С TalkBack вызов всегда принимается кнопками. Завершать разговор тоже можно сдвигом: «Настройки → Расширенные настройки → Вызовы → Отбой сдвигом».</string>
     <string name="faq_q_sim">Как выбрать SIM-карту для звонка?</string>
     <string name="faq_a_sim">Долгое нажатие на любую кнопку звонка или SMS — в журнале, контактах, карточке — открывает выбор карты для этого действия. Выбранную для номера карту приложение запоминает и в следующий раз предложит её же (%1$s). Чтобы не путать карты, подпишите их: %2$s. Чтобы звонить без вопроса, задайте правила (%3$s): по началу номера (+7 495 → SIM 1; * — любая цифра), по региону или оператору из плана нумерации («Краснодар*» — и город, и край; «Билайн», «МТС»). Карта, выбранная вручную или запомненная для номера, главнее правил; из правил главнее точное. Регион и оператор — те, кому номер выдан: номер, перешедший к другому оператору, пойдёт по старому.</string>
     <string name="faq_q_missed">Пропущенные появляются, только когда открываешь приложение. Что делать?</string>
@@ -905,6 +920,8 @@
 
     <!-- Сообщения (2.0.0) -->
     <string name="sms_attach_picture">Добавить картинку</string>
+    <string name="sms_attach">Прикрепить</string>
+    <string name="sms_attach_contact">Контакт</string>
     <string name="sms_channel">Сообщения</string>
     <string name="sms_channel_text">Новые SMS и MMS</string>
     <string name="sms_compose_hint">Сообщение</string>
@@ -1054,6 +1071,10 @@
     <string name="selection_short_unarchive">Вернуть</string>
     <string name="settings_swap_answer">«Ответить» слева</string>
     <string name="settings_swap_answer_text">«Ответить» и «Отклонить» меняются местами</string>
+    <string name="settings_slide_to_hangup">Отбой сдвигом</string>
+    <string name="settings_slide_to_hangup_text">Ползунок вместо кнопки «Завершить»: щека не сбросит разговор</string>
+    <string name="keywords_slide_to_hangup">отбой, завершить, сбросить, ползунок, слайдер, случайно</string>
+    <string name="incall_slide_hangup_hint">Сдвиньте, чтобы завершить</string>
     <string name="keywords_swap_answer">поменять местами ответить отклонить кнопки слева справа порядок входящий</string>
     <string name="messages_new_to_number">Написать на %1$s</string>
     <string name="messages_new_recent">Недавние</string>
@@ -1132,6 +1153,8 @@
     <string name="settings_vibrate_on_connect_text">Короткая вибрация, когда собеседник снял трубку</string>
     <string name="settings_vibrate_on_end">Вибрация при завершении</string>
     <string name="settings_vibrate_on_end_text">Вибрация, когда разговор закончился</string>
+    <string name="settings_vibrate_on_cancel">Вибрация при сбросе до ответа</string>
+    <string name="settings_vibrate_on_cancel_text">Вибрация, когда вы сами сбросили исходящий, не дождавшись ответа</string>
     <string name="keywords_vibrate_on_end">вибрация, завершение, конец вызова, положил трубку, сброс, отклик</string>
     <string name="call_photo_width">По ширине экрана</string>
     <string name="settings_section_icons">Ярлыки «SMS» и «Контакты»</string>
@@ -1319,6 +1342,10 @@
     <string name="settings_call_log_number">Номер в строке</string>
     <string name="settings_call_log_number_text">У контактов — номер, с которого звонили</string>
     <string name="keywords_call_log_number">журнал, номер, номер телефона, показывать номер, с какого номера</string>
+    <string name="settings_call_log_blocked">Заблокированные в журнале</string>
+    <string name="settings_call_log_blocked_text">Выключите, чтобы скрыть номера, у которых все вызовы заблокированы</string>
+    <string name="keywords_call_log_blocked">журнал, заблокированные, скрыть, спам, блокировка</string>
+    <string name="keywords_block_other_regions">регион, область, другой регион, спам, блокировка, иногородние</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Размер имён в списках</string>
     <string name="settings_list_name_scale_text">Только имена в журнале, контактах и SMS, остальной текст не меняется</string>
@@ -1347,6 +1374,9 @@
     <string name="call_age_days_hours">%1$d дн %2$d ч назад</string>
     <string name="call_age_days">%1$d дн назад</string>
     <string name="settings_dialpad_height">Высота клавиатуры</string>
+    <string name="settings_dialpad_latin">Латиница на клавишах</string>
+    <string name="settings_dialpad_latin_text">Строка ABC под буквами языка на клавишах набора</string>
+    <string name="keywords_dialpad_latin">клавиатура, набор, буквы, латиница, английские, ABC</string>
     <string name="keywords_dialpad_height">клавиатура, набор, высота, размер, клавиши, выше, ниже</string>
     <string name="faq_q_call_bubble">Как вернуться к разговору из другого приложения?</string>
     <string name="faq_a_call_bubble">Во время разговора поверх других приложений остаётся круглая кнопка с таймером: касание возвращает к вызову, а перетащив, её можно отодвинуть. Ей нужно разрешение «Поверх других приложений» — включение пункта %1$s открывает системную страницу, где его выдают. Без разрешения вернуться можно через уведомление вызова. Пока телефон только звонит и когда открыто само приложение, кнопки нет.</string>

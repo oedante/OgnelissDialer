@@ -54,6 +54,7 @@ object BlockedReasonText {
         SpamPolicy.Reason.USER_TAG -> R.string.block_reason_user_tag
         SpamPolicy.Reason.HIDDEN_BLOCKED -> R.string.block_reason_hidden
         SpamPolicy.Reason.NOT_IN_CONTACTS -> R.string.block_reason_not_in_contacts
+        SpamPolicy.Reason.OTHER_REGION -> R.string.block_reason_other_region
         // «Без звука — тихие часы» (1.8.0): видно, почему телефон молчал
         SpamPolicy.Reason.QUIET_HOURS -> R.string.block_reason_quiet_hours
 

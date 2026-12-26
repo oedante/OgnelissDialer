@@ -376,6 +376,14 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_dialpad_height,
             advanced = true
         ),
+        // 2.11.13: переписка владельца с пользователем — «только буквы одного языка на клавиатуре»
+        SettingEntry(
+            "dialpad_latin", SettingsCategory.APPEARANCE,
+            R.string.settings_dialpad_latin, R.string.settings_dialpad_latin_text,
+            SettingKind.Switch(SwitchSetting.DIALPAD_LATIN),
+            keywordsRes = R.string.keywords_dialpad_latin,
+            advanced = true
+        ),
         SettingEntry(
             "button_labels", SettingsCategory.APPEARANCE,
             R.string.settings_button_labels, R.string.settings_button_labels_text,
@@ -629,6 +637,18 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_during_call
         ),
         /*
+         * Отбой сдвигом (2.11.13, переписка владельца с пользователем: «не кнопку отбоя,
+         * а слайдер, опционально»). В «Расширенных»: основных пунктов у «Вызовов» уже восемь.
+         */
+        SettingEntry(
+            "slide_to_hangup", SettingsCategory.CALLS,
+            R.string.settings_slide_to_hangup, R.string.settings_slide_to_hangup_text,
+            SettingKind.Switch(SwitchSetting.SLIDE_TO_HANGUP),
+            keywordsRes = R.string.keywords_slide_to_hangup,
+            groupRes = R.string.settings_group_during_call,
+            advanced = true
+        ),
+        /*
          * Кнопка вызова поверх приложений (2.9.36; форум, oleg_p). Включена только
          * вместе с разрешением «Поверх других приложений» — SettingsCategoryScreen.
          */
@@ -688,6 +708,19 @@ object SettingsRegistry {
             "callback_suggestion", SettingsCategory.CALLS,
             R.string.settings_callback_suggestion, R.string.settings_callback_suggestion_text,
             SettingKind.Switch(SwitchSetting.CALLBACK_SUGGESTION),
+            groupRes = R.string.settings_group_after_call,
+            advanced = true
+        ),
+        /*
+         * 2.11.13 (форум): сброс исходящего своей рукой до ответа — тоже вибрацией.
+         * Место — «После вызова» в «Вызовах»: у «Жестов» в «Расширенных» уже восемь
+         * пунктов, предел SettingsRegistryTest.
+         */
+        SettingEntry(
+            "vibrate_on_cancel", SettingsCategory.CALLS,
+            R.string.settings_vibrate_on_cancel, R.string.settings_vibrate_on_cancel_text,
+            SettingKind.Switch(SwitchSetting.VIBRATE_ON_CANCEL),
+            keywordsRes = R.string.keywords_vibrate_on_end,
             groupRes = R.string.settings_group_after_call,
             advanced = true
         ),
@@ -1206,6 +1239,20 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_block_rules
         ),
         /*
+         * Кроме контактов и своего региона (2.11.13, переписка владельца с пользователем:
+         * «Мордовия и Волгоград не дозвонятся»). Мягче «Не из контактов»: свой регион звонит.
+         * Регион — реестр Россвязи, только номера России; свой — по «Мой номер».
+         */
+        SettingEntry(
+            "block_other_regions", SettingsCategory.SPAM,
+            R.string.settings_block_other_regions, R.string.settings_block_other_regions_text,
+            SettingKind.Switch(SwitchSetting.BLOCK_OTHER_REGIONS),
+            keywordsRes = R.string.keywords_block_other_regions,
+            dangerous = true,
+            groupRes = R.string.settings_group_block_rules,
+            advanced = true
+        ),
+        /*
          * Тихие часы для незнакомых (1.8.0, автор: «Тихие часы для
          * незнакомых»): ночью чужой звонок идёт без звука, повторный
          * за 15 минут — звонит. Разбор — call/QuietHours.kt.
@@ -1239,6 +1286,18 @@ object SettingsRegistry {
             R.string.settings_spam_sim2, R.string.settings_spam_sim2_text,
             SettingKind.Action("spam_sim2"),
             keywordsRes = R.string.keywords_spam_sim2,
+            groupRes = R.string.settings_group_block_rules
+        ),
+        /*
+         * Заблокированные — в журнале или нет (2.11.13, форум: «добавить пункт, чтобы
+         * блокированные звонки не отображались в журнале»). Прячется строка, все
+         * вызовы которой заблокированы; в системном журнале они остаются.
+         */
+        SettingEntry(
+            "call_log_blocked", SettingsCategory.SPAM,
+            R.string.settings_call_log_blocked, R.string.settings_call_log_blocked_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_BLOCKED),
+            keywordsRes = R.string.keywords_call_log_blocked,
             groupRes = R.string.settings_group_block_rules
         ),
         /*

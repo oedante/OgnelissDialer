@@ -30,6 +30,9 @@ interface SettingsActions {
     fun setSlider(key: String, value: Float): Job
     fun setCallBackground(key: String, uri: android.net.Uri): Job
     fun setSimLabel(slotIndex: Int, label: String): Job
+    /** Шрифт телефона и свой файл шрифта (2.11.13, DeviceFonts). */
+    fun setPhoneFont(path: String): Job
+    fun importUiFont(uri: android.net.Uri): Job
     /** Цвет карты (2.11.10, SimFill). */
     fun setSimFill(slotIndex: Int, fill: com.ogneliss.dialer.settings.SimFill): Job
     fun choiceValue(key: String): String
@@ -110,6 +113,10 @@ class SettingsPart @Inject constructor(
     override fun setCallBackground(key: String, uri: android.net.Uri) = viewModelScope.launch {
         settingsCommands.setCallBackground(key, uri)
     }
+
+    override fun setPhoneFont(path: String) = viewModelScope.launch { settingsCommands.setPhoneFont(path) }
+
+    override fun importUiFont(uri: android.net.Uri) = viewModelScope.launch { settingsCommands.importUiFont(uri) }
 
     override fun setSimLabel(slotIndex: Int, label: String) = viewModelScope.launch {
         settingsCommands.setSimLabel(slotIndex, label)

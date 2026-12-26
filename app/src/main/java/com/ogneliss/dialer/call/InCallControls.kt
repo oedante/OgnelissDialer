@@ -378,7 +378,7 @@ internal fun BigButton(
     onClick: () -> Unit
 ) {
     Button(
-        shape = OgnelissShapeTokens.callButton,
+        shape = OgnelissShapeTokens.callScreenButton,
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = color),
         contentPadding = PaddingValues(horizontal = Space.l),

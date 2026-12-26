@@ -1,0 +1,216 @@
+<ru-RU>
+• Импорт контактов из файла .vcf: откройте файл или «Импорт из файла» в меню «Контактов».
+• Основной номер контакта — с галочкой, звонок из журнала идёт на него.
+• Свой цвет SIM на пометках и кнопках вызова и SMS.
+• Беседа: номера значком и 4 цифрами, панель смайлов.
+• Заметки номеров в SMS, мессенджеры по номерам, тихие часы со своим временем.
+• Фото «По ширине экрана» — целиком; понятнее, что включить, если телефон не дал показать экран вызова.
+</ru-RU>
+<ar>
+• استيراد جهات الاتصال من ملف ‎.vcf: افتح الملف أو «استيراد من ملف» في قائمة جهات الاتصال.
+• الرقم الأساسي لجهة الاتصال بعلامة صح، والاتصال من السجل يذهب إليه.
+• لون خاص لكل شريحة SIM على علاماتها وأزرار الاتصال والرسائل.
+• المحادثة: الأرقام برمز و4 أرقام، ولوحة رموز تعبيرية.
+• ملاحظات الأرقام في الرسائل، والمراسلة لكل رقم، وساعات هدوء بوقت مخصص.
+• صورة «بعرض الشاشة» كاملة؛ وتوضيح أفضل إذا منع الهاتف شاشة المكالمة.
+</ar>
+<cs-CZ>
+• Import kontaktů ze souboru .vcf: otevřete soubor nebo „Import ze souboru“ v nabídce Kontaktů.
+• Hlavní číslo kontaktu se zaškrtnutím, hovor z historie jde na něj.
+• Vlastní barva SIM na značkách a tlačítkách hovoru a SMS.
+• Konverzace: čísla ikonou a 4 číslicemi, panel emoji.
+• Poznámky čísel v SMS, messengery podle čísel, tiché hodiny s vlastním časem.
+• Fotka „Na šířku obrazovky“ celá; jasnější rada, když telefon nedovolil obrazovku hovoru.
+</cs-CZ>
+<da-DK>
+• Import af kontakter fra .vcf-fil: åbn filen eller "Importér fra fil" i menuen Kontakter.
+• Kontaktens standardnummer med flueben; opkald fra loggen går dertil.
+• Egen SIM-farve på mærker og opkalds- og SMS-knapper.
+• Samtale: numre som ikon og 4 cifre, emojipanel.
+• Noter til numre i SMS, beskedapps pr. nummer, stille timer med eget tidsrum.
+• Foto i "Fuld bredde" vises helt; tydeligere hjælp, når telefonen ikke viste opkaldsskærmen.
+</da-DK>
+<de-DE>
+• Kontakte aus .vcf-Datei importieren: Datei öffnen oder „Aus Datei importieren“ im Menü „Kontakte“.
+• Standardnummer mit Häkchen, Anrufe aus der Anrufliste gehen dorthin.
+• Eigene SIM-Farbe für Markierungen sowie Anruf- und SMS-Tasten.
+• Gespräch: Nummern als Symbol und 4 Ziffern, Emoji-Leiste.
+• Notizen zu Nummern in SMS, Messenger pro Nummer, Ruhezeiten mit eigener Zeit.
+• Foto „Volle Breite“ ganz sichtbar; klarer Hinweis, wenn das Telefon den Anrufbildschirm nicht zeigte.
+</de-DE>
+<en-US>
+• Import contacts from a .vcf file: open the file or use "Import from file" in the Contacts menu.
+• A contact's default number gets a check mark; calls from the call log go to it.
+• Your own color for each SIM, on its marks and call and SMS buttons.
+• Conversation: numbers as an icon and 4 digits, emoji panel.
+• Number notes in SMS, messengers per number, quiet hours with a custom time.
+• The "Full width" photo shows in full; clearer help when the phone blocks the call screen.
+</en-US>
+<es-ES>
+• Importar contactos de un .vcf: abre el archivo o «Importar desde archivo» en el menú Contactos.
+• Número predeterminado con marca; las llamadas del registro van a él.
+• Color propio de cada SIM en sus marcas y botones de llamada y SMS.
+• Conversación: números con icono y 4 cifras, panel de emojis.
+• Notas de números en SMS, mensajeros por número, silencio con horario propio.
+• Foto «Ancho completo» entera; ayuda más clara si el teléfono bloquea la pantalla de llamada.
+</es-ES>
+<fi-FI>
+• Yhteystietojen tuonti .vcf-tiedostosta: avaa tiedosto tai ”Tuo tiedostosta” Yhteystiedot-valikosta.
+• Oletusnumero merkitään, puhelut lokista menevät siihen.
+• Oma SIM-väri merkinnöissä sekä soitto- ja SMS-painikkeissa.
+• Keskustelu: numerot kuvakkeena ja 4 numerona, emojipaneeli.
+• Numeromuistiinpanot SMS:issä, viestimet numeroittain, hiljaiset tunnit omalla ajalla.
+• ”Koko leveys” -kuva näkyy kokonaan; selkeämpi ohje, jos puhelin esti puhelunäkymän.
+</fi-FI>
+<fr-FR>
+• Import de contacts .vcf : ouvrez le fichier ou « Importer depuis un fichier » (menu Contacts).
+• Numéro par défaut coché ; les appels du journal vont vers lui.
+• Couleur propre à chaque SIM : repères, boutons d’appel et de SMS.
+• Conversation : numéros en icône et 4 chiffres, panneau d’émojis.
+• Notes des numéros dans les SMS, messageries par numéro, heures calmes personnalisées.
+• Photo « Pleine largeur » entière ; aide plus claire si le téléphone bloque l’écran d’appel.
+</fr-FR>
+<hi-IN>
+• .vcf फ़ाइल से संपर्क आयात: फ़ाइल खोलें या संपर्क मेनू में "फ़ाइल से आयात करें"।
+• संपर्क का मुख्य नंबर सही के निशान के साथ; कॉल लॉग से कॉल उसी पर जाती है।
+• हर SIM का अपना रंग — निशानों और कॉल व SMS बटनों पर।
+• बातचीत: नंबर आइकन और 4 अंकों में, इमोजी पैनल।
+• SMS में नंबरों के नोट, हर नंबर के मैसेंजर, अपने समय वाले शांत घंटे।
+• "स्क्रीन की चौड़ाई" वाली फ़ोटो पूरी दिखती है; फ़ोन कॉल स्क्रीन रोके तो साफ़ सलाह।
+</hi-IN>
+<hu-HU>
+• Névjegyek importálása .vcf fájlból: nyissa meg a fájlt, vagy „Importálás fájlból” a Névjegyek menüben.
+• Az alapértelmezett szám pipát kap, a híváslistából erre hív.
+• Saját SIM-szín a jelöléseken, hívás- és SMS-gombokon.
+• Beszélgetés: számok ikonnal és 4 számjeggyel, emojipanel.
+• Számjegyzetek SMS-ben, üzenetküldők számonként, csendes órák saját idővel.
+• A „Teljes szélesség” fotó egészben látszik; érthetőbb tipp, ha a telefon nem engedte a hívásképernyőt.
+</hu-HU>
+<id>
+• Impor kontak dari file .vcf: buka file atau "Impor dari file" di menu Kontak.
+• Nomor utama kontak dicentang; panggilan dari log menuju ke sana.
+• Warna SIM sendiri pada tanda dan tombol panggil serta SMS.
+• Percakapan: nomor dengan ikon dan 4 digit, panel emoji.
+• Catatan nomor di SMS, messenger per nomor, jam tenang dengan waktu sendiri.
+• Foto "Lebar layar" tampil utuh; petunjuk lebih jelas jika ponsel memblokir layar panggilan.
+</id>
+<it-IT>
+• Importa contatti da un .vcf: apri il file o «Importa da file» nel menu Contatti.
+• Numero predefinito con spunta; le chiamate dal registro vanno lì.
+• Colore proprio per ogni SIM su indicatori e pulsanti di chiamata e SMS.
+• Conversazione: numeri con icona e 4 cifre, pannello emoji.
+• Note dei numeri negli SMS, messenger per numero, ore di silenzio con orario proprio.
+• Foto «Larghezza schermo» intera; aiuto più chiaro se il telefono blocca la schermata di chiamata.
+</it-IT>
+<iw-IL>
+• ייבוא אנשי קשר מקובץ ‎.vcf: פתחו את הקובץ או "ייבוא מקובץ" בתפריט אנשי הקשר.
+• המספר הראשי מסומן בווי, ושיחה מהיומן עוברת אליו.
+• צבע משלו לכל SIM בסימונים ובלחצני השיחה וה-SMS.
+• שיחה: מספרים בסמל ו-4 ספרות, לוח אימוג׳י.
+• הערות למספרים ב-SMS, מסנג׳רים לכל מספר, שעות שקטות בזמן משלכם.
+• תמונה "ברוחב המסך" במלואה; הסבר ברור יותר כשהטלפון חוסם את מסך השיחה.
+</iw-IL>
+<ja-JP>
+• .vcf ファイルから連絡先をインポート：ファイルを開くか、連絡先メニューの「ファイルからインポート」から。
+• メイン番号にチェックマーク。通話履歴からの発信先になります。
+• SIM ごとの色をマークと通話・SMS ボタンに。
+• 会話：番号はアイコンと下 4 桁、絵文字パネル。
+• SMS に番号メモ、番号ごとのメッセンジャー、時間指定のおやすみ時間。
+• 「画面幅」の写真を全体表示。着信画面が表示されないときの案内を改善。
+</ja-JP>
+<ko-KR>
+• .vcf 파일에서 연락처 가져오기: 파일을 열거나 연락처 메뉴의 "파일에서 가져오기".
+• 기본 번호에 체크 표시, 통화 기록에서 그 번호로 전화합니다.
+• SIM별 색상을 표시와 통화·SMS 버튼에 사용.
+• 대화: 번호를 아이콘과 4자리로, 이모지 패널.
+• SMS의 번호 메모, 번호별 메신저, 직접 정하는 방해 금지 시간.
+• "화면 너비" 사진 전체 표시, 휴대폰이 통화 화면을 막을 때 더 명확한 안내.
+</ko-KR>
+<nl-NL>
+• Contacten importeren uit .vcf: open het bestand of "Importeren uit bestand" in het menu Contacten.
+• Standaardnummer met vinkje; oproepen uit het logboek gaan daarheen.
+• Eigen simkleur op markeringen en bel- en sms-knoppen.
+• Gesprek: nummers als pictogram en 4 cijfers, emojipaneel.
+• Notities bij nummers in sms, messengers per nummer, stille uren met eigen tijd.
+• Foto "Volledige breedte" helemaal zichtbaar; duidelijkere hulp als de telefoon het oproepscherm blokkeert.
+</nl-NL>
+<no-NO>
+• Import av kontakter fra .vcf-fil: åpne filen eller «Importer fra fil» i Kontakter-menyen.
+• Standardnummeret får hake; anrop fra loggen går dit.
+• Egen SIM-farge på merker og ringe- og SMS-knapper.
+• Samtale: numre som ikon og 4 sifre, emojipanel.
+• Notater for numre i SMS, meldingsapper per nummer, stilletimer med egen tid.
+• Bilde i «Full bredde» vises helt; tydeligere hjelp når telefonen blokkerer anropsskjermen.
+</no-NO>
+<pl-PL>
+• Import kontaktów z pliku .vcf: otwórz plik lub „Importuj z pliku” w menu Kontaktów.
+• Główny numer z ptaszkiem; połączenia z rejestru trafiają na niego.
+• Własny kolor SIM na oznaczeniach i przyciskach połączeń i SMS.
+• Rozmowa: numery ikoną i 4 cyframi, panel emoji.
+• Notatki numerów w SMS, komunikatory dla numerów, godziny ciszy z własnym czasem.
+• Zdjęcie „Na szerokość ekranu” w całości; jaśniejsza pomoc, gdy telefon blokuje ekran połączenia.
+</pl-PL>
+<pt-BR>
+• Importar contatos de um .vcf: abra o arquivo ou "Importar de arquivo" no menu Contatos.
+• Número padrão com marca; chamadas do registro vão para ele.
+• Cor própria de cada chip nas marcas e botões de chamada e SMS.
+• Conversa: números com ícone e 4 dígitos, painel de emojis.
+• Notas dos números no SMS, mensageiros por número, silêncio com horário próprio.
+• Foto "Largura total" inteira; ajuda mais clara quando o telefone bloqueia a tela de chamada.
+</pt-BR>
+<ro>
+• Import de contacte din .vcf: deschideți fișierul sau „Importă din fișier” din meniul Contacte.
+• Numărul principal cu bifă; apelurile din jurnal merg la el.
+• Culoare proprie pentru fiecare SIM pe marcaje și butoane de apel și SMS.
+• Conversație: numere cu pictogramă și 4 cifre, panou de emoji.
+• Note ale numerelor în SMS, mesagerie pe număr, ore liniștite cu ora proprie.
+• Fotografia „Lățime ecran” întreagă; ajutor mai clar când telefonul blochează ecranul de apel.
+</ro>
+<sk>
+• Import kontaktov zo súboru .vcf: otvorte súbor alebo „Import zo súboru“ v ponuke Kontaktov.
+• Hlavné číslo kontaktu so zaškrtnutím, hovor z histórie ide naň.
+• Vlastná farba SIM na značkách a tlačidlách hovoru a SMS.
+• Konverzácia: čísla ikonou a 4 číslicami, panel emoji.
+• Poznámky čísel v SMS, messengery podľa čísel, tiché hodiny s vlastným časom.
+• Fotka „Na šírku obrazovky“ celá; jasnejšia rada, keď telefón nedovolil obrazovku hovoru.
+</sk>
+<sv-SE>
+• Importera kontakter från .vcf-fil: öppna filen eller ”Importera från fil” i Kontakter-menyn.
+• Standardnumret får en bock; samtal från loggen går dit.
+• Egen SIM-färg på markeringar och samtals- och sms-knappar.
+• Konversation: nummer som ikon och 4 siffror, emojipanel.
+• Anteckningar för nummer i sms, meddelandeappar per nummer, tysta timmar med egen tid.
+• Foto i ”Full bredd” visas helt; tydligare hjälp när telefonen blockerar samtalsskärmen.
+</sv-SE>
+<th>
+• นำเข้ารายชื่อจากไฟล์ .vcf: เปิดไฟล์ หรือ "นำเข้าจากไฟล์" ในเมนูรายชื่อ
+• หมายเลขหลักมีเครื่องหมายถูก และการโทรจากประวัติจะไปที่หมายเลขนั้น
+• สีของแต่ละซิมบนเครื่องหมายและปุ่มโทรกับ SMS
+• การสนทนา: หมายเลขเป็นไอคอนและ 4 หลัก แผงอีโมจิ
+• บันทึกหมายเลขใน SMS แอปแชตตามหมายเลข ช่วงเวลาเงียบกำหนดเองได้
+• รูป "เต็มความกว้างจอ" แสดงครบ และคำแนะนำชัดขึ้นเมื่อโทรศัพท์บล็อกหน้าจอสายเรียกเข้า
+</th>
+<tr-TR>
+• .vcf dosyasından kişi aktarma: dosyayı açın veya Kişiler menüsünde "Dosyadan içe aktar".
+• Varsayılan numara onay işaretli; arama kaydından aramalar ona gider.
+• Her SIM için kendi renginiz; işaretlerde ve arama ile SMS düğmelerinde.
+• Sohbet: numaralar simge ve 4 haneyle, emoji paneli.
+• SMS'te numara notları, numara başına mesajlaşma, özel saatli sessiz saatler.
+• "Ekran genişliği" fotoğrafı tam görünür; telefon arama ekranını engellerse daha net yardım.
+</tr-TR>
+<vi>
+• Nhập danh bạ từ tệp .vcf: mở tệp hoặc "Nhập từ tệp" trong menu Danh bạ.
+• Số chính có dấu tích; cuộc gọi từ nhật ký đến số đó.
+• Màu riêng cho từng SIM trên dấu hiệu và nút gọi, SMS.
+• Trò chuyện: số hiện bằng biểu tượng và 4 chữ số, bảng biểu tượng cảm xúc.
+• Ghi chú số trong SMS, ứng dụng nhắn tin theo số, giờ yên lặng theo giờ riêng.
+• Ảnh "Rộng toàn màn hình" hiện đầy đủ; hướng dẫn rõ hơn khi điện thoại chặn màn hình cuộc gọi.
+</vi>
+<zh-CN>
+• 从 .vcf 文件导入联系人：打开文件，或在联系人菜单中选择“从文件导入”。
+• 主号码带勾选标记，通话记录中的呼叫拨往该号码。
+• 每张 SIM 卡的专属颜色用于标记和通话、短信按钮。
+• 对话：号码以图标和后 4 位显示，表情面板。
+• 短信中的号码备注，按号码的通讯应用，可自定义时间的免打扰时段。
+• “屏幕宽度”照片完整显示；手机阻止来电界面时提示更清楚。
+</zh-CN>

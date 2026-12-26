@@ -190,6 +190,17 @@ class NumberInfoRepository @Inject constructor(
             }
     }
 
+    /**
+     * Свой ли регион у номера (2.11.13, RegionMatch): регионы обоих номеров — по реестру.
+     * null — не понять: своего номера нет, номер не российский или без региона.
+     * Из фонового потока: первое обращение распаковывает реестр.
+     */
+    fun sameRegion(e164: String, ownE164: String): Boolean? {
+        if (e164.isBlank() || ownE164.isBlank()) return null
+        val own = numberingPlan.lookup(ownE164)?.region ?: return null
+        return RegionMatch.same(numberingPlan.lookup(e164)?.region, own)
+    }
+
     fun describe(rawNumber: String?, isInContacts: Boolean): NumberInfo {
         if (rawNumber.isNullOrBlank()) {
             return NumberInfo("", "", null, null, null, NumberCategory.HIDDEN)

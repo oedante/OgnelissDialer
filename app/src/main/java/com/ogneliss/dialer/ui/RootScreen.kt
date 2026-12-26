@@ -314,7 +314,8 @@ fun RootScreen(
             dialKeyScale = settings.dialpadHeight,
             nameScale = settings.listNameScale,
             photoScale = settings.listPhotoScale,
-            twoLineNames = settings[SwitchSetting.LIST_NAME_TWO_LINES]
+            twoLineNames = settings[SwitchSetting.LIST_NAME_TWO_LINES],
+            dialpadLatin = settings[SwitchSetting.DIALPAD_LATIN]
         )
     }
     // 2.9.36: «Сколько прошло с вызова» — часы с шагом в минуту, только когда настройка включена

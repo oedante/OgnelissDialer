@@ -198,18 +198,31 @@ private val LIST_NAME_LINE = 20.sp
  * Размеры, начертания и интервалы — те же (OgnelissTypography), меняется
  * только семейство.
  */
-fun uiFontFamily(font: UiFont): FontFamily? = when (font) {
+fun uiFontFamily(font: UiFont, file: String? = null): FontFamily? = when (font) {
     UiFont.SYSTEM -> null
     UiFont.ROBOTO -> RobotoFamily
     UiFont.SERIF -> FontFamily.Serif
     UiFont.CONDENSED -> condensedFamily
+    // 2.11.13: шрифт телефона (с соседними начертаниями) и свой файл — DeviceFonts.
+    // Файла нет или не читается — системный шрифт, как «Системный»
+    UiFont.PHONE, UiFont.FILE -> file?.let { path ->
+        fileFamilies.getOrPut(path) { DeviceFonts.family(path, siblings = font == UiFont.PHONE) ?: NO_FAMILY }
+    }?.takeIf { it !== NO_FAMILY }
 }
 
 /** Типографика со шрифтом [font]; «Системный» — прежняя, тот же объект. */
-fun typographyFor(font: UiFont): Typography {
-    val family = uiFontFamily(font) ?: return OgnelissTypography
-    return typographies.getOrPut(font) { OgnelissTypography.withFamily(family) }
+fun typographyFor(font: UiFont, file: String? = null): Typography {
+    val family = uiFontFamily(font, file) ?: return OgnelissTypography
+    val key = if (font == UiFont.PHONE || font == UiFont.FILE) "${font.name}:$file" else font.name
+    return typographies.getOrPut(key) { OgnelissTypography.withFamily(family) }
 }
+
+/*
+ * Семейства из файлов — по пути, один раз на запуск (сборка проверяет каждый файл).
+ * Нечитаемый файл — NO_FAMILY: проверять его заново при каждой теме незачем.
+ */
+private val fileFamilies = java.util.concurrent.ConcurrentHashMap<String, FontFamily>()
+private val NO_FAMILY: FontFamily = FontFamily.Default
 
 private val RobotoFamily = FontFamily(
     Font(R.font.roboto_regular, FontWeight.Normal),
@@ -223,7 +236,7 @@ private val condensedFamily: FontFamily by lazy {
     FontFamily(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL))
 }
 
-private val typographies = java.util.concurrent.ConcurrentHashMap<UiFont, Typography>()
+private val typographies = java.util.concurrent.ConcurrentHashMap<String, Typography>()
 
 private fun Typography.withFamily(f: FontFamily) = copy(
     displayLarge = displayLarge.copy(fontFamily = f),

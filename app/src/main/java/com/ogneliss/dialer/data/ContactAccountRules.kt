@@ -59,6 +59,7 @@ internal class ContactAccountRules(
             "com.whatsapp" to "WhatsApp",
             "com.whatsapp.w4b" to "WhatsApp Business",
             "org.telegram.messenger" to "Telegram",
+            "org.thunderdog.challegram" to "Telegram X",
             "com.viber.voip" to "Viber",
             "ru.oneme.app" to "MAX"
         )

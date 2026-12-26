@@ -124,6 +124,9 @@ fun RecordActionCards(
      */
     smsPinned: Boolean = false,
     onToggleSmsPin: (() -> Unit)? = null,
+    /** Раздел SMS (2.11.13): «Без уведомлений» для этой переписки (SmsSettings.isMuted). */
+    smsMuted: Boolean = false,
+    onToggleSmsMute: (() -> Unit)? = null,
     /**
      * «В группу SMS» → «Новая группа» (2.10.5): редактор с этим номером среди участников.
      * null — в шторке только имеющиеся группы.
@@ -468,6 +471,14 @@ fun RecordActionCards(
                 OgnelissIcons.StickyNote2, stringResource(R.string.cards_note),
                 onClick = { noteOpen = true },
                 keepOpen = true
+            )
+        )
+        if (onToggleSmsMute != null) add(
+            CardAction(
+                if (smsMuted) OgnelissIcons.Notifications else OgnelissIcons.NotificationsOff,
+                stringResource(if (smsMuted) R.string.sms_unmute_thread else R.string.sms_mute_thread),
+                onClick = { haptics(); onToggleSmsMute() },
+                tint = if (smsMuted) scheme.primary else null
             )
         )
         /*
