@@ -280,7 +280,7 @@ internal fun NotesScreen(
          * и заканчиваются за доли секунды.
          */
         if (grouped.isEmpty() && state.loading && search.isBlank()) {
-            CallLogSkeleton()
+            CallLogSkeleton(Modifier.padding(padding))
             return@ScreenScaffold
         }
 

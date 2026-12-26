@@ -59,14 +59,17 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
             var selected by rememberSaveable {
                 mutableStateOf(SettingsCategory.entries.first())
             }
+            // «Ещё в „Расширенных“» справа — только пункты того раздела (2.11.14)
+            var advancedOf by rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.width(SETTINGS_LIST_WIDTH).fillMaxHeight()) {
                     SettingsHomeScreen(
                         onBack = { nav.popBackStack() },
-                        onOpenCategory = { selected = it },
+                        onOpenCategory = { selected = it; advancedOf = null },
                         onOpenEntry = {
                             settingsReveal = SettingReveal(it.id)
                             selected = SettingsRegistry.screenOf(it)
+                            advancedOf = null
                         },
                         onOpenFaq = openFaq
                     )
@@ -82,10 +85,11 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
                         reveal = settingsReveal,
                         onRevealConsumed = { settingsReveal = null },
                         // 2.8.6: «Ещё в „Расширенных“» — справа же, без нового экрана
-                        onOpenAdvanced = { id ->
-                            settingsReveal = SettingReveal(id)
+                        onOpenAdvanced = {
+                            advancedOf = selected
                             selected = SettingsCategory.ADVANCED
-                        }
+                        },
+                        advancedOf = advancedOf
                     )
                 }
             }
@@ -147,11 +151,21 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
                 onOwnNumber = { ownNumberOpen = true },
                 reveal = settingsReveal,
                 onRevealConsumed = { settingsReveal = null },
-                onOpenAdvanced = { id ->
-                    settingsReveal = SettingReveal(id)
-                    nav.navigate(SettingsCategory.ADVANCED.route)
-                }
+                onOpenAdvanced = { nav.navigate("settings_more/${category.name}") }
             )
         }
+    }
+
+    // Расширенные настройки одного раздела (2.11.14) — по ссылке внизу него
+    composable("settings_more/{section}") { entry ->
+        val section = runCatching { SettingsCategory.valueOf(entry.arguments?.getString("section").orEmpty()) }.getOrNull()
+        SettingsCategoryHost(
+            category = SettingsCategory.ADVANCED,
+            vm = vm,
+            nav = nav,
+            onBack = { nav.popBackStack() },
+            onOwnNumber = { ownNumberOpen = true },
+            advancedOf = section
+        )
     }
 }

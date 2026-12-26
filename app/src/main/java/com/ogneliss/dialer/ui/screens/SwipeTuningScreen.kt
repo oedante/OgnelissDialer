@@ -143,15 +143,6 @@ fun SwipeTuningScreen(
              * резервные копии прежних версий.
              */
 
-            // Подсказка о том, что настройки сохраняются сами: без неё
-            // возникает вопрос «а где кнопка Сохранить»
-            Text(
-                stringResource(R.string.swipe_tuning_autosave),
-                Modifier.padding(horizontal = Space.xl, vertical = Space.l),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
-            )
-
             Spacer(Modifier.height(Space.xl))
         }
     }

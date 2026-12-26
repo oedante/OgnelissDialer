@@ -41,6 +41,10 @@ class NavBarStripState {
     /** Сколько нижних панелей сейчас на экране (с учётом уходящих). */
     var panels by mutableIntStateOf(0)
         internal set
+
+    /** Сколько страниц с серо-голубым фоном (PageTone.TINTED) сейчас на экране (2.11.14). */
+    var tinted by mutableIntStateOf(0)
+        internal set
 }
 
 /** Состояние полосы; null — вне главного окна (превью, другие активности). */
@@ -57,5 +61,18 @@ fun PanelReachesNavBar() {
     DisposableEffect(strip) {
         strip.panels++
         onDispose { strip.panels-- }
+    }
+}
+
+/**
+ * Вызвать на странице с фоном [PageTone.TINTED] (настройки): полоса под навигацией —
+ * цвета страницы (2.11.14). Было: белая полоса под серо-голубой страницей.
+ */
+@Composable
+fun PageTintsNavBar() {
+    val strip = LocalNavBarStrip.current ?: return
+    DisposableEffect(strip) {
+        strip.tinted++
+        onDispose { strip.tinted-- }
     }
 }

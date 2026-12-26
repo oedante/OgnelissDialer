@@ -1189,17 +1189,24 @@ fun MainDialerScreen(
                      * довести и отпустить. Уходит по «Понятно» и после первого
                      * свайпа (DialerViewModel.performSwipe).
                      */
+                    // 2.11.14: только над строками (над «звонков нет» проводить не по чему)
+                    // и не вместе с полосой «Сегодня»: напоминание важнее
+                    val hintRight = settings.swipeRight != com.ogneliss.dialer.settings.SwipeAction.NONE
+                    val hintLeft = settings.swipeLeft != com.ogneliss.dialer.settings.SwipeAction.NONE
                     if (!swipeHintDone && state.query.isEmpty() && !selection.isActive &&
-                        (settings.swipeRight != com.ogneliss.dialer.settings.SwipeAction.NONE ||
-                            settings.swipeLeft != com.ogneliss.dialer.settings.SwipeAction.NONE)
+                        list.isNotEmpty() && todayReminders.isEmpty() && (hintRight || hintLeft)
                     ) {
                         item(key = "swipe_hint", contentType = "swipe_hint") {
                             com.ogneliss.dialer.ui.conversation.Strip(
-                                text = stringResource(
-                                    R.string.swipe_hint_text,
-                                    stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeRight)),
-                                    stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeLeft))
-                                ),
+                                text = run {
+                                    val right = stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeRight))
+                                    val left = stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeLeft))
+                                    when {
+                                        hintRight && hintLeft -> stringResource(R.string.swipe_hint_text, right, left)
+                                        hintRight -> stringResource(R.string.swipe_hint_right, right)
+                                        else -> stringResource(R.string.swipe_hint_left, left)
+                                    }
+                                },
                                 icon = OgnelissIcons.Swipe,
                                 action = stringResource(R.string.swipe_hint_ok),
                                 onAction = { scope.launch { vm.prefs.setSwipeHintDone() } },
@@ -1286,7 +1293,8 @@ fun MainDialerScreen(
                      * «есть ли что показывать». Пока строки догоняют, экран
                      * просто пуст долю секунды, без ложного сообщения.
                      */
-                    if (list.isEmpty() &&
+                    // 2.11.14: нашёлся контакт — «ничего не найдено» под ним было бы неправдой
+                    if (list.isEmpty() && (state.query.isEmpty() || contactRows.isEmpty()) &&
                         (!state.loading || state.query.isNotEmpty() || activeFilter.isActive)
                     ) {
                         item {
@@ -1296,6 +1304,8 @@ fun MainDialerScreen(
                                         EmptyReason.NoSearchResults(state.query)
                                     !state.hasCallLogPermission ->
                                         EmptyReason.NoCallLogPermission
+                                    // Звонки есть, но отбор их не пропустил — не «звонков пока нет»
+                                    activeFilter.isActive -> EmptyReason.NoSearchResults("")
                                     else -> EmptyReason.NoCalls
                                 },
                                 // Кнопка есть только у «нет доступа» (разбор у requestCallLog)

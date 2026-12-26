@@ -1,6 +1,8 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
  * ЦВЕТОВАЯ СИСТЕМА.
@@ -208,7 +210,22 @@ internal val NoteTeal = androidx.compose.ui.graphics.Color(0xFF4DB6AC)
  * действий. Менять оттенок — проверять заново: на светло-серой плитке
  * яркий красный выглядит тревожнее, чем нужно, а бледный теряется.
  */
-internal val BlockRed = DeclineRed
+internal val ColorScheme.danger: Color
+    get() = if (surface.luminance() < DARK_SURFACE) error else DeclineRed
+
+/**
+ * ЗЕЛЁНЫЙ «ОТВЕТИТЬ» — ТЕКСТОМ И ЗНАЧКОМ, А НЕ ЗАЛИВКОЙ (2.11.14).
+ *
+ * [CallGreen] и [DeclineRed] подобраны под белый текст НА них. Самими буквами на тёмной
+ * теме они давали 3 : 1 и меньше при норме 4,5 : 1 — подписи «Ответить» и «Отклонить»
+ * у сдвига, «Удалить» и «Заблокировать» в карточках почти не читались. На тёмной
+ * поверхности — светлые тона тех же цветов: [danger] и этот; на светлой — как было.
+ */
+internal val ColorScheme.callAccent: Color
+    get() = if (surface.luminance() < DARK_SURFACE) Green80 else CallGreen
+
+/** Поверхность темнее — тёмная тема. */
+private const val DARK_SURFACE = 0.5f
 
 /*
  * UnblockGreen убран в 1.2.1. Зелёный в приложении означает одно — звонок

@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -198,7 +198,7 @@ fun GroupEditScreen(
             DialogTextButton(stringResource(R.string.action_save), onClick = save, enabled = canSave)
         }
     ) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad).imePadding()) {
+        LazyColumn(Modifier.fillMaxSize().padding(pad)) {
             item(key = "head") {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.m),
@@ -215,65 +215,8 @@ fun GroupEditScreen(
                     )
                 }
             }
-            /*
-             * Цвет — двенадцать тонов портретов (AvatarPalette): группа в списке выглядит
-             * как портрет человека, а не чужеродной плашкой. Выбранный — галочкой и кольцом.
-             */
-            item(key = "color_header") { SectionBand(stringResource(R.string.sms_group_color)) }
-            item(key = "colors") {
-                val scheme = MaterialTheme.colorScheme
-                val dark = scheme.surface.luminance() < 0.5f
-                val outlined = OgnelissTheme.surfaces.outlined
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.s),
-                    horizontalArrangement = Arrangement.spacedBy(Space.s),
-                    verticalArrangement = Arrangement.spacedBy(Space.s)
-                ) {
-                    repeat(AvatarPalette.count) { i ->
-                        val fill = remember(i, dark, outlined, scheme.surface) {
-                            AvatarPalette.colorsOf(AvatarPalette.toneAt(i), dark, outlined, scheme.surface).first
-                        }
-                        val on = i == color
-                        Box(
-                            Modifier
-                                .size(SWATCH)
-                                .clip(CircleShape)
-                                .background(fill)
-                                .border(if (on) 3.dp else 0.dp, if (on) scheme.primary else fill, CircleShape)
-                                .semantics { selected = on }
-                                .clickable(role = Role.RadioButton) { color = i },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (on) Icon(OgnelissIcons.Check, contentDescription = null, tint = scheme.primary)
-                        }
-                    }
-                }
-            }
-            // Значок — из SmsGroupIcons (номер хранится в настройке, порядок не меняется)
-            item(key = "icon_header") { SectionBand(stringResource(R.string.sms_group_icon)) }
-            item(key = "icons") {
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.s),
-                    horizontalArrangement = Arrangement.spacedBy(Space.s),
-                    verticalArrangement = Arrangement.spacedBy(Space.s)
-                ) {
-                    repeat(SmsGroupIcons.COUNT) { i ->
-                        val on = i == icon
-                        Box(
-                            Modifier
-                                .size(SWATCH)
-                                .clip(CircleShape)
-                                .semantics { selected = on }
-                                .clickable(role = Role.RadioButton) { icon = i },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            // Выбранный — в цвете группы, прочие — значком на странице
-                            if (on) GroupAvatar(color, i, size = SWATCH, stacked = false)
-                            else Icon(SmsGroupIcons.of(i), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
+            // Сначала люди, потом вид (2.11.14): без участника группу не сохранить, а они
+            // стояли под двумя десятками кружков — «Сохранить» серая, и почему — не видно
             // Участники — в порядке добавления; крестик — убрать из группы (сообщения не трогаются)
             item(key = "members_header") { SectionBand(stringResource(R.string.sms_group_members)) }
             items(members, key = { "m:$it" }) { key ->
@@ -286,7 +229,7 @@ fun GroupEditScreen(
                     initials = contact?.displayName,
                     trailing = {
                         IconButton(onClick = { members = members - key }) {
-                            Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))
+                            Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.a11y_remove_item, titleOf(key)))
                         }
                     }
                 )
@@ -319,6 +262,67 @@ fun GroupEditScreen(
                     },
                     trailing = { Icon(OgnelissIcons.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                 )
+            }
+            /*
+             * Цвет — двенадцать тонов портретов (AvatarPalette): группа в списке выглядит
+             * как портрет человека, а не чужеродной плашкой. Выбранный — галочкой и кольцом.
+             */
+            item(key = "color_header") { SectionBand(stringResource(R.string.sms_group_color)) }
+            item(key = "colors") {
+                val scheme = MaterialTheme.colorScheme
+                val dark = scheme.surface.luminance() < 0.5f
+                val outlined = OgnelissTheme.surfaces.outlined
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.s),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    verticalArrangement = Arrangement.spacedBy(Space.s)
+                ) {
+                    repeat(AvatarPalette.count) { i ->
+                        val fill = remember(i, dark, outlined, scheme.surface) {
+                            AvatarPalette.colorsOf(AvatarPalette.toneAt(i), dark, outlined, scheme.surface).first
+                        }
+                        val on = i == color
+                        val spoken = stringResource(R.string.a11y_group_color, i + 1)
+                        Box(
+                            Modifier
+                                .size(SWATCH)
+                                .clip(CircleShape)
+                                .background(fill)
+                                .border(if (on) 3.dp else 0.dp, if (on) scheme.primary else fill, CircleShape)
+                                .semantics { selected = on; contentDescription = spoken }
+                                .clickable(role = Role.RadioButton) { color = i },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (on) Icon(OgnelissIcons.Check, contentDescription = null, tint = scheme.primary)
+                        }
+                    }
+                }
+            }
+            // Значок — из SmsGroupIcons (номер хранится в настройке, порядок не меняется)
+            item(key = "icon_header") { SectionBand(stringResource(R.string.sms_group_icon)) }
+            item(key = "icons") {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.s),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    verticalArrangement = Arrangement.spacedBy(Space.s)
+                ) {
+                    repeat(SmsGroupIcons.COUNT) { i ->
+                        val on = i == icon
+                        val spoken = stringResource(R.string.a11y_group_icon, i + 1)
+                        Box(
+                            Modifier
+                                .size(SWATCH)
+                                .clip(CircleShape)
+                                .semantics { selected = on; contentDescription = spoken }
+                                .clickable(role = Role.RadioButton) { icon = i },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            // Выбранный — в цвете группы, прочие — значком на странице
+                            if (on) GroupAvatar(color, i, size = SWATCH, stacked = false)
+                            else Icon(SmsGroupIcons.of(i), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
             }
             // Удалить — красной строкой внизу, с «Отменить» в общем поле (ArchivePart)
             if (existing != null) item(key = "delete") {

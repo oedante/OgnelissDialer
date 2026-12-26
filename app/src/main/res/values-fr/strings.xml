@@ -226,7 +226,6 @@
     <string name="settings_reset">Réinitialiser les réglages</string>
     <string name="settings_reset_text">Les notes, les étiquettes et les listes de blocage sont conservées.</string>
     <string name="settings_search">Rechercher dans les réglages</string>
-    <string name="settings_search_empty">Aucun résultat pour « %1$s »</string>
     <string name="settings_search_hint">Saisissez pour rechercher</string>
     <string name="settings_section_about">À propos</string>
     <string name="settings_section_about_summary">Confidentialité, conditions, version</string>
@@ -373,7 +372,6 @@
     <string name="stats_total_calls">Total</string>
     <string name="stats_total_time">Temps passé à parler</string>
     <string name="subscriber_history">Historique</string>
-    <string name="subscriber_note">Note et étiquettes</string>
     <string name="subscriber_numbers">Numéros</string>
     <string name="subscriber_details">Informations</string>
     <string name="subscriber_summary">Résumé des appels</string>
@@ -448,7 +446,6 @@
     <string name="swipe_tuning_fired">Déclenché : %1$s</string>
     <string name="swipe_tuning_nothing">Rien n’a encore été déclenché</string>
     <string name="swipe_tuning_reset">Rétablir les valeurs par défaut</string>
-    <string name="swipe_tuning_autosave">Les modifications sont enregistrées automatiquement et s’appliquent aussitôt à la liste des appels.</string>
     <string name="swipe_trigger_title">Distance du balayage</string>
     <string name="swipe_trigger_text">La distance que la ligne doit parcourir avant que l’action se déclenche. Plus court, c’est plus rapide, mais cela se déclenche par accident pendant le défilement.</string>
     <string name="swipe_positional_title">Seuil d’accrochage</string>
@@ -472,7 +469,6 @@
     <string name="subscriber_export_progress">Préparation…</string>
     <string name="settings_pinned">Épinglés en haut</string>
     <string name="settings_pinned_text">Quels numéros restent au-dessus de la liste des appels</string>
-    <string name="pinned_empty">Rien d’épinglé</string>
     <string name="pinned_add">Épingler un contact</string>
     <string name="pinned_slots_left">%1$d emplacements restants</string>
     <string name="pinned_limit_reached">Les %1$d emplacements sont pris — détachez-en un d’abord</string>
@@ -527,6 +523,13 @@
     <string name="action_share">Partager</string>
     <string name="action_favourite">Favori</string>
     <string name="msg_unblocked">Numéro débloqué</string>
+    <string name="msg_reminder_set">Rappel : %1$s</string>
+    <string name="msg_reminder_deleted">Rappel supprimé</string>
+    <string name="msg_rule_deleted">Règle supprimée</string>
+    <string name="msg_rules_deleted">Règles supprimées : %1$s</string>
+    <string name="a11y_remove_item">Retirer : %1$s</string>
+    <string name="a11y_group_color">Couleur %1$d</string>
+    <string name="a11y_group_icon">Icône %1$d</string>
     <string name="action_copy">Copier</string>
     <string name="action_paste_number">Coller le numéro</string>
     <string name="dialpad_number_hint">Numéro</string>
@@ -723,7 +726,6 @@
     <!-- Вопросы и ответы (1.6.0): экран FAQ, пути к настройкам, вопросы и ответы -->
     <string name="faq_title">Questions et réponses</string>
     <string name="faq_summary">Application par défaut, recherche, spam, transfert des notes</string>
-    <string name="faq_lead">Des réponses courtes aux questions fréquentes. Le bouton sous une réponse ouvre directement le réglage concerné.</string>
     <string name="faq_keywords">aide faq comment question réponse</string>
     <string name="faq_path">%1$s → %2$s → « %3$s »</string>
     <string name="faq_path_section">%1$s → %2$s</string>
@@ -978,7 +980,7 @@
     <string name="faq_q_groups">Comment regrouper des conversations ?</string>
     <string name="faq_a_groups">Un groupe SMS réunit les conversations de plusieurs personnes en un fil, par exemple famille ou travail. Créer : dans SMS ⋮ → Nouveau groupe. Ajouter une personne : appui long sur une entrée du journal, un contact ou une conversation → Ajouter au groupe SMS, ou dans la fiche Plus → Ajouter au groupe SMS. Une réponse depuis le groupe part vers une seule personne : balayez son message vers la gauche. Les groupes fonctionnent quand l’app est l’app SMS par défaut.</string>
     <string name="faq_q_conversation">Comment ouvrir les détails d’une personne dans le journal façon messagerie ?</string>
-    <string name="faq_a_conversation">Avec « Journal façon messagerie » activé, toucher une ligne ouvre la conversation. Les détails — numéros, note, actions — s’ouvrent par un double toucher sur la ligne, un toucher sur la photo ou sur le nom en haut de la conversation. Un appui long sur la photo lance toujours la sélection.</string>
+    <string name="faq_a_conversation">Avec « Journal façon messagerie » activé (%1$s), toucher une ligne ouvre la conversation. Les détails — numéros, note, actions — s’ouvrent par un double toucher sur la ligne, un toucher sur la photo ou sur le nom en haut de la conversation. Un appui long sur la photo lance toujours la sélection.</string>
 
     <!-- Роли и проверка на прошивках (2.0.0) -->
     <string name="role_restricted_title">Android a restreint ce paramètre</string>
@@ -1053,7 +1055,7 @@
     <string name="archive_empty">Les archives sont vides</string>
     <string name="msg_archived_many">Déplacé dans les archives : %1$s</string>
     <string name="a11y_avatar_select">Sélectionner</string>
-    <string name="a11y_open_details">ouvrir les détails</string>
+    <string name="a11y_open_details">Ouvrir les détails</string>
     <string name="settings_incoming_banner">Appel entrant en bannière</string>
     <string name="settings_incoming_banner_text">Appel en bannière en haut pendant l’utilisation</string>
     <string name="keywords_incoming_banner">fenêtre compacte petite en haut notification plein écran entrant</string>
@@ -1064,7 +1066,6 @@
     <string name="widget_contacts_description">Ouvre « Contacts » dans Ogneliss Dialer</string>
     <string name="menu_section_tools">Outils</string>
     <string name="selection_short_all">Tout</string>
-    <string name="selection_short_block">Bloquer</string>
     <string name="selection_short_unarchive">Restaurer</string>
     <string name="settings_swap_answer">« Répondre » à gauche</string>
     <string name="settings_swap_answer_text">« Répondre » et « Refuser » changent de côté</string>
@@ -1136,7 +1137,11 @@
     <string name="journal_folder_incoming">Entrants</string>
     <string name="journal_folder_outgoing">Sortants</string>
     <string name="settings_incoming_banner_text_shell">Sur ce téléphone, le système peut bloquer la bannière. En l’activant, autorisez les notifications pop-up (bannières) de l’appli dans les réglages de notifications. Si la bannière n’apparaît pas, désactivez : l’appel s’ouvrira en plein écran</string>
-    <string name="swipe_hint_text">Glissez une ligne à droite — %1$s, à gauche — %2$s. Tirez jusqu’au bout et relâchez</string>
+    <string name="swipe_hint_text">Glissez une ligne à droite — « %1$s », à gauche — « %2$s ». Tirez jusqu’au bout et relâchez</string>
+    <string name="swipe_hint_right">Glissez une ligne à droite — « %1$s ». Tirez jusqu’au bout et relâchez</string>
+    <string name="swipe_hint_left">Glissez une ligne à gauche — « %1$s ». Tirez jusqu’au bout et relâchez</string>
+    <string name="role_banner_text">Ogneliss n’est pas l’application Téléphone par défaut : une autre application gère les appels</string>
+    <string name="a11y_open_conversation">Ouvrir la conversation</string>
     <string name="swipe_hint_ok">Compris</string>
     <string name="sms_queue_unsent">SMS programmé non envoyé</string>
     <string name="sms_queue_maybe_unsent">Le SMS programmé n’est peut-être pas parti</string>
@@ -1207,6 +1212,13 @@
     <string name="settings_sms_notifications_off_on">Les notifications des nouveaux SMS sont désactivées</string>
     <string name="confirm_sms_notifications_off">Les nouveaux SMS et MMS arriveront sans son, vibration ni notification. Vous risquez de manquer des codes de confirmation et des messages de votre banque ou de votre médecin. Les alertes de messages non envoyés et de MMS non téléchargés restent.</string>
     <string name="confirm_turn_off">Désactiver</string>
+    <string name="confirm_block_unknown_title">Bloquer les numéros inconnus ?</string>
+    <string name="confirm_block_other_regions_title">Bloquer les autres régions ?</string>
+    <string name="confirm_reset_title">Réinitialiser les paramètres ?</string>
+    <string name="confirm_sms_notifications_off_title">Désactiver les notifications SMS ?</string>
+    <string name="confirm_block_action">Bloquer</string>
+    <string name="confirm_reset_action">Réinitialiser</string>
+    <string name="settings_rules_value">Bloqués : %1$d · Autorisés : %2$d</string>
     <string name="keywords_sms_notifications">notifications alertes son silencieux muet messages</string>
     <string name="settings_section_advanced">Paramètres avancés</string>
     <string name="settings_section_advanced_summary">Réglages fins, options rares, diagnostic</string>
@@ -1226,7 +1238,6 @@
     <string name="bar_center_create">Créer</string>
     <string name="settings_panel_slots">Barre du bas</string>
     <string name="settings_panel_slots_text">Quelles sections sont dans la barre, et où : en bas ou à droite</string>
-    <string name="panel_slots_help">Quatre emplacements de part et d’autre du bouton central – clavier, « Écrire » ou « Créer » : il reste toujours au milieu. Le « Journal » est toujours dans la barre, on peut seulement le déplacer. Toutes les sections sont aussi dans le menu (ce qu’il affiche : plus bas) ; sans emplacement, le menu s’ouvre depuis « ⋮ » en haut.</string>
     <string name="panel_slots_hint">Touchez un emplacement pour choisir une section</string>
     <string name="panel_slot_pick">Section à cet emplacement</string>
     <string name="panel_slot_swap">Échangeront leurs places</string>

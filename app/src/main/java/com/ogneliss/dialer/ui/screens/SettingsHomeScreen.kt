@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.EmptyReason
+import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.theme.Space
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +22,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.ogneliss.dialer.util.TextFold
 import androidx.compose.ui.unit.dp
-import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.components.OgnelissListRow
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.R
@@ -167,13 +168,8 @@ fun SettingsHomeScreen(
                 if (searching && query.trim().length >= 2) {
                     if (results.isEmpty() && faqResults.isEmpty() && !faqScreenFound) {
                         item {
-                            Text(
-                                stringResource(R.string.settings_search_empty, query),
-                                // Отступ пустого состояния из общих правил:
-                                // в журнале и контактах он такой же
-                                Modifier.padding(FlowUi.sheetPadding),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            // Как в журнале, заметках и напоминаниях (2.11.14)
+                            EmptyState(EmptyReason.NoSearchResults(query.trim()), modifier = Modifier.fillParentMaxSize())
                         }
                     } else {
                         // Найденное — белой группой с рамкой (строгий стиль, 1.5.1)

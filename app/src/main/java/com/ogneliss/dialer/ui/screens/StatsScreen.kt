@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.rememberPermissionRequest
+import com.ogneliss.dialer.ui.components.CallLogSkeleton
+import com.ogneliss.dialer.ui.components.EmptyReason
+import com.ogneliss.dialer.ui.components.EmptyState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.ogneliss.dialer.ui.components.SectionBand
@@ -53,6 +57,8 @@ fun StatsScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val stats = remember(state.callLog) { vm.computeStats() }
+    // Разрешение на журнал — как на главном экране: запрос, после отказов — настройки
+    val requestCallLog = rememberPermissionRequest(android.Manifest.permission.READ_CALL_LOG) { vm.onPermissionsChanged() }
 
     ScreenScaffold(
         // Как настройки Ogneliss Mail: серо-голубая страница, группы — карточками (1.5.6)
@@ -60,6 +66,22 @@ fun StatsScreen(
         title = stringResource(R.string.stats_title),
         onBack = onBack
     ) { pad ->
+        /*
+         * Загрузка и пустой журнал (2.11.14). Было: четыре нуля, «0 минут» и «за последний
+         * день» — и пока журнал читается, и когда звонков или разрешения нет.
+         */
+        if (stats.totalCalls == 0) {
+            when {
+                !state.hasCallLogPermission -> EmptyState(
+                    EmptyReason.NoCallLogPermission,
+                    onAction = requestCallLog,
+                    modifier = Modifier.padding(pad)
+                )
+                state.loading -> CallLogSkeleton(Modifier.padding(pad))
+                else -> EmptyState(EmptyReason.NoCalls, modifier = Modifier.padding(pad))
+            }
+            return@ScreenScaffold
+        }
         LazyColumn(Modifier.padding(pad).fillMaxSize()) {
 
             item {
@@ -162,7 +184,7 @@ fun StatsScreen(
                     androidx.compose.ui.res.pluralStringResource(R.plurals.stats_coverage, stats.coverageDays, stats.coverageDays),
                     Modifier.padding(FlowUi.contentPadding),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(Space.xxl))
             }
@@ -185,7 +207,7 @@ private fun StatCard(value: Int, labelRes: Int, highlight: Boolean = false) {
         Text(
             stringResource(labelRes),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.outline
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

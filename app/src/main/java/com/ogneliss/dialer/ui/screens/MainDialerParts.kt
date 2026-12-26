@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.CountBadge
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.listName
@@ -339,7 +340,7 @@ private fun FiltersButton(count: Int, onClick: () -> Unit) {
                 tint = if (count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        if (count > 0) Badge(Modifier.align(Alignment.TopEnd)) { Text(count.toString()) }
+        if (count > 0) CountBadge(Modifier.align(Alignment.TopEnd)) { Text(count.toString()) }
     }
 }
 
@@ -513,8 +514,7 @@ private fun MenuSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         // Фон прежней панели (2.9.31, «Меню» В4): один, без карточек
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentWindowInsets = { WindowInsets.navigationBars }
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         ScaledSheetContent {
             androidx.compose.runtime.CompositionLocalProvider(

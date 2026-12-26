@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +77,8 @@ internal fun PickerDialog(
                     // По центру (2.9.37): строка кнопок теперь во всю ширину окна (слева —
                     // переключатель часов), и часы, которые уже календаря, иначе липли к левому краю
                     Box(Modifier.weight(1f, fill = false).align(Alignment.CenterHorizontally)) {
-                        Column(content = content)
+                        // Прокрутка (2.11.14): лёжа последние недели календаря были не достать
+                        Column(Modifier.verticalScroll(rememberScrollState()), content = content)
                     }
                     /*
                      * «Выбрать» — заливкой, «Отмена» — текстом (2.9.37, обзор окон Б18):

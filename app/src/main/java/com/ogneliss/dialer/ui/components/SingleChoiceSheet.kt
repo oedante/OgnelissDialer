@@ -116,19 +116,26 @@ fun <T> SingleChoiceSheet(
  * `Modifier.weight(1f, fill = false)` и прокручивается внутри шторки,
  * а заголовок и поле поиска остаются на месте. Кнопки «Закрыть» нет:
  * шторка закрывается смахиванием вниз и касанием мимо.
+ *
+ * [scrollable] — содержимое без своей прокрутки (строки, группы строк): прокручивает
+ * рамка (2.11.14). Было: на невысоком экране и с крупным шрифтом нижние строки
+ * не достать. Со списком внутри (LazyColumn) — false, у него прокрутка своя.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChoiceSheet(
     title: String,
     onDismiss: () -> Unit,
+    scrollable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = listSheetContainerColor()) {
         ScaledSheetContent {
             SheetTitle(title)
-            content()
+            if (scrollable) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+            } else content()
             // imePadding: с клавиатурой (поиск языка) список сжимается, а не уходит под неё
             Spacer(Modifier.imePadding().height(FlowUi.sheetBottomPadding))
         }

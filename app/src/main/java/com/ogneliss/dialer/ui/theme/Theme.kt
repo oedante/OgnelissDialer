@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.fillMaxSize
@@ -459,10 +460,20 @@ fun OgnelissDialerTheme(
      * увеличил задержку в спецвозможностях (больше 500 мс) — она главнее.
      */
     val baseViewConfiguration = androidx.compose.ui.platform.LocalViewConfiguration.current
-    val viewConfiguration = remember(baseViewConfiguration) {
-        if (baseViewConfiguration.longPressTimeoutMillis > LONG_PRESS_SYSTEM_MAX_MS) baseViewConfiguration
-        else object : androidx.compose.ui.platform.ViewConfiguration by baseViewConfiguration {
-            override val longPressTimeoutMillis: Long get() = LONG_PRESS_MS
+    /*
+     * РАЗМЕР КАСАНИЯ НЕ УМЕНЬШАЕТСЯ ВМЕСТЕ С ИНТЕРФЕЙСОМ (2.11.14).
+     * Было: «Авто» на узком экране или при крупном шрифте сжимает всё до 85 %, и 48 dp
+     * кнопок становились 41 — меньше нормы Android (48) и Apple (44). Причём чаще всего
+     * у тех, кому крупный шрифт и нужен. Рисунок — в масштабе, а зона касания (и место
+     * под значок-кнопку) — прежние 48 настоящих dp.
+     */
+    val touchTarget = MIN_TOUCH / scaleFactor.coerceAtMost(1f)
+    val viewConfiguration = remember(baseViewConfiguration, touchTarget) {
+        object : androidx.compose.ui.platform.ViewConfiguration by baseViewConfiguration {
+            override val longPressTimeoutMillis: Long
+                get() = baseViewConfiguration.longPressTimeoutMillis.let { if (it > LONG_PRESS_SYSTEM_MAX_MS) it else LONG_PRESS_MS }
+            override val minimumTouchTargetSize: androidx.compose.ui.unit.DpSize
+                get() = androidx.compose.ui.unit.DpSize(touchTarget, touchTarget)
         }
     }
 
@@ -472,7 +483,9 @@ fun OgnelissDialerTheme(
         // Для отдельных окон — шторок, диалогов, меню (2.4.0, ScaledWindow)
         LocalScaledDensity provides density,
         LocalOgnelissSurfaces provides surfaces,
-        androidx.compose.ui.platform.LocalViewConfiguration provides viewConfiguration
+        androidx.compose.ui.platform.LocalViewConfiguration provides viewConfiguration,
+        LocalScaledViewConfiguration provides viewConfiguration,
+        androidx.compose.material3.LocalMinimumInteractiveComponentSize provides touchTarget
     ) {
     /*
      * Скругление и шрифт (1.9.0): формы темы и типографика — по выбору;
@@ -543,3 +556,6 @@ private const val LONG_PRESS_MS = 250L
 
 /** Системная задержка не больше этого — стандартная; больше — выбрана в спецвозможностях. */
 private const val LONG_PRESS_SYSTEM_MAX_MS = 500L
+
+/** Наименьшая зона касания Android — в настоящих dp, до масштаба интерфейса. */
+private val MIN_TOUCH = 48.dp

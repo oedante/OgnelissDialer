@@ -246,7 +246,6 @@
     <string name="settings_reset">Reset settings</string>
     <string name="settings_reset_text">Notes, tags and block lists are kept.</string>
     <string name="settings_search">Search settings</string>
-    <string name="settings_search_empty">Nothing found for “%1$s”</string>
     <string name="settings_search_hint">Type to search</string>
     <string name="settings_section_about">About</string>
     <string name="settings_section_about_summary">Privacy, terms, version</string>
@@ -393,7 +392,6 @@
     <string name="stats_total_calls">Total</string>
     <string name="stats_total_time">Time spent talking</string>
     <string name="subscriber_history">History</string>
-    <string name="subscriber_note">Note and tags</string>
     <string name="subscriber_numbers">Numbers</string>
     <string name="subscriber_details">Details</string>
     <string name="subscriber_summary">Call summary</string>
@@ -479,7 +477,6 @@
     <string name="swipe_tuning_fired">Fired: %1$s</string>
     <string name="swipe_tuning_nothing">Nothing fired yet</string>
     <string name="swipe_tuning_reset">Reset to defaults</string>
-    <string name="swipe_tuning_autosave">Changes are saved automatically and apply to the call list right away.</string>
     <string name="swipe_trigger_title">Swipe distance</string>
     <string name="swipe_trigger_text">How far the row must travel before the action fires. Lower is faster but fires by accident while scrolling.</string>
     <string name="swipe_positional_title">Snap threshold</string>
@@ -503,7 +500,6 @@
     <string name="subscriber_export_progress">Preparing…</string>
     <string name="settings_pinned">Pinned at the top</string>
     <string name="settings_pinned_text">Which numbers stay above the call list</string>
-    <string name="pinned_empty">Nothing pinned yet</string>
     <string name="pinned_add">Pin a contact</string>
     <string name="pinned_slots_left">%1$d slots left</string>
     <string name="pinned_limit_reached">All %1$d slots are taken — unpin something first</string>
@@ -558,6 +554,13 @@
     <string name="action_share">Share</string>
     <string name="action_favourite">Favourite</string>
     <string name="msg_unblocked">Number unblocked</string>
+    <string name="msg_reminder_set">Reminder: %1$s</string>
+    <string name="msg_reminder_deleted">Reminder deleted</string>
+    <string name="msg_rule_deleted">Rule deleted</string>
+    <string name="msg_rules_deleted">Rules deleted: %1$s</string>
+    <string name="a11y_remove_item">Remove: %1$s</string>
+    <string name="a11y_group_color">Color %1$d</string>
+    <string name="a11y_group_icon">Icon %1$d</string>
     <string name="action_copy">Copy</string>
     <string name="action_paste_number">Paste number</string>
     <string name="dialpad_number_hint">Number</string>
@@ -754,7 +757,6 @@
     <!-- Вопросы и ответы (1.6.0): экран FAQ, пути к настройкам, вопросы и ответы -->
     <string name="faq_title">Questions and answers</string>
     <string name="faq_summary">Default app, search, spam, moving notes</string>
-    <string name="faq_lead">Short answers to common questions. The button under an answer opens the setting it is about.</string>
     <string name="faq_keywords">help faq how question answer</string>
     <string name="faq_path">%1$s → %2$s → “%3$s”</string>
     <string name="faq_path_section">%1$s → %2$s</string>
@@ -1009,7 +1011,7 @@
     <string name="faq_q_groups">How do I put conversations into a group?</string>
     <string name="faq_a_groups">An SMS group is several people’s conversations in one feed, like family or work. Create one in SMS: ⋮ → New group. Add a person: long-press a call log entry, contact or conversation → Add to SMS group, or in the card More → Add to SMS group. A reply from the group goes to one person: swipe their message to the left. Groups need the app to be the default SMS app.</string>
     <string name="faq_q_conversation">How do I open a person’s details in the messenger-style call log?</string>
-    <string name="faq_a_conversation">With “Call log as a messenger” on, tapping a row opens the conversation. Details — numbers, note, actions — open with a double tap on the row, a tap on the photo, or a tap on the name at the top of the conversation. Long-pressing the photo still starts selection.</string>
+    <string name="faq_a_conversation">With “Call log as a messenger” on (%1$s), tapping a row opens the conversation. Details — numbers, note, actions — open with a double tap on the row, a tap on the photo, or a tap on the name at the top of the conversation. Long-pressing the photo still starts selection.</string>
 
     <!-- Роли и проверка на прошивках (2.0.0) -->
     <string name="role_restricted_title">Android restricted this setting</string>
@@ -1084,7 +1086,7 @@
     <string name="archive_empty">The archive is empty</string>
     <string name="msg_archived_many">Moved to archive: %1$s</string>
     <string name="a11y_avatar_select">Select</string>
-    <string name="a11y_open_details">open details</string>
+    <string name="a11y_open_details">Open details</string>
     <string name="settings_incoming_banner">Incoming call as a banner</string>
     <string name="settings_incoming_banner_text">A banner at the top while you use the phone</string>
     <string name="keywords_incoming_banner">popup heads-up compact small window top notification full screen incoming</string>
@@ -1095,7 +1097,6 @@
     <string name="widget_contacts_description">Opens Contacts in Ogneliss Dialer</string>
     <string name="menu_section_tools">Tools</string>
     <string name="selection_short_all">All</string>
-    <string name="selection_short_block">Block</string>
     <string name="selection_short_unarchive">Restore</string>
     <string name="settings_swap_answer">Answer on the left</string>
     <string name="settings_swap_answer_text">Answer and Decline swap places</string>
@@ -1167,7 +1168,11 @@
     <string name="journal_folder_incoming">Incoming</string>
     <string name="journal_folder_outgoing">Outgoing</string>
     <string name="settings_incoming_banner_text_shell">On this phone the system may block the banner. If you turn it on, allow pop-up notifications (banners) for the app in the phone’s notification settings. If the banner doesn’t appear, turn this off: incoming calls will open full screen</string>
-    <string name="swipe_hint_text">Swipe a row right — %1$s, left — %2$s. Drag it all the way and release</string>
+    <string name="swipe_hint_text">Swipe a row right — “%1$s”, left — “%2$s”. Drag it all the way and release</string>
+    <string name="swipe_hint_right">Swipe a row right — “%1$s”. Drag it all the way and release</string>
+    <string name="swipe_hint_left">Swipe a row left — “%1$s”. Drag it all the way and release</string>
+    <string name="role_banner_text">Ogneliss is not your phone app: calls and the call screen go to another app</string>
+    <string name="a11y_open_conversation">Open the conversation</string>
     <string name="swipe_hint_ok">Got it</string>
     <string name="sms_queue_unsent">Scheduled SMS not sent</string>
     <string name="sms_queue_maybe_unsent">Scheduled SMS may not have been sent</string>
@@ -1238,6 +1243,13 @@
     <string name="settings_sms_notifications_off_on">Notifications about new SMS are off</string>
     <string name="confirm_sms_notifications_off">New SMS and MMS will arrive without sound, vibration or notification. You may miss confirmation codes and messages from your bank or doctor. Notifications about unsent messages and MMS that failed to download stay on.</string>
     <string name="confirm_turn_off">Turn off</string>
+    <string name="confirm_block_unknown_title">Block unknown numbers?</string>
+    <string name="confirm_block_other_regions_title">Block other regions?</string>
+    <string name="confirm_reset_title">Reset settings?</string>
+    <string name="confirm_sms_notifications_off_title">Turn off SMS notifications?</string>
+    <string name="confirm_block_action">Block</string>
+    <string name="confirm_reset_action">Reset</string>
+    <string name="settings_rules_value">Blocked: %1$d · Allowed: %2$d</string>
     <string name="keywords_sms_notifications">notifications alerts sound silent mute quiet messages</string>
     <string name="settings_section_advanced">Advanced settings</string>
     <string name="settings_section_advanced_summary">Fine-tuning, rarely used options, diagnostics</string>
@@ -1257,7 +1269,6 @@
     <string name="bar_center_create">Create</string>
     <string name="settings_panel_slots">Bottom bar</string>
     <string name="settings_panel_slots_text">Which sections are on the bar and where it is: bottom or right</string>
-    <string name="panel_slots_help">Four places on both sides of the center button: keypad, Write or Create — it always stays in the middle. Call log is always on the bar, you can only move it. All sections are also in the Menu (what it shows — below); without its own place, the Menu opens from ⋮ at the top.</string>
     <string name="panel_slots_hint">Tap a place to choose a section</string>
     <string name="panel_slot_pick">Section in this place</string>
     <string name="panel_slot_swap">Will swap places</string>

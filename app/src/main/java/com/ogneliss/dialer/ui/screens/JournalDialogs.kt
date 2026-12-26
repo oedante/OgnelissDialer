@@ -117,12 +117,8 @@ internal fun JournalReminderPicker(
     reminderFor?.let { group ->
         ReminderDialog(
             displayName = group.displayName ?: group.number,
-            /*
-             * Выбор варианта не ставит напоминание, а открывает окно
-             * с этим временем: промах по строке виден до сохранения,
-             * а не после.
-             */
-            onPick = { at ->
+            onPick = { at -> vm.remindAt(group.number, group.displayName, at) },
+            onCustom = { at ->
                 vm.dismissReminderRequest()
                 pendingReminder = group to at
             },

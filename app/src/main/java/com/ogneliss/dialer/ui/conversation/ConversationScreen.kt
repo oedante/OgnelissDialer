@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PanelColors
+import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
+import com.ogneliss.dialer.ui.theme.reportsBottomPanel
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -520,8 +523,7 @@ fun ConversationScreen(
         ModalBottomSheet(
             onDismissRequest = { infoOpen = false },
             sheetState = sheetState,
-            containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED),
-            contentWindowInsets = { WindowInsets.navigationBars }
+            containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
         ) {
             // Шторка — своё окно: масштаб приложения — как у остальных шторок
             ScaledSheetContent {
@@ -1733,9 +1735,13 @@ private fun ComposeBar(
         if (v.text != state.draft) onDraft(v.text)
     }
     val emoji = rememberEmojiPanelState()
+    // Полоса под системной навигацией — цвета строки ввода, сообщение «Отменить» — над ней (2.11.14)
+    PanelReachesNavBar()
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+        color = PanelColors.panel(),
+        modifier = Modifier
+            .reportsBottomPanel()
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
     ) {
         // Поле — той же ширины, что лента (2.9.29, этап 7, обзор окон А11): лента на широком
         // окне не шире 720 dp по центру (ReadableWidth), а поле тянулось во всю ширину.

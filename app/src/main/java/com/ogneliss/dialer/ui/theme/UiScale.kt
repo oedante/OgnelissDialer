@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,6 +81,12 @@ val LocalUiScaleFactor = staticCompositionLocalOf { 1f }
 val LocalScaledDensity = staticCompositionLocalOf<Density?> { null }
 
 /**
+ * Удержание 250 мс и размер касания темы — для отдельных окон (2.11.14): корень окна
+ * задаёт LocalViewConfiguration заново, как и плотность. null — вне темы.
+ */
+internal val LocalScaledViewConfiguration = staticCompositionLocalOf<ViewConfiguration?> { null }
+
+/**
  * Содержимое отдельного окна (Dialog, Popup) — в масштабе приложения.
  *
  * [fitWidth] — для окон постоянной ширины (календарь и часы Material —
@@ -99,7 +107,11 @@ fun ScaledWindow(fitWidth: Dp = Dp.Unspecified, content: @Composable () -> Unit)
     val density = remember(scaled, base, fitWidth, screenWidthDp) {
         UiScaleMath.fitted(scaled, base.density, fitWidth, screenWidthDp)
     }
-    CompositionLocalProvider(LocalDensity provides density, content = content)
+    CompositionLocalProvider(
+        LocalDensity provides density,
+        LocalViewConfiguration provides (LocalScaledViewConfiguration.current ?: LocalViewConfiguration.current),
+        content = content
+    )
 }
 
 /** Содержимое шторки и выпадающего меню (ColumnScope) — в масштабе приложения. */

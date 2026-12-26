@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,6 +50,11 @@ fun OgnelissDialog(
     confirmButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
+    /**
+     * Содержимое прокручивает окно (2.11.14). false — внутри свой список (LazyColumn):
+     * прокрутка в прокрутке Compose не допускает, список сжимается сам.
+     */
+    scrollable: Boolean = true,
     content: @Composable () -> Unit
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
@@ -72,9 +79,16 @@ fun OgnelissDialog(
                         style = MaterialTheme.typography.titleMedium
                     )
 
+                    /*
+                     * Содержимое уступает место кнопкам (2.11.14). Было: содержимое мерилось
+                     * первым, и на невысоком экране — лёжа, над клавиатурой, с крупным
+                     * шрифтом — кнопки «Отмена» и «Сохранить» уходили за край окна.
+                     */
                     Column(
                         Modifier
                             .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                             .padding(top = Space.m, bottom = Space.s),
                         // 8 dp между элементами: как между карточками
                         // в списках, только чуть свободнее

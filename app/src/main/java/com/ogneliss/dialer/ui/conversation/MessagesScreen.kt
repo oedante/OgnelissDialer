@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import com.ogneliss.dialer.ui.components.TopBarMenuItem
@@ -878,8 +879,9 @@ fun MessagesScreen(
                                                     cardsFor = thread
                                                 }
                                             },
-                                            onLongClickLabel = if (selection.isActive) null else stringResource(R.string.sms_message_actions)
+                                            onLongClickLabel = if (selection.isActive) null else stringResource(R.string.a11y_record_actions)
                                         )
+                                        .then(if (selection.isActive) Modifier else Modifier.swipeA11yActions())
                                 )
                             }
                         }

@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.material3.TimePickerLayoutType
+import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,7 +55,9 @@ internal fun ClockPickerDialog(
         initialMinute = initialMinute,
         is24Hour = DateFormat.is24HourFormat(context)
     )
-    var typing by rememberSaveable { mutableStateOf(false) }
+    // Низкое окно (телефон лёжа) — сразу цифрами (2.11.14): циферблат в нём не помещается
+    val short = LocalWindowLayout.current.isShort
+    var typing by rememberSaveable { mutableStateOf(short) }
     PickerDialog(
         onDismissRequest = onDismiss,
         confirmLabel = stringResource(R.string.contact_edit_pick),
@@ -72,6 +76,11 @@ internal fun ClockPickerDialog(
     ) {
         // Часы уже календаря: по краям — воздух, как в окне часов Material
         val pad = Modifier.padding(start = Space.l, end = Space.l, top = Space.l)
-        if (typing) TimeInput(state = state, modifier = pad) else TimePicker(state = state, modifier = pad)
+        if (typing) TimeInput(state = state, modifier = pad) else TimePicker(
+            state = state,
+            modifier = pad,
+            // Столбиком: в ряд циферблат шире окна (360 dp) и обрезался справа (2.11.14)
+            layoutType = TimePickerLayoutType.Vertical
+        )
     }
 }

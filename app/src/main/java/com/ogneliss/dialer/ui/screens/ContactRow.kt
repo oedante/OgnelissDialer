@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import com.ogneliss.dialer.ui.components.ActionIconButton
 import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.ui.components.RowAvatar
@@ -170,6 +171,7 @@ internal fun ContactRow(
                         onClick = onOpen,
                         onLongClick = onLongPress
                     )
+                    .then(if (pickMode) Modifier else Modifier.swipeA11yActions())
                     // Тот же отступ, что в журнале: экраны должны
                     // выглядеть одинаково (1.7.0: 10 dp без линий, 6 — с ними)
                     .padding(

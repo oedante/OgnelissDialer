@@ -1,5 +1,11 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.Dimens
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -93,7 +99,7 @@ internal fun PhoneLinkSheet(
     val itemColors = ListItemDefaults.colors(containerColor = Color.Transparent)
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = listSheetContainerColor()) {
         ScaledSheetContent {
-            Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 SheetTitle(contactName ?: formatted)
                 if (contactName != null) {
                     Text(
@@ -166,11 +172,15 @@ internal fun ContactCardInBubble(
                 color = if (active) linkColor else androidx.compose.ui.graphics.Color.Unspecified,
                 textDecoration = if (active) TextDecoration.Underline else null,
                 modifier = Modifier
-                    .padding(top = Space.xs)
                     .then(
-                        if (active) Modifier.clickable(onClickLabel = stringResource(R.string.action_call)) {
-                            handler.openPhone(phone.value)
-                        } else Modifier
+                        // Строка номера — 48 dp, как у прочих целей касания (2.11.14): два номера
+                        // визитки стояли вплотную, и вместо одного звонили по другому
+                        if (active) Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = stringResource(R.string.action_call)) { handler.openPhone(phone.value) }
+                            .heightIn(min = Dimens.MIN_TOUCH_TARGET)
+                            .wrapContentHeight(Alignment.CenterVertically)
+                        else Modifier.padding(top = Space.xs)
                     )
             )
         }

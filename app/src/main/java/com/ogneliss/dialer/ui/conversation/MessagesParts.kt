@@ -132,7 +132,11 @@ internal fun Strip(
     action: String,
     onAction: () -> Unit,
     critical: Boolean,
-    onDismiss: (() -> Unit)? = null
+    onDismiss: (() -> Unit)? = null,
+    /** Вторая строка, мельче: что именно включить на этом телефоне. */
+    detail: String? = null,
+    /** Отступ под строку состояния, когда полоса — самая верхняя (RootChrome). */
+    contentModifier: Modifier = Modifier
 ) {
     Surface(
         color = if (critical) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
@@ -146,6 +150,7 @@ internal fun Strip(
          */
         val stacked = com.ogneliss.dialer.ui.theme.isLargeFont()
         val message: @Composable () -> Unit = {
+            Column {
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -154,6 +159,8 @@ internal fun Strip(
                 // 160 % оставалось «Проведите по строке вправо …». Полоса
                 // растёт по высоте; все её тексты короткие и важные
             )
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall)
+            }
         }
         val buttons: @Composable () -> Unit = {
             TextButton(onClick = onAction) { Text(action) }
@@ -168,8 +175,9 @@ internal fun Strip(
             top = Space.xs, bottom = Space.xs
         )
         if (stacked) {
-            Column(Modifier.fillMaxWidth().then(padding)) {
-                Row(Modifier.padding(top = Space.s), verticalAlignment = Alignment.CenterVertically) {
+            Column(contentModifier.fillMaxWidth().then(padding)) {
+                // Справа — тот же отступ, что слева: текст идёт во всю ширину полосы
+                Row(Modifier.padding(top = Space.s, end = Space.m), verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, contentDescription = null, modifier = Modifier.size(STRIP_ICON))
                     Spacer(Modifier.width(Space.m))
                     Box(Modifier.weight(1f)) { message() }
@@ -177,7 +185,7 @@ internal fun Strip(
                 Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) { buttons() }
             }
         } else {
-            Row(padding, verticalAlignment = Alignment.CenterVertically) {
+            Row(contentModifier.then(padding), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(STRIP_ICON))
                 Spacer(Modifier.width(Space.m))
                 Box(Modifier.weight(1f)) { message() }

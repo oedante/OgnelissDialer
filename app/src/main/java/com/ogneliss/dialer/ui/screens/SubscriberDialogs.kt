@@ -24,7 +24,9 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.ContactMessengers
 import com.ogneliss.dialer.ui.components.ReminderTimeDialog
 import com.ogneliss.dialer.ui.components.OgnelissDialog
+import com.ogneliss.dialer.data.CallLogEntry
 import com.ogneliss.dialer.data.CallLogGroup
+import com.ogneliss.dialer.data.CallType
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.util.PhoneFormatter
 import androidx.compose.runtime.MutableState
@@ -33,14 +35,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.ogneliss.dialer.ui.UiState
 
-/** Сводка по вызовам (из «Ещё»). (2.9.20: вынесено из SubscriberScreen.) */
+/**
+ * Сводка по вызовам (из «Ещё»). (2.9.20: вынесено из SubscriberScreen.)
+ * Считается по [history] — всем вызовам со всех номеров карточки (2.11.14). Было: счётчики
+ * строки журнала, из которой карточку открыли, — а из «Контактов» и у номера из книги
+ * такой строки нет, и сводка показывала нули.
+ */
 @Composable
 internal fun CardStatsSheet(
-    group: CallLogGroup,
+    history: List<CallLogEntry>,
     showStatsState: MutableState<Boolean>
 ) {
     var showStats by showStatsState
     if (showStats) {
+        val totalMinutes = remember(history) { (history.sumOf { it.durationSec } / 60).toInt() }
         // Общий контейнер приложения вместо AlertDialog
         OgnelissDialog(
             onDismissRequest = { showStats = false },
@@ -51,9 +59,9 @@ internal fun CardStatsSheet(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        StatCell(group.incomingCount, R.string.stat_incoming)
-                        StatCell(group.outgoingCount, R.string.stat_outgoing)
-                        StatCell(group.missedCount, R.string.stat_missed, highlight = true)
+                        StatCell(history.count { it.type == CallType.INCOMING }, R.string.stat_incoming)
+                        StatCell(history.count { it.type == CallType.OUTGOING }, R.string.stat_outgoing)
+                        StatCell(history.count { it.type == CallType.MISSED }, R.string.stat_missed, highlight = true)
                     }
 
                     Spacer(Modifier.height(Space.m))
@@ -70,8 +78,8 @@ internal fun CardStatsSheet(
                             R.string.subscriber_total_time,
                             pluralStringResource(
                                 R.plurals.duration_minutes,
-                                (group.totalDurationSec / 60).toInt(),
-                                (group.totalDurationSec / 60).toInt()
+                                totalMinutes,
+                                totalMinutes
                             )
                         ),
                         style = MaterialTheme.typography.bodyMedium,
@@ -105,7 +113,8 @@ internal fun CardQrSheet(
         val contact = ownContact ?: state.contacts.firstOrNull { it.id == group.contactId }
             ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164)
         QrCodeDialog(
-            name = group.displayName ?: PhoneFormatter.format(group.number),
+            // Имя в группе у номера не из книги — пустая строка, а не null: заголовок окна пропадал
+            name = group.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(group.number),
             // Все номера контакта, а не только номера строки журнала (08.12.2026, cardNumbersOf)
             numbers = cardNumbersOf(contact, group.numbers),
             emails = contact?.emails.orEmpty(),
@@ -153,7 +162,7 @@ internal fun CardCallPicker(
     var callPickerOpen by callPickerOpenState
     if (callPickerOpen) {
         com.ogneliss.dialer.ui.components.NumberPickerSheet(
-            title = group.displayName ?: PhoneFormatter.format(group.number),
+            title = group.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(group.number),
             numbers = callNumberOptions,
             sims = state.sims,
             onCall = { number, slot -> callPickerOpen = false; vm.call(number, slot) },
@@ -222,8 +231,10 @@ internal fun CardReminderPicker(
     var pendingReminderAt by pendingReminderAtState
     reminderFor?.let { target ->
         ReminderDialog(
-            displayName = target.displayName ?: target.number,
-            onPick = { at ->
+            // У номера не из книги имя в группе — пустая строка, а не null
+            displayName = target.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(target.number),
+            onPick = { at -> vm.remindAt(target.number, target.displayName, at) },
+            onCustom = { at ->
                 vm.dismissReminderRequest()
                 pendingReminderAt = at
             },
@@ -242,8 +253,6 @@ internal fun CardReminderConfirm(
     var pendingReminderAt by pendingReminderAtState
     pendingReminderAt?.let { at ->
         ReminderTimeDialog(
-            // title объявлен ниже по файлу и здесь ещё не виден:
-            // берём то же значение напрямую
             displayName = group.displayName?.takeIf { it.isNotBlank() }
                 ?: PhoneFormatter.format(group.number),
             initialMillis = at,

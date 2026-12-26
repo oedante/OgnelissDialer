@@ -68,13 +68,20 @@ fun SettingsCategoryScreen(
      * null — ссылки нет (сами «Расширенные», галерея снимков).
      */
     onOpenAdvanced: ((entryId: String) -> Unit)? = null,
+    /**
+     * «Расширенные» одного раздела (2.11.14): из раздела — только его пункты (не больше
+     * восьми). Было: общая страница на полсотни пунктов, прокрученная к первому.
+     * null — все: с главной настроек и из поиска.
+     */
+    advancedOf: SettingsCategory? = null,
     onAction: (String) -> Unit
 ) {
     val ctx = LocalContext.current
     val fromGooglePlay = remember { InstallSource.isGooglePlay(ctx) }
     // Без Google Play «Оценить» не показывается (2.1.0): разбор у SettingsRegistry.shown
-    val allEntries = remember(category) {
-        SettingsRegistry.shown(SettingsRegistry.byCategory(category), fromGooglePlay)
+    val allEntries = remember(category, advancedOf) {
+        val own = advancedOf?.let(SettingsRegistry::advancedOf) ?: SettingsRegistry.byCategory(category)
+        SettingsRegistry.shown(own, fromGooglePlay)
     }
 
     /*
@@ -243,7 +250,8 @@ fun SettingsCategoryScreen(
                         entry.id == "incoming_banner" &&
                             com.ogneliss.dialer.util.IncomingCallAccess.restrictiveShell ->
                             stringResource(R.string.settings_incoming_banner_text_shell)
-                        else -> stringResource(res)
+                        // Текущее значение вместо пояснения (2.11.14): SettingValues.kt
+                        else -> com.ogneliss.dialer.ui.settings.settingValue(entry.id, vm, state) ?: stringResource(res)
                     }
                 }
 
@@ -439,11 +447,12 @@ fun SettingsCategoryScreen(
     // ── Подтверждение опасной настройки ────────────────────────────────────
     pendingDangerous?.let { entry ->
         DangerousSettingDialog(
-            title = stringResource(R.string.confirm_title),
+            // Вопрос и глагол — о самом действии (2.11.14). Было: «Вы уверены?» и «Включить»
+            // у всех, в том числе у сброса настроек
+            title = stringResource(dangerTitleRes(entry.id)),
             explanation = stringResource(dangerExplanationRes(entry.id)),
-            confirmText = stringResource(
-                if (entry.id == "sms_notifications_off") R.string.confirm_turn_off else R.string.confirm_enable
-            ),
+            confirmText = stringResource(dangerActionRes(entry.id)),
+            destructive = entry.id == "reset",
             onConfirm = {
                 when (val k = entry.kind) {
                     is SettingKind.Switch -> vm.setSwitch(k.key, true)
@@ -524,6 +533,23 @@ private fun dangerExplanationRes(entryId: String): Int = when (entryId) {
     "sms_notifications_off" -> R.string.confirm_sms_notifications_off
     // «Внешние справочники» — без этого окна с 2.1.0: вопрос задаёт сам экран (SettingsRegistry)
     else -> R.string.confirm_title
+}
+
+/** Вопрос окна — о самом действии. */
+private fun dangerTitleRes(entryId: String): Int = when (entryId) {
+    "block_unknown" -> R.string.confirm_block_unknown_title
+    "block_other_regions" -> R.string.confirm_block_other_regions_title
+    "reset" -> R.string.confirm_reset_title
+    "sms_notifications_off" -> R.string.confirm_sms_notifications_off_title
+    else -> R.string.confirm_title
+}
+
+/** Кнопка окна — глагол действия, а не «Включить» на всё. */
+private fun dangerActionRes(entryId: String): Int = when (entryId) {
+    "block_unknown", "block_other_regions" -> R.string.confirm_block_action
+    "reset" -> R.string.confirm_reset_action
+    "sms_notifications_off" -> R.string.confirm_turn_off
+    else -> R.string.confirm_enable
 }
 
 /** Сколько названий дополнительных пунктов показать в ссылке на «Расширенные» (2.8.6). */

@@ -798,7 +798,7 @@ class ScreenGalleryTest {
             )
         },
         Shot("dialog_reminder_options", dialog = true) { _ ->
-            com.ogneliss.dialer.ui.components.ReminderDialog(displayName = "Анна Смирнова", onPick = {}, onDismiss = {}, nowMillis = now)
+            com.ogneliss.dialer.ui.components.ReminderDialog(displayName = "Анна Смирнова", onPick = {}, onCustom = {}, onDismiss = {}, nowMillis = now)
         },
         Shot("dialog_reminder_time", dialog = true) { _ ->
             com.ogneliss.dialer.ui.components.ReminderTimeDialog(

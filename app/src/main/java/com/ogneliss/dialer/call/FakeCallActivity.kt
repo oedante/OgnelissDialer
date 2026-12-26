@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.settings.ContactNameFormat
 import com.ogneliss.dialer.data.ContactNames
@@ -619,36 +621,46 @@ internal fun FakeCallScreen(
                 Modifier.fillMaxWidth().padding(top = Space.l, start = FlowUi.contentPadding, end = FlowUi.contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                androidx.compose.animation.AnimatedVisibility(answered && showDialpad) {
-                    DtmfPanel(
-                        entered = dtmf,
-                        onDigit = { dtmf += it },
-                        onBackspace = { dtmf = dtmf.dropLast(1) },
-                        onClose = { showDialpad = false },
-                        keyHeight = fittedDtmfKeyHeight(
-                            LocalWindowLayout.current.heightDp, CallScreenRules.DTMF_RESERVED_PORTRAIT_DP
-                        )
-                    )
-                }
-
-                androidx.compose.animation.AnimatedVisibility(
-                    // Клавиши открыты — кнопки разговора убраны, как у настоящего
-                    // вызова (1.8.1): вместе не помещались на экран 16 : 9
-                    visible = answered && !showDialpad,
-                    enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
-                    exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+                // Клавиши и кнопки разговора прокручиваются, «Завершить» всегда на виду — как
+                // у настоящего вызова (InCallPortrait, 1.8.1); здесь — с 2.11.14
+                Column(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        FakeControlsRow(
-                            muted = muted,
-                            speaker = speaker,
-                            holding = holding,
-                            onMute = { muted = !muted },
-                            onSpeaker = { speaker = !speaker },
-                            onDialpad = { showDialpad = !showDialpad },
-                            onHold = { holding = !holding }
+                    androidx.compose.animation.AnimatedVisibility(answered && showDialpad) {
+                        DtmfPanel(
+                            entered = dtmf,
+                            onDigit = { dtmf += it },
+                            onBackspace = { dtmf = dtmf.dropLast(1) },
+                            onClose = { showDialpad = false },
+                            keyHeight = fittedDtmfKeyHeight(
+                                LocalWindowLayout.current.heightDp, CallScreenRules.DTMF_RESERVED_PORTRAIT_DP
+                            )
                         )
-                        Spacer(Modifier.height(Space.l))
+                    }
+
+                    androidx.compose.animation.AnimatedVisibility(
+                        // Клавиши открыты — кнопки разговора убраны, как у настоящего
+                        // вызова (1.8.1): вместе не помещались на экран 16 : 9
+                        visible = answered && !showDialpad,
+                        enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                        exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            FakeControlsRow(
+                                muted = muted,
+                                speaker = speaker,
+                                holding = holding,
+                                onMute = { muted = !muted },
+                                onSpeaker = { speaker = !speaker },
+                                onDialpad = { showDialpad = !showDialpad },
+                                onHold = { holding = !holding }
+                            )
+                            Spacer(Modifier.height(Space.l))
+                        }
                     }
                 }
 

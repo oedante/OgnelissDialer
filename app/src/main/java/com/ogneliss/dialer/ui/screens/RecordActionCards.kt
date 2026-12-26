@@ -50,7 +50,7 @@ import com.ogneliss.dialer.ui.components.RowAvatar
 import com.ogneliss.dialer.ui.components.rememberActionHaptics
 import com.ogneliss.dialer.ui.components.rememberNumberInfoLabels
 import com.ogneliss.dialer.ui.components.swipe.RevealActionFactory
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.NoteTeal
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
@@ -210,9 +210,13 @@ fun RecordActionCards(
 
     if (reminderOpen) {
         ReminderDialog(
-            displayName = group.displayName ?: group.number,
-            // Вариант не ставит напоминание, а открывает окно с этим временем
+            displayName = group.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(group.number),
             onPick = { at ->
+                vm.remindAt(group.number, group.displayName, at)
+                reminderOpen = false
+                onDismiss()
+            },
+            onCustom = { at ->
                 reminderOpen = false
                 reminderAt = at
             },
@@ -299,7 +303,7 @@ fun RecordActionCards(
                 else -> vm.blockNumber(group.e164)
             }
         },
-        tint = if (unblock) scheme.primary else BlockRed
+        tint = if (unblock) scheme.primary else scheme.danger
     )
     val favourite = contact?.let { c ->
         CardAction(
@@ -321,7 +325,7 @@ fun RecordActionCards(
         OgnelissIcons.Block,
         stringResource(if (settings[SwitchSetting.BLOCK_HIDDEN]) R.string.card_unblock_hidden else R.string.card_block_hidden),
         onClick = { haptics(); vm.setSwitch("block_hidden", !settings[SwitchSetting.BLOCK_HIDDEN]) },
-        tint = if (settings[SwitchSetting.BLOCK_HIDDEN]) scheme.primary else BlockRed
+        tint = if (settings[SwitchSetting.BLOCK_HIDDEN]) scheme.primary else scheme.danger
     )
 
     /*
@@ -521,7 +525,7 @@ fun RecordActionCards(
                     haptics()
                     vm.setSpamMark(group.e164, if (mark == null) SpamMarkType.SPAM else null)
                 },
-                tint = if (mark == null) BlockRed else scheme.primary
+                tint = if (mark == null) scheme.danger else scheme.primary
             )
         )
         if (origin == CardsOrigin.CONTACTS) add(block)
@@ -533,7 +537,7 @@ fun RecordActionCards(
                 CardAction(
                     OgnelissIcons.Delete, stringResource(R.string.messages_delete_thread_action),
                     onClick = { haptics(); onDeleteThread() },
-                    tint = BlockRed, danger = true
+                    tint = scheme.danger, danger = true
                 )
             )
         }
@@ -542,7 +546,7 @@ fun RecordActionCards(
                 CardAction(
                     OgnelissIcons.Delete, stringResource(R.string.action_delete_from_log),
                     onClick = { haptics(); vm.deleteGroupsWithUndo(listOf(group)) },
-                    tint = BlockRed, danger = true
+                    tint = scheme.danger, danger = true
                 )
             )
         }
@@ -551,7 +555,7 @@ fun RecordActionCards(
                 CardAction(
                     OgnelissIcons.PersonOff, stringResource(R.string.action_delete_contact),
                     onClick = { deleteContactId = c.id },
-                    tint = BlockRed, danger = true, keepOpen = true
+                    tint = scheme.danger, danger = true, keepOpen = true
                 )
             )
         }

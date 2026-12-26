@@ -20,7 +20,7 @@
     <string name="action_delete_contact">Удалить контакт</string>
     <string name="action_delete_from_log">Удалить из журнала</string>
     <string name="action_edit_before_call">Изменить перед вызовом</string>
-    <string name="action_edit_contact">Редактировать контакт</string>
+    <string name="action_edit_contact">Изменить контакт</string>
     <string name="action_edit">Изменить</string>
     <string name="action_delete">Удалить</string>
     <string name="action_email">Электронная почта</string>
@@ -216,7 +216,6 @@
     <string name="settings_reset">Сбросить настройки</string>
     <string name="settings_reset_text">Заметки, метки и списки блокировки сохранятся.</string>
     <string name="settings_search">Поиск по настройкам</string>
-    <string name="settings_search_empty">По запросу «%1$s» ничего не найдено</string>
     <string name="settings_search_hint">Начните вводить</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_section_about_summary">Конфиденциальность, условия, версия</string>
@@ -363,7 +362,6 @@
     <string name="stats_total_calls">Всего</string>
     <string name="stats_total_time">Время в разговорах</string>
     <string name="subscriber_history">История</string>
-    <string name="subscriber_note">Заметка и метки</string>
     <string name="subscriber_numbers">Номера</string>
     <string name="subscriber_details">Сведения</string>
     <string name="subscriber_summary">Сводка по вызовам</string>
@@ -445,7 +443,6 @@
     <string name="swipe_tuning_fired">Сработало: %1$s</string>
     <string name="swipe_tuning_nothing">Пока ничего не сработало</string>
     <string name="swipe_tuning_reset">Сбросить к значениям по умолчанию</string>
-    <string name="swipe_tuning_autosave">Изменения сохраняются автоматически и сразу действуют в журнале вызовов.</string>
     <string name="swipe_trigger_title">Расстояние свайпа</string>
     <string name="swipe_trigger_text">Насколько нужно протянуть строку до срабатывания. Меньше — быстрее, но срабатывает случайно при прокрутке.</string>
     <string name="swipe_positional_title">Порог защёлкивания</string>
@@ -469,7 +466,6 @@
     <string name="subscriber_export_progress">Готовим…</string>
     <string name="settings_pinned">Закреплённые вверху</string>
     <string name="settings_pinned_text">Какие номера держатся над журналом вызовов</string>
-    <string name="pinned_empty">Пока ничего не закреплено</string>
     <string name="pinned_add">Закрепить контакт</string>
     <string name="pinned_slots_left">Свободно мест: %1$d</string>
     <string name="pinned_limit_reached">Все %1$d мест заняты — сначала открепите что-нибудь</string>
@@ -524,6 +520,13 @@
     <string name="action_share">Поделиться</string>
     <string name="action_favourite">В избранное</string>
     <string name="msg_unblocked">Блокировка снята</string>
+    <string name="msg_reminder_set">Напоминание: %1$s</string>
+    <string name="msg_reminder_deleted">Напоминание удалено</string>
+    <string name="msg_rule_deleted">Правило удалено</string>
+    <string name="msg_rules_deleted">Удалено правил: %1$s</string>
+    <string name="a11y_remove_item">Убрать: %1$s</string>
+    <string name="a11y_group_color">Цвет %1$d</string>
+    <string name="a11y_group_icon">Значок %1$d</string>
     <string name="action_copy">Копировать</string>
     <string name="action_paste_number">Вставить номер</string>
     <string name="dialpad_number_hint">Номер</string>
@@ -733,7 +736,6 @@
     <!-- Вопросы и ответы (1.6.0): экран FAQ, пути к настройкам, вопросы и ответы -->
     <string name="faq_title">Вопросы и ответы</string>
     <string name="faq_summary">Основное приложение, поиск, спам, перенос заметок</string>
-    <string name="faq_lead">Короткие ответы на частые вопросы. Кнопка под ответом сразу открывает нужную настройку.</string>
     <string name="faq_keywords">помощь справка faq как вопрос ответ</string>
     <string name="faq_path">%1$s → %2$s → «%3$s»</string>
     <string name="faq_path_section">%1$s → %2$s</string>
@@ -988,7 +990,7 @@
     <string name="faq_q_groups">Как собрать переписки в группу?</string>
     <string name="faq_a_groups">Группа SMS — переписки нескольких людей одной лентой, например семья или работа. Создать: в разделе SMS ⋮ → «Новая группа». Добавить человека: долгое нажатие на запись журнала, контакт или переписку → «В группу SMS» или в карточке «Ещё» → «В группу SMS». Ответ из группы уходит одному человеку: сдвиньте его сообщение влево. Группы работают, когда приложение — SMS по умолчанию.</string>
     <string name="faq_q_conversation">Как открыть сведения о человеке в журнале-мессенджере?</string>
-    <string name="faq_a_conversation">При включённом «Журнал как мессенджер» касание строки открывает беседу. Сведения — номера, заметка, действия — открывают двойным касанием строки, касанием портрета или касанием имени вверху беседы. Долгое нажатие на портрет, как и раньше, включает выбор.</string>
+    <string name="faq_a_conversation">При включённом «Журнал как мессенджер» (%1$s) касание строки открывает беседу. Сведения — номера, заметка, действия — открывают двойным касанием строки, касанием портрета или касанием имени вверху беседы. Долгое нажатие на портрет, как и раньше, включает выбор.</string>
 
     <!-- Роли и проверка на прошивках (2.0.0) -->
     <string name="role_restricted_title">Android ограничил эту настройку</string>
@@ -1063,7 +1065,7 @@
     <string name="archive_empty">В архиве пусто</string>
     <string name="msg_archived_many">Перенесено в архив: %1$s</string>
     <string name="a11y_avatar_select">Выбрать</string>
-    <string name="a11y_open_details">открыть сведения</string>
+    <string name="a11y_open_details">Открыть сведения</string>
     <string name="settings_incoming_banner">Входящий плашкой сверху</string>
     <string name="settings_incoming_banner_text">Вызов плашкой сверху, пока телефоном пользуются</string>
     <string name="keywords_incoming_banner">всплывающее компактное маленькое окно плашка сверху уведомление весь экран входящий</string>
@@ -1074,7 +1076,6 @@
     <string name="widget_contacts_description">Открывает «Контакты» в Ogneliss Dialer</string>
     <string name="menu_section_tools">Инструменты</string>
     <string name="selection_short_all">Все</string>
-    <string name="selection_short_block">Блокировать</string>
     <string name="selection_short_unarchive">Вернуть</string>
     <string name="settings_swap_answer">«Ответить» слева</string>
     <string name="settings_swap_answer_text">«Ответить» и «Отклонить» меняются местами</string>
@@ -1146,7 +1147,11 @@
     <string name="journal_folder_incoming">Входящие</string>
     <string name="journal_folder_outgoing">Исходящие</string>
     <string name="settings_incoming_banner_text_shell">На этом телефоне плашку может не пропустить прошивка. Включая, разрешите приложению всплывающие уведомления (баннеры) в настройках уведомлений телефона. Плашка не появляется — выключите: входящий будет на весь экран</string>
-    <string name="swipe_hint_text">Проведите по строке вправо — %1$s, влево — %2$s. Доведите до конца и отпустите</string>
+    <string name="swipe_hint_text">Проведите по строке вправо — «%1$s», влево — «%2$s». Доведите до конца и отпустите</string>
+    <string name="swipe_hint_right">Проведите по строке вправо — «%1$s». Доведите до конца и отпустите</string>
+    <string name="swipe_hint_left">Проведите по строке влево — «%1$s». Доведите до конца и отпустите</string>
+    <string name="role_banner_text">Ogneliss — не телефон по умолчанию: вызовы и экран вызова у другого приложения</string>
+    <string name="a11y_open_conversation">Открыть беседу</string>
     <string name="swipe_hint_ok">Понятно</string>
     <string name="sms_queue_unsent">Отложенное SMS не отправлено</string>
     <string name="sms_queue_maybe_unsent">Отложенное SMS могло не уйти</string>
@@ -1217,6 +1222,13 @@
     <string name="settings_sms_notifications_off_on">Уведомления о новых SMS выключены</string>
     <string name="confirm_sms_notifications_off">Новые SMS и MMS будут приходить без звука, вибрации и уведомления. Можно пропустить коды подтверждения и сообщения из банка или поликлиники. Уведомления о неотправленных сообщениях и не скачанных MMS останутся.</string>
     <string name="confirm_turn_off">Отключить</string>
+    <string name="confirm_block_unknown_title">Блокировать незнакомые номера?</string>
+    <string name="confirm_block_other_regions_title">Блокировать другие регионы?</string>
+    <string name="confirm_reset_title">Сбросить настройки?</string>
+    <string name="confirm_sms_notifications_off_title">Отключить уведомления SMS?</string>
+    <string name="confirm_block_action">Блокировать</string>
+    <string name="confirm_reset_action">Сбросить</string>
+    <string name="settings_rules_value">Чёрный список: %1$d · Белый: %2$d</string>
     <string name="keywords_sms_notifications">уведомления оповещения звук без звука тихо отключить сообщения</string>
     <string name="settings_section_advanced">Расширенные настройки</string>
     <string name="settings_section_advanced_summary">Тонкая настройка, редкие пункты, диагностика</string>
@@ -1236,7 +1248,6 @@
     <string name="bar_center_create">Создать</string>
     <string name="settings_panel_slots">Нижняя панель</string>
     <string name="settings_panel_slots_text">Какие разделы на панели и где она: внизу или справа</string>
-    <string name="panel_slots_help">Четыре места по краям от кнопки в центре — клавиатуры, «Написать» или «Создать»: она всегда посередине. «Журнал» всегда на панели, его можно только переставить. Все разделы есть и в «Меню» (что в нём показывать — ниже); без своего места «Меню» открывается из «⋮» вверху.</string>
     <string name="panel_slots_hint">Нажмите на место, чтобы выбрать раздел</string>
     <string name="panel_slot_pick">Раздел на этом месте</string>
     <string name="panel_slot_swap">Поменяются местами</string>

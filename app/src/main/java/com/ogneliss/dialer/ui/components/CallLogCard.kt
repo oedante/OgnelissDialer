@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.shape.CircleShape
 import com.ogneliss.dialer.ui.theme.listName
@@ -185,9 +188,6 @@ fun CallLogCard(
                 top = topGap,
                 bottom = bottomGap
             )
-            .semantics(mergeDescendants = true) {
-                contentDescription = row.accessibilityLabel
-            }
     ) {
         if (groupPosition == GroupPosition.MIDDLE || groupPosition == GroupPosition.LAST) {
             // От начала текста, а не от края: под аватаром линия
@@ -222,7 +222,8 @@ fun CallLogCard(
                     // в режиме выбора нажатие выбирает — подпись общая
                     .then(
                         if (onDoubleClick != null && !selectionActive) Modifier.combinedClickable(
-                            onClickLabel = stringResource(R.string.a11y_cards_open),
+                            // Журнал-беседа: касание открывает переписку, а не карточку
+                            onClickLabel = stringResource(R.string.a11y_open_conversation),
                             onLongClickLabel = stringResource(R.string.a11y_record_actions),
                             onLongClick = onLongClick,
                             onDoubleClick = onDoubleClick,
@@ -231,6 +232,25 @@ fun CallLogCard(
                             onClick, onLongClick,
                             onClickLabel = if (selectionActive) null else stringResource(R.string.a11y_cards_open),
                             onLongClickLabel = if (selectionActive) null else stringResource(R.string.a11y_record_actions)
+                        )
+                    )
+                    /*
+                     * Полная фраза («Анна, входящий, вчера») — на самой нажимаемой строке
+                     * (2.11.14). Было: на внешней карточке, которую TalkBack не выделяет, —
+                     * тип и время вызова не читались. Портрет — не отдельная остановка,
+                     * его действия и свайпы — в меню действий строки.
+                     */
+                    .semantics { contentDescription = row.accessibilityLabel }
+                    .then(
+                        if (selectionActive) Modifier else Modifier.swipeA11yActions(
+                            buildList {
+                                if (onAvatarClick != null) {
+                                    add(CustomAccessibilityAction(stringResource(R.string.a11y_open_details)) { onAvatarClick(); true })
+                                }
+                                if (onAvatarLongClick != null) {
+                                    add(CustomAccessibilityAction(stringResource(R.string.a11y_avatar_select)) { onAvatarLongClick(); true })
+                                }
+                            }
                         )
                     )
                     // Поле строки: 6 dp, пока строки делила линия; с 1.7.0
@@ -248,15 +268,13 @@ fun CallLogCard(
                 if (selectionActive) {
                     com.ogneliss.dialer.ui.components.SelectionMark(selected)
                 } else Box(
-                    // Портрет — своя цель касания (2.1.0): короткое — как строка,
-                    // долгое — режим выбора. Без onAvatarLongClick — как было
-                    if (onAvatarLongClick != null) Modifier
+                    // Портрет — своя цель касания (2.1.0): короткое — как строка, долгое — режим
+                    // выбора. 2.11.14: и у найденных контактов в журнале-беседе — без выбора
+                    // касание портрета открывало переписку, а не «Сведения»
+                    if (onAvatarLongClick != null || onAvatarClick != null) Modifier
                         .clip(CircleShape)
-                        .combinedClickableCompat(
-                            onAvatarClick ?: onClick, onAvatarLongClick,
-                            onClickLabel = if (onAvatarClick != null) stringResource(R.string.a11y_open_details) else null,
-                            onLongClickLabel = stringResource(R.string.a11y_avatar_select)
-                        )
+                        .combinedClickableCompat(onAvatarClick ?: onClick, onAvatarLongClick ?: onLongClick)
+                        .clearAndSetSemantics {}
                     else Modifier
                 ) {
                     /*

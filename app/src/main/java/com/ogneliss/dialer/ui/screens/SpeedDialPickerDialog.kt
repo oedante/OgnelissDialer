@@ -59,6 +59,7 @@ fun SpeedDialPickerDialog(
      */
     OgnelissDialog(
         onDismissRequest = onDismiss,
+        scrollable = false,
         title = stringResource(R.string.speed_dial_assign, digit),
         confirmButton = {
             DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)

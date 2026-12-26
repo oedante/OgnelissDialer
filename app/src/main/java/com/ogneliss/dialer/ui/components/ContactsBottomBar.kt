@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Badge
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -228,7 +227,7 @@ fun ContactsBottomBar(
                 )
 
                 if (filter != ContactFilter.ALL) {
-                    Badge(Modifier.align(Alignment.TopEnd))
+                    CountBadge(Modifier.align(Alignment.TopEnd))
                 }
             }
             }

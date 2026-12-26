@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import com.ogneliss.dialer.ui.theme.reportsBottomPanel
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,6 +107,8 @@ internal fun PanelIsland(
     // а не растёт вниз под клавиатуру
     Box(
         Modifier
+            // Сообщение «Отменить» встаёт над островом, а не на него (2.11.14)
+            .reportsBottomPanel()
             .fillMaxWidth()
             .navigationBarsPadding()
             .imePadding()

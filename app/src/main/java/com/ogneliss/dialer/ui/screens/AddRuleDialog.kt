@@ -29,8 +29,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalContext
 
 /**
@@ -115,8 +113,8 @@ fun AddRuleDialog(
             DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         },
         content = {
-            // 2.9.22: с выбором карты и времени окно выше — на низком экране прокручивается
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            // С выбором карты и времени окно выше — на низком экране прокручивает его OgnelissDialog
+            Column {
                 com.ogneliss.dialer.ui.components.OgnelissTextField(
                     value = input,
                     onValueChange = { input = RulePattern.sanitize(it) },

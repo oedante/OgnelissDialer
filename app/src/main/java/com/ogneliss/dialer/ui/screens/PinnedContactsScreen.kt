@@ -1,7 +1,5 @@
 package com.ogneliss.dialer.ui.screens
 
-import com.ogneliss.dialer.ui.components.EmptyState
-import com.ogneliss.dialer.ui.components.EmptyReason
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.GroupedRow
 import androidx.compose.foundation.shape.CircleShape
@@ -86,11 +84,8 @@ fun PinnedContactsScreen(
             // ремонт» — правило автора 07.11.2026, пояснений не показываем
             item { Spacer(Modifier.height(Space.l)) }
 
-            if (entries.isEmpty()) {
-                // 2.7.0: общий пустой экран (EmptyState); пояснений нет — правило автора 07.11.2026
-                item { EmptyState(EmptyReason.NoPinned) }
-            }
-
+            // Пусто — остаётся строка «Закрепить контакт» ниже (UI_STYLE §21): значок
+            // «ничего не закреплено» над ней (2.7.0–2.11.13) говорил то же второй раз
             itemsIndexed(entries) { index, entry ->
                 // Одной группой с рамкой (строгий стиль, 1.5.1)
                 GroupedRow(GroupPosition.of(index, entries.size), dividerStart = 96.dp) {

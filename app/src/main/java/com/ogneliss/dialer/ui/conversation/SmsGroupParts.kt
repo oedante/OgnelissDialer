@@ -205,7 +205,7 @@ internal fun GroupActionsSheet(
     onDismiss: () -> Unit
 ) {
     val close: (() -> Unit) -> () -> Unit = { action -> { onDismiss(); action() } }
-    ChoiceSheet(title = group.name, onDismiss = onDismiss) {
+    ChoiceSheet(title = group.name, onDismiss = onDismiss, scrollable = true) {
         ListSheetGroup {
             SheetRow(
                 icon = OgnelissIcons.PushPin,
@@ -295,7 +295,7 @@ internal fun AddToGroupSheet(
     var chosen by rememberSaveable { mutableStateOf(initial) }
     val key = remember(chosen) { smsPinKey(chosen) }
     val current = remember(smsGroups, key) { smsGroups.firstOrNull { key in it.members } }
-    ChoiceSheet(title = title, onDismiss = onDismiss) {
+    ChoiceSheet(title = title, onDismiss = onDismiss, scrollable = true) {
         if (numbers.size > 1) {
             ListSheetGroup(title = stringResource(R.string.cards_section_number)) {
                 numbers.forEachIndexed { i, (address, label) ->

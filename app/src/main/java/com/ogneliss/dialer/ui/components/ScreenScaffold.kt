@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import com.ogneliss.dialer.ui.theme.PageTintsNavBar
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
 import androidx.compose.foundation.layout.*
@@ -89,6 +90,9 @@ fun ScreenScaffold(
     } else {
         TopAppBarDefaults.enterAlwaysScrollBehavior()
     }
+
+    // Полоса под системной навигацией — цвета страницы (2.11.14)
+    if (tone == PageTone.TINTED) PageTintsNavBar()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

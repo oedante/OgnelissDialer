@@ -59,9 +59,11 @@ fun ExternalLookupScreen(
     vm: DialerViewModel,
     onBack: () -> Unit
 ) {
-    val providers by produceState(initialValue = emptyList<DirectoryProvider>()) {
+    val found by produceState<List<DirectoryProvider>?>(initialValue = null) {
         value = vm.availableLookupProviders()
     }
+    // null — список ещё читается: «справочников нет» до ответа системы мигало (2.11.14)
+    val providers = found.orEmpty()
     val enabled by vm.enabledLookupProviders.collectAsStateWithLifecycle()
     var confirming by remember { mutableStateOf<DirectoryProvider?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -84,7 +86,7 @@ fun ExternalLookupScreen(
              * справочника, с названием приложения.
              */
 
-            if (providers.isEmpty()) {
+            if (found?.isEmpty() == true) {
                 item {
                     /*
                      * ПУСТОЙ СПИСОК — ЭТО НОРМА, И ЭТО НАДО ОБЪЯСНИТЬ.

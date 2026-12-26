@@ -13,7 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.SpamMarkType
@@ -90,7 +90,7 @@ fun PostCallSheet(
         add(CardAction(OgnelissIcons.Alarm, stringResource(R.string.postcall_remind_30), onClick = { onRemind(30) }))
         add(CardAction(OgnelissIcons.Schedule, stringResource(R.string.postcall_remind_tomorrow), onClick = { onRemind(60 * 24) }))
         // Блокировка красная и здесь: цвет действия одинаков везде, где оно встречается
-        add(CardAction(OgnelissIcons.Block, stringResource(R.string.action_block), onClick = onBlock, tint = BlockRed, danger = true))
+        add(CardAction(OgnelissIcons.Block, stringResource(R.string.action_block), onClick = onBlock, tint = MaterialTheme.colorScheme.danger, danger = true))
     }
 
     CardsOverlay(anchorY = LocalTouchAnchor.current?.screenY, onDismiss = onDismiss) { close ->

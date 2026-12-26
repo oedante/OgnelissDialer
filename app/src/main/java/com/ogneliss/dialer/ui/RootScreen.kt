@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -371,8 +370,14 @@ fun RootScreen(
     // Полоса под системной навигацией — цвета нижней панели (1.5.1):
     // разбор в ui/theme/NavBarStrip.kt
     val navBarStrip = remember { NavBarStripState() }
+    // Высота нижней панели экрана: над ней встаёт сообщение «Отменить» (BottomPanelInset.kt)
+    val bottomPanel = remember { com.ogneliss.dialer.ui.theme.BottomPanelInset() }
     val navBarStripColor by animateColorAsState(
-        if (navBarStrip.panels > 0) PanelColors.panel() else MaterialTheme.colorScheme.background,
+        when {
+            navBarStrip.panels > 0 -> PanelColors.panel()
+            navBarStrip.tinted > 0 -> com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
+            else -> MaterialTheme.colorScheme.background
+        },
         animationSpec = tween(Motion.NORMAL_MS),
         label = "navBarStrip"
     )
@@ -394,6 +399,7 @@ fun RootScreen(
     val callAvailability = com.ogneliss.dialer.util.rememberCallAvailability()
     CompositionLocalProvider(
         LocalNavBarStrip provides navBarStrip,
+        com.ogneliss.dialer.ui.theme.LocalBottomPanelInset provides bottomPanel,
         LocalTouchAnchor provides rootAnchor,
         LocalCardsBlur provides cardsBlur,
         com.ogneliss.dialer.util.LocalCallAvailability provides callAvailability
@@ -562,14 +568,19 @@ fun RootScreen(
          * и настройки, где своего Scaffold с полем нет. Поэтому стоит
          * не внутри навигации, а поверх неё.
          *
-         * Отступ снизу — под панелью навигации: иначе сообщение
-         * наезжает на кнопки системы.
+         * Отступ снизу — от навигации и клавиатуры и ещё на высоту нижней панели
+         * экрана (2.11.14): было только от навигации, и «Отменить» закрывало кнопки
+         * карточки и разделов, а с открытой клавиатурой пряталось под ней.
          */
+        val panelHeight = with(androidx.compose.ui.platform.LocalDensity.current) { bottomPanel.px.toDp() }
         SnackbarHost(
             appSnackbar,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
+                .padding(bottom = panelHeight)
         ) { data ->
             // С кнопкой — кольцо с секундами до конца (1.5.8): разбор в CountdownSnackbar
             com.ogneliss.dialer.ui.components.CountdownSnackbar(data)

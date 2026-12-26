@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.LocalAppearance
@@ -47,7 +49,13 @@ import com.ogneliss.dialer.ui.theme.Space
  */
 @Composable
 fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
-    Box(modifier.size(LocalAppearance.current.avatarSize), contentAlignment = Alignment.Center) {
+    Box(
+        modifier
+            .size(LocalAppearance.current.avatarSize)
+            // «Отмечено / не отмечено» для TalkBack (2.11.14): отметка вливается в свою строку
+            .semantics { toggleableState = ToggleableState(selected) },
+        contentAlignment = Alignment.Center
+    ) {
         if (selected) {
             Box(
                 Modifier
@@ -129,7 +137,7 @@ fun SelectionBottomBar(
                         SelectionAction(OgnelissIcons.SelectAll, stringResource(R.string.selection_short_all), true, onSelectAll)
                     }
                     if (onBlock != null) {
-                        SelectionAction(OgnelissIcons.Block, stringResource(R.string.selection_short_block), count > 0, onBlock)
+                        SelectionAction(OgnelissIcons.Block, stringResource(R.string.action_block_short), count > 0, onBlock)
                     }
                     if (onArchive != null) {
                         SelectionAction(OgnelissIcons.Archive, stringResource(R.string.action_archive), count > 0, onArchive)
@@ -167,12 +175,13 @@ internal fun RowScope.SelectionAction(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
-        Text(
+        // Подпись ужимается, а не обрывается (2.11.14, было «Блокиров…»): при обычном
+        // шрифте — чуть-чуть, при крупном — до обычного размера
+        FitText(
             label,
             style = MaterialTheme.typography.labelSmall,
             color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            minScale = if (com.ogneliss.dialer.ui.theme.isLargeFont()) 0.6f else 0.9f,
             modifier = Modifier.padding(top = Space.xxs)
         )
     }

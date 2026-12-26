@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.Dimens
@@ -230,7 +230,7 @@ fun SettingsActionRow(
         headline = title,
         supporting = summary,
         // У разрушительного действия и значок красный — как заголовок
-        leading = icon?.let { { SettingLeadingIcon(it, if (dangerous) BlockRed else null) } },
+        leading = icon?.let { { SettingLeadingIcon(it, if (dangerous) MaterialTheme.colorScheme.danger else null) } },
         trailing = if (opensScreen) {
             { Icon(OgnelissIcons.KeyboardArrowRight, contentDescription = null) }
         } else {
@@ -238,7 +238,7 @@ fun SettingsActionRow(
         },
         // Красный у разрушительных действий — тот же цвет, что
         // у блокировки: разбор в Color.kt
-        headlineColor = if (dangerous) BlockRed else null,
+        headlineColor = if (dangerous) MaterialTheme.colorScheme.danger else null,
         onClick = onClick,
         modifier = if (onClick != null) {
             Modifier.semantics(mergeDescendants = true) { role = Role.Button }
@@ -255,7 +255,9 @@ fun DangerousSettingDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     /** Кнопка согласия: «Включить»; у «Отключить уведомления SMS» — «Отключить» (2.8.6). */
-    confirmText: String = stringResource(R.string.confirm_enable)
+    confirmText: String = stringResource(R.string.confirm_enable),
+    /** Необратимое (сброс настроек) — кнопка цветом ошибки (2.11.14). */
+    destructive: Boolean = false
 ) {
     /*
      * Общий контейнер приложения.
@@ -280,7 +282,7 @@ fun DangerousSettingDialog(
             }
         },
         confirmButton = {
-            DialogConfirmButton(confirmText, onClick = { onConfirm(); onDismiss() })
+            DialogConfirmButton(confirmText, onClick = { onConfirm(); onDismiss() }, destructive = destructive)
         },
         dismissButton = {
             DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)

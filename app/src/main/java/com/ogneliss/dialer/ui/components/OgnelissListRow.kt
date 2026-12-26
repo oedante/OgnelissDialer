@@ -61,7 +61,7 @@ fun OgnelissListRow(
      * Цвет заголовка.
      *
      * Нужен разрушительным действиям (красный) и снимающим их
-     * (зелёный) — разбор цветов в Color.kt рядом с BlockRed.
+     * (зелёный) — разбор цветов в Color.kt рядом с danger.
      */
     headlineColor: Color? = null,
     onClick: (() -> Unit)? = null

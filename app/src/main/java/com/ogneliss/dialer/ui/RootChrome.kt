@@ -151,62 +151,40 @@ private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss:
     val context = LocalContext.current
     // Язык сменился — активность пересоздаётся, и текст собирается заново
     val hint = remember(context) { com.ogneliss.dialer.util.IncomingCallAccess.fixText(context) }
-    Surface(color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .statusBarSpace(padTop)
-                .padding(start = Space.m, top = Space.s, bottom = Space.s),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.incoming_blocked_banner),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    hint,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                )
-            }
-            TextButton(onClick = onFix) { Text(stringResource(R.string.incoming_blocked_action)) }
-            IconButton(onClick = onDismiss) {
-                Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))
-            }
-        }
-    }
+    com.ogneliss.dialer.ui.conversation.Strip(
+        text = stringResource(R.string.incoming_blocked_banner),
+        detail = hint,
+        icon = OgnelissIcons.Warning,
+        action = stringResource(R.string.incoming_blocked_action),
+        onAction = onFix,
+        critical = false,
+        onDismiss = onDismiss,
+        contentModifier = Modifier.statusBarSpace(padTop)
+    )
 }
 
 /** Где лежит отметка «полоса роли закрыта» (2.11.13). */
 private const val ROLE_BANNER_PREFS = "role_banner"
 private const val KEY_ROLE_BANNER_HIDDEN = "hidden"
 
+/**
+ * «Не телефон по умолчанию» — общей полосой (Strip) с 2.11.14: при крупном шрифте кнопка
+ * встаёт под текст. Текст называет, чего нет; было «Без этой роли Android не передаст…» —
+ * без заголовка мастера непонятно, какой «этой».
+ */
 @Composable
 private fun DefaultDialerBanner(padTop: Boolean, onRequest: () -> Unit, onDismiss: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                // Подложка — до верха экрана, текст — под строкой состояния (1.5.8)
-                .statusBarSpace(padTop)
-                // Справа — крестик со своим полем касания, как у соседней полосы
-                .padding(start = Space.m, top = Space.s, bottom = Space.s),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            Text(
-                stringResource(R.string.onboarding_default_text),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            TextButton(onClick = onRequest) { Text(stringResource(R.string.onboarding_default_action)) }
-            IconButton(onClick = onDismiss) {
-                Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))
-            }
-        }
-    }
+    com.ogneliss.dialer.ui.conversation.Strip(
+        text = stringResource(R.string.role_banner_text),
+        icon = OgnelissIcons.Call,
+        action = stringResource(R.string.onboarding_default_action),
+        onAction = onRequest,
+        critical = false,
+        onDismiss = onDismiss,
+        // Подложка — до верха экрана, текст — под строкой состояния (1.5.8)
+        contentModifier = Modifier.statusBarSpace(padTop)
+    )
 }
-
 
 /**
  * «ВЕРНУТЬСЯ К ВЫЗОВУ» (2.1.0): зелёная полоса сверху, пока есть вызов.

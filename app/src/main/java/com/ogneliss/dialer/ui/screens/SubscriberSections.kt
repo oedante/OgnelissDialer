@@ -16,7 +16,7 @@ import androidx.compose.material3.FilledTonalButton
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.components.GroupedRow
 import com.ogneliss.dialer.ui.components.GroupPosition
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.FlowRow
@@ -418,7 +418,7 @@ internal fun LazyListScope.cardNoteSection(
                                     OgnelissIcons.Report,
                                     contentDescription = null,
                                     modifier = Modifier.size(FlowUi.iconSizeInline),
-                                    tint = BlockRed
+                                    tint = MaterialTheme.colorScheme.danger
                                 )
                             }
                         } else null,

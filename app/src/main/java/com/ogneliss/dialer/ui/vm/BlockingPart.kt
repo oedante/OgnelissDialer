@@ -22,6 +22,7 @@ interface BlockingActions {
     fun allowNumber(e164: String): Job
     fun blockGroups(groups: Collection<CallLogGroup>): Job
     fun removeRules(patterns: Collection<String>): Job
+    fun deleteRules(patterns: Collection<String>): Job
     val rules: StateFlow<List<NumberRule>>
     /** [sim] — для какой карты правило, [time] — в какое время суток (2.9.22, RuleSim, RuleTime). */
     fun addRule(
@@ -142,6 +143,40 @@ class BlockingPart @Inject constructor(
     override fun removeRules(patterns: Collection<String>) = viewModelScope.launch {
         patterns.forEach { blockedCallLog.forget(it) }
         blocking.removeRules(patterns)
+    }
+
+    /**
+     * Удаление из «Правил номеров» — с «Отменить» (2.11.14). Было: корзина в строке стирала
+     * правило вместе с пометкой, картой и временем от одного касания, вернуть было нельзя.
+     * Пометки в журнале снимаются, когда сообщение погасло: по «Отменить» правило
+     * возвращается целиком, и снятую пометку было бы уже не восстановить.
+     */
+    override fun deleteRules(patterns: Collection<String>) = viewModelScope.launch {
+        // Копия: выбор на экране очищается сразу после вызова
+        val gone = patterns.toSet()
+        val before = suspendRunCatching { blocking.allRules.first().filter { it.pattern in gone } }
+            .getOrDefault(emptyList())
+        blocking.removeRules(gone)
+        refresh()
+        if (before.isEmpty()) return@launch
+        notify(
+            if (before.size == 1) R.string.msg_rule_deleted else R.string.msg_rules_deleted,
+            arg = before.size.toString().takeIf { before.size > 1 },
+            onTimeout = {
+                viewModelScope.launch {
+                    gone.forEach { blockedCallLog.forget(it) }
+                    refresh()
+                }
+            }
+        ) {
+            viewModelScope.launch {
+                before.forEach { rule ->
+                    if (rule.isAllow) blocking.allow(rule.pattern, rule.comment, rule.sim, rule.time)
+                    else blocking.block(rule.pattern, rule.comment, rule.sim, rule.time)
+                }
+                refresh()
+            }
+        }
     }
 
     // ── Правила фильтрации ─────────────────────────────────────────────────

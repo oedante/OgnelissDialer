@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.draw.clip
@@ -224,7 +223,7 @@ internal fun SideSectionRail(
                 )
                 // Число условий фильтра журнала — на «Меню», как на нижней панели
                 val badge = actions?.menuBadge
-                if (badge != null) Badge(Modifier.align(Alignment.TopEnd).padding(end = Space.s)) { Text(badge) }
+                if (badge != null) CountBadge(Modifier.align(Alignment.TopEnd).padding(end = Space.s)) { Text(badge) }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Column(

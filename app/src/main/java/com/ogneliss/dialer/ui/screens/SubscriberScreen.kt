@@ -402,7 +402,7 @@ fun SubscriberScreen(
     val showStatsState = remember { mutableStateOf(false) }
     var showStats by showStatsState
 
-    CardStatsSheet(group = group, showStatsState = showStatsState)
+    CardStatsSheet(history = history, showStatsState = showStatsState)
 
     CardQrSheet(state = state, ownContact = ownContact, group = group, showQrState = showQrState)
 
@@ -483,7 +483,14 @@ fun SubscriberScreen(
      * при звонке и часто оставляет пустым. Точечный запрос к книге
      * идёт по индексу PhoneLookup и занимает миллисекунды.
      */
-    val ownPhotoUri by produceState<String?>(initialValue = group.photoUri, group.e164) {
+    // Начальное — из уже загруженной книги (2.11.14): с кэшем журнала шапка сначала
+    // рисовалась без фото и через мгновение перестраивалась под обложку
+    val bookPhotoUri = remember(group.key, group.e164) {
+        group.photoUri
+            ?: (state.contacts.firstOrNull { it.id == group.contactId }
+                ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164))?.photoUri
+    }
+    val ownPhotoUri by produceState<String?>(initialValue = bookPhotoUri, group.e164) {
         value = suspendRunCatching { vm.photoForNumber(group.number) }.getOrNull()
             ?: group.photoUri
     }

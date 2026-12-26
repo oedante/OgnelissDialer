@@ -5,13 +5,13 @@ package com.ogneliss.dialer.call
  * «Добавить вызов» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import com.ogneliss.dialer.ui.theme.danger
 import androidx.compose.ui.semantics.contentDescription
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.concurrency.suspendRunCatching
 import com.ogneliss.dialer.ui.theme.CallGreen
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.text.style.TextOverflow
 import android.telecom.Call
@@ -124,7 +124,7 @@ internal fun WaitingCallBanner(
                 onClick = {
                     if (holdPossible) CallManager.answerWaitingHoldCurrent() else CallManager.answerWaitingEndCurrent()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = CallGreen),
+                colors = ButtonDefaults.buttonColors(containerColor = CallGreen, contentColor = androidx.compose.ui.graphics.Color.White),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -151,7 +151,7 @@ internal fun WaitingCallBanner(
                 }
                 OutlinedButton(
                     onClick = { CallManager.rejectWaiting() },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DeclineRed),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.danger),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.incall_decline)) }
             }
@@ -234,7 +234,7 @@ internal fun ConferencePanel(
                             Icon(
                                 OgnelissIcons.CallEnd,
                                 contentDescription = stringResource(R.string.incall_conference_drop),
-                                tint = DeclineRed
+                                tint = MaterialTheme.colorScheme.danger
                             )
                         }
                     }

@@ -266,7 +266,6 @@ fun BottomControlPanel(
                          * панели и с отступами: попасть в четыре пикселя
                          * высоты пальцем невозможно.
                          */
-                        .padding(vertical = Space.s)
                         // Пока идёт поиск, полоска клавиатуру набора не открывает:
                         // поле поиска и клавиши спорили бы за одно место (1.6.0)
                         .verticalSwipeGesture(
@@ -289,7 +288,10 @@ fun BottomControlPanel(
                         .clickable(enabled = !searching, onClick = onToggleExpanded)
                         .semantics {
                             contentDescription = handleHint
-                        },
+                        }
+                        // Отступ — после касания (2.11.14): стоял до него, и зоной были
+                        // только сами 4 dp полоски, а не область вокруг неё
+                        .padding(vertical = Space.s),
                     contentAlignment = Alignment.Center
                 ) {
                     Surface(
@@ -741,7 +743,7 @@ internal fun ActionRow(
             Box {
                 LabeledIconButton(OgnelissIcons.Menu, R.string.bar_menu, onMenu, fitLabel = true, labelPeers = rowLabels)
                 // Отметка включённого фильтра — на значке фильтра в шапке раздела (2.2.1, SectionTopBar)
-                if (menuBadge != null) Badge(Modifier.align(Alignment.TopEnd)) { Text(menuBadge) }
+                if (menuBadge != null) CountBadge(Modifier.align(Alignment.TopEnd)) { Text(menuBadge) }
                 menuContent()
             }
         }
@@ -973,7 +975,7 @@ private fun ActionRail(
         Box {
             LabeledIconButton(OgnelissIcons.Menu, R.string.bar_menu, onMenu, showLabel = labels, fitLabel = true)
             if (filter.isActive) {
-                Badge(Modifier.align(Alignment.TopEnd)) { Text(filter.activeCount.toString()) }
+                CountBadge(Modifier.align(Alignment.TopEnd)) { Text(filter.activeCount.toString()) }
             }
             menuContent()
         }

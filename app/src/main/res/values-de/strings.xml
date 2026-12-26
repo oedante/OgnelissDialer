@@ -228,7 +228,6 @@
     <string name="settings_reset">Einstellungen zurücksetzen</string>
     <string name="settings_reset_text">Notizen, Markierungen und Sperrlisten bleiben erhalten.</string>
     <string name="settings_search">Einstellungen durchsuchen</string>
-    <string name="settings_search_empty">Nichts gefunden für „%1$s“</string>
     <string name="settings_search_hint">Zum Suchen tippen</string>
     <string name="settings_section_about">Über die App</string>
     <string name="settings_section_about_summary">Datenschutz, Bedingungen, Version</string>
@@ -375,7 +374,6 @@
     <string name="stats_total_calls">Gesamt</string>
     <string name="stats_total_time">Gesprächszeit</string>
     <string name="subscriber_history">Verlauf</string>
-    <string name="subscriber_note">Notiz und Markierungen</string>
     <string name="subscriber_numbers">Nummern</string>
     <string name="subscriber_details">Details</string>
     <string name="subscriber_summary">Anrufübersicht</string>
@@ -450,7 +448,6 @@
     <string name="swipe_tuning_fired">Ausgelöst: %1$s</string>
     <string name="swipe_tuning_nothing">Noch nichts ausgelöst</string>
     <string name="swipe_tuning_reset">Auf Standardwerte zurücksetzen</string>
-    <string name="swipe_tuning_autosave">Änderungen werden automatisch gespeichert und gelten sofort in der Anrufliste.</string>
     <string name="swipe_trigger_title">Wischstrecke</string>
     <string name="swipe_trigger_text">Wie weit die Zeile bewegt werden muss, bis die Aktion auslöst. Kürzer ist schneller, löst aber beim Scrollen versehentlich aus.</string>
     <string name="swipe_positional_title">Einrastschwelle</string>
@@ -474,7 +471,6 @@
     <string name="subscriber_export_progress">Wird vorbereitet…</string>
     <string name="settings_pinned">Oben angeheftet</string>
     <string name="settings_pinned_text">Welche Nummern über der Anrufliste bleiben</string>
-    <string name="pinned_empty">Noch nichts angeheftet</string>
     <string name="pinned_add">Kontakt anheften</string>
     <string name="pinned_slots_left">Freie Plätze: %1$d</string>
     <string name="pinned_limit_reached">Alle %1$d Plätze belegt — lösen Sie zuerst einen</string>
@@ -529,6 +525,13 @@
     <string name="action_share">Teilen</string>
     <string name="action_favourite">Favorit</string>
     <string name="msg_unblocked">Sperre aufgehoben</string>
+    <string name="msg_reminder_set">Erinnerung: %1$s</string>
+    <string name="msg_reminder_deleted">Erinnerung gelöscht</string>
+    <string name="msg_rule_deleted">Regel gelöscht</string>
+    <string name="msg_rules_deleted">Regeln gelöscht: %1$s</string>
+    <string name="a11y_remove_item">Entfernen: %1$s</string>
+    <string name="a11y_group_color">Farbe %1$d</string>
+    <string name="a11y_group_icon">Symbol %1$d</string>
     <string name="action_copy">Kopieren</string>
     <string name="action_paste_number">Nummer einfügen</string>
     <string name="dialpad_number_hint">Nummer</string>
@@ -724,7 +727,6 @@
     <!-- Вопросы и ответы (1.6.0): экран FAQ, пути к настройкам, вопросы и ответы -->
     <string name="faq_title">Fragen und Antworten</string>
     <string name="faq_summary">Standard-App, Suche, Spam, Notizen übertragen</string>
-    <string name="faq_lead">Kurze Antworten auf häufige Fragen. Die Taste unter einer Antwort öffnet gleich die passende Einstellung.</string>
     <string name="faq_keywords">hilfe faq wie frage antwort</string>
     <string name="faq_path">%1$s → %2$s → „%3$s“</string>
     <string name="faq_path_section">%1$s → %2$s</string>
@@ -979,7 +981,7 @@
     <string name="faq_q_groups">Wie fasse ich Unterhaltungen zu einer Gruppe zusammen?</string>
     <string name="faq_a_groups">Eine SMS-Gruppe sind Unterhaltungen mehrerer Personen in einem Verlauf, etwa Familie oder Arbeit. Erstellen: in SMS ⋮ → Neue Gruppe. Person hinzufügen: Anrufeintrag, Kontakt oder Unterhaltung lange drücken → Zur SMS-Gruppe, oder in der Karte Mehr → Zur SMS-Gruppe. Eine Antwort aus der Gruppe geht an eine Person: ihre Nachricht nach links wischen. Gruppen funktionieren, wenn die App Standard-SMS-App ist.</string>
     <string name="faq_q_conversation">Wie öffne ich die Details einer Person in der Messenger-Anrufliste?</string>
-    <string name="faq_a_conversation">Ist „Anrufliste als Messenger“ an, öffnet Tippen auf eine Zeile die Unterhaltung. Details — Nummern, Notiz, Aktionen — öffnen Sie per Doppeltippen auf die Zeile, Tippen aufs Foto oder auf den Namen oben in der Unterhaltung. Langes Drücken aufs Foto startet weiterhin die Auswahl.</string>
+    <string name="faq_a_conversation">Ist „Anrufliste als Messenger“ an (%1$s), öffnet Tippen auf eine Zeile die Unterhaltung. Details — Nummern, Notiz, Aktionen — öffnen Sie per Doppeltippen auf die Zeile, Tippen aufs Foto oder auf den Namen oben in der Unterhaltung. Langes Drücken aufs Foto startet weiterhin die Auswahl.</string>
 
     <!-- Роли и проверка на прошивках (2.0.0) -->
     <string name="role_restricted_title">Android hat diese Einstellung eingeschränkt</string>
@@ -1065,7 +1067,6 @@
     <string name="widget_contacts_description">Öffnet „Kontakte“ in Ogneliss Dialer</string>
     <string name="menu_section_tools">Werkzeuge</string>
     <string name="selection_short_all">Alle</string>
-    <string name="selection_short_block">Sperren</string>
     <string name="selection_short_unarchive">Zurückholen</string>
     <string name="settings_swap_answer">„Annehmen“ links</string>
     <string name="settings_swap_answer_text">„Annehmen“ und „Ablehnen“ tauschen die Plätze</string>
@@ -1137,7 +1138,11 @@
     <string name="journal_folder_incoming">Eingehend</string>
     <string name="journal_folder_outgoing">Ausgehend</string>
     <string name="settings_incoming_banner_text_shell">Auf diesem Telefon kann das System das Banner blockieren. Erlauben Sie der App beim Einschalten Pop-up-Benachrichtigungen (Banner) in den Benachrichtigungseinstellungen. Erscheint das Banner nicht, schalten Sie dies aus: Anrufe öffnen sich im Vollbild</string>
-    <string name="swipe_hint_text">Zeile nach rechts wischen – %1$s, nach links – %2$s. Bis zum Ende ziehen und loslassen</string>
+    <string name="swipe_hint_text">Zeile nach rechts wischen – „%1$s“, nach links – „%2$s“. Bis zum Ende ziehen und loslassen</string>
+    <string name="swipe_hint_right">Zeile nach rechts wischen – „%1$s“. Bis zum Ende ziehen und loslassen</string>
+    <string name="swipe_hint_left">Zeile nach links wischen – „%1$s“. Bis zum Ende ziehen und loslassen</string>
+    <string name="role_banner_text">Ogneliss ist nicht die Standard-Telefon-App: Anrufe gehen an eine andere App</string>
+    <string name="a11y_open_conversation">Unterhaltung öffnen</string>
     <string name="swipe_hint_ok">Verstanden</string>
     <string name="sms_queue_unsent">Geplante SMS nicht gesendet</string>
     <string name="sms_queue_maybe_unsent">Geplante SMS wurde eventuell nicht gesendet</string>
@@ -1208,6 +1213,13 @@
     <string name="settings_sms_notifications_off_on">Benachrichtigungen zu neuen SMS sind aus</string>
     <string name="confirm_sms_notifications_off">Neue SMS und MMS kommen ohne Ton, Vibration und Benachrichtigung. Bestätigungscodes und Nachrichten von Bank oder Arztpraxis gehen leicht unter. Hinweise zu nicht gesendeten Nachrichten und nicht geladenen MMS bleiben.</string>
     <string name="confirm_turn_off">Ausschalten</string>
+    <string name="confirm_block_unknown_title">Unbekannte Nummern blockieren?</string>
+    <string name="confirm_block_other_regions_title">Andere Regionen blockieren?</string>
+    <string name="confirm_reset_title">Einstellungen zurücksetzen?</string>
+    <string name="confirm_sms_notifications_off_title">SMS-Benachrichtigungen ausschalten?</string>
+    <string name="confirm_block_action">Blockieren</string>
+    <string name="confirm_reset_action">Zurücksetzen</string>
+    <string name="settings_rules_value">Blockiert: %1$d · Erlaubt: %2$d</string>
     <string name="keywords_sms_notifications">Benachrichtigungen Hinweise Ton lautlos stumm Nachrichten</string>
     <string name="settings_section_advanced">Erweiterte Einstellungen</string>
     <string name="settings_section_advanced_summary">Feinabstimmung, seltene Optionen, Diagnose</string>
@@ -1227,7 +1239,6 @@
     <string name="bar_center_create">Erstellen</string>
     <string name="settings_panel_slots">Untere Leiste</string>
     <string name="settings_panel_slots_text">Welche Bereiche in der Leiste stehen und wo: unten oder rechts</string>
-    <string name="panel_slots_help">Vier Plätze links und rechts der mittleren Schaltfläche – Tastatur, „Schreiben“ oder „Erstellen“: Sie bleibt immer in der Mitte. „Anrufliste“ bleibt immer in der Leiste, sie lässt sich nur verschieben. Alle Bereiche sind auch im Menü (was es zeigt – unten); ohne eigenen Platz öffnet sich das Menü über „⋮“ oben.</string>
     <string name="panel_slots_hint">Tippen Sie auf einen Platz, um einen Bereich zu wählen</string>
     <string name="panel_slot_pick">Bereich an diesem Platz</string>
     <string name="panel_slot_swap">Tauschen die Plätze</string>

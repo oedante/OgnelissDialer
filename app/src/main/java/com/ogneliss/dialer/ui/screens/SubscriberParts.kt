@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.ogneliss.dialer.ui.theme.RowIcon
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import com.ogneliss.dialer.ui.components.ActionIconButton
@@ -8,7 +10,7 @@ import androidx.compose.ui.semantics.heading
 import com.ogneliss.dialer.ui.components.SectionBand
 import com.ogneliss.dialer.ui.theme.Space
 
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.foundation.clickable
@@ -16,7 +18,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -671,11 +672,13 @@ internal fun SubscriberMoreMenu(
             // Страница настроек, группы — белыми карточками (1.6.1, SheetGroup)
             containerColor = com.ogneliss.dialer.ui.components.sheetContainerColor(),
             onDismissRequest = onDismiss,
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            contentWindowInsets = { WindowInsets.navigationBars }
+            // Отступы сверху и снизу — свои у шторки: с одним низом (до 2.11.14) длинная шторка
+            // заезжала под строку состояния и вырез
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ) {
             ScaledSheetContent {
-                Column(Modifier.padding(bottom = Space.l)) {
+                // До 14 строк: на невысоком экране и с крупным шрифтом «Удалить» уходило за край
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l)) {
                     // Номер не из книги — дополнить им контакт (1.7.0); создать
                     // новый — кнопкой «В контакты» в ряду карточки
                     onAddToExisting?.let { add ->
@@ -755,7 +758,7 @@ internal fun SubscriberMoreMenu(
                             SheetRow(
                                 OgnelissIcons.Delete,
                                 stringResource(R.string.action_delete_contact),
-                                color = BlockRed,
+                                color = MaterialTheme.colorScheme.danger,
                                 onClick = { onDismiss(); onDelete() }
                             )
                         }
@@ -767,7 +770,7 @@ internal fun SubscriberMoreMenu(
                         SheetRow(
                             OgnelissIcons.Block,
                             stringResource(blockLabelRes),
-                            color = if (blockActive) MaterialTheme.colorScheme.primary else BlockRed,
+                            color = if (blockActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.danger,
                             onClick = { onDismiss(); onBlock() }
                         )
                     }
@@ -880,12 +883,11 @@ internal fun WriteSheet(
         // Страница настроек, группы — белыми карточками (1.6.1, SheetGroup)
         containerColor = com.ogneliss.dialer.ui.components.sheetContainerColor(),
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        contentWindowInsets = { WindowInsets.navigationBars }
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         ScaledSheetContent {
             val smsLabel = stringResource(R.string.action_sms)
-            Column(Modifier.padding(bottom = Space.l)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l)) {
                 SheetGroup {
                     numbers.forEachIndexed { index, number ->
                         SheetRow(

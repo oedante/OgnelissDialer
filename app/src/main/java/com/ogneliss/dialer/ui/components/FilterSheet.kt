@@ -8,7 +8,6 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -63,8 +62,7 @@ fun FilterSheet(
         // Белая, как журнал: фильтры отбирают его записи (1.6.1)
         containerColor = listSheetContainerColor(),
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets.navigationBars }
+        sheetState = sheetState
     ) {
         ScaledSheetContent {
             Column(

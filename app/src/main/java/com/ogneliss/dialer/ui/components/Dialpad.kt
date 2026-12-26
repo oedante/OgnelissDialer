@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.indication
 import com.ogneliss.dialer.ui.theme.Space
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -211,7 +212,6 @@ fun Dialpad(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(KEY_GAP)
                             .then(
                                 if (fillHeight) {
                                     // Вся высота ряда; без нижней границы 48 dp —
@@ -221,19 +221,18 @@ fun Dialpad(
                                 } else {
                                     Modifier
                                         .heightIn(min = Dimens.MIN_TOUCH_TARGET)
-                                        .height(keyHeight ?: appearance.dialKeyHeight)
+                                        .height((keyHeight ?: appearance.dialKeyHeight) + KEY_GAP * 2)
                                 }
                             )
-                            .clip(OgnelissShapeTokens.dialKey)
-                            // В покое прозрачная, нажатая — с подсветкой (2.7.5)
-                            .background(keyColor)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = keyLabel
                                 role = Role.Button
                             }
                             .combinedClickable(
                                 interactionSource = keyInteraction,
-                                indication = LocalIndication.current,
+                                // Рябь — у самой клавиши ниже: касание принимает вся ячейка
+                                indication = null,
+                                onLongClickLabel = if (key.digit == '0') "+" else null,
                                 onClick = {
                                     // Три канала отклика сразу: набирают
                                     // вслепую, глядя на бумажку, а не на экран
@@ -261,6 +260,16 @@ fun Dialpad(
                                     onLongDigit(key.digit)
                                 }
                             )
+                            /*
+                             * ЗАЗОР МЕЖДУ КЛАВИШАМИ — ТОЛЬКО У ПОДСВЕТКИ (2.11.14). Было: отступ
+                             * стоял до касания, и между клавишами оставалась полоса 6 dp, где
+                             * нажатие пропадало. Набирают не глядя — терялась цифра.
+                             */
+                            .padding(KEY_GAP)
+                            .clip(OgnelissShapeTokens.dialKey)
+                            // В покое прозрачная, нажатая — с подсветкой (2.7.5)
+                            .background(keyColor)
+                            .indication(keyInteraction, LocalIndication.current)
                     ) {
                         /*
                          * РАСКЛАДКА КЛАВИШИ: ЦИФРА СЛЕВА, БУКВЫ СПРАВА.
@@ -358,7 +367,7 @@ fun Dialpad(
                             if (latinRow) {
                                 Text(
                                     secondary,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
                                     color = MaterialTheme.colorScheme.outline,
                                     letterSpacing = 1.sp,
                                     maxLines = 1,

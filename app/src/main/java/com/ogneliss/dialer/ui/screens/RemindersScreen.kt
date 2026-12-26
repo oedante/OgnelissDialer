@@ -138,6 +138,10 @@ internal fun RemindersScreen(
         ReminderDialog(
             displayName = name ?: PhoneFormatter.format(number),
             onPick = { at ->
+                vm.remindAt(number, name, at)
+                newFor = null
+            },
+            onCustom = { at ->
                 newFor = null
                 newAt = Triple(number, name, at)
             },
@@ -288,7 +292,7 @@ internal fun RemindersScreen(
         // Пока идёт первая загрузка — заглушка, а не «напоминаний нет»:
         // разбор в NotesScreen, здесь то же самое
         if (grouped.isEmpty() && state.loading && search.isBlank()) {
-            CallLogSkeleton()
+            CallLogSkeleton(Modifier.padding(padding))
             return@ScreenScaffold
         }
 

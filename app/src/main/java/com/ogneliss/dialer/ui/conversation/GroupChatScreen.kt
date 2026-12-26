@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PanelColors
+import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
+import com.ogneliss.dialer.ui.theme.reportsBottomPanel
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -282,7 +285,7 @@ fun GroupChatScreen(
      * (SingleChoiceSheet): кружок у текущего получателя, портрет и номер второй строкой.
      */
     if (pickOpen) {
-        ChoiceSheet(title = stringResource(R.string.sms_group_pick), onDismiss = { pickOpen = false }) {
+        ChoiceSheet(title = stringResource(R.string.sms_group_pick), onDismiss = { pickOpen = false }, scrollable = true) {
             ListSheetGroup {
                 group.members.forEachIndexed { i, key ->
                     val address = state.addresses[key] ?: key
@@ -559,9 +562,13 @@ private fun GroupComposeBar(
 ) {
     // Отправить можно, когда есть текст и получатель; пока уходит — нет (двойное касание)
     val canSend = !state.sending && state.draft.isNotBlank() && state.to != null
+    // Полоса под системной навигацией — цвета строки ввода, сообщение «Отменить» — над ней (2.11.14)
+    PanelReachesNavBar()
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+        color = PanelColors.panel(),
+        modifier = Modifier
+            .reportsBottomPanel()
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
     ) {
         Column(
             Modifier
@@ -597,7 +604,7 @@ private fun GroupComposeBar(
                         )
                     }
                     IconButton(onClick = onClearReply) {
-                        Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))
+                        Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.a11y_remove_item, stringResource(R.string.sms_group_reply_to, replyName)))
                     }
                 }
             }
@@ -678,5 +685,5 @@ private val SENDER_AVATAR = 32.dp
 private val PICK_AVATAR = 28.dp
 /** Сдвиг до ответа. */
 private val REPLY_SWIPE = 64.dp
-/** Строка «Кому» — цель касания не ниже 40 dp, но не шире текста. */
-private val TO_ROW = 40.dp
+/** Строка «Кому» — цель касания 48 dp (2.11.14, было 40), но не шире текста. */
+private val TO_ROW = 48.dp

@@ -116,17 +116,6 @@ fun FaqScreen(
                 .padding(pad)
                 .verticalScroll(rememberScrollState())
         ) {
-            Text(
-                stringResource(R.string.faq_lead),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                // Вровень с подписями полос разделов
-                modifier = Modifier.padding(
-                    start = FlowUi.groupInset + Space.l,
-                    end = FlowUi.groupInset + Space.l,
-                    top = Space.m
-                )
-            )
             Faq.sections.forEach { section ->
                 SettingsGroup(title = stringResource(section.title)) {
                     section.items.forEachIndexed { index, item ->

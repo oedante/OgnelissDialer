@@ -26,7 +26,7 @@ import com.ogneliss.dialer.ui.components.CardNumber
 import com.ogneliss.dialer.ui.components.NumbersActionsCard
 import com.ogneliss.dialer.ui.components.rememberActionHaptics
 import com.ogneliss.dialer.ui.components.rememberNumberInfoLabels
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.util.PhoneFormatter
 import com.ogneliss.dialer.settings.SettingsCommands
@@ -187,7 +187,7 @@ internal fun NumberActionCards(
                 else -> vm.blockNumber(e164)
             }
         },
-        tint = if (unblock) scheme.primary else BlockRed
+        tint = if (unblock) scheme.primary else scheme.danger
     )
     // Отметка «спам»: ставит, если нет; снимает любую, если есть
     val spam = CardAction(
@@ -197,7 +197,7 @@ internal fun NumberActionCards(
             haptics()
             vm.setSpamMark(e164, if (mark == null) SpamMarkType.SPAM else null)
         },
-        tint = if (mark == null) BlockRed else scheme.primary
+        tint = if (mark == null) scheme.danger else scheme.primary
     )
 
     ActionCardsOverlay(

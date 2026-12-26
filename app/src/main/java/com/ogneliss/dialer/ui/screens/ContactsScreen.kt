@@ -802,12 +802,17 @@ fun ContactsScreen(
 
             // grouped, а не filtered: последний объявлен внутри
             // produceState и снаружи не виден
-            if (grouped.isEmpty() && !state.loading && state.contacts.isEmpty()) {
+            // 2.11.14: и при пустом поиске или отборе. Было: условие «книга пуста» —
+            // с контактами в книге «ничего не найдено» не показывалось, экран был пустым
+            if (grouped.isEmpty() && !state.loading &&
+                (shownContacts.isEmpty() || search.isNotBlank() || contactFilter != ContactFilter.ALL)
+            ) {
                 EmptyState(
                     reason = when {
                         search.isNotBlank() -> EmptyReason.NoSearchResults(search)
-                        contactFilter == ContactFilter.FAVOURITES ->
+                        state.contacts.isNotEmpty() && contactFilter == ContactFilter.FAVOURITES ->
                             EmptyReason.NoFavourites
+                        state.contacts.isNotEmpty() -> EmptyReason.NoSearchResults("")
                         /*
                          * Отсутствие разрешения проверяется ПОСЛЕ поиска
                          * и избранных, но ПЕРЕД «контактов нет».

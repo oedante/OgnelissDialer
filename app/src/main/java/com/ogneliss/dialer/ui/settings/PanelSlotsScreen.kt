@@ -99,13 +99,6 @@ internal fun PanelSlotsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = Space.l)
         ) {
-            // Правила мест — словами над макетом, как пояснение раздела в почте
-            Text(
-                stringResource(R.string.panel_slots_help),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = FlowUi.screenPadding, vertical = Space.m)
-            )
             OgnelissCard {
                 // Макет — цветом настоящей панели: видно, что это она
                 Surface(
@@ -185,7 +178,7 @@ internal fun PanelSlotsScreen(
     picking?.let { index ->
         val current = slots.getOrNull(index) ?: return@let
         val journalHere = current == PanelSlot.JOURNAL
-        ChoiceSheet(title = stringResource(R.string.panel_slot_pick), onDismiss = { picking = null }) {
+        ChoiceSheet(title = stringResource(R.string.panel_slot_pick), onDismiss = { picking = null }, scrollable = true) {
             if (journalHere) {
                 Text(
                     stringResource(R.string.panel_slot_journal_stays),

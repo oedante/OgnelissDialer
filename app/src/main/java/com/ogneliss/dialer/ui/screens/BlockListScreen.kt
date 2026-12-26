@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import com.ogneliss.dialer.ui.components.SectionBand
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.GroupedRow
@@ -22,7 +24,7 @@ import com.ogneliss.dialer.ui.components.OgnelissListRow
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.RuleKind
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.ui.DialerViewModel
 import androidx.compose.foundation.combinedClickable
@@ -106,7 +108,7 @@ fun BlockListScreen(
                         onClose = { selection.clear() },
                         onSelectAll = { selection.selectAll(rules.map { it.pattern }) },
                         onDelete = {
-                            vm.removeRules(selection.selected)
+                            vm.deleteRules(selection.selected)
                             selection.clear()
                         }
                     )
@@ -182,7 +184,7 @@ fun BlockListScreen(
                         onLongClick = { selection.start(rule.pattern) },
                         // 2.9.22: касание — правка правила (шаблон, пометка, SIM, время)
                         onClick = { if (selection.isActive) selection.toggle(rule.pattern) else editing = rule },
-                        onDelete = { vm.removeRule(rule.pattern) }
+                        onDelete = { vm.deleteRules(listOf(rule.pattern)) }
                     )
                     }
                 }
@@ -219,7 +221,7 @@ fun BlockListScreen(
                         selected = selection.isSelected(rule.pattern),
                         onLongClick = { selection.start(rule.pattern) },
                         onClick = { if (selection.isActive) selection.toggle(rule.pattern) else editing = rule },
-                        onDelete = { vm.removeRule(rule.pattern) }
+                        onDelete = { vm.deleteRules(listOf(rule.pattern)) }
                     )
                     }
                 }
@@ -366,7 +368,7 @@ private fun RuleRow(
                  * в карточке и в меню: человек читает смысл по цвету,
                  * не вчитываясь в подпись. Разбор — в Color.kt.
                  */
-                tint = if (isAllow) MaterialTheme.colorScheme.primary else BlockRed
+                tint = if (isAllow) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.danger
             )
         },
         headlineContent = { Text(RulePattern.describe(pattern)) },
@@ -390,6 +392,7 @@ private fun RuleRow(
             // Долгое нажатие включает выбор: здесь этот жест свободен,
             // в отличие от журнала, где он открывает карточку
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .semantics { this.selected = selected }
     )
 }
 
