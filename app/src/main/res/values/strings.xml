@@ -72,6 +72,7 @@
     <string name="callback_suggestion_text">Remind you to call back?</string>
     <string name="callback_suggestion_title">Declined: %1$s</string>
     <string name="confirm_block_unknown">Couriers, clinics, schools and banks call from numbers that are not in your contacts. They will stop reaching you. Add exceptions to the allow list first.</string>
+    <string name="confirm_block_other_regions">Numbers from other regions that are not in your contacts will no longer reach you: couriers, banks and call centres in another city. A mobile number’s region is where it was issued, not where the caller is now. First enter your number in SIM cards → My phone number.</string>
     <string name="confirm_delete_contact_text">The contact will be removed from every account it is stored in, including Google. This cannot be undone from the phone.</string>
     <string name="confirm_delete_contact_title">Delete this contact?</string>
     <string name="confirm_delete_contact_pinned">This contact is pinned to the top of the call log — it will be unpinned too.</string>
@@ -204,6 +205,8 @@
     <string name="settings_block_tagged_text">Numbers tagged spam or fraud can’t get through</string>
     <string name="settings_block_unknown">Block numbers not in contacts</string>
     <string name="settings_block_unknown_text">Calls from unknown numbers don’t get through</string>
+    <string name="settings_block_other_regions">Block numbers from other regions</string>
+    <string name="settings_block_other_regions_text">Only contacts and numbers from your region get through. Region is taken from the Russian numbering registry and your number in My phone number (SIM cards); other numbers ring as usual</string>
     <string name="settings_blocked_system">System blocked numbers</string>
     <string name="settings_blocked_system_text">Shared with Android; the phone doesn’t ring at all</string>
     <string name="settings_callback_suggestion">Offer a reminder after a declined call</string>
@@ -493,6 +496,9 @@
     <string name="pinned_header">Pinned</string>
     <string name="action_pin">Pin to top</string>
     <string name="action_unpin">Unpin</string>
+    <string name="sms_mute_thread">Mute</string>
+    <string name="sms_unmute_thread">Unmute</string>
+    <string name="sms_muted_a11y">Muted</string>
     <string name="subscriber_export">Export call history</string>
     <string name="subscriber_export_progress">Preparing…</string>
     <string name="settings_pinned">Pinned at the top</string>
@@ -532,6 +538,7 @@
     <string name="block_reason_user_tag">you marked it as spam</string>
     <string name="block_reason_hidden">withheld number</string>
     <string name="block_reason_not_in_contacts">not in contacts</string>
+    <string name="block_reason_other_region">another region</string>
     <string name="settings_panel_swipe_nav">Swipe the bottom bar to switch</string>
     <string name="settings_panel_swipe_nav_text">Swipe the bottom bar to switch sections</string>
     <string name="reminder_snooze">In 15 minutes</string>
@@ -772,7 +779,7 @@
     <string name="faq_q_spam">How do I block spam and unwanted numbers?</string>
     <string name="faq_a_spam">Long-press an entry → “Block”: the number goes to the block list and can no longer get through. In the same place, under “More”, there is the “Spam” tag: such numbers can’t get through either, and the tag is shown in the call log and on the call screen. Number masks, hidden and unknown numbers and an allow list of exceptions are in %1$s. Blocking numbers not in contacts also stops couriers, clinics and schools: add them to the allow list first. With two SIMs, the rules can be your own for each: “Rules apply to” → “Own rules for each SIM”, then “Rules for SIM 2” — e.g. block unknown numbers on a personal SIM and only spam on a work one. Each white- or black-list rule has its own SIM (both, only SIM 1 or only SIM 2) and time: always or by time of day, e.g. from 7:00 to 18:00 — tap the rule to change it.</string>
     <string name="faq_q_slide">How do I answer calls by sliding — or get the buttons back?</string>
-    <string name="faq_a_slide">%1$s. “Tap” gives two ordinary buttons. With “Slide” you move the button: right to answer, left to decline — so a call is not answered or rejected by accident while you take the phone out of your pocket. With TalkBack, calls are always answered with buttons.</string>
+    <string name="faq_a_slide">%1$s. “Tap” gives two ordinary buttons. With “Slide” you move the button: right to answer, left to decline — so a call is not answered or rejected by accident while you take the phone out of your pocket. With TalkBack, calls are always answered with buttons. A call can also be ended with a slide: Settings → Advanced settings → Calls → Slide to end a call.</string>
     <string name="faq_q_sim">How do I choose the SIM card for a call?</string>
     <string name="faq_a_sim">Long-press any call or SMS button — in the call log, contacts, a contact card — and choose the card for that action. The app remembers the card chosen for a number and offers it again next time (%1$s). To tell the cards apart, name them: %2$s. To call without being asked, set rules (%3$s): by how the number starts (+7 495 → SIM 1; * is any digit), by region or operator from the numbering plan (Краснодар* — both the city and the region; region names are in Russian, as in the plan; Beeline, MTS). A card chosen by hand or remembered for the number wins over rules; the more precise rule wins. Region and operator are those the number was issued to: a number moved to another operator follows the old one.</string>
     <string name="faq_q_missed">Missed calls only appear when I open the app. What can I do?</string>
@@ -934,6 +941,8 @@
 
     <!-- Сообщения (2.0.0) -->
     <string name="sms_attach_picture">Add picture</string>
+    <string name="sms_attach">Attach</string>
+    <string name="sms_attach_contact">Contact</string>
     <string name="sms_channel">Messages</string>
     <string name="sms_channel_text">New SMS and MMS</string>
     <string name="sms_compose_hint">Message</string>
@@ -1083,6 +1092,10 @@
     <string name="selection_short_unarchive">Restore</string>
     <string name="settings_swap_answer">Answer on the left</string>
     <string name="settings_swap_answer_text">Answer and Decline swap places</string>
+    <string name="settings_slide_to_hangup">Slide to end a call</string>
+    <string name="settings_slide_to_hangup_text">During a call, a slider instead of the End button: a cheek or palm won’t end the call by accident</string>
+    <string name="keywords_slide_to_hangup">end call, hang up, slider, slide, accidental</string>
+    <string name="incall_slide_hangup_hint">Slide to end</string>
     <string name="keywords_swap_answer">swap answer decline buttons left right order incoming</string>
     <string name="messages_new_to_number">Write to %1$s</string>
     <string name="messages_new_recent">Recent</string>
@@ -1351,6 +1364,7 @@
     <string name="settings_call_log_blocked">Blocked calls in the call log</string>
     <string name="settings_call_log_blocked_text">Turn off to hide numbers whose calls were all blocked</string>
     <string name="keywords_call_log_blocked">call log, blocked, hide, spam, rejected</string>
+    <string name="keywords_block_other_regions">region, other region, spam, block, out of town</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Name size in lists</string>
     <string name="settings_list_name_scale_text">Names in the call log, contacts and SMS; the rest follows Font size</string>

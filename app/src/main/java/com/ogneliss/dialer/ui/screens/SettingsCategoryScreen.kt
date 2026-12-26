@@ -519,6 +519,7 @@ fun SettingsCategoryScreen(
  */
 private fun dangerExplanationRes(entryId: String): Int = when (entryId) {
     "block_unknown" -> R.string.confirm_block_unknown
+    "block_other_regions" -> R.string.confirm_block_other_regions
     "reset" -> R.string.confirm_reset
     "sms_notifications_off" -> R.string.confirm_sms_notifications_off
     // «Внешние справочники» — без этого окна с 2.1.0: вопрос задаёт сам экран (SettingsRegistry)

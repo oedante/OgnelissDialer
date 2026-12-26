@@ -87,12 +87,15 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "call_bubble" -> OgnelissIcons.Call
     "answer_mode" -> OgnelissIcons.TouchApp
     "swap_answer" -> OgnelissIcons.SwapCalls
+    // 2.11.13: отбой сдвигом
+    "slide_to_hangup" -> OgnelissIcons.Swipe
     // 2.9.16: «Не поворачивать экран»
     "lock_portrait" -> OgnelissIcons.ScreenLockRotation
     "smart_speaker" -> OgnelissIcons.VolumeUp
     "proximity_screen_off" -> OgnelissIcons.PhonelinkLock
     "vibrate_on_connect" -> OgnelissIcons.CallMade
     "vibrate_on_end" -> OgnelissIcons.CallEnd
+    "vibrate_on_cancel" -> OgnelissIcons.MobileVibrate
     "section_icons" -> OgnelissIcons.AddToHomeScreen
     "colored_call_arrows" -> OgnelissIcons.CallReceived
     "call_log_duration" -> OgnelissIcons.Schedule
@@ -132,6 +135,9 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "block_tagged" -> OgnelissIcons.Report
     "block_hidden" -> OgnelissIcons.PhoneDisabled
     "block_unknown" -> OgnelissIcons.PersonOff
+    // 2.11.13: кроме контактов и своего региона — «дома», значок своего края
+    "block_other_regions" -> OgnelissIcons.Home
+    "call_log_blocked" -> OgnelissIcons.Block
     "quiet_hours" -> OgnelissIcons.Schedule
     // 2.9.12: свои правила второй карты
     "spam_sim2" -> OgnelissIcons.SimCard

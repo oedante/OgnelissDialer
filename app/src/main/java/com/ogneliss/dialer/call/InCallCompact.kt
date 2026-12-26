@@ -216,6 +216,9 @@ internal fun CompactCallButtons(
               }
               // «Ответить» слева (2.1.1, Prefs.swapAnswer)
               if (swapAnswer) { answer(); decline() } else { decline(); answer() }
+          } else if (useSlideToAnswer(LocalSlideToHangup.current)) {
+              // Отбой сдвигом (2.11.13, SlideToHangup)
+              SlideToHangup(onHangup = { CallManager.hangup() })
           } else {
               BigButton(
                   stringResource(R.string.incall_hangup),

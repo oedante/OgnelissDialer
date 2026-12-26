@@ -629,6 +629,18 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_during_call
         ),
         /*
+         * Отбой сдвигом (2.11.13, переписка владельца с пользователем: «не кнопку отбоя,
+         * а слайдер, опционально»). В «Расширенных»: основных пунктов у «Вызовов» уже восемь.
+         */
+        SettingEntry(
+            "slide_to_hangup", SettingsCategory.CALLS,
+            R.string.settings_slide_to_hangup, R.string.settings_slide_to_hangup_text,
+            SettingKind.Switch(SwitchSetting.SLIDE_TO_HANGUP),
+            keywordsRes = R.string.keywords_slide_to_hangup,
+            groupRes = R.string.settings_group_during_call,
+            advanced = true
+        ),
+        /*
          * Кнопка вызова поверх приложений (2.9.36; форум, oleg_p). Включена только
          * вместе с разрешением «Поверх других приложений» — SettingsCategoryScreen.
          */
@@ -1217,6 +1229,20 @@ object SettingsRegistry {
             SettingKind.Switch(SwitchSetting.BLOCK_NOT_IN_CONTACTS),
             dangerous = true,
             groupRes = R.string.settings_group_block_rules
+        ),
+        /*
+         * Кроме контактов и своего региона (2.11.13, переписка владельца с пользователем:
+         * «Мордовия и Волгоград не дозвонятся»). Мягче «Не из контактов»: свой регион звонит.
+         * Регион — реестр Россвязи, только номера России; свой — по «Мой номер».
+         */
+        SettingEntry(
+            "block_other_regions", SettingsCategory.SPAM,
+            R.string.settings_block_other_regions, R.string.settings_block_other_regions_text,
+            SettingKind.Switch(SwitchSetting.BLOCK_OTHER_REGIONS),
+            keywordsRes = R.string.keywords_block_other_regions,
+            dangerous = true,
+            groupRes = R.string.settings_group_block_rules,
+            advanced = true
         ),
         /*
          * Тихие часы для незнакомых (1.8.0, автор: «Тихие часы для

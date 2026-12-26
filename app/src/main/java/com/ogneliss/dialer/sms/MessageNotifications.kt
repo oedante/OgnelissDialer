@@ -182,6 +182,12 @@ object MessageNotifications {
             if (incoming != null) Logger.i(TAG, "Новое сообщение — без уведомления: уведомления SMS отключены")
             return
         }
+        // Переписка без уведомлений (2.11.13, SmsSettings.isMuted): то же, только для одной
+        if (SmsSettings.isMuted(context, address)) {
+            cancelId(context, thread?.let(::idFor) ?: idForAddress(address))
+            if (incoming != null) Logger.i(TAG, "Новое сообщение — без уведомления: переписка без уведомлений")
+            return
+        }
         val stored = thread?.let { MessageStore.unreadInThread(context, it) }.orEmpty()
         val unread = withIncoming(stored, incoming, address, thread)
         val id = thread?.let(::idFor) ?: idForAddress(address)

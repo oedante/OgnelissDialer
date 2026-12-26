@@ -54,6 +54,7 @@
     <string name="callback_suggestion_text">An Rückruf erinnern?</string>
     <string name="callback_suggestion_title">Abgelehnt: %1$s</string>
     <string name="confirm_block_unknown">Kurierdienste, Arztpraxen, Schulen und Banken rufen von Nummern an, die nicht in Ihren Kontakten stehen. Sie erreichen Sie dann nicht mehr. Tragen Sie Ausnahmen zuerst in die Freigabeliste ein.</string>
+    <string name="confirm_block_other_regions">Nummern aus anderen Regionen, die nicht in Ihren Kontakten sind, erreichen Sie nicht mehr: Kuriere, Banken und Callcenter aus einer anderen Stadt. Die Region einer Mobilnummer ist der Ort der Vergabe, nicht der Aufenthaltsort. Tragen Sie zuerst Ihre Nummer unter „SIM-Karten → Meine Telefonnummer“ ein.</string>
     <string name="confirm_delete_contact_text">Der Kontakt wird aus allen Konten entfernt, in denen er gespeichert ist, auch aus Google. Vom Telefon aus lässt sich das nicht rückgängig machen.</string>
     <string name="confirm_delete_contact_title">Diesen Kontakt löschen?</string>
     <string name="confirm_delete_contact_pinned">Dieser Kontakt ist oben in der Anrufliste angeheftet – er wird auch dort entfernt.</string>
@@ -186,6 +187,8 @@
     <string name="settings_block_tagged_text">Als Spam oder Betrug markierte Nummern kommen nicht durch</string>
     <string name="settings_block_unknown">Nummern außerhalb der Kontakte sperren</string>
     <string name="settings_block_unknown_text">Anrufe unbekannter Nummern kommen nicht durch</string>
+    <string name="settings_block_other_regions">Nummern aus anderen Regionen blockieren</string>
+    <string name="settings_block_other_regions_text">Nur Kontakte und Nummern aus Ihrer Region kommen durch. Die Region stammt aus dem russischen Nummernregister und Ihrer Nummer unter „SIM-Karten → Meine Telefonnummer“; andere Nummern klingeln wie gewohnt</string>
     <string name="settings_blocked_system">Systemweite Sperrliste</string>
     <string name="settings_blocked_system_text">Mit Android geteilt; das Telefon klingelt gar nicht</string>
     <string name="settings_callback_suggestion">Erinnerung nach abgelehntem Anruf anbieten</string>
@@ -464,6 +467,9 @@
     <string name="pinned_header">Angeheftet</string>
     <string name="action_pin">Oben anheften</string>
     <string name="action_unpin">Lösen</string>
+    <string name="sms_mute_thread">Stummschalten</string>
+    <string name="sms_unmute_thread">Benachrichtigen</string>
+    <string name="sms_muted_a11y">Stummgeschaltet</string>
     <string name="subscriber_export">Anrufverlauf exportieren</string>
     <string name="subscriber_export_progress">Wird vorbereitet…</string>
     <string name="settings_pinned">Oben angeheftet</string>
@@ -503,6 +509,7 @@
     <string name="block_reason_user_tag">von Ihnen als Spam markiert</string>
     <string name="block_reason_hidden">unterdrückte Nummer</string>
     <string name="block_reason_not_in_contacts">nicht in den Kontakten</string>
+    <string name="block_reason_other_region">andere Region</string>
     <string name="settings_panel_swipe_nav">Wischen auf der unteren Leiste</string>
     <string name="settings_panel_swipe_nav_text">Wischen auf der unteren Leiste wechselt den Bereich</string>
     <string name="reminder_snooze">In 15 Minuten</string>
@@ -742,7 +749,7 @@
     <string name="faq_q_spam">Wie sperre ich Spam und unerwünschte Nummern?</string>
     <string name="faq_a_spam">Eintrag lange drücken → „Sperren“: Die Nummer kommt auf die Sperrliste und kommt nicht mehr durch. Am selben Ort, unter „Mehr“, gibt es die Markierung „Spam“: Auch solche Nummern kommen nicht durch, und die Markierung ist in der Anrufliste und auf dem Anrufbildschirm zu sehen. Nummernmasken, unterdrückte und unbekannte Nummern sowie eine Freigabeliste für Ausnahmen finden Sie unter %1$s. Das Sperren unbekannter Nummern hält auch Kurierdienste, Arztpraxen und Schulen ab — tragen Sie sie zuerst in die Freigabeliste ein. Mit zwei SIMs können die Regeln für jede eigene sein: „Regeln gelten für“ → „Eigene für jede SIM“, dann „Regeln für SIM 2“ — z. B. auf der privaten Unbekannte sperren, auf der dienstlichen nur Spam. Jede Regel der weißen oder schwarzen Liste hat ihre eigene SIM (beide, nur SIM 1 oder nur SIM 2) und Zeit: immer oder nach Uhrzeit, z. B. von 7:00 bis 18:00 — zum Ändern auf die Regel tippen.</string>
     <string name="faq_q_slide">Wie nehme ich Anrufe durch Schieben an — oder bekomme die Tasten zurück?</string>
-    <string name="faq_a_slide">%1$s. „Tippen“ zeigt zwei gewöhnliche Tasten. Bei „Schieben“ verschieben Sie die Taste: nach rechts annehmen, nach links ablehnen — so wird kein Anruf versehentlich angenommen oder abgelehnt, wenn Sie das Telefon aus der Tasche ziehen. Mit TalkBack werden Anrufe immer mit Tasten angenommen.</string>
+    <string name="faq_a_slide">%1$s. „Tippen“ zeigt zwei gewöhnliche Tasten. Bei „Schieben“ verschieben Sie die Taste: nach rechts annehmen, nach links ablehnen — so wird kein Anruf versehentlich angenommen oder abgelehnt, wenn Sie das Telefon aus der Tasche ziehen. Mit TalkBack werden Anrufe immer mit Tasten angenommen. Auch das Auflegen geht durch Schieben: Einstellungen → Erweiterte Einstellungen → Anrufe → Auflegen durch Schieben.</string>
     <string name="faq_q_sim">Wie wähle ich die SIM-Karte für einen Anruf?</string>
     <string name="faq_a_sim">Halten Sie eine Anruf- oder SMS-Taste gedrückt — in der Anrufliste, den Kontakten, einer Kontaktkarte — und wählen Sie die Karte für diese Aktion. Die für eine Nummer gewählte Karte merkt sich die App und schlägt sie beim nächsten Mal wieder vor (%1$s). Damit Sie die Karten nicht verwechseln, benennen Sie sie: %2$s. Um ohne Nachfrage anzurufen, legen Sie Regeln fest (%3$s): nach Nummernanfang (+7 495 → SIM 1; * steht für eine Ziffer), nach Region oder Betreiber aus dem Nummernplan (Краснодар* — Stadt und Region; Regionen auf Russisch, wie im Plan; Beeline, MTS). Eine von Hand gewählte oder für die Nummer gemerkte Karte geht vor; von den Regeln die genauere. Region und Betreiber sind die, an die die Nummer vergeben wurde: Eine portierte Nummer folgt dem alten Betreiber.</string>
     <string name="faq_q_missed">Verpasste Anrufe erscheinen erst, wenn ich die App öffne. Was tun?</string>
@@ -904,6 +911,8 @@
 
     <!-- Сообщения (2.0.0) -->
     <string name="sms_attach_picture">Bild hinzufügen</string>
+    <string name="sms_attach">Anhängen</string>
+    <string name="sms_attach_contact">Kontakt</string>
     <string name="sms_channel">Nachrichten</string>
     <string name="sms_channel_text">Neue SMS und MMS</string>
     <string name="sms_compose_hint">Nachricht</string>
@@ -1053,6 +1062,10 @@
     <string name="selection_short_unarchive">Zurückholen</string>
     <string name="settings_swap_answer">„Annehmen“ links</string>
     <string name="settings_swap_answer_text">„Annehmen“ und „Ablehnen“ tauschen die Plätze</string>
+    <string name="settings_slide_to_hangup">Auflegen durch Schieben</string>
+    <string name="settings_slide_to_hangup_text">Während eines Gesprächs ein Schieberegler statt der Taste „Beenden“: Wange oder Handfläche legen nicht versehentlich auf</string>
+    <string name="keywords_slide_to_hangup">auflegen, beenden, Schieberegler, versehentlich</string>
+    <string name="incall_slide_hangup_hint">Zum Beenden schieben</string>
     <string name="keywords_swap_answer">tauschen annehmen ablehnen tasten links rechts reihenfolge eingehend</string>
     <string name="messages_new_to_number">An %1$s schreiben</string>
     <string name="messages_new_recent">Zuletzt</string>
@@ -1321,6 +1334,7 @@
     <string name="settings_call_log_blocked">Blockierte Anrufe in der Anrufliste</string>
     <string name="settings_call_log_blocked_text">Ausschalten, um Nummern auszublenden, deren Anrufe alle blockiert wurden</string>
     <string name="keywords_call_log_blocked">Anrufliste, blockiert, ausblenden, Spam</string>
+    <string name="keywords_block_other_regions">Region, andere Region, Spam, blockieren</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Namensgröße in Listen</string>
     <string name="settings_list_name_scale_text">Nur Namen in Anrufliste, Kontakten und SMS – der Rest folgt der Schriftgröße</string>

@@ -207,12 +207,23 @@ enum class SwitchSetting(
      * у OgnelissInCallService.vibrateEnded. Включена, как обе соседние.
      */
     VIBRATE_ON_CANCEL("vibrate_on_cancel", { true }),
+    /**
+     * Отбой сдвигом (2.11.13, переписка: «не кнопку отбоя, а слайдер, опционально»):
+     * во время разговора — дорожка вместо кнопки «Завершить» (call/SlideToHangup).
+     */
+    SLIDE_TO_HANGUP("slide_to_hangup", { false }),
     /** Памятка о мошенниках на экране вызова (1.8.0). */
     SCAM_MEMO("scam_memo", { true }),
 
     // ── Защита от спама ─────────────────────────────────────────────────────
     BLOCK_HIDDEN("block_hidden", { false }),
     BLOCK_NOT_IN_CONTACTS("block_unknown", { false }, storageKey = "block_not_in_contacts"),
+    /**
+     * Незнакомые из других регионов (2.11.13, переписка: «блокировать все звонки, кроме
+     * контактов и своего региона»). Свой регион — по «Мой номер», регионы — реестр
+     * Россвязи (RegionMatch). Не понять, откуда номер, — звонит.
+     */
+    BLOCK_OTHER_REGIONS("block_other_regions", { false }),
     /** Метку «спам» человек ставил осознанно — значит, ждёт от неё эффекта. */
     BLOCK_TAGGED_SPAM("block_tagged", { true }, storageKey = "block_tagged_spam"),
 

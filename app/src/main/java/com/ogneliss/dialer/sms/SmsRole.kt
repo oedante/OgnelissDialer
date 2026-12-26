@@ -291,6 +291,24 @@ object SmsSettings {
 
     fun notificationsOff(context: Context): Boolean = prefs(context).getBoolean(KEY_NOTIFICATIONS_OFF, false)
 
+    /**
+     * Переписки без уведомлений (2.11.13, форум: «отключить уведомления для отдельной
+     * переписки — рассылки магазина, чат с ботом»). Ключи — smsPinKey: «8 912…» и
+     * «+7 912…» — одна переписка, как у закреплённых. Сообщения приходят и видны в списке,
+     * в шторку не попадают. Общий выключатель (KEY_NOTIFICATIONS_OFF) — сильнее.
+     */
+    private const val KEY_MUTED = "sms_muted_threads"
+
+    fun mutedKeys(context: Context): Set<String> = prefs(context).getStringSet(KEY_MUTED, null)?.toSet().orEmpty()
+
+    fun isMuted(context: Context, address: String): Boolean = smsPinKey(address) in mutedKeys(context)
+
+    fun setMuted(context: Context, address: String, muted: Boolean) {
+        val key = smsPinKey(address)
+        val next = mutedKeys(context).let { if (muted) it + key else it - key }
+        prefs(context).edit { putStringSet(KEY_MUTED, next) }
+    }
+
     /** «Скрывать текст в уведомлениях» (2.9.1): с 2.9.12 — только чтобы прочитать прежний выбор. */
     const val KEY_HIDE_TEXT = "sms_hide_text"
 

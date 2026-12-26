@@ -52,6 +52,7 @@
     <string name="callback_suggestion_text">Vous rappeler de rappeler ?</string>
     <string name="callback_suggestion_title">Refusé : %1$s</string>
     <string name="confirm_block_unknown">Les livreurs, les cabinets médicaux, les écoles et les banques appellent depuis des numéros absents de vos contacts. Ils ne pourront plus vous joindre. Ajoutez d’abord vos exceptions à la liste blanche.</string>
+    <string name="confirm_block_other_regions">Les numéros d’autres régions absents de vos contacts ne vous joindront plus : livreurs, banques et centres d’appels d’une autre ville. La région d’un numéro mobile est celle où il a été attribué, pas celle où se trouve l’appelant. Indiquez d’abord votre numéro dans « Cartes SIM → Mon numéro de téléphone ».</string>
     <string name="confirm_delete_contact_text">Le contact sera supprimé de tous les comptes où il est enregistré, y compris Google. Cette action est irréversible depuis le téléphone.</string>
     <string name="confirm_delete_contact_title">Supprimer ce contact ?</string>
     <string name="confirm_delete_contact_pinned">Ce contact est épinglé en haut du journal — il en sera aussi retiré.</string>
@@ -184,6 +185,8 @@
     <string name="settings_block_tagged_text">Les numéros marqués spam ou fraude n’aboutissent pas</string>
     <string name="settings_block_unknown">Bloquer les numéros absents des contacts</string>
     <string name="settings_block_unknown_text">Les appels de numéros inconnus n’aboutissent pas</string>
+    <string name="settings_block_other_regions">Bloquer les numéros d’autres régions</string>
+    <string name="settings_block_other_regions_text">Seuls les contacts et les numéros de votre région passent. La région vient du registre russe de numérotation et de votre numéro dans « Cartes SIM → Mon numéro de téléphone » ; les autres numéros sonnent normalement</string>
     <string name="settings_blocked_system">Numéros bloqués par le système</string>
     <string name="settings_blocked_system_text">Partagé avec Android ; le téléphone ne sonne pas</string>
     <string name="settings_callback_suggestion">Proposer un rappel après un appel refusé</string>
@@ -462,6 +465,9 @@
     <string name="pinned_header">Épinglés</string>
     <string name="action_pin">Épingler en haut</string>
     <string name="action_unpin">Détacher</string>
+    <string name="sms_mute_thread">Sans notifications</string>
+    <string name="sms_unmute_thread">Réactiver les notifications</string>
+    <string name="sms_muted_a11y">Notifications désactivées</string>
     <string name="subscriber_export">Exporter l’historique des appels</string>
     <string name="subscriber_export_progress">Préparation…</string>
     <string name="settings_pinned">Épinglés en haut</string>
@@ -501,6 +507,7 @@
     <string name="block_reason_user_tag">vous l’avez marqué comme spam</string>
     <string name="block_reason_hidden">numéro masqué</string>
     <string name="block_reason_not_in_contacts">absent des contacts</string>
+    <string name="block_reason_other_region">autre région</string>
     <string name="settings_panel_swipe_nav">Balayer la barre du bas pour changer d’écran</string>
     <string name="settings_panel_swipe_nav_text">Balayez la barre du bas pour changer de section</string>
     <string name="reminder_snooze">Dans 15 minutes</string>
@@ -741,7 +748,7 @@
     <string name="faq_q_spam">Comment bloquer le spam et les numéros indésirables ?</string>
     <string name="faq_a_spam">Appui long sur une entrée → « Bloquer » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
     <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
-    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons.</string>
+    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. On peut aussi raccrocher en glissant : Réglages → Paramètres avancés → Appels → Raccrocher en glissant.</string>
     <string name="faq_q_sim">Comment choisir la carte SIM pour un appel ?</string>
     <string name="faq_a_sim">Appuyez longuement sur n’importe quel bouton d’appel ou de SMS — dans le journal, les contacts, une fiche — et choisissez la carte pour cette action. L’application retient la carte choisie pour un numéro et la propose de nouveau la fois suivante (%1$s). Pour ne pas confondre les cartes, nommez-les : %2$s. Pour appeler sans question, définissez des règles (%3$s) : selon le début du numéro (+7 495 → SIM 1 ; * remplace un chiffre), selon la région ou l’opérateur du plan de numérotation (Краснодар* — la ville et la région ; régions en russe, comme dans le plan ; Beeline, MTS). Une carte choisie à la main ou retenue pour le numéro passe avant les règles ; parmi les règles, la plus précise. La région et l’opérateur sont ceux d’attribution : un numéro porté chez un autre opérateur suit l’ancien.</string>
     <string name="faq_q_missed">Les appels manqués n’apparaissent qu’à l’ouverture de l’application. Que faire ?</string>
@@ -903,6 +910,8 @@
 
     <!-- Сообщения (2.0.0) -->
     <string name="sms_attach_picture">Ajouter une image</string>
+    <string name="sms_attach">Joindre</string>
+    <string name="sms_attach_contact">Contact</string>
     <string name="sms_channel">Messages</string>
     <string name="sms_channel_text">Nouveaux SMS et MMS</string>
     <string name="sms_compose_hint">Message</string>
@@ -1052,6 +1061,10 @@
     <string name="selection_short_unarchive">Restaurer</string>
     <string name="settings_swap_answer">« Répondre » à gauche</string>
     <string name="settings_swap_answer_text">« Répondre » et « Refuser » changent de côté</string>
+    <string name="settings_slide_to_hangup">Raccrocher en glissant</string>
+    <string name="settings_slide_to_hangup_text">Pendant un appel, un curseur à la place du bouton Raccrocher : la joue ou la paume ne coupent pas l’appel par erreur</string>
+    <string name="keywords_slide_to_hangup">raccrocher, terminer, curseur, glisser, par erreur</string>
+    <string name="incall_slide_hangup_hint">Glissez pour raccrocher</string>
     <string name="keywords_swap_answer">inverser répondre refuser boutons gauche droite ordre entrant</string>
     <string name="messages_new_to_number">Écrire au %1$s</string>
     <string name="messages_new_recent">Récents</string>
@@ -1321,6 +1334,7 @@
     <string name="settings_call_log_blocked">Appels bloqués dans le journal</string>
     <string name="settings_call_log_blocked_text">Désactivez pour masquer les numéros dont tous les appels ont été bloqués</string>
     <string name="keywords_call_log_blocked">journal, bloqués, masquer, spam, blocage</string>
+    <string name="keywords_block_other_regions">région, autre région, spam, blocage</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Taille des noms dans les listes</string>
     <string name="settings_list_name_scale_text">Seulement les noms du journal, des contacts et des SMS</string>

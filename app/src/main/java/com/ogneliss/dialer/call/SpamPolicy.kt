@@ -69,13 +69,20 @@ object SpamPolicy {
          */
         val repeatCall: Boolean = false,
         /** Слот SIM вызова (2.9.8, SpamSimScope); null — неизвестно или карта одна. */
-        val simSlot: Int? = null
+        val simSlot: Int? = null,
+        /**
+         * Номер из своего региона (2.11.13, RegionMatch): true — свой, false — чужой,
+         * null — не понять (нет своего номера, номер не российский или без региона).
+         */
+        val sameRegion: Boolean? = null
     )
 
     /** Снимок настроек фильтрации. */
     data class Settings(
         val blockHidden: Boolean = false,
         val blockNotInContacts: Boolean = false,
+        /** Незнакомые из других регионов (2.11.13): свой регион и контакты звонят. */
+        val blockOtherRegions: Boolean = false,
         val blockTaggedSpam: Boolean = true,
         /** Тихие часы для незнакомых (1.8.0): разбор в QuietHours. */
         val quietHours: QuietHours = QuietHours.OFF,
@@ -93,6 +100,7 @@ object SpamPolicy {
         fun listsOnly(): Settings = copy(
             blockHidden = false,
             blockNotInContacts = false,
+            blockOtherRegions = false,
             blockTaggedSpam = false,
             quietHours = QuietHours.OFF
         )
@@ -148,6 +156,9 @@ object SpamPolicy {
         IN_CONTACTS,
         NOT_IN_CONTACTS,
 
+        /** Незнакомый номер другого региона (2.11.13). */
+        OTHER_REGION,
+
         /** Тихие часы: незнакомый номер — без звука (1.8.0). */
         QUIET_HOURS,
 
@@ -194,6 +205,10 @@ object SpamPolicy {
 
         // 7. Блокировка всех незнакомых
         if (s.blockNotInContacts) return deny(masked, Reason.NOT_IN_CONTACTS)
+
+        // 7а. Незнакомый из другого региона (2.11.13). Не понять, откуда номер, —
+        //     не блокируем: на догадку блокировка не ставится
+        if (s.blockOtherRegions && input.sameRegion == false) return deny(masked, Reason.OTHER_REGION)
 
         // 8. Тихие часы (1.8.0): не блокировка, а беззвучный пропуск —
         //    вызов останется в журнале. Перезвонил за 15 минут — срочно
