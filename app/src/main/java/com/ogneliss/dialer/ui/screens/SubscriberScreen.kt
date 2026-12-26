@@ -217,7 +217,9 @@ fun SubscriberScreen(
      * снизу, без ленты «История» — звонки и SMS уже в беседе под шторкой — и без
      * отступов под строку состояния (шторка до неё не доходит).
      */
-    panel: Boolean = false
+    panel: Boolean = false,
+    /** «Новая группа» из «Ещё → В группу SMS» (2.11.14): редактор с этим номером; null — без неё. */
+    onNewSmsGroup: ((String) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     /*
@@ -557,6 +559,34 @@ fun SubscriberScreen(
     }
     /** Номера карточки: все номера контакта и номера строки журнала (разбор у cardNumbersOf). */
     val cardNumbers = remember(cardContact, group.numbers) { cardNumbersOf(cardContact, group.numbers) }
+
+    /*
+     * «Ещё → В группу SMS» (2.11.14): та же шторка, что у карточек действий журнала
+     * (RecordActionCards). Группы живут в разделе SMS — пока приложение не SMS
+     * по умолчанию, их нет и там, и пункта нет.
+     */
+    val smsGroupsAvailable = remember { com.ogneliss.dialer.sms.SmsRole.isDefault(appContext) }
+    var smsGroupSheet by remember { mutableStateOf(false) }
+    if (smsGroupSheet) {
+        val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()
+        val bookNumbers = remember(cardContact) {
+            cardContact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
+        }
+        com.ogneliss.dialer.ui.conversation.AddToGroupSheet(
+            title = stringResource(R.string.sms_group_add_to),
+            numbers = if (bookNumbers.size >= 2) {
+                bookNumbers.map { it.value to it.label.takeIf { l -> l.isNotBlank() } }
+            } else listOf(group.number to null),
+            initial = bookNumbers.firstOrNull { it.e164 == group.e164 }?.value ?: group.number,
+            smsGroups = smsGroups,
+            onAdd = { g, address ->
+                vm.saveSmsGroup(g.copy(members = g.members + com.ogneliss.dialer.sms.smsPinKey(address)))
+                smsGroupSheet = false
+            },
+            onCreate = onNewSmsGroup?.let { create -> { address -> smsGroupSheet = false; create(address) } },
+            onDismiss = { smsGroupSheet = false }
+        )
+    }
 
     /*
      * «Поделиться» текстом — общее для ряда кнопок и меню: у номера
@@ -1149,6 +1179,9 @@ fun SubscriberScreen(
                             onMarkSpam = if (showMarkSection || hiddenNumber) null else {
                                 { markRequested = true }
                             },
+                            onAddToSmsGroup = if (smsGroupsAvailable && !hiddenNumber && group.number.isNotBlank()) {
+                                { smsGroupSheet = true }
+                            } else null,
                             open = moreOpen,
                             onDismiss = { moreOpen = false },
                             blockLabelRes = blockLabelRes,

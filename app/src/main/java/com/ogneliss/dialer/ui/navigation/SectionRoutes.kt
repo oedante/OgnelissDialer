@@ -209,7 +209,8 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             groupKey = key,
             vm = vm,
             onOpenBlockLists = { nav.navigate("blocklists") },
-            onBack = { nav.popBackStack() }
+            onBack = { nav.popBackStack() },
+            onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
         )
     }
 
@@ -366,7 +367,8 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_BODY) { defaultValue = ""; type = NavType.StringType },
             navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_SUB) { defaultValue = -1; type = NavType.IntType },
             navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_MSG) { defaultValue = ""; type = NavType.StringType },
-            navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_CARD) { defaultValue = ""; type = NavType.StringType }
+            navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_CARD) { defaultValue = ""; type = NavType.StringType },
+            navArgument(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_DETAILS) { defaultValue = false; type = NavType.BoolType }
         )
     ) { entry ->
         ConversationDestination(
@@ -374,6 +376,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             nav = nav,
             openSection = openSection,
             card = entry.arguments?.getString(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_CARD).orEmpty(),
+            details = entry.arguments?.getBoolean(com.ogneliss.dialer.ui.conversation.ConversationRequest.ARG_DETAILS) == true,
             onBack = { nav.popBackStack() }
         )
     }

@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import com.ogneliss.dialer.ui.theme.Dimens
@@ -123,6 +124,15 @@ fun CallLogCard(
      */
     onAvatarLongClick: (() -> Unit)? = null,
     /**
+     * Журнал-беседа (2.11.14, переписка владельца с пользователем: «по одному тапу
+     * переписка, по двойному — карточка»): двойное касание строки — беседа сразу со
+     * «Сведениями». null — двойного касания нет, и касание срабатывает без ожидания:
+     * с двойным одиночное ждёт ~0,3 с, не второе ли это касание.
+     */
+    onDoubleClick: (() -> Unit)? = null,
+    /** Касание портрета (2.11.14, журнал-беседа): сразу «Сведения»; null — как касание строки. */
+    onAvatarClick: (() -> Unit)? = null,
+    /**
      * Место строки в группе — для вида журнала «Группы по дням».
      * SINGLE — отдельная карточка, как было всегда. Разбор — в JournalStyle.
      */
@@ -210,10 +220,18 @@ fun CallLogCard(
                     )
                     // Подписи для TalkBack: долгое нажатие — карточки действий (1.5.8);
                     // в режиме выбора нажатие выбирает — подпись общая
-                    .combinedClickableCompat(
-                        onClick, onLongClick,
-                        onClickLabel = if (selectionActive) null else stringResource(R.string.a11y_cards_open),
-                        onLongClickLabel = if (selectionActive) null else stringResource(R.string.a11y_record_actions)
+                    .then(
+                        if (onDoubleClick != null && !selectionActive) Modifier.combinedClickable(
+                            onClickLabel = stringResource(R.string.a11y_cards_open),
+                            onLongClickLabel = stringResource(R.string.a11y_record_actions),
+                            onLongClick = onLongClick,
+                            onDoubleClick = onDoubleClick,
+                            onClick = onClick
+                        ) else Modifier.combinedClickableCompat(
+                            onClick, onLongClick,
+                            onClickLabel = if (selectionActive) null else stringResource(R.string.a11y_cards_open),
+                            onLongClickLabel = if (selectionActive) null else stringResource(R.string.a11y_record_actions)
+                        )
                     )
                     // Поле строки: 6 dp, пока строки делила линия; с 1.7.0
                     // («воздушный» вид) линии нет, и делит отступ — 10 dp.
@@ -235,7 +253,8 @@ fun CallLogCard(
                     if (onAvatarLongClick != null) Modifier
                         .clip(CircleShape)
                         .combinedClickableCompat(
-                            onClick, onAvatarLongClick,
+                            onAvatarClick ?: onClick, onAvatarLongClick,
+                            onClickLabel = if (onAvatarClick != null) stringResource(R.string.a11y_open_details) else null,
                             onLongClickLabel = stringResource(R.string.a11y_avatar_select)
                         )
                     else Modifier

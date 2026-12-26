@@ -336,6 +336,17 @@ object SmsSettings {
 
     fun autostartHintDone(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTOSTART_HINT, false)
 
+    /*
+     * Полоса «Группы SMS» — один раз (2.11.14, переписка владельца с пользователем:
+     * «пользователи не знают про группы. Может им показать их как-то?»). Уходит
+     * по «Понятно», по «Создать» и сама, как только появилась первая группа.
+     */
+    private const val KEY_GROUPS_HINT = "sms_groups_hint_done"
+
+    fun groupsHintDone(context: Context): Boolean = prefs(context).getBoolean(KEY_GROUPS_HINT, false)
+
+    fun markGroupsHintDone(context: Context) = put(context, KEY_GROUPS_HINT, true)
+
     fun markAutostartHintDone(context: Context) = put(context, KEY_AUTOSTART_HINT, true)
 
     /**

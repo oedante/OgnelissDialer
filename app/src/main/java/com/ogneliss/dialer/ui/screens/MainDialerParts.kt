@@ -651,6 +651,7 @@ internal fun CallLogRow(
     avatarSelects: Boolean = true
 ) {
     val group = row.group
+    val conversationJournal = settings[com.ogneliss.dialer.settings.SwitchSetting.CONVERSATION_JOURNAL]
     // Несколько действий на сторону — панель кнопок вместо мгновенного действия
     val rightMulti = settings.swipeRight != SwipeAction.NONE && rightExtra.isNotEmpty()
     val leftMulti = settings.swipeLeft != SwipeAction.NONE && leftExtra.isNotEmpty()
@@ -776,6 +777,21 @@ internal fun CallLogRow(
             {
                 swipeController.close()
                 selection.start(row.key)
+            }
+        } else null,
+        /*
+         * Журнал-беседа (2.11.14, переписка владельца с пользователем): касание — переписка,
+         * двойное касание и касание портрета — сразу со «Сведениями» (карточка без истории).
+         * В классическом журнале касание и так открывает карточку — двойного нет, касание
+         * без ожидания.
+         */
+        onDoubleClick = if (conversationJournal) {
+            { swipeController.close(); onOpenSubscriber(com.ogneliss.dialer.ui.detailsKey(row.key)) }
+        } else null,
+        onAvatarClick = if (conversationJournal) {
+            {
+                if (selection.isActive) selection.toggle(row.key)
+                else { swipeController.close(); onOpenSubscriber(com.ogneliss.dialer.ui.detailsKey(row.key)) }
             }
         } else null
     )

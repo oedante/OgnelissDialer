@@ -346,6 +346,16 @@ fun MessagesScreen(
      * вместо них одна строка группы. Архив, чёрный список и папки — только у остальных.
      */
     val groups by vm.smsGroups.collectAsStateWithLifecycle()
+    // Полоса «Группы SMS» — один раз (2.11.14): несколько переписок, групп нет
+    var groupsHintDone by remember { mutableStateOf(com.ogneliss.dialer.sms.SmsSettings.groupsHintDone(context)) }
+    LaunchedEffect(groups.isNotEmpty()) {
+        if (groups.isNotEmpty() && !groupsHintDone) {
+            groupsHintDone = true
+            com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
+        }
+    }
+    val showGroupsHint = !groupsHintDone && groups.isEmpty() && query.isBlank() &&
+        folder == SmsFolder.ALL && state.threads.size >= GROUPS_HINT_MIN_THREADS
     val memberIndex = remember(groups) { SmsGroups.index(groups) }
     val (groupedThreads, freeThreads) = remember(visibleThreads, memberIndex) {
         if (memberIndex.isEmpty()) emptyList<MessagesViewModel.Thread>() to visibleThreads
@@ -725,6 +735,27 @@ fun MessagesScreen(
                                     com.ogneliss.dialer.util.AutoStart.open(context)
                                 },
                                 onDismiss = messagesVm::dismissAutostartHint
+                            )
+                        } else if (showGroupsHint) {
+                            /*
+                             * ГРУППЫ SMS — ОДИН РАЗ (2.11.14). Про группы знали только те, кто
+                             * заглянул в «⋮» или в карточки действий. Полоса — когда переписок
+                             * уже несколько, а групп нет; по одной за раз с полосой автозапуска.
+                             */
+                            Strip(
+                                text = stringResource(R.string.sms_groups_hint),
+                                icon = OgnelissIcons.Groups,
+                                action = stringResource(R.string.sms_groups_hint_create),
+                                onAction = {
+                                    groupsHintDone = true
+                                    com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
+                                    onEditGroup(null)
+                                },
+                                critical = false,
+                                onDismiss = {
+                                    groupsHintDone = true
+                                    com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
+                                }
                             )
                         }
                     }
@@ -1342,3 +1373,6 @@ internal fun contactIndex(contacts: List<Contact>): Map<String, Contact> = build
         }
     }
 }
+
+/** С какого числа переписок показывать полосу «Группы SMS» (2.11.14): с одной-двумя группы не нужны. */
+private const val GROUPS_HINT_MIN_THREADS = 5

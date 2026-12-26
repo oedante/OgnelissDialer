@@ -635,6 +635,12 @@ internal fun SubscriberMoreMenu(
     onDelete: () -> Unit,
     /** Показать блок отметки у контакта; null — блок и так виден (1.3.4). */
     onMarkSpam: (() -> Unit)? = null,
+    /**
+     * «В группу SMS» (2.11.14, переписка владельца с пользователем: «добавления в группу
+     * нет в „Ещё“ — только долгим нажатием и в самой группе»). null — пункта нет: приложение
+     * не SMS по умолчанию (групп нет и в разделе SMS) или номер скрыт.
+     */
+    onAddToSmsGroup: (() -> Unit)? = null,
     /*
      * Открывается кнопкой «Ещё» в нижнем ряду карточки (1.3.5): своей
      * кнопки ⋮ в верхней панели у меню больше нет.
@@ -685,6 +691,14 @@ internal fun SubscriberMoreMenu(
                     SheetGroup {
                         onShare?.let { share ->
                             SheetRow(OgnelissIcons.Share, stringResource(R.string.action_share), onClick = { onDismiss(); share() })
+                            SheetDivider()
+                        }
+                        onAddToSmsGroup?.let { addToGroup ->
+                            SheetRow(
+                                OgnelissIcons.Groups,
+                                stringResource(R.string.sms_group_add_to),
+                                onClick = { onDismiss(); addToGroup() }
+                            )
                             SheetDivider()
                         }
                         SheetRow(OgnelissIcons.BarChart, summaryLabel, onClick = { onDismiss(); onStats() })

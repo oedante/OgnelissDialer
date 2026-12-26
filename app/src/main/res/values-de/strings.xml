@@ -976,6 +976,10 @@
     <string name="faq_a_sms">Ja. Ist der Dialer Ihre Standard-SMS-App (%1$s), finden Sie Unterhaltungen, eingehende SMS und Bilder (MMS) direkt hier im Bereich „SMS“ der unteren Leiste, mit denselben Wischgesten wie in der Anrufliste; die Anrufliste zeigt weiterhin nur Anrufe. Verwaltet eine andere App die SMS, öffnen die „Nachricht“-Tasten die Unterhaltung einfach dort – einzurichten ist nichts. Auf einem Telefon mit einer RCS-App (Google Messages, Samsung Messages) fragt der Dialer nicht von selbst nach der SMS-Rolle: RCS-Chats funktionieren nur in dieser App und werden ausgeschaltet, wenn eine andere App die SMS übernimmt. Zurück geht es jederzeit, indem Sie eine andere SMS-App wählen – der Dialer liest dann sofort keine Nachrichten mehr. Wenn Sie „Messenger für jede Nummer“ einschalten, bietet „Nachricht“ auch für Nummern außerhalb der Kontakte WhatsApp, Telegram und Viber an; Telegram öffnet den Chat nur, wenn die Person die Suche nach Nummer erlaubt.</string>
     <string name="faq_q_codes">Wie füge ich einen Code aus einer SMS ein?</string>
     <string name="faq_a_codes">Enthält eine Nachricht einen Bestätigungscode, zeigt die Benachrichtigung die Taste „123456 kopieren“, und in der Unterhaltung steht dieselbe Taste unter der Nachricht. Der Code landet als vertraulich markiert in der Zwischenablage, und Ihre Tastatur bietet ihn mit einem Tippen zum Einfügen an. Das automatische Ausfüllen in anderen Apps übernimmt Ihre Tastatur oder Ihr Autofill-Dienst (etwa Gboard oder Autofill mit Google) – das funktioniert mit dem Dialer als SMS-App weiter. Der Code wird auf dem Telefon erkannt: Der Dialer hat keinen Internetzugriff. Langes Drücken auf eine Nachricht kopiert den ganzen Text, eine Nummer daraus oder einen markierten Teil.</string>
+    <string name="faq_q_groups">Wie fasse ich Unterhaltungen zu einer Gruppe zusammen?</string>
+    <string name="faq_a_groups">Eine SMS-Gruppe sind Unterhaltungen mehrerer Personen in einem Verlauf, etwa Familie oder Arbeit. Erstellen: in SMS ⋮ → Neue Gruppe. Person hinzufügen: Anrufeintrag, Kontakt oder Unterhaltung lange drücken → Zur SMS-Gruppe, oder in der Karte Mehr → Zur SMS-Gruppe. Eine Antwort aus der Gruppe geht an eine Person: ihre Nachricht nach links wischen. Gruppen funktionieren, wenn die App Standard-SMS-App ist.</string>
+    <string name="faq_q_conversation">Wie öffne ich die Details einer Person in der Messenger-Anrufliste?</string>
+    <string name="faq_a_conversation">Ist „Anrufliste als Messenger“ an, öffnet Tippen auf eine Zeile die Unterhaltung. Details — Nummern, Notiz, Aktionen — öffnen Sie per Doppeltippen auf die Zeile, Tippen aufs Foto oder auf den Namen oben in der Unterhaltung. Langes Drücken aufs Foto startet weiterhin die Auswahl.</string>
 
     <!-- Роли и проверка на прошивках (2.0.0) -->
     <string name="role_restricted_title">Android hat diese Einstellung eingeschränkt</string>
@@ -1019,6 +1023,8 @@
     <string name="sms_group_member_elsewhere">In „%1$s“</string>
     <string name="sms_group_add_hint">Name oder Nummer</string>
     <string name="sms_group_add_to">Zur SMS-Gruppe</string>
+    <string name="sms_groups_hint">SMS-Gruppen: Unterhaltungen mehrerer Personen in einem Verlauf, etwa Familie oder Arbeit. Auch später: ⋮ → Neue Gruppe oder Mehr → Zur SMS-Gruppe in der Kontaktkarte.</string>
+    <string name="sms_groups_hint_create">Erstellen</string>
     <string name="messages_new_hint">Nummer oder Name</string>
     <string name="messages_write">Schreiben</string>
     <string name="messages_search_hint">Nachrichten durchsuchen</string>
@@ -1048,6 +1054,7 @@
     <string name="archive_empty">Das Archiv ist leer</string>
     <string name="msg_archived_many">Ins Archiv verschoben: %1$s</string>
     <string name="a11y_avatar_select">Auswählen</string>
+    <string name="a11y_open_details">Details öffnen</string>
     <string name="settings_incoming_banner">Eingehender Anruf als Banner</string>
     <string name="settings_incoming_banner_text">Anruf als Banner oben, solange Sie das Telefon nutzen</string>
     <string name="keywords_incoming_banner">Popup kompakt kleines Fenster oben Benachrichtigung Vollbild eingehend</string>

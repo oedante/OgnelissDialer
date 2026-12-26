@@ -192,6 +192,8 @@ fun ConversationScreen(
      * по касанию шапки. null — касание шапки открывает карточку экраном ([onOpenCard]).
      */
     infoPanel: (@Composable (onClose: () -> Unit) -> Unit)? = null,
+    /** Открыть сразу с панелью «Сведения» (2.11.14: двойное касание строки журнала, портрет). */
+    openInfoAtStart: Boolean = false,
     /** Оператор и регион номера под именем (2.11.0) — по настройке журнала; null — строки нет. */
     numberInfo: @Composable (e164: String, known: Boolean) -> String? = { _, _ -> null },
     /**
@@ -241,6 +243,16 @@ fun ConversationScreen(
     }
     val shownTitle = heading?.title ?: state.title
     var infoOpen by rememberSaveable { mutableStateOf(false) }
+    /*
+     * Из журнала двойным касанием или касанием портрета (2.11.14) — сразу со «Сведениями».
+     * Один раз на запрос: после поворота закрытая панель не открывается снова; на планшете
+     * повторное двойное касание той же строки (запрос меняется) — открывает.
+     */
+    var startInfoShown by rememberSaveable(openInfoAtStart) { mutableStateOf(false) }
+    LaunchedEffect(openInfoAtStart) {
+        if (openInfoAtStart && !startInfoShown && infoPanel != null) infoOpen = true
+        startInfoShown = true
+    }
     val openInfo: () -> Unit = { if (infoPanel != null) infoOpen = true else onOpenCard(vm.address) }
     // Звонок из беседы — на выбранный номер; карта — выбранная явно, иначе обычный путь
     val callTarget: (String) -> Unit = { number -> onCall(number, vm.callSlot()) }
