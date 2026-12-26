@@ -168,6 +168,17 @@ class NoteDisplayTest {
     }
 
     @Test
+    fun `заметка заголовком — номер на экране вызова не повторяется`() {
+        // Экран вызова сам печатает номер под заголовком; подпись с номером
+        // давала его дважды (2.11.13). В журнале номер под заметкой остаётся.
+        val call = NoteDisplay.forCallScreen(null, "курьер", "+7 900 111-22-33")
+        assertNull(call.subtitle)
+
+        val list = NoteDisplay.resolve(null, "курьер", "+7 900 111-22-33")
+        assertEquals("+7 900 111-22-33", list.subtitle)
+    }
+
+    @Test
     fun `без имени и заметки остаётся номер`() {
         val r = NoteDisplay.forCallScreen(null, null, "+7 900 111-22-33")
 

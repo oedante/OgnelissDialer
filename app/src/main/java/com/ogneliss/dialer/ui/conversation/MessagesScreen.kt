@@ -900,10 +900,24 @@ fun MessagesScreen(
                         is SmsListEntry.Group -> GroupItem(entry.summary, position)
                     }
 
+                    /*
+                     * Щипок (2.11.13, как в Mail): свести — «Непрочитанные», развести — «Все».
+                     * Папка «Непрочитанные» скрыта в настройках — сведение ничего не делает.
+                     */
+                    val pinchFilter = com.ogneliss.dialer.ui.components.rememberPinchFilter(
+                        onPinchIn = {
+                            (SmsFolder.UNREAD in visibleFolders && folder != SmsFolder.UNREAD)
+                                .also { if (it) folderName = SmsFolder.UNREAD.name }
+                        },
+                        onPinchOut = {
+                            (folder != SmsFolder.ALL).also { if (it) folderName = SmsFolder.ALL.name }
+                        }
+                    )
                     LazyColumn(
                         // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
                         // Снизу тени нет: лента уходит под остров (PanelIsland)
                         Modifier.fillMaxSize().trackTouch(touchAnchor).scrollEdgeFade(listState, bottomEdge = false)
+                            .then(pinchFilter)
                             // Выбор протягиванием по кружкам (2.1.3, DragSelect)
                             .dragSelect(selection, listState) { key ->
                                 (key as? String)?.removePrefix("pin_")?.takeIf { it.startsWith("thread:") }

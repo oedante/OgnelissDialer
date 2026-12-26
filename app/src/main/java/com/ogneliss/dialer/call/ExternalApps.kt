@@ -17,6 +17,27 @@ object ExternalApps {
 
     private const val PKG_WHATSAPP = "com.whatsapp"
     private const val PKG_TELEGRAM = "org.telegram.messenger"
+
+    /*
+     * TELEGRAM — НЕ ТОЛЬКО ОФИЦИАЛЬНЫЙ (2.11.13, форум: «добавьте, пожалуйста,
+     * Telegram X, это ведь тоже официальное приложение»; «чтобы неофициальные
+     * клиенты Telegram тоже виделись»). Чат по номеру открывает ссылка t.me —
+     * её понимает любой из них, пакет важен только для вопроса «установлен ли».
+     * Telegram X, версия с сайта, Plus, Nekogram, NekoX, Forkgram, Cherrygram.
+     */
+    private val TELEGRAM_PACKAGES = listOf(
+        PKG_TELEGRAM,
+        "org.thunderdog.challegram",
+        "org.telegram.messenger.web",
+        "org.telegram.plus",
+        "tw.nekomimi.nekogram",
+        "nekox.messenger",
+        "org.forkgram.messenger",
+        "uz.unnarsx.cherrygram"
+    )
+
+    private fun anyInstalled(context: Context, packages: List<String>): Boolean =
+        packages.any { isInstalled(context, it) }
     private const val PKG_VIBER = "com.viber.voip"
 
     private fun isInstalled(context: Context, pkg: String): Boolean = runCatching {
@@ -103,10 +124,10 @@ object ExternalApps {
      * мессенджеров контакта (ContactMessengers): Telegram, WhatsApp, Viber.
      */
     fun installedMessengers(context: Context): List<com.ogneliss.dialer.settings.SwipeAction> = listOf(
-        com.ogneliss.dialer.settings.SwipeAction.TELEGRAM to PKG_TELEGRAM,
-        com.ogneliss.dialer.settings.SwipeAction.WHATSAPP to PKG_WHATSAPP,
-        com.ogneliss.dialer.settings.SwipeAction.VIBER to PKG_VIBER
-    ).filter { (_, pkg) -> isInstalled(context, pkg) }.map { it.first }
+        com.ogneliss.dialer.settings.SwipeAction.TELEGRAM to TELEGRAM_PACKAGES,
+        com.ogneliss.dialer.settings.SwipeAction.WHATSAPP to listOf(PKG_WHATSAPP),
+        com.ogneliss.dialer.settings.SwipeAction.VIBER to listOf(PKG_VIBER)
+    ).filter { (_, packages) -> anyInstalled(context, packages) }.map { it.first }
 
     /** Чат по номеру в выбранном мессенджере (без записи в книге). */
     fun messengerByNumber(context: Context, kind: com.ogneliss.dialer.settings.SwipeAction, number: String) {

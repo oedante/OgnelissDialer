@@ -182,6 +182,31 @@ fun SettingsChoiceDialog(
         )
     }
 
+    /*
+     * ШРИФТ ТЕЛЕФОНА И СВОЙ ФАЙЛ (2.11.13, DeviceFonts). «Шрифт телефона…» — шторка
+     * со шрифтами системы, каждый своим шрифтом; «Из файла…» — системное окно выбора
+     * файла (.ttf, .otf), разрешений не нужно. Под вариантом — выбранный шрифт.
+     */
+    val fontKey = settingKey == "ui_font"
+    var choosingPhoneFont by remember { mutableStateOf(false) }
+    val pickFont = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importUiFont(uri)
+        onDismiss()
+    }
+    if (choosingPhoneFont) {
+        PhoneFontSheet(
+            current = settingsSnapshot.uiFontFile.takeIf { settingsSnapshot.uiFont == com.ogneliss.dialer.settings.UiFont.PHONE },
+            onPick = { path -> vm.setPhoneFont(path); onDismiss() },
+            onDismiss = { choosingPhoneFont = false }
+        )
+        return
+    }
+    val fontFileHint = if (fontKey) when (settingsSnapshot.uiFont) {
+        com.ogneliss.dialer.settings.UiFont.PHONE -> com.ogneliss.dialer.ui.theme.DeviceFonts.nameOf(settingsSnapshot.uiFontFile)
+        com.ogneliss.dialer.settings.UiFont.FILE -> com.ogneliss.dialer.ui.theme.DeviceFonts.importedName(settingsSnapshot.uiFontFile)
+        else -> null
+    } else null
+
     ChoiceSheet(title = vm.choiceTitle(ctx, settingKey), onDismiss = onDismiss) {
         Column(
             Modifier
@@ -193,15 +218,26 @@ fun SettingsChoiceDialog(
                     SheetChoiceRow(
                         selected = value == current,
                         label = label,
-                        supporting = if (quietKey && value == QuietHours.CUSTOM.name) {
-                            quietCustomHint
-                        } else choiceHint(settingKey, value),
-                        // Шрифт — каждый вариант своим шрифтом (как в почте)
-                        labelFont = if (settingKey == "ui_font") {
-                            com.ogneliss.dialer.ui.theme.uiFontFamily(com.ogneliss.dialer.settings.UiFont.from(value))
+                        supporting = when {
+                            quietKey && value == QuietHours.CUSTOM.name -> quietCustomHint
+                            // Выбранный шрифт телефона или файл — его имя вместо пояснения
+                            fontKey && value == current && fontFileHint != null -> fontFileHint
+                            else -> choiceHint(settingKey, value)
+                        },
+                        // Шрифт — каждый вариант своим шрифтом (как в почте); шрифт телефона
+                        // и файл — выбранным, если выбран
+                        labelFont = if (fontKey) {
+                            val font = com.ogneliss.dialer.settings.UiFont.from(value)
+                            com.ogneliss.dialer.ui.theme.uiFontFamily(
+                                font, settingsSnapshot.uiFontFile.takeIf { font == settingsSnapshot.uiFont }
+                            )
                         } else null,
                         onClick = {
-                            if (quietKey && value == QuietHours.CUSTOM.name) {
+                            if (fontKey && value == com.ogneliss.dialer.settings.UiFont.PHONE.name) {
+                                choosingPhoneFont = true
+                            } else if (fontKey && value == com.ogneliss.dialer.settings.UiFont.FILE.name) {
+                                pickFont.launch(FONT_TYPES)
+                            } else if (quietKey && value == QuietHours.CUSTOM.name) {
                                 choosingQuietTime = true
                             } else if (value == SettingsCommands.CALL_BG_CUSTOM) {
                                 pickBackground.launch(
@@ -244,6 +280,65 @@ private val CALL_PREVIEW_KEYS = setOf("call_photo_style", "call_photo_size", "ca
 private fun choiceHint(key: String, value: String): String? =
     // 2.9.15: пояснения вариантов — в описании настройки (Choices)
     com.ogneliss.dialer.settings.Choices.of(key)?.hintResOf(value)?.let { stringResource(it) }
+
+/**
+ * Типы файлов шрифта для окна выбора (2.11.13). У .ttf и .otf в разных хранилищах
+ * разный тип — от font/ttf до application/octet-stream; шрифт ли это, проверяет
+ * DeviceFonts.import.
+ */
+private val FONT_TYPES = arrayOf(
+    "font/*", "font/ttf", "font/otf", "font/sfnt",
+    "application/x-font-ttf", "application/x-font-otf", "application/font-sfnt",
+    "application/vnd.ms-opentype", "application/octet-stream"
+)
+
+/**
+ * Шрифты телефона (2.11.13): каждый — своим шрифтом. Список собирается в фоне
+ * (проверка букв у каждого файла — доли секунды на сотню файлов); пока его нет —
+ * «Ищем шрифты…». Пусто (старый телефон без доступа к шрифтам) — так и сказано.
+ */
+@Composable
+private fun PhoneFontSheet(current: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val sample = stringResource(R.string.ui_font_sample)
+    val fonts by androidx.compose.runtime.produceState<List<com.ogneliss.dialer.ui.theme.DeviceFonts.Entry>?>(null, sample) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.ogneliss.dialer.ui.theme.DeviceFonts.list(sample) }.getOrDefault(emptyList())
+        }
+    }
+    ChoiceSheet(title = stringResource(R.string.ui_font_phone_title), onDismiss = onDismiss) {
+        val list = fonts
+        if (list == null || list.isEmpty()) {
+            Text(
+                stringResource(if (list == null) R.string.ui_font_phone_loading else R.string.ui_font_phone_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(
+                    horizontal = com.ogneliss.dialer.ui.theme.FlowUi.screenPadding,
+                    vertical = com.ogneliss.dialer.ui.theme.Space.l
+                )
+            )
+            return@ChoiceSheet
+        }
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false)) {
+            items(list.size, key = { list[it].path }) { index ->
+                val entry = list[index]
+                // Образец — одним файлом, без соседних начертаний: строка списка, не тема
+                val family = remember(entry.path) {
+                    com.ogneliss.dialer.ui.theme.DeviceFonts.family(entry.path, siblings = false)
+                }
+                ListSheetGroup {
+                    SheetChoiceRow(
+                        selected = entry.path == current,
+                        label = entry.name,
+                        labelFont = family,
+                        onClick = { onPick(entry.path) }
+                    )
+                    if (index < list.lastIndex) SheetDivider()
+                }
+            }
+        }
+    }
+}
 
 /** Настройки свайпа — журнал и раздел «SMS» (2.1.0). */
 internal val SWIPE_KEYS = setOf("swipe_right", "swipe_left", "sms_swipe_right", "sms_swipe_left")

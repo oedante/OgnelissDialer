@@ -130,6 +130,8 @@ object Choices {
             when (it) {
                 UiFont.SYSTEM -> R.string.ui_font_system_hint
                 UiFont.ROBOTO -> R.string.ui_font_roboto_hint
+                UiFont.PHONE -> R.string.ui_font_phone_hint
+                UiFont.FILE -> R.string.ui_font_file_hint
                 else -> null
             }
         }

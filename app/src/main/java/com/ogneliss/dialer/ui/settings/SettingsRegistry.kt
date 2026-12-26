@@ -692,6 +692,19 @@ object SettingsRegistry {
             advanced = true
         ),
         /*
+         * 2.11.13 (форум): сброс исходящего своей рукой до ответа — тоже вибрацией.
+         * Место — «После вызова» в «Вызовах»: у «Жестов» в «Расширенных» уже восемь
+         * пунктов, предел SettingsRegistryTest.
+         */
+        SettingEntry(
+            "vibrate_on_cancel", SettingsCategory.CALLS,
+            R.string.settings_vibrate_on_cancel, R.string.settings_vibrate_on_cancel_text,
+            SettingKind.Switch(SwitchSetting.VIBRATE_ON_CANCEL),
+            keywordsRes = R.string.keywords_vibrate_on_end,
+            groupRes = R.string.settings_group_after_call,
+            advanced = true
+        ),
+        /*
          * Автодозвон (1.8.0, автор: «Автодозвон»): «занято» — набрать снова.
          * Два пункта: режим и темп. Темп — готовыми сочетаниями, разбор
          * в RedialPace; правила — в call/RedialPolicy.kt.
@@ -1239,6 +1252,18 @@ object SettingsRegistry {
             R.string.settings_spam_sim2, R.string.settings_spam_sim2_text,
             SettingKind.Action("spam_sim2"),
             keywordsRes = R.string.keywords_spam_sim2,
+            groupRes = R.string.settings_group_block_rules
+        ),
+        /*
+         * Заблокированные — в журнале или нет (2.11.13, форум: «добавить пункт, чтобы
+         * блокированные звонки не отображались в журнале»). Прячется строка, все
+         * вызовы которой заблокированы; в системном журнале они остаются.
+         */
+        SettingEntry(
+            "call_log_blocked", SettingsCategory.SPAM,
+            R.string.settings_call_log_blocked, R.string.settings_call_log_blocked_text,
+            SettingKind.Switch(SwitchSetting.CALL_LOG_BLOCKED),
+            keywordsRes = R.string.keywords_call_log_blocked,
             groupRes = R.string.settings_group_block_rules
         ),
         /*

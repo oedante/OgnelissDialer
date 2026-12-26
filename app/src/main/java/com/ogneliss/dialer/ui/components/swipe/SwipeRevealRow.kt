@@ -1072,7 +1072,9 @@ private const val MAX_SWIPE_TANGENT = 0.36f
 private fun actionColor(action: RevealAction): androidx.compose.ui.graphics.Color {
     val base = availableColor(action.color)
     if (base != action.color) return base
-    return action.simBadge?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it - 1) } ?: base
+    action.simBadge?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it - 1) }?.let { return it }
+    // Без отметки карты: при одной SIM — её цветом (2.11.13, CallAvailability.callTint)
+    return if (action.simBadge == null) com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(base) else base
 }
 
 @Composable

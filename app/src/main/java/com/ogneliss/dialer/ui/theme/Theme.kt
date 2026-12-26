@@ -483,7 +483,7 @@ fun OgnelissDialerTheme(
     SideEffect { CornerScale.factor = cornerFactor }
     MaterialTheme(
         colorScheme = scheme,
-        typography = remember(look.font) { typographyFor(look.font) },
+        typography = remember(look.font, look.fontFile) { typographyFor(look.font, look.fontFile) },
         shapes = remember(cornerFactor) { shapesFor(cornerFactor) }
     ) {
         /*

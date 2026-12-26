@@ -385,10 +385,22 @@ fun MainDialerScreen(
     }
 
 
-    val baseList = when {
+    val shownList = when {
         state.query.isNotEmpty() -> state.filteredLog
         activeFilter.isActive -> filteredByChips
         else -> state.callLog
+    }
+    /*
+     * «Заблокированные в журнале» выключены (2.11.13, форум): строки, все вызовы
+     * которых заблокированы, не показываются. Смешанная строка (контакт, чей
+     * вызов однажды был заблокирован) остаётся: в ней есть и настоящие звонки.
+     */
+    val showBlocked = settings[SwitchSetting.CALL_LOG_BLOCKED]
+    val baseList = remember(shownList, showBlocked) {
+        if (showBlocked) shownList
+        else shownList.filterNot { g ->
+            g.entries.isNotEmpty() && g.entries.all { it.type == com.ogneliss.dialer.data.CallType.BLOCKED }
+        }
     }
     /*
      * Записи, удалённые с «Отменить» (1.5.7), пропадают сразу, а из журнала
@@ -1131,11 +1143,22 @@ fun MainDialerScreen(
                 }
 
                 val selectableKeys = remember(list) { list.mapTo(HashSet()) { it.key } }
+                // Щипок (2.11.13, как в Mail): свести — «Ждут ответа», развести — весь журнал
+                val pinchFilter = com.ogneliss.dialer.ui.components.rememberPinchFilter(
+                    onPinchIn = {
+                        val awaiting = JournalFolder.AWAITING.filter()
+                        (vm.filter.value != awaiting).also { if (it) vm.setFilter(awaiting) }
+                    },
+                    onPinchOut = {
+                        vm.filter.value.isActive.also { if (it) vm.setFilter(com.ogneliss.dialer.data.CallLogFilter()) }
+                    }
+                )
                 LazyColumn(
                     state = listState,
                     // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
                     // Снизу тени нет: там остров, и лента видна сквозь него
                     modifier = Modifier.padding(padding).fillMaxSize().scrollEdgeFade(listState, bottomEdge = false)
+                        .then(pinchFilter)
                         // Выбор протягиванием по кружкам (2.1.3, DragSelect): ключи строк —
                         // с приставками закреплённых и найденных
                         .dragSelect(selection, listState) { key ->

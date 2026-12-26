@@ -63,6 +63,8 @@ data class SettingsState(
     val cornerSize: com.ogneliss.dialer.settings.CornerSize = com.ogneliss.dialer.settings.CornerSize.MEDIUM,
     val listDensity: com.ogneliss.dialer.settings.ListDensity = com.ogneliss.dialer.settings.ListDensity.NORMAL,
     val uiFont: com.ogneliss.dialer.settings.UiFont = com.ogneliss.dialer.settings.UiFont.SYSTEM,
+    /** Файл шрифта телефона или свой (2.11.13); подпись под вариантом в шторке. */
+    val uiFontFile: String? = null,
     /** Фото звонящего: на весь экран, круг или квадрат (1.5.5). */
     val callPhotoStyle: CallPhotoStyle = CallPhotoStyle.CIRCLE,
     /** Облик живого фона вызова (2.9.5): тоны темы или «Пламя». */

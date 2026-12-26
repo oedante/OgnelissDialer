@@ -13,6 +13,7 @@ import com.ogneliss.dialer.util.LocaleManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -220,6 +221,17 @@ class SettingsCommands @Inject constructor(
         }
     }
 
+    /** Шрифт телефона (2.11.13, DeviceFonts.list): вариант и путь разом. */
+    suspend fun setPhoneFont(path: String) = prefs.setUiFontFile(UiFont.PHONE, path)
+
+    /** Свой файл шрифта (2.11.13): копия в папке приложения; не шрифт — ничего не меняется. */
+    suspend fun importUiFont(uri: android.net.Uri) {
+        val path = withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.ogneliss.dialer.ui.theme.DeviceFonts.import(appContext, uri)
+        } ?: return
+        prefs.setUiFontFile(UiFont.FILE, path)
+    }
+
     suspend fun setSimLabel(slotIndex: Int, label: String) =
         prefs.setSimLabel(slotIndex, label.trim())
 
@@ -381,6 +393,8 @@ class SettingsCommands @Inject constructor(
             UiFont.ROBOTO -> R.string.ui_font_roboto
             UiFont.SERIF -> R.string.ui_font_serif
             UiFont.CONDENSED -> R.string.ui_font_condensed
+            UiFont.PHONE -> R.string.ui_font_phone
+            UiFont.FILE -> R.string.ui_font_file
         }
 
         /**

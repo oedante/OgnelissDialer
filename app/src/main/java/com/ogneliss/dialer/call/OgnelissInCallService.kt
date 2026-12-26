@@ -114,6 +114,8 @@ class OgnelissInCallService : InCallService() {
     @Volatile private var vibrateOnConnect = true
     /** «Вибрация при завершении вызова» (2.10.5, SwitchSetting.VIBRATE_ON_END) — копия, как у автодозвона. */
     @Volatile private var vibrateOnEnd = true
+    /** «Вибрация при сбросе до ответа» (2.11.13, SwitchSetting.VIBRATE_ON_CANCEL). */
+    @Volatile private var vibrateOnCancel = true
     /** Когда была последняя вибрация конца — см. [END_VIBRATION_GAP_MS]. */
     private var lastEndVibrationAt = 0L
 
@@ -135,6 +137,7 @@ class OgnelissInCallService : InCallService() {
         serviceScope.launch { prefs.flow(SwitchSetting.CALLBACK_SUGGESTION).collect { callbackSuggestionOn = it } }
         serviceScope.launch { prefs.flow(SwitchSetting.VIBRATE_ON_CONNECT).collect { vibrateOnConnect = it } }
         serviceScope.launch { prefs.flow(SwitchSetting.VIBRATE_ON_END).collect { vibrateOnEnd = it } }
+        serviceScope.launch { prefs.flow(SwitchSetting.VIBRATE_ON_CANCEL).collect { vibrateOnCancel = it } }
         // 2.9.15: тип номера в уведомлении о входящем — копия для CallNotifications
         serviceScope.launch {
             prefs.flow(SwitchSetting.CALL_NOTIFICATION_NUMBER_TYPE).collect { CallerCard.showNumberType = it }
@@ -624,9 +627,18 @@ class OgnelissInCallService : InCallService() {
      * и пропущенный входящий, недозвон — не «конец разговора». Вызывается
      * из sumUp, пока передний сервис ещё жив: фоновому процессу система
      * вибрировать не даёт.
+     *
+     * 2.11.13 (форум): и у исходящего, сброшенного своей рукой до ответа
+     * (DisconnectCause.LOCAL, у части прошивок — CANCELED), — своей настройкой VIBRATE_ON_CANCEL. Так
+     * палец чувствует, что вызов действительно снят, а не завис в наборе.
+     * Сброс собеседником, «занято», недозвон — не наш жест, вибрации нет.
      */
-    private fun vibrateEnded(details: Call.Details?) {
-        if (!vibrateOnEnd || (details?.connectTimeMillis ?: 0L) <= 0L) return
+    private fun vibrateEnded(details: Call.Details?, wasOutgoing: Boolean, cause: Int) {
+        val connected = (details?.connectTimeMillis ?: 0L) > 0L
+        val cancelled = !connected && wasOutgoing &&
+            (cause == RedialPolicy.CAUSE_LOCAL || cause == RedialPolicy.CAUSE_CANCELED)
+        val wanted = if (connected) vibrateOnEnd else cancelled && vibrateOnCancel
+        if (!wanted) return
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - lastEndVibrationAt < END_VIBRATION_GAP_MS) return
         lastEndVibrationAt = now
@@ -720,7 +732,7 @@ class OgnelissInCallService : InCallService() {
         // Конференция (2.4.3): итоги разговора, «Перезвонить?» и автодозвон —
         // у её участников, у неё самой номера нет
         val conference = CallManager.isConference(call)
-        vibrateEnded(details)
+        vibrateEnded(details, wasOutgoing && !conference, cause)
         val wasRejected = !conference && details != null &&
             !wasOutgoing &&
             details.connectTimeMillis <= 0 &&

@@ -320,7 +320,15 @@
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>
     <string name="ui_font_condensed">Roboto Condensed</string>
-    <string name="ui_font_system_hint">The phone’s font, as before</string>
+    <string name="ui_font_phone">Other phone font…</string>
+    <string name="ui_font_file">From file…</string>
+    <string name="ui_font_phone_hint">Fonts installed on the phone</string>
+    <string name="ui_font_file_hint">Your own .ttf or .otf file</string>
+    <string name="ui_font_phone_title">Fonts on the phone</string>
+    <string name="ui_font_phone_loading">Looking for fonts…</string>
+    <string name="ui_font_phone_empty">No suitable fonts found on this phone. You can choose a font file instead.</string>
+    <string name="ui_font_sample">Aa Gg</string>
+    <string name="ui_font_system_hint">The font set in the phone’s settings, as before</string>
     <string name="ui_font_roboto_hint">Built into the app: looks the same on every phone, as in Ogneliss Mail</string>
     <string name="color_theme_section">Theme</string>
     <string name="accent_title">Accent</string>
@@ -756,7 +764,7 @@
     <string name="faq_q_transfer">How do I move notes and lists to a new phone?</string>
     <string name="faq_a_transfer">Usually they move by themselves: if you copy data from your old phone while setting up the new one (by cable or Wi‑Fi), your notes, tags, block and allow lists, reminders, drafts and settings come along. Scheduled SMS don’t move — the old phone will send them. The app saves nothing to the cloud, so without such a copy use a file: %1$s, and on the new phone %2$s — the data is added to what is already there. The call log and contacts are moved by Android and your account.</string>
     <string name="faq_q_switch">How do I switch sections and set up the bottom bar?</string>
-    <string name="faq_a_switch">With the buttons on the bottom bar: Call log, SMS, Contacts — and Notes and Reminders if you put them on the bar. Which sections are on the bar, in what order and where it is (at the bottom or as a column on the right): %1$s. All sections are also in the Menu; switch off what you don\'t need with the icon next to “Tools”. You can also swipe along the bar: left for the next section, right for the previous one. SMS and Contacts can also have their own icons in the app list: %2$s. The app icon then opens the call log.</string>
+    <string name="faq_a_switch">With the buttons on the bottom bar: Call log, SMS, Contacts — and Notes and Reminders if you put them on the bar. Which sections are on the bar, in what order: %1$s. All sections are also in the Menu; switch off what you don\'t need with the icon next to “Tools”. You can also swipe along the bar: left for the next section, right for the previous one. SMS and Contacts can also have their own icons in the app list: %2$s. The app icon then opens the call log. Pinch two fingers together over the call log to keep only missed calls you haven\'t returned (over SMS — unread messages); spread them to see everything again.</string>
     <string name="faq_q_search">How do I find a contact by name?</string>
     <string name="faq_a_search">With the “Search” button on the bottom bar. In the call log it searches names, numbers and notes; in contacts, names. The dial pad searches with digits too — by number and by T9, in Cyrillic and Latin at once.</string>
     <string name="faq_q_undo">I deleted a call log entry by mistake. Can I get it back?</string>
@@ -1153,6 +1161,8 @@
     <string name="settings_vibrate_on_connect_text">A short vibration when the person you call picks up</string>
     <string name="settings_vibrate_on_end">Vibrate when call ends</string>
     <string name="settings_vibrate_on_end_text">A vibration when a conversation is over</string>
+    <string name="settings_vibrate_on_cancel">Vibrate when you cancel a call</string>
+    <string name="settings_vibrate_on_cancel_text">A vibration when you end an outgoing call before it is answered</string>
     <string name="keywords_vibrate_on_end">vibration, vibrate, call end, hang up, finished, feedback</string>
     <string name="call_photo_width">Full width</string>
     <string name="settings_section_icons">SMS and Contacts shortcuts</string>
@@ -1338,6 +1348,9 @@
     <string name="settings_call_log_number">Number in the row</string>
     <string name="settings_call_log_number_text">For contacts, the number they called from</string>
     <string name="keywords_call_log_number">call log, number, phone number, show number, which number</string>
+    <string name="settings_call_log_blocked">Blocked calls in the call log</string>
+    <string name="settings_call_log_blocked_text">Turn off to hide numbers whose calls were all blocked</string>
+    <string name="keywords_call_log_blocked">call log, blocked, hide, spam, rejected</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Name size in lists</string>
     <string name="settings_list_name_scale_text">Names in the call log, contacts and SMS; the rest follows Font size</string>

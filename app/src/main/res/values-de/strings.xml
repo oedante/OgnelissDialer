@@ -302,7 +302,15 @@
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>
     <string name="ui_font_condensed">Roboto Condensed</string>
-    <string name="ui_font_system_hint">Schrift des Telefons, wie bisher</string>
+    <string name="ui_font_phone">Andere Schrift des Telefons…</string>
+    <string name="ui_font_file">Aus Datei…</string>
+    <string name="ui_font_phone_hint">Auf dem Telefon installierte Schriften</string>
+    <string name="ui_font_file_hint">Eigene .ttf- oder .otf-Datei</string>
+    <string name="ui_font_phone_title">Schriften des Telefons</string>
+    <string name="ui_font_phone_loading">Schriften werden gesucht…</string>
+    <string name="ui_font_phone_empty">Auf diesem Telefon wurden keine passenden Schriften gefunden. Sie können stattdessen eine Schriftdatei wählen.</string>
+    <string name="ui_font_sample">Aa Ää ß</string>
+    <string name="ui_font_system_hint">Schrift aus den Telefoneinstellungen, wie bisher</string>
     <string name="ui_font_roboto_hint">In der App enthalten: auf jedem Telefon gleich, wie in Ogneliss Mail</string>
     <string name="color_theme_section">Schema</string>
     <string name="accent_title">Akzent</string>
@@ -726,7 +734,7 @@
     <string name="faq_q_transfer">Wie übertrage ich Notizen und Listen auf ein neues Telefon?</string>
     <string name="faq_a_transfer">Meist ziehen sie von selbst um: Wenn Sie beim Einrichten des neuen Telefons die Daten des alten kopieren (per Kabel oder WLAN), kommen Notizen, Markierungen, Sperr- und Freigabelisten, Erinnerungen, Entwürfe und Einstellungen mit. Geplante SMS ziehen nicht um — sie sendet das alte Telefon. In der Cloud speichert die App nichts; ohne eine solche Kopie also per Datei: %1$s, auf dem neuen Telefon %2$s — die Daten kommen zu den vorhandenen hinzu. Anrufliste und Kontakte übertragen Android und Ihr Konto.</string>
     <string name="faq_q_switch">Wie wechsle ich zwischen Bereichen und richte die untere Leiste ein?</string>
-    <string name="faq_a_switch">Mit den Schaltflächen der unteren Leiste: Anrufliste, SMS, Kontakte – und Notizen und Erinnerungen, wenn Sie sie in die Leiste stellen. Welche Bereiche in der Leiste stehen, in welcher Reihenfolge und wo sie ist (unten oder als Spalte rechts): %1$s. Im Menü sind alle Bereiche; Unnötiges schalten Sie über das Symbol bei „Werkzeuge“ aus. Sie können auch über die Leiste wischen: nach links zum nächsten Bereich, nach rechts zum vorherigen. Für SMS und Kontakte lassen sich eigene Symbole in der App-Liste einschalten: %2$s. Das App-Symbol öffnet dann die Anrufliste.</string>
+    <string name="faq_a_switch">Mit den Schaltflächen der unteren Leiste: Anrufliste, SMS, Kontakte – und Notizen und Erinnerungen, wenn Sie sie in die Leiste stellen. Welche Bereiche in der Leiste stehen, in welcher Reihenfolge: %1$s. Im Menü sind alle Bereiche; Unnötiges schalten Sie über das Symbol bei „Werkzeuge“ aus. Sie können auch über die Leiste wischen: nach links zum nächsten Bereich, nach rechts zum vorherigen. Für SMS und Kontakte lassen sich eigene Symbole in der App-Liste einschalten: %2$s. Das App-Symbol öffnet dann die Anrufliste. Zwei Finger über der Anrufliste zusammenziehen – es bleiben verpasste Anrufe ohne Rückruf (über SMS – ungelesene); auseinanderziehen – wieder alles.</string>
     <string name="faq_q_search">Wie finde ich einen Kontakt nach Namen?</string>
     <string name="faq_a_search">Mit der Taste „Suche“ auf der unteren Leiste. In der Anrufliste sucht sie nach Name, Nummer und Notiz, in den Kontakten nach Namen. Auch das Wähltastenfeld sucht — per Ziffern nach Nummer und per T9, kyrillisch und lateinisch zugleich.</string>
     <string name="faq_q_undo">Ich habe einen Eintrag versehentlich gelöscht. Lässt er sich zurückholen?</string>
@@ -1123,6 +1131,8 @@
     <string name="settings_vibrate_on_connect_text">Kurze Vibration, wenn der Angerufene abnimmt</string>
     <string name="settings_vibrate_on_end">Vibrieren bei Gesprächsende</string>
     <string name="settings_vibrate_on_end_text">Vibration, wenn ein Gespräch beendet ist</string>
+    <string name="settings_vibrate_on_cancel">Vibrieren beim Abbrechen vor der Annahme</string>
+    <string name="settings_vibrate_on_cancel_text">Vibration, wenn Sie einen ausgehenden Anruf vor der Annahme beenden</string>
     <string name="keywords_vibrate_on_end">vibration, vibrieren, gesprächsende, auflegen, beendet, rückmeldung</string>
     <string name="call_photo_width">Volle Breite</string>
     <string name="settings_section_icons">Verknüpfungen für SMS und Kontakte</string>
@@ -1308,6 +1318,9 @@
     <string name="settings_call_log_number">Nummer in der Zeile</string>
     <string name="settings_call_log_number_text">Bei Kontakten die Nummer, von der angerufen wurde</string>
     <string name="keywords_call_log_number">Anrufliste, Nummer, Telefonnummer, Nummer anzeigen, welche Nummer</string>
+    <string name="settings_call_log_blocked">Blockierte Anrufe in der Anrufliste</string>
+    <string name="settings_call_log_blocked_text">Ausschalten, um Nummern auszublenden, deren Anrufe alle blockiert wurden</string>
+    <string name="keywords_call_log_blocked">Anrufliste, blockiert, ausblenden, Spam</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Namensgröße in Listen</string>
     <string name="settings_list_name_scale_text">Nur Namen in Anrufliste, Kontakten und SMS – der Rest folgt der Schriftgröße</string>

@@ -290,7 +290,15 @@
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>
     <string name="ui_font_condensed">Roboto Condensed</string>
-    <string name="ui_font_system_hint">Шрифт телефона, как раньше</string>
+    <string name="ui_font_phone">Другой шрифт телефона…</string>
+    <string name="ui_font_file">Из файла…</string>
+    <string name="ui_font_phone_hint">Шрифты, установленные на телефоне</string>
+    <string name="ui_font_file_hint">Свой файл .ttf или .otf</string>
+    <string name="ui_font_phone_title">Шрифты телефона</string>
+    <string name="ui_font_phone_loading">Ищем шрифты…</string>
+    <string name="ui_font_phone_empty">На этом телефоне подходящих шрифтов не нашлось. Можно выбрать файл шрифта.</string>
+    <string name="ui_font_sample">Аа Жж Aa</string>
+    <string name="ui_font_system_hint">Шрифт из настроек телефона, как раньше</string>
     <string name="ui_font_roboto_hint">Встроен в приложение: одинаков на любом телефоне, как в Ogneliss Mail</string>
     <string name="color_theme_section">Тема</string>
     <string name="accent_title">Акцент</string>
@@ -735,7 +743,7 @@
     <string name="faq_q_transfer">Как перенести заметки и списки на новый телефон?</string>
     <string name="faq_a_transfer">Обычно они переедут сами: если при настройке нового телефона скопировать данные со старого (по кабелю или Wi‑Fi), с ним переедут заметки, метки, чёрный и белый списки, напоминания, черновики и настройки. Отложенные SMS не переезжают — их отправит старый телефон. В облако приложение ничего не сохраняет, поэтому без такого копирования — файлом: %1$s, а на новом телефоне — %2$s; данные добавятся к тем, что уже есть. Журнал вызовов и контакты переносят Android и ваш аккаунт.</string>
     <string name="faq_q_switch">Как переходить между разделами и настроить нижнюю панель?</string>
-    <string name="faq_a_switch">Кнопками нижней панели: «Журнал», «SMS», «Контакты» — и «Заметки» с «Напоминаниями», если поставить их на панель. Какие разделы на панели, в каком порядке и где она (внизу или колонкой справа) — %1$s. В «Меню» есть все разделы; лишнее выключается значком у «Инструментов». Можно и провести пальцем по панели: влево — к следующему разделу, вправо — к предыдущему. Для «SMS» и «Контактов» можно включить отдельные значки в списке приложений: %2$s. Значок приложения тогда открывает журнал.</string>
+    <string name="faq_a_switch">Кнопками нижней панели: «Журнал», «SMS», «Контакты» — и «Заметки» с «Напоминаниями», если поставить их на панель. Какие разделы на панели, в каком порядке — %1$s. В «Меню» есть все разделы; лишнее выключается значком у «Инструментов». Можно и провести пальцем по панели: влево — к следующему разделу, вправо — к предыдущему. Для «SMS» и «Контактов» можно включить отдельные значки в списке приложений: %2$s. Значок приложения тогда открывает журнал. Сведите два пальца над журналом — останутся пропущенные, на которые не перезвонили (над SMS — непрочитанные); разведите — снова всё.</string>
     <string name="faq_q_search">Как найти контакт по имени?</string>
     <string name="faq_a_search">Кнопкой «Поиск» на нижней панели. В журнале она ищет по имени, номеру и заметке, в контактах — по имени; «е» и «ё» не различаются. Цифрами ищет и клавиатура набора — по номеру и по T9, кириллицей и латиницей сразу.</string>
     <string name="faq_q_undo">Запись из журнала удалена по ошибке. Можно вернуть?</string>
@@ -1132,6 +1140,8 @@
     <string name="settings_vibrate_on_connect_text">Короткая вибрация, когда собеседник снял трубку</string>
     <string name="settings_vibrate_on_end">Вибрация при завершении</string>
     <string name="settings_vibrate_on_end_text">Вибрация, когда разговор закончился</string>
+    <string name="settings_vibrate_on_cancel">Вибрация при сбросе до ответа</string>
+    <string name="settings_vibrate_on_cancel_text">Вибрация, когда вы сами сбросили исходящий, не дождавшись ответа</string>
     <string name="keywords_vibrate_on_end">вибрация, завершение, конец вызова, положил трубку, сброс, отклик</string>
     <string name="call_photo_width">По ширине экрана</string>
     <string name="settings_section_icons">Ярлыки «SMS» и «Контакты»</string>
@@ -1319,6 +1329,9 @@
     <string name="settings_call_log_number">Номер в строке</string>
     <string name="settings_call_log_number_text">У контактов — номер, с которого звонили</string>
     <string name="keywords_call_log_number">журнал, номер, номер телефона, показывать номер, с какого номера</string>
+    <string name="settings_call_log_blocked">Заблокированные в журнале</string>
+    <string name="settings_call_log_blocked_text">Выключите, чтобы номера, все вызовы которых заблокированы, не показывались в журнале</string>
+    <string name="keywords_call_log_blocked">журнал, заблокированные, скрыть, спам, блокировка</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Размер имён в списках</string>
     <string name="settings_list_name_scale_text">Только имена в журнале, контактах и SMS, остальной текст не меняется</string>

@@ -300,7 +300,15 @@
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>
     <string name="ui_font_condensed">Roboto Condensed</string>
-    <string name="ui_font_system_hint">La police du téléphone, comme avant</string>
+    <string name="ui_font_phone">Autre police du téléphone…</string>
+    <string name="ui_font_file">Depuis un fichier…</string>
+    <string name="ui_font_phone_hint">Polices installées sur le téléphone</string>
+    <string name="ui_font_file_hint">Votre fichier .ttf ou .otf</string>
+    <string name="ui_font_phone_title">Polices du téléphone</string>
+    <string name="ui_font_phone_loading">Recherche des polices…</string>
+    <string name="ui_font_phone_empty">Aucune police adaptée sur ce téléphone. Vous pouvez choisir un fichier de police.</string>
+    <string name="ui_font_sample">Aa Éé Çç</string>
+    <string name="ui_font_system_hint">La police des réglages du téléphone, comme avant</string>
     <string name="ui_font_roboto_hint">Intégrée à l’application : identique sur tous les téléphones, comme dans Ogneliss Mail</string>
     <string name="color_theme_section">Thème</string>
     <string name="accent_title">Accent</string>
@@ -725,7 +733,7 @@
     <string name="faq_q_transfer">Comment transférer les notes et les listes sur un nouveau téléphone ?</string>
     <string name="faq_a_transfer">En général, elles suivent d’elles-mêmes : si vous copiez les données de l’ancien téléphone en configurant le nouveau (par câble ou Wi‑Fi), notes, étiquettes, listes de blocage et d’exceptions, rappels, brouillons et réglages sont transférés. Les SMS programmés ne le sont pas — l’ancien téléphone les enverra. L’application n’enregistre rien dans le cloud ; sans cette copie, passez donc par un fichier : %1$s, puis sur le nouveau téléphone %2$s — les données s’ajoutent à celles déjà présentes. Le journal d’appels et les contacts sont transférés par Android et votre compte.</string>
     <string name="faq_q_switch">Comment passer d’une section à l’autre et régler la barre du bas ?</string>
-    <string name="faq_a_switch">Avec les boutons de la barre du bas : Journal, SMS, Contacts – et Notes et Rappels si vous les placez dans la barre. Quelles sections sont dans la barre, dans quel ordre et où elle se trouve (en bas ou en colonne à droite) : %1$s. Toutes les sections sont aussi dans le menu ; masquez l’inutile avec l’icône près de « Outils ». Vous pouvez aussi glisser le long de la barre : à gauche vers la section suivante, à droite vers la précédente. SMS et Contacts peuvent avoir leurs propres icônes dans la liste des applications : %2$s. L’icône de l’application ouvre alors le journal.</string>
+    <string name="faq_a_switch">Avec les boutons de la barre du bas : Journal, SMS, Contacts – et Notes et Rappels si vous les placez dans la barre. Quelles sections sont dans la barre, dans quel ordre : %1$s. Toutes les sections sont aussi dans le menu ; masquez l’inutile avec l’icône près de « Outils ». Vous pouvez aussi glisser le long de la barre : à gauche vers la section suivante, à droite vers la précédente. SMS et Contacts peuvent avoir leurs propres icônes dans la liste des applications : %2$s. L’icône de l’application ouvre alors le journal. Pincez deux doigts sur le journal : il ne reste que les appels manqués sans rappel (sur les SMS, les non lus) ; écartez-les pour tout revoir.</string>
     <string name="faq_q_search">Comment trouver un contact par son nom ?</string>
     <string name="faq_a_search">Avec le bouton « Recherche » de la barre du bas. Dans le journal, il cherche par nom, numéro et note ; dans les contacts, par nom. Le clavier cherche aussi avec des chiffres — par numéro et en T9, en cyrillique et en latin à la fois.</string>
     <string name="faq_q_undo">J’ai supprimé une entrée du journal par erreur. Peut-on la récupérer ?</string>
@@ -1122,6 +1130,8 @@
     <string name="settings_vibrate_on_connect_text">Brève vibration quand votre correspondant décroche</string>
     <string name="settings_vibrate_on_end">Vibrer en fin d’appel</string>
     <string name="settings_vibrate_on_end_text">Une vibration quand la conversation est terminée</string>
+    <string name="settings_vibrate_on_cancel">Vibrer à l’annulation avant réponse</string>
+    <string name="settings_vibrate_on_cancel_text">Une vibration quand vous raccrochez un appel sortant avant la réponse</string>
     <string name="keywords_vibrate_on_end">vibration, vibrer, fin d’appel, raccrocher, terminé, retour</string>
     <string name="call_photo_width">Pleine largeur</string>
     <string name="settings_section_icons">Raccourcis SMS et Contacts</string>
@@ -1308,6 +1318,9 @@
     <string name="settings_call_log_number">Numéro dans la ligne</string>
     <string name="settings_call_log_number_text">Pour les contacts, le numéro de l’appel</string>
     <string name="keywords_call_log_number">journal, numéro, numéro de téléphone, afficher le numéro, quel numéro</string>
+    <string name="settings_call_log_blocked">Appels bloqués dans le journal</string>
+    <string name="settings_call_log_blocked_text">Désactivez pour masquer les numéros dont tous les appels ont été bloqués</string>
+    <string name="keywords_call_log_blocked">journal, bloqués, masquer, spam, blocage</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
     <string name="settings_list_name_scale">Taille des noms dans les listes</string>
     <string name="settings_list_name_scale_text">Seulement les noms du journal, des contacts et des SMS</string>

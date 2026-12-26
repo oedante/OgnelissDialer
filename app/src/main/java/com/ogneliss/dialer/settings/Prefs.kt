@@ -310,6 +310,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     val cornerSize: Flow<CornerSize> = data.map { CornerSize.from(it[PrefsKeys.CORNER_SIZE]) }
     val listDensity: Flow<ListDensity> = data.map { ListDensity.from(it[PrefsKeys.LIST_DENSITY]) }
     val uiFont: Flow<UiFont> = data.map { UiFont.from(it[PrefsKeys.UI_FONT]) }
+    /** Файл шрифта (2.11.13, UiFont.PHONE и FILE); null — не выбирали. */
+    val uiFontFile: Flow<String?> = data.map { it[PrefsKeys.UI_FONT_FILE] }
 
     /** Тема целиком (1.9.0): одно чтение хранилища на все четыре значения. */
     val themeLook: Flow<ThemeLook> = data.map {
@@ -317,7 +319,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             preset = ThemePreset.from(it[PrefsKeys.THEME_PRESET]),
             accent = it[PrefsKeys.ACCENT_COLOR],
             corners = CornerSize.from(it[PrefsKeys.CORNER_SIZE]),
-            font = UiFont.from(it[PrefsKeys.UI_FONT])
+            font = UiFont.from(it[PrefsKeys.UI_FONT]),
+            fontFile = it[PrefsKeys.UI_FONT_FILE]
         )
     }.distinctUntilChanged()
     /** По умолчанию false: динамический цвет системы перекрасил бы бренд. */
@@ -724,6 +727,12 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     suspend fun setCornerSize(v: CornerSize) = edit("corner_size", v.name) { it[PrefsKeys.CORNER_SIZE] = v.name }
     suspend fun setListDensity(v: ListDensity) = edit("list_density", v.name) { it[PrefsKeys.LIST_DENSITY] = v.name }
     suspend fun setUiFont(v: UiFont) = edit("ui_font", v.name) { it[PrefsKeys.UI_FONT] = v.name }
+
+    /** Шрифт телефона или свой файл (2.11.13): вариант и путь — одной записью. */
+    suspend fun setUiFontFile(v: UiFont, path: String) = edit("ui_font_file", v.name) {
+        it[PrefsKeys.UI_FONT] = v.name
+        it[PrefsKeys.UI_FONT_FILE] = path
+    }
     suspend fun setCallBgIncoming(mark: Long) =
         edit("call_bg_incoming", mark) { it[PrefsKeys.CALL_BG_INCOMING] = mark }
     suspend fun setCallBgOutgoing(mark: Long) =

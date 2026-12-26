@@ -47,6 +47,8 @@ internal object PrefsKeys {
     val CORNER_SIZE = stringPreferencesKey("corner_size")
     val LIST_DENSITY = stringPreferencesKey("list_density")
     val UI_FONT = stringPreferencesKey("ui_font")
+    /** Файл шрифта телефона или свой (2.11.13, UiFont.PHONE и FILE). */
+    val UI_FONT_FILE = stringPreferencesKey("ui_font_file")
     val LANGUAGE = stringPreferencesKey("language")
     val CARRIER_INFO = stringPreferencesKey("carrier_info")
     val JOURNAL_STYLE = stringPreferencesKey("journal_style")
