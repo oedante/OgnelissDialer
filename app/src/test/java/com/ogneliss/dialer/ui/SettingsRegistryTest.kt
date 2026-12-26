@@ -243,4 +243,27 @@ class SettingsRegistryTest {
         val unknown = SettingsRegistry.OPENS_SCREEN - actions
         assertTrue("Нет таких действий в реестре: $unknown", unknown.isEmpty())
     }
+
+    @Test
+    fun `одна карта — без настроек выбора карты, пока их не меняли`() {
+        // 2.11.14
+        val sim = SettingsRegistry.byCategory(SettingsCategory.SIM) + SettingsRegistry.byCategory(SettingsCategory.SPAM)
+        val state = com.ogneliss.dialer.ui.SettingsState()
+        fun ids(count: Int?, rules: Boolean = false) =
+            sim.filter { SettingsRegistry.visibleFor(it, state, count, rules) }.map { it.id }.toSet()
+        val two = setOf("outgoing_sim", "sim_rules")
+        assertTrue(ids(1).none { it in two })
+        assertTrue(ids(2).containsAll(two))
+        // Карт не видно (нет разрешения) — показываем всё
+        assertTrue(ids(0).containsAll(two))
+        // Правила есть, а вторую карту вынули — их видно
+        assertTrue("sim_rules" in ids(1, rules = true))
+    }
+
+    @Test
+    fun `цвета системы — только с Android 12`() {
+        val look = SettingsRegistry.entries
+        assertTrue(SettingsRegistry.shown(look, true, sdk = 30).none { it.id == "dynamic_color" })
+        assertTrue(SettingsRegistry.shown(look, true, sdk = 31).any { it.id == "dynamic_color" })
+    }
 }

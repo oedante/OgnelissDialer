@@ -1,5 +1,15 @@
 package com.ogneliss.dialer.ui.settings
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.ogneliss.dialer.util.AppPermissions
+import com.ogneliss.dialer.sms.SmsFolders
+import com.ogneliss.dialer.log.Logger
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import com.ogneliss.dialer.sms.smsPinKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +44,49 @@ internal fun settingValue(entryId: String, vm: DialerViewModel, state: SettingsS
         number.takeIf { it.isNotBlank() }?.let { n -> nameOf(vm, n) }
     }
 
-    "sim_labels" -> state.simLabels.toSortedMap().values.filter { it.isNotBlank() }.joined()
+    // Со слотом (2.11.14): «SIM 2: Работа» — одно «Работа» не говорило, у какой карты имя
+    "sim_labels" -> state.simLabels.toSortedMap().filterValues { it.isNotBlank() }
+        .map { (slot, label) -> stringResource(R.string.settings_sim_label_value, slot + 1, label) }
+        .joined()
+
+    "sim_rules" -> {
+        val rules by vm.simRules.collectAsStateWithLifecycle()
+        if (rules.isEmpty()) null else stringResource(R.string.settings_sim_rules_value, rules.size)
+    }
+
+    "external_lookup" -> {
+        val enabled by vm.enabledLookupProviders.collectAsStateWithLifecycle()
+        if (enabled.isEmpty()) null else stringResource(R.string.settings_enabled_value, enabled.size)
+    }
+
+    "sms_folders" -> {
+        val raw by vm.prefs.smsFolders.collectAsStateWithLifecycle(null)
+        val hidden = SmsFolders.parse(raw).count { !it.second }
+        if (hidden == 0) null else stringResource(R.string.settings_hidden_value, hidden)
+    }
+
+    // Что не выдано: перечитывается при возвращении из системного окна
+    "permissions" -> {
+        val context = LocalContext.current
+        val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+        val missing = remember(lifecycle) { AppPermissions.missing(context).size }
+        if (missing == 0) stringResource(R.string.settings_all_granted)
+        else stringResource(R.string.settings_missing_value, missing)
+    }
+
+    // Размер журнала: после «Очистить» видно, что он пуст, — отдельного сообщения нет
+    "log_clear" -> {
+        val context = LocalContext.current
+        val cleared by Logger.cleared.collectAsStateWithLifecycle()
+        val size by produceState<Long?>(null, cleared) {
+            value = withContext(Dispatchers.IO) { Logger.sizeBytes() }
+        }
+        when (val bytes = size) {
+            null -> null
+            0L -> stringResource(R.string.settings_log_empty)
+            else -> stringResource(R.string.settings_log_size, android.text.format.Formatter.formatShortFileSize(context, bytes))
+        }
+    }
 
     "speed_dial" -> {
         val entries by vm.speedDial.collectAsStateWithLifecycle()
@@ -44,8 +96,12 @@ internal fun settingValue(entryId: String, vm: DialerViewModel, state: SettingsS
     }
 
     "pinned" -> {
-        val numbers by vm.pinnedNumbers.collectAsStateWithLifecycle()
-        numbers.map { nameOf(vm, it) }.distinct().joined()
+        // Запись — номер или «contact:ключ|номер» (PinnedContacts): имена даёт тот же список, что
+        // на экране закреплённых. Было — запись как номер, и под названием стоял её ключ (2.11.14)
+        val pins by vm.pinnedNumbers.collectAsStateWithLifecycle()
+        val dialer by vm.state.collectAsStateWithLifecycle()
+        remember(pins, dialer.contacts, dialer.callLog) { vm.pinnedEntries() }
+            .map { it.displayName ?: it.formattedNumber }.distinct().joined()
     }
 
     "block_list" -> {

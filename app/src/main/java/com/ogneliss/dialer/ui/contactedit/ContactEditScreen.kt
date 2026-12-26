@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.contactedit
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.ogneliss.dialer.ui.components.DialogConfirmButton
 import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
@@ -371,12 +375,14 @@ private fun PhotoBlock(state: ContactEditViewModel.UiState, onPick: () -> Unit, 
         val preview = remember(newPhoto) {
             newPhoto?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
         }
+        val photoAction = stringResource(if (state.hasPhoto) R.string.contact_edit_photo_change else R.string.contact_edit_photo_pick)
         Box(
             Modifier
                 .size(size)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .clickable(onClick = onPick),
+                .clickable(role = Role.Button, onClick = onPick)
+                .semantics { contentDescription = photoAction },
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -691,11 +697,13 @@ private fun BirthdayDialog(raw: String, onDone: (String) -> Unit, onDismiss: () 
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable { noYear = !noYear }
-                .padding(horizontal = Space.m),
+                .toggleable(noYear, role = Role.Checkbox) { noYear = it }
+                .heightIn(min = com.ogneliss.dialer.ui.theme.Dimens.MIN_TOUCH_TARGET)
+                .padding(horizontal = Space.l),
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(checked = noYear, onCheckedChange = { noYear = it })
+            Checkbox(checked = noYear, onCheckedChange = null)
             Text(stringResource(R.string.contact_edit_no_year))
         }
     }

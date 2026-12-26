@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.settings.SettingKind
+import com.ogneliss.dialer.settings.Choices
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.ogneliss.dialer.ui.components.EmptyReason
 import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.theme.Space
@@ -53,10 +57,15 @@ fun SettingsHomeScreen(
      * «Вопросы и ответы» (1.6.0): строкой внизу — весь экран (null),
      * из поиска — сразу найденный вопрос.
      */
-    onOpenFaq: (String?) -> Unit = {}
+    onOpenFaq: (String?) -> Unit = {},
+    /** Раздел, открытый справа на планшете, — отмечен в списке (2.11.14); null — одна панель. */
+    selected: SettingsCategory? = null,
+    /** Показывать ли пункт в поиске: то, чего нет на экране раздела, находить незачем (2.11.14). */
+    isShown: (SettingEntry) -> Boolean = { true }
 ) {
-    var query by remember { mutableStateOf("") }
-    var searching by remember { mutableStateOf(false) }
+    // Сохраняются (2.11.14): поворот и возврат из найденного раздела сбрасывали поиск
+    var query by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(false) }
     // 2.9.26: системное «Назад» закрывает поиск, как стрелка в шапке (обзор порядка «Назад», этап 6);
     // раньше обработчика не было, и «Назад» при открытом поиске уходило из настроек целиком
     androidx.activity.compose.BackHandler(enabled = searching) { searching = false; query = "" }
@@ -72,15 +81,24 @@ fun SettingsHomeScreen(
      * Собираем список заранее, вне remember: stringResource нельзя
      * вызывать внутри лямбды remember, это композиция.
      */
-    val indexEntries = SettingsRegistry.entries.map { entry ->
+    val context = LocalContext.current
+    val fromGooglePlay = remember { com.ogneliss.dialer.util.InstallSource.isGooglePlay(context) }
+    val shownEntries = remember(fromGooglePlay) { SettingsRegistry.shown(SettingsRegistry.entries, fromGooglePlay) }
+    val indexEntries = shownEntries.filter(isShown).map { entry ->
         val title = stringResource(entry.titleRes)
         val summary = entry.summaryRes?.let { stringResource(it) }.orEmpty()
         val keywords = entry.keywordsRes?.let { stringResource(it) }.orEmpty()
         val category = stringResource(entry.category.titleRes)
-        entry to "$title $summary $keywords $category"
+        // Названия вариантов (2.11.14): «чёрная», «по фамилии», «10 секунд» — тоже слова настройки
+        val options = (entry.kind as? SettingKind.Choice)?.let { Choices.of(it.key) }
+            ?.let { choice -> choice.optionNames.map { stringResource(choice.labelResOf(it)) } }
+            .orEmpty().joinToString(" ")
+        entry to "$title $summary $keywords $category $options"
     }
 
     val index = remember(indexEntries) { indexEntries.toMap() }
+    // Длина названия — чтобы отличить совпадение в нём от совпадения в ключевых словах
+    val titles = shownEntries.associateWith { stringResource(it.titleRes).length }
 
     /*
      * Сравнение — TextFold (2.9.37, обзор окон Б20): без регистра и с «ё» = «е», как поиск
@@ -90,7 +108,10 @@ fun SettingsHomeScreen(
     val results = remember(query, index) {
         val q = query.trim()
         if (q.length < 2) emptyList()
-        else index.filter { (_, text) -> TextFold.contains(text, q) }.keys.toList()
+        // Сначала то, что нашлось по названию (оно стоит в тексте первым), затем по остальному
+        else index.filter { (_, text) -> TextFold.containsWords(text, q) }.entries
+            .sortedBy { (entry, text) -> if (TextFold.indexOf(text, q) in 0..<titles.getValue(entry)) 0 else 1 }
+            .map { it.key }
     }
 
     /*
@@ -108,7 +129,7 @@ fun SettingsHomeScreen(
     val faqResults = remember(query, faqIndex) {
         val q = query.trim()
         if (q.length < 2) emptyList()
-        else faqIndex.filter { (_, text) -> TextFold.contains(text, q) }.map { it.first }
+        else faqIndex.filter { (_, text) -> TextFold.containsWords(text, q) }.map { it.first }
     }
     val faqScreenFound = remember(query, faqScreenText) {
         val q = query.trim()
@@ -120,7 +141,8 @@ fun SettingsHomeScreen(
      * появлялось в шапке, но без фокуса, и его приходилось нажимать второй раз.
      */
     val searchFocus = remember { FocusRequester() }
-    LaunchedEffect(searching) { if (searching) searchFocus.requestFocus() }
+    // Вернулись к набранному запросу — клавиатура не выскакивает поверх найденного (2.11.14)
+    LaunchedEffect(searching) { if (searching && query.isEmpty()) searchFocus.requestFocus() }
 
     /*
      * Каркас — общий (2.7.0): было своё Scaffold + TopAppBar, и шапка
@@ -137,6 +159,13 @@ fun SettingsHomeScreen(
                     TextField(
                         value = query,
                         onValueChange = { query = it },
+                        trailingIcon = if (query.isEmpty()) null else {
+                            {
+                                IconButton(onClick = { query = "" }) {
+                                    Icon(OgnelissIcons.Clear, contentDescription = stringResource(R.string.action_clear))
+                                }
+                            }
+                        },
                         placeholder = { Text(stringResource(R.string.settings_search_hint)) },
                         singleLine = true,
                         colors = TextFieldDefaults.colors(
@@ -240,6 +269,7 @@ fun SettingsHomeScreen(
                                         icon = category.icon,
                                         title = stringResource(category.titleRes),
                                         summary = stringResource(category.summaryRes),
+                                        selected = category == selected,
                                         onClick = { onOpenCategory(category) }
                                     )
                                     // Разделитель между строками, но не после последней:

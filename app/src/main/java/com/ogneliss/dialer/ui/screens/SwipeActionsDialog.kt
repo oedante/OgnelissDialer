@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.onDarkSurface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
 import com.ogneliss.dialer.ui.components.DialogConfirmButton
@@ -168,7 +169,7 @@ private fun ActionRow(
             Icon(
                 visual.first,
                 contentDescription = null,
-                tint = if (enabled) visual.second else MaterialTheme.colorScheme.outline,
+                tint = if (enabled) visual.second.onDarkSurface() else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(Modifier.width(Space.m))

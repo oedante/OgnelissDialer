@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.GroupedRow
 import com.ogneliss.dialer.ui.theme.Space
@@ -48,7 +49,7 @@ fun SpeedDialScreen(
     onBack: () -> Unit
 ) {
     val entries by vm.speedDial.collectAsStateWithLifecycle()
-    var assigning by remember { mutableStateOf<Int?>(null) }
+    var assigning by rememberSaveable { mutableStateOf<Int?>(null) }
 
     // Все цифры 2..9, включая незанятые: пустой слот должен быть виден,
     // иначе непонятно, куда можно назначить
@@ -90,7 +91,15 @@ fun SpeedDialScreen(
                         digit = digit,
                         entry = entry,
                         onAssign = { assigning = digit },
-                        onClear = { vm.clearSpeedDial(digit) }
+                        // Окна «Очистить?» нет — есть «Отменить» (2.11.14), как у правил и напоминаний
+                        onClear = {
+                            vm.clearSpeedDial(digit)
+                            entry?.let {
+                                vm.notifyWithUndo(R.string.msg_speed_dial_cleared, digit.toString(), {}) {
+                                    vm.assignSpeedDial(digit, it.number, it.name)
+                                }
+                            }
+                        }
                     )
                 }
             }

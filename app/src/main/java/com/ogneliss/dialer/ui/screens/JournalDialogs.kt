@@ -282,14 +282,16 @@ internal fun FakeCallSheet(
             confirmButton = {
                 DialogTextButton(stringResource(R.string.nav_close), onClick = { fakeCallOpen = false })
             },
-            dismissButton = {
-                // Отмена назначенного: пока он не сработал, его надо
-                // как-то снять, и другого места для этого нет
-                DialogTextButton(stringResource(R.string.fake_call_cancel), onClick = {
-                    FakeCall.cancel(context)
-                    vm.forgetFakeCall()
-                    fakeCallOpen = false
-                })
+            // Отмена назначенного: пока он не сработал, его надо как-то снять, и другого
+            // места для этого нет. Не назначен — отменять нечего (2.11.14)
+            dismissButton = if (scheduledAt <= System.currentTimeMillis()) null else {
+                {
+                    DialogTextButton(stringResource(R.string.fake_call_cancel), onClick = {
+                        FakeCall.cancel(context)
+                        vm.forgetFakeCall()
+                        fakeCallOpen = false
+                    })
+                }
             }
         )
     }

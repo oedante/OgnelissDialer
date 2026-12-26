@@ -666,7 +666,9 @@ class ScreenGalleryTest {
                 onSave = {},
                 onBack = {},
                 fixed = com.ogneliss.dialer.ui.screens.RailItem.FIXED,
-                note = { key -> if (key == "JOURNAL") androidx.compose.ui.res.stringResource(R.string.rail_items_near_action) else null }
+                bottomUp = true,
+                top = R.string.bar_menu to com.ogneliss.dialer.ui.theme.OgnelissIcons.Menu,
+                bottom = R.string.bar_center_dial to com.ogneliss.dialer.ui.theme.OgnelissIcons.Dialpad
             )
         },
         Shot("swipe_tuning") { vm -> com.ogneliss.dialer.ui.screens.SwipeTuningScreen(vm = vm, onBack = {}) },

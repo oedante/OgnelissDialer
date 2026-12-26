@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -124,8 +125,64 @@ internal fun ListDetailHost(
         }
     }
 
+    val detail: @Composable (key: String, showBack: Boolean) -> Unit = { key, showBack ->
+        // key(): у каждого абонента своё состояние карточки —
+        // прокрутка, открытые диалоги
+        androidx.compose.runtime.key(key) {
+            Box(
+                Modifier.predictiveBackScale(
+                    back.reader,
+                    androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+                )
+            ) {
+                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше.
+                // 2.11.2: беседа — только при «Журнал как мессенджер»
+                val number = remember(key, conversation) {
+                    if (!conversation) null
+                    else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
+                }
+                if (number != null) {
+                    com.ogneliss.dialer.ui.navigation.ConversationPane(
+                        dialer = vm,
+                        nav = nav,
+                        openSection = openSection,
+                        card = key,
+                        number = number,
+                        onClose = { selectedKey = null },
+                        details = detailsFor == key,
+                        showBack = showBack
+                    )
+                } else {
+                    SubscriberScreen(
+                        groupKey = key,
+                        vm = vm,
+                        onOpenBlockLists = { nav.navigate("blocklists") },
+                        onBack = { selectedKey = null },
+                        showBack = showBack,
+                        onNewSmsGroup = { number ->
+                            nav.navigate(com.ogneliss.dialer.ui.navigation.smsGroupEditRoute(null, number))
+                        }
+                    )
+                }
+            }
+        }
+    }
+
     if (!listDetail) {
-        list(openCard)
+        /*
+         * СЛОЖИЛИ ИЛИ ПОВЕРНУЛИ — ОТКРЫТАЯ КАРТОЧКА ОСТАЁТСЯ (2.11.14). Было: в узком окне
+         * рисовался только список, и карточка, открытая рядом с ним, пропадала. Теперь она
+         * во весь экран, «Назад» возвращает к списку. Список под ней живёт (прокрутка), но
+         * TalkBack его не читает.
+         */
+        val key = selectedKey.takeIf { enabled }
+        Box(Modifier.fillMaxSize()) {
+            Box(if (key == null) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
+                list(openCard)
+            }
+            if (key != null) detail(key, true)
+        }
+        com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = key != null) { selectedKey = null }
     } else {
         // Две панели — под строкой состояния, как до 1.5.8: фото карточки
         // справа не уходит под часы, которые стоят над журналом слева
@@ -140,45 +197,7 @@ internal fun ListDetailHost(
                     if (key == null) {
                         DetailPlaceholder()
                     } else {
-                        // key(): у каждого абонента своё состояние карточки —
-                        // прокрутка, открытые диалоги
-                        androidx.compose.runtime.key(key) {
-                            Box(
-                                Modifier.predictiveBackScale(
-                                    back.reader,
-                                    androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
-                                )
-                            ) {
-                                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше.
-                                // 2.11.2: беседа — только при «Журнал как мессенджер»
-                                val number = remember(key, conversation) {
-                                    if (!conversation) null
-                                    else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
-                                }
-                                if (number != null) {
-                                    com.ogneliss.dialer.ui.navigation.ConversationPane(
-                                        dialer = vm,
-                                        nav = nav,
-                                        openSection = openSection,
-                                        card = key,
-                                        number = number,
-                                        onClose = { selectedKey = null },
-                                        details = detailsFor == key
-                                    )
-                                } else {
-                                    SubscriberScreen(
-                                        groupKey = key,
-                                        vm = vm,
-                                        onOpenBlockLists = { nav.navigate("blocklists") },
-                                        onBack = { selectedKey = null },
-                                        showBack = false,
-                                        onNewSmsGroup = { number ->
-                                            nav.navigate(com.ogneliss.dialer.ui.navigation.smsGroupEditRoute(null, number))
-                                        }
-                                    )
-                                }
-                            }
-                        }
+                        detail(key, false)
                     }
                 }
             }

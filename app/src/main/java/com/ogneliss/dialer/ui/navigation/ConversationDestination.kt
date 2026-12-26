@@ -101,6 +101,7 @@ internal fun ConversationDestination(
                 onDismiss = dismiss
             )
         },
+        onDeleted = { count, commit, undo -> dialer.notifyMessagesDeleted(count, commit, undo) },
         // Панель «Сведения»: карточка абонента без ленты истории — шторкой поверх беседы
         infoPanel = { close ->
             SubscriberScreen(
@@ -144,7 +145,9 @@ internal fun ConversationPane(
     card: String,
     number: String,
     onClose: () -> Unit,
-    details: Boolean = false
+    details: Boolean = false,
+    /** Стрелка «Назад»: карточка во весь экран — окно стало узким (2.11.14). */
+    showBack: Boolean = false
 ) {
     val owner = checkNotNull(LocalViewModelStoreOwner.current)
     val defaults = owner as? HasDefaultViewModelProviderFactory
@@ -174,7 +177,7 @@ internal fun ConversationPane(
         openSection = openSection,
         card = card,
         onBack = onClose,
-        showBack = false,
+        showBack = showBack,
         details = details,
         vm = paneVm
     )

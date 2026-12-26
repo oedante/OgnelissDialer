@@ -46,7 +46,7 @@ abstract class DialerViewModelTestBase {
     @After
     fun tearDownVm() {
         val reset = Job()
-        scope.launch { vm.prefs.resetAll(); reset.complete() }
+        scope.launch { vm.prefs.resetAll(keepData = false); reset.complete() }
         await("сброс настроек") { reset.isCompleted }
         scope.cancel()
     }

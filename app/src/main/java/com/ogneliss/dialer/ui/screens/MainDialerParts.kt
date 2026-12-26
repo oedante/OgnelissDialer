@@ -1,5 +1,13 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.graphicsLayer
+import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.components.CountBadge
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import com.ogneliss.dialer.ui.theme.Space
@@ -112,7 +120,7 @@ internal fun OverflowMenu(
      */
     onArchive: (() -> Unit)? = null,
     /**
-     * «Поиск» — строкой-пилюлей в самом верху панели (2.4.0, автор: «перенесём
+     * «Поиск» — внизу меню, у большого пальца (2.11.14; до того — вверху; 2.4.0, автор: «перенесём
      * в боковую панель поиск»). Было: значок в шапке раздела. null — нет.
      */
     onSearch: (() -> Unit)? = null,
@@ -157,8 +165,11 @@ internal fun OverflowMenu(
     val importLabel = stringResource(R.string.menu_import_contacts)
     val archive = onArchive?.let { MenuFolder(OgnelissIcons.Archive, stringResource(R.string.archive_title), onClick = it) }
 
+    // Доля, на которую меню сложилось к строке поиска (0 — раскрыто)
+    val fold = remember { androidx.compose.animation.core.Animatable(0f) }
+    val menuScope = rememberCoroutineScope()
     // 2.10.4: шторкой снизу при любом расположении панели (разбор у MenuSheet)
-    MenuSheet(onDismiss = onDismiss) {
+    MenuSheet(onDismiss = onDismiss, fold = fold) {
         /*
          * МЕНЮ — КАК ОСТАЛЬНОЕ ПРИЛОЖЕНИЕ (2.5.0). Автор, по снимкам меню журнала,
          * SMS и контактов: «почему в разделе Папки находятся фильтры?», «поиск
@@ -184,7 +195,10 @@ internal fun OverflowMenu(
          * Строка без обработчика (SMS в меню самого раздела SMS) не показывается.
          */
         val tools = buildList {
-            MenuTool.visible(settings.menuTools).forEach { tool ->
+            // Колонка справа: в меню — только то, чего на колонке нет (2.11.14). Было: ничего, и раздел,
+            // выключенный в «Колонке справа», на планшете и лёжа было не открыть вовсе
+            val onRail = if (sideRail == null) emptySet() else RailItem.visible(settings.railItems).mapTo(HashSet()) { it.name }
+            MenuTool.visible(settings.menuTools).filter { it.name !in onRail }.forEach { tool ->
                 when (tool) {
                     // «Мой контакт» — шапкой панели (2.9.31, «Меню» В4), не строкой
                     MenuTool.OWN_CONTACT -> Unit
@@ -204,7 +218,7 @@ internal fun OverflowMenu(
                 }
             }
             // «Архив» — последним: не инструмент из настройки порядка, а вход раздела (2.9.36)
-            archive?.let(::add)
+            if (sideRail == null) archive?.let(::add)
         }
         // Значок «настроить» у «Инструментов» (корень даёт переход)
         val openTools = LocalOpenMenuTools.current
@@ -258,7 +272,8 @@ internal fun OverflowMenu(
          * и шапку.
          */
         // В режиме колонки справа «Мой контакт» — на самой колонке (2.9.8), в меню не повторяем
-        val showOwn = sideRail == null && onOwnNumber != null &&
+        val showOwn = onOwnNumber != null &&
+            (sideRail == null || RailItem.OWN_CONTACT !in RailItem.visible(settings.railItems)) &&
             MenuTool.OWN_CONTACT in MenuTool.visible(settings.menuTools)
         /*
          * НЕ ПОМЕЩАЕТСЯ — ТЕСНЕЕ (2.9.36, автор: «правая панель не помещается»). Если содержимое
@@ -273,18 +288,9 @@ internal fun OverflowMenu(
             com.ogneliss.dialer.ui.components.LocalMenuCompact provides compact
         ) {
         Column(Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f, fill = false).foldAway(fold)) {
             if (showOwn) {  // showOwn уже включает onOwnNumber != null
                 OwnContactHeader(ownNumber, ownPhotoUri) { onDismiss(); onOwnNumber() }
-            }
-            if (onSearch != null || onFilters != null) {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = Space.xs, end = Space.s, bottom = Space.xs),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (onSearch != null) SearchPill(stringResource(R.string.nav_search), onSearch, Modifier.weight(1f))
-                    else Spacer(Modifier.weight(1f))
-                    if (onFilters != null) FiltersButton(filtersCount, onFilters)
-                }
             }
             Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(menuScroll)) {
                 /*
@@ -306,8 +312,8 @@ internal fun OverflowMenu(
                 if (actions.isNotEmpty()) {
                     MenuActionRows(stringResource(R.string.menu_section_actions), actions)
                 }
-                // Разделы справа (2.9.8): инструменты — на колонке, здесь их нет
-                if (sideRail == null) {
+                // Разделы справа (2.9.8): инструменты — на колонке, здесь — только скрытые с неё
+                if (sideRail == null || tools.isNotEmpty()) {
                     MenuActionRows(
                         stringResource(R.string.menu_section_tools), tools,
                         onEdit = openTools?.let { open -> { onDismiss(); open() } },
@@ -320,6 +326,36 @@ internal fun OverflowMenu(
                  */
                 MenuActionRows(stringResource(R.string.menu_section_app), app)
                 Spacer(Modifier.height(Space.s))
+            }
+            }
+            /*
+             * ПОИСК — ВНИЗУ, ГДЕ ОН И ПОЯВИТСЯ (2.11.14; автор, 26.12.2026: «его лучше перенести
+             * вниз в панели, к тому месту, где он появляется. Можно добавить анимацию, что поиск
+             * остаётся, а остальное уезжает»). Было (2.9.31–2.11.13): под «Моим контактом» —
+             * касание вверху меню, а поле открывалось у нижнего края. Теперь остальное меню
+             * складывается вниз ([foldAway]), поиск стоит на месте, и его сменяет поле панели.
+             */
+            if (onSearch != null || onFilters != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = Space.xs, end = Space.s, top = Space.xs),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onSearch != null) SearchPill(
+                        stringResource(R.string.nav_search),
+                        onSearch = {
+                            if (!fold.isRunning) menuScope.launch {
+                                // Анимации выключены в телефоне — складывается сразу
+                                fold.animateTo(1f, androidx.compose.animation.core.tween(MENU_FOLD_MS))
+                                onSearch()
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    else Spacer(Modifier.weight(1f))
+                    if (onFilters != null) Box(Modifier.graphicsLayer { alpha = 1f - fold.value }) {
+                        FiltersButton(filtersCount, onFilters)
+                    }
+                }
             }
         }
         }
@@ -401,18 +437,6 @@ internal fun ownPhotoUriOf(ownNumber: String, contacts: List<com.ogneliss.dialer
 }
 
 /**
- * ПОИСК — ПИЛЮЛЕЙ ВВЕРХУ МЕНЮ (2.4.0).
- *
- * Как поле поиска в шапке почты на широком окне: пилюля во всю ширину
- * панели, значок и слово «Поиск». Касание закрывает меню и открывает поле
- * поиска внизу, над клавиатурой, — там, где его ищет большой палец.
- */
-/**
- * Пилюля поиска: значок и подпись, касание открывает поле поиска внизу,
- * над клавиатурой. Внизу «Меню» (2.4.0; 2.5.0 — внизу). В контактах
- * с 2.6.0 — своё поле в нижней панели (PanelSearchButton).
- */
-/**
  * «Мой контакт» шапкой «Меню» (2.9.31, В4): портрет (или значок) и две строки — «Мой контакт»
  * и свой номер, а если номера нет — «Добавить свой номер». Было (2.5.0–2.9.30): строка
  * «Номер не указан» первой в «Инструментах» — читалась как ошибка (обзор окон, мелочи).
@@ -457,21 +481,26 @@ private fun OwnContactHeader(ownNumber: String, photoUri: String?, onClick: () -
 
 private val OWN_AVATAR = 44.dp
 
+/**
+ * Поиск в «Меню»: значок и подпись, касание открывает поле поиска панели, над клавиатурой.
+ * Стоит последней строкой (2.11.14) и формой — как то поле (OgnelissShapeTokens.dialKey).
+ * В контактах с 2.6.0 — ещё и своё поле в нижней панели (PanelSearchButton).
+ */
 @Composable
 internal fun SearchPill(label: String, onSearch: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         // 2.9.31 («Меню» В4): тоном темнее фона панели — карточек под ней больше нет
         // (2.7.5–2.9.30: белая пилюля на серо-голубой странице)
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = androidx.compose.foundation.shape.CircleShape,
+        shape = OgnelissShapeTokens.dialKey,
         modifier = modifier
             .fillMaxWidth()
-            // Тесное меню (2.9.36) — поля по вертикали меньше; высота пилюли та же (48 dp)
+            // Тесное меню (2.9.36) — поля по вертикали меньше; высота строки та же (48 dp)
             .padding(
                 horizontal = Space.m,
                 vertical = if (com.ogneliss.dialer.ui.components.LocalMenuCompact.current) Space.xs else Space.s
             )
-            .clip(androidx.compose.foundation.shape.CircleShape)
+            .clip(OgnelissShapeTokens.dialKey)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSearch)
     ) {
         Row(
@@ -500,13 +529,15 @@ internal fun SearchPill(label: String, onSearch: () -> Unit, modifier: Modifier 
  * Стало: шторка снизу во всю ширину (на планшете — не шире 640 dp, по центру), как
  * «Фильтры» и выбор в настройках: открывается сразу целиком, закрывается касанием
  * по затемнению, «Назад» или движением вниз. Содержимое прежнее — «Мой контакт»,
- * поиск с «Фильтрами», «Действия», «Инструменты», «Приложение»; длинное листается,
- * поиск и шапка остаются на месте.
+ * «Действия», «Инструменты», «Приложение», внизу — поиск с «Фильтрами» (2.11.14); длинное
+ * листается, поиск и шапка остаются на месте.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MenuSheet(
     onDismiss: () -> Unit,
+    /** Меню складывается к поиску: вместе с содержимым гаснут затемнение и полоска. */
+    fold: androidx.compose.animation.core.Animatable<Float, *>,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -514,17 +545,37 @@ private fun MenuSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         // Фон прежней панели (2.9.31, «Меню» В4): один, без карточек
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        scrimColor = BottomSheetDefaults.ScrimColor.let { it.copy(alpha = it.alpha * (1f - fold.value)) },
+        dragHandle = { Box(Modifier.foldAway(fold)) { BottomSheetDefaults.DragHandle() } }
     ) {
         ScaledSheetContent {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.ogneliss.dialer.ui.theme.LocalPageTone provides com.ogneliss.dialer.ui.theme.PageTone.TINTED
             ) {
-                Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding), content = content)
+                // Снизу — как у поля поиска на острове панели: поиск меню стоит там же
+                Column(Modifier.padding(bottom = Space.l), content = content)
             }
         }
     }
 }
+
+/**
+ * Сложиться по высоте на долю [fold] (0 — как есть, 1 — ничего): низ уходит за край, верх
+ * держится. В шторке, прижатой к низу, это выглядит как «уехало вниз». Доля читается при
+ * размещении и отрисовке — содержимое на кадрах движения не составляется заново.
+ */
+private fun Modifier.foldAway(fold: androidx.compose.animation.core.Animatable<Float, *>): Modifier = this
+    .graphicsLayer {
+        alpha = 1f - fold.value
+        clip = fold.value > 0f
+    }
+    .layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, (placeable.height * (1f - fold.value)).roundToInt()) { placeable.place(0, 0) }
+    }
+
+private const val MENU_FOLD_MS = 240
 
 /*
  * ПЛИТКИ МЕНЮ (2.2.1–2.4.1, `tile_grid.dart` почты) убраны в 2.5.0: белые
@@ -890,7 +941,14 @@ internal fun PinnedOnlyCard(
  * Ширина клавиатуры сбоку. 360 dp — ширина обычного телефона:
  * клавиши того же размера, что человек привык видеть в портрете.
  */
-internal val SIDE_DIALPAD_WIDTH = 360.dp
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun sideDialpadWidth(): Dp =
+    // Не шире 45 % окна (2.11.14): на небольшом телефоне лёжа журналу рядом оставалось 170 dp
+    minOf(SIDE_DIALPAD_MAX, com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.widthDp.dp * SIDE_DIALPAD_SHARE)
+
+private val SIDE_DIALPAD_MAX = 360.dp
+private const val SIDE_DIALPAD_SHARE = 0.45f
 
 /**
  * Подпись плитки-действия в окне псевдозвонка (1.3.4, 04.10.2026).

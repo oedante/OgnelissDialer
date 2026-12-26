@@ -31,7 +31,7 @@ class ChoiceSettingTest {
     private val prefs = Prefs(app)
 
     @After
-    fun tearDown() = runBlocking { prefs.resetAll() }
+    fun tearDown() = runBlocking { prefs.resetAll(keepData = false) }
 
     @Test
     fun `каждый вариант записывается и читается обратно`() = runBlocking {

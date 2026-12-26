@@ -1,16 +1,11 @@
 package com.ogneliss.dialer.ui.components
 
-import androidx.compose.foundation.indication
+import androidx.compose.ui.draw.drawBehind
 import com.ogneliss.dialer.ui.theme.Space
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Color
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.Dimens
 import com.ogneliss.dialer.ui.theme.LocalAppearance
@@ -193,22 +187,18 @@ fun Dialpad(
                      * нарисуется прямоугольником и скругление закрасится.
                      */
                     /*
-                     * НАЖАТАЯ КЛАВИША — С ЛЁГКИМ ОТТЕНКОМ ОСНОВНОГО ЦВЕТА.
+                     * НАЖАТАЯ КЛАВИША — ОДНИМ РОВНЫМ ОТТЕНКОМ, БЕЗ РЯБИ (2.11.14).
                      *
-                     * Одной ряби мало: она светлая и на белой клавише едва
-                     * видна, особенно при быстром наборе. Пока палец на
-                     * клавише, её фон — primaryContainer: видно, какая
-                     * нажата. Плавно (100 мс), чтобы быстрый набор не мигал.
-                     * Предложено разбором палитры: синий — цвет управления.
+                     * Было: фон primaryContainer, плавно за 100 мс, и поверх него — рябь.
+                     * У них разная длительность: на коротком касании фон не успевал
+                     * проявиться и гас, а рябь доходила до края уже после него — клавиша
+                     * вспыхивала дважды (автор: «кнопка на клавиатуре мигает»).
+                     *
+                     * Стало: оттенок появляется сразу и плавно гаснет ([PressTint]).
                      */
                     val keyInteraction = remember { MutableInteractionSource() }
-                    val keyPressed by keyInteraction.collectIsPressedAsState()
-                    val keyColor by animateColorAsState(
-                        // 2.7.5: без подложки в покое — классический вид (разбор вверху)
-                        if (keyPressed) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                        animationSpec = tween(100),
-                        label = "dialKeyPressed"
-                    )
+                    val pressTint = rememberPressTint(keyInteraction)
+                    val pressColor = MaterialTheme.colorScheme.primaryContainer
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -230,7 +220,7 @@ fun Dialpad(
                             }
                             .combinedClickable(
                                 interactionSource = keyInteraction,
-                                // Рябь — у самой клавиши ниже: касание принимает вся ячейка
+                                // Без ряби: отклик — оттенок клавиши (PressTint)
                                 indication = null,
                                 onLongClickLabel = if (key.digit == '0') "+" else null,
                                 onClick = {
@@ -268,8 +258,7 @@ fun Dialpad(
                             .padding(KEY_GAP)
                             .clip(OgnelissShapeTokens.dialKey)
                             // В покое прозрачная, нажатая — с подсветкой (2.7.5)
-                            .background(keyColor)
-                            .indication(keyInteraction, LocalIndication.current)
+                            .drawBehind { drawRect(pressColor, alpha = pressTint.value) }
                     ) {
                         /*
                          * РАСКЛАДКА КЛАВИШИ: ЦИФРА СЛЕВА, БУКВЫ СПРАВА.
@@ -368,7 +357,7 @@ fun Dialpad(
                                 Text(
                                     secondary,
                                     style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
-                                    color = MaterialTheme.colorScheme.outline,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     letterSpacing = 1.sp,
                                     maxLines = 1,
                                     softWrap = false
@@ -406,7 +395,7 @@ fun Dialpad(
                                     Text(
                                         secondary,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.outline,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         softWrap = false
                                     )

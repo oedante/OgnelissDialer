@@ -109,6 +109,8 @@ fun PermissionsSettingsScreen(
     ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
 
+            item(key = "top") { Spacer(Modifier.height(Space.l)) }
+
             // Роль диалера и разрешения — одной группой: без них звонки не работают
             item(key = "dialer_role") {
                 GroupedRow(GroupPosition.FIRST) {

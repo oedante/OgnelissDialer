@@ -1141,7 +1141,9 @@ fun SubscriberScreen(
                                 Icon(
                                     if (starContact.starred) OgnelissIcons.Star
                                     else OgnelissIcons.StarBorder,
-                                    contentDescription = stringResource(R.string.action_favourite)
+                                    contentDescription = stringResource(
+                                        if (starContact.starred) R.string.cards_unfavourite else R.string.action_favourite
+                                    )
                                 )
                             }
                         }
@@ -1338,7 +1340,12 @@ fun SubscriberScreen(
                     .trackTouch(touchAnchor)
                     .then(
                         if (landscape) {
-                            Modifier.widthIn(max = CARD_CONTENT_MAX_WIDTH)
+                            // Предел — внутри доли ряда, по центру (2.11.14): weight задаёт
+                            // ширину жёстко, и на планшете строки шли на 890 dp
+                            Modifier
+                                .wrapContentWidth(Alignment.CenterHorizontally)
+                                .widthIn(max = CARD_CONTENT_MAX_WIDTH)
+                                .fillMaxWidth()
                         } else {
                             Modifier
                         }

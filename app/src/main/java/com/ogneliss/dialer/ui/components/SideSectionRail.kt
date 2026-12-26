@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
@@ -83,19 +87,22 @@ internal class SideRailState {
     var actions by mutableStateOf<SideRailActions?>(null)
         private set
 
-    /** Кто передал: при смене раздела старый не сотрёт действия нового. */
-    private var owner: Any? = null
+    /**
+     * Все, кто передал действия и ещё на экране; работают последнего появившегося.
+     * До 2.11.14 помнили одного: пока раздел или клавиатура сбоку уходили с анимацией, уходящий
+     * мог передать действия последним — и колонка оставалась без «Набора» и «Меню».
+     */
+    private val published = ArrayList<Pair<Any, SideRailActions>>()
 
     fun publish(owner: Any, actions: SideRailActions) {
-        this.owner = owner
-        this.actions = actions
+        val at = published.indexOfFirst { it.first === owner }
+        if (at >= 0) published[at] = owner to actions else published += owner to actions
+        this.actions = published.last().second
     }
 
     fun withdraw(owner: Any) {
-        if (this.owner === owner) {
-            this.owner = null
-            actions = null
-        }
+        published.removeAll { it.first === owner }
+        actions = published.lastOrNull()?.second
     }
 
     /**
@@ -182,12 +189,13 @@ internal fun SideSectionRail(
 ) {
     val actions = state.actions
     val extras = state.tools
+    val cell = railCellHeight()
     Surface(
         // Цвет нижней панели и её линия — слева: та же панель, повёрнутая к краю
         color = PanelColors.panel(),
         modifier = modifier
             .fillMaxHeight()
-            .width(SIDE_RAIL_WIDTH)
+            .width(sideRailWidth())
             .panelStartLine(OgnelissTheme.surfaces.divider)
     ) {
         Column(
@@ -217,20 +225,32 @@ internal fun SideSectionRail(
                     icon = OgnelissIcons.Menu,
                     labelRes = R.string.bar_menu,
                     onClick = { actions?.onMenu?.invoke() },
+                    // Выбор нескольких, «Написать», архив: у раздела сейчас нет меню — кнопка
+                    // погашена, а не молчит (2.11.14)
+                    enabled = actions != null,
                     fitLabel = true,
                     twoLineLabel = true,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = CELL_HEIGHT)
+                    minLabelScale = RAIL_LABEL_SCALE,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = cell)
                 )
                 // Число условий фильтра журнала — на «Меню», как на нижней панели
                 val badge = actions?.menuBadge
                 if (badge != null) CountBadge(Modifier.align(Alignment.TopEnd).padding(end = Space.s)) { Text(badge) }
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            /*
+             * ЛИСТАЕТСЯ ОТ НИЖНЕГО КРАЯ (2.11.14). Было: середина колонки открывалась сверху, и на
+             * телефоне лёжа были видны псевдозвонок и «Мой контакт», а «Журнал», «SMS»
+             * и «Контакты» — за краем, без признака, что колонка листается. Стало: начало —
+             * у кнопки действия, где частое, а у края, за которым есть ещё, — тень.
+             */
+            val scroll = rememberScrollState()
+            Box(Modifier.weight(1f).fillMaxWidth().scrollEdgeFade(scroll as ScrollableState, reverse = true)) {
                 Column(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .selectableGroup()
+                        .verticalScroll(scroll, reverseScrolling = true),
                     verticalArrangement = Arrangement.spacedBy(Space.xs),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -238,13 +258,13 @@ internal fun SideSectionRail(
                     items.asReversed().forEach { item ->
                         val section = item.section
                         when {
-                            section != null -> RailCell(section.icon(selected = section == current), item.railLabelRes, item.labelRes, selected = section == current) {
+                            section != null -> RailCell(section.icon(selected = section == current), item.railLabelRes, item.labelRes, selected = section == current, tab = true) {
                                 if (section != current) onOpenSection(section)
                             }
                             item == com.ogneliss.dialer.ui.screens.RailItem.OWN_CONTACT ->
-                                extras?.onOwnContact?.let { RailCell(item.icon, item.railLabelRes, item.labelRes, onClick = it) }
+                                ToolCell(item, shown = extras == null || extras.onOwnContact != null, extras?.onOwnContact)
                             item == com.ogneliss.dialer.ui.screens.RailItem.FAKE_CALL ->
-                                extras?.onFakeCall?.let { RailCell(item.icon, item.railLabelRes, item.labelRes, onClick = it) }
+                                ToolCell(item, shown = extras == null || extras.onFakeCall != null, extras?.onFakeCall)
                         }
                     }
                 }
@@ -260,14 +280,24 @@ internal fun SideSectionRail(
                     filled = true,
                     fitLabel = true,
                     twoLineLabel = true,
+                    minLabelScale = RAIL_LABEL_SCALE,
                     contentDescription = actions.centerDescription,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = CELL_HEIGHT)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = cell)
                 )
             } else {
-                Spacer(Modifier.height(CELL_HEIGHT))
+                Spacer(Modifier.height(cell))
             }
         }
     }
+}
+
+/**
+ * «Мой контакт» и псевдозвонок. Раздел их сейчас не передал (выбор нескольких, поиск) — место
+ * остаётся, погашенным (2.11.14): было — пункты исчезали, и остальные прыгали под пальцем.
+ */
+@Composable
+private fun ToolCell(item: com.ogneliss.dialer.ui.screens.RailItem, shown: Boolean, onClick: (() -> Unit)?) {
+    if (shown) RailCell(item.icon, item.railLabelRes, item.labelRes, enabled = onClick != null) { onClick?.invoke() }
 }
 
 /**
@@ -283,6 +313,9 @@ private fun RailCell(
     /** Для TalkBack — подпись без мягкого переноса (RailItem.labelRes, 2.9.11). */
     descriptionRes: Int,
     selected: Boolean = false,
+    /** Раздел, а не действие — для TalkBack. */
+    tab: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     /*
@@ -291,7 +324,7 @@ private fun RailCell(
      * строка, ужатая до 60 % — при обычном шрифте мельче остального текста.
      * Высота места — не меньше прежней, с двумя строками — больше.
      */
-    Box(Modifier.fillMaxWidth().heightIn(min = CELL_HEIGHT)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = railCellHeight())) {
         LabeledIconButton(
             icon = icon,
             labelRes = labelRes,
@@ -299,8 +332,11 @@ private fun RailCell(
             selected = selected,
             fitLabel = true,
             twoLineLabel = true,
+            minLabelScale = RAIL_LABEL_SCALE,
+            tab = tab,
+            enabled = enabled,
             contentDescription = stringResource(descriptionRes),
-            modifier = Modifier.fillMaxWidth().heightIn(min = CELL_HEIGHT)
+            modifier = Modifier.fillMaxWidth().heightIn(min = railCellHeight())
         )
         if (selected) {
             Box(
@@ -324,10 +360,32 @@ private val SELECTED_MARK_HEIGHT = 32.dp
  * значок 24 dp и подпись под ним. Длинная подпись («Напоминания») — с 2.9.11
  * в две строки, переносом по слогам; без правил переноса — ужимается (FitText).
  */
-internal val SIDE_RAIL_WIDTH = 60.dp
+@Composable
+@ReadOnlyComposable
+internal fun sideRailWidth(): Dp =
+    if (com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.isShort) RAIL_WIDTH_SHORT else RAIL_WIDTH
+
+/**
+ * 2.11.14: 60 dp — только у низкого окна (телефон лёжа): подписей там нет. На раскладушке
+ * и планшете — 72 dp: на 60 «Контакты» ужимались мельче 11 sp, а узкой колонку просили для
+ * телефона стоя — этого вида больше нет (2.11.0).
+ */
+private val RAIL_WIDTH_SHORT = 60.dp
+private val RAIL_WIDTH = 72.dp
+
+/** Подписи колонки ужимаются не мельче 11 sp — дальше перенос по слогам. */
+private const val RAIL_LABEL_SCALE = 0.85f
 
 /**
  * Высота места — не меньше этой (с 2.9.11 — «не меньше»: подпись в две строки
  * выше), чтобы колонка не прыгала без центра.
  */
 private val CELL_HEIGHT = 68.dp
+
+/** Низкое окно: подписей нет — место по значку, и на телефоне лёжа видно четыре раздела, а не два. */
+private val CELL_HEIGHT_SHORT = 48.dp
+
+@Composable
+@ReadOnlyComposable
+private fun railCellHeight(): Dp =
+    if (com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.isShort) CELL_HEIGHT_SHORT else CELL_HEIGHT

@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.components.EmptyReason
 import android.text.format.DateUtils
@@ -173,6 +175,7 @@ private fun ArchivedCallRow(
                 )
                 // Долгое нажатие — тоже выбор: в архиве оно не занято карточками
                 .combinedClickable(onClick = onToggle, onLongClick = onToggle)
+                .semantics { this.selected = selected }
                 .padding(
                     horizontal = Space.l,
                     vertical = LocalAppearance.current.rowPadding(OgnelissTheme.surfaces.outlined)

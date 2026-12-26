@@ -126,6 +126,10 @@ object PinnedContacts {
         }
     }
 
+    /** Список с возвращённой записью: на прежнем месте, а если список стал короче — в конце. */
+    fun restored(current: List<String>, before: List<String>, key: String): List<String> =
+        current.toMutableList().apply { add(before.indexOf(key).coerceIn(0, size), key) }
+
     /** Можно ли двигать вверх. Для состояния кнопки. */
     fun canMoveUp(current: List<String>, e164: String): Boolean =
         current.indexOf(e164) > 0

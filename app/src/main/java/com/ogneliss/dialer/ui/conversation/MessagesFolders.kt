@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.foundation.layout.Box
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -100,7 +101,11 @@ internal fun StarredList(
     bottomPadding: Dp = 0.dp
 ) {
     val context = LocalContext.current
-    // Пусто — пустой список без надписи (тихий интерфейс): вкладка и так подписана
+    // Пусто — словами, как в остальных списках (2.11.14)
+    if (starred.isEmpty()) {
+        Box(Modifier.padding(bottom = bottomPadding)) { MessagesEmpty(archive = false) }
+        return
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPadding)) {
         items(starred, key = { it.msgKey }) { e ->
             // Дата полностью: избранное хранится долго, «вчера» здесь ни о чём не скажет

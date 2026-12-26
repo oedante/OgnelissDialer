@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.util.TextFold
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -35,18 +37,11 @@ fun SpeedDialPickerDialog(
     onDismiss: () -> Unit
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    var search by remember { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf("") }
 
     // Разворачиваем контакты в плоский список «номер + имя»
     val options = remember(state.contacts, search) {
-        state.contacts
-            .filter { search.isBlank() || it.displayName.contains(search, ignoreCase = true) }
-            .flatMap { contact ->
-                contact.numbers.map { number ->
-                    Triple(number.value, contact.displayName, number.label)
-                }
-            }
-            .take(200)
+        speedDialOptions(state.contacts, search)
     }
 
     /*
@@ -83,7 +78,8 @@ fun SpeedDialPickerDialog(
                 }
 
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                    items(options, key = { it.first + it.second }) { (number, name, label) ->
+                    // Ключ — место в списке: один номер у двух контактов с одним именем ронял список (2.11.14)
+                    items(options) { (number, name, label) ->
                         OgnelissListRow(
                             headline = name,
                             supporting = buildString {
@@ -98,3 +94,30 @@ fun SpeedDialPickerDialog(
         }
     )
 }
+
+/**
+ * Строки выбора: по имени — без регистра и «ё», слова в любом порядке, по номеру — цифрами
+ * (2.11.14; было — только подстрока имени). Обрезка — после поиска: контакт из конца книги
+ * находился всегда, но без запроса список короче всей книги.
+ */
+internal fun speedDialOptions(
+    contacts: List<com.ogneliss.dialer.data.Contact>,
+    search: String
+): List<Triple<String, String, String>> {
+    val query = search.trim()
+    val digits = query.filter { it.isDigit() }
+    // «8 (900) 123» — номер; «Анна 2» — имя с цифрой
+    val byNumber = digits.length >= 2 && query.none { it.isLetter() }
+    return contacts.asSequence()
+        .flatMap { contact -> contact.numbers.asSequence().map { Triple(it.value, contact.displayName, it.label) } }
+        .filter { (number, name, _) ->
+            query.isEmpty() || TextFold.containsWords(name, query) ||
+                (byNumber && number.filter { it.isDigit() }.contains(digits.removePrefix("8").removePrefix("7").ifEmpty { digits }))
+        }
+        .distinct()
+        .take(OPTIONS_SHOWN)
+        .toList()
+}
+
+/** Строк в окне: больше не пролистывают, а ищут. */
+private const val OPTIONS_SHOWN = 200

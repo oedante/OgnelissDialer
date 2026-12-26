@@ -1,5 +1,12 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +56,7 @@ import com.ogneliss.dialer.ui.theme.Space
  * Высота строки — как у строки кнопок (FlowUi.panelRowHeight): панель
  * не прыгает, когда одна сменяет другую.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PanelSearchRow(
     value: String,
@@ -59,10 +67,24 @@ fun PanelSearchRow(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    // Поле открывается для ввода — сразу с фокусом и клавиатурой
+    // Поле открывается для ввода — сразу с фокусом и клавиатурой. Вернулись из карточки
+    // к найденному (запрос уже есть) — без клавиатуры: она закрыла бы результаты (2.11.14)
     LaunchedEffect(Unit) {
+        if (value.isNotEmpty()) return@LaunchedEffect
         focusRequester.requestFocus()
         keyboard?.show()
+    }
+    /*
+     * Клавиатуру убрали, ничего не набрав, — поиск больше не нужен (2.11.14): пустая строка
+     * оставалась на месте кнопок панели. Окно без фокуса — над экраном меню или шторка,
+     * клавиатуру убрали они, а не человек.
+     */
+    val imeVisible = WindowInsets.isImeVisible
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    var imeSeen by remember { mutableStateOf(false) }
+    LaunchedEffect(imeVisible) {
+        if (imeVisible) imeSeen = true
+        else if (imeSeen && windowFocused && value.isEmpty()) onClose()
     }
 
     Row(

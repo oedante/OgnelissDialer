@@ -1,5 +1,12 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.SettingsActionRow
+import com.ogneliss.dialer.ui.components.OgnelissCard
+import com.ogneliss.dialer.ui.theme.Space
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,29 +52,43 @@ internal fun MenuFoldersScreen(
      */
     fixed: String = folders.first().first,
     /** Пояснение под строкой («Нет на нижней панели», 2.9.3); null — без него. */
-    note: @Composable (String) -> String? = { null }
+    note: @Composable (String) -> String? = { null },
+    /**
+     * Как на колонке справа (2.11.14): первый пункт — внизу, у кнопки действия. Было: список
+     * сверху вниз, и «выше» двигало кнопку на колонке ниже.
+     */
+    bottomUp: Boolean = false,
+    /** Неподвижные места над списком и под ним: подпись и значок («Меню», «Набор»). */
+    top: Pair<Int, ImageVector>? = null,
+    bottom: Pair<Int, ImageVector>? = null
 ) {
     val keys = folders.map { it.first }
     val order = FolderOrder.parse(raw, keys, fixed)
     ScreenScaffold(title = title, onBack = onBack, pinnedTopBar = true) { pad ->
         LazyColumn(Modifier.padding(pad)) {
-            itemsIndexed(order, key = { _, f -> f.first }) { i, (key, visible) ->
+            top?.let { item(key = "fixed_top") { FixedRow(it) } }
+            itemsIndexed(if (bottomUp) order.asReversed() else order, key = { _, f -> f.first }) { at, (key, visible) ->
+                val i = if (bottomUp) order.lastIndex - at else at
+                val up = if (bottomUp) 1 else -1
                 val folder = folders.first { it.first == key }
+                val name = stringResource(folder.second)
                 ListItem(
                     leadingContent = { Icon(folder.third, contentDescription = null) },
-                    headlineContent = { Text(stringResource(folder.second)) },
+                    headlineContent = { Text(name) },
                     supportingContent = note(key)?.let { text -> { Text(text) } },
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { onSave(FolderOrder.encode(FolderOrder.move(order, i, -1), fixed)) }, enabled = i > 0) {
-                                Icon(OgnelissIcons.ArrowUpward, contentDescription = stringResource(R.string.pinned_move_up))
+                            IconButton(onClick = { onSave(FolderOrder.encode(FolderOrder.move(order, i, up), fixed)) }, enabled = at > 0) {
+                                Icon(OgnelissIcons.ArrowUpward, contentDescription = stringResource(R.string.a11y_folder_up, name))
                             }
-                            IconButton(onClick = { onSave(FolderOrder.encode(FolderOrder.move(order, i, 1), fixed)) }, enabled = i < order.lastIndex) {
-                                Icon(OgnelissIcons.ArrowDownward, contentDescription = stringResource(R.string.pinned_move_down))
+                            IconButton(onClick = { onSave(FolderOrder.encode(FolderOrder.move(order, i, -up), fixed)) }, enabled = at < order.lastIndex) {
+                                Icon(OgnelissIcons.ArrowDownward, contentDescription = stringResource(R.string.a11y_folder_down, name))
                             }
                             Switch(
                                 checked = visible,
                                 enabled = key != fixed,
+                                // Без имени TalkBack говорил «Переключатель, включено» — не понять, чей
+                                modifier = Modifier.semantics { contentDescription = name },
                                 onCheckedChange = { on ->
                                     onSave(FolderOrder.encode(order.toMutableList().apply { this[i] = key to on }, fixed))
                                 }
@@ -78,6 +99,32 @@ internal fun MenuFoldersScreen(
                     modifier = Modifier.heightIn(min = Dimens.MIN_TOUCH_TARGET)
                 )
             }
+            bottom?.let { item(key = "fixed_bottom") { FixedRow(it) } }
+            // Порядок по умолчанию — пустая строка (FolderOrder.parse); только когда есть что возвращать
+            if (!raw.isNullOrBlank()) item(key = "reset") {
+                Spacer(Modifier.height(Space.m))
+                OgnelissCard {
+                    SettingsActionRow(
+                        title = stringResource(R.string.panel_slots_reset),
+                        summary = null,
+                        icon = OgnelissIcons.RestartAlt,
+                        onClick = { onSave("") }
+                    )
+                }
+                Spacer(Modifier.height(Space.l))
+            }
         }
     }
+}
+
+/** Место, которое не двигается и не скрывается: «Меню» сверху колонки, кнопка действия снизу. */
+@Composable
+private fun FixedRow(place: Pair<Int, ImageVector>) {
+    ListItem(
+        leadingContent = { Icon(place.second, contentDescription = null) },
+        headlineContent = { Text(stringResource(place.first)) },
+        supportingContent = { Text(stringResource(R.string.rail_items_fixed)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.heightIn(min = Dimens.MIN_TOUCH_TARGET)
+    )
 }

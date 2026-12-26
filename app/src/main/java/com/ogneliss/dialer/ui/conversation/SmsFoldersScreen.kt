@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -54,20 +56,22 @@ fun SmsFoldersScreen(onBack: () -> Unit, vm: SmsFoldersViewModel = hiltViewModel
         // Строки — в порядке вкладок: первая здесь — первая слева в разделе SMS
         LazyColumn(Modifier.padding(pad)) {
             itemsIndexed(folders, key = { _, f -> f.first.name }) { i, (folder, visible) ->
+                val name = stringResource(smsFolderLabel(folder))
                 ListItem(
-                    headlineContent = { Text(stringResource(smsFolderLabel(folder))) },
+                    headlineContent = { Text(name) },
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { vm.move(folders, i, -1) }, enabled = i > 0) {
-                                Icon(OgnelissIcons.ArrowUpward, contentDescription = stringResource(R.string.pinned_move_up))
+                                Icon(OgnelissIcons.ArrowUpward, contentDescription = stringResource(R.string.a11y_folder_up, name))
                             }
                             IconButton(onClick = { vm.move(folders, i, 1) }, enabled = i < folders.lastIndex) {
-                                Icon(OgnelissIcons.ArrowDownward, contentDescription = stringResource(R.string.pinned_move_down))
+                                Icon(OgnelissIcons.ArrowDownward, contentDescription = stringResource(R.string.a11y_folder_down, name))
                             }
                             // «Все» не скрыть: иначе часть переписок пропала бы из виду
                             Switch(
                                 checked = visible,
                                 enabled = folder != SmsFolder.ALL,
+                                modifier = Modifier.semantics { contentDescription = name },
                                 onCheckedChange = { vm.setVisible(folders, i, it) }
                             )
                         }

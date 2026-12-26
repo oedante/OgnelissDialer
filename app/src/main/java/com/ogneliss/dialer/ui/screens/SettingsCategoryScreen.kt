@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.dimmedIf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.components.DialogConfirmButton
 import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.settings.SwitchSetting
@@ -112,13 +116,18 @@ fun SettingsCategoryScreen(
     }
 
     // Диалог подтверждения опасной настройки: null — закрыт
-    var pendingDangerous by remember { mutableStateOf<SettingEntry?>(null) }
-    var openChoice by remember { mutableStateOf<String?>(null) }
-    var editingSimLabels by remember { mutableStateOf(false) }
+    // Сохраняются (2.11.14): поворот экрана закрывал открытое окно
+    var pendingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingSimLabels by rememberSaveable { mutableStateOf(false) }
 
     val state by vm.settingsState.collectAsStateWithLifecycle()
     // 2.9.12: пункты, зависящие от другой настройки («Правила для SIM 2»), — SettingsRegistry.visibleFor
-    val entries = allEntries.filter { SettingsRegistry.visibleFor(it, state) }
+    val dialerState by vm.state.collectAsStateWithLifecycle()
+    val simCount = dialerState.sims.size
+    val simRules by vm.simRules.collectAsStateWithLifecycle()
+    val entries = allEntries.filter { SettingsRegistry.visibleFor(it, state, simCount, simRules.isNotEmpty()) }
+    val pendingDangerous = pendingId?.let(SettingsRegistry::byId)
 
     /*
      * ОТМЕТКИ И «ВЕРНУТЬ КАК БЫЛО» (1.5.8, обзор, У7).
@@ -167,7 +176,7 @@ fun SettingsCategoryScreen(
         }
     }
     val highlightColor = MaterialTheme.colorScheme.primary
-    var confirmReset by remember { mutableStateOf(false) }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val defaults = remember { SettingsState() }
     // Дополнительные действия свайпа: исходно их нет — есть, значит, изменено
     val rightExtra by vm.swipeRightExtra.collectAsStateWithLifecycle()
@@ -189,6 +198,10 @@ fun SettingsCategoryScreen(
         }
     }
     val changedEntries = entries.filter(isChanged)
+    // «Расширенные» одного раздела — с его именем: «Вызовы: расширенные» (2.11.14)
+    val screenTitle = advancedOf?.let {
+        stringResource(R.string.settings_advanced_of, stringResource(SettingsRegistry.advancedTitleRes(it)))
+    } ?: stringResource(category.titleRes)
 
     /*
      * Пункты раздела подгруппами — одна вёрстка для пунктов на виду
@@ -211,7 +224,7 @@ fun SettingsCategoryScreen(
     val renderEntries: @Composable (List<SettingEntry>) -> Unit = { list ->
         val chunks = buildList<Pair<Int?, List<SettingEntry>>> {
             list.forEach { entry ->
-                val key = SettingsRegistry.groupKey(category, entry)
+                val key = SettingsRegistry.groupKey(category, entry, advancedOf)
                 val last = lastOrNull()
                 if (last != null && last.first == key) {
                     this[lastIndex] = last.first to (last.second + entry)
@@ -228,37 +241,37 @@ fun SettingsCategoryScreen(
             SettingsGroup(title = groupRes?.let { stringResource(it) }) {
             chunkEntries.forEachIndexed { entryIndex, entry ->
                 val title = stringResource(entry.titleRes)
-                val summary = entry.summaryRes?.let { res ->
-                    /*
-                     * У пункта «Версия» подпись с подстановкой.
-                     *
-                     * Номер версии живёт в BuildConfig, а реестр настроек —
-                     * это список без кода: подставить значение он не может,
-                     * поэтому единственное исключение сделано здесь.
-                     */
-                    when {
-                        // Только номер (2.9.29, этап 7, А16): заголовок строки уже «Версия»,
-                        // было «Версия · Версия 2.9.27 (122)»
-                        entry.id == "version" -> "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-                        // Выдано — «Уже разрешено» вместо пояснения (2.1.0, разбор выше)
-                        entry.id == "battery" && batteryAllowed ->
-                            stringResource(R.string.settings_battery_already)
-                        // 2.8.6: уведомления SMS отключены — так и написано, красной строкой
-                        entry.id == "sms_notifications_off" && state[SwitchSetting.SMS_NOTIFICATIONS_OFF] ->
-                            stringResource(R.string.settings_sms_notifications_off_on)
-                        // Прошивка может не пропустить плашку (2.2.2) — что разрешить в телефоне
-                        entry.id == "incoming_banner" &&
-                            com.ogneliss.dialer.util.IncomingCallAccess.restrictiveShell ->
-                            stringResource(R.string.settings_incoming_banner_text_shell)
-                        // Текущее значение вместо пояснения (2.11.14): SettingValues.kt
-                        else -> com.ogneliss.dialer.ui.settings.settingValue(entry.id, vm, state) ?: stringResource(res)
-                    }
+                /*
+                 * У пункта «Версия» подпись с подстановкой.
+                 *
+                 * Номер версии живёт в BuildConfig, а реестр настроек —
+                 * это список без кода: подставить значение он не может,
+                 * поэтому единственное исключение сделано здесь.
+                 */
+                val summary = when {
+                    // Только номер (2.9.29, этап 7, А16): заголовок строки уже «Версия»,
+                    // было «Версия · Версия 2.9.27 (122)»
+                    entry.id == "version" -> "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+                    // Выдано — «Уже разрешено» вместо пояснения (2.1.0, разбор выше)
+                    entry.id == "battery" && batteryAllowed ->
+                        stringResource(R.string.settings_battery_already)
+                    // 2.8.6: уведомления SMS отключены — так и написано, красной строкой
+                    entry.id == "sms_notifications_off" && state[SwitchSetting.SMS_NOTIFICATIONS_OFF] ->
+                        stringResource(R.string.settings_sms_notifications_off_on)
+                    // Прошивка может не пропустить плашку (2.2.2) — что разрешить в телефоне
+                    entry.id == "incoming_banner" &&
+                        com.ogneliss.dialer.util.IncomingCallAccess.restrictiveShell ->
+                        stringResource(R.string.settings_incoming_banner_text_shell)
+                    // Текущее значение вместо пояснения (2.11.14): SettingValues.kt
+                    else -> com.ogneliss.dialer.ui.settings.settingValue(entry.id, vm, state)
+                        ?: entry.summaryRes?.let { stringResource(it) }
                 }
 
                 // Значок строки — как в настройках почты (2.2.2, SettingIcons.kt)
                 val rowIcon = com.ogneliss.dialer.ui.settings.settingIcon(entry.id)
                 // Строка-цель поиска: к ней прокручивают и её подсвечивают
                 val lit = entry.id == highlightedId
+                val enabled = SettingsRegistry.enabledFor(entry, state)
                 Box(
                     Modifier
                         .bringIntoViewRequester(entryRequesters.getValue(entry.id))
@@ -276,10 +289,11 @@ fun SettingsCategoryScreen(
                             checked = checked,
                             dangerous = entry.dangerous,
                             changed = isChanged(entry),
-                            icon = rowIcon
+                            icon = rowIcon,
+                            enabled = enabled
                         ) { newValue ->
                             // Подтверждение только при включении опасной настройки
-                            if (newValue && entry.dangerous) pendingDangerous = entry
+                            if (newValue && entry.dangerous) pendingId = entry.id
                             else {
                                 vm.setSwitch(kind.key, newValue)
                                 if (newValue && needsOverlay && !overlayAllowed) AppPermissions.requestOverlay(ctx)
@@ -303,6 +317,7 @@ fun SettingsCategoryScreen(
                         title = title,
                         value = sliderValue(kind.key, state),
                         changed = isChanged(entry),
+                        enabled = enabled,
                         onChange = { vm.setSlider(kind.key, it) }
                     )
 
@@ -316,9 +331,15 @@ fun SettingsCategoryScreen(
                         onSelect = { vm.setChoice("ui_scale", it.name) }
                     ) else SettingsChoiceRow(
                         title = title,
-                        currentValue = vm.choiceLabel(ctx, kind.key),
+                        // Красят обои — тема «Классика» в подписи обманывала (2.11.14)
+                        currentValue = if (kind.key == "theme_preset" && SettingsRegistry.systemColors(state)) {
+                            stringResource(R.string.settings_theme_from_system)
+                        } else {
+                            vm.choiceLabel(ctx, kind.key)
+                        },
                         changed = isChanged(entry),
                         icon = rowIcon,
+                        enabled = enabled,
                         onClick = { openChoice = kind.key }
                     )
 
@@ -336,7 +357,7 @@ fun SettingsCategoryScreen(
                         onClick = if (kind.key == "version" && !fromGooglePlay) null else {
                             {
                                 when {
-                                    entry.dangerous -> pendingDangerous = entry
+                                    entry.dangerous -> pendingId = entry.id
                                     kind.key == "sim_labels" -> editingSimLabels = true
                                     else -> onAction(kind.key)
                                 }
@@ -364,7 +385,7 @@ fun SettingsCategoryScreen(
     ScreenScaffold(
         // Как настройки Ogneliss Mail: серо-голубая страница, группы — карточками (1.5.6)
         tone = com.ogneliss.dialer.ui.theme.PageTone.TINTED,
-        title = stringResource(category.titleRes),
+        title = screenTitle,
         onBack = onBack,
         showBack = showBack,
         /*
@@ -426,6 +447,7 @@ fun SettingsCategoryScreen(
                         title = stringResource(R.string.settings_advanced_more),
                         summary = names.joinToString(" · ") + more,
                         icon = SettingsCategory.ADVANCED.icon,
+                        opensScreen = true,
                         onClick = { onOpenAdvanced(advanced.first().id) }
                     )
                 }
@@ -460,7 +482,7 @@ fun SettingsCategoryScreen(
                     else -> Unit
                 }
             },
-            onDismiss = { pendingDangerous = null }
+            onDismiss = { pendingId = null }
         )
     }
 
@@ -473,7 +495,7 @@ fun SettingsCategoryScreen(
                 Text(
                     stringResource(
                         R.string.settings_reset_section_confirm,
-                        stringResource(category.titleRes),
+                        screenTitle,
                         changedEntries.size
                     )
                 )
@@ -598,6 +620,8 @@ private fun FontScaleRow(
     range: ClosedFloatingPointRange<Float> = com.ogneliss.dialer.settings.FontScale.MIN..com.ogneliss.dialer.settings.FontScale.MAX,
     steps: Int = com.ogneliss.dialer.settings.FontScale.STEPS,
     clamp: (Float) -> Float = com.ogneliss.dialer.settings.FontScale::clamp,
+    /** Действует ли сейчас: фото в списках выключены — их размер погашен (2.11.14). */
+    enabled: Boolean = true,
     onChange: (Float) -> Unit
 ) {
     /*
@@ -613,7 +637,10 @@ private fun FontScaleRow(
     androidx.compose.foundation.layout.Column(
         Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.dimmedIf(!enabled),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             if (icon != null) {
                 com.ogneliss.dialer.ui.components.SettingLeadingIcon(icon)
                 androidx.compose.foundation.layout.Spacer(Modifier.padding(start = Space.l))
@@ -629,7 +656,9 @@ private fun FontScaleRow(
             onValueChange = { if (steps > 0) onChange(clamp(it)) else dragged = clamp(it) },
             onValueChangeFinished = { if (steps == 0) dragged?.let(onChange) },
             valueRange = range,
-            steps = steps
+            steps = steps,
+            enabled = enabled,
+            modifier = Modifier.semantics { contentDescription = title }
         )
     }
 }

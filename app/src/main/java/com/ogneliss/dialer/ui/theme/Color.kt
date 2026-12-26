@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.Composable
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -184,7 +188,32 @@ internal val DeclineRed = androidx.compose.ui.graphics.Color(0xFFC62828)
  * Значок поясняет, а не требует внимания. Яркий притягивал бы взгляд
  * сильнее имени, ради которого строку и читают.
  */
-internal val NoteTeal = androidx.compose.ui.graphics.Color(0xFF4DB6AC)
+internal val NoteTeal: Color
+    @Composable
+    @ReadOnlyComposable
+    // 2.11.14: в светлой теме — темнее: 0xFF4DB6AC на белом 2,4 : 1, для значка нужно 3
+    get() = if (MaterialTheme.colorScheme.surface.luminance() < DARK_SURFACE) Color(0xFF4DB6AC) else Color(0xFF00796B)
+
+/**
+ * Цвет действия (звонок, SMS, мессенджер) значком на тёмном окне (2.11.14): оттенок тот же,
+ * но светлее — пока контраст с окном не станет 3 : 1. В светлой теме — как есть.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun Color.onDarkSurface(): Color {
+    val page = MaterialTheme.colorScheme.surfaceContainerHigh.luminance()
+    if (page >= DARK_SURFACE) return this
+    var color = this
+    repeat(LIGHTEN_STEPS) {
+        if ((color.luminance() + 0.05f) / (page + 0.05f) >= ICON_CONTRAST) return color
+        color = lerp(color, Color.White, LIGHTEN_STEP)
+    }
+    return color
+}
+
+private const val LIGHTEN_STEPS = 10
+private const val LIGHTEN_STEP = 0.12f
+private const val ICON_CONTRAST = 3f
 
 /**
  * БЛОКИРОВКА — КРАСНЫЙ, СНЯТИЕ — ЗЕЛЁНЫЙ.

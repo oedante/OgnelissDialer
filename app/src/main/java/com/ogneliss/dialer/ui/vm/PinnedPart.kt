@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.vm
 
+import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.settings.Prefs
@@ -76,8 +77,19 @@ class PinnedPart @Inject constructor(
 
     /** Открепление из списка «Закреплённые» — по записи, а не по номеру. */
     override fun unpinKey(key: String) = viewModelScope.launch {
-        pinned.unpinKey(pinnedNumbers.value, key)
+        val before = pinnedNumbers.value
+        val name = pinnedEntries().firstOrNull { it.key == key }?.let { it.displayName ?: it.formattedNumber }
+        pinned.unpinKey(before, key)
         refresh()
+        // Место в порядке возвращается вместе с записью (2.11.14)
+        if (name != null) {
+            notify(R.string.msg_unpinned, name) {
+                viewModelScope.launch {
+                    pinned.restore(pinnedNumbers.value, before, key)
+                    refresh()
+                }
+            }
+        }
     }
 
     override fun isPinned(e164: String): Boolean =

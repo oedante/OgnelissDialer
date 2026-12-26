@@ -880,10 +880,16 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     }
 
     /**
-     * Сброс всех настроек к значениям по умолчанию.
-     * Данные (заметки, списки) при этом НЕ удаляются — они в базе.
+     * Сброс всех настроек к значениям по умолчанию. Заметки и списки — в базе, их это не касается.
+     *
+     * ДАННЫЕ ИЗ ЭТОГО ЖЕ ФАЙЛА ОСТАЮТСЯ (2.11.14, PrefsKeys.DATA). Было: стиралось всё хранилище —
+     * вместе с группами SMS, архивом, закреплёнными, правилами и названиями SIM и согласием
+     * с условиями, хотя окно обещало сохранить данные; после сброса приложение снова спрашивало
+     * согласие и брало язык системы.
+     *
+     * [keepData] = false — стереть всё, как у нового приложения: только для тестов.
      */
-    suspend fun resetAll() {
+    suspend fun resetAll(keepData: Boolean = true) {
         runCatching {
             context.dataStore.edit {
                 /*
@@ -893,7 +899,11 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
                  * «выкл.» при значках в списке приложений.
                  */
                 val icons = it[SwitchSetting.SECTION_ICONS.prefKey]
-                it.clear()
+                if (keepData) {
+                    it.asMap().keys.filter { key -> key.name !in PrefsKeys.DATA }.forEach { key -> it.remove(key) }
+                } else {
+                    it.clear()
+                }
                 if (icons != null) it[SwitchSetting.SECTION_ICONS.prefKey] = icons
             }
         }

@@ -168,6 +168,8 @@ fun MainDialerScreen(
         searching = false
         vm.onQueryChange("")
     }
+    // Ушли в другой раздел — поиск закрыт (2.11.14, ListSearch.kt)
+    com.ogneliss.dialer.ui.components.CloseSearchOnSectionChange(searching, closeSearch)
     LaunchedEffect(settings[SwitchSetting.DIALPAD_OPEN_AT_START]) {
         if (settings[SwitchSetting.DIALPAD_OPEN_AT_START]) dialpadExpanded = true
     }
@@ -972,7 +974,8 @@ fun MainDialerScreen(
             // на экран, а нужна не каждому
             // При клавиатуре сбоку кнопка легла бы поверх неё — прячем
             // При поиске кнопка висела бы над клавиатурой — прячем (1.6.0)
-            if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad && !searching) SmallFloatingActionButton(
+            // Псевдозвонок уже на колонке разделов рядом — второй не нужен (2.11.14)
+            if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad && !searching && !fakeCallOnRail(settings.railItems)) SmallFloatingActionButton(
                 onClick = { fakeCallOpen = true },
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1488,7 +1491,8 @@ fun MainDialerScreen(
                     listState,
                     Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = padding.calculateTopPadding() + Space.xxl + Space.m),
+                        // Плашка даты растёт с размером шрифта — отступ под ней тоже (2.11.14)
+                        .padding(top = padding.calculateTopPadding() + (Space.xxl + Space.m) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)),
                     newCount = newCalls
                 )
             }
@@ -1528,7 +1532,7 @@ fun MainDialerScreen(
                                 if (landscapeRail) Modifier
                                 else Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.End))
                             )
-                            .width(SIDE_DIALPAD_WIDTH)
+                            .width(sideDialpadWidth())
                             .fillMaxHeight()
                             .padding(end = Space.s, bottom = Space.s)
                     ) {

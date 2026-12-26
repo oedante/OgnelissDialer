@@ -34,7 +34,7 @@ internal enum class MenuTool(@StringRes val labelRes: Int) {
     /** Значок строки — тот же, что в меню (свойство, а не поле: значки строятся лениво). */
     val icon: ImageVector
         get() = when (this) {
-            OWN_CONTACT -> OgnelissIcons.Person
+            OWN_CONTACT -> OgnelissIcons.AccountCircle
             FAKE_CALL -> OgnelissIcons.MobileVibrate
             MESSAGES -> MainSection.MESSAGES.icon
             CONTACTS -> MainSection.CONTACTS.icon

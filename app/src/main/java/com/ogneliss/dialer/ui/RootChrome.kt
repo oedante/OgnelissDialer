@@ -248,3 +248,6 @@ internal fun AppNavigationRail(
         Spacer(Modifier.weight(1f))
     }
 }
+
+/** Сверху корня стоит полоса (роль, вызов, SMS) — экран свою подсказку не добавляет (2.11.14). */
+val LocalTopStripShown = androidx.compose.runtime.staticCompositionLocalOf { false }

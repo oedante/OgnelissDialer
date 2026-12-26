@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.windowInsetsEndWidth
+import androidx.compose.foundation.layout.isImeVisible
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.CardsBlurState
 import com.ogneliss.dialer.ui.components.LocalCardsBlur
@@ -142,7 +145,8 @@ fun RootScreen(
      */
     // Разделы и «Назад» (2.9.9): раздел — основание стека, разбор в SectionNavigator
     val rootSectionState = rememberSaveable { mutableStateOf(MainSection.JOURNAL.name) }
-    val sections = remember(nav) { SectionNavigator(nav, rootSectionState) }
+    val sectionVisits = rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    val sections = remember(nav) { SectionNavigator(nav, rootSectionState, sectionVisits) }
     val openSection: (MainSection) -> Unit = { section -> sections.open(section) }
 
     val vm: DialerViewModel = hiltViewModel()
@@ -424,6 +428,17 @@ fun RootScreen(
             .windowInsetsBottomHeight(WindowInsets.navigationBars)
             .background(navBarStripColor)
     )
+    // То же справа, за колонкой разделов: под вырезом и кнопками лёжа оставалась белая полоса (2.11.14)
+    val sideRailVisible = remember { mutableStateOf(false) }
+    if (sideRailVisible.value) {
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .windowInsetsEndWidth(WindowInsets.safeDrawing)
+                .background(com.ogneliss.dialer.ui.theme.PanelColors.panel())
+        )
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -485,14 +500,25 @@ fun RootScreen(
         val sideMode = railLayout.mode != LayoutMode.PHONE
         val sideRailState = remember { com.ogneliss.dialer.ui.components.SideRailState() }
         val currentSection: MainSection? = when {
+            // Первый кадр: маршрута ещё нет, раздел уже известен (2.11.14) — иначе при запуске
+            // и каждом повороте колонка выезжала анимацией и сдвигала список
+            backStack == null -> sections.rootSection
             currentRoute.startsWith(MainSection.CONTACTS.route) ->
                 MainSection.CONTACTS.takeIf { backStack?.arguments?.getString("pick").isNullOrEmpty() }
             else -> MainSection.entries.firstOrNull { it.route == currentRoute }
         }
 
+        // Телефон лёжа с открытой клавиатурой ввода: высоты и так нет — без колонки (2.11.14)
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        val typingShort = railLayout.isShort && WindowInsets.isImeVisible
+        val sideRailShown = sideMode && currentSection != null && !typingShort
+        androidx.compose.runtime.SideEffect { sideRailVisible.value = sideRailShown }
+
         CompositionLocalProvider(
             LocalNavigationRailShown provides showRail,
             com.ogneliss.dialer.ui.conversation.LocalMessageLinkHandler provides messageLinks,
+            LocalTopStripShown provides topStripShown,
+            com.ogneliss.dialer.ui.components.LocalSectionVisit provides sections.visit,
             com.ogneliss.dialer.ui.components.LocalSideRail provides (if (sideMode) sideRailState else null)
         ) {
         Row(
@@ -545,7 +571,7 @@ fun RootScreen(
             }
             // Колонка разделов справа (2.9.3, проба): появляется и уходит сдвигом от края
             androidx.compose.animation.AnimatedVisibility(
-                visible = sideMode && currentSection != null,
+                visible = sideRailShown,
                 enter = androidx.compose.animation.expandHorizontally(expandFrom = Alignment.Start),
                 exit = androidx.compose.animation.shrinkHorizontally(shrinkTowards = Alignment.Start)
             ) {
@@ -580,7 +606,11 @@ fun RootScreen(
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
                 )
-                .padding(bottom = panelHeight)
+                // Справа — колонка разделов: «Отменить» закрывало кнопку действия (2.11.14)
+                .padding(
+                    bottom = panelHeight,
+                    end = if (sideRailVisible.value) com.ogneliss.dialer.ui.components.sideRailWidth() else 0.dp
+                )
         ) { data ->
             // С кнопкой — кольцо с секундами до конца (1.5.8): разбор в CountdownSnackbar
             com.ogneliss.dialer.ui.components.CountdownSnackbar(data)

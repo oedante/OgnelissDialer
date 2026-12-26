@@ -89,7 +89,7 @@ internal fun PickerDialog(
                         Modifier
                             .fillMaxWidth()
                             .padding(start = Space.s, end = Space.l, bottom = Space.m),
-                        horizontalArrangement = Arrangement.spacedBy(Space.xs),
+                        horizontalArrangement = Arrangement.spacedBy(Space.s),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         leadingAction?.invoke()

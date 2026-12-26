@@ -190,10 +190,15 @@ object Logger {
     /** Суммарный размер лога в байтах — показывается в настройках. */
     fun sizeBytes(): Long = files().sumOf { it.length() }
 
+    /** Сколько раз журнал очищали: настройка перечитывает по нему размер (2.11.14). */
+    val cleared: kotlinx.coroutines.flow.StateFlow<Int> get() = _cleared
+    private val _cleared = kotlinx.coroutines.flow.MutableStateFlow(0)
+
     fun clear() {
-        val dir = logDir ?: return
+        if (logDir == null) return
         worker.execute {
             runCatching { files().forEach { it.delete() } }
+            _cleared.value++
             Log.i("Ogneliss/Logger", "Лог очищен")
         }
     }

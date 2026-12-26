@@ -74,7 +74,9 @@ fun SimLabelsDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.settings_sim_labels),
         confirmButton = {
-            DialogConfirmButton(stringResource(R.string.nav_save), onClick = {
+            // Карт нет — сохранять нечего (2.11.14): одна кнопка «Закрыть»
+            if (sims.isEmpty()) DialogTextButton(stringResource(R.string.nav_close), onClick = onDismiss)
+            else DialogConfirmButton(stringResource(R.string.nav_save), onClick = {
                 drafts.forEach { (slot, label) -> onSave(slot, label) }
                 fillDrafts.forEach { (slot, fill) ->
                     if (fill != (currentFills[slot] ?: SimFill.AUTO)) onSaveFill(slot, fill)
@@ -83,7 +85,7 @@ fun SimLabelsDialog(
             })
         },
         dismissButton = {
-            DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
+            if (sims.isNotEmpty()) DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         },
         content = {
             Column {

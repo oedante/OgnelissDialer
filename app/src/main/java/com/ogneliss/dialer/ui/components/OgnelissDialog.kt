@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.theme.ScaledWindow
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -76,7 +78,8 @@ fun OgnelissDialog(
                          * спорит с содержимым, ради которого диалог открыли,
                          * и съедает строку в маленьком окне.
                          */
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() }
                     )
 
                     /*
@@ -108,7 +111,7 @@ fun OgnelissDialog(
                     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     androidx.compose.foundation.layout.FlowRow(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        horizontalArrangement = Arrangement.spacedBy(Space.s, androidx.compose.ui.Alignment.End),
                         verticalArrangement = Arrangement.Center
                     ) {
                         dismissButton?.invoke()

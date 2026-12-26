@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.rememberListSearch
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import com.ogneliss.dialer.ui.components.scrollEdgeFade
@@ -50,7 +51,6 @@ import com.ogneliss.dialer.ui.components.rememberPanelBackdrop
 import com.ogneliss.dialer.ui.components.withoutBottom
 import com.ogneliss.dialer.ui.components.MainSection
 import com.ogneliss.dialer.settings.ThemeMode
-import androidx.compose.runtime.saveable.rememberSaveable
 import com.ogneliss.dialer.ui.components.EmptyReason
 import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.components.rememberPermissionRequest
@@ -187,7 +187,9 @@ fun ContactsScreen(
     val rightExtra by vm.swipeRightExtra.collectAsStateWithLifecycle()
     val leftExtra by vm.swipeLeftExtra.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var search by remember { mutableStateOf("") }
+    // Открыт и запрос — вместе (ListSearch, 2.11.14): порознь пустая строка поиска застревала
+    val listSearch = rememberListSearch()
+    val search = listSearch.query
 
     /*
      * ПОИСК — ПО КНОПКЕ НА ПАНЕЛИ (1.6.0, вариант «Б»).
@@ -198,11 +200,8 @@ fun ContactsScreen(
      * или «Назад» — очищает запрос. В режиме выбора (закрепить,
      * псевдозвонок) панель прежняя, с полем на виду.
      */
-    var searching by rememberSaveable { mutableStateOf(false) }
-    val closeSearch: () -> Unit = {
-        searching = false
-        search = ""
-    }
+    val searching = listSearch.open
+    val closeSearch: () -> Unit = listSearch::close
     var menuOpen by remember { mutableStateOf(false) }
     // Импорт .vcf (2.11.11): окно выбора файла — системное, доступ только к выбранному
     val pickVcf = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -590,7 +589,7 @@ fun ContactsScreen(
             // Кнопку можно выключить: она видна всем, кто смотрит
             // на экран, а нужна не каждому
             // При поиске висела бы над клавиатурой — прячем (1.6.0)
-            if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !searching) SmallFloatingActionButton(
+            if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !searching && !fakeCallOnRail(settings.railItems)) SmallFloatingActionButton(
                 onClick = onFakeCall,
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -661,7 +660,7 @@ fun ContactsScreen(
                         onSwipeToCalls = null,
                         onSwipeToNotes = null,
                         query = search,
-                        onQueryChange = { search = it },
+                        onQueryChange = { listSearch.query = it },
                         filter = contactFilter,
                         onFilterChange = setContactFilter
                     )
@@ -681,10 +680,10 @@ fun ContactsScreen(
                         searching = searching,
                         searchQuery = search,
                         searchHint = stringResource(R.string.contacts_search_hint),
-                        onSearchChange = { search = it },
+                        onSearchChange = { listSearch.query = it },
                         onCloseSearch = closeSearch,
                         // 2.6.0: поиск всегда на виду, над кнопками (форум; разбор у PanelSearchButton)
-                        onOpenSearch = { searching = true },
+                        onOpenSearch = listSearch::start,
                         searchButtonLabel = stringResource(R.string.speed_dial_search),
                         onMenu = { menuOpen = true },
                         // Перелистывание по панели (настройка): вправо — SMS (2.1.0),
@@ -727,7 +726,7 @@ fun ContactsScreen(
                                 onFilters = { menuOpen = false; contactFiltersOpen = true },
                                 // Отбор и скрытые книги — по условию, как число условий у журнала
                                 filtersCount = (if (contactFilter != ContactFilter.ALL) 1 else 0) + booksHidden,
-                                onSearch = { menuOpen = false; searching = true },
+                                onSearch = { menuOpen = false; listSearch.start() },
                                 // 2.1.0: значок «Контакты» на главный экран (SectionWidgets)
                                 onPinToHome = pinToHome,
                                 onImportContacts = onImportContacts?.let {
@@ -904,7 +903,7 @@ fun ContactsScreen(
                 listState,
                 Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = Space.xxl + Space.m)
+                    .padding(top = (Space.xxl + Space.m) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f))
             )
             }
         }

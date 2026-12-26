@@ -32,7 +32,7 @@ class SwitchSettingTest {
     private val prefs = Prefs(app)
 
     @After
-    fun tearDown() = runBlocking { prefs.resetAll() }
+    fun tearDown() = runBlocking { prefs.resetAll(keepData = false) }
 
     /*
      * Ключ пункта, ключ хранения, умолчание — как в 2.9.13 (Prefs.Keys, потоки Prefs).

@@ -1,9 +1,14 @@
 package com.ogneliss.dialer.ui.contactimport
 
+import androidx.compose.material3.Icon
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -132,9 +137,11 @@ fun ContactImportScreen(
             }
             // Файл не открылся (нет доступа, битый) — нужны действия человека: показываем
             ContactImportViewModel.Phase.UNREADABLE -> Centered(modifier) {
+                StateIcon(OgnelissIcons.Warning)
                 StateText(stringResource(R.string.contact_import_unreadable))
             }
             ContactImportViewModel.Phase.EMPTY -> Centered(modifier) {
+                StateIcon(OgnelissIcons.Person)
                 StateText(stringResource(R.string.contact_import_empty))
             }
             // Запрет «Больше не спрашивать» — разрешение выдаётся только в настройках
@@ -214,6 +221,15 @@ private fun Centered(modifier: Modifier, content: @Composable () -> Unit) {
     }
 }
 
+/** Значок пустого состояния — тем же видом, что EmptyState списков (2.11.14). */
+@Composable
+private fun StateIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.size(STATE_ICON))
+    Spacer(Modifier.height(Space.l))
+}
+
+private val STATE_ICON = 56.dp
+
 /** Текст состояния: чтение, ошибка, итог. */
 @Composable
 private fun StateText(text: String) {
@@ -236,11 +252,11 @@ private fun EntryRow(entry: ContactImportRepository.Entry, checked: Boolean, onT
         Modifier
             .fillMaxWidth()
             .heightIn(min = FlowUi.rowHeight)
-            .clickable(onClick = onToggle)
+            .toggleable(checked, role = Role.Checkbox) { onToggle() }
             .padding(start = Space.s, end = Space.l),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Checkbox(checked = checked, onCheckedChange = { onToggle() })
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(Space.m))
         Spacer(Modifier.width(Space.s))
         Column(Modifier.weight(1f).padding(vertical = Space.s)) {
             Text(card.displayName, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)

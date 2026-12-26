@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.screens
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
@@ -60,18 +63,14 @@ fun SwipeTuningScreen(
     /*
      * Черновик правок.
      *
-     * Ползунки двигают локальную копию, а сохранение идёт с задержкой:
-     * запись в хранилище на каждое движение пальца означала бы десятки
-     * обращений к диску за секунду.
+     * Ползунки двигают локальную копию, а записывается она, когда палец
+     * отпустили: запись на каждое движение — десятки обращений к диску
+     * за секунду. До 2.11.14 — через 0,4 с после движения, и «Назад» сразу
+     * после ползунка теряло правку.
      */
     var draft by remember(saved) { mutableStateOf(saved) }
 
-    LaunchedEffect(draft) {
-        if (draft != saved) {
-            kotlinx.coroutines.delay(SAVE_DELAY_MS)
-            vm.setSwipeTuning(draft)
-        }
-    }
+    val save = { if (draft != saved) vm.setSwipeTuning(draft) }
 
     ScreenScaffold(
         // Как настройки Ogneliss Mail: серо-голубая страница, группы — карточками (1.5.6)
@@ -110,7 +109,9 @@ fun SwipeTuningScreen(
                 description = stringResource(R.string.swipe_trigger_text),
                 value = draft.triggerDistanceDp,
                 range = SwipeTuning.TRIGGER_RANGE,
-                unit = stringResource(R.string.unit_dp),
+                unit = null,
+                ends = R.string.swipe_tuning_shorter to R.string.swipe_tuning_longer,
+                onDone = save,
                 onChange = { draft = draft.copy(triggerDistanceDp = it) }
             )
 
@@ -120,6 +121,7 @@ fun SwipeTuningScreen(
                 value = draft.positionalThresholdPercent,
                 range = SwipeTuning.POSITIONAL_RANGE,
                 unit = "%",
+                onDone = save,
                 onChange = { draft = draft.copy(positionalThresholdPercent = it) }
             )
 
@@ -128,8 +130,10 @@ fun SwipeTuningScreen(
                 description = stringResource(R.string.swipe_velocity_text),
                 value = draft.velocityDpPerSecond,
                 range = SwipeTuning.VELOCITY_RANGE,
-                unit = stringResource(R.string.unit_dp_per_second),
+                unit = null,
+                ends = R.string.swipe_tuning_slower to R.string.swipe_tuning_faster,
                 step = 25,
+                onDone = save,
                 onChange = { draft = draft.copy(velocityDpPerSecond = it) }
             )
 
@@ -200,7 +204,7 @@ private fun PreviewRow(tuning: SwipeTuning) {
                 ?: stringResource(R.string.swipe_tuning_nothing),
             style = MaterialTheme.typography.bodySmall,
             color = if (lastAction != null) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.outline
+            else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -211,8 +215,12 @@ private fun TuningSlider(
     description: String,
     value: Int,
     range: IntRange,
-    unit: String,
+    /** Единица у числа; null — без единицы: «dp» человеку ни о чём не говорит (2.11.14), края названы словами ([ends]). */
+    unit: String?,
+    ends: Pair<Int, Int>? = null,
     step: Int = 5,
+    /** Палец отпустили — пора записать. */
+    onDone: () -> Unit,
     onChange: (Int) -> Unit
 ) {
     Column(Modifier.padding(horizontal = Space.xl, vertical = Space.s)) {
@@ -221,7 +229,7 @@ private fun TuningSlider(
             // Значение показано числом: по положению ползунка вернуться
             // к прежней настройке невозможно
             Text(
-                "$value $unit",
+                if (unit == null) value.toString() else "$value $unit",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary
@@ -230,10 +238,17 @@ private fun TuningSlider(
 
         Slider(
             value = value.toFloat(),
-            onValueChange = { onChange((it / step).toInt() * step) },
+            onValueChange = { onChange((it / step).roundToInt() * step) },
+            onValueChangeFinished = onDone,
             valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = ((range.last - range.first) / step) - 1
+            steps = ((range.last - range.first) / step) - 1,
+            modifier = Modifier.semantics { contentDescription = title }
         )
+        if (ends != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            ends.toList().forEach {
+                Text(stringResource(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
 
         Text(
             description,
@@ -243,5 +258,3 @@ private fun TuningSlider(
     }
 }
 
-/** Пауза перед сохранением: запись на каждое движение пальца избыточна. */
-private const val SAVE_DELAY_MS = 400L

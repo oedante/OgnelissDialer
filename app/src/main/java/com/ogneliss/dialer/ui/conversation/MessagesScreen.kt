@@ -1,5 +1,13 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.ogneliss.dialer.ui.components.rememberListSearch
+import com.ogneliss.dialer.ui.components.EmptyReason
+import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.SectionTopBar
@@ -199,8 +207,9 @@ fun MessagesScreen(
      * в контактах; включается из «Ещё». Ищет по имени из книги, номеру
      * и тексту последнего сообщения.
      */
-    var searching by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    val listSearch = rememberListSearch()
+    val searching = listSearch.open
+    val query = listSearch.query
     // «Новое сообщение» (2.1.3: поле «Кому» на месте панели, NewMessagePicker.kt)
     // переживает поворот: человек мог начать набирать
     var composeNew by rememberSaveable { mutableStateOf(false) }
@@ -355,7 +364,8 @@ fun MessagesScreen(
             com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
         }
     }
-    val showGroupsHint = !groupsHintDone && groups.isEmpty() && query.isBlank() &&
+    // Одна полоса за раз: сверху уже просят стать телефоном по умолчанию — подождёт (2.11.14)
+    val showGroupsHint = !groupsHintDone && !com.ogneliss.dialer.ui.LocalTopStripShown.current && groups.isEmpty() && query.isBlank() &&
         folder == SmsFolder.ALL && state.threads.size >= GROUPS_HINT_MIN_THREADS
     val memberIndex = remember(groups) { SmsGroups.index(groups) }
     val (groupedThreads, freeThreads) = remember(visibleThreads, memberIndex) {
@@ -526,7 +536,7 @@ fun MessagesScreen(
      *    «Кому», и «Назад» не должно отменять то, чего на экране не видно (с черновиком
      *    пересылки).
      */
-    BackHandler(enabled = searching) { searching = false; query = "" }
+    BackHandler(enabled = searching, onBack = listSearch::close)
     BackHandler(enabled = showArchive && !selection.isActive) { showArchive = false }
     BackHandler(enabled = selection.isActive) { selection.clear() }
     BackHandler(enabled = composeNew && !selection.isActive) { cancelCompose() }
@@ -647,8 +657,8 @@ fun MessagesScreen(
                     searching = searching,
                     searchQuery = query,
                     searchHint = stringResource(R.string.messages_search_hint),
-                    onSearchChange = { query = it },
-                    onCloseSearch = { searching = false; query = "" },
+                    onSearchChange = { listSearch.query = it },
+                    onCloseSearch = listSearch::close,
                     onMenu = { menuOpen = true },
                     onSwipeRight = if (swipeNav) { { onOpenSection(MainSection.JOURNAL) } } else null,
                     onSwipeLeft = if (swipeNav) { { onOpenSection(MainSection.CONTACTS) } } else null,
@@ -692,7 +702,7 @@ fun MessagesScreen(
                             } else null,
                             onFilters = if (state.isDefaultSms) { { menuOpen = false; foldersOpen = true } } else null,
                             filtersCount = if (folder != SmsFolder.ALL) 1 else 0,
-                            onSearch = if (state.isDefaultSms) { { menuOpen = false; searching = true } } else null
+                            onSearch = if (state.isDefaultSms) { { menuOpen = false; listSearch.start() } } else null
                         )
                     }
                 )
@@ -746,7 +756,7 @@ fun MessagesScreen(
                             Strip(
                                 text = stringResource(R.string.sms_groups_hint),
                                 icon = OgnelissIcons.Groups,
-                                action = stringResource(R.string.sms_groups_hint_create),
+                                action = stringResource(R.string.sms_group_new),
                                 onAction = {
                                     groupsHintDone = true
                                     com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
@@ -789,9 +799,11 @@ fun MessagesScreen(
                     (showArchive || archivedThreads.isEmpty() || query.isNotBlank() || inFolder != null)
                 ) {
                     // Пустой общий список при непустом архиве — не «пусто»: сверху строка «Архив · N»
-                    // Пустая папка — без надписи (тихий интерфейс): вкладки внизу и так говорят, где человек
-                    if (query.isBlank() && inFolder == null) {
-                        Box(Modifier.padding(bottom = clearance)) { MessagesEmpty(archive = showArchive) }
+                    // 2.11.14: и папка, и поиск без результата — словами: белый экран читался как
+                    // «ещё грузится» или «сломалось»
+                    Box(Modifier.padding(bottom = clearance)) {
+                        if (query.isBlank()) MessagesEmpty(archive = showArchive)
+                        else if (!state.searching) EmptyState(EmptyReason.NoSearchResults(query.trim()))
                     }
                 } else {
                     @Composable
@@ -881,7 +893,17 @@ fun MessagesScreen(
                                             },
                                             onLongClickLabel = if (selection.isActive) null else stringResource(R.string.a11y_record_actions)
                                         )
-                                        .then(if (selection.isActive) Modifier else Modifier.swipeA11yActions())
+                                        .then(
+                                            if (selection.isActive) Modifier else Modifier.swipeA11yActions(
+                                                listOf(
+                                                    CustomAccessibilityAction(stringResource(R.string.a11y_avatar_select)) {
+                                                        selection.start(threadKey(thread))
+                                                        true
+                                                    }
+                                                )
+                                            )
+                                        )
+                                        .semantics { if (selection.isActive) this.selected = selected }
                                 )
                             }
                         }
@@ -1171,11 +1193,9 @@ internal fun ThreadRow(
                 // Портрет — своя цель касания: тело строки по долгому нажатию — карточки
                 if (onAvatarLongClick != null) Modifier
                     .clip(CircleShape)
-                    .combinedClickable(
-                        onClick = onAvatarClick,
-                        onLongClick = onAvatarLongClick,
-                        onLongClickLabel = stringResource(R.string.a11y_avatar_select)
-                    )
+                    .combinedClickable(onClick = onAvatarClick, onLongClick = onAvatarLongClick)
+                    // TalkBack: портрет без имени — лишняя остановка; «Выбрать» — в действиях строки (2.11.14)
+                    .clearAndSetSemantics { }
                 else Modifier
             ) {
                 when {
@@ -1283,7 +1303,11 @@ internal fun ThreadRow(
                 }
                 if (unread) {
                     Spacer(Modifier.width(Space.s))
-                    Badge(containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                    val unreadText = stringResource(R.string.a11y_unread_messages, thread.unread)
+                    Badge(
+                        containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = unreadText }
+                    ) {
                         Text(thread.unread.toString())
                     }
                 }

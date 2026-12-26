@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui
 
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.MutableState
 import androidx.navigation.NavController
 import com.ogneliss.dialer.ui.components.MainSection
@@ -32,13 +34,19 @@ import com.ogneliss.dialer.ui.components.Motion
 internal class SectionNavigator(
     private val nav: NavController,
     /** Раздел-основание (имя MainSection): сохраняется вместе со стеком навигации. */
-    private val root: MutableState<String>
+    private val root: MutableState<String>,
+    /** Счётчик переходов — тоже сохраняемый: поворот экрана не должен сойти за переход. */
+    private val visits: MutableIntState = mutableIntStateOf(0)
 ) {
     val rootSection: MainSection
         get() = MainSection.entries.firstOrNull { it.name == root.value } ?: MainSection.JOURNAL
 
+    /** Сколько раз переходили между разделами (LocalSectionVisit): прежний закрывает свой поиск. */
+    val visit: Int get() = visits.intValue
+
     /** Переход в раздел: он — основание; тот же раздел — к его началу. */
     fun open(section: MainSection) {
+        visits.intValue++
         val from = rootSection
         if (section == from) {
             // Вложенные экраны закрываются, остаётся список раздела

@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.navigation
 
+import com.ogneliss.dialer.ui.settings.SettingEntry
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -55,6 +58,13 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
          * экрана раздела и для правой панели.
          */
         val settingsLayout = LocalWindowLayout.current
+        // Поиск не находит того, чего на экране раздела нет (2.11.14): SettingsRegistry.visibleFor
+        val settings by vm.settingsState.collectAsStateWithLifecycle()
+        val dialer by vm.state.collectAsStateWithLifecycle()
+        val simRules by vm.simRules.collectAsStateWithLifecycle()
+        val isShown: (SettingEntry) -> Boolean = {
+            SettingsRegistry.visibleFor(it, settings, dialer.sims.size, simRules.isNotEmpty())
+        }
         if (settingsLayout.mode == LayoutMode.TABLET) {
             var selected by rememberSaveable {
                 mutableStateOf(SettingsCategory.entries.first())
@@ -71,10 +81,21 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
                             selected = SettingsRegistry.screenOf(it)
                             advancedOf = null
                         },
-                        onOpenFaq = openFaq
+                        onOpenFaq = openFaq,
+                        selected = advancedOf ?: selected,
+                        isShown = isShown
                     )
                 }
+                // Граница панелей (2.11.14): обе — одной серо-голубой страницей, и было не видно, где кончается список
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                // «Назад» из «Расширенных» раздела — в раздел, а не из настроек целиком
+                BackHandler(enabled = advancedOf != null) {
+                    advancedOf?.let { selected = it }
+                    advancedOf = null
+                }
                 Box(Modifier.weight(1f).fillMaxHeight()) {
+                    // Раздел сменился — прокрутка и открытое окно прежнего не переезжают в новый
+                    key(selected, advancedOf) {
                     SettingsCategoryHost(
                         category = selected,
                         vm = vm,
@@ -91,6 +112,7 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
                         },
                         advancedOf = advancedOf
                     )
+                    }
                 }
             }
         } else {
@@ -103,7 +125,8 @@ internal fun NavGraphBuilder.settingsRoutes(r: RootRoutes): Unit = with(r) {
                     settingsReveal = SettingReveal(it.id)
                     nav.navigate(SettingsRegistry.screenOf(it).route)
                 },
-                onOpenFaq = openFaq
+                onOpenFaq = openFaq,
+                isShown = isShown
             )
         }
     }

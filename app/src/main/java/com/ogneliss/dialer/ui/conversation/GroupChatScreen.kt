@@ -61,7 +61,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -137,7 +136,10 @@ fun GroupChatScreen(
     LaunchedEffect(state.loading, state.group) {
         if (!state.loading && state.group == null) onBack()
     }
-    val group = state.group ?: return
+    // Шапка и поле — сразу (2.11.14): пока лента читается, название и участники — из списка
+    // групп. Было: на это время — пустой белый экран
+    val known by vm.smsGroups.collectAsStateWithLifecycle()
+    val group = state.group ?: known.firstOrNull { it.id == groupVm.groupId } ?: return
     /*
      * Имена и фото — из книги общего VM (как в списке SMS): у ленты своей книги нет,
      * а читать контакты заново на каждое открытие группы незачем.
@@ -237,14 +239,7 @@ fun GroupChatScreen(
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             if (state.messages.isEmpty() && state.queued.isEmpty() && !state.loading) {
-                Box(Modifier.weight(1f).fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.sms_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { MessagesEmpty(archive = false) }
             } else {
                 val smsTextScale by groupVm.smsTextScale.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalSmsTextScale provides smsTextScale) {
@@ -316,8 +311,12 @@ fun GroupChatScreen(
             onCopy = { value, kind -> SmsClipboard.copy(context, value, kind) },
             onSelectText = { selectableKey = message.key },
             onRetry = { groupVm.retry(message) },
-            onDelete = { groupVm.delete(message) },
-            onDismiss = { actionsFor = null }
+            onDelete = {
+                groupVm.deleteWithUndo(listOf(message))?.let { (commit, undo) -> vm.notifyMessagesDeleted(1, commit, undo) }
+            },
+            onDismiss = { actionsFor = null },
+            // Сдвиг пузыря — жест без подсказки; ответ — и пунктом (2.11.14)
+            onReply = if (message.outgoing) null else ({ groupVm.replyTo(message) })
         )
     }
 

@@ -99,6 +99,10 @@ internal fun PanelSlotsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = Space.l)
         ) {
+            Spacer(Modifier.height(Space.s))
+            // Широкое окно: нижней панели здесь не бывает — первой колонка справа (2.11.14)
+            val wide = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.mode != com.ogneliss.dialer.ui.adaptive.LayoutMode.PHONE
+            if (wide) RailItemsRow(onOpenRailItems)
             OgnelissCard {
                 // Макет — цветом настоящей панели: видно, что это она
                 Surface(
@@ -126,22 +130,7 @@ internal fun PanelSlotsScreen(
                     modifier = Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, bottom = Space.m)
                 )
             }
-            /*
-             * КОЛОНКА СПРАВА (2.9.9): лёжа, на раскладушке и на планшете разделы — колонкой
-             * у правого края (SideSectionRail), здесь — её порядок и показ. Телефон стоя —
-             * всегда нижняя панель: выбор «Разделы справа» убран в 2.11.0.
-             */
-            if (onOpenRailItems != null) {
-                Spacer(Modifier.height(Space.m))
-                OgnelissCard {
-                    SettingsActionRow(
-                        title = stringResource(R.string.rail_items_title),
-                        summary = stringResource(R.string.rail_items_summary),
-                        icon = OgnelissIcons.Tune,
-                        onClick = onOpenRailItems
-                    )
-                }
-            }
+            if (!wide) RailItemsRow(onOpenRailItems)
             // Что показывать в «Меню» — тот же экран, что у значка «настроить» в самом меню
             if (onOpenMenuTools != null) {
                 Spacer(Modifier.height(Space.m))
@@ -150,6 +139,7 @@ internal fun PanelSlotsScreen(
                         title = stringResource(R.string.menu_tools_title),
                         summary = stringResource(R.string.menu_tools_summary),
                         icon = OgnelissIcons.Tune,
+                        opensScreen = true,
                         onClick = onOpenMenuTools
                     )
                 }
@@ -207,6 +197,27 @@ internal fun PanelSlotsScreen(
             }
         }
     }
+}
+
+/**
+ * КОЛОНКА СПРАВА (2.9.9): лёжа, на раскладушке и на планшете разделы — колонкой у правого края
+ * (SideSectionRail), здесь — её порядок и показ. Телефон стоя — всегда нижняя панель: выбор
+ * «Разделы справа» убран в 2.11.0.
+ */
+@Composable
+private fun RailItemsRow(onOpen: (() -> Unit)?) {
+    if (onOpen == null) return
+    Spacer(Modifier.height(Space.m))
+    OgnelissCard {
+        SettingsActionRow(
+            title = stringResource(R.string.rail_items_title),
+            summary = stringResource(R.string.rail_items_summary),
+            icon = OgnelissIcons.Tune,
+            opensScreen = true,
+            onClick = onOpen
+        )
+    }
+    Spacer(Modifier.height(Space.m))
 }
 
 /** Место макета: значок на подложке и подпись, как кнопка панели. */

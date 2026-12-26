@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui
 
+import com.ogneliss.dialer.R
 import androidx.compose.runtime.Immutable
 
 import android.app.Application
@@ -250,6 +251,14 @@ class DialerViewModel @Inject constructor(
      */
     fun notifyWithUndo(textRes: Int, arg: String?, onTimeout: () -> Unit, undo: () -> Unit) =
         notify(textRes, arg, onTimeout, undo)
+
+    /** «Сообщение удалено · Отменить» (2.11.14, MessageDeletes) — у беседы и ленты группы. */
+    fun notifyMessagesDeleted(count: Int, commit: () -> Unit, undo: () -> Unit) = notify(
+        if (count == 1) R.string.msg_sms_message_deleted else R.string.msg_sms_messages_deleted,
+        count.toString().takeIf { count != 1 },
+        commit,
+        undo
+    )
 
     /** Запрос своего редактора контакта (1.7.0) — разбор и отправка у ContactsPart. */
     sealed interface ContactEditRequest {

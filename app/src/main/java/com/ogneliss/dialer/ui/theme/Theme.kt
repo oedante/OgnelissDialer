@@ -493,10 +493,13 @@ fun OgnelissDialerTheme(
      * ставится после сборки кадра, и экраны с токенами перерисовываются.
      */
     val cornerFactor = look.corners.factor
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     SideEffect { CornerScale.factor = cornerFactor }
     MaterialTheme(
         colorScheme = scheme,
-        typography = remember(look.font, look.fontFile) { typographyFor(look.font, look.fontFile) },
+        typography = remember(look.font, look.fontFile, rtl) {
+            typographyFor(look.font, look.fontFile).let { if (rtl) it.alignedRight() else it }
+        },
         shapes = remember(cornerFactor) { shapesFor(cornerFactor) }
     ) {
         /*

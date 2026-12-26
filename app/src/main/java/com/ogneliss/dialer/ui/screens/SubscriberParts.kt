@@ -678,7 +678,7 @@ internal fun SubscriberMoreMenu(
         ) {
             ScaledSheetContent {
                 // До 14 строк: на невысоком экране и с крупным шрифтом «Удалить» уходило за край
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                     // Номер не из книги — дополнить им контакт (1.7.0); создать
                     // новый — кнопкой «В контакты» в ряду карточки
                     onAddToExisting?.let { add ->
@@ -887,7 +887,7 @@ internal fun WriteSheet(
     ) {
         ScaledSheetContent {
             val smsLabel = stringResource(R.string.action_sms)
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 SheetGroup {
                     numbers.forEachIndexed { index, number ->
                         SheetRow(

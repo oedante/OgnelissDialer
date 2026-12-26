@@ -170,13 +170,14 @@ private fun CallButton(
         color = container,
         contentColor = content,
         modifier = modifier
-            .height(callButtonHeight())
+            // Не ниже: при шрифте 200 % две строки выше кнопки, и имя карты обрезалось (2.11.14)
+            .heightIn(min = callButtonHeight())
             .semantics { contentDescription = description }
     ) {
         Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxSize().padding(horizontal = Space.s)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.s, vertical = Space.xs)
         ) {
             Icon(OgnelissIcons.Call, contentDescription = null, modifier = Modifier.size(CALL_ICON))
             Spacer(Modifier.width(Space.s))
