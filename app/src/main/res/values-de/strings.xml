@@ -188,7 +188,7 @@
     <string name="settings_block_unknown">Nummern außerhalb der Kontakte sperren</string>
     <string name="settings_block_unknown_text">Anrufe unbekannter Nummern kommen nicht durch</string>
     <string name="settings_block_other_regions">Nummern aus anderen Regionen blockieren</string>
-    <string name="settings_block_other_regions_text">Nur Kontakte und Nummern aus Ihrer Region kommen durch. Die Region stammt aus dem russischen Nummernregister und Ihrer Nummer unter „SIM-Karten → Meine Telefonnummer“; andere Nummern klingeln wie gewohnt</string>
+    <string name="settings_block_other_regions_text">Nur Kontakte und Nummern aus Ihrer Region kommen durch</string>
     <string name="settings_blocked_system">Systemweite Sperrliste</string>
     <string name="settings_blocked_system_text">Mit Android geteilt; das Telefon klingelt gar nicht</string>
     <string name="settings_callback_suggestion">Erinnerung nach abgelehntem Anruf anbieten</string>
@@ -1063,7 +1063,7 @@
     <string name="settings_swap_answer">„Annehmen“ links</string>
     <string name="settings_swap_answer_text">„Annehmen“ und „Ablehnen“ tauschen die Plätze</string>
     <string name="settings_slide_to_hangup">Auflegen durch Schieben</string>
-    <string name="settings_slide_to_hangup_text">Während eines Gesprächs ein Schieberegler statt der Taste „Beenden“: Wange oder Handfläche legen nicht versehentlich auf</string>
+    <string name="settings_slide_to_hangup_text">Schieberegler statt „Beenden“: die Wange legt nicht versehentlich auf</string>
     <string name="keywords_slide_to_hangup">auflegen, beenden, Schieberegler, versehentlich</string>
     <string name="incall_slide_hangup_hint">Zum Beenden schieben</string>
     <string name="keywords_swap_answer">tauschen annehmen ablehnen tasten links rechts reihenfolge eingehend</string>
@@ -1364,7 +1364,7 @@
     <string name="call_age_days">vor %1$d T.</string>
     <string name="settings_dialpad_height">Tastaturhöhe</string>
     <string name="settings_dialpad_latin">Lateinische Buchstaben auf Tasten</string>
-    <string name="settings_dialpad_latin_text">Für Sprachen mit eigenem Alphabet: eine Zeile ABC unter den Buchstaben der Sprache. Aus – nur die Buchstaben der Sprache; die Suche mit lateinischen Buchstaben funktioniert weiter</string>
+    <string name="settings_dialpad_latin_text">Zeile ABC unter den Buchstaben Ihrer Sprache auf den Wähltasten</string>
     <string name="keywords_dialpad_latin">Wähltastatur, Tasten, Buchstaben, lateinisch, ABC</string>
     <string name="keywords_dialpad_height">Tastatur, Wähltastatur, Höhe, Größe, Tasten, höher, niedriger</string>
     <string name="faq_q_call_bubble">Wie komme ich aus einer anderen App zum Anruf zurück?</string>

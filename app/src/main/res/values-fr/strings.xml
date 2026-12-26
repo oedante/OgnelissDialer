@@ -186,7 +186,7 @@
     <string name="settings_block_unknown">Bloquer les numéros absents des contacts</string>
     <string name="settings_block_unknown_text">Les appels de numéros inconnus n’aboutissent pas</string>
     <string name="settings_block_other_regions">Bloquer les numéros d’autres régions</string>
-    <string name="settings_block_other_regions_text">Seuls les contacts et les numéros de votre région passent. La région vient du registre russe de numérotation et de votre numéro dans « Cartes SIM → Mon numéro de téléphone » ; les autres numéros sonnent normalement</string>
+    <string name="settings_block_other_regions_text">Seuls les contacts et les numéros de votre région passent</string>
     <string name="settings_blocked_system">Numéros bloqués par le système</string>
     <string name="settings_blocked_system_text">Partagé avec Android ; le téléphone ne sonne pas</string>
     <string name="settings_callback_suggestion">Proposer un rappel après un appel refusé</string>
@@ -1062,7 +1062,7 @@
     <string name="settings_swap_answer">« Répondre » à gauche</string>
     <string name="settings_swap_answer_text">« Répondre » et « Refuser » changent de côté</string>
     <string name="settings_slide_to_hangup">Raccrocher en glissant</string>
-    <string name="settings_slide_to_hangup_text">Pendant un appel, un curseur à la place du bouton Raccrocher : la joue ou la paume ne coupent pas l’appel par erreur</string>
+    <string name="settings_slide_to_hangup_text">Un curseur au lieu de Raccrocher : la joue ne coupe pas l’appel</string>
     <string name="keywords_slide_to_hangup">raccrocher, terminer, curseur, glisser, par erreur</string>
     <string name="incall_slide_hangup_hint">Glissez pour raccrocher</string>
     <string name="keywords_swap_answer">inverser répondre refuser boutons gauche droite ordre entrant</string>
@@ -1364,7 +1364,7 @@
     <string name="call_age_days">il y a %1$d j</string>
     <string name="settings_dialpad_height">Hauteur du clavier</string>
     <string name="settings_dialpad_latin">Lettres latines sur les touches</string>
-    <string name="settings_dialpad_latin_text">Pour les langues à alphabet propre : une ligne ABC sous les lettres de la langue. Désactivé : seulement les lettres de la langue ; la recherche en lettres latines fonctionne toujours</string>
+    <string name="settings_dialpad_latin_text">Ligne ABC sous les lettres de votre langue sur les touches</string>
     <string name="keywords_dialpad_latin">clavier, touches, lettres, latin, ABC</string>
     <string name="keywords_dialpad_height">clavier, pavé numérique, hauteur, taille, touches, plus haut, plus bas</string>
     <string name="faq_q_call_bubble">Comment revenir à l’appel depuis une autre app ?</string>

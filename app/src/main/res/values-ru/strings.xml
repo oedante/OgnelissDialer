@@ -176,7 +176,7 @@
     <string name="settings_block_unknown">Блокировать номера не из контактов</string>
     <string name="settings_block_unknown_text">Звонки от незнакомых номеров не проходят</string>
     <string name="settings_block_other_regions">Блокировать номера других регионов</string>
-    <string name="settings_block_other_regions_text">Звонят контакты и номера вашего региона. Регион берётся из реестра Россвязи и по номеру в «SIM-карты → Мой номер телефона»; остальные номера звонят как обычно</string>
+    <string name="settings_block_other_regions_text">Дозваниваются только контакты и номера вашего региона</string>
     <string name="settings_blocked_system">Системный список блокировки</string>
     <string name="settings_blocked_system_text">Общий с Android; телефон вообще не звонит</string>
     <string name="settings_callback_suggestion">Предлагать напоминание после сброса</string>
@@ -1072,7 +1072,7 @@
     <string name="settings_swap_answer">«Ответить» слева</string>
     <string name="settings_swap_answer_text">«Ответить» и «Отклонить» меняются местами</string>
     <string name="settings_slide_to_hangup">Отбой сдвигом</string>
-    <string name="settings_slide_to_hangup_text">Во время разговора — ползунок вместо кнопки «Завершить»: щека или ладонь не сбросят разговор случайно</string>
+    <string name="settings_slide_to_hangup_text">Ползунок вместо кнопки «Завершить»: щека не сбросит разговор</string>
     <string name="keywords_slide_to_hangup">отбой, завершить, сбросить, ползунок, слайдер, случайно</string>
     <string name="incall_slide_hangup_hint">Сдвиньте, чтобы завершить</string>
     <string name="keywords_swap_answer">поменять местами ответить отклонить кнопки слева справа порядок входящий</string>
@@ -1343,7 +1343,7 @@
     <string name="settings_call_log_number_text">У контактов — номер, с которого звонили</string>
     <string name="keywords_call_log_number">журнал, номер, номер телефона, показывать номер, с какого номера</string>
     <string name="settings_call_log_blocked">Заблокированные в журнале</string>
-    <string name="settings_call_log_blocked_text">Выключите, чтобы номера, все вызовы которых заблокированы, не показывались в журнале</string>
+    <string name="settings_call_log_blocked_text">Выключите, чтобы скрыть номера, у которых все вызовы заблокированы</string>
     <string name="keywords_call_log_blocked">журнал, заблокированные, скрыть, спам, блокировка</string>
     <string name="keywords_block_other_regions">регион, область, другой регион, спам, блокировка, иногородние</string>
     <!-- 2.10.3: форум — размер имён и фото в списках, «Избранные» в контактах, пропущенные жирным -->
@@ -1375,7 +1375,7 @@
     <string name="call_age_days">%1$d дн назад</string>
     <string name="settings_dialpad_height">Высота клавиатуры</string>
     <string name="settings_dialpad_latin">Латиница на клавишах</string>
-    <string name="settings_dialpad_latin_text">Для языков со своими буквами: строка ABC под буквами языка. Выключено — только буквы языка; поиск по латинице набором работает</string>
+    <string name="settings_dialpad_latin_text">Строка ABC под буквами языка на клавишах набора</string>
     <string name="keywords_dialpad_latin">клавиатура, набор, буквы, латиница, английские, ABC</string>
     <string name="keywords_dialpad_height">клавиатура, набор, высота, размер, клавиши, выше, ниже</string>
     <string name="faq_q_call_bubble">Как вернуться к разговору из другого приложения?</string>

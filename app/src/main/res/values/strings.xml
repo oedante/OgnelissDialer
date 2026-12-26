@@ -206,7 +206,7 @@
     <string name="settings_block_unknown">Block numbers not in contacts</string>
     <string name="settings_block_unknown_text">Calls from unknown numbers don’t get through</string>
     <string name="settings_block_other_regions">Block numbers from other regions</string>
-    <string name="settings_block_other_regions_text">Only contacts and numbers from your region get through. Region is taken from the Russian numbering registry and your number in My phone number (SIM cards); other numbers ring as usual</string>
+    <string name="settings_block_other_regions_text">Only contacts and numbers from your region ring through</string>
     <string name="settings_blocked_system">System blocked numbers</string>
     <string name="settings_blocked_system_text">Shared with Android; the phone doesn’t ring at all</string>
     <string name="settings_callback_suggestion">Offer a reminder after a declined call</string>
@@ -1093,7 +1093,7 @@
     <string name="settings_swap_answer">Answer on the left</string>
     <string name="settings_swap_answer_text">Answer and Decline swap places</string>
     <string name="settings_slide_to_hangup">Slide to end a call</string>
-    <string name="settings_slide_to_hangup_text">During a call, a slider instead of the End button: a cheek or palm won’t end the call by accident</string>
+    <string name="settings_slide_to_hangup_text">A slider instead of the End button, so a cheek can’t end the call</string>
     <string name="keywords_slide_to_hangup">end call, hang up, slider, slide, accidental</string>
     <string name="incall_slide_hangup_hint">Slide to end</string>
     <string name="keywords_swap_answer">swap answer decline buttons left right order incoming</string>
@@ -1394,7 +1394,7 @@
     <string name="call_age_days">%1$d d ago</string>
     <string name="settings_dialpad_height">Keypad height</string>
     <string name="settings_dialpad_latin">Latin letters on keys</string>
-    <string name="settings_dialpad_latin_text">For languages with their own alphabet: a row of ABC under the letters of the language. Off — only the language’s letters; search by Latin letters still works</string>
+    <string name="settings_dialpad_latin_text">Latin ABC under your language’s letters on the dialpad keys</string>
     <string name="keywords_dialpad_latin">dialpad, keypad, letters, latin, ABC</string>
     <string name="keywords_dialpad_height">keypad, dialpad, keyboard, height, size, keys, taller, lower</string>
     <string name="faq_q_call_bubble">How do I get back to a call from another app?</string>
