@@ -545,12 +545,15 @@ private fun ConversationHeader(
     onClick: (() -> Unit)?
 ) {
     val targetKey = remember(state.target) { com.ogneliss.dialer.sms.smsPinKey(state.target) }
+    // Крупный шрифт (2.11.14): строка обрывалась на «Мобильный · +7 900 …» — остаётся главное,
+    // сам номер; подпись номера и оператор с регионом — в «Сведениях»
+    val large = com.ogneliss.dialer.ui.theme.isLargeFont()
     val numberLine = when {
         !state.dialable -> null
         // Имени нет, заголовок — заметка: номер строкой под ней
         state.subtitle == null -> heading?.numberUnderNote()
         else -> listOfNotNull(
-            state.numbers.firstOrNull { it.key == targetKey }?.label,
+            state.numbers.firstOrNull { it.key == targetKey }?.label.takeIf { !large },
             com.ogneliss.dialer.util.PhoneFormatter.format(state.target)
         ).joinToString(" · ")
     }
@@ -581,7 +584,7 @@ private fun ConversationHeader(
                 overflow = TextOverflow.Ellipsis
             )
             heading?.noteUnderName()?.let { HeaderNoteLine(it) }
-            listOfNotNull(numberLine, info).forEach { line ->
+            listOfNotNull(numberLine, info.takeIf { !large || numberLine == null }).forEach { line ->
                 Text(
                     line,
                     style = MaterialTheme.typography.bodySmall,

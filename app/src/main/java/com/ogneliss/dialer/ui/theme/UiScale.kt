@@ -44,8 +44,11 @@ import kotlin.math.floor
  * ── Размер шрифта ──────────────────────────────────────────────────────────
  * «Оформление → Размер шрифта»: множитель 0,8…1,6 ПОВЕРХ размера шрифта
  * Android (не вместо: человек с крупным системным шрифтом не должен получить
- * мелкий текст). Итог (система × настройка) — не больше 1,6: выше вёрстка
- * разваливается; для слабого зрения есть экранная лупа Android.
+ * мелкий текст). Итог (система × настройка) — не больше 2,0: столько даёт сам
+ * Android 14+, и Google просит держать такой шрифт без потери текста и кнопок
+ * (2.11.14, docs/PLATFORM_GUIDELINES.md, 1.4). Было 1,6 — человек с самым крупным
+ * шрифтом в системе получал у нас текст мельче, чем в остальных приложениях.
+ * Сама настройка — по-прежнему до 1,6: дальше растёт только вместе с системой.
  *
  * ── Было (1.5.6–2.2.0) ─────────────────────────────────────────────────────
  * Опорная ширина 460 dp, не меньше 0,88, по умолчанию 90 %, текст при
@@ -106,7 +109,18 @@ fun ColumnScope.ScaledSheetContent(content: @Composable ColumnScope.() -> Unit) 
     ScaledWindow { scope.content() }
 }
 
+/**
+ * Крупный шрифт — от 130 % («Крупный» в Android): кнопка полосы встаёт под текст,
+ * состояние — под пояснение, слова строк переносятся по слогам. Один порог на всё
+ * приложение (2.11.14); было — своя константа 1,3 в каждом месте.
+ */
+@Composable
+fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= UiScaleMath.LARGE_FONT
+
 object UiScaleMath {
+    /** С какого множителя шрифт считается крупным — [isLargeFont]. */
+    const val LARGE_FONT = 1.3f
+
     /** Ширина, под которую сверстан интерфейс (dp, обычный шрифт) — как `UiZoom.referenceWidth` почты. */
     const val REFERENCE_WIDTH_DP = 412f
 
@@ -119,9 +133,9 @@ object UiScaleMath {
     /** С этой ширины — раскладушки и планшеты: свои раскладки, масштаб не нужен. */
     const val WIDE_WIDTH_DP = 600
 
-    /** Пределы итогового множителя шрифта (система × настройка) — как `TextScaleLimits.app` почты. */
+    /** Пределы итогового множителя шрифта (система × настройка). До 2.11.14 — не больше 1,6. */
     const val TEXT_MIN = 0.8f
-    const val TEXT_MAX = 1.6f
+    const val TEXT_MAX = 2f
 
     /** Итоговый множитель шрифта: системный × «Размер шрифта», в пределах. */
     fun textScale(systemFontScale: Float, setting: Float): Float =
@@ -163,7 +177,7 @@ object UiScaleMath {
     }
 
     fun scaledDensity(base: Density, layout: Float, fontSetting: Float = 1f): Density {
-        // Во сколько раз текст отличается от системного: настройка и предел 1,6
+        // Во сколько раз текст отличается от системного: настройка и предел TEXT_MAX
         val ratio = if (base.fontScale > 0f) textScale(base.fontScale, fontSetting) / base.fontScale else fontSetting
         return if (layout == 1f && ratio == 1f) base else ScaledDensity(base, layout, layout * ratio)
     }

@@ -171,6 +171,16 @@ private fun LayerCard(
     active: Boolean,
     onClick: (() -> Unit)? = null
 ) {
+    val status: @Composable () -> Unit = {
+        Text(
+            stringResource(if (active) R.string.spam_layer_active else R.string.spam_layer_inactive),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    // Крупный шрифт (2.11.14): состояние справа забирало треть строки, и «Определитель» рвался
+    // посреди слова — от 130 % состояние встаёт под пояснение
+    val stacked = com.ogneliss.dialer.ui.theme.isLargeFont()
     com.ogneliss.dialer.ui.components.OgnelissRowLayout(
         // Слой нажимается, если за ним есть экран; если нет — это сведение
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
@@ -184,14 +194,10 @@ private fun LayerCard(
         },
         // Порядковый номер показывает очерёдность срабатывания
         headline = { Text("$order. $title") },
-        supporting = { Text(text) },
-        trailing = {
-            Text(
-                stringResource(if (active) R.string.spam_layer_active else R.string.spam_layer_inactive),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-            )
-        }
+        supporting = {
+            if (stacked) Column { Text(text); status() } else Text(text)
+        },
+        trailing = if (stacked) null else status
     )
 }
 

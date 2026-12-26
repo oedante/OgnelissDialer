@@ -329,14 +329,17 @@ internal fun OverflowMenu(
 @Composable
 private fun FiltersButton(count: Int, onClick: () -> Unit) {
     val label = stringResource(R.string.filter_title)
-    IconButton(onClick = onClick) {
-        BadgedBox(badge = { if (count > 0) Badge { Text(count.toString()) } }) {
+    // Число — рядом с кнопкой, а не внутри (2.11.14): IconButton обрезает содержимое по кругу,
+    // и при шрифте от 160 % от отметки оставался красный клин без цифры
+    Box {
+        IconButton(onClick = onClick) {
             Icon(
                 OgnelissIcons.FilterList,
                 contentDescription = label,
                 tint = if (count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        if (count > 0) Badge(Modifier.align(Alignment.TopEnd)) { Text(count.toString()) }
     }
 }
 

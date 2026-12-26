@@ -16,7 +16,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
@@ -117,7 +116,7 @@ fun OgnelissRowLayout(
             }
         }
         Column(Modifier.weight(1f)) {
-            val hyphenate = LocalDensity.current.fontScale >= HYPHENATE_FONT_SCALE
+            val hyphenate = com.ogneliss.dialer.ui.theme.isLargeFont()
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                 ProvideTextStyle(MaterialTheme.typography.bodyLarge.hyphenatedIf(hyphenate)) { headline() }
             }
@@ -145,9 +144,6 @@ fun OgnelissRowLayout(
  * помещаются, и переносы с дефисом там только мешали бы читать — их нет.
  */
 private fun TextStyle.hyphenatedIf(on: Boolean): TextStyle = if (on) copy(hyphens = Hyphens.Auto) else this
-
-/** С какого размера шрифта строки переносят по слогам (130 %, как «Крупный» в Android). */
-private const val HYPHENATE_FONT_SCALE = 1.3f
 
 /** Не ниже цели касания (почта: minTileHeight 48). */
 private val ROW_MIN_HEIGHT = 48.dp

@@ -22,7 +22,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -145,7 +144,7 @@ internal fun Strip(
          * и текст без предела строк вставал столбиком в 7–8 строк по слову.
          * От 130 % кнопки уходят под текст, текст — во всю ширину полосы.
          */
-        val stacked = LocalDensity.current.fontScale >= STRIP_STACK_FONT_SCALE
+        val stacked = com.ogneliss.dialer.ui.theme.isLargeFont()
         val message: @Composable () -> Unit = {
             Text(
                 text,
@@ -187,9 +186,6 @@ internal fun Strip(
         }
     }
 }
-
-/** С какого размера шрифта кнопки полосы — под текстом, а не справа. */
-private const val STRIP_STACK_FONT_SCALE = 1.3f
 
 /** Значок пустого состояния — 72 dp (дизайн-система, «Пустое состояние»). */
 

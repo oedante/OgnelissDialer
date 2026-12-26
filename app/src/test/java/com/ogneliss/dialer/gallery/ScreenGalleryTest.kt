@@ -905,9 +905,56 @@ class ScreenGalleryTest {
                 )
             }
             settle(600)
-        }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = { _, _ -> }) }
+        }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = { _, _ -> }) },
+        // 2.11.14: «Журнал как мессенджер» — звонки пузырями, два номера человека, своя SIM
+        Shot("talk", prepare = { grantSmsRole() }, act = { _ -> showTalk() }) { _ ->
+            com.ogneliss.dialer.ui.conversation.ConversationScreen(
+                onBack = {}, onOpenCard = {}, onCall = { _, _ -> }, threadActions = { _, _ -> }, infoPanel = { _ -> },
+                numberInfo = { _, _ -> "Билайн · Краснодарский край" }
+            )
+        },
+        Shot("talk_classic", prepare = { grantSmsRole() }, act = { _ -> showTalk() }) { _ ->
+            com.ogneliss.dialer.ui.conversation.ConversationScreen(
+                onBack = {}, onOpenCard = {}, onCall = { _, _ -> }, threadActions = { _, _ -> }, classic = true
+            )
+        },
+        // 2.11.14: группа SMS — лента и редактор (новая группа с одним участником)
+        Shot("group_chat", prepare = { grantSmsRole() }, act = { _ ->
+            val group = com.ogneliss.dialer.sms.SmsGroup("g1", "Семья", listOf("+79001110001", "+79001110002"), color = 3, icon = 1, created = now)
+            // Сначала группа: экран перечитывает её ленту (в тесте она пустая), затем — сообщения
+            mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) { it.copy(group = group, loading = false, isDefaultSms = true) }
+            settle(600)
+            mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) {
+                it.copy(
+                    group = group, messages = (chat + msg(20, "+79001110002", "Я тоже подъеду, но к четырём.", 24, false)).sortedBy { m -> m.date },
+                    loading = false, isDefaultSms = true, to = "+79001110001"
+                )
+            }
+            settle(600)
+        }) { vm -> com.ogneliss.dialer.ui.conversation.GroupChatScreen(vm = vm, onBack = {}, onOpenConversation = {}, onEdit = {}) },
+        Shot("group_edit", prepare = { grantSmsRole() }) { vm ->
+            com.ogneliss.dialer.ui.conversation.GroupEditScreen(vm = vm, groupId = null, initialMember = "+79001110001", onBack = {}, onSaved = { _, _ -> })
+        }
     )
 
+    /** Беседа с Анной: переписка и три звонка — принятый, пропущенный, исходящий (2.11.14). */
+    private fun showTalk() {
+        val a = "+79001110001"
+        fun call(id: Long, type: CallType, minutesAgo: Long, sec: Long) =
+            com.ogneliss.dialer.ui.conversation.ConversationViewModel.CallEvent(id, type, now - minutesAgo * 60_000, sec, 0, a)
+        fun number(value: String, label: String, type: Int) = com.ogneliss.dialer.ui.conversation.ConversationViewModel.PersonNumber(value, label, value, type)
+        mutate<com.ogneliss.dialer.ui.conversation.ConversationViewModel.UiState>(conversationVm()) {
+            it.copy(
+                title = "Анна Смирнова", subtitle = "+7 900 111-00-01", dialable = true, messages = chat,
+                calls = listOf(call(1, CallType.INCOMING, 182, 74), call(2, CallType.MISSED, 60, 0), call(3, CallType.OUTGOING, 10, 312)),
+                numbers = listOf(number(a, "Мобильный", 2), number("+79001110009", "Рабочий", 3)), target = a, contactId = 1L,
+                loading = false, isDefaultSms = true, sims = sims
+            )
+        }
+        settle(600)
+    }
+
+    private fun groupVm() = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.GroupChatViewModel::class.java]
     private fun messagesVm() = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.MessagesViewModel::class.java]
     private fun conversationVm() = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.ConversationViewModel::class.java]
 
@@ -1006,6 +1053,24 @@ class ScreenGalleryTest {
             "journal_fakecall", "journal_dialpad"
         )
     )
+
+    /*
+     * СИСТЕМНЫЙ ШРИФТ 200 % (2.11.14; Google: «до 200 % без потери текста и кнопок»,
+     * docs/PLATFORM_GUIDELINES.md, 1.4). Самые частые экраны и плотные ряды кнопок.
+     */
+    private val hugeShots = setOf(
+        "journal", "journal_dialpad", "journal_select", "contacts", "card_plain", "sms_list", "sms_chat", "talk", "group_chat", "group_edit",
+        "menu", "settings_home", "settings_calls", "contact_edit", "dialog_note", "dialog_swipe_actions", "cards_record", "cards_number",
+        "sheet_filters", "reminders", "notes", "spam"
+    )
+
+    @Test
+    fun `шрифт 200 процентов — главные экраны собираются`() = render("huge", ThemeMode.LIGHT, fontScale = 2f, only = hugeShots)
+
+    /** Узкий телефон (320 dp) — нижняя граница по рекомендациям обеих платформ (2.11.14). */
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w320dp-h640dp-xhdpi")
+    fun `узкий телефон — главные экраны собираются`() = render("narrow", ThemeMode.LIGHT, only = hugeShots)
 
     /*
      * ДРУГИЕ ЭКРАНЫ (2.9.13, техдолг, этап 1.4).
