@@ -79,7 +79,9 @@ data class Appearance(
      * строка, как с 1.5.7. По умолчанию включено (после 2.10.5, как и настройка
      * list_name_two_lines). Число строк — [nameLines].
      */
-    val twoLineNames: Boolean = true
+    val twoLineNames: Boolean = true,
+    /** Латиница под буквами языка на клавишах набора (2.11.13, SwitchSetting.DIALPAD_LATIN). */
+    val dialpadLatin: Boolean = true
 ) {
     /** Сколько строк у имени в журнале и контактах — см. [twoLineNames]. */
     val nameLines: Int get() = if (twoLineNames) 2 else 1

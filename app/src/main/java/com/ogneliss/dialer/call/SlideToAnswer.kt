@@ -61,6 +61,7 @@ import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -143,8 +144,8 @@ internal fun SlideToAnswer(
             .fillMaxWidth()
             .height(TRACK_HEIGHT)
             // Над живым фоном без панели — тень и ободок (1.6.0)
-            .ambientEdge(LocalControlsOnAmbient.current, CircleShape, MaterialTheme.colorScheme.outlineVariant)
-            .clip(CircleShape)
+            .ambientEdge(LocalControlsOnAmbient.current, OgnelissShapeTokens.callScreenButton, MaterialTheme.colorScheme.outlineVariant)
+            .clip(OgnelissShapeTokens.callScreenButton)
             .background(PanelColors.key())
     ) {
         val density = LocalDensity.current
@@ -232,7 +233,7 @@ internal fun SlideToAnswer(
                     scaleX = s
                     scaleY = s
                 }
-                .clip(CircleShape)
+                .clip(OgnelissShapeTokens.callScreenButton)
                 .background(knobColor)
                 .semantics {
                     contentDescription = hint

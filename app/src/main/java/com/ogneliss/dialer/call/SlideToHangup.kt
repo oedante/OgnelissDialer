@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
 import kotlinx.coroutines.launch
@@ -90,8 +90,8 @@ internal fun SlideToHangup(onHangup: () -> Unit, modifier: Modifier = Modifier) 
         modifier
             .fillMaxWidth()
             .height(TRACK_HEIGHT)
-            .ambientEdge(LocalControlsOnAmbient.current, CircleShape, MaterialTheme.colorScheme.outlineVariant)
-            .clip(CircleShape)
+            .ambientEdge(LocalControlsOnAmbient.current, OgnelissShapeTokens.callScreenButton, MaterialTheme.colorScheme.outlineVariant)
+            .clip(OgnelissShapeTokens.callScreenButton)
             .background(PanelColors.key())
     ) {
         val knob = TRACK_HEIGHT - KNOB_INSET * 2
@@ -117,7 +117,7 @@ internal fun SlideToHangup(onHangup: () -> Unit, modifier: Modifier = Modifier) 
                 .padding(start = KNOB_INSET)
                 .offset { IntOffset(drag.value.roundToInt(), 0) }
                 .size(knob)
-                .clip(CircleShape)
+                .clip(OgnelissShapeTokens.callScreenButton)
                 .background(DeclineRed)
                 .semantics {
                     contentDescription = hint

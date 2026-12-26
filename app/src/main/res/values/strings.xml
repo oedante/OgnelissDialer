@@ -1393,6 +1393,9 @@
     <string name="call_age_days_hours">%1$d d %2$d h ago</string>
     <string name="call_age_days">%1$d d ago</string>
     <string name="settings_dialpad_height">Keypad height</string>
+    <string name="settings_dialpad_latin">Latin letters on keys</string>
+    <string name="settings_dialpad_latin_text">For languages with their own alphabet: a row of ABC under the letters of the language. Off — only the language’s letters; search by Latin letters still works</string>
+    <string name="keywords_dialpad_latin">dialpad, keypad, letters, latin, ABC</string>
     <string name="keywords_dialpad_height">keypad, dialpad, keyboard, height, size, keys, taller, lower</string>
     <string name="faq_q_call_bubble">How do I get back to a call from another app?</string>
     <string name="faq_a_call_bubble">During a call, a round button with the timer stays over other apps: tap it to return to the call, drag it to move it aside. It needs the “Display over other apps” permission — turning on %1$s opens the system page to allow it. Without it, use the call notification. The button isn’t shown while the phone is only ringing or while the app itself is open.</string>

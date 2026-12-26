@@ -160,7 +160,8 @@ fun Dialpad(
      */
     val slotScale = fontScale.coerceAtLeast(1f)
     // Буквы языка не латиница (русская локаль) — под ними строка латиницы у всех клавиш
-    val latinRow = stringResource(R.string.key_2_alt).isNotEmpty()
+    // 2.11.13: «Латиница на клавишах» выключена — только буквы языка (Appearance.dialpadLatin)
+    val latinRow = appearance.dialpadLatin && stringResource(R.string.key_2_alt).isNotEmpty()
     Column(
         Modifier
             .fillMaxWidth()
@@ -306,7 +307,7 @@ fun Dialpad(
                          * не рисуется вовсе.
                          */
                         val primary = altText.ifEmpty { key.latin }
-                        val secondary = if (altText.isNotEmpty()) key.latin else ""
+                        val secondary = if (altText.isNotEmpty() && appearance.dialpadLatin) key.latin else ""
 
                         /*
                          * ЦИФРА СЛЕВА, БУКВЫ СТОЛБИКОМ СПРАВА — ПАРА ПО ЦЕНТРУ

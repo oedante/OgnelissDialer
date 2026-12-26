@@ -376,6 +376,14 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_dialpad_height,
             advanced = true
         ),
+        // 2.11.13: переписка владельца с пользователем — «только буквы одного языка на клавиатуре»
+        SettingEntry(
+            "dialpad_latin", SettingsCategory.APPEARANCE,
+            R.string.settings_dialpad_latin, R.string.settings_dialpad_latin_text,
+            SettingKind.Switch(SwitchSetting.DIALPAD_LATIN),
+            keywordsRes = R.string.keywords_dialpad_latin,
+            advanced = true
+        ),
         SettingEntry(
             "button_labels", SettingsCategory.APPEARANCE,
             R.string.settings_button_labels, R.string.settings_button_labels_text,

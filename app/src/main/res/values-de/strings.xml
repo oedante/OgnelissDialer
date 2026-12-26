@@ -1363,6 +1363,9 @@
     <string name="call_age_days_hours">vor %1$d T. %2$d Std.</string>
     <string name="call_age_days">vor %1$d T.</string>
     <string name="settings_dialpad_height">Tastaturhöhe</string>
+    <string name="settings_dialpad_latin">Lateinische Buchstaben auf Tasten</string>
+    <string name="settings_dialpad_latin_text">Für Sprachen mit eigenem Alphabet: eine Zeile ABC unter den Buchstaben der Sprache. Aus – nur die Buchstaben der Sprache; die Suche mit lateinischen Buchstaben funktioniert weiter</string>
+    <string name="keywords_dialpad_latin">Wähltastatur, Tasten, Buchstaben, lateinisch, ABC</string>
     <string name="keywords_dialpad_height">Tastatur, Wähltastatur, Höhe, Größe, Tasten, höher, niedriger</string>
     <string name="faq_q_call_bubble">Wie komme ich aus einer anderen App zum Anruf zurück?</string>
     <string name="faq_a_call_bubble">Während eines Anrufs bleibt über anderen Apps eine runde Taste mit Timer: Tippen führt zum Anruf zurück, durch Ziehen lässt sie sich verschieben. Sie braucht die Berechtigung „Über anderen Apps einblenden“ — beim Einschalten von %1$s öffnet sich die Systemseite dafür. Ohne sie geht es über die Anrufbenachrichtigung. Solange es nur klingelt und wenn die App selbst offen ist, gibt es die Taste nicht.</string>

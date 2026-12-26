@@ -103,7 +103,9 @@ class SwitchSettingTest {
             // 2.11.13: вибрация и при сбросе до ответа, заблокированные в журнале (видны, как было),
             // отбой сдвигом и блокировка других регионов (форум и переписка) — выключены
             "vibrate_on_cancel" to true, "call_log_blocked" to true,
-            "slide_to_hangup" to false, "block_other_regions" to false
+            "slide_to_hangup" to false, "block_other_regions" to false,
+            // 2.11.13: латиница на клавишах — как было
+            "dialpad_latin" to true
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);

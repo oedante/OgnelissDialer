@@ -1363,6 +1363,9 @@
     <string name="call_age_days_hours">il y a %1$d j %2$d h</string>
     <string name="call_age_days">il y a %1$d j</string>
     <string name="settings_dialpad_height">Hauteur du clavier</string>
+    <string name="settings_dialpad_latin">Lettres latines sur les touches</string>
+    <string name="settings_dialpad_latin_text">Pour les langues à alphabet propre : une ligne ABC sous les lettres de la langue. Désactivé : seulement les lettres de la langue ; la recherche en lettres latines fonctionne toujours</string>
+    <string name="keywords_dialpad_latin">clavier, touches, lettres, latin, ABC</string>
     <string name="keywords_dialpad_height">clavier, pavé numérique, hauteur, taille, touches, plus haut, plus bas</string>
     <string name="faq_q_call_bubble">Comment revenir à l’appel depuis une autre app ?</string>
     <string name="faq_a_call_bubble">Pendant un appel, un bouton rond avec le minuteur reste par-dessus les autres apps : touchez-le pour revenir à l’appel, faites-le glisser pour le déplacer. Il faut l’autorisation « Afficher par-dessus d’autres applis » — activer %1$s ouvre la page système correspondante. Sans elle, passez par la notification d’appel. Le bouton n’apparaît pas tant que le téléphone sonne seulement, ni quand l’app elle-même est ouverte.</string>
