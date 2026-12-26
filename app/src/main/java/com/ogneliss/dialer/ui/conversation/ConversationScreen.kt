@@ -1816,7 +1816,7 @@ private fun ComposeBar(
                                     onPickImages = onPickImages,
                                     onContactText = { text ->
                                         // Контакт — с новой строки, если в поле уже есть текст
-                                        val before = fieldValue.text.substring(0, fieldValue.selection.start)
+                                        val before = fieldValue.text.substring(0, fieldValue.selection.min.coerceIn(0, fieldValue.text.length))
                                         val insert = if (before.isNotEmpty() && !before.endsWith("\n")) "\n$text" else text
                                         val edit = EmojiEditing.insert(fieldValue.text, fieldValue.selection.start, fieldValue.selection.end, insert)
                                         onFieldChange(TextFieldValue(edit.text, TextRange(edit.cursor)))

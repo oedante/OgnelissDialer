@@ -110,6 +110,7 @@ import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.util.PhoneFormatter
 import com.ogneliss.dialer.util.RoleAccess
+import kotlinx.coroutines.launch
 
 /**
  * РАЗДЕЛ «SMS» (2.0.0) — список переписок.
@@ -438,6 +439,7 @@ fun MessagesScreen(
     val pinnedSet = remember(pinnedKeys) { pinnedKeys.toSet() }
     // Переписки без уведомлений (2.11.13): файл настроек SMS, без потока — меняются только здесь
     var mutedSet by remember { mutableStateOf(com.ogneliss.dialer.sms.SmsSettings.mutedKeys(context)) }
+    val muteScope = androidx.compose.runtime.rememberCoroutineScope()
     /*
      * Группы в общем списке (2.10.4): не в архиве и не в папках — кроме «Непрочитанных»;
      * скрытые — только в «Фильтрах». Поиск находит группу по названию и по участникам.
@@ -1000,8 +1002,10 @@ fun MessagesScreen(
                 val mute = smsPinKey(thread.address) !in mutedSet
                 com.ogneliss.dialer.sms.SmsSettings.setMuted(context, thread.address, mute)
                 mutedSet = com.ogneliss.dialer.sms.SmsSettings.mutedKeys(context)
-                // Висящее уведомление этой переписки снимается сразу
-                if (mute) com.ogneliss.dialer.sms.MessageNotifications.showForAddress(context, thread.address)
+                // Висящее уведомление этой переписки снимается сразу (запрос к базе — не на главном потоке)
+                if (mute) muteScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    com.ogneliss.dialer.sms.MessageNotifications.showForAddress(context.applicationContext, thread.address)
+                }
             },
             onNewSmsGroup = onNewGroupWith,
             onDismiss = { cardsFor = null }
