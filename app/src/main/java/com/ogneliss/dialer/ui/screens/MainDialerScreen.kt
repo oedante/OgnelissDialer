@@ -1183,7 +1183,8 @@ fun MainDialerScreen(
                      * последней строки, а прокрутить строку выше было некуда.
                      */
                     contentPadding = PaddingValues(
-                        top = Space.xs,
+                        // Находки — без подписи раздела: отступ, чтобы плашка не прилипла к шапке
+                        top = if (state.query.isNotEmpty() && contactRows.isNotEmpty()) Space.m else Space.xs,
                         bottom = clearance + if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad) FAB_CLEARANCE else Space.xs
                     )
                 ) {

@@ -263,8 +263,8 @@ internal fun OverflowMenu(
         /*
          * «МЕНЮ» В4 (2.9.31; автор, 30.11.2026: «не нравится её вид», из четырёх эскизов выбрал
          * «облегчённую справа»). Место прежнее — справа, но:
-         * • один фон, без белых карточек на сером (MenuFolderRows/MenuActionRows);
-         * • выбранная папка — «пилюлей»;
+         * • один фон, без белых карточек на сером, — до 2.11.14: правило «один вид на всё
+         *   приложение» вернуло карточки (MenuActionRows);
          * • сверху — «Мой контакт» шапкой с портретом («Добавить свой номер», если номера нет;
          *   было «Номер не указан» первой строкой «Инструментов» — читалось как ошибка) и поиск;
          * • «Приложение» — такими же строками, как всё остальное (были плитки);
@@ -447,13 +447,11 @@ private fun OwnContactHeader(ownNumber: String, photoUri: String?, onClick: () -
     val scheme = MaterialTheme.colorScheme
     // Тесное меню (2.9.36) — поля по вертикали вдвое меньше
     val compact = com.ogneliss.dialer.ui.components.LocalMenuCompact.current
-    Row(
+    com.ogneliss.dialer.ui.components.OgnelissCard { Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.s, vertical = if (compact) Space.xxs else Space.xs)
-            .clip(MaterialTheme.shapes.large)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .padding(horizontal = Space.m, vertical = if (compact) Space.xs else Space.s),
+            .padding(horizontal = Space.l, vertical = if (compact) Space.xs else Space.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val photo = photoUri?.takeIf { it.isNotBlank() }
@@ -477,7 +475,7 @@ private fun OwnContactHeader(ownNumber: String, photoUri: String?, onClick: () -
                 color = scheme.onSurfaceVariant
             )
         }
-    }
+    } }
 }
 
 private val OWN_AVATAR = 44.dp
@@ -490,9 +488,8 @@ private val OWN_AVATAR = 44.dp
 @Composable
 internal fun SearchPill(label: String, onSearch: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        // 2.9.31 («Меню» В4): тоном темнее фона панели — карточек под ней больше нет
-        // (2.7.5–2.9.30: белая пилюля на серо-голубой странице)
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        // Белая на странице, как карточки и поле поиска на панели (2.11.14)
+        color = OgnelissTheme.surfaces.card,
         shape = OgnelissShapeTokens.dialKey,
         modifier = modifier
             .fillMaxWidth()
@@ -545,8 +542,8 @@ private fun MenuSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // Фон прежней панели (2.9.31, «Меню» В4): один, без карточек
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        // Страница и карточки, как у остальных шторок (2.11.14); с 2.9.31 был один белый фон
+        containerColor = com.ogneliss.dialer.ui.components.sheetContainerColor(),
         scrimColor = BottomSheetDefaults.ScrimColor.let { it.copy(alpha = it.alpha * (1f - fold.value)) },
         dragHandle = { Box(Modifier.foldAway(fold)) { BottomSheetDefaults.DragHandle() } }
     ) {

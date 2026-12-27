@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -25,8 +26,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
@@ -58,8 +57,8 @@ internal fun MenuBand(title: String, action: (@Composable () -> Unit)? = null) {
         Modifier
             .fillMaxWidth()
             .height(if (LocalMenuCompact.current) BAND_HEIGHT_COMPACT else BAND_HEIGHT)
-            // Подпись — вровень со значками строк (поле столбца + поле строки; 2.9.31: без карточек)
-            .padding(start = Space.s + Space.l, end = Space.xs),
+            // Подпись — вровень со значками строк в карточке, как у SectionBand
+            .padding(start = FlowUi.groupInset + Space.l, end = FlowUi.groupInset),
         verticalAlignment = Alignment.CenterVertically
     ) {
         SectionCaption(title, Modifier.weight(1f))
@@ -126,60 +125,6 @@ private fun TuneButton(onClick: () -> Unit, label: String?) {
     }
 }
 
-/**
- * «Приложение» — плитками: значок и подпись под ним, ровными долями по ширине
- * одной карточки (2.9.2, автор по снимку боковой панели по высоте содержимого:
- * «раздел Приложение я бы сделал панелями как раньше»). Как было в 2.5.0
- * (AppActionsRow), но в карточке — как остальные части меню с 2.7.5.
- *
- * В 2.7.4 плитки сменили на строки: «отличается размер текста и много пустого
- * пространства». Пустоты больше нет (панель — по высоте содержимого, EndDrawer),
- * а подпись — того же размера, что подписи кнопок нижней панели, к которой
- * меню и прилегает. Длинная подпись ужимается (FitText), а не рвётся.
- */
-@Composable
-internal fun MenuTileRow(title: String, actions: List<MenuFolder>) {
-    val peers = actions.map { it.label }
-    Column(Modifier.fillMaxWidth()) {
-        MenuBand(title)
-        OgnelissCard {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = Space.xs, vertical = Space.xs),
-                verticalAlignment = Alignment.Top
-            ) {
-                actions.forEach { action ->
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .clip(MaterialTheme.shapes.medium)
-                            .clickable(role = Role.Button, onClick = action.onClick)
-                            .heightIn(min = TILE_MIN_HEIGHT)
-                            .padding(horizontal = Space.xxs, vertical = Space.s),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(action.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(Space.xs))
-                        FitText(
-                            action.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            // Две строки: «На главный / экран» при крупном шрифте
-                            maxLines = 2,
-                            minScale = 0.6f,
-                            // 2.9.11: один размер на ряд плиток — по самой широкой подписи
-                            peers = peers
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Плитка «Приложения»: не ниже двух строк касания — значок и подпись. */
-private val TILE_MIN_HEIGHT = 64.dp
-
 /*
  * КАРТОЧКИ, КАК В НАСТРОЙКАХ (2.7.5, автор выбрал вариант «А» из трёх
  * снимков 17.11.2026). Было (2.5.0–2.7.4): строки прямо на белой панели,
@@ -196,9 +141,6 @@ private fun FolderRow(folder: MenuFolder, role: Role = Role.Tab) {
     Row(
         Modifier
             .fillMaxWidth()
-            // «Пилюля» (2.9.31, «Меню» В4): выбранная строка — скруглённая заливка, как в меню
-            // Material 3; касание — по той же форме
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(percent = 50))
             .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(role = role, onClick = folder.onClick)
             .semantics { if (role == Role.Tab) selected = on }
@@ -254,10 +196,8 @@ private val ICON_SIZE = 22.dp
 private val PHOTO_SIZE = ICON_SIZE
 
 /**
- * Строки меню без карточки (2.9.31, «Меню» В4): поля по краям — чтобы «пилюля» выбранной
- * строки не касалась края панели.
+ * Строки части меню — карточкой, как группы настроек (2.11.14, «один вид на всё приложение»).
+ * С 2.9.31 («Меню» В4) строки стояли на белой панели без карточек.
  */
 @Composable
-private fun MenuRowsColumn(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.s), content = content)
-}
+private fun MenuRowsColumn(content: @Composable ColumnScope.() -> Unit) = OgnelissCard(content = content)

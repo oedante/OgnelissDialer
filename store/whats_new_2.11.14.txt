@@ -1,0 +1,243 @@
+<ru-RU>
+• Журнал, SMS и контакты — скруглёнными плашками; все экраны в одном стиле.
+• «Отменить» после удаления сообщений, правил и напоминаний.
+• Шрифт — до 200 %.
+• Поиск в «Меню» — внизу; в контактах он больше не застревает.
+• Сброс настроек сохраняет группы SMS, закреплённые и правила SIM.
+• Поиск по настройкам — слова в любом порядке.
+• Удобнее панель справа и планшет, лучше работа с TalkBack.
+</ru-RU>
+<ar>
+• السجل والرسائل وجهات الاتصال في بطاقات مستديرة؛ نمط واحد لكل الشاشات.
+• «تراجع» بعد حذف الرسائل والقواعد والتذكيرات.
+• حجم خط حتى 200%.
+• البحث في القائمة أصبح في الأسفل، ولم يعد بحث جهات الاتصال يعلق.
+• إعادة ضبط الإعدادات تحفظ مجموعات الرسائل والمثبّتين وقواعد الشريحة.
+• البحث في الإعدادات: الكلمات بأي ترتيب.
+• أفضل على الأجهزة اللوحية ومع TalkBack.
+</ar>
+<cs-CZ>
+• Historie, SMS a kontakty v zaoblených kartách; jeden styl na všech obrazovkách.
+• „Zpět“ po smazání zpráv, pravidel a připomínek.
+• Písmo až 200 %.
+• Hledání v Nabídce je dole; v kontaktech se už nezasekává.
+• Obnovení nastavení zachová skupiny SMS, připnuté a pravidla SIM.
+• Hledání v nastavení: slova v libovolném pořadí.
+• Lepší na tabletu a s TalkBackem.
+</cs-CZ>
+<da-DK>
+• Opkaldsliste, SMS og kontakter i afrundede kort; én stil på alle skærme.
+• ”Fortryd” efter sletning af beskeder, regler og påmindelser.
+• Skriftstørrelse op til 200 %.
+• Søgning i Menu er nederst; kontaktsøgningen hænger ikke længere.
+• Nulstilling bevarer SMS-grupper, fastgjorte og SIM-regler.
+• Søg i indstillinger: ord i vilkårlig rækkefølge.
+• Bedre på tablet og med TalkBack.
+</da-DK>
+<de-DE>
+• Anrufliste, SMS und Kontakte in abgerundeten Karten; ein Stil auf allen Seiten.
+• „Rückgängig“ nach dem Löschen von Nachrichten, Regeln und Erinnerungen.
+• Schriftgröße bis 200 %.
+• Suche im Menü unten; die Kontaktsuche bleibt nicht mehr hängen.
+• Zurücksetzen behält SMS-Gruppen, Angeheftete und SIM-Regeln.
+• Einstellungssuche: Wörter in beliebiger Reihenfolge.
+• Besser auf Tablets und mit TalkBack.
+</de-DE>
+<en-US>
+• Call log, SMS and contacts in rounded cards; one style on every screen.
+• “Undo” after deleting messages, rules and reminders.
+• Font size up to 200%.
+• Search in Menu is at the bottom; contact search no longer gets stuck.
+• Resetting settings keeps SMS groups, pinned contacts and SIM rules.
+• Settings search: words in any order.
+• Better side panel and tablet layout, better TalkBack support.
+</en-US>
+<es-ES>
+• Registro, SMS y contactos en tarjetas redondeadas; un solo estilo en toda la app.
+• «Deshacer» tras borrar mensajes, reglas y recordatorios.
+• Letra hasta el 200 %.
+• La búsqueda del Menú está abajo; la de contactos ya no se queda abierta.
+• Restablecer ajustes conserva grupos SMS, fijados y reglas SIM.
+• Búsqueda de ajustes: palabras en cualquier orden.
+• Mejor en tabletas y con TalkBack.
+</es-ES>
+<fi-FI>
+• Puheluloki, tekstiviestit ja yhteystiedot pyöristetyillä korteilla; yksi tyyli kaikkialla.
+• ”Kumoa” viestien, sääntöjen ja muistutusten poiston jälkeen.
+• Fonttikoko jopa 200 %.
+• Valikon haku on alhaalla; yhteystietohaku ei enää jää jumiin.
+• Asetusten palautus säilyttää viestiryhmät, kiinnitetyt ja SIM-säännöt.
+• Asetushaku: sanat missä järjestyksessä tahansa.
+• Parempi tabletilla ja TalkBackilla.
+</fi-FI>
+<fr-FR>
+• Journal, SMS et contacts en cartes arrondies ; un seul style partout.
+• « Annuler » après la suppression de messages, règles et rappels.
+• Police jusqu’à 200 %.
+• Recherche du Menu en bas ; celle des contacts ne reste plus bloquée.
+• La réinitialisation garde groupes SMS, épinglés et règles SIM.
+• Recherche des réglages : mots dans n’importe quel ordre.
+• Mieux sur tablette et avec TalkBack.
+</fr-FR>
+<hi-IN>
+• कॉल लॉग, SMS और संपर्क गोल कार्डों में; हर स्क्रीन पर एक ही शैली।
+• संदेश, नियम और रिमाइंडर हटाने के बाद “पूर्ववत करें”।
+• फ़ॉन्ट 200% तक।
+• मेनू की खोज नीचे है; संपर्कों की खोज अब अटकती नहीं।
+• सेटिंग रीसेट करने पर SMS समूह, पिन किए संपर्क और SIM नियम बने रहते हैं।
+• सेटिंग खोज: शब्द किसी भी क्रम में।
+• टैबलेट और TalkBack पर बेहतर।
+</hi-IN>
+<hu-HU>
+• Hívásnapló, SMS és névjegyek lekerekített kártyákon; egységes stílus mindenhol.
+• „Visszavonás” üzenetek, szabályok és emlékeztetők törlése után.
+• Betűméret 200%-ig.
+• A Menü keresője alul van; a névjegyeké már nem ragad be.
+• A visszaállítás megőrzi az SMS-csoportokat, rögzítetteket és SIM-szabályokat.
+• Beállításkeresés: szavak tetszőleges sorrendben.
+• Jobb táblagépen és TalkBackkel.
+</hu-HU>
+<id>
+• Log panggilan, SMS, dan kontak dalam kartu membulat; satu gaya di semua layar.
+• “Urungkan” setelah menghapus pesan, aturan, dan pengingat.
+• Font hingga 200%.
+• Pencarian di Menu ada di bawah; pencarian kontak tidak lagi macet.
+• Reset setelan tetap menyimpan grup SMS, sematan, dan aturan SIM.
+• Pencarian setelan: kata dalam urutan apa pun.
+• Lebih baik di tablet dan dengan TalkBack.
+</id>
+<it-IT>
+• Registro, SMS e contatti in schede arrotondate; un solo stile ovunque.
+• «Annulla» dopo l’eliminazione di messaggi, regole e promemoria.
+• Carattere fino al 200%.
+• Ricerca del Menu in basso; quella dei contatti non resta più bloccata.
+• Il ripristino conserva gruppi SMS, fissati e regole SIM.
+• Ricerca impostazioni: parole in qualsiasi ordine.
+• Meglio su tablet e con TalkBack.
+</it-IT>
+<iw-IL>
+• יומן, SMS ואנשי קשר בכרטיסים מעוגלים; סגנון אחד בכל המסכים.
+• „ביטול” אחרי מחיקת הודעות, כללים ותזכורות.
+• גופן עד 200%.
+• החיפוש בתפריט נמצא למטה; באנשי הקשר הוא כבר לא נתקע.
+• איפוס ההגדרות שומר קבוצות SMS, מוצמדים וכללי SIM.
+• חיפוש בהגדרות: מילים בכל סדר.
+• טוב יותר בטאבלט ועם TalkBack.
+</iw-IL>
+<ja-JP>
+• 通話履歴・SMS・連絡先を角丸カードで表示。全画面で統一デザイン。
+• メッセージ・ルール・リマインダー削除後の「元に戻す」。
+• 文字サイズは最大200%。
+• メニューの検索は下部に。連絡先の検索が残り続ける問題を修正。
+• 設定をリセットしてもSMSグループ、固定、SIMルールは保持。
+• 設定の検索は語順を問いません。
+• タブレットとTalkBackに対応強化。
+</ja-JP>
+<ko-KR>
+• 통화 기록, SMS, 연락처를 둥근 카드로; 모든 화면이 하나의 스타일로.
+• 메시지, 규칙, 알림 삭제 후 “실행 취소”.
+• 글꼴 최대 200%.
+• 메뉴 검색은 아래쪽에; 연락처 검색이 더 이상 멈추지 않습니다.
+• 설정을 초기화해도 SMS 그룹, 고정 항목, SIM 규칙은 유지됩니다.
+• 설정 검색: 단어 순서 무관.
+• 태블릿과 TalkBack 지원 개선.
+</ko-KR>
+<nl-NL>
+• Oproepen, sms en contacten in afgeronde kaarten; één stijl op alle schermen.
+• ‘Ongedaan maken’ na het verwijderen van berichten, regels en herinneringen.
+• Lettergrootte tot 200%.
+• Zoeken in Menu staat onderaan; in contacten blijft het niet meer hangen.
+• Resetten behoudt sms-groepen, vastgezette contacten en simregels.
+• Instellingen zoeken: woorden in elke volgorde.
+• Beter op tablets en met TalkBack.
+</nl-NL>
+<no-NO>
+• Samtalelogg, SMS og kontakter i avrundede kort; én stil på alle skjermer.
+• «Angre» etter sletting av meldinger, regler og påminnelser.
+• Skriftstørrelse opptil 200 %.
+• Søk i Meny er nederst; kontaktsøket henger ikke lenger.
+• Tilbakestilling beholder SMS-grupper, festede og SIM-regler.
+• Søk i innstillinger: ord i hvilken som helst rekkefølge.
+• Bedre på nettbrett og med TalkBack.
+</no-NO>
+<pl-PL>
+• Rejestr, SMS-y i kontakty na zaokrąglonych kartach; jeden styl na wszystkich ekranach.
+• „Cofnij” po usunięciu wiadomości, reguł i przypomnień.
+• Czcionka do 200%.
+• Szukanie w Menu na dole; w kontaktach już się nie zacina.
+• Reset ustawień zachowuje grupy SMS, przypięte i reguły SIM.
+• Szukanie w ustawieniach: słowa w dowolnej kolejności.
+• Lepiej na tabletach i z TalkBack.
+</pl-PL>
+<pt-BR>
+• Registro, SMS e contatos em cartões arredondados; um só estilo em todo o app.
+• “Desfazer” após excluir mensagens, regras e lembretes.
+• Fonte de até 200%.
+• A busca do Menu fica embaixo; a dos contatos não trava mais.
+• Redefinir ajustes mantém grupos de SMS, fixados e regras de SIM.
+• Busca nos ajustes: palavras em qualquer ordem.
+• Melhor em tablets e com TalkBack.
+</pt-BR>
+<ro>
+• Jurnal, SMS și contacte în carduri rotunjite; un singur stil pe toate ecranele.
+• „Anulează” după ștergerea mesajelor, regulilor și mementourilor.
+• Font până la 200%.
+• Căutarea din Meniu este jos; cea din contacte nu se mai blochează.
+• Resetarea păstrează grupurile SMS, elementele fixate și regulile SIM.
+• Căutare în setări: cuvinte în orice ordine.
+• Mai bine pe tablete și cu TalkBack.
+</ro>
+<sk>
+• História, SMS a kontakty v zaoblených kartách; jeden štýl na všetkých obrazovkách.
+• „Späť“ po vymazaní správ, pravidiel a pripomienok.
+• Písmo až 200 %.
+• Hľadanie v Ponuke je dole; v kontaktoch sa už nezasekáva.
+• Obnovenie nastavení zachová skupiny SMS, pripnuté a pravidlá SIM.
+• Hľadanie v nastaveniach: slová v ľubovoľnom poradí.
+• Lepšie na tablete a s TalkBackom.
+</sk>
+<sv-SE>
+• Samtalslogg, SMS och kontakter i rundade kort; en stil på alla skärmar.
+• ”Ångra” när du raderat meddelanden, regler och påminnelser.
+• Textstorlek upp till 200 %.
+• Sök i Menyn finns längst ned; kontaktsökningen fastnar inte längre.
+• Återställning behåller SMS-grupper, fästa och SIM-regler.
+• Sök i inställningar: orden i valfri ordning.
+• Bättre på surfplatta och med TalkBack.
+</sv-SE>
+<th>
+• บันทึกการโทร SMS และรายชื่อในการ์ดมุมมน สไตล์เดียวกันทุกหน้าจอ
+• “เลิกทำ” หลังลบข้อความ กฎ และการเตือน
+• ขนาดตัวอักษรสูงสุด 200%
+• ช่องค้นหาในเมนูอยู่ด้านล่าง การค้นหารายชื่อไม่ค้างอีกต่อไป
+• รีเซ็ตการตั้งค่ายังคงเก็บกลุ่ม SMS รายการปักหมุด และกฎซิม
+• ค้นหาการตั้งค่า: เรียงคำอย่างไรก็ได้
+• ดีขึ้นบนแท็บเล็ตและ TalkBack
+</th>
+<tr-TR>
+• Arama kaydı, SMS ve kişiler yuvarlak kartlarda; tüm ekranlarda tek stil.
+• Mesaj, kural ve hatırlatıcı silindikten sonra “Geri al”.
+• Yazı tipi %200’e kadar.
+• Menü araması altta; kişi araması artık takılmıyor.
+• Ayarları sıfırlamak SMS gruplarını, sabitlenenleri ve SIM kurallarını korur.
+• Ayar araması: kelimeler herhangi bir sırada.
+• Tablette ve TalkBack ile daha iyi.
+</tr-TR>
+<vi>
+• Nhật ký, SMS và danh bạ trong thẻ bo góc; một phong cách trên mọi màn hình.
+• “Hoàn tác” sau khi xóa tin nhắn, quy tắc và lời nhắc.
+• Phông chữ tới 200%.
+• Tìm kiếm trong Menu ở dưới; tìm danh bạ không còn bị kẹt.
+• Đặt lại cài đặt vẫn giữ nhóm SMS, mục ghim và quy tắc SIM.
+• Tìm cài đặt: từ theo thứ tự bất kỳ.
+• Tốt hơn trên máy tính bảng và với TalkBack.
+</vi>
+<zh-CN>
+• 通话记录、短信和联系人采用圆角卡片；所有界面风格统一。
+• 删除短信、规则和提醒后可“撤销”。
+• 字体最大 200%。
+• 菜单搜索移到底部；联系人搜索不再卡住。
+• 重置设置会保留短信分组、置顶和 SIM 规则。
+• 设置搜索：词语顺序不限。
+• 改进平板和 TalkBack 体验。
+</zh-CN>

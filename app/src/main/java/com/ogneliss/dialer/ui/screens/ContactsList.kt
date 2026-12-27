@@ -274,6 +274,9 @@ internal fun LazyListScope.letterSections(env: ContactListEnv) {
         // Выдача поиска — без подписи (Б9): порядок там по совпадению, не по алфавиту
         if (letter != SEARCH_SECTION) item(key = LETTER_HEADER_KEY + letter) {
             LetterHeader(letter.toString())
+        } else item(key = "search_top") {
+            // Плашка находок не прилипает к шапке
+            Spacer(Modifier.height(Space.m))
         }
         itemsIndexed(contacts, key = { _, it -> it.id }) { index, contact ->
             ContactRow(
