@@ -176,6 +176,7 @@ fun CallLogCard(
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
+            .listCard(groupPosition)
             /*
              * Отступы из правил FlowUI, а не числами.
              *

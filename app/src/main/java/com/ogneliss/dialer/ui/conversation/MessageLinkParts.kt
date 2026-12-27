@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.theme.Dimens
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.heightIn
@@ -39,7 +40,7 @@ import com.ogneliss.dialer.sms.SmsClipboard
 import com.ogneliss.dialer.sms.VCard
 import com.ogneliss.dialer.ui.components.RowAvatar
 import com.ogneliss.dialer.ui.components.SheetTitle
-import com.ogneliss.dialer.ui.components.listSheetContainerColor
+import com.ogneliss.dialer.ui.components.sheetContainerColor
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
@@ -97,7 +98,7 @@ internal fun PhoneLinkSheet(
     val context = LocalContext.current
     val formatted = PhoneFormatter.format(number)
     val itemColors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = listSheetContainerColor()) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = sheetContainerColor()) {
         ScaledSheetContent {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 SheetTitle(contactName ?: formatted)
@@ -117,6 +118,7 @@ internal fun PhoneLinkSheet(
                         modifier = Modifier.clickable { onDismiss(); action() }
                     )
                 }
+                SheetGroup {
                 row(stringResource(R.string.action_call), OgnelissIcons.Call, onCall)
                 row(stringResource(R.string.action_write), OgnelissIcons.Message, onWrite)
                 if (contactName == null) {
@@ -125,6 +127,7 @@ internal fun PhoneLinkSheet(
                 }
                 row(stringResource(R.string.action_copy_number), OgnelissIcons.ContentCopy) {
                     SmsClipboard.copy(context, number, SmsClipboard.Kind.NUMBER)
+                }
                 }
             }
         }

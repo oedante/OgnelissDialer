@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.ogneliss.dialer.ui.components.GroupPosition
+import com.ogneliss.dialer.ui.components.GroupedRow
 import com.ogneliss.dialer.ui.components.SettingsActionRow
 import com.ogneliss.dialer.ui.components.OgnelissCard
 import com.ogneliss.dialer.ui.theme.Space
@@ -65,14 +68,17 @@ internal fun MenuFoldersScreen(
     val keys = folders.map { it.first }
     val order = FolderOrder.parse(raw, keys, fixed)
     ScreenScaffold(title = title, onBack = onBack, pinnedTopBar = true) { pad ->
-        LazyColumn(Modifier.padding(pad)) {
-            top?.let { item(key = "fixed_top") { FixedRow(it) } }
+        // Все строки — одной карточкой: закреплённые места сверху и снизу — её края
+        val count = order.size + (if (top != null) 1 else 0) + (if (bottom != null) 1 else 0)
+        val before = if (top != null) 1 else 0
+        LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(vertical = Space.m)) {
+            top?.let { item(key = "fixed_top") { GroupedRow(GroupPosition.of(0, count)) { FixedRow(it) } } }
             itemsIndexed(if (bottomUp) order.asReversed() else order, key = { _, f -> f.first }) { at, (key, visible) ->
                 val i = if (bottomUp) order.lastIndex - at else at
                 val up = if (bottomUp) 1 else -1
                 val folder = folders.first { it.first == key }
                 val name = stringResource(folder.second)
-                ListItem(
+                GroupedRow(GroupPosition.of(at + before, count)) { ListItem(
                     leadingContent = { Icon(folder.third, contentDescription = null) },
                     headlineContent = { Text(name) },
                     supportingContent = note(key)?.let { text -> { Text(text) } },
@@ -97,9 +103,9 @@ internal fun MenuFoldersScreen(
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.heightIn(min = Dimens.MIN_TOUCH_TARGET)
-                )
+                ) }
             }
-            bottom?.let { item(key = "fixed_bottom") { FixedRow(it) } }
+            bottom?.let { item(key = "fixed_bottom") { GroupedRow(GroupPosition.of(count - 1, count)) { FixedRow(it) } } }
             // Порядок по умолчанию — пустая строка (FolderOrder.parse); только когда есть что возвращать
             if (!raw.isNullOrBlank()) item(key = "reset") {
                 Spacer(Modifier.height(Space.m))

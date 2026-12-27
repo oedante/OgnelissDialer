@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.ui.graphics.RectangleShape
+import com.ogneliss.dialer.ui.theme.FlowUi
+import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.components.EmptyStateLayout
 import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.components.EmptyReason
@@ -136,12 +139,20 @@ internal fun Strip(
     /** Вторая строка, мельче: что именно включить на этом телефоне. */
     detail: String? = null,
     /** Отступ под строку состояния, когда полоса — самая верхняя (RootChrome). */
-    contentModifier: Modifier = Modifier
+    contentModifier: Modifier = Modifier,
+    /**
+     * Подсказка внутри раздела — карточкой, как всё на странице (2.11.14). false — полоса
+     * во всю ширину: только у самого верха приложения, под строкой состояния (RootChrome).
+     */
+    card: Boolean = true
 ) {
     Surface(
+        shape = if (card) OgnelissShapeTokens.card else RectangleShape,
         color = if (critical) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
         contentColor = if (critical) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().then(
+            if (card) Modifier.padding(start = FlowUi.groupInset, end = FlowUi.groupInset, top = Space.m) else Modifier
+        )
     ) {
         /*
          * Крупный шрифт (2.7.0, галерея): кнопка справа съедала половину ширины,

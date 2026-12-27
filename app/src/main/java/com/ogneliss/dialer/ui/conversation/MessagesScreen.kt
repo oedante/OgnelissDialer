@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PageTintsNavBar
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.components.ListCards
+import com.ogneliss.dialer.ui.components.listCard
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -88,8 +92,6 @@ import com.ogneliss.dialer.ui.components.SectionBand
 import com.ogneliss.dialer.ui.components.SimBadge
 import com.ogneliss.dialer.ui.components.swipe.RevealAction
 import com.ogneliss.dialer.ui.screens.LetterHeader
-import com.ogneliss.dialer.ui.screens.spokenDayLabel
-import androidx.compose.ui.graphics.compositeOver
 import com.ogneliss.dialer.ui.theme.LocalAppearance
 import java.util.Locale
 import com.ogneliss.dialer.R
@@ -128,7 +130,7 @@ import kotlinx.coroutines.launch
  * • Каркас журнала и контактов: без верхней строки с заголовком — было
  *   «Сообщения» крупно и карандаш сверху, единственный такой раздел;
  *   «Написать» — круглой кнопкой справа внизу, как «Написать» в почте.
- * • По дням: «СЕГОДНЯ», «ВЧЕРА», «29 октября · ЧЕТВЕРГ» и плавающая дата
+ * • По дням: «Сегодня», «Вчера», «29 октября · четверг» и плавающая дата
  *   при прокрутке (JournalDays, FloatingDatePill) — как журнал.
  * • Закреплённые переписки — сверху, своим списком (Prefs.smsPinned),
  *   отдельно от закреплённых журнала. Закрепить — карточки долгого нажатия.
@@ -558,8 +560,11 @@ fun MessagesScreen(
     }
 
     // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
-    val panelBackdrop = rememberPanelBackdrop()
+    val panelBackdrop = rememberPanelBackdrop(OgnelissTheme.pageColor(PageTone.TINTED))
+    // Полоса под системной навигацией — цвета страницы, как у настроек
+    PageTintsNavBar()
     Scaffold(
+        containerColor = OgnelissTheme.pageColor(PageTone.TINTED),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             when {
@@ -822,7 +827,7 @@ fun MessagesScreen(
                                 else -> onOpenConversation(thread.address)
                             }
                         }
-                        Column {
+                        Column(Modifier.listCard(position)) {
                             if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
                                 Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                                     RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))
@@ -926,7 +931,7 @@ fun MessagesScreen(
                         val sender = last?.takeUnless { it.outgoing }?.let { m ->
                             contactOf(m.address)?.displayName?.substringBefore(' ') ?: rowTitle(m.address)
                         }
-                        Column {
+                        Column(Modifier.listCard(position)) {
                             if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
                                 Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                                     RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))
@@ -973,6 +978,7 @@ fun MessagesScreen(
                             (folder != SmsFolder.ALL).also { if (it) folderName = SmsFolder.ALL.name }
                         }
                     )
+                    ListCards {
                     LazyColumn(
                         // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
                         // Снизу тени нет: лента уходит под остров (PanelIsland)
@@ -1003,7 +1009,7 @@ fun MessagesScreen(
                         days.forEach { (day, list) ->
                             item(key = "day_$day", contentType = "date_header") {
                                 val dayText = dayLabels[day].orEmpty()
-                                SectionBand(dayText, description = spokenDayLabel(dayText, dayLocale))
+                                SectionBand(dayText, description = dayText.replace(" · ", ", "))
                             }
                             itemsIndexed(list, key = { _, e -> e.key }, contentType = { _, e -> entryType(e) }) { i, e ->
                                 EntryItem(e, e.key, GroupPosition.of(i, list.size))
@@ -1014,8 +1020,9 @@ fun MessagesScreen(
                             item(key = "found_header", contentType = "date_header") {
                                 LetterHeader(stringResource(R.string.messages_found_header))
                             }
-                            itemsIndexed(state.found, key = { _, m -> "found_" + m.key }, contentType = { _, _ -> "found" }) { _, m ->
+                            itemsIndexed(state.found, key = { _, m -> "found_" + m.key }, contentType = { _, _ -> "found" }) { i, m ->
                                 FoundMessageRow(
+                                    position = GroupPosition.of(i, state.found.size),
                                     message = m,
                                     title = rowTitle(m.address),
                                     query = query,
@@ -1023,6 +1030,7 @@ fun MessagesScreen(
                                 )
                             }
                         }
+                    }
                     }
 
                     // Плавающая дата — как в журнале: день верхней строки при прокрутке
@@ -1091,8 +1099,6 @@ private fun entryType(e: SmsListEntry): String = when (e) {
     is SmsListEntry.Group -> "group"
 }
 
-/** Непрочитанная переписка (Б13, 2.9.33): фон `primary` 7 % и точка 10 dp — как в дизайн-системе. */
-private const val UNREAD_TINT = 0.07f
 private val UNREAD_DOT = 10.dp
 /** Точка ложится на край круга портрета, а не висит в углу квадрата. */
 private val UNREAD_DOT_INSET = 3.dp
@@ -1156,7 +1162,7 @@ internal fun ThreadRow(
     }
     /*
      * Время справа (2.1.0): в группе дня — только время, как в журнале:
-     * день уже в заголовке, и «7 нояб. 2026 г.» под «СЕГОДНЯ» повторял его.
+     * день уже в заголовке, и «7 нояб. 2026 г.» под «Сегодня» повторял его.
      * У закреплённых заголовка дня нет — сегодня время, раньше дата.
      */
     val time = remember(thread.last.date, pinned) {
@@ -1168,16 +1174,15 @@ internal fun ThreadRow(
         )
     }
     /*
-     * Непрочитанное — как в дизайн-системе (Б13, 2.9.33, обзор UI): фон `primary` 7 %, точка 10 dp
-     * на портрете, время и счётчик цветом акцента. Было: только жирное имя и красный `Badge`,
-     * который читался как ошибка.
+     * Непрочитанное — как в дизайн-системе (Б13, 2.9.33, обзор UI): точка 10 dp на портрете,
+     * время и счётчик цветом акцента. Было: только жирное имя и красный `Badge`, который
+     * читался как ошибка. Фон строки `primary` 7 % убран (2.11.14): в плашке он совпадал
+     * с цветом страницы, и карточка выглядела разорванной; трёх отметок достаточно.
      */
     val accent = MaterialTheme.colorScheme.primary
-    val rowTint = if (unread) accent.copy(alpha = UNREAD_TINT) else androidx.compose.ui.graphics.Color.Transparent
     Row(
         modifier
             .fillMaxWidth()
-            .background(rowTint)
             .padding(
                 horizontal = Space.l,
                 vertical = LocalAppearance.current.rowPadding(OgnelissTheme.surfaces.outlined)
@@ -1209,7 +1214,7 @@ internal fun ThreadRow(
                     .align(Alignment.TopStart)
                     .offset(x = UNREAD_DOT_INSET, y = UNREAD_DOT_INSET)
                     .size(UNREAD_DOT)
-                    .border(2.dp, rowTint.compositeOver(MaterialTheme.colorScheme.surface), CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
                     .padding(Space.xxs)
                     .background(accent, CircleShape)
             )
@@ -1325,7 +1330,7 @@ private fun ArchiveEntryRow(count: Int, onOpen: () -> Unit) {
     Surface(
         onClick = onOpen,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().listCard(GroupPosition.SINGLE)
     ) {
         Row(
             Modifier.padding(horizontal = Space.l, vertical = Space.m),

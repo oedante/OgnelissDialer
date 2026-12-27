@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
 import com.ogneliss.dialer.ui.components.rememberListSearch
 import com.ogneliss.dialer.ui.components.ActionIconButton
 import com.ogneliss.dialer.ui.theme.listName
@@ -208,7 +210,7 @@ internal fun NotesScreen(
      * постоянное поле поиска над кнопками панели и «Меню» с переходами.
      */
     // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
-    val panelBackdrop = rememberPanelBackdrop()
+    val panelBackdrop = rememberPanelBackdrop(OgnelissTheme.pageColor(PageTone.TINTED))
     ScreenScaffold(
         title = stringResource(R.string.nav_notes),
         onBack = {},

@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.Space
+import androidx.compose.foundation.layout.PaddingValues
+import com.ogneliss.dialer.ui.components.GroupPosition
+import com.ogneliss.dialer.ui.components.GroupedRow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Row
@@ -54,10 +58,10 @@ fun SmsFoldersScreen(onBack: () -> Unit, vm: SmsFoldersViewModel = hiltViewModel
         pinnedTopBar = true
     ) { pad ->
         // Строки — в порядке вкладок: первая здесь — первая слева в разделе SMS
-        LazyColumn(Modifier.padding(pad)) {
+        LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(vertical = Space.m)) {
             itemsIndexed(folders, key = { _, f -> f.first.name }) { i, (folder, visible) ->
                 val name = stringResource(smsFolderLabel(folder))
-                ListItem(
+                GroupedRow(GroupPosition.of(i, folders.size), dividerStart = Space.l) { ListItem(
                     headlineContent = { Text(name) },
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -78,7 +82,7 @@ fun SmsFoldersScreen(onBack: () -> Unit, vm: SmsFoldersViewModel = hiltViewModel
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.heightIn(min = Dimens.MIN_TOUCH_TARGET)
-                )
+                ) }
             }
         }
     }

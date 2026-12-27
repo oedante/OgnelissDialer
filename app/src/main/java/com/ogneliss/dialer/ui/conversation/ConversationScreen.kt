@@ -1,7 +1,8 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PageTone
 import com.ogneliss.dialer.ui.components.SheetRow
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import com.ogneliss.dialer.ui.theme.PanelColors
@@ -108,7 +109,7 @@ import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
-import com.ogneliss.dialer.ui.components.listSheetContainerColor
+import com.ogneliss.dialer.ui.components.sheetContainerColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import com.ogneliss.dialer.data.CallType
@@ -313,6 +314,8 @@ fun ConversationScreen(
         onBack = onBack,
         showBack = showBack,
         pinnedTopBar = true,
+        // Переписка — белая страница: пузыри, а не строки списка
+        tone = PageTone.LIST,
         /*
          * ШАПКА БЕСЕДЫ (2.1.3: портрет и имя, как в мессенджерах; 2.11.0 — «сверху как
          * шапка основная информация контакта»): портрет, имя, подпись и номер, на который
@@ -2546,7 +2549,7 @@ internal fun MessageActionsSheet(
      * «Удалить» — цветом ошибки и отдельно, внизу. Было — свой ListItem, все строки
      * одинаковые; лёжа нижние не помещались и не прокручивались.
      */
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = listSheetContainerColor()) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = sheetContainerColor()) {
         ScaledSheetContent {
             Column(
                 Modifier
@@ -2555,7 +2558,7 @@ internal fun MessageActionsSheet(
             ) {
                 val row: @Composable (String, androidx.compose.ui.graphics.vector.ImageVector, () -> Unit) -> Unit =
                     { label, icon, action -> SheetRow(icon, label, onClick = { action(); onDismiss() }) }
-                ListSheetGroup {
+                SheetGroup {
                     if (onReply != null) row(stringResource(R.string.sms_reply), OgnelissIcons.Reply, onReply)
                     if (code != null) {
                         row(stringResource(R.string.sms_copy_code_action, code), OgnelissIcons.ContentCopy) {

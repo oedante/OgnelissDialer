@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.components.listCard
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -207,7 +208,7 @@ internal fun JournalGroupRow(
     val sender = last?.takeUnless { it.outgoing }?.let { m ->
         contactIn(contacts, m.address)?.displayName?.substringBefore(' ') ?: PhoneFormatter.format(m.address)
     }
-    Column {
+    Column(Modifier.listCard(position)) {
         if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
             Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                 RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))

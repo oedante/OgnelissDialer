@@ -159,7 +159,8 @@ private fun IncomingBlockedBanner(padTop: Boolean, onFix: () -> Unit, onDismiss:
         onAction = onFix,
         critical = false,
         onDismiss = onDismiss,
-        contentModifier = Modifier.statusBarSpace(padTop)
+        contentModifier = Modifier.statusBarSpace(padTop),
+        card = false
     )
 }
 
@@ -182,7 +183,8 @@ private fun DefaultDialerBanner(padTop: Boolean, onRequest: () -> Unit, onDismis
         critical = false,
         onDismiss = onDismiss,
         // Подложка — до верха экрана, текст — под строкой состояния (1.5.8)
-        contentModifier = Modifier.statusBarSpace(padTop)
+        contentModifier = Modifier.statusBarSpace(padTop),
+        card = false
     )
 }
 

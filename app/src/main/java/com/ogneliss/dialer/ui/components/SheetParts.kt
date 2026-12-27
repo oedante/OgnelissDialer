@@ -5,7 +5,6 @@ import com.ogneliss.dialer.ui.theme.Space
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -47,8 +46,9 @@ import com.ogneliss.dialer.ui.theme.FlowUi
  * без подписи — только карточка. Строки внутри разделены линией от начала
  * текста ([SheetDivider]).
  *
- * Это шторки действий («Ещё», меню карточки). Фильтры устроены как журнал —
- * [ListSheetGroup] (автор, 23.10: «фильтры сделаем как в журнале»).
+ * Все шторки одного вида (2.11.14, владелец: «правила интерфейса должны быть едиными»).
+ * Фильтры и выбор значения с 1.6.1 были «как журнал» — белые, со строками во всю ширину
+ * (ListSheetGroup); журнал сам стал карточками (ListCards) — и они тоже.
  *
  * [first] оставлен ради совместимости вызовов: отступ над первой группой
  * теперь даёт сама полоса.
@@ -74,36 +74,6 @@ fun SheetGroup(
 /** Фон шторки с группами — страница настроек (1.6.1): на ней видны белые карточки. */
 @Composable
 fun sheetContainerColor(): Color = OgnelissTheme.pageColor(PageTone.TINTED)
-
-/**
- * ГРУППА ШТОРКИ ФИЛЬТРОВ — КАК РАЗДЕЛ ЖУРНАЛА (1.6.1).
- *
- * Автор, 23.10, по снимку «Фильтров» журнала: «Давай фильтры сделаем как
- * в журнале». Фильтры отбирают список — журнал, контакты, напоминания, —
- * поэтому и выглядят как список: белая страница ([listSheetContainerColor]),
- * группа — та же скруглённая полоса с подписью, что «СЕГОДНЯ» и «ВЧЕРА»
- * над записями («ТИП ВЫЗОВА», «ПЕРИОД»), содержимое — под ней прямо
- * на странице, без карточки; строки — во всю ширину, линии между ними
- * от начала текста ([SheetDivider]).
- *
- * Шторки действий («Ещё», меню карточки) — [SheetGroup], как настройки.
- */
-@Composable
-fun ListSheetGroup(
-    title: String? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    CompositionLocalProvider(LocalPageTone provides PageTone.LIST) {
-        Column(Modifier.fillMaxWidth()) {
-            title?.let { SectionBand(it) }
-            content()
-        }
-    }
-}
-
-/** Фон шторки фильтров — страница журнала (1.6.1). */
-@Composable
-fun listSheetContainerColor(): Color = OgnelissTheme.pageColor(PageTone.LIST)
 
 /**
  * Разделитель между строками группы шторки — от начала текста, после

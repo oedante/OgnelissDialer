@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PageTone
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
 import com.ogneliss.dialer.ui.theme.reportsBottomPanel
@@ -79,7 +80,7 @@ import com.ogneliss.dialer.sms.SmsRole
 import com.ogneliss.dialer.sms.smsPinKey
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.PhotoViewerDialog
 import com.ogneliss.dialer.ui.components.READABLE_MAX_WIDTH
 import com.ogneliss.dialer.ui.components.RowAvatar
@@ -195,6 +196,8 @@ fun GroupChatScreen(
         title = group.name,
         onBack = onBack,
         pinnedTopBar = true,
+        // Переписка — белая страница: пузыри, а не строки списка
+        tone = PageTone.LIST,
         titleContent = {
             Row(
                 Modifier
@@ -281,7 +284,7 @@ fun GroupChatScreen(
      */
     if (pickOpen) {
         ChoiceSheet(title = stringResource(R.string.sms_group_pick), onDismiss = { pickOpen = false }, scrollable = true) {
-            ListSheetGroup {
+            SheetGroup {
                 group.members.forEachIndexed { i, key ->
                     val address = state.addresses[key] ?: key
                     val contact = contactOf(address)

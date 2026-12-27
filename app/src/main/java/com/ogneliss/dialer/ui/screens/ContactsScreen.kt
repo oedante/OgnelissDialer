@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.PageTintsNavBar
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import com.ogneliss.dialer.ui.components.ListCards
 import com.ogneliss.dialer.ui.components.rememberListSearch
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.SectionTopBar
@@ -558,8 +562,12 @@ fun ContactsScreen(
 
 
     // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
-    val panelBackdrop = rememberPanelBackdrop()
+    val panelBackdrop = rememberPanelBackdrop(OgnelissTheme.pageColor(PageTone.TINTED))
+    // Полоса под системной навигацией — цвета страницы, как у настроек
+    PageTintsNavBar()
     Scaffold(
+        // 2.11.14: под плашками — страница как в настройках
+        containerColor = OgnelissTheme.pageColor(PageTone.TINTED),
         // Под карточками долгого нажатия экран размывается (1.5.7)
         // Размытие под карточками — в корне (RootScreen.kt, LocalCardsBlur, 1.8.0)
         modifier = Modifier,
@@ -842,6 +850,7 @@ fun ContactsScreen(
 
             Box(Modifier.fillMaxSize().trackTouch(touchAnchor).panelBackdropSource(panelBackdrop)) {
             // Тень у края прокрутки (2.1.2, Д7 — как в Mail); снизу её нет — там остров
+            ListCards {
             LazyColumn(state = listState, modifier = Modifier.scrollEdgeFade(listState, bottomEdge = false)) {
 
                 /*
@@ -869,6 +878,7 @@ fun ContactsScreen(
                 item {
                     Spacer(Modifier.height(clearance + if (settings[SwitchSetting.FAKE_CALL_BUTTON]) FAB_CLEARANCE else Space.xxl))
                 }
+            }
             }
             /*
              * БУКВА И БЕГУНОК ПРИ ПРОКРУТКЕ (2.9.35, Б10, обзор контактов П2-4).

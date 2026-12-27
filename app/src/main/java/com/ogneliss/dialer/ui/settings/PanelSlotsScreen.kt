@@ -39,7 +39,7 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.settings.PanelSlot
 import com.ogneliss.dialer.ui.components.ChoiceSheet
 import com.ogneliss.dialer.ui.components.FitText
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.OgnelissCard
 import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.components.SettingsActionRow
@@ -181,7 +181,7 @@ internal fun PanelSlotsScreen(
             val options = PanelSlot.entries.filter { !journalHere || it in slots }
             val swap = stringResource(R.string.panel_slot_swap)
             // Строки — как выбор значения настройки (SingleChoiceSheet): кружок, подпись, пояснение
-            ListSheetGroup {
+            SheetGroup {
                 options.forEachIndexed { i, item ->
                     SheetChoiceRow(
                         selected = item == current,

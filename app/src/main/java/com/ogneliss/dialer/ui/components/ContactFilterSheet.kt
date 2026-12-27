@@ -55,7 +55,7 @@ fun ContactFilterSheet(
         ChoiceSheet(title = stringResource(R.string.filter_title), onDismiss = onDismiss) {
             // Книг бывает много (почта, мессенджеры, SIM) — листается, заголовок на месте
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                ListSheetGroup {
+                SheetGroup {
                     CONTACT_FILTER_OPTIONS.forEachIndexed { index, (value, labelRes) ->
                         SheetChoiceRow(
                             selected = current == value,
@@ -65,7 +65,7 @@ fun ContactFilterSheet(
                         if (index < CONTACT_FILTER_OPTIONS.lastIndex) SheetDivider()
                     }
                 }
-                ListSheetGroup(title = stringResource(R.string.contacts_books)) {
+                SheetGroup(title = stringResource(R.string.contacts_books)) {
                     books.forEachIndexed { index, book ->
                         val shown = book.key !in hiddenBooks
                         SheetCheckRow(

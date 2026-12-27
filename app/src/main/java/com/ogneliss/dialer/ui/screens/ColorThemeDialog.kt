@@ -47,7 +47,7 @@ import com.ogneliss.dialer.settings.SettingsCommands
 import com.ogneliss.dialer.settings.ThemePreset
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
 import com.ogneliss.dialer.ui.components.SheetDivider
 import com.ogneliss.dialer.ui.theme.FlowUi
@@ -131,7 +131,7 @@ internal fun ColorThemeDialog(
      * прежнее: выбор применяется сразу и шторку НЕ закрывает — тему и акцент
      * выбирают вместе и сразу видят результат; закрывается смахиванием.
      * Темы — строки SheetChoiceRow с кружком акцента, как варианты других
-     * настроек; подписи разделов — полоса списка (ListSheetGroup).
+     * настроек; подписи разделов — полоса списка (SheetGroup).
      */
     ChoiceSheet(title = stringResource(R.string.settings_theme_preset), onDismiss = onDismiss) {
         Column(
@@ -139,7 +139,7 @@ internal fun ColorThemeDialog(
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
         ) {
-            ListSheetGroup(title = stringResource(R.string.color_theme_section)) {
+            SheetGroup(title = stringResource(R.string.color_theme_section)) {
                 ThemePreset.entries.forEachIndexed { index, p ->
                     SheetChoiceRow(
                         // И при своём акценте (2.11.14): было не видно, какая тема выбрана
@@ -160,7 +160,7 @@ internal fun ColorThemeDialog(
             }
 
             Spacer(Modifier.height(Space.m))
-            ListSheetGroup(title = stringResource(R.string.accent_title)) {
+            SheetGroup(title = stringResource(R.string.accent_title)) {
                 FlowRow(
                     Modifier
                         .fillMaxWidth()

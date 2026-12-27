@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.PageTintsNavBar
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import com.ogneliss.dialer.ui.components.ListCards
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.data.JournalFolder
 import com.ogneliss.dialer.ui.components.SectionTopBar
@@ -578,7 +582,6 @@ fun MainDialerScreen(
     )
     val dateGroups = journalDays.days
     val pinnedGroups = journalDays.pinned
-    val dayLocale = journalRows.dayLocale
     val dayLabels = journalDays.dayLabels
     val dayLabelForKey = journalDays.dayLabelForKey
     val liveRow = journalRows.liveRow
@@ -943,8 +946,12 @@ fun MainDialerScreen(
     }
 
     // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
-    val panelBackdrop = rememberPanelBackdrop()
+    val panelBackdrop = rememberPanelBackdrop(OgnelissTheme.pageColor(PageTone.TINTED))
+    // Полоса под системной навигацией — цвета страницы, как у настроек
+    PageTintsNavBar()
     Scaffold(
+        // 2.11.14: под плашками — страница как в настройках
+        containerColor = OgnelissTheme.pageColor(PageTone.TINTED),
         // Под карточками долгого нажатия экран размывается (1.5.7)
         // Размытие под карточками — в корне (RootScreen.kt, LocalCardsBlur, 1.8.0)
         modifier = Modifier,
@@ -1156,6 +1163,7 @@ fun MainDialerScreen(
                         vm.filter.value.isActive.also { if (it) vm.setFilter(com.ogneliss.dialer.data.CallLogFilter()) }
                     }
                 )
+                ListCards {
                 LazyColumn(
                     state = listState,
                     // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
@@ -1332,7 +1340,8 @@ fun MainDialerScreen(
 
                         // Закреплённые группы SMS (2.11.4) — над закреплёнными звонками, как в SMS
                         // над закреплёнными переписками; строки — одним списком со звонками
-                        val pinnedCount = pinnedGroups.size + pinnedRows.size
+                        // и закреплёнными без истории (2.11.14: одна плашка на раздел)
+                        val pinnedCount = pinnedGroups.size + pinnedRows.size + pinnedWithoutCalls.size
                         itemsIndexed(
                             pinnedGroups,
                             key = { _, g -> com.ogneliss.dialer.ui.conversation.JournalGroups.pinnedKey(g) },
@@ -1387,12 +1396,13 @@ fun MainDialerScreen(
                          * и длительность; здесь их нет и не будет. Подставлять
                          * пустые поля значило бы делать вид, что звонок был.
                          */
-                        items(
+                        itemsIndexed(
                             pinnedWithoutCalls,
-                            key = { "pin_only_${it.key}" },
-                            contentType = { "pinned_only_row" }
-                        ) { row ->
+                            key = { _, it -> "pin_only_${it.key}" },
+                            contentType = { _, _ -> "pinned_only_row" }
+                        ) { index, row ->
                             PinnedOnlyCard(
+                                position = groupPositionOf(pinnedGroups.size + pinnedRows.size + index, pinnedCount),
                                 row = row,
                                 onCall = { vm.call(row.e164) },
                                 onCallLongPress = if (state.sims.size > 1) {
@@ -1414,7 +1424,7 @@ fun MainDialerScreen(
                     dateGroups.forEach { (day, rowsInBucket) ->
                         item(key = "day_$day", contentType = "date_header") {
                             val dayText = dayLabels[day].orEmpty()
-                            SectionBand(dayText, description = spokenDayLabel(dayText, dayLocale))
+                            SectionBand(dayText, description = dayText.replace(" · ", ", "))
                         }
 
 
@@ -1472,6 +1482,7 @@ fun MainDialerScreen(
                             ) { CircularProgressIndicator(Modifier.size(24.dp)) }
                         }
                     }
+                }
                 }
 
                 // Плавающая дата (1.8.1, как в Ogneliss Mail): пока листают —

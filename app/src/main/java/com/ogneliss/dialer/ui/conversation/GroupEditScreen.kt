@@ -1,5 +1,11 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.ogneliss.dialer.ui.components.SettingsActionRow
+import com.ogneliss.dialer.ui.components.OgnelissCard
+import com.ogneliss.dialer.ui.components.GroupPosition
+import com.ogneliss.dialer.ui.components.GroupedRow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -200,7 +205,8 @@ fun GroupEditScreen(
     ) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad)) {
             item(key = "head") {
-                Row(
+                Spacer(Modifier.height(Space.m))
+                OgnelissCard { Row(
                     Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.m),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -213,16 +219,16 @@ fun GroupEditScreen(
                         keyboardOptions = SentenceKeyboard,
                         modifier = Modifier.weight(1f)
                     )
-                }
+                } }
             }
             // Сначала люди, потом вид (2.11.14): без участника группу не сохранить, а они
             // стояли под двумя десятками кружков — «Сохранить» серая, и почему — не видно
             // Участники — в порядке добавления; крестик — убрать из группы (сообщения не трогаются)
             item(key = "members_header") { SectionBand(stringResource(R.string.sms_group_members)) }
-            items(members, key = { "m:$it" }) { key ->
+            itemsIndexed(members, key = { _, it -> "m:$it" }) { index, key ->
                 val address = addressOf[key] ?: key
                 val contact = contactIn(byNumber, address)
-                MemberRow(
+                GroupedRow(GroupPosition.of(index, members.size)) { MemberRow(
                     title = titleOf(key),
                     subtitle = if (contact != null) PhoneFormatter.format(address) else null,
                     photoUri = contact?.photoUri,
@@ -232,7 +238,7 @@ fun GroupEditScreen(
                             Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.a11y_remove_item, titleOf(key)))
                         }
                     }
-                )
+                ) }
             }
             item(key = "search") {
                 OgnelissTextField(
@@ -243,11 +249,11 @@ fun GroupEditScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.s)
                 )
             }
-            items(candidates, key = { (address, _) -> "c:" + smsPinKey(address) }) { (address, label) ->
+            itemsIndexed(candidates, key = { _, (address, _) -> "c:" + smsPinKey(address) }) { index, (address, label) ->
                 val key = smsPinKey(address)
                 val contact = contactIn(byNumber, address)
                 val elsewhere = otherGroup[key]?.name
-                MemberRow(
+                GroupedRow(GroupPosition.of(index, candidates.size)) { MemberRow(
                     title = contact?.displayName ?: PhoneFormatter.format(address),
                     subtitle = listOfNotNull(
                         if (contact != null) PhoneFormatter.format(address) else null,
@@ -261,7 +267,7 @@ fun GroupEditScreen(
                         query = ""
                     },
                     trailing = { Icon(OgnelissIcons.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
-                )
+                ) }
             }
             /*
              * Цвет — двенадцать тонов портретов (AvatarPalette): группа в списке выглядит
@@ -272,7 +278,7 @@ fun GroupEditScreen(
                 val scheme = MaterialTheme.colorScheme
                 val dark = scheme.surface.luminance() < 0.5f
                 val outlined = OgnelissTheme.surfaces.outlined
-                FlowRow(
+                OgnelissCard { FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.s),
                     horizontalArrangement = Arrangement.spacedBy(Space.s),
                     verticalArrangement = Arrangement.spacedBy(Space.s)
@@ -296,12 +302,12 @@ fun GroupEditScreen(
                             if (on) Icon(OgnelissIcons.Check, contentDescription = null, tint = scheme.primary)
                         }
                     }
-                }
+                } }
             }
             // Значок — из SmsGroupIcons (номер хранится в настройке, порядок не меняется)
             item(key = "icon_header") { SectionBand(stringResource(R.string.sms_group_icon)) }
             item(key = "icons") {
-                FlowRow(
+                OgnelissCard { FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.s),
                     horizontalArrangement = Arrangement.spacedBy(Space.s),
                     verticalArrangement = Arrangement.spacedBy(Space.s)
@@ -322,25 +328,22 @@ fun GroupEditScreen(
                             else Icon(SmsGroupIcons.of(i), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                }
+                } }
             }
             // Удалить — красной строкой внизу, с «Отменить» в общем поле (ArchivePart)
             if (existing != null) item(key = "delete") {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = Space.l)
-                        .clickable {
+                Spacer(Modifier.height(Space.l))
+                OgnelissCard {
+                    SettingsActionRow(
+                        title = stringResource(R.string.sms_group_delete),
+                        summary = null,
+                        dangerous = true,
+                        icon = OgnelissIcons.Delete,
+                        onClick = {
                             vm.deleteSmsGroup(existing.id)
                             onBack()
                         }
-                        .heightIn(min = Dimens.MIN_TOUCH_TARGET)
-                        .padding(horizontal = FlowUi.screenPadding),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(OgnelissIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                    Spacer(Modifier.width(Space.l))
-                    Text(stringResource(R.string.sms_group_delete), color = MaterialTheme.colorScheme.error)
+                    )
                 }
             }
             item(key = "bottom") { Spacer(Modifier.padding(bottom = Space.xl)) }

@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.listCard
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.runtime.rememberCoroutineScope
@@ -862,15 +863,6 @@ internal fun dateGroupLabel(group: CallLogDateGroup): Int = when (group) {
 }
 
 
-/**
- * Подпись дня для TalkBack (1.8.1): «29 ОКТЯБРЯ · ЧЕТВЕРГ» → «29 октября,
- * четверг». Прописные он может читать по буквам, а точку посередине —
- * вслух.
- */
-internal fun spokenDayLabel(label: String, locale: java.util.Locale): String =
-    label.replace(" · ", ", ").lowercase(locale)
-        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
-
 internal const val LOAD_MORE_THRESHOLD = 5
 
 
@@ -900,13 +892,14 @@ internal fun PinnedOnlyCard(
     onCall: () -> Unit,
     onOpen: () -> Unit,
     /** Долгое нажатие на трубку — выбор SIM (1.8.0); null — одна карта. */
-    onCallLongPress: (() -> Unit)? = null
+    onCallLongPress: (() -> Unit)? = null,
+    position: GroupPosition = GroupPosition.SINGLE
 ) {
     Surface(
         onClick = onOpen,
-        // Строка во всю ширину (сплошной список, 1.5.3)
+        // Строка во всю ширину (сплошной список, 1.5.3) или часть плашки (2.11.14)
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().listCard(position)
     ) {
         Row(
             Modifier.padding(start = Space.l, end = Space.xs, top = Space.s, bottom = Space.s),

@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.listCard
 import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import com.ogneliss.dialer.ui.components.ActionIconButton
 import com.ogneliss.dialer.ui.theme.listName
@@ -120,6 +121,7 @@ internal fun ContactRow(
         shape = rowShape,
         modifier = Modifier
             .fillMaxWidth()
+            .listCard(groupPosition)
             /*
              * Отступы из правил FlowUI, а не числами.
              *

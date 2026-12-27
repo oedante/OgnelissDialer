@@ -70,16 +70,14 @@ import com.ogneliss.dialer.data.ContactAccount
 import com.ogneliss.dialer.data.ContactBirthday
 import com.ogneliss.dialer.data.ContactDraft
 import com.ogneliss.dialer.data.EditableValue
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.OgnelissDialog
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.components.SettingsGroup
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
 import com.ogneliss.dialer.ui.components.SheetDivider
-import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.SheetRow
-import com.ogneliss.dialer.ui.components.listSheetContainerColor
 import com.ogneliss.dialer.ui.components.sheetContainerColor
 import com.ogneliss.dialer.ui.theme.Dimens
 import com.ogneliss.dialer.ui.theme.FlowUi
@@ -179,9 +177,13 @@ fun ContactEditScreen(
                     CircularProgressIndicator(Modifier.padding(horizontal = Space.l).size(24.dp), strokeWidth = 2.dp)
                 } else {
                     // Пусто — неактивна (2.1.0): разбор у UiState.canSave
-                    TextButton(onClick = vm::save, enabled = state.canSave) {
-                        Text(stringResource(R.string.contact_edit_save))
-                    }
+                    val save = stringResource(R.string.contact_edit_save)
+                    // Крупный шрифт (2.11.14): «Сохранить» оставляло от заголовка «Изме…» — галочка
+                    if (com.ogneliss.dialer.ui.theme.isLargeFont()) {
+                        IconButton(onClick = vm::save, enabled = state.canSave) {
+                            Icon(OgnelissIcons.Check, contentDescription = save)
+                        }
+                    } else TextButton(onClick = vm::save, enabled = state.canSave) { Text(save) }
                 }
             }
             if (!vm.isNew && !state.notFound) {
@@ -439,13 +441,13 @@ internal fun ContactAccountSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = listSheetContainerColor(),
+        containerColor = sheetContainerColor(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         ScaledSheetContent {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 com.ogneliss.dialer.ui.components.SheetTitle(stringResource(R.string.contact_edit_account_title))
-                ListSheetGroup {
+                SheetGroup {
                     accounts.forEachIndexed { index, account ->
                         SheetChoiceRow(
                             selected = account.key == selected?.key,
@@ -723,7 +725,7 @@ private fun TypeSheet(isPhone: Boolean, current: EditableValue, onSelect: (Int) 
     val options = if (isPhone) PHONE_TYPES else EMAIL_TYPES
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = listSheetContainerColor(),
+        containerColor = sheetContainerColor(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         ScaledSheetContent {
@@ -731,7 +733,7 @@ private fun TypeSheet(isPhone: Boolean, current: EditableValue, onSelect: (Int) 
                 com.ogneliss.dialer.ui.components.SheetTitle(
                     stringResource(if (isPhone) R.string.contact_edit_phone_type else R.string.contact_edit_email_type)
                 )
-                ListSheetGroup {
+                SheetGroup {
                     // Свой тип строки (например, «Дача») — первым и отмеченным
                     val extra = current.type !in options.map { it.first }
                     if (extra) {
