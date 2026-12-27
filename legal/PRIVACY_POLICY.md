@@ -182,7 +182,7 @@ Since no data is collected or transmitted, there is nothing for us to
 provide, correct or delete on request. All data is under your control on
 your device:
 
-- export — Settings, Backup;
+- export — Settings → Data;
 - deletion — remove individual entries, or uninstall the Application.
 
 

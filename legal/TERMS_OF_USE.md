@@ -73,7 +73,7 @@ Google Play. Если ваше устройство записывает зво�
 Заметки, метки, списки блокировки и настройки хранятся только на вашем
 устройстве и могут быть утрачены при сбое, переустановке или удалении
 Приложения. Для резервной копии в Приложении есть ручной экспорт
-(Настройки → Данные и диагностика) — пользуйтесь им.
+(Настройки → Данные) — пользуйтесь им.
 
 ## 9. Отсутствие гарантий
 Приложение предоставляется «как есть», без каких-либо гарантий, явных
@@ -163,7 +163,7 @@ responsible for third-party applications.
 ## 8. Your data
 Notes, tags, block lists and settings are stored only on your device and
 may be lost on failure, reinstallation or removal of the App. The App has
-a manual export (Settings → Data and diagnostics) — please use it for backups.
+a manual export (Settings → Data) — please use it for backups.
 
 ## 9. No warranty
 The App is provided "as is", without warranty of any kind, express or
