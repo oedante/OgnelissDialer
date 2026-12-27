@@ -1,0 +1,81 @@
+<ru-RU>
+• Группы SMS: значок чуть меньше и больше не прижимается к краю строки и названию.
+</ru-RU>
+<ar>
+• مجموعات الرسائل: الأيقونة أصغر قليلًا ولم تعد ملتصقة بحافة السطر وبالاسم.
+</ar>
+<cs-CZ>
+• Skupiny SMS: ikona je o něco menší a už se nelepí na okraj řádku ani na název.
+</cs-CZ>
+<da-DK>
+• SMS-grupper: ikonet er lidt mindre og ligger ikke længere helt op ad rækkens kant og navnet.
+</da-DK>
+<de-DE>
+• SMS-Gruppen: Das Symbol ist etwas kleiner und klebt nicht mehr am Rand der Zeile und am Namen.
+</de-DE>
+<en-US>
+• SMS groups: the icon is slightly smaller and no longer crowds the edge of the row or the name.
+</en-US>
+<es-ES>
+• Grupos de SMS: el icono es un poco más pequeño y ya no queda pegado al borde de la fila ni al nombre.
+</es-ES>
+<fi-FI>
+• Tekstiviestiryhmät: kuvake on hieman pienempi eikä ole enää kiinni rivin reunassa ja nimessä.
+</fi-FI>
+<fr-FR>
+• Groupes SMS : l’icône est un peu plus petite et ne colle plus au bord de la ligne ni au nom.
+</fr-FR>
+<hi-IN>
+• SMS समूह: आइकन थोड़ा छोटा है और अब पंक्ति के किनारे और नाम से नहीं चिपकता।
+</hi-IN>
+<hu-HU>
+• SMS-csoportok: az ikon kicsit kisebb, már nem ér a sor széléhez és a névhez.
+</hu-HU>
+<id>
+• Grup SMS: ikon sedikit lebih kecil dan tidak lagi menempel pada tepi baris dan nama.
+</id>
+<it-IT>
+• Gruppi SMS: l’icona è un po’ più piccola e non è più attaccata al bordo della riga e al nome.
+</it-IT>
+<iw-IL>
+• קבוצות SMS: הסמל מעט קטן יותר וכבר לא צמוד לקצה השורה ולשם.
+</iw-IL>
+<ja-JP>
+• SMSグループ：アイコンを少し小さくし、行の端や名前に近づきすぎないようにしました。
+</ja-JP>
+<ko-KR>
+• SMS 그룹: 아이콘을 조금 줄여 줄 가장자리와 이름에 붙지 않습니다.
+</ko-KR>
+<nl-NL>
+• Sms-groepen: het pictogram is iets kleiner en staat niet meer tegen de rand van de rij en de naam.
+</nl-NL>
+<no-NO>
+• SMS-grupper: ikonet er litt mindre og ligger ikke lenger helt inntil radens kant og navnet.
+</no-NO>
+<pl-PL>
+• Grupy SMS: ikona jest nieco mniejsza i nie przylega już do krawędzi wiersza ani do nazwy.
+</pl-PL>
+<pt-BR>
+• Grupos de SMS: o ícone está um pouco menor e não fica mais colado à borda da linha nem ao nome.
+</pt-BR>
+<ro>
+• Grupuri SMS: pictograma este puțin mai mică și nu mai stă lipită de marginea rândului și de nume.
+</ro>
+<sk>
+• Skupiny SMS: ikona je o niečo menšia a už sa nelepí na okraj riadka ani na názov.
+</sk>
+<sv-SE>
+• SMS-grupper: ikonen är lite mindre och ligger inte längre tätt mot radens kant och namnet.
+</sv-SE>
+<th>
+• กลุ่ม SMS: ไอคอนเล็กลงเล็กน้อย ไม่ชิดขอบแถวและชื่ออีกต่อไป
+</th>
+<tr-TR>
+• SMS grupları: simge biraz küçüldü, artık satırın kenarına ve ada yapışmıyor.
+</tr-TR>
+<vi>
+• Nhóm SMS: biểu tượng nhỏ hơn một chút, không còn sát mép dòng và tên.
+</vi>
+<zh-CN>
+• 短信群组：图标略微缩小，不再紧贴行边缘和名称。
+</zh-CN>
