@@ -54,7 +54,7 @@ internal fun MenuFoldersScreen(
      * виду). У «Инструментов» меню (2.9.3) такой нет — MenuTool.NO_FIXED.
      */
     fixed: String = folders.first().first,
-    /** Порядок и показ, пока человек ничего не менял (2.11.15); null — всё показано. */
+    /** Порядок и показ, пока человек ничего не менял (2.12.0); null — всё показано. */
     defaults: String? = null,
     /** Пояснение под строкой («Нет на нижней панели», 2.9.3); null — без него. */
     note: @Composable (String) -> String? = { null },

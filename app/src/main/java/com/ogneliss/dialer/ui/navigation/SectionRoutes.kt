@@ -277,7 +277,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             if (isSectionList(initialState)) Motion.enterSibling(this) else Motion.enterBackward(this)
         }
     ) {
-        // Планшет: переписка — справа от списка (2.11.15, MessagesHost)
+        // Планшет: переписка — справа от списка (2.12.0, MessagesHost)
         com.ogneliss.dialer.ui.MessagesHost(vm = vm, nav = nav, openSection = openSection) { open, openGroup ->
         com.ogneliss.dialer.ui.conversation.MessagesScreen(
             vm = vm,

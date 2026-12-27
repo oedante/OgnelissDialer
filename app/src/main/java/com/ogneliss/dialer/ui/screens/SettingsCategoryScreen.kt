@@ -198,7 +198,7 @@ fun SettingsCategoryScreen(
             else -> false
         }
     }
-    // Сводный пункт (2.11.15) изменён, если изменена хоть одна его часть
+    // Сводный пункт (2.12.0) изменён, если изменена хоть одна его часть
     val isChanged: (SettingEntry) -> Boolean = { entry -> SettingsRegistry.partsOf(entry).any(partChanged) }
     val changedEntries = entries.filter(isChanged)
     // «Расширенные» одного раздела — с его именем: «Вызовы: расширенные» (2.11.14)
@@ -346,7 +346,7 @@ fun SettingsCategoryScreen(
                         onClick = { openChoice = kind.key }
                     )
 
-                    // Сводный пункт (2.11.15): что выбрано — под названием, выбор — в шторке
+                    // Сводный пункт (2.12.0): что выбрано — под названием, выбор — в шторке
                     is SettingKind.Group -> SettingsChoiceRow(
                         title = title,
                         currentValue = com.ogneliss.dialer.ui.settings.groupValue(

@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** SMS на планшете (2.11.15): что открыто справа от списка — ключи панели и строки. */
+/** SMS на планшете (2.12.0): что открыто справа от списка — ключи панели и строки. */
 class OpenedSmsTest {
 
     private val anna = "+79001110001"

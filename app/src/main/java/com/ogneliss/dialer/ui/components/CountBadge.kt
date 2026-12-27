@@ -27,7 +27,7 @@ internal fun CountBadge(modifier: Modifier = Modifier, content: (@Composable Row
         contentColor = MaterialTheme.colorScheme.onPrimary,
         content = content?.let { inner ->
             {
-                // 2.11.15: кнопка не растёт со шрифтом — при 200 % число закрывало значок под ним
+                // 2.12.0: кнопка не растёт со шрифтом — при 200 % число закрывало значок под ним
                 val row = this
                 ProvideTextStyle(LocalTextStyle.current.cappedAt(COUNT_MAX)) { row.inner() }
             }
@@ -39,7 +39,7 @@ internal fun CountBadge(modifier: Modifier = Modifier, content: (@Composable Row
 private val COUNT_MAX = 14.dp
 
 /**
- * Стиль, который растёт со шрифтом не дальше [max] (2.11.15) — для цифр и букв внутри
+ * Стиль, который растёт со шрифтом не дальше [max] (2.12.0) — для цифр и букв внутри
  * рисунка постоянного размера: кружка, отметки на значке. Обычному тексту не нужен.
  */
 @Composable

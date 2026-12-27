@@ -90,7 +90,7 @@ fun FitText(
                 val target = maxWidth * FIT_SAFETY
                 // Чуть шире места — чуть ужать («Контакты»); намного — перенести по слогам
                 val hyphenated = if (hyphenate && maxLines > 1 && widest > target / HYPHENATE_BELOW) {
-                    // Весь ряд переносится — или весь ужимается (2.11.15): иначе «Ещё» выходило крупнее соседей
+                    // Весь ряд переносится — или весь ужимается (2.12.0): иначе «Ещё» выходило крупнее соседей
                     merged.copy(hyphens = Hyphens.Auto).takeIf { style ->
                         all.all { hyphenatesCleanly(measurer, it, style, maxWidth, maxLines) }
                     }
@@ -101,13 +101,13 @@ fun FitText(
                     hyphenated
                 } else {
                     /*
-                     * 2.11.15: в две строки слово, не вставшее и при [minScale], ужимается дальше —
+                     * 2.12.0: в две строки слово, не вставшее и при [minScale], ужимается дальше —
                      * до WORD_FLOOR. Мельче, но целиком: «Написат / ь» читается хуже.
                      */
                     val floor = if (maxLines > 1) minOf(minScale, WORD_FLOOR) else minScale
                     val scale = (target / widest).coerceAtLeast(floor)
                     /*
-                     * Ужимаем РАЗМЕР НА ЭКРАНЕ, а не число sp (2.11.15). При крупном шрифте Android
+                     * Ужимаем РАЗМЕР НА ЭКРАНЕ, а не число sp (2.12.0). При крупном шрифте Android
                      * переводит sp в точки нелинейно: при 200 % 14 sp — 26 dp, а 12 sp — 24. Было:
                      * sp × доля — текст выходил шире замера, и «SIM 1» на кнопке вызова резалось
                      * в «SIM…» — карты не различить.
@@ -172,7 +172,7 @@ internal fun hyphenatesCleanly(
     return true
 }
 
-/** До какой доли ужимается слово, чтобы не порваться (2.11.15), — при maxLines > 1. */
+/** До какой доли ужимается слово, чтобы не порваться (2.12.0), — при maxLines > 1. */
 private const val WORD_FLOOR = 0.6f
 
 /** Ужать меньше чем до этой доли не хватает — переносим по слогам (иначе ужимаем). */

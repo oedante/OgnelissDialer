@@ -160,7 +160,7 @@ private fun ActionRow(
                     Text(
                         (order + 1).toString(),
                         color = MaterialTheme.colorScheme.onPrimary,
-                        // Круг не растёт со шрифтом — и цифра тоже (2.11.15: при 200 % её срезало)
+                        // Круг не растёт со шрифтом — и цифра тоже (2.12.0: при 200 % её срезало)
                         style = MaterialTheme.typography.labelLarge.cappedAt(16.dp)
                     )
                 }

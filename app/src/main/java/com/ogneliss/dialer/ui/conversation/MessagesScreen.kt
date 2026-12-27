@@ -950,7 +950,7 @@ fun MessagesScreen(
                                 emptyLine = if (last == null) memberNames else null,
                                 modifier = Modifier
                                     .background(
-                                        // Открыта справа от списка (2.11.15, планшет)
+                                        // Открыта справа от списка (2.12.0, планшет)
                                         if (com.ogneliss.dialer.ui.isOpenedBeside(com.ogneliss.dialer.ui.smsGroupRowKey(group.id)))
                                             MaterialTheme.colorScheme.secondaryContainer
                                         else MaterialTheme.colorScheme.surfaceContainerLow

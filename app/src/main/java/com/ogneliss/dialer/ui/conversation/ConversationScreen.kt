@@ -103,6 +103,8 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.components.sheetContainerColor
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.ogneliss.dialer.ui.components.cappedAt
 import com.ogneliss.dialer.ui.components.panelBackdropSource
 import com.ogneliss.dialer.ui.components.withoutBottom
 import androidx.compose.foundation.background
@@ -167,7 +169,7 @@ import com.ogneliss.dialer.ui.components.rememberSelectionState
  *   и регион; касание — панель «Сведения» снизу (карточка без ленты истории);
  * • лента — SMS всех номеров человека и звонки пузырями по сторонам (CallBubble):
  *   касание пузыря звонка — перезвонить на его номер;
- * • низ — остров, как на главном экране (2.11.15, ComposeBar): поле со скрепкой
+ * • низ — остров, как на главном экране (2.12.0, ComposeBar): поле со скрепкой
  *   и «Отправить», под ним — SIM, номер, «Позвонить», «Сведения», «Ещё» (ChatActions);
  * • без роли SMS экран не закрывается: лента звонков и «Написать» — приложению
  *   SMS человека (ConversationViewModel.handOff).
@@ -182,7 +184,7 @@ fun ConversationScreen(
     /** Переслать текст (2.2.0): выбор получателя — в разделе SMS. */
     onForward: (String) -> Unit = {},
     /**
-     * «Ещё» под полем (2.11.15; было «⋮» в шапке — Б14, обзор UI; осталась у буквенных): те же карточки действий, что у строки списка SMS — закрепить,
+     * «Ещё» под полем (2.12.0; было «⋮» в шапке — Б14, обзор UI; осталась у буквенных): те же карточки действий, что у строки списка SMS — закрепить,
      * блок, удалить переписку. Было: у буквенного отправителя («Sber») изнутри переписки — ни одного
      * действия. null — кнопки нет (галерея без разделов).
      */
@@ -256,11 +258,11 @@ fun ConversationScreen(
         startInfoShown = true
     }
     val openInfo: () -> Unit = { if (infoPanel != null) infoOpen = true else onOpenCard(vm.address) }
-    // Закрыли «Сведения» — там могли отметить основной номер (2.11.15): галочка на панели
+    // Закрыли «Сведения» — там могли отметить основной номер (2.12.0): галочка на панели
     LaunchedEffect(infoOpen) { if (!infoOpen) vm.refreshNumbers() }
     // Звонок из беседы — на выбранный номер; карта — выбранная явно, иначе обычный путь
     val callTarget: (String) -> Unit = { number -> onCall(number, vm.callSlot()) }
-    // «Позвонить» на панели (2.11.15) — на выбранный номер и карту; не выбирали — по правилам
+    // «Позвонить» на панели (2.12.0) — на выбранный номер и карту; не выбирали — по правилам
     val callNow: () -> Unit = { callTarget(state.target.ifBlank { vm.address }) }
     val callWithSim: (com.ogneliss.dialer.data.SimSlot) -> Unit = { sim ->
         vm.selectSim(sim.subscriptionId)
@@ -315,7 +317,7 @@ fun ConversationScreen(
         vm.addImages(uris)
     }
 
-    // Лента уходит под остров, как на главном экране (2.11.15, PanelIsland)
+    // Лента уходит под остров, как на главном экране (2.12.0, PanelIsland)
     val panelBackdrop = com.ogneliss.dialer.ui.components.rememberPanelBackdrop(
         com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(PageTone.LIST)
     )
@@ -346,7 +348,7 @@ fun ConversationScreen(
         },
         actions = {
             /*
-             * УПРАВЛЕНИЕ — ВНИЗУ (2.11.15, автор: «чтобы не тянуться наверх постоянно»): звонок,
+             * УПРАВЛЕНИЕ — ВНИЗУ (2.12.0, автор: «чтобы не тянуться наверх постоянно»): звонок,
              * «Сведения» и «Ещё» — на острове под полем (ChatActions). В шапке «⋮» остаётся
              * только у буквенных отправителей: звонить некуда, номера нет, и панели у них нет.
              */
@@ -668,7 +670,7 @@ private fun MessageList(
     incomingColor: Color,
     selection: SelectionState<String>,
     modifier: Modifier,
-    /** Высота острова снизу (2.11.15): последнее сообщение поднимается над ним. */
+    /** Высота острова снизу (2.12.0): последнее сообщение поднимается над ним. */
     bottomInset: androidx.compose.ui.unit.Dp,
     onRetry: (Message) -> Unit,
     onDownload: (Message) -> Unit,
@@ -756,7 +758,7 @@ private fun MessageList(
              * Тень у края (2.9.0, автор: «в окне смс… под шапкой нужна тень, чтобы
              * понимать, что выше что-то есть»): сверху — когда выше есть старые
              * сообщения. Как у списков журнала, контактов и SMS (scrollEdgeFade); лента
-             * перевёрнута — reverse. Снизу тени нет (2.11.15): лента уходит под остров.
+             * перевёрнута — reverse. Снизу тени нет (2.12.0): лента уходит под остров.
              */
             .scrollEdgeFade(listState, reverse = true, bottomEdge = false),
         state = listState,
@@ -932,7 +934,7 @@ private fun NoteDisplay.Result.numberUnderNote(): String? = subtitle?.takeIf { t
 
 /**
  * Строка под именем в шапке переписки: номер, оператор, участники группы. Не помещается —
- * сначала чуть мельче (2.11.15): у номера важны последние цифры, а их и съедало многоточие.
+ * сначала чуть мельче (2.12.0): у номера важны последние цифры, а их и съедало многоточие.
  */
 @Composable
 internal fun HeaderLine(text: String) {
@@ -1641,10 +1643,10 @@ private const val INFO_PANEL_HEIGHT = 0.94f
 /** Высота одной строки поля сообщения (TextField): по её середине стоят кнопки ряда (2.8.9). */
 internal val COMPOSE_ROW = 56.dp
 
-/** «Отправить» внутри поля (2.11.15; было 56 рядом с полем): цель касания 48 dp. */
+/** «Отправить» внутри поля (2.12.0; было 56 рядом с полем): цель касания 48 dp. */
 private val SEND_BUTTON = 48.dp
 
-/** Пять мест действий в одной строке с полем — телефон боком (2.11.15, ChatActionsPlace.BESIDE). */
+/** Пять мест действий в одной строке с полем — телефон боком (2.12.0, ChatActionsPlace.BESIDE). */
 internal fun Modifier.chatActionsBeside(): Modifier = padding(start = Space.xs).width(300.dp).height(COMPOSE_ROW)
 
 /** Сообщения одной стороны не дальше этого друг от друга — под одним временем. */
@@ -1653,15 +1655,14 @@ internal const val TIME_GROUP_MS = 3 * 60_000L
 // ── Строка ввода ─────────────────────────────────────────────────────────────
 
 /**
- * Низ переписки — остров, как нижняя панель главного экрана (2.11.15, PanelIsland).
+ * Низ переписки — остров, как нижняя панель главного экрана (2.12.0, PanelIsland).
  *
  * Сверху — поле во всю ширину, до шести строк: смайлы слева, скрепка (картинки MMS —
- * только у приложения SMS по умолчанию) и «Отправить» справа. Под полем при длинном
- * тексте — «2 SMS · осталось 35»: человек видит, что платит за две. Ниже — пять мест:
+ * только у приложения SMS по умолчанию) и «Отправить» справа. Ниже — пять мест:
  * SIM, номер, «Позвонить», «Сведения», «Ещё» (ChatActions): всё, до чего раньше
  * тянулись в шапку, — у большого пальца.
  *
- * «Позвонить» и «Отправить» стоят каждая на своём месте всегда: до 2.11.15 они менялись
+ * «Позвонить» и «Отправить» стоят каждая на своём месте всегда: до 2.12.0 они менялись
  * на одном, и палец, привыкший к отправке, звонил. Долгое нажатие: у «Позвонить» —
  * звонок с другой карты, у «Отправить» — «Отправить позже».
  *
@@ -1748,12 +1749,12 @@ private fun ComposeBar(
     onSendLater: () -> Unit,
     /** Чип номера (2.11.0): звонить и писать на этот номер. */
     onSelectNumber: (String) -> Unit,
-    /** «Позвонить» (2.11.15): на выбранный номер с выбранной карты. */
+    /** «Позвонить» (2.12.0): на выбранный номер с выбранной карты. */
     onCall: () -> Unit,
     onCallWithSim: (com.ogneliss.dialer.data.SimSlot) -> Unit,
     /** Свой цвет карты звонка (2.11.10); null — зелёная. */
     callFill: Color?,
-    /** «Сведения» и «Ещё» на панели (2.11.15); [onMore] null — действий нет. */
+    /** «Сведения» и «Ещё» на панели (2.12.0); [onMore] null — действий нет. */
     onInfo: () -> Unit,
     onMore: (() -> Unit)?,
     /** «Написать» без роли SMS (2.11.0). */
@@ -1852,7 +1853,7 @@ private fun ComposeBar(
                 }
             }
             /*
-             * ПОЛЕ — ВО ВСЮ ШИРИНУ (2.11.15, автор выбрал вариант «Нижняя панель» 27.12.2026):
+             * ПОЛЕ — ВО ВСЮ ШИРИНУ (2.12.0, автор выбрал вариант «Нижняя панель» 27.12.2026):
              * скрепка (2.11.1) и «Отправить» — в поле справа, у последней строки: поле растёт
              * вверх до шести строк, а кнопки остаются у пальца. Звонок, SIM и номер — рядом под
              * полем (ChatActions). Было: SIM слева от поля, справа — трубка, пока поле
@@ -1884,6 +1885,8 @@ private fun ComposeBar(
                                 ?: state.sims.singleOrNull()?.slotIndex
                             ComposeSendButton(
                                 enabled = canSendNow,
+                                // С картинкой уйдёт одно MMS, сколько бы ни было текста
+                                parts = if (state.images.isEmpty()) state.parts else 1,
                                 onSend = onSend,
                                 onSendLater = if (state.images.isEmpty()) onSendLater else null,
                                 fill = smsSlot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
@@ -1894,16 +1897,6 @@ private fun ComposeBar(
                     HandOffButton(enabled = state.dialable, onClick = onHandOff, modifier = Modifier.weight(1f))
                 }
                 if (place == ChatActionsPlace.BESIDE) actions(Modifier.chatActionsBeside())
-            }
-            // Сколько SMS уйдёт и сколько знаков осталось — под началом текста (2.8.9: было в поле)
-            if (smsMode && state.counter != null) {
-                Text(
-                    state.counter,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Под началом текста: в поле слева — кнопка смайлов (2.11.6)
-                    modifier = Modifier.padding(start = EMOJI_BUTTON + Space.l - LEADING_OVERLAP, top = Space.xxs)
-                )
             }
             if (place == ChatActionsPlace.BELOW) actions(Modifier.fillMaxWidth().height(FlowUi.panelRowHeight()))
             if (smsMode) {
@@ -1925,7 +1918,7 @@ private fun ComposeBar(
     }
 }
 
-/** Остров поля — в переписке и в группе (2.11.15): шириной с ленту (ReadableWidth), по центру. */
+/** Остров поля — в переписке и в группе (2.12.0): шириной с ленту (ReadableWidth), по центру. */
 @Composable
 internal fun ComposeIsland(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     Box(
@@ -2056,7 +2049,7 @@ private fun HandOffButton(enabled: Boolean, onClick: () -> Unit, modifier: Modif
  * «Отправить» — касание; долгое нажатие — «Отправить позже» (2.2.0, как в
  * мессенджерах). Своей кнопкой, а не FilledIconButton: у той нет долгого нажатия.
  * 2.8.9: не круг, а скруглённый квадрат — форма темы, как у кнопок вызова на
- * клавиатуре («Скругление углов» в настройках). 2.11.15: внутри поля справа, 48 dp —
+ * клавиатуре («Скругление углов» в настройках). 2.12.0: внутри поля справа, 48 dp —
  * одна и та же в переписке и в группе.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -2066,7 +2059,13 @@ internal fun ComposeSendButton(
     onSend: () -> Unit,
     onSendLater: (() -> Unit)?,
     /** Свой цвет карты, с которой уйдёт SMS (2.11.10, SimColors.fill); null — цвет оформления. */
-    fill: Color? = null
+    fill: Color? = null,
+    /**
+     * Сколько SMS уйдёт (2.12.0): больше одной — «×2» в углу кнопки, человек видит, что платит
+     * за две. Было — строкой «2 · 35» под полем; автор, 27.12.2026: «сколько осталось СМС
+     * поднимает всё, может, уберём эту строку?» — остров подрастал посреди набора.
+     */
+    parts: Int = 1
 ) {
     // 2.1.0: отправить нельзя (нет SIM, режим полёта) — кнопка серая
     val canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms
@@ -2096,9 +2095,20 @@ internal fun ComposeSendButton(
             ),
         contentAlignment = Alignment.Center
     ) {
-        Icon(OgnelissIcons.Send, contentDescription = stringResource(R.string.sms_send), tint = content)
+        val label = stringResource(R.string.sms_send)
+        Icon(OgnelissIcons.Send, contentDescription = if (parts > 1) "$label, $parts SMS" else label, tint = content)
+        if (parts > 1) Text(
+            "×$parts",
+            style = MaterialTheme.typography.labelSmall.cappedAt(PARTS_MAX),
+            color = content,
+            // Кнопка уже сказала «2 SMS» — отдельно «×2» TalkBack не читает
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = Space.xs, bottom = Space.xxs).clearAndSetSemantics {}
+        )
     }
 }
+
+/** «×2» на «Отправить» со шрифтом растёт до размера, при котором не закрывает значок. */
+private val PARTS_MAX = 12.dp
 
 /** Наклон скрепки в поле (2.11.1) — как в мессенджерах. */
 private const val ATTACH_TILT = 45f
@@ -2107,7 +2117,7 @@ private const val ATTACH_TILT = 45f
  * Поле текста SMS — общее у переписки и ленты группы (2.10.4): та же форма, заливка
  * и клавиатура, чтобы строка ввода выглядела одинаково везде, где пишут SMS.
  *
- * [trailing] — кнопки внутри поля справа (2.11.1: скрепка; 2.11.15: и «Отправить»). Форма и заливка — у
+ * [trailing] — кнопки внутри поля справа (2.11.1: скрепка; 2.12.0: и «Отправить»). Форма и заливка — у
  * подложки, а не у TextField: у TextField значки встают по середине высоты, и при
  * шести строках скрепка уезжала бы от пальца вверх; здесь она — у последней строки,
  * у пальца.
@@ -2119,7 +2129,7 @@ internal fun SmsComposeField(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
     /**
-     * «Кому: Имя» у группы (2.11.15) — подписью самого поля: пока пусто — на месте подсказки,
+     * «Кому: Имя» у группы (2.12.0) — подписью самого поля: пока пусто — на месте подсказки,
      * с текстом — мелко над ним. Полное имя получателя видно всегда и без отдельной строки.
      */
     label: String? = null
@@ -2206,7 +2216,7 @@ private fun ComposeFieldFrame(
 ) {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        // Поле на острове — цвета поля поиска главного экрана (2.11.15)
+        // Поле на острове — цвета поля поиска главного экрана (2.12.0)
         color = com.ogneliss.dialer.ui.components.islandFieldColor(),
         modifier = modifier.heightIn(min = COMPOSE_ROW)
     ) {

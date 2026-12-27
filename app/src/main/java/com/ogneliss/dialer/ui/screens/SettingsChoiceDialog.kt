@@ -233,7 +233,7 @@ fun SettingsChoiceDialog(
 /**
  * Пары «значение → подпись» для настройки. 2.9.15 (техдолг, этап 2б): однотипные — из
  * описания (Choices: варианты по порядку и их подписи, те же, что у строки настройки);
- * здесь — особые. 2.11.15: и для шторки сводного пункта (SettingsGroupSheet).
+ * здесь — особые. 2.12.0: и для шторки сводного пункта (SettingsGroupSheet).
  */
 @Composable
 internal fun choiceOptions(settingKey: String): List<Pair<String, String>> {

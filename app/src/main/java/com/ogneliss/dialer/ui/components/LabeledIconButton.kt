@@ -114,14 +114,14 @@ fun LabeledIconButton(
     enabled: Boolean = true,
     /** Раздел (Role.Tab): TalkBack говорит «выбрано» и место в ряду; false — кнопка. */
     tab: Boolean = false,
-    /** Подпись не из ресурса (2.11.15, панель переписки: последние цифры номера); null — [labelRes]. */
+    /** Подпись не из ресурса (2.12.0, панель переписки: последние цифры номера); null — [labelRes]. */
     labelText: String? = null,
-    /** Заливка и значок сплошной кнопки (2.11.15: зелёная «Позвонить»); null — цвет акцента. */
+    /** Заливка и значок сплошной кнопки (2.12.0: зелёная «Позвонить»); null — цвет акцента. */
     fill: Color? = null,
     onFill: Color? = null,
-    /** Своё содержимое таблетки вместо значка (2.11.15: SIM с цифрой, номер с галочкой). */
+    /** Своё содержимое таблетки вместо значка (2.12.0: SIM с цифрой, номер с галочкой). */
     pill: (@Composable () -> Unit)? = null,
-    /** Долгое нажатие (2.11.15: выбор SIM) и подписи обоих действий для TalkBack. */
+    /** Долгое нажатие (2.12.0: выбор SIM) и подписи обоих действий для TalkBack. */
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     onClickLabel: String? = null
@@ -207,7 +207,7 @@ fun LabeledIconButton(
             // темнее и плотнее
             val labelStyle = MaterialTheme.typography.labelMedium.let {
                 if (selected) it.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else it
-            }.cappedForPanel()
+            }.cappedAt(LABEL_MAX)
             val labelColor = if (selected) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurfaceVariant
             if (fitLabel) {
@@ -239,21 +239,12 @@ fun LabeledIconButton(
 }
 
 /**
- * ПОТОЛОК РАЗМЕРА ПОДПИСИ (2.6.0, крайние настройки). При шрифте 160 % и масштабе 110 % на
+ * Потолок размера подписи (2.6.0, крайние настройки): при шрифте 160 % и масштабе 110 % на
  * экране 360 dp подписи не помещались, а ужатые поодиночке выходили разного размера: «SMS»
- * крупно, «Журнал» мелко. Подпись под значком растёт со шрифтом до [max] — дальше все
- * одинаковые; значки сами говорят, что это. 2.11.15 — и для цифры SIM рядом со значком.
+ * крупно, «Журнал» мелко. Дальше предела все одинаковые; значки сами говорят, что это.
+ *
+ * Предел размера подписи под кнопкой панели (2.6.0): 12 sp при шрифте 125 %.
  */
-@Composable
-@androidx.compose.runtime.ReadOnlyComposable
-internal fun androidx.compose.ui.text.TextStyle.cappedForPanel(
-    max: androidx.compose.ui.unit.Dp = LABEL_MAX
-): androidx.compose.ui.text.TextStyle = with(androidx.compose.ui.platform.LocalDensity.current) {
-    if (fontSize.isSp && fontSize.toDp() > max) copy(fontSize = max.toSp(), lineHeight = (max * 4 / 3).toSp())
-    else this@cappedForPanel
-}
-
-/** Предел размера подписи под кнопкой панели (2.6.0): 12 sp при шрифте 125 %. */
 private val LABEL_MAX = 15.dp
 
 /** Непрозрачность недоступной кнопки — как у Material. */

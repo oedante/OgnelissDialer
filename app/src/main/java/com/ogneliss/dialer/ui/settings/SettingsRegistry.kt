@@ -216,7 +216,7 @@ sealed interface SettingKind {
     data class SystemLink(val key: String) : SettingKind
 
     /**
-     * Сводный пункт (2.11.15): одна строка раздела вместо нескольких об одном и том же —
+     * Сводный пункт (2.12.0): одна строка раздела вместо нескольких об одном и том же —
      * касание открывает шторку (SettingsGroupSheet) с переключателями и вариантами, под
      * названием — что выбрано (groupValue). Было: четыре строки «Вибрация при …» в двух
      * разделах, четыре — о строке журнала. Советы Android: меньше настроек на экране, похожие —
@@ -1672,7 +1672,7 @@ object SettingsRegistry {
     fun groupKey(screen: SettingsCategory, entry: SettingEntry, advancedOf: SettingsCategory? = null): Int? =
         if (screen == SettingsCategory.ADVANCED && advancedOf == null) advancedTitleRes(entry.category) else entry.groupRes
 
-    /** Пункт по id; id части сводного пункта — сам сводный (2.11.15): на экране строка одна. */
+    /** Пункт по id; id части сводного пункта — сам сводный (2.12.0): на экране строка одна. */
     fun byId(id: String): SettingEntry? =
         entries.firstOrNull { it.id == id } ?: entries.firstOrNull { e -> partsOf(e).any { it.id == id } }
 

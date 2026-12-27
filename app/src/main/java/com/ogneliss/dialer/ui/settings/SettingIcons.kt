@@ -113,7 +113,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "spam_sim_scope" -> OgnelissIcons.SimCard
     "call_photo_size" -> OgnelissIcons.AccountCircle
     "call_animation" -> OgnelissIcons.Bolt
-    // Сводные пункты (2.11.15)
+    // Сводные пункты (2.12.0)
     "at_start" -> OgnelissIcons.OpenInNew
     "vibration" -> OgnelissIcons.MobileVibrate
     "post_call_screen" -> OgnelissIcons.Checklist

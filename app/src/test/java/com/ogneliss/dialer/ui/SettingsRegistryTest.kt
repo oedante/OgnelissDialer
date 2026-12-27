@@ -23,7 +23,7 @@ import org.junit.Test
  */
 class SettingsRegistryTest {
 
-    /** Каждая настройка: пункты и части сводных пунктов (2.11.15). */
+    /** Каждая настройка: пункты и части сводных пунктов (2.12.0). */
     private val allParts = SettingsRegistry.entries.flatMap(SettingsRegistry::partsOf)
 
     @Test
@@ -36,7 +36,7 @@ class SettingsRegistryTest {
 
     @Test
     fun `у всех настроек уникальные идентификаторы`() {
-        // 2.11.15: и у частей сводных пунктов — по id находятся значок и правило «действует ли»
+        // 2.12.0: и у частей сводных пунктов — по id находятся значок и правило «действует ли»
         val ids = SettingsRegistry.entries.map { it.id } +
             SettingsRegistry.entries.filter { it.kind is SettingKind.Group }.flatMap(SettingsRegistry::partsOf).map { it.id }
         assertEquals("Обнаружены дублирующиеся id", ids.size, ids.distinct().size)
@@ -271,7 +271,7 @@ class SettingsRegistryTest {
     }
 
     /*
-     * СВОДНЫЕ ПУНКТЫ (2.11.15): несколько похожих настроек — одна строка и шторка.
+     * СВОДНЫЕ ПУНКТЫ (2.12.0): несколько похожих настроек — одна строка и шторка.
      */
     @Test
     fun `сводный пункт — из переключателей и простых выборов`() {

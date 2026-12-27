@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * РЯД ДЕЙСТВИЙ ПЕРЕПИСКИ (2.11.15, ChatActions): SIM — касанием следующая, удержанием выбор;
+ * РЯД ДЕЙСТВИЙ ПЕРЕПИСКИ (2.12.0, ChatActions): SIM — касанием следующая, удержанием выбор;
  * номер — из списка; «Позвонить» — на месте всегда. Номера и имена выдуманные.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -103,6 +103,18 @@ class ChatActionsTest {
         show(slots = sims.take(1), canDial = false)
         rule.onNodeWithContentDescription("SIM 1").assertDoesNotExist()
         rule.onNodeWithContentDescription("Позвонить").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `«Отправить» говорит, сколько SMS уйдёт, только когда их больше одной`() {
+        assertEquals(1, smsParts(""))
+        assertEquals(1, smsParts("а".repeat(70)))
+        assertEquals(2, smsParts("а".repeat(71)))
+        var parts by mutableStateOf(1)
+        rule.setContent { ComposeSendButton(enabled = true, onSend = {}, onSendLater = null, parts = parts) }
+        rule.onNodeWithContentDescription("Отправить").assertIsDisplayed()
+        parts = 2
+        rule.onNodeWithContentDescription("Отправить, 2 SMS").assertIsDisplayed()
     }
 
     @Test

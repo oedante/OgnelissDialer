@@ -170,7 +170,7 @@ internal fun hasTwoPanes(): Boolean {
 }
 
 /**
- * Что открыто справа (2.11.15) — ключ строки: список отмечает её цветом, как в почте. null —
+ * Что открыто справа (2.12.0) — ключ строки: список отмечает её цветом, как в почте. null —
  * ничего или одна панель. Читают строки журнала, контактов и SMS ([isOpenedBeside]).
  */
 internal val LocalOpenedKey = compositionLocalOf<String?> { null }
@@ -180,7 +180,7 @@ internal val LocalOpenedKey = compositionLocalOf<String?> { null }
 internal fun isOpenedBeside(key: String): Boolean = LocalOpenedKey.current == key
 
 /**
- * ДВЕ ПАНЕЛИ: СПИСОК СЛЕВА, ВЫБРАННОЕ СПРАВА — ОБЩАЯ РАСКЛАДКА (2.11.15).
+ * ДВЕ ПАНЕЛИ: СПИСОК СЛЕВА, ВЫБРАННОЕ СПРАВА — ОБЩАЯ РАСКЛАДКА (2.12.0).
  *
  * Была внутри [ListDetailHost] — для карточки абонента. Понадобилась и разделу SMS (список
  * переписок и переписка), а вторая такая же раскладка однажды разошлась бы с первой.

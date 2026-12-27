@@ -87,7 +87,7 @@ fun SettingsHomeScreen(
     val indexEntries = shownEntries.filter(isShown).map { entry ->
         val title = stringResource(entry.titleRes)
         val category = stringResource(entry.category.titleRes)
-        // У сводного пункта (2.11.15) — слова всех частей: «вибрация при ответе» находит «Вибрацию»
+        // У сводного пункта (2.12.0) — слова всех частей: «вибрация при ответе» находит «Вибрацию»
         val words = SettingsRegistry.partsOf(entry).map { part ->
             val name = stringResource(part.titleRes)
             val summary = part.summaryRes?.let { stringResource(it) }.orEmpty()

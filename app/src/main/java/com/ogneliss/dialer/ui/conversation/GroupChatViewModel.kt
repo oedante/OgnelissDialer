@@ -92,14 +92,14 @@ class GroupChatViewModel @Inject constructor(
         val replyTo: Message? = null,
         val draft: String = "",
         val sending: Boolean = false,
-        /** «2 · 35» — сколько SMS уйдёт и сколько знаков осталось; null — одна с запасом. */
-        val counter: String? = null,
+        /** Сколько SMS уйдёт — цифрой на «Отправить», когда больше одной. */
+        val parts: Int = 1,
         /** Очередь отправки участникам (окно «Отменить»). */
         val queued: List<ConversationViewModel.Queued> = emptyList(),
         /** Номер в очереди → кому. */
         val queuedTo: Map<Long, String> = emptyMap(),
         val sims: List<com.ogneliss.dialer.data.SimSlot> = emptyList(),
-        /** Карта SMS и звонка (2.11.15): выбранная человеком ([simChosen]) или по умолчанию ([withSim]). */
+        /** Карта SMS и звонка (2.12.0): выбранная человеком ([simChosen]) или по умолчанию ([withSim]). */
         val subId: Int? = null,
         val simChosen: Boolean = false
     )
@@ -199,7 +199,7 @@ class GroupChatViewModel @Inject constructor(
 
     fun onDraft(text: String) {
         savedState[KEY_DRAFT] = text
-        _state.update { it.copy(draft = text, counter = smsPartsCounter(text)) }
+        _state.update { it.copy(draft = text, parts = smsParts(text)) }
     }
 
     /** Выбрать получателя («Кому» на панели). */
@@ -211,7 +211,7 @@ class GroupChatViewModel @Inject constructor(
     }
 
     /**
-     * Карта получателя (2.11.15): выбранная человеком — на всю группу; иначе «для звонков и SMS»,
+     * Карта получателя (2.12.0): выбранная человеком — на всю группу; иначе «для звонков и SMS»,
      * карта последнего сообщения участника или карта системы. Она же стоит на панели: видно,
      * с какой карты уйдёт.
      */
@@ -225,7 +225,7 @@ class GroupChatViewModel @Inject constructor(
         )
     }
 
-    /** SIM на панели группы (2.11.15): касание — следующая, удержание — выбор. */
+    /** SIM на панели группы (2.12.0): касание — следующая, удержание — выбор. */
     fun selectSim(subId: Int) = _state.update { it.copy(subId = subId, simChosen = true) }
 
     /** Карта звонка: выбранная на панели — её слот, иначе −1: обычный путь (как в переписке). */
@@ -317,6 +317,6 @@ class GroupChatViewModel @Inject constructor(
 
     private fun clearDraft() {
         savedState[KEY_DRAFT] = ""
-        _state.update { it.copy(draft = "", counter = null, sending = false, replyTo = null) }
+        _state.update { it.copy(draft = "", parts = 1, sending = false, replyTo = null) }
     }
 }

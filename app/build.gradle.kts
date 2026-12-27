@@ -139,7 +139,7 @@ android {
          * в магазине, и она сбивала с толку.
          */
         versionCode = 160
-        versionName = "2.11.15"
+        versionName = "2.12.0"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

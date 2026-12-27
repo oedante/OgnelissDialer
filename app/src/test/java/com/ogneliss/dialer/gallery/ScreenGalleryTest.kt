@@ -643,7 +643,7 @@ class ScreenGalleryTest {
         Shot("choice_call_photo", dialog = true) { vm ->
             com.ogneliss.dialer.ui.screens.SettingsChoiceDialog(settingKey = "call_photo_style", vm = vm, onDismiss = {})
         },
-        // 2.11.15: сводные пункты настроек — несколько похожих в одной шторке
+        // 2.12.0: сводные пункты настроек — несколько похожих в одной шторке
         Shot("settings_group_vibration", dialog = true) { vm -> GroupSheet("vibration", vm) },
         Shot("settings_group_redial", dialog = true) { vm -> GroupSheet("redial", vm) },
         Shot("settings_group_live", dialog = true) { vm -> GroupSheet("call_live_background", vm) },
@@ -891,7 +891,7 @@ class ScreenGalleryTest {
             rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.messages_new))[0].performClick()
             settle(600)
         }) { vm -> messagesContent(vm) },
-        // 2.11.15: планшет — список и переписка рядом; строка открытой переписки отмечена
+        // 2.12.0: планшет — список и переписка рядом; строка открытой переписки отмечена
         Shot("sms_two_panes", prepare = { grantSmsRole() }, act = { _ ->
             mutate<com.ogneliss.dialer.ui.conversation.MessagesViewModel.UiState>(messagesVm()) { it.copy(loading = false, isDefaultSms = true, threads = threads, problem = null, autostartHint = false) }
             settle(500)
@@ -934,11 +934,11 @@ class ScreenGalleryTest {
             }
             settle(600)
         }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = { _, _ -> }) },
-        // 2.11.15: есть что отправить — «Отправить» в поле цветная
+        // 2.12.0: есть что отправить — «Отправить» в поле цветная
         Shot("talk_draft", prepare = { grantSmsRole() }, act = { _ ->
             showTalk()
             mutate<com.ogneliss.dialer.ui.conversation.ConversationViewModel.UiState>(conversationVm()) {
-                it.copy(draft = "Привет! Буду через час", counter = "1 SMS · осталось 48")
+                it.copy(draft = "Привет! Буду через час", parts = 2)
             }
             settle(400)
         }) { _ ->
@@ -965,7 +965,7 @@ class ScreenGalleryTest {
                 vm = vm, onBack = {}, onOpenConversation = {}, onCall = { _, _ -> }, onEdit = {}
             )
         },
-        // 2.11.15: ответ участнику — цитата и «Кому: Имя» над текстом в поле
+        // 2.12.0: ответ участнику — цитата и «Кому: Имя» над текстом в поле
         Shot("group_draft", prepare = { grantSmsRole() }, act = { _ ->
             showGroup()
             mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) {
@@ -1009,7 +1009,7 @@ class ScreenGalleryTest {
                 title = "Анна Смирнова", subtitle = "+7 900 111-00-01", dialable = true, messages = chat,
                 calls = listOf(call(1, CallType.INCOMING, 182, 74), call(2, CallType.MISSED, 60, 0), call(3, CallType.OUTGOING, 10, 312)),
                 numbers = listOf(number(a, "Мобильный", 2, primary = true), number("+79001110009", "Рабочий", 3)), target = a, contactId = 1L,
-                loading = false, isDefaultSms = true, sims = sims, subId = sims.first().subscriptionId, draft = "", counter = null
+                loading = false, isDefaultSms = true, sims = sims, subId = sims.first().subscriptionId, draft = "", parts = 1
             )
         }
         settle(600)

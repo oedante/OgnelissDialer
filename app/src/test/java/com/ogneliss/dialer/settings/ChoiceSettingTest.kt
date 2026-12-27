@@ -47,7 +47,7 @@ class ChoiceSettingTest {
 
     @Test
     fun `у каждого описания — пункт на экране с тем же заголовком`() {
-        // 2.11.15: и среди частей сводных пунктов
+        // 2.12.0: и среди частей сводных пунктов
         val entries = SettingsRegistry.entries.flatMap(SettingsRegistry::partsOf).filter { it.kind is SettingKind.Choice }
         Choices.ALL.forEach { c ->
             val shown = entries.filter { (it.kind as SettingKind.Choice).key == c.key }

@@ -101,8 +101,8 @@ import kotlin.math.roundToInt
  *   Для TalkBack — то же действием «Ответить» у сообщения.
  * • «Кому» виден всегда: ответ уходит одному, и человек видит кому. Полное имя — подписью
  *   поля, портрет — под полем, где у переписки номер; касание портрета — выбор участника
- *   (2.11.15). По умолчанию — кто прислал последнее.
- * • Низ — тот же остров, что у переписки (2.11.15, ChatActions): SIM, «Кому», «Позвонить»
+ *   (2.12.0). По умолчанию — кто прислал последнее.
+ * • Низ — тот же остров, что у переписки (2.12.0, ChatActions): SIM, «Кому», «Позвонить»
  *   участнику, «Участники» (редактор) и «Ещё» — те же действия, что по долгому нажатию
  *   в списке: закрепить, скрыть, изменить, удалить.
  * • Шапка: значок группы, название и участники; касание — редактор.
@@ -113,10 +113,10 @@ fun GroupChatScreen(
     onBack: () -> Unit,
     /** Переписка с участником — по касанию его имени или портрета. */
     onOpenConversation: (String) -> Unit,
-    /** «Позвонить» участнику «Кому» (2.11.15): номер и слот карты, −1 — по правилам. */
+    /** «Позвонить» участнику «Кому» (2.12.0): номер и слот карты, −1 — по правилам. */
     onCall: (String, Int) -> Unit,
     onEdit: (String) -> Unit,
-    /** false — лента справа от списка SMS на планшете (2.11.15): назад — «Назад» системы. */
+    /** false — лента справа от списка SMS на планшете (2.12.0): назад — «Назад» системы. */
     showBack: Boolean = true,
     groupVm: GroupChatViewModel = hiltViewModel()
 ) {
@@ -187,7 +187,7 @@ fun GroupChatScreen(
         group.members.joinToString(", ") { k -> nameOf(state.addresses[k] ?: k) }
     }
 
-    // Лента уходит под остров, как в переписке (2.11.15)
+    // Лента уходит под остров, как в переписке (2.12.0)
     val panelBackdrop = com.ogneliss.dialer.ui.components.rememberPanelBackdrop(
         com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(PageTone.LIST)
     )
@@ -358,7 +358,7 @@ private fun GroupMessageList(
     contactOf: (String) -> Contact?,
     nameOf: (String) -> String,
     modifier: Modifier,
-    /** Высота острова снизу (2.11.15): последнее сообщение поднимается над ним. */
+    /** Высота острова снизу (2.12.0): последнее сообщение поднимается над ним. */
     bottomInset: androidx.compose.ui.unit.Dp,
     onReply: (Message) -> Unit,
     onLongPress: (Message) -> Unit,
@@ -573,7 +573,7 @@ private fun SwipeToReply(
 }
 
 /**
- * Низ группы — тот же остров, что у переписки (2.11.15, автор: «в группах тоже надо будет
+ * Низ группы — тот же остров, что у переписки (2.12.0, автор: «в группах тоже надо будет
  * компоновку пересмотреть»): цитата (ответ сдвигом), поле с «Кому: Имя» и «Отправить» внутри,
  * под ним — ряд действий ([actions]): SIM, «Кому», «Позвонить», «Участники», «Ещё».
  * Поле короче, чем в переписке: без картинок и «Отправить позже» — это ответ в ленте.
@@ -637,20 +637,12 @@ private fun GroupComposeBar(
                     trailing = {
                         val slot = state.sims.firstOrNull { it.subscriptionId == state.subId }?.slotIndex
                         ComposeSendButton(
-                            enabled = canSend, onSend = onSend, onSendLater = null,
+                            enabled = canSend, onSend = onSend, onSendLater = null, parts = state.parts,
                             fill = slot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
                         )
                     }
                 )
                 if (place == ChatActionsPlace.BESIDE) actions(Modifier.chatActionsBeside())
-            }
-            if (state.counter != null) {
-                Text(
-                    state.counter,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Space.l, top = Space.xxs)
-                )
             }
             if (place == ChatActionsPlace.BELOW) actions(Modifier.fillMaxWidth().height(FlowUi.panelRowHeight()))
         }

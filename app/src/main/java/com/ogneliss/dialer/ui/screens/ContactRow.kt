@@ -163,7 +163,7 @@ internal fun ContactRow(
                 Modifier
                     .fillMaxWidth()
                     .background(
-                        // Открыт справа от списка (2.11.15, планшет)
+                        // Открыт справа от списка (2.12.0, планшет)
                         if (com.ogneliss.dialer.ui.isOpenedBeside("contact:" + contact.id)) MaterialTheme.colorScheme.secondaryContainer
                         else MaterialTheme.colorScheme.surfaceContainerLow
                     )

@@ -41,7 +41,7 @@ import com.ogneliss.dialer.ui.components.LabeledIconButton
 import com.ogneliss.dialer.ui.components.RowAvatar
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import com.ogneliss.dialer.ui.components.SimIcon
-import com.ogneliss.dialer.ui.components.cappedForPanel
+import com.ogneliss.dialer.ui.components.cappedAt
 import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.LocalAppearance
@@ -52,7 +52,7 @@ import com.ogneliss.dialer.util.LocalCallAvailability
 import com.ogneliss.dialer.util.PhoneFormatter
 
 /**
- * ДЕЙСТВИЯ ПЕРЕПИСКИ — РЯДОМ ПОД ПОЛЕМ, У БОЛЬШОГО ПАЛЬЦА (2.11.15).
+ * ДЕЙСТВИЯ ПЕРЕПИСКИ — РЯДОМ ПОД ПОЛЕМ, У БОЛЬШОГО ПАЛЬЦА (2.12.0).
  *
  * Автор, 27.12.2026: «Кнопка звонка должна быть внизу тоже, чтобы не тянуться наверх
  * постоянно»; «к номеру надо добавить маленькую галочку основного номера»; из трёх
@@ -134,7 +134,7 @@ internal fun chatActionsPlace(shown: Boolean, emojiOpen: Boolean = false): ChatA
 }
 
 /**
- * СВОЯ SIM (2.11.15; с 2.11.1 — квадратом слева от поля). Автор, 20.12.2026: «можно даже не
+ * СВОЯ SIM (2.12.0; с 2.11.1 — квадратом слева от поля). Автор, 20.12.2026: «можно даже не
  * выбор, а по нажатию менять, а при удержании показывать окно выбора». Касание — следующая
  * карта с лёгким отзывом вибрацией, удержание — меню карт с именем и оператором. Карта одна
  * на звонок и SMS. «▯1» — значок и цифра цветом карты (SimColors), как пометка в журнале.
@@ -174,7 +174,7 @@ private fun SimPlace(
                     if (slot == null) Icon(OgnelissIcons.SimCard, contentDescription = null)
                     else Row(verticalAlignment = Alignment.CenterVertically) {
                         SimIcon(slot, Modifier.size(PLACE_ICON))
-                        Text((slot + 1).toString(), style = MaterialTheme.typography.labelLarge.cappedForPanel(DIGIT_MAX), color = SimColors.of(slot))
+                        Text((slot + 1).toString(), style = MaterialTheme.typography.labelLarge.cappedAt(DIGIT_MAX), color = SimColors.of(slot))
                     }
                 }
             }
@@ -218,7 +218,7 @@ private fun CallPlace(
 internal fun numberTail(number: String): String = number.filter { it.isDigit() }.takeLast(TAIL_DIGITS)
 
 /**
- * На какой номер звоним и пишем (2.11.0 — чипами над полем, 2.11.15 — местом в ряду).
+ * На какой номер звоним и пишем (2.11.0 — чипами над полем, 2.12.0 — местом в ряду).
  * Касание — все номера человека; место есть и при одном номере: ряд не сдвигается, а галочка
  * и тип видны.
  */
