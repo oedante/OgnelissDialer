@@ -47,6 +47,15 @@ class ListScaleTest {
     }
 
     @Test
+    fun `фото избранных — без шагов, в своих пределах`() {
+        assertEquals(1f, defaults.favouritePhotoScale)
+        assertEquals(1f, Appearance().favouriteScale)
+        assertEquals(FavouritePhotoScale.MAX, FavouritePhotoScale.clamp(9f))
+        assertEquals(FavouritePhotoScale.MIN, FavouritePhotoScale.clamp(0.1f))
+        assertEquals(1.33f, FavouritePhotoScale.clamp(1.3333f))
+    }
+
+    @Test
     fun `пункты на виду — в основных разделах`() {
         // Имена — в «Оформлении» рядом с «Размером шрифта», фото и «Избранные» — в «Контактах»,
         // пропущенные жирным — в «Журнале»: их ищут там, а не в «Расширенных»
@@ -58,6 +67,7 @@ class ListScaleTest {
         check(ListNameScale.KEY, SettingsCategory.APPEARANCE)
         check(ListPhotoScale.KEY, SettingsCategory.CONTACTS)
         check("contacts_favourites", SettingsCategory.CONTACTS)
+        check(FavouritePhotoScale.KEY, SettingsCategory.CONTACTS)
         // «Пропущенные — жирным» убрана в 2.10.9
         assertEquals(null, SettingsRegistry.byId("call_log_missed_bold"))
         assertEquals(ListNameScale.KEY, (SettingsRegistry.byId(ListNameScale.KEY)?.kind as SettingKind.Slider).key)

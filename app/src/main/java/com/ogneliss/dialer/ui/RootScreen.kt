@@ -318,6 +318,7 @@ fun RootScreen(
             dialKeyScale = settings.dialpadHeight,
             nameScale = settings.listNameScale,
             photoScale = settings.listPhotoScale,
+            favouriteScale = settings.favouritePhotoScale,
             twoLineNames = settings[SwitchSetting.LIST_NAME_TWO_LINES],
             dialpadLatin = settings[SwitchSetting.DIALPAD_LATIN]
         )

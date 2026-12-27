@@ -238,6 +238,8 @@
     <string name="settings_section_about_summary">Datenschutz, Bedingungen, Version</string>
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_section_appearance_summary">Design, Farben, Schrift, Skalierung, Sprache</string>
+    <string name="settings_section_accessibility">Bedienungshilfen</string>
+    <string name="settings_section_accessibility_summary">Modus für Sehschwäche, große Tasten, Beschriftung</string>
     <string name="settings_section_maintenance">Daten</string>
     <string name="settings_section_maintenance_summary">Sicherungen, Export, Diagnose</string>
     <string name="settings_section_calls">Anrufe</string>
@@ -784,6 +786,8 @@
     <!-- 1.6.2: вопрос об изменении контакта и порядке имени -->
     <string name="faq_q_names">Wie bearbeite ich einen Kontakt oder zeige den Nachnamen zuerst?</string>
     <string name="faq_a_names">Kontakt bearbeiten: Eintrag oder Kontakt lange drücken → „Bearbeiten“ oder Karte → „Mehr“ → „Kontakt bearbeiten“. Name, Nummern, E-Mail, Arbeit, Geburtstag, Notiz und Foto ändern Sie direkt in der App; Adressen und Gruppen über „In System-„Kontakte“ öffnen“ im Menü des Editors. Reihenfolge des Namens — %1$s, Sortierung nach Nachnamen — %2$s. Umgestellt werden Namen, die in Teilen gespeichert sind; bei einem in einer Zeile eingegebenen Namen gilt das letzte Wort als Nachname.</string>
+    <string name="faq_q_vision">Alles ist zu klein. Wie mache ich es größer?</string>
+    <string name="faq_a_vision">Schalten Sie den Modus ein: %1$s. Schrift, Namen, Tasten und Favoritenfotos werden größer, der Kontrast höher. Beim Ausschalten kehrt die vorherige Ansicht zurück. Jede Größe lässt sich auch einzeln ändern: Schrift — %2$s, Namen — %3$s, Favoritenfotos — %4$s.</string>
     <!-- 1.7.0: карточка номера не из книги -->
     <string name="subscriber_add_to_existing">Nummer zu einem Kontakt hinzufügen</string>
     <!-- 1.7.0: свой редактор контактов, выбор SIM долгим нажатием -->
@@ -1390,6 +1394,14 @@
     <string name="settings_list_photo_scale">Fotogröße in Listen</string>
     <string name="settings_list_photo_scale_text">Kontaktfotos in Anrufliste, Kontakten und SMS</string>
     <string name="keywords_list_photo_scale">foto, avatar, bild, größe, größer, kleiner, anrufliste, kontakte</string>
+    <string name="settings_favourite_photo_scale">Fotogröße der Favoriten</string>
+    <string name="settings_favourite_photo_scale_text">Je größer die Fotos, desto weniger pro Reihe</string>
+    <string name="keywords_favourite_photo_scale">foto, avatar, bild, größe, größer, kleiner, favoriten, stern, kontakte</string>
+    <string name="settings_vision_mode">Modus für Sehschwäche</string>
+    <string name="settings_vision_mode_text">Größere Schrift, Tasten und Fotos, höherer Kontrast; jederzeit umkehrbar</string>
+    <string name="keywords_vision_mode">sehschwäche sehen schlecht klein groß größer vergrößern lupe kontrast senioren brille</string>
+    <string name="settings_sys_accessibility">Android-Bedienungshilfen</string>
+    <string name="settings_sys_accessibility_text">TalkBack, Vergrößerung, Schriftgröße des ganzen Telefons</string>
     <string name="settings_contacts_favourites">Favoriten über den Kontakten</string>
     <string name="settings_contacts_favourites_text">Die Favoritenreihe oben in Kontakte; die Sterne bleiben</string>
     <string name="keywords_contacts_favourites">favoriten, stern, favoriten ausblenden, kontakte</string>

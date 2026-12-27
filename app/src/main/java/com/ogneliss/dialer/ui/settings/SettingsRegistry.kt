@@ -43,6 +43,17 @@ enum class SettingsCategory(
         R.string.settings_section_appearance_summary,
         OgnelissIcons.Palette
     ),
+    /*
+     * «Специальные возможности» (27.12.2026, просьба с форума от человека со слабым зрением):
+     * режим одним переключателем и то, что под него ищут, — крупные кнопки, клавиатура,
+     * подписи. Было: эти пункты лежали в «Расширенных», куда нуждающийся в них не доходил.
+     */
+    ACCESSIBILITY(
+        "settings/accessibility",
+        R.string.settings_section_accessibility,
+        R.string.settings_section_accessibility_summary,
+        OgnelissIcons.Visibility
+    ),
     GESTURES(
         "settings/gestures",
         R.string.settings_section_gestures,
@@ -372,21 +383,6 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_theme,
             advanced = true
         ),
-        SettingEntry(
-            "large_buttons", SettingsCategory.APPEARANCE,
-            R.string.settings_large_buttons, R.string.settings_large_buttons_text,
-            SettingKind.Switch(SwitchSetting.LARGE_BUTTONS),
-            keywordsRes = R.string.keywords_accessibility,
-            advanced = true
-        ),
-        // 2.9.36: форум, oleg_p — «отдельная настройка высоты клавиатуры, лучше бесступенчато»
-        SettingEntry(
-            com.ogneliss.dialer.settings.DialpadHeight.KEY, SettingsCategory.APPEARANCE,
-            R.string.settings_dialpad_height, null,
-            SettingKind.Slider(com.ogneliss.dialer.settings.DialpadHeight.KEY),
-            keywordsRes = R.string.keywords_dialpad_height,
-            advanced = true
-        ),
         // 2.11.13: переписка владельца с пользователем — «только буквы одного языка на клавиатуре»
         SettingEntry(
             "dialpad_latin", SettingsCategory.APPEARANCE,
@@ -395,11 +391,37 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_dialpad_latin,
             advanced = true
         ),
+
+        // ── Специальные возможности ────────────────────────────────────────
         SettingEntry(
-            "button_labels", SettingsCategory.APPEARANCE,
+            "vision_mode", SettingsCategory.ACCESSIBILITY,
+            R.string.settings_vision_mode, R.string.settings_vision_mode_text,
+            SettingKind.Switch(SwitchSetting.VISION_MODE),
+            keywordsRes = R.string.keywords_vision_mode
+        ),
+        SettingEntry(
+            "large_buttons", SettingsCategory.ACCESSIBILITY,
+            R.string.settings_large_buttons, R.string.settings_large_buttons_text,
+            SettingKind.Switch(SwitchSetting.LARGE_BUTTONS),
+            keywordsRes = R.string.keywords_accessibility
+        ),
+        // 2.9.36: форум — «отдельная настройка высоты клавиатуры, лучше бесступенчато»
+        SettingEntry(
+            com.ogneliss.dialer.settings.DialpadHeight.KEY, SettingsCategory.ACCESSIBILITY,
+            R.string.settings_dialpad_height, null,
+            SettingKind.Slider(com.ogneliss.dialer.settings.DialpadHeight.KEY),
+            keywordsRes = R.string.keywords_dialpad_height
+        ),
+        SettingEntry(
+            "button_labels", SettingsCategory.ACCESSIBILITY,
             R.string.settings_button_labels, R.string.settings_button_labels_text,
-            SettingKind.Switch(SwitchSetting.BUTTON_LABELS),
-            advanced = true
+            SettingKind.Switch(SwitchSetting.BUTTON_LABELS)
+        ),
+        SettingEntry(
+            "sys_accessibility", SettingsCategory.ACCESSIBILITY,
+            R.string.settings_sys_accessibility, R.string.settings_sys_accessibility_text,
+            SettingKind.SystemLink("accessibility"),
+            keywordsRes = R.string.keywords_accessibility
         ),
 
         // ── Панель и жесты ─────────────────────────────────────────────────
@@ -1080,6 +1102,13 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_at_hand
         ),
         SettingEntry(
+            com.ogneliss.dialer.settings.FavouritePhotoScale.KEY, SettingsCategory.CONTACTS,
+            R.string.settings_favourite_photo_scale, R.string.settings_favourite_photo_scale_text,
+            SettingKind.Slider(com.ogneliss.dialer.settings.FavouritePhotoScale.KEY),
+            keywordsRes = R.string.keywords_favourite_photo_scale,
+            groupRes = R.string.settings_group_at_hand
+        ),
+        SettingEntry(
             "pinned", SettingsCategory.CONTACTS,
             R.string.settings_pinned, R.string.settings_pinned_text,
             SettingKind.Action("pinned"),
@@ -1739,6 +1768,7 @@ object SettingsRegistry {
         "post_call_unknown" -> state[SwitchSetting.POST_CALL_ENABLED]
         "notes_retention_scope" -> state.notesRetention != com.ogneliss.dialer.data.NotesRetention.Period.NEVER
         com.ogneliss.dialer.settings.ListPhotoScale.KEY -> state[SwitchSetting.SHOW_PHOTO]
+        com.ogneliss.dialer.settings.FavouritePhotoScale.KEY -> state[SwitchSetting.CONTACTS_FAVOURITES]
         "theme_preset" -> !systemColors(state)
         else -> true
     }

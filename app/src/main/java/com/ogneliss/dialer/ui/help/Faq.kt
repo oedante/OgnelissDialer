@@ -118,6 +118,14 @@ object Faq {
                     "names", R.string.faq_q_names, R.string.faq_a_names,
                     listOf(FaqLink.Setting("contact_name_format"), FaqLink.Setting("contact_sort"))
                 ),
+                // 27.12.2026, форум: «зрение не очень, то, что есть, мелковато»
+                FaqItem(
+                    "vision", R.string.faq_q_vision, R.string.faq_a_vision,
+                    listOf(
+                        FaqLink.Setting("vision_mode"), FaqLink.Setting("font_scale"),
+                        FaqLink.Setting("list_name_scale"), FaqLink.Setting("favourite_photo_scale")
+                    )
+                ),
                 FaqItem("undo", R.string.faq_q_undo, R.string.faq_a_undo),
                 FaqItem(
                     "spam", R.string.faq_q_spam, R.string.faq_a_spam,

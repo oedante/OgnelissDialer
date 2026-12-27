@@ -14,6 +14,22 @@ class CallScreenRulesTest {
     private val landscape = CallScreenRules.DTMF_RESERVED_LANDSCAPE_DP
 
     @Test
+    fun `имя вверху — на картинке без портрета, иначе ближе к середине`() {
+        fun onTop(full: Boolean = false, own: Boolean = false, portrait: Boolean = false, wide: Boolean = false) =
+            callNameOnTop(photoFullScreen = full, customPicture = own, portrait = portrait, photoTop = wide)
+        assertEquals(true, onTop(full = true))
+        assertEquals(true, onTop(own = true))
+        // Портрет над именем закрывает середину сам; живой и ровный фон — как было
+        assertEquals(false, onTop(own = true, portrait = true))
+        assertEquals(false, onTop())
+        // Фото по ширине: имя под ним, и цвет — по средней полосе
+        assertEquals(false, onTop(own = true, wide = true))
+        assertEquals(0f, callIdentityBias(photoTop = false, nameOnTop = true))
+        assertEquals(0f, callIdentityBias(photoTop = true, nameOnTop = false))
+        assertEquals(CALL_IDENTITY_BIAS, callIdentityBias(photoTop = false, nameOnTop = false))
+    }
+
+    @Test
     fun `клавиши обычной высоты, когда места хватает`() {
         // Телефон 412 × 915 dp: окно без панелей ~850 dp
         assertEquals(60, CallScreenRules.dtmfKeyHeightDp(850, portrait))

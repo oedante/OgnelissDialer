@@ -147,6 +147,10 @@ internal object PrefsKeys {
     /** Размер имён и фото в списках (2.10.3), множители 0,8…1,6 — ListNameScale. */
     val LIST_NAME_SCALE = floatPreferencesKey("list_name_scale")
     val LIST_PHOTO_SCALE = floatPreferencesKey("list_photo_scale")
+    /** Размер портретов избранных (27.12.2026) — FavouritePhotoScale. */
+    val FAVOURITE_PHOTO_SCALE = floatPreferencesKey("favourite_photo_scale")
+    /** Что было до режима для слабого зрения — строками «ключ=значение» (VisionMode). */
+    val VISION_MODE_BEFORE = stringPreferencesKey("vision_mode_before")
     // 2.2.2: подсказка о свайпах в журнале показана
     val SWIPE_HINT_DONE = booleanPreferencesKey("swipe_hint_done")
     val HOLD_HINT_DONE = booleanPreferencesKey("hold_hint_done")

@@ -226,6 +226,8 @@
     <string name="settings_section_about_summary">Конфиденциальность, условия, версия</string>
     <string name="settings_section_appearance">Оформление</string>
     <string name="settings_section_appearance_summary">Тема, цвета, шрифт и его размер, масштаб, язык</string>
+    <string name="settings_section_accessibility">Специальные возможности</string>
+    <string name="settings_section_accessibility_summary">Режим для слабого зрения, крупные кнопки, подписи</string>
     <string name="settings_section_maintenance">Данные</string>
     <string name="settings_section_maintenance_summary">Резервные копии, выгрузка, диагностика</string>
     <string name="settings_section_calls">Вызовы</string>
@@ -793,6 +795,8 @@
     <!-- 1.6.2: вопрос об изменении контакта и порядке имени -->
     <string name="faq_q_names">Как изменить контакт и показывать фамилию первой?</string>
     <string name="faq_a_names">Изменить контакт: долгое нажатие на запись или контакт → «Изменить» или карточка → «Ещё» → «Изменить контакт». Имя, номера, почта, работа, день рождения, примечание и фото меняются прямо в приложении; адреса и группы — «Открыть в системных «Контактах»» в меню редактора. Порядок имени — %1$s, сортировка по фамилии — %2$s. Переставляются имена, записанные по частям; если имя введено одной строкой, фамилией книга считает последнее слово.</string>
+    <string name="faq_q_vision">Всё мелко. Как сделать крупнее?</string>
+    <string name="faq_a_vision">Включите режим: %1$s. Текст, имена, кнопки и фото избранных станут крупнее, контраст — выше. Выключите — вернётся прежний вид. Каждый размер можно менять и отдельно: текст — %2$s, имена — %3$s, фото избранных — %4$s.</string>
     <!-- 1.7.0: карточка номера не из книги -->
     <string name="subscriber_add_to_existing">Добавить номер к контакту</string>
     <!-- 1.7.0: свой редактор контактов, выбор SIM долгим нажатием -->
@@ -1401,6 +1405,14 @@
     <string name="settings_list_photo_scale">Размер фото в списках</string>
     <string name="settings_list_photo_scale_text">Фото контактов в журнале, контактах и SMS</string>
     <string name="keywords_list_photo_scale">фото, аватар, картинка, размер, крупнее, мельче, журнал, контакты</string>
+    <string name="settings_favourite_photo_scale">Размер фото избранных</string>
+    <string name="settings_favourite_photo_scale_text">Чем крупнее фото, тем меньше их в ряду</string>
+    <string name="keywords_favourite_photo_scale">фото, аватар, картинка, портрет, размер, крупнее, мельче, избранные, звёздочка, контакты</string>
+    <string name="settings_vision_mode">Режим для слабого зрения</string>
+    <string name="settings_vision_mode_text">Крупнее текст, кнопки и фото, выше контраст; выключить — как было</string>
+    <string name="keywords_vision_mode">зрение слабовидящий плохо вижу мелко крупно крупнее увеличить лупа контраст пожилые бабушка дедушка очки</string>
+    <string name="settings_sys_accessibility">Специальные возможности Android</string>
+    <string name="settings_sys_accessibility_text">TalkBack, увеличение экрана, размер шрифта всего телефона</string>
     <string name="settings_contacts_favourites">Избранные над контактами</string>
     <string name="settings_contacts_favourites_text">Ряд избранных вверху «Контактов»; звёздочки остаются</string>
     <string name="keywords_contacts_favourites">избранное, избранные, звёздочка, скрыть избранное, контакты</string>

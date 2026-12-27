@@ -469,7 +469,8 @@ internal fun FakeCallScreen(
     val bgLayer = CallBackgroundLayer.decide(photoBackground, photoTop, customBg != null, ambientBackground)
     val customLayer = bgLayer == CallBackgroundLayer.CUSTOM
     // 2.7.6: цвет текста над снимком и значки строки состояния — как у настоящего
-    val customText = if (customLayer) customCallTextColor(customBg) else null
+    val nameOnTop = !short && callNameOnTop(photoBackground, customLayer, showPortrait, photoTop)
+    val customText = if (customLayer) customCallTextColor(customBg, nameOnTop) else null
     // 2.8.1: подписи под кнопками разговора — по яркости низа снимка
     val customControls = if (customLayer) customCallControlsColor(customBg) else null
     // Живой фон — по тем же состояниям, что у настоящего вызова
@@ -559,8 +560,8 @@ internal fun FakeCallScreen(
                     gap = if (short) Space.m else Space.l,
                     maxSize = FlowUi.callPortraitMaxFor(largePortrait),
                     widthFraction = FlowUi.callPortraitFractionFor(largePortrait),
-                    // Как у настоящего вызова — ближе к середине (1.7.0); под фото по ширине — сразу под ним
-                    verticalBias = if (photoTop) 0f else CALL_IDENTITY_BIAS,
+                    // Как у настоящего вызова
+                    verticalBias = callIdentityBias(photoTop, nameOnTop),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                 Column(

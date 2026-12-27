@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
@@ -511,6 +512,18 @@ class ScreenGalleryTest {
             settle(500)
         }, content = journalContent),
         Shot("contacts") { vm -> ContactsScreen(vm = vm, onBack = {}) },
+        // Режим для слабого зрения (VisionMode): избранные ×2, имена, крупные кнопки, высокий контраст
+        Shot("contacts_vision") { vm ->
+            OgnelissDialerTheme(themeMode = ThemeMode.HIGH_CONTRAST, fontScale = com.ogneliss.dialer.settings.VisionMode.TEXT) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.ogneliss.dialer.ui.theme.LocalAppearance provides com.ogneliss.dialer.ui.theme.Appearance(
+                        largeButtons = true,
+                        nameScale = com.ogneliss.dialer.settings.VisionMode.NAMES,
+                        favouriteScale = com.ogneliss.dialer.settings.VisionMode.FAVOURITES
+                    )
+                ) { ContactsScreen(vm = vm, onBack = {}) }
+            }
+        },
         Shot("card_photo") { vm -> SubscriberScreen(groupKey = "contact:2", vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_plain") { vm -> SubscriberScreen(groupKey = "contact:8", vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_unknown") { vm -> SubscriberScreen(groupKey = log[2].key, vm = vm, onOpenBlockLists = {}, onBack = {}) },
@@ -715,6 +728,29 @@ class ScreenGalleryTest {
                     ambientBackground = true, bareControls = true, onAnswer = {}, onHangUp = {}
                 )
             }
+        },
+        // 27.12.2026: своя картинка фоном, фото у контакта нет — имя вверху (callNameOnTop)
+        Shot("call_own_picture") { _ ->
+            val picture = androidx.compose.runtime.remember(photo) { android.graphics.BitmapFactory.decodeFile(photo.removePrefix("file://")) }
+            val bands = androidx.compose.runtime.remember(picture) { kotlinx.coroutines.runBlocking { com.ogneliss.dialer.call.CallBackgrounds.textBandLuminance(picture) } }
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.ogneliss.dialer.call.LocalStartBackground provides com.ogneliss.dialer.call.StartBackground(
+                    com.ogneliss.dialer.call.CallBackgrounds.Kind.INCOMING, 1L,
+                    com.ogneliss.dialer.call.CustomCallBackground(picture.asImageBitmap(), bands)
+                )
+            ) {
+                com.ogneliss.dialer.call.FakeCallScreen(
+                    name = "Анна Смирнова", number = "+79001110001", photoUri = null, ambientBackground = true,
+                    bareControls = true, incomingBgMark = 1L, onAnswer = {}, onHangUp = {}
+                )
+            }
+        },
+        // 27.12.2026: фото на весь экран — имя вверху, не на лице
+        Shot("call_photo_full") { _ ->
+            com.ogneliss.dialer.call.FakeCallScreen(
+                name = "Борис Кузнецов", number = "+79001110002", photoUri = photo, bareControls = true,
+                photoStyle = com.ogneliss.dialer.settings.CallPhotoStyle.FULL_SCREEN, onAnswer = {}, onHangUp = {}
+            )
         },
         // 2.9.10: облики без картинок — «Абстракция», «Закат», «Ночь»
         Shot("call_abstract") { _ -> AmbientShot(com.ogneliss.dialer.call.AmbientStyle.ABSTRACT) },

@@ -814,8 +814,10 @@ internal fun RowAvatar(
     /** Имя контакта — для букв без фото (1.3.5); null — значок человека. */
     name: String? = null,
     /** Модификатор круга — стеклянный ободок шапки карточки (2.10.6, glassBezel). */
-    modifier: Modifier = Modifier
-) = Avatar(photoUri, sizeOverride = size, name = name, modifier = modifier)
+    modifier: Modifier = Modifier,
+    /** Фото в полном размере поверх миниатюры — крупным портретам избранных; null — только миниатюра. */
+    fullPhotoUri: String? = null
+) = Avatar(photoUri, sizeOverride = size, name = name, modifier = modifier, fullPhotoUri = fullPhotoUri)
 
 @Composable
 private fun Avatar(
@@ -835,7 +837,8 @@ private fun Avatar(
      * сигнал тот же, площадь вчетверо меньше.
      */
     name: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fullPhotoUri: String? = null
 ) {
     val appearance = LocalAppearance.current
     val size = sizeOverride ?: appearance.avatarSize
@@ -940,6 +943,13 @@ private fun Avatar(
                 if (appearance.showPhoto && shown != null) {
                     AsyncImage(
                         model = shown,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(size)
+                    )
+                    // Не загрузилось (есть только миниатюра) — видна миниатюра под ним
+                    if (fullPhotoUri != null && photoUri != null) AsyncImage(
+                        model = fullPhotoUri,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(size)

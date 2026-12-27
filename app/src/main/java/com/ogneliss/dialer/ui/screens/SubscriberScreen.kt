@@ -1430,9 +1430,8 @@ fun SubscriberScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = FlowUi.contentPadding, vertical = Space.m),
-                                horizontalArrangement = Arrangement.spacedBy(Space.s),
-                                // По низу: подписи на одной линии, крупный «Позвонить» выше соседей
-                                verticalAlignment = Alignment.Bottom
+                                // По высоте кнопки равняет QuickAction — по низу кругов
+                                horizontalArrangement = Arrangement.spacedBy(Space.s)
                             ) { quickActions() }
                         }
                     }

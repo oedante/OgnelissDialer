@@ -256,6 +256,8 @@
     <string name="settings_section_about_summary">Privacy, terms, version</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_appearance_summary">Theme, colors, font, scale, language</string>
+    <string name="settings_section_accessibility">Accessibility</string>
+    <string name="settings_section_accessibility_summary">Low vision mode, large buttons, button labels</string>
     <string name="settings_section_maintenance">Data</string>
     <string name="settings_section_maintenance_summary">Backups, export, diagnostics</string>
     <string name="settings_section_calls">Calls</string>
@@ -814,6 +816,8 @@
     <!-- 1.6.2: вопрос об изменении контакта и порядке имени -->
     <string name="faq_q_names">How do I edit a contact or show the last name first?</string>
     <string name="faq_a_names">To edit a contact, long-press an entry or a contact → “Edit”, or open the card → “More” → “Edit contact”: name, numbers, email, work, birthday, note and photo are changed right in the app. Addresses and groups — “Open in system Contacts” in the editor menu. Name order — %1$s, sorting by last name — %2$s. Names saved in parts are reordered; for a name typed as one line, the phone book treats the last word as the last name.</string>
+    <string name="faq_q_vision">Everything is too small. How do I make it larger?</string>
+    <string name="faq_a_vision">Turn on the mode: %1$s. Text, names, buttons and favourite photos become larger and the contrast higher. Turn it off and your previous look comes back. Each size can also be changed on its own: text — %2$s, names — %3$s, favourite photos — %4$s.</string>
     <!-- 1.7.0: карточка номера не из книги -->
     <string name="subscriber_add_to_existing">Add number to a contact</string>
     <!-- 1.7.0: свой редактор контактов, выбор SIM долгим нажатием -->
@@ -1420,6 +1424,14 @@
     <string name="settings_list_photo_scale">Photo size in lists</string>
     <string name="settings_list_photo_scale_text">Contact photos in the call log, contacts and SMS</string>
     <string name="keywords_list_photo_scale">photo, avatar, picture, size, larger, smaller, call log, contacts</string>
+    <string name="settings_favourite_photo_scale">Favourite photo size</string>
+    <string name="settings_favourite_photo_scale_text">The larger the photos, the fewer in a row</string>
+    <string name="keywords_favourite_photo_scale">photo, avatar, picture, size, larger, smaller, favourites, starred, contacts</string>
+    <string name="settings_vision_mode">Low vision mode</string>
+    <string name="settings_vision_mode_text">Larger text, buttons and photos, higher contrast; easy to undo</string>
+    <string name="keywords_vision_mode">vision low vision poor eyesight large big bigger text zoom contrast elderly seniors glasses</string>
+    <string name="settings_sys_accessibility">Android accessibility</string>
+    <string name="settings_sys_accessibility_text">TalkBack, magnification, font size of the whole phone</string>
     <string name="settings_contacts_favourites">Favourites above contacts</string>
     <string name="settings_contacts_favourites_text">The favourites row at the top of Contacts; the stars stay</string>
     <string name="keywords_contacts_favourites">favourites, starred, star, hide favourites, contacts</string>

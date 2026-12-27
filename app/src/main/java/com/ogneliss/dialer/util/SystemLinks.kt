@@ -39,6 +39,8 @@ object SystemLinks {
 
     fun sound(context: Context) = open(context, Settings.ACTION_SOUND_SETTINGS)
 
+    fun accessibility(context: Context) = open(context, Settings.ACTION_ACCESSIBILITY_SETTINGS)
+
     fun appNotifications(context: Context) = runCatching {
         context.startActivity(
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)

@@ -13,7 +13,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import android.content.ContentUris
+import android.provider.ContactsContract
+import com.ogneliss.dialer.ui.theme.LocalAppearance
 import com.ogneliss.dialer.ui.components.RowAvatar
 import com.ogneliss.dialer.ui.components.combinedClickableCompat
 import com.ogneliss.dialer.ui.theme.Space
@@ -160,14 +164,15 @@ private fun FavouritePortraits(
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(horizontal = Space.xs, vertical = Space.s)
     ) {
+        val portrait = PORTRAIT * LocalAppearance.current.favouriteScale
         // Крупный шрифт — ячейка шире: иначе фамилия обрезается до «Смирн…»
-        val cell = PORTRAIT_CELL * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val cell = maxOf(portrait + PORTRAIT_GAP, PORTRAIT_CELL * LocalDensity.current.fontScale)
         val columns = (maxWidth / cell).toInt().coerceIn(PORTRAIT_MIN_COLUMNS, PORTRAIT_MAX_COLUMNS)
         Column {
             favourites.chunked(columns).forEach { line ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     line.forEach { contact ->
-                        FavouritePortrait(contact, pickMode, Modifier.weight(1f), onOpen, onLongPress)
+                        FavouritePortrait(contact, portrait, pickMode, Modifier.weight(1f), onOpen, onLongPress)
                     }
                     // Неполный ряд — портреты на своих местах, а не растянуты
                     repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
@@ -180,6 +185,7 @@ private fun FavouritePortraits(
 @Composable
 private fun FavouritePortrait(
     contact: Contact,
+    portrait: Dp,
     pickMode: Boolean,
     modifier: Modifier,
     onOpen: (Contact) -> Unit,
@@ -197,12 +203,21 @@ private fun FavouritePortrait(
             .padding(horizontal = Space.xxs, vertical = Space.s),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        RowAvatar(contact.photoUri, size = PORTRAIT, name = contact.displayName)
+        RowAvatar(
+            contact.photoUri, size = portrait, name = contact.displayName,
+            // Миниатюра книги — около 96 точек: на портрете в 64 dp и крупнее она мутная
+            fullPhotoUri = remember(contact.id, contact.photoUri) { contact.photoUri?.let { displayPhotoOf(contact.id) } }
+        )
         Spacer(Modifier.height(Space.xs))
         // Две строки: имя и фамилия целиком — по одному имени двух Анн не различить
         Text(
             contact.displayName,
-            style = MaterialTheme.typography.bodySmall,
+            // Имя растёт вместе с фото: под крупным портретом мелкая подпись терялась
+            style = when {
+                portrait >= PORTRAIT * 1.7f -> MaterialTheme.typography.bodyLarge
+                portrait >= PORTRAIT * 1.25f -> MaterialTheme.typography.bodyMedium
+                else -> MaterialTheme.typography.bodySmall
+            },
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -211,12 +226,24 @@ private fun FavouritePortrait(
     }
 }
 
-/** Портрет избранного — крупнее аватара строки (40 dp), как у Google «Телефон». */
-private val PORTRAIT = 56.dp
+/** Фото контакта в полном размере; нет его — остаётся миниатюра под ним (Avatar). */
+private fun displayPhotoOf(contactId: Long): String =
+    ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contactId).buildUpon()
+        .appendPath(ContactsContract.Contacts.Photo.DISPLAY_PHOTO).build().toString()
 
-/** Ширина ячейки сетки: портрет и поля; на телефоне — 4–5 в ряд, при крупном шрифте — 3–4. */
+/**
+ * Портрет избранного — крупнее аватара строки (48 dp); размер — «Размер фото избранных»
+ * (FavouritePhotoScale). 27.12.2026 — 64 dp вместо 56: форум, «фото бы побольше».
+ */
+private val PORTRAIT = 64.dp
+
+/** Поля портрета в ячейке: при обычном размере в ряду столько же, сколько было при 56 dp. */
+private val PORTRAIT_GAP = 16.dp
+
+/** Уже этого имя под портретом не читается; на телефоне — 4–5 в ряд, при крупном шрифте — 3–4. */
 private val PORTRAIT_CELL = 80.dp
-private const val PORTRAIT_MIN_COLUMNS = 3
+/** Самый крупный портрет — по два в ряд: по одному избранные заняли бы весь экран. */
+private const val PORTRAIT_MIN_COLUMNS = 2
 private const val PORTRAIT_MAX_COLUMNS = 8
 
 /**
