@@ -146,7 +146,8 @@ fun RootScreen(
     // Разделы и «Назад» (2.9.9): раздел — основание стека, разбор в SectionNavigator
     val rootSectionState = rememberSaveable { mutableStateOf(MainSection.JOURNAL.name) }
     val sectionVisits = rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
-    val sections = remember(nav) { SectionNavigator(nav, rootSectionState, sectionVisits) }
+    val sectionEntries = rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    val sections = remember(nav) { SectionNavigator(nav, rootSectionState, sectionVisits, sectionEntries) }
     val openSection: (MainSection) -> Unit = { section -> sections.open(section) }
 
     val vm: DialerViewModel = hiltViewModel()
@@ -519,6 +520,7 @@ fun RootScreen(
             com.ogneliss.dialer.ui.conversation.LocalMessageLinkHandler provides messageLinks,
             LocalTopStripShown provides topStripShown,
             com.ogneliss.dialer.ui.components.LocalSectionVisit provides sections.visit,
+            com.ogneliss.dialer.ui.components.LocalSectionEntry provides sections.entry,
             com.ogneliss.dialer.ui.components.LocalSideRail provides (if (sideMode) sideRailState else null)
         ) {
         Row(

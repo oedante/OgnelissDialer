@@ -64,10 +64,19 @@ class DialerViewModelJournalTest : DialerViewModelTestBase() {
         vm.onScrolledToTop()
         assertFalse(vm.scrollToTop.value)
 
-        vm.rememberLogScroll(5, 12)
+        vm.rememberLogScroll(5, 12, 0)
         assertEquals(5, vm.logScrollIndex)
         assertEquals(12, vm.logScrollOffset)
-        vm.rememberContactsScroll(3, 4)
+        // Тот же заход (вернулись из карточки) — место прежнее, другой раздел — с начала
+        vm.startLogVisit(0)
+        assertEquals(5, vm.logScrollIndex)
+        vm.startLogVisit(1)
+        assertEquals(0, vm.logScrollIndex)
+        assertEquals(0, vm.logScrollOffset)
+        // Прежний экран дорастворился позже — чужое место не записано
+        vm.rememberLogScroll(9, 9, 0)
+        assertEquals(0, vm.logScrollIndex)
+        vm.rememberContactsScroll(3, 4, 0)
         assertEquals(3, vm.contactsScrollIndex)
         assertEquals(4, vm.contactsScrollOffset)
 

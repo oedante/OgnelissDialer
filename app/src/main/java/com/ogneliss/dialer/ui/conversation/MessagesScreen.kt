@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -325,7 +324,8 @@ fun MessagesScreen(
     val endHint = remember(swipeLeft, deleteLabel) { vm.directActionAppearance(swipeLeft)?.let(relabel) }
     val closeSwipesToken by vm.closeSwipes.collectAsStateWithLifecycle()
     LaunchedEffect(closeSwipesToken) { if (closeSwipesToken > 0) swipeController.closeAll() }
-    val listState = rememberLazyListState()
+    // Из другого раздела — с начала, из переписки — где были (SectionScroll.kt)
+    val listState = com.ogneliss.dialer.ui.components.rememberSectionListState()
 
     fun swipe(action: SwipeAction, thread: MessagesViewModel.Thread) {
         val dialable = thread.address.any { it.isDigit() } && thread.address.none { it.isLetter() }

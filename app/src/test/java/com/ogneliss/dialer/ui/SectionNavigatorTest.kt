@@ -1,14 +1,24 @@
 package com.ogneliss.dialer.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.ogneliss.dialer.ui.components.LocalSectionEntry
 import com.ogneliss.dialer.ui.components.MainSection
 import com.ogneliss.dialer.ui.components.Motion
+import com.ogneliss.dialer.ui.components.rememberSectionListState
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -34,23 +44,63 @@ class SectionNavigatorTest {
 
     private lateinit var nav: NavHostController
     private lateinit var sections: SectionNavigator
+    private val entries = mutableIntStateOf(0)
 
     @Before
     fun setUp() {
         val root = mutableStateOf(MainSection.JOURNAL.name)
         rule.setContent {
             nav = rememberNavController()
+            CompositionLocalProvider(LocalSectionEntry provides entries.intValue) {
             NavHost(nav, startDestination = MainSection.JOURNAL.route) {
                 composable(MainSection.JOURNAL.route) { Text("journal") }
                 composable(SectionNavigator.CONTACTS_ROUTE) { Text("contacts") }
-                composable(MainSection.MESSAGES.route) { Text("messages") }
+                composable(MainSection.MESSAGES.route) {
+                    val state = rememberSectionListState().also { list = it }
+                    LazyColumn(Modifier.height(200.dp), state) { items(100) { Text("messages $it") } }
+                }
                 composable(MainSection.NOTES.route) { Text("notes") }
                 composable(MainSection.REMINDERS.route) { Text("reminders") }
                 composable("conversation/{a}") { Text("conversation") }
                 composable("subscriber/{k}") { Text("card") }
             }
+            }
         }
-        rule.runOnIdle { sections = SectionNavigator(nav, root) }
+        rule.runOnIdle { sections = SectionNavigator(nav, root, entries = entries) }
+    }
+
+    /** Список раздела SMS из [setUp]: прокрутка — общим для разделов способом (SectionScroll.kt). */
+    private var list: LazyListState? = null
+
+    private fun openMessagesScrolled() {
+        rule.runOnIdle { sections.open(MainSection.MESSAGES) }
+        rule.runOnIdle { runBlocking { list!!.scrollToItem(40) } }
+        rule.runOnIdle { assertEquals(40, list!!.firstVisibleItemIndex) }
+    }
+
+    @Test
+    fun `из переписки - место в списке прежнее`() {
+        openMessagesScrolled()
+        rule.runOnIdle { nav.navigate("conversation/5") }
+        rule.runOnIdle { nav.popBackStack() }
+        rule.runOnIdle { assertEquals(40, list!!.firstVisibleItemIndex) }
+    }
+
+    @Test
+    fun `из другого раздела - список с начала`() {
+        openMessagesScrolled()
+        rule.runOnIdle { sections.open(MainSection.CONTACTS) }
+        rule.runOnIdle { sections.open(MainSection.MESSAGES) }
+        rule.runOnIdle { assertEquals(0, list!!.firstVisibleItemIndex) }
+    }
+
+    @Test
+    fun `повторный вход в свой раздел - место прежнее`() {
+        openMessagesScrolled()
+        rule.runOnIdle { sections.openFromOutside(MainSection.MESSAGES) }
+        rule.runOnIdle { nav.navigate("conversation/5") }
+        rule.runOnIdle { nav.popBackStack() }
+        rule.runOnIdle { assertEquals(40, list!!.firstVisibleItemIndex) }
     }
 
     private fun route() = nav.currentDestination?.route

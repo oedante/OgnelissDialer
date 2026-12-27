@@ -15,7 +15,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import com.ogneliss.dialer.settings.ThemeMode
 import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
 import com.ogneliss.dialer.settings.CallPhotoSize
 import com.ogneliss.dialer.settings.AnswerMode
@@ -244,6 +243,8 @@ class InCallActivity : ComponentActivity() {
             val fontScale by prefs.fontScale.collectAsStateWithLifecycle(initialValue = start.fontScale)
             // 2.11.10: свои цвета SIM — пометка карты у звонящего (SimColors)
             val simFills by prefs.simFills.collectAsStateWithLifecycle(initialValue = emptyMap())
+            // Высокий контраст — из темы или из настроек Android (SystemContrast): без фона и снимков
+            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic)
             OgnelissDialerTheme(themeMode = theme, dynamicColor = dynamic, uiScale = uiScale, fontScale = fontScale, look = themeLook) {
                 // Раскладка окна: телефон, лёжа, раскладушка, планшет.
                 // Разбор — в ui/adaptive/WindowLayout.kt
@@ -365,11 +366,11 @@ class InCallActivity : ComponentActivity() {
                     notesRepo = notesRepo,
                     spamMarksRepo = spamMarksRepo,
                     hideContactNumber = hideContactNumber,
-                    ambientBackground = callAnimation && theme != ThemeMode.HIGH_CONTRAST,
-                    bareControls = theme != ThemeMode.HIGH_CONTRAST,
+                    ambientBackground = callAnimation && !highContrast,
+                    bareControls = !highContrast,
                     // В высоком контрасте свой снимок не показываем — как и живой фон
-                    incomingBgMark = if (theme != ThemeMode.HIGH_CONTRAST) callBgIncoming else 0L,
-                    outgoingBgMark = if (theme != ThemeMode.HIGH_CONTRAST) callBgOutgoing else 0L,
+                    incomingBgMark = if (!highContrast) callBgIncoming else 0L,
+                    outgoingBgMark = if (!highContrast) callBgOutgoing else 0L,
                     photoStyle = callPhotoStyle,
                     largePortrait = callPhotoSize == CallPhotoSize.LARGE,
                     slideToAnswer = answerMode != AnswerMode.TAP,

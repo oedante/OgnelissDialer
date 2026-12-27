@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.rememberSectionEntry
+import com.ogneliss.dialer.ui.components.rememberSectionListState
 import com.ogneliss.dialer.ui.theme.PageTintsNavBar
 import com.ogneliss.dialer.ui.theme.PageTone
 import com.ogneliss.dialer.ui.theme.OgnelissTheme
@@ -40,7 +42,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.*
@@ -337,10 +338,9 @@ fun MainDialerScreen(
      * Он спасает от поворота экрана, но не от смены места назначения:
      * при уходе на другой экран запись всё равно теряется.
      */
-    val listState = rememberLazyListState(
-        initialFirstVisibleItemIndex = vm.logScrollIndex,
-        initialFirstVisibleItemScrollOffset = vm.logScrollOffset
-    )
+    // Пришли из другого раздела — с начала, из карточки — где были (SectionScroll.kt)
+    val sectionEntry = rememberSectionEntry(vm::startLogVisit)
+    val listState = rememberSectionListState(sectionEntry, vm.logScrollIndex, vm.logScrollOffset)
 
     /*
      * Сохранение при уходе.
@@ -352,7 +352,8 @@ fun MainDialerScreen(
         onDispose {
             vm.rememberLogScroll(
                 listState.firstVisibleItemIndex,
-                listState.firstVisibleItemScrollOffset
+                listState.firstVisibleItemScrollOffset,
+                sectionEntry
             )
         }
     }

@@ -8,6 +8,8 @@ import androidx.compose.foundation.rememberScrollState
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.selected
 import android.net.Uri
 import android.text.format.DateUtils
@@ -695,6 +697,8 @@ private fun MessageList(
     val labelOf: (String) -> String? = { number ->
         if (numberLabels.isEmpty() || number.isBlank()) null else numberLabels[com.ogneliss.dialer.sms.smsPinKey(number)]
     }
+    // Вслух — имя; у номера без имени диктовать цифры перед каждым сообщением долго
+    val author = state.title.takeIf { t -> t.any(Char::isLetter) } ?: stringResource(R.string.history_sms_in)
     val listState = rememberLazyListState()
     // К найденному — один раз, после первого чтения; до того список не дёргается к низу
     var focusDone by rememberSaveable { mutableStateOf(focusKey == null) }
@@ -795,6 +799,7 @@ private fun MessageList(
                         Bubble(
                             message = entry,
                             incomingColor = incomingColor,
+                            author = author,
                             showTime = showTime,
                             joinsOlder = joinsOlder,
                             lastOwn = entry.key == lastOwnKey,
@@ -804,6 +809,7 @@ private fun MessageList(
                                 if (selection.isActive) selection.toggle(m.key) else selection.start(m.key)
                             },
                             onClick = if (selection.isActive) { m -> selection.toggle(m.key) } else null,
+                            checked = if (selection.isActive) selection.isSelected(entry.key) else null,
                             onRetry = onRetry,
                             onDownload = onDownload,
                             onOpenImage = onOpenImage,
@@ -862,16 +868,22 @@ private fun SelectableRow(
         return
     }
     val on = selection.isSelected(key)
-    Row(
+    Box(
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent)
-            .clickable { selection.toggle(key) },
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        SelectionMark(on)
-        Box(Modifier.weight(1f)) { content() }
+        /*
+         * Касание мимо пузыря отмечает тоже, но для TalkBack остановка одна — сам пузырь:
+         * он говорит, кто написал, «отмечено» и текст (27.12.2026). Было: перед каждым
+         * сообщением — ещё и безымянный флажок.
+         */
+        Box(Modifier.matchParentSize().clearAndSetSemantics { }.clickable { selection.toggle(key) })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SelectionMark(on, Modifier.clearAndSetSemantics { })
+            Box(Modifier.weight(1f)) { content() }
+        }
     }
 }
 
@@ -1332,6 +1344,11 @@ internal fun DayCaption(date: Long) {
 internal fun Bubble(
     message: Message,
     incomingColor: Color,
+    /**
+     * Кто написал — вслух, перед текстом (27.12.2026): имя или «Входящее SMS»; у своих — «Вы».
+     * Своё и чужое отличались только цветом и стороной, и с TalkBack было не понять, чьё это.
+     */
+    author: String,
     /** Время под пузырём: у идущих подряд — только под последним (2.1.3). */
     showTime: Boolean,
     /** Б15: продолжает сообщение выше (та же сторона, подряд); нижний край группы — `!showTime`. */
@@ -1345,6 +1362,8 @@ internal fun Bubble(
     onLongPress: (Message) -> Unit,
     /** Режим выбора (2.2.0): касание отмечает; null — обычное касание. */
     onClick: ((Message) -> Unit)?,
+    /** В режиме выбора — отмечено ли: TalkBack говорит вместе с текстом; null — не выбирают. */
+    checked: Boolean? = null,
     onRetry: (Message) -> Unit,
     onDownload: (Message) -> Unit,
     onOpenImage: (String) -> Unit,
@@ -1359,6 +1378,7 @@ internal fun Bubble(
 ) {
     val context = LocalContext.current
     val mine = message.outgoing
+    val spokenAuthor = if (mine) stringResource(R.string.sms_me) else author
     val failed = message.status == Message.Status.FAILED
     val notDownloaded = message.status == Message.Status.NOT_DOWNLOADED
     // Код ищется только во входящих: в своём сообщении он человеку не нужен
@@ -1452,6 +1472,11 @@ internal fun Bubble(
                         onLongClick = if (textSelectable) null else ({ onLongPress(message) }),
                         onLongClickLabel = if (textSelectable) null else stringResource(R.string.sms_message_actions)
                     )
+                    // Описание не заменяет текст, а читается перед ним: пузырь собирает и содержимое
+                    .semantics {
+                        contentDescription = spokenAuthor
+                        checked?.let { toggleableState = ToggleableState(it) }
+                    }
             ) {
                 Column(
                     Modifier
