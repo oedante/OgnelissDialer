@@ -155,6 +155,10 @@ fun MainDialerScreen(
     val scope = rememberCoroutineScope()
     // Подсказка о свайпах (2.2.2): до чтения настроек считаем показанной — без мелькания
     val swipeHintDone by vm.prefs.swipeHintDone.collectAsStateWithLifecycle(true)
+    // Об удержании (2.11.14) — следующей и не в тот же раз: одна подсказка за запуск
+    val holdHintDone by vm.prefs.holdHintDone.collectAsStateWithLifecycle(true)
+    var swipeHintSeen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (!swipeHintDone) LaunchedEffect(Unit) { swipeHintSeen = true }
     val context = LocalContext.current
 
 
@@ -268,6 +272,8 @@ fun MainDialerScreen(
     var fakeCallAt by fakeCallAtState
     val selectedGroupState = remember { mutableStateOf<CallLogGroup?>(null) }
     var selectedGroup by selectedGroupState
+    // Удержал строку сам — подсказка об удержании не нужна
+    if (selectedGroup != null && !holdHintDone) LaunchedEffect(Unit) { vm.prefs.setHoldHintDone() }
     /*
      * Где нажали запись — туда встаёт карточка записи (1.5.7, меню
      * долгого нажатия карточками, как в Ogneliss Mail).
@@ -1222,6 +1228,20 @@ fun MainDialerScreen(
                                 icon = OgnelissIcons.Swipe,
                                 action = stringResource(R.string.swipe_hint_ok),
                                 onAction = { scope.launch { vm.prefs.setSwipeHintDone() } },
+                                critical = false
+                            )
+                        }
+                    }
+
+                    if (swipeHintDone && !swipeHintSeen && !holdHintDone && state.query.isEmpty() &&
+                        !selection.isActive && list.isNotEmpty() && todayReminders.isEmpty()
+                    ) {
+                        item(key = "hold_hint", contentType = "swipe_hint") {
+                            com.ogneliss.dialer.ui.conversation.Strip(
+                                text = stringResource(R.string.hold_hint_text),
+                                icon = OgnelissIcons.TouchApp,
+                                action = stringResource(R.string.swipe_hint_ok),
+                                onAction = { scope.launch { vm.prefs.setHoldHintDone() } },
                                 critical = false
                             )
                         }

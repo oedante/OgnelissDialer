@@ -141,7 +141,7 @@
     <string name="nav_contacts">Contacts</string>
     <string name="nav_save">Enregistrer</string>
     <string name="nav_settings">Réglages</string>
-    <string name="onboarding_default_text">Sans ce rôle, Android ne confiera pas la gestion des appels à l’application.</string>
+    <string name="onboarding_default_text">Pour passer et recevoir des appels avec Ogneliss, choisissez-la comme application Téléphone.</string>
     <string name="onboarding_default_title">Application Téléphone par défaut</string>
     <string name="perm_audio_title">Audio et oreillette</string>
     <string name="perm_calllog_title">Journal d’appels</string>
@@ -349,10 +349,10 @@
     <string name="sort_relevance">Les plus probables</string>
     <string name="spam_layer_active">Actif</string>
     <string name="spam_layer_inactive">Désactivé</string>
-    <string name="spam_layer_other_app_none">Aucune autre application d’identification n’est installée.</string>
+    <string name="spam_layer_other_app_none">Aucune autre application d’identification. Elle est facultative.</string>
     <string name="spam_layer_other_app_text">%1$s détient le rôle d’identification et filtre les appels avant Ogneliss. Les deux fonctionnent ensemble — vous n’avez pas à choisir.</string>
-    <string name="spam_layer_rules">Vos règles</string>
-    <string name="spam_layer_rules_text">Liste d’exceptions, liste de blocage et étiquettes. %1$d règles actives.</string>
+    <string name="spam_layer_rules">Listes de blocage et d’exceptions</string>
+    <string name="spam_layer_rules_text">Numéros bloqués, masques, étiquettes. Règles : %1$d.</string>
     <string name="spam_layer_system">Liste de blocage Android</string>
     <string name="spam_layer_system_text">Bloqué avant même que le téléphone sonne. Partagé avec le système.</string>
     <string name="spam_overview_summary">Voir quelles couches filtrent vos appels</string>
@@ -467,7 +467,7 @@
     <string name="sms_mute_thread">Sans notifications</string>
     <string name="sms_unmute_thread">Réactiver les notifications</string>
     <string name="sms_muted_a11y">Notifications désactivées</string>
-    <string name="subscriber_export">Exporter l’historique des appels</string>
+    <string name="subscriber_export">Partager l’historique des appels</string>
     <string name="subscriber_export_progress">Préparation…</string>
     <string name="settings_pinned">Épinglés en haut</string>
     <string name="settings_pinned_text">Quels numéros restent au-dessus de la liste des appels</string>
@@ -516,7 +516,6 @@
     <string name="external_lookup_open_system">Ouvrir les réglages du système</string>
     <string name="gesture_handle_hint">Balayez la barre latéralement pour changer d’écran, vers le haut pour le clavier</string>
     <string name="filter_no_matches">Aucun appel ne correspond à ces filtres</string>
-    <string name="action_unblock_short">Débloquer</string>
     <string name="subscriber_qr">Partager par QR code</string>
     <string name="qr_content_description">QR code avec les coordonnées du contact</string>
     <string name="my_number_title">Mon numéro de téléphone</string>
@@ -750,7 +749,7 @@
     <string name="faq_q_undo">J’ai supprimé une entrée du journal par erreur. Peut-on la récupérer ?</string>
     <string name="faq_a_undo">Oui, si vous réagissez tout de suite. Après la suppression, « Supprimé de la liste des appels » s’affiche en bas pendant quelques secondes avec le bouton « Annuler » — appuyez dessus tant que le message est visible. Ensuite, les entrées sont aussi supprimées du journal système du téléphone et ne peuvent plus être restaurées. Effacer tout le journal depuis le menu est définitif : c’est pourquoi l’application demande d’abord confirmation.</string>
     <string name="faq_q_spam">Comment bloquer le spam et les numéros indésirables ?</string>
-    <string name="faq_a_spam">Appui long sur une entrée → « Bloquer » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
+    <string name="faq_a_spam">Appui long sur une entrée → « Bloquer le numéro » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
     <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
     <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. On peut aussi raccrocher en glissant : Réglages → Paramètres avancés → Appels → Raccrocher en glissant.</string>
     <string name="faq_q_sim">Comment choisir la carte SIM pour un appel ?</string>
@@ -1139,9 +1138,10 @@
     <string name="journal_folder_incoming">Entrants</string>
     <string name="journal_folder_outgoing">Sortants</string>
     <string name="settings_incoming_banner_text_shell">Sur ce téléphone, le système peut bloquer la bannière. En l’activant, autorisez les notifications pop-up (bannières) de l’appli dans les réglages de notifications. Si la bannière n’apparaît pas, désactivez : l’appel s’ouvrira en plein écran</string>
-    <string name="swipe_hint_text">Glissez une ligne à droite — « %1$s », à gauche — « %2$s ». Tirez jusqu’au bout et relâchez</string>
-    <string name="swipe_hint_right">Glissez une ligne à droite — « %1$s ». Tirez jusqu’au bout et relâchez</string>
-    <string name="swipe_hint_left">Glissez une ligne à gauche — « %1$s ». Tirez jusqu’au bout et relâchez</string>
+    <string name="swipe_hint_text">Glissez une ligne jusqu’au bout : à droite — « %1$s », à gauche — « %2$s »</string>
+    <string name="swipe_hint_right">Glissez une ligne à droite jusqu’au bout — « %1$s »</string>
+    <string name="swipe_hint_left">Glissez une ligne à gauche jusqu’au bout — « %1$s »</string>
+    <string name="hold_hint_text">Maintenez une ligne : choix de la SIM, rappel, blocage</string>
     <string name="role_banner_text">Ogneliss n’est pas l’application Téléphone par défaut : une autre application gère les appels</string>
     <string name="a11y_open_conversation">Ouvrir la conversation</string>
     <string name="swipe_hint_ok">Compris</string>
@@ -1365,7 +1365,7 @@
     <string name="incall_route_wired">Écouteurs</string>
     <string name="incall_route_choose">Choisir la sortie audio</string>
     <string name="menu_add_own_number">Ajouter votre numéro</string>
-    <string name="sms_not_sent">Non envoyé</string>
+    <string name="sms_not_sent_line">Non envoyé : %1$s</string>
     <string name="contacts_books">Carnets d’adresses</string>
     <string name="settings_call_bubble">Bouton d’appel par-dessus les apps</string>
     <string name="settings_call_bubble_text">Bouton avec minuteur par-dessus les autres apps pendant un appel</string>

@@ -131,7 +131,7 @@
     <string name="nav_contacts">Контакты</string>
     <string name="nav_save">Сохранить</string>
     <string name="nav_settings">Настройки</string>
-    <string name="onboarding_default_text">Без этой роли Android не передаст приложению управление вызовами.</string>
+    <string name="onboarding_default_text">Чтобы звонить и принимать вызовы в Ogneliss, назначьте его приложением для звонков.</string>
     <string name="onboarding_default_title">Телефон по умолчанию</string>
     <string name="perm_audio_title">Аудио и гарнитура</string>
     <string name="perm_calllog_title">Журнал вызовов</string>
@@ -339,10 +339,10 @@
     <string name="sort_relevance">Наиболее вероятные</string>
     <string name="spam_layer_active">Работает</string>
     <string name="spam_layer_inactive">Выключено</string>
-    <string name="spam_layer_other_app_none">Сторонние определители не установлены.</string>
+    <string name="spam_layer_other_app_none">Стороннего определителя нет. Он необязателен.</string>
     <string name="spam_layer_other_app_text">%1$s держит роль определителя и фильтрует вызовы раньше Ogneliss. Они работают вместе — выбирать не нужно.</string>
-    <string name="spam_layer_rules">Ваши правила</string>
-    <string name="spam_layer_rules_text">Белый и чёрный списки, метки. Активных правил: %1$d.</string>
+    <string name="spam_layer_rules">Чёрный и белый списки</string>
+    <string name="spam_layer_rules_text">Заблокированные номера, маски, метки. Правил: %1$d.</string>
     <string name="spam_layer_system">Список блокировки Android</string>
     <string name="spam_layer_system_text">Блокирует до того, как телефон зазвонит. Общий с системой.</string>
     <string name="spam_overview_summary">Посмотреть, какие слои фильтруют ваши вызовы</string>
@@ -464,7 +464,7 @@
     <string name="sms_mute_thread">Без уведомлений</string>
     <string name="sms_unmute_thread">Включить уведомления</string>
     <string name="sms_muted_a11y">Без уведомлений</string>
-    <string name="subscriber_export">Выгрузить историю вызовов</string>
+    <string name="subscriber_export">Поделиться историей вызовов</string>
     <string name="subscriber_export_progress">Готовим…</string>
     <string name="settings_pinned">Закреплённые вверху</string>
     <string name="settings_pinned_text">Какие номера держатся над журналом вызовов</string>
@@ -513,7 +513,6 @@
     <string name="external_lookup_open_system">Открыть системные настройки</string>
     <string name="gesture_handle_hint">Свайп по панели вбок — переход, вверх — клавиатура</string>
     <string name="filter_no_matches">Под эти условия ничего не подходит</string>
-    <string name="action_unblock_short">Разблок.</string>
     <string name="subscriber_qr">Поделиться QR-кодом</string>
     <string name="qr_content_description">QR-код с данными контакта</string>
     <string name="my_number_title">Мой номер телефона</string>
@@ -760,7 +759,7 @@
     <string name="faq_q_undo">Запись из журнала удалена по ошибке. Можно вернуть?</string>
     <string name="faq_a_undo">Да, если сразу. После удаления внизу на несколько секунд появляется «Удалено из журнала» с кнопкой «Отменить» — нажмите её, пока сообщение на экране. Потом записи удаляются и из системного журнала телефона, и вернуть их уже нельзя. Очистку всего журнала из меню отменить нельзя — поэтому перед ней приложение переспрашивает.</string>
     <string name="faq_q_spam">Как заблокировать спам и нежелательные номера?</string>
-    <string name="faq_a_spam">Долгое нажатие на запись → «Блок»: номер попадёт в чёрный список и больше не дозвонится. Там же, в «Ещё», — метка «Спам»: такие номера тоже не дозваниваются, а метка видна в журнале и на экране вызова. Маски номеров, скрытые и незнакомые номера, белый список исключений — в разделе %1$s. Блокировка незнакомых номеров не пропустит и курьеров, поликлиники, школы — сначала добавьте их в белый список. С двумя SIM правила можно сделать своими для каждой: «Правила — для карты» → «Свои для каждой SIM», затем «Правила для SIM 2» — например, на личной блокировать незнакомых, на рабочей только спам. У каждого правила белого и чёрного списка — своя SIM (обе, только SIM 1 или только SIM 2) и время: всегда или по времени суток, например с 7:00 до 18:00, — коснитесь правила, чтобы поменять.</string>
+    <string name="faq_a_spam">Долгое нажатие на запись → «Заблокировать номер»: номер попадёт в чёрный список и больше не дозвонится. Там же, в «Ещё», — метка «Спам»: такие номера тоже не дозваниваются, а метка видна в журнале и на экране вызова. Маски номеров, скрытые и незнакомые номера, белый список исключений — в разделе %1$s. Блокировка незнакомых номеров не пропустит и курьеров, поликлиники, школы — сначала добавьте их в белый список. С двумя SIM правила можно сделать своими для каждой: «Правила — для карты» → «Свои для каждой SIM», затем «Правила для SIM 2» — например, на личной блокировать незнакомых, на рабочей только спам. У каждого правила белого и чёрного списка — своя SIM (обе, только SIM 1 или только SIM 2) и время: всегда или по времени суток, например с 7:00 до 18:00, — коснитесь правила, чтобы поменять.</string>
     <string name="faq_q_slide">Как отвечать на вызов сдвигом — или вернуть кнопки?</string>
     <string name="faq_a_slide">%1$s. «Касанием» — две обычные кнопки. «Сдвигом» — кнопку нужно сдвинуть: вправо — ответить, влево — отклонить; так вызов не принять и не сбросить случайно, доставая телефон из кармана. С TalkBack вызов всегда принимается кнопками. Завершать разговор тоже можно сдвигом: «Настройки → Расширенные настройки → Вызовы → Отбой сдвигом».</string>
     <string name="faq_q_sim">Как выбрать SIM-карту для звонка?</string>
@@ -1149,9 +1148,10 @@
     <string name="journal_folder_incoming">Входящие</string>
     <string name="journal_folder_outgoing">Исходящие</string>
     <string name="settings_incoming_banner_text_shell">На этом телефоне плашку может не пропустить прошивка. Включая, разрешите приложению всплывающие уведомления (баннеры) в настройках уведомлений телефона. Плашка не появляется — выключите: входящий будет на весь экран</string>
-    <string name="swipe_hint_text">Проведите по строке вправо — «%1$s», влево — «%2$s». Доведите до конца и отпустите</string>
-    <string name="swipe_hint_right">Проведите по строке вправо — «%1$s». Доведите до конца и отпустите</string>
-    <string name="swipe_hint_left">Проведите по строке влево — «%1$s». Доведите до конца и отпустите</string>
+    <string name="swipe_hint_text">Сдвиньте строку до конца: вправо — «%1$s», влево — «%2$s»</string>
+    <string name="swipe_hint_right">Сдвиньте строку вправо до конца — «%1$s»</string>
+    <string name="swipe_hint_left">Сдвиньте строку влево до конца — «%1$s»</string>
+    <string name="hold_hint_text">Удерживайте строку — выбор SIM, напоминание, блокировка</string>
     <string name="role_banner_text">Ogneliss — не телефон по умолчанию: вызовы и экран вызова у другого приложения</string>
     <string name="a11y_open_conversation">Открыть беседу</string>
     <string name="swipe_hint_ok">Понятно</string>
@@ -1376,7 +1376,7 @@
     <string name="incall_route_wired">Наушники</string>
     <string name="incall_route_choose">Выбрать, куда идёт звук</string>
     <string name="menu_add_own_number">Добавить свой номер</string>
-    <string name="sms_not_sent">Не отправлено</string>
+    <string name="sms_not_sent_line">Не отправлено: %1$s</string>
     <string name="contacts_books">Адресные книги</string>
     <string name="settings_call_bubble">Кнопка вызова поверх приложений</string>
     <string name="settings_call_bubble_text">Кнопка с таймером поверх других приложений во время разговора</string>

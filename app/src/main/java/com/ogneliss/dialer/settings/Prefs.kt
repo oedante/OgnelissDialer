@@ -352,6 +352,14 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
 
     suspend fun setSwipeHintDone() = edit("swipe_hint_done", true) { it[PrefsKeys.SWIPE_HINT_DONE] = true }
 
+    /**
+     * Подсказка об удержании строки журнала показана (2.11.14) — следующая после подсказки
+     * о свайпах и не в тот же раз. Уходит по «Понятно» и после первого долгого нажатия.
+     */
+    val holdHintDone: Flow<Boolean> = data.map { it[PrefsKeys.HOLD_HINT_DONE] ?: false }
+
+    suspend fun setHoldHintDone() = edit("hold_hint_done", true) { it[PrefsKeys.HOLD_HINT_DONE] = true }
+
     /** Размер шрифта (2.2.1): множитель поверх системного, 0,8…1,6. */
     val fontScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.FONT_SCALE] ?: FontScale.DEFAULT) }
     val smsTextScale: Flow<Float> = data.map { FontScale.clamp(it[PrefsKeys.SMS_TEXT_SCALE] ?: FontScale.DEFAULT) }

@@ -294,7 +294,7 @@ fun RecordActionCards(
     val unblock = exactRule != null || maskRule != null
     val block = CardAction(
         OgnelissIcons.Block,
-        stringResource(if (unblock) R.string.action_unblock_short else R.string.action_block_short),
+        stringResource(if (unblock) R.string.action_unblock else R.string.action_block),
         onClick = {
             haptics()
             when {

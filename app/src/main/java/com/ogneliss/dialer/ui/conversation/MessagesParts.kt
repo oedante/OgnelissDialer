@@ -199,7 +199,8 @@ internal fun Strip(
             Row(contentModifier.then(padding), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(STRIP_ICON))
                 Spacer(Modifier.width(Space.m))
-                Box(Modifier.weight(1f)) { message() }
+                // Три строки текста не упираются в края плашки (2.11.14)
+                Box(Modifier.weight(1f).padding(vertical = Space.s)) { message() }
                 buttons()
             }
         }

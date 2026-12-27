@@ -1156,6 +1156,9 @@ internal fun ThreadRow(
     }
     val line = when {
         emptyLine != null -> emptyLine
+        // Не ушло — словами, а не только значком справа (2.11.14)
+        thread.last.outgoing && thread.last.status == com.ogneliss.dialer.sms.Message.Status.FAILED ->
+            stringResource(R.string.sms_not_sent_line, body)
         thread.last.outgoing -> stringResource(R.string.sms_you, body)
         sender != null -> stringResource(R.string.sms_group_from, sender, body)
         else -> body
@@ -1301,7 +1304,8 @@ internal fun ThreadRow(
                     Spacer(Modifier.width(Space.s))
                     Icon(
                         OgnelissIcons.Warning,
-                        contentDescription = stringResource(R.string.sms_not_sent),
+                        // Сказано текстом строки
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(FAILED_ICON)
                     )

@@ -161,7 +161,7 @@
     <string name="nav_contacts">Contacts</string>
     <string name="nav_save">Save</string>
     <string name="nav_settings">Settings</string>
-    <string name="onboarding_default_text">Without this role Android will not hand call control to the app.</string>
+    <string name="onboarding_default_text">To make and take calls with Ogneliss, set it as your phone app.</string>
     <string name="onboarding_default_title">Default phone app</string>
     <string name="perm_audio_title">Audio and headset</string>
     <string name="perm_calllog_title">Call log</string>
@@ -369,10 +369,10 @@
     <string name="sort_relevance">Most likely</string>
     <string name="spam_layer_active">Active</string>
     <string name="spam_layer_inactive">Off</string>
-    <string name="spam_layer_other_app_none">No other caller ID app is installed.</string>
+    <string name="spam_layer_other_app_none">No other caller ID app installed. It is optional.</string>
     <string name="spam_layer_other_app_text">%1$s holds the caller ID role and filters calls before Ogneliss does. Both work together — you do not have to choose.</string>
-    <string name="spam_layer_rules">Your rules</string>
-    <string name="spam_layer_rules_text">Allow list, block list and tags. %1$d rules active.</string>
+    <string name="spam_layer_rules">Block and allow lists</string>
+    <string name="spam_layer_rules_text">Blocked numbers, masks and tags. Rules: %1$d.</string>
     <string name="spam_layer_system">Android block list</string>
     <string name="spam_layer_system_text">Blocked before the phone rings at all. Shared with the system.</string>
     <string name="spam_overview_summary">See which layers are filtering your calls</string>
@@ -498,7 +498,7 @@
     <string name="sms_mute_thread">Mute</string>
     <string name="sms_unmute_thread">Unmute</string>
     <string name="sms_muted_a11y">Muted</string>
-    <string name="subscriber_export">Export call history</string>
+    <string name="subscriber_export">Share call history</string>
     <string name="subscriber_export_progress">Preparing…</string>
     <string name="settings_pinned">Pinned at the top</string>
     <string name="settings_pinned_text">Which numbers stay above the call list</string>
@@ -547,7 +547,6 @@
     <string name="external_lookup_open_system">Open system settings</string>
     <string name="gesture_handle_hint">Swipe the bar sideways to switch, up for the keypad</string>
     <string name="filter_no_matches">No calls match these filters</string>
-    <string name="action_unblock_short">Unblock</string>
     <string name="subscriber_qr">Share via QR code</string>
     <string name="qr_content_description">QR code with contact details</string>
     <string name="my_number_title">My phone number</string>
@@ -781,7 +780,7 @@
     <string name="faq_q_undo">I deleted a call log entry by mistake. Can I get it back?</string>
     <string name="faq_a_undo">Yes, if you act right away. After deleting, “Removed from the call list” with an “Undo” button appears at the bottom for a few seconds — tap it while the message is shown. After that the entries are removed from the phone’s system call log too and cannot be restored. Clearing the whole call log from the menu cannot be undone, which is why the app asks first.</string>
     <string name="faq_q_spam">How do I block spam and unwanted numbers?</string>
-    <string name="faq_a_spam">Long-press an entry → “Block”: the number goes to the block list and can no longer get through. In the same place, under “More”, there is the “Spam” tag: such numbers can’t get through either, and the tag is shown in the call log and on the call screen. Number masks, hidden and unknown numbers and an allow list of exceptions are in %1$s. Blocking numbers not in contacts also stops couriers, clinics and schools: add them to the allow list first. With two SIMs, the rules can be your own for each: “Rules apply to” → “Own rules for each SIM”, then “Rules for SIM 2” — e.g. block unknown numbers on a personal SIM and only spam on a work one. Each white- or black-list rule has its own SIM (both, only SIM 1 or only SIM 2) and time: always or by time of day, e.g. from 7:00 to 18:00 — tap the rule to change it.</string>
+    <string name="faq_a_spam">Long-press an entry → “Block number”: the number goes to the block list and can no longer get through. In the same place, under “More”, there is the “Spam” tag: such numbers can’t get through either, and the tag is shown in the call log and on the call screen. Number masks, hidden and unknown numbers and an allow list of exceptions are in %1$s. Blocking numbers not in contacts also stops couriers, clinics and schools: add them to the allow list first. With two SIMs, the rules can be your own for each: “Rules apply to” → “Own rules for each SIM”, then “Rules for SIM 2” — e.g. block unknown numbers on a personal SIM and only spam on a work one. Each white- or black-list rule has its own SIM (both, only SIM 1 or only SIM 2) and time: always or by time of day, e.g. from 7:00 to 18:00 — tap the rule to change it.</string>
     <string name="faq_q_slide">How do I answer calls by sliding — or get the buttons back?</string>
     <string name="faq_a_slide">%1$s. “Tap” gives two ordinary buttons. With “Slide” you move the button: right to answer, left to decline — so a call is not answered or rejected by accident while you take the phone out of your pocket. With TalkBack, calls are always answered with buttons. A call can also be ended with a slide: Settings → Advanced settings → Calls → Slide to end a call.</string>
     <string name="faq_q_sim">How do I choose the SIM card for a call?</string>
@@ -1170,9 +1169,10 @@
     <string name="journal_folder_incoming">Incoming</string>
     <string name="journal_folder_outgoing">Outgoing</string>
     <string name="settings_incoming_banner_text_shell">On this phone the system may block the banner. If you turn it on, allow pop-up notifications (banners) for the app in the phone’s notification settings. If the banner doesn’t appear, turn this off: incoming calls will open full screen</string>
-    <string name="swipe_hint_text">Swipe a row right — “%1$s”, left — “%2$s”. Drag it all the way and release</string>
-    <string name="swipe_hint_right">Swipe a row right — “%1$s”. Drag it all the way and release</string>
-    <string name="swipe_hint_left">Swipe a row left — “%1$s”. Drag it all the way and release</string>
+    <string name="swipe_hint_text">Swipe a row all the way: right — “%1$s”, left — “%2$s”</string>
+    <string name="swipe_hint_right">Swipe a row all the way right — “%1$s”</string>
+    <string name="swipe_hint_left">Swipe a row all the way left — “%1$s”</string>
+    <string name="hold_hint_text">Press and hold a row for SIM choice, a reminder or blocking</string>
     <string name="role_banner_text">Ogneliss is not your phone app: calls and the call screen go to another app</string>
     <string name="a11y_open_conversation">Open the conversation</string>
     <string name="swipe_hint_ok">Got it</string>
@@ -1395,7 +1395,7 @@
     <string name="incall_route_wired">Headphones</string>
     <string name="incall_route_choose">Choose audio output</string>
     <string name="menu_add_own_number">Add your number</string>
-    <string name="sms_not_sent">Not sent</string>
+    <string name="sms_not_sent_line">Not sent: %1$s</string>
     <string name="contacts_books">Address books</string>
     <string name="settings_call_bubble">Call button over apps</string>
     <string name="settings_call_bubble_text">A button with the timer over other apps during a call</string>
