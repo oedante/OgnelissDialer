@@ -131,6 +131,7 @@
     <string name="keywords_accessibility">accessibilité grand texte vision malvoyant personnes âgées petit texte taille du texte</string>
     <string name="keywords_language">langue locale traduction français anglais</string>
     <string name="keywords_spam">spam fraude arnaque bloquer indésirable</string>
+    <string name="keywords_font">police caractères personnalisée installer fichier ttf otf roboto</string>
     <string name="keywords_theme">sombre nuit noir couleur amoled accent police coins arrondi densité compacte mode sombre mode nuit</string>
     <string name="log_clear_all">Effacer l’historique des appels</string>
     <string name="log_share_subject">Journal Ogneliss Dialer</string>
@@ -234,7 +235,7 @@
     <string name="settings_section_about">À propos</string>
     <string name="settings_section_about_summary">Confidentialité, conditions, version</string>
     <string name="settings_section_appearance">Apparence</string>
-    <string name="settings_section_appearance_summary">Thème, couleurs, taille du texte, échelle, langue</string>
+    <string name="settings_section_appearance_summary">Thème, couleurs, police, échelle, langue</string>
     <string name="settings_section_maintenance">Données</string>
     <string name="settings_section_maintenance_summary">Sauvegardes, export, diagnostic</string>
     <string name="settings_section_calls">Appels</string>
@@ -246,7 +247,7 @@
     <string name="settings_section_system">Réglages Android</string>
     <string name="settings_section_system_summary">Son, notifications, batterie, applis par défaut</string>
     <string name="settings_section_gestures">Barre et gestes</string>
-    <string name="settings_section_gestures_summary">Barre, démarrage, balayages, raccourcis, vibration</string>
+    <string name="settings_section_gestures_summary">Barre, démarrage, rotation, balayages, vibration</string>
     <string name="settings_section_spam">Protection contre le spam</string>
     <string name="settings_section_spam_summary">Liste de blocage, exceptions, étiquettes</string>
     <string name="settings_show_photo">Afficher les photos des contacts</string>
@@ -301,7 +302,7 @@
     <string name="list_density_compact_hint">Plus de lignes à l’écran, photos plus petites</string>
     <string name="list_density_comfortable_hint">Plus d’espace entre les lignes, photos plus grandes</string>
     <string name="settings_ui_font">Police</string>
-    <string name="settings_ui_font_text">Police de l’interface : celle du téléphone ou la même sur tous les téléphones</string>
+    <string name="settings_ui_font_text">Police du système, du téléphone ou votre propre fichier</string>
     <string name="ui_font_system">Système</string>
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>

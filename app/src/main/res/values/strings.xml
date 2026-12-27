@@ -151,6 +151,7 @@
     <string name="keywords_accessibility">accessibility large text vision elderly small text text size</string>
     <string name="keywords_language">locale translation russian english</string>
     <string name="keywords_spam">spam fraud scam block unwanted</string>
+    <string name="keywords_font">font typeface own font custom font install file ttf otf roboto serif</string>
     <string name="keywords_theme">dark night black colour color amoled accent font roboto corners rounding density compact dark mode night mode</string>
     <string name="log_clear_all">Clear call history</string>
     <string name="log_share_subject">Ogneliss Dialer log</string>
@@ -254,7 +255,7 @@
     <string name="settings_section_about">About</string>
     <string name="settings_section_about_summary">Privacy, terms, version</string>
     <string name="settings_section_appearance">Appearance</string>
-    <string name="settings_section_appearance_summary">Theme, colors, font size, scale, language</string>
+    <string name="settings_section_appearance_summary">Theme, colors, font, scale, language</string>
     <string name="settings_section_maintenance">Data</string>
     <string name="settings_section_maintenance_summary">Backups, export, diagnostics</string>
     <string name="settings_section_calls">Calls</string>
@@ -266,7 +267,7 @@
     <string name="settings_section_system">Android settings</string>
     <string name="settings_section_system_summary">Sound, notifications, battery, default apps</string>
     <string name="settings_section_gestures">Bar and gestures</string>
-    <string name="settings_section_gestures_summary">Bottom bar, startup, swipes, shortcuts, vibration</string>
+    <string name="settings_section_gestures_summary">Bottom bar, startup, rotation, swipes, vibration</string>
     <string name="settings_section_spam">Spam protection</string>
     <string name="settings_section_spam_summary">Block list, allow list, tags</string>
     <string name="settings_show_photo">Show contact photos</string>
@@ -321,7 +322,7 @@
     <string name="list_density_compact_hint">More rows on screen, smaller photos</string>
     <string name="list_density_comfortable_hint">More space between rows, larger photos</string>
     <string name="settings_ui_font">Font</string>
-    <string name="settings_ui_font_text">Interface font: the phone’s own or the same on every phone</string>
+    <string name="settings_ui_font_text">Interface font: the system one, any font on the phone or your own file</string>
     <string name="ui_font_system">System</string>
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>

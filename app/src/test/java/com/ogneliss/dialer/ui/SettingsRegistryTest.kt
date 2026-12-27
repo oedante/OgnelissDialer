@@ -185,7 +185,9 @@ class SettingsRegistryTest {
             "sms_default_app", "sms_notifications_off", "sms_text_scale", "block_list", "sim_rules",
             "backup_export", "backup_import", "permissions", "battery",
             // 2.10.3: имена с метра (форум, ismailoff1984) — рядом с «Размером шрифта»
-            "list_name_scale"
+            "list_name_scale",
+            // 2.12.0: шрифт телефона и свой файл; в «Расширенных» его не находили
+            "ui_font", "lock_portrait"
         )
         main.forEach { id ->
             assertTrue("'$id' должен быть в основном разделе", SettingsRegistry.byId(id)?.advanced == false)

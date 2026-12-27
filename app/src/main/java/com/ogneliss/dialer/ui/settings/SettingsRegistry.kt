@@ -324,6 +324,17 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_accessibility
         ),
         /*
+         * 1.9.0, как в почте; 2.11.13 — и шрифты телефона, и свой файл (DeviceFonts).
+         * 2.12.0: в основном «Оформлении» (был в «Расширенных»): владелец 27.12.2026 спросил,
+         * «делали ли мы поддержку системных и собственных шрифтов» — пункта не видно и ему.
+         */
+        SettingEntry(
+            "ui_font", SettingsCategory.APPEARANCE,
+            R.string.settings_ui_font, R.string.settings_ui_font_text,
+            SettingKind.Choice("ui_font"),
+            keywordsRes = R.string.keywords_font
+        ),
+        /*
          * 2.10.3, форум, ismailoff1984: «нужен отдельный размер шрифта для имён… одна
          * крутилка меняет всё»; имена должны читаться с метра, в машине. Только имена
          * в списках — подписи под ними, меню и кнопки остаются по «Размеру шрифта».
@@ -343,29 +354,10 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_accessibility
         ),
         /*
-         * 2.9.16, форум 4PDA (lir44): «отключение автоповорота экрана» — только
-         * в этом приложении, не во всей системе. В основном «Оформлении», а не
-         * в «Расширенных»: там его не нашли бы (урок «Цветов системы», 2.9.1).
-         * Разбор — util/OrientationLock.kt.
-         */
-        SettingEntry(
-            "lock_portrait", SettingsCategory.APPEARANCE,
-            R.string.settings_lock_portrait, R.string.settings_lock_portrait_text,
-            SettingKind.Switch(SwitchSetting.LOCK_PORTRAIT),
-            keywordsRes = R.string.keywords_rotation
-        ),
-        /*
-         * 1.9.0: шрифт, скругление и плотность — как «Оформление» Ogneliss
+         * 1.9.0: скругление и плотность — как «Оформление» Ogneliss
          * Mail (свой акцент — в окне «Цветовой темы», ColorThemeDialog:
          * в разделе не больше 14 пунктов, а тема и акцент — одно решение).
          */
-        SettingEntry(
-            "ui_font", SettingsCategory.APPEARANCE,
-            R.string.settings_ui_font, R.string.settings_ui_font_text,
-            SettingKind.Choice("ui_font"),
-            keywordsRes = R.string.keywords_theme,
-            advanced = true
-        ),
         SettingEntry(
             "corner_size", SettingsCategory.APPEARANCE,
             R.string.settings_corner_size, R.string.settings_corner_size_text,
@@ -448,6 +440,19 @@ object SettingsRegistry {
                     )
                 )
             ),
+            groupRes = R.string.settings_group_panel_start
+        ),
+        /*
+         * 2.9.16, форум: «отключение автоповорота экрана» — только в этом приложении, не во
+         * всей системе. Не в «Расширенных»: там его не нашли бы (урок «Цветов системы», 2.9.1).
+         * 2.12.0: здесь, а не в «Оформлении»: это поведение экрана, а место там занял «Шрифт».
+         * Разбор — util/OrientationLock.kt.
+         */
+        SettingEntry(
+            "lock_portrait", SettingsCategory.GESTURES,
+            R.string.settings_lock_portrait, R.string.settings_lock_portrait_text,
+            SettingKind.Switch(SwitchSetting.LOCK_PORTRAIT),
+            keywordsRes = R.string.keywords_rotation,
             groupRes = R.string.settings_group_panel_start
         ),
         SettingEntry(
