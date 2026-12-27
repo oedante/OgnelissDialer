@@ -339,8 +339,9 @@ fun MainDialerScreen(
      * при уходе на другой экран запись всё равно теряется.
      */
     // Пришли из другого раздела — с начала, из карточки — где были (SectionScroll.kt)
-    val sectionEntry = rememberSectionEntry(vm::startLogVisit)
-    val listState = rememberSectionListState(sectionEntry, vm.logScrollIndex, vm.logScrollOffset)
+    val sectionEntry = rememberSectionEntry()
+    val startIndex = remember(sectionEntry) { vm.startLogVisit(sectionEntry) }
+    val listState = rememberSectionListState(sectionEntry, startIndex, vm.logScrollOffset)
 
     /*
      * Сохранение при уходе.

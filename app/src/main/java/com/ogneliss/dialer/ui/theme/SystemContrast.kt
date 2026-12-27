@@ -54,9 +54,9 @@ internal fun rememberHighContrast(themeMode: ThemeMode, dynamicColor: Boolean): 
 private fun rememberSystemHighContrast(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
     val context = LocalContext.current
-    var high by remember(context) { mutableStateOf(SystemContrast.systemHigh(context)) }
+    var high by remember { mutableStateOf(SystemContrast.systemHigh(context)) }
     // Поменяли в настройках Android при открытом приложении — цвета меняются сразу
-    DisposableEffect(context) {
+    DisposableEffect(Unit) {
         val manager = context.getSystemService(UiModeManager::class.java)
         val listener = UiModeManager.ContrastChangeListener { high = SystemContrast.isHigh(it) }
         manager?.addContrastChangeListener(context.mainExecutor, listener)

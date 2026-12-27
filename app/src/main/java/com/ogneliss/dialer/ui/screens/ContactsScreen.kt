@@ -266,8 +266,9 @@ fun ContactsScreen(
      * и снова листает с «А».
      */
     // Пришли из другого раздела — с начала, из карточки — где были (SectionScroll.kt)
-    val sectionEntry = rememberSectionEntry(vm::startContactsVisit)
-    val listState = rememberSectionListState(sectionEntry, vm.contactsScrollIndex, vm.contactsScrollOffset)
+    val sectionEntry = rememberSectionEntry()
+    val startIndex = remember(sectionEntry) { vm.startContactsVisit(sectionEntry) }
+    val listState = rememberSectionListState(sectionEntry, startIndex, vm.contactsScrollOffset)
 
     DisposableEffect(Unit) {
         onDispose {
