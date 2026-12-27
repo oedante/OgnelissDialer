@@ -56,6 +56,8 @@ data class SettingsState(
     /** Размер имён и фото в списках (2.10.3), множители 0,8…1,6 — ListNameScale. */
     val listNameScale: Float = 1f,
     val listPhotoScale: Float = 1f,
+    /** Размер портретов избранных (27.12.2026), 0,8…2,4 — FavouritePhotoScale. */
+    val favouritePhotoScale: Float = 1f,
     /** Цветовая тема, как в Ogneliss Mail (1.8.4). */
     val themePreset: com.ogneliss.dialer.settings.ThemePreset = com.ogneliss.dialer.settings.ThemePreset.CLASSIC,
     // 1.9.0: оформление как в Ogneliss Mail

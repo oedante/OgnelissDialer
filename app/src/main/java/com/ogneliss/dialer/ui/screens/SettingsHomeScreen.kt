@@ -323,6 +323,7 @@ internal val HOME_GROUPS: List<Pair<Int?, List<SettingsCategory>>> = listOf(
      */
     R.string.settings_home_group_main to listOf(
         SettingsCategory.APPEARANCE,
+        SettingsCategory.ACCESSIBILITY,
         SettingsCategory.GESTURES,
         SettingsCategory.SIM
     ),

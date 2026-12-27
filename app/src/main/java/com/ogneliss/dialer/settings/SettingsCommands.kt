@@ -98,6 +98,14 @@ class SettingsCommands @Inject constructor(
         if (setting == SwitchSetting.SECTION_ICONS) {
             com.ogneliss.dialer.widget.SectionIcons.apply(appContext, value)
         }
+        // Режим для слабого зрения — не одно значение, а набор (VisionMode)
+        if (setting == SwitchSetting.VISION_MODE) {
+            val phone = appContext.resources.configuration
+            prefs.setVisionMode(value, systemFont = phone.fontScale, systemDark = 
+                phone.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+                    android.content.res.Configuration.UI_MODE_NIGHT_YES)
+            return
+        }
         prefs.set(setting, value)
         when (setting) {
             // 2.8.6: выключили — висящие уведомления о входящих снимаются сразу
@@ -251,6 +259,9 @@ class SettingsCommands @Inject constructor(
     /** Размер имён и фото в списках (2.10.3): 0,8…1,6 — ListNameScale. */
     suspend fun setListNameScale(value: Float) = prefs.setListNameScale(value)
     suspend fun setListPhotoScale(value: Float) = prefs.setListPhotoScale(value)
+
+    /** Размер портретов избранных (27.12.2026): 0,8…2,4, без шагов — FavouritePhotoScale. */
+    suspend fun setFavouritePhotoScale(value: Float) = prefs.setFavouritePhotoScale(value)
 
     /**
      * Выбранное сейчас значение настройки с выбором — то, что сравнивает шторка.

@@ -73,6 +73,8 @@ data class Appearance(
     val nameScale: Float = 1f,
     /** Размер фото в списках (2.10.3; форум, oleg_p): множитель [avatarSize]. */
     val photoScale: Float = 1f,
+    /** Размер портретов избранных над контактами (27.12.2026) — FavouritePhotoScale. */
+    val favouriteScale: Float = 1f,
     /**
      * Имена в две строки (2.10.5, 4PDA: крупный шрифт — «половина имени не видно»):
      * имя в журнале и контактах переносится на вторую строку. Выключено — одна

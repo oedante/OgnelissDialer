@@ -80,6 +80,11 @@ def registry():
     # Комментарии — вон: перед id пункта бывает разбор в /* … */
     src = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
     src = re.sub(r'//[^\n]*', '', src)
+    # Ключ ползунка — константой: «…settings.ListNameScale.KEY» → "list_name_scale"
+    values = (SRC / 'settings/AppearanceValues.kt').read_text(encoding='utf-8')
+    keys = dict(re.findall(r'^object (\w+) \{\s*const val KEY = "(\w+)"', values, re.M))
+    src = re.sub(r'com\.ogneliss\.dialer\.settings\.(\w+)\.KEY\b',
+                 lambda m: f'"{keys[m.group(1)]}"' if m.group(1) in keys else m.group(0), src)
     cats = dict(re.findall(r'^\s{4}([A-Z_]+)\(\s*"settings/[a-z_]+",\s*R\.string\.(\w+)', src, re.M))
     entries = {}
     for m in re.finditer(r'SettingEntry\((.*?)\n\s{8}\)', src, re.S):

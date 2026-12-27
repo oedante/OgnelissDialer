@@ -54,6 +54,9 @@ enum class SwitchSetting(
      */
     val mirror: ((Context, Boolean) -> Unit)? = null
 ) {
+    // ── Специальные возможности ─────────────────────────────────────────────
+    /** Режим для слабого зрения: сам переключатель; что он меняет — VisionMode. */
+    VISION_MODE("vision_mode", { false }),
     // ── Оформление ──────────────────────────────────────────────────────────
     DYNAMIC_COLOR("dynamic_color", { false }),
     LARGE_BUTTONS("large_buttons", { false }),

@@ -305,24 +305,20 @@ fun SettingsCategoryScreen(
                     }
 
                     // Размер шрифта (2.2.1) — ползунком на месте, как в настройках почты
-                    is SettingKind.Slider -> if (kind.key == com.ogneliss.dialer.settings.DialpadHeight.KEY) FontScaleRow(
-                        // 2.9.36: высота клавиатуры — без шагов (форум, oleg_p: «лучше бесступенчато»)
-                        icon = rowIcon,
-                        title = title,
-                        value = sliderValue(kind.key, state),
-                        changed = isChanged(entry),
-                        range = com.ogneliss.dialer.settings.DialpadHeight.MIN..com.ogneliss.dialer.settings.DialpadHeight.MAX,
-                        steps = 0,
-                        clamp = com.ogneliss.dialer.settings.DialpadHeight::clamp,
-                        onChange = { vm.setSlider(kind.key, it) }
-                    ) else FontScaleRow(
-                        icon = rowIcon,
-                        title = title,
-                        value = sliderValue(kind.key, state),
-                        changed = isChanged(entry),
-                        enabled = enabled,
-                        onChange = { vm.setSlider(kind.key, it) }
-                    )
+                    is SettingKind.Slider -> {
+                        val free = freeSlider(kind.key)
+                        FontScaleRow(
+                            icon = rowIcon,
+                            title = title,
+                            value = sliderValue(kind.key, state),
+                            changed = isChanged(entry),
+                            range = free?.range ?: (com.ogneliss.dialer.settings.FontScale.MIN..com.ogneliss.dialer.settings.FontScale.MAX),
+                            steps = if (free != null) 0 else com.ogneliss.dialer.settings.FontScale.STEPS,
+                            clamp = free?.clamp ?: com.ogneliss.dialer.settings.FontScale::clamp,
+                            enabled = enabled,
+                            onChange = { vm.setSlider(kind.key, it) }
+                        )
+                    }
 
                     // Масштаб (2.2.1) — вариантами в ряд на месте, как в настройках почты
                     is SettingKind.Choice -> if (kind.key == "ui_scale") UiScaleRow(
@@ -729,11 +725,24 @@ private fun UiScaleRow(
     }
 }
 
+/** Ползунок без шагов: свои пределы вместо общих 0,8…1,6. */
+@androidx.compose.runtime.Immutable
+private class FreeSlider(val range: ClosedFloatingPointRange<Float>, val clamp: (Float) -> Float)
+
+/** Без шагов (форум: «лучше бесступенчато»): высота клавиатуры (2.9.36), фото избранных; null — с шагом 0,1. */
+private fun freeSlider(key: String): FreeSlider? = when (key) {
+    com.ogneliss.dialer.settings.DialpadHeight.KEY -> com.ogneliss.dialer.settings.DialpadHeight.run { FreeSlider(MIN..MAX, ::clamp) }
+    com.ogneliss.dialer.settings.FavouritePhotoScale.KEY ->
+        com.ogneliss.dialer.settings.FavouritePhotoScale.run { FreeSlider(MIN..MAX, ::clamp) }
+    else -> null
+}
+
 /** Значение ползунка по ключу (2.8.5): размер шрифта, текста SMS, высота клавиатуры, имён и фото в списках. */
 private fun sliderValue(key: String, state: com.ogneliss.dialer.ui.SettingsState): Float = when (key) {
     "sms_text_scale" -> state.smsTextScale
     com.ogneliss.dialer.settings.DialpadHeight.KEY -> state.dialpadHeight
     com.ogneliss.dialer.settings.ListNameScale.KEY -> state.listNameScale
     com.ogneliss.dialer.settings.ListPhotoScale.KEY -> state.listPhotoScale
+    com.ogneliss.dialer.settings.FavouritePhotoScale.KEY -> state.favouritePhotoScale
     else -> state.fontScale
 }

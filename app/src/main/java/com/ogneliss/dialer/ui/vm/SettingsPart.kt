@@ -106,6 +106,8 @@ class SettingsPart @Inject constructor(
             viewModelScope.launch { settingsCommands.setListNameScale(value) }
         com.ogneliss.dialer.settings.ListPhotoScale.KEY ->
             viewModelScope.launch { settingsCommands.setListPhotoScale(value) }
+        com.ogneliss.dialer.settings.FavouritePhotoScale.KEY ->
+            viewModelScope.launch { settingsCommands.setFavouritePhotoScale(value) }
         else -> setFontScale(value)
     }
 
@@ -207,6 +209,7 @@ class SettingsPart @Inject constructor(
             "sim" -> links.simCards(app)
             "dnd" -> links.doNotDisturb(app)
             "sound" -> links.sound(app)
+            "accessibility" -> links.accessibility(app)
             "notifications" -> links.appNotifications(app)
             "default_apps" -> links.defaultApps(app)
             "blocked_numbers" -> openSystemBlockList()

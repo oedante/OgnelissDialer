@@ -105,7 +105,9 @@ class SwitchSettingTest {
             "vibrate_on_cancel" to true, "call_log_blocked" to true,
             "slide_to_hangup" to false, "block_other_regions" to false,
             // 2.11.13: латиница на клавишах — как было
-            "dialpad_latin" to true
+            "dialpad_latin" to true,
+            // 27.12.2026: режим для слабого зрения — включает человек
+            "vision_mode" to false
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);
