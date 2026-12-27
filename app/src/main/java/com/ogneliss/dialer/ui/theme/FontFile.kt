@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.runtime.Immutable
 import java.io.File
 import java.io.RandomAccessFile
 
@@ -13,7 +14,10 @@ import java.io.RandomAccessFile
  *
  * Читаются только заголовки (таблицы name, OS/2 и fvar формата OpenType), сам шрифт — нет.
  * Непонятный файл — null: тогда, как раньше, по имени.
+ *
+ * @Immutable: все поля — val, но IntRange компилятор Compose сам неизменяемым не считает.
  */
+@Immutable
 internal data class FontFile(
     val family: String?,
     /** Насыщенность 1…1000; null — в файле её нет или она бессмысленна. */
