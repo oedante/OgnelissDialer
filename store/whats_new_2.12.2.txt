@@ -1,0 +1,216 @@
+<ru-RU>
+• Новый раздел «Специальные возможности»: режим для слабого зрения одним переключателем — крупнее текст, имена, кнопки и фото, выше контраст.
+• Фото в «Избранных» крупнее, размер — ползунком.
+• Своя картинка на экране вызова: имя вверху и не закрывает лицо.
+• Журнал, SMS и контакты открываются с начала списка; после переписки и карточки место сохраняется.
+• TalkBack говорит, кто написал сообщение.
+• Кнопки карточки стоят ровно и при крупном шрифте.
+</ru-RU>
+<ar>
+• قسم جديد «إمكانية الوصول»: وضع ضعف البصر بمفتاح واحد — نص وأسماء وأزرار وصور أكبر وتباين أعلى.
+• صور المفضلة أكبر، والحجم بشريط تمرير.
+• صورتك الخاصة على شاشة المكالمة: الاسم في الأعلى ولا يغطي الوجه.
+• السجل والرسائل وجهات الاتصال تُفتح من بداية القائمة، ويُحفظ موضعك بعد المحادثة أو البطاقة.
+• يذكر TalkBack من كتب الرسالة.
+• أزرار البطاقة مستوية حتى مع الخط الكبير.
+</ar>
+<cs-CZ>
+• Nová sekce Přístupnost: režim pro slabý zrak jedním přepínačem – větší text, jména, tlačítka a fotky, vyšší kontrast.
+• Větší fotky oblíbených, velikost posuvníkem.
+• Vlastní obrázek na obrazovce hovoru: jméno je nahoře a nezakrývá obličej.
+• Historie, SMS a kontakty se otevírají od začátku seznamu; po konverzaci nebo kartě místo zůstává.
+• TalkBack řekne, kdo zprávu napsal.
+• Tlačítka na kartě jsou v rovině i s velkým písmem.
+</cs-CZ>
+<da-DK>
+• Nyt afsnit “Tilgængelighed”: tilstand for nedsat syn med én kontakt – større tekst, navne, knapper og fotos, højere kontrast.
+• Større fotos af favoritter, størrelsen vælges med en skyder.
+• Dit eget billede på opkaldsskærmen: navnet står øverst og dækker ikke ansigtet.
+• Opkaldsliste, SMS og kontakter åbner fra toppen; efter en samtale eller et kort bevares pladsen.
+• TalkBack siger, hvem der skrev beskeden.
+• Kortets knapper står lige, også med stor skrift.
+</da-DK>
+<de-DE>
+• Neuer Bereich „Bedienungshilfen“: Modus für Sehschwäche mit einem Schalter – größere Schrift, Namen, Tasten und Fotos, mehr Kontrast.
+• Größere Favoritenfotos, Größe per Schieberegler.
+• Eigenes Bild im Anrufbildschirm: Der Name steht oben und verdeckt kein Gesicht.
+• Anrufliste, SMS und Kontakte öffnen am Listenanfang; nach Unterhaltung oder Karte bleibt die Stelle.
+• TalkBack sagt, wer die Nachricht schrieb.
+• Tasten der Karte bleiben auch bei großer Schrift auf einer Linie.
+</de-DE>
+<en-US>
+• New Accessibility section: low vision mode with one switch — larger text, names, buttons and photos, higher contrast.
+• Larger favourite photos, with a size slider.
+• Your own picture on the call screen: the name is at the top and no longer covers the face.
+• Call log, SMS and contacts open at the top of the list; your place is kept after a conversation or card.
+• TalkBack says who wrote each message.
+• Card buttons stay aligned with a large font.
+</en-US>
+<es-ES>
+• Nueva sección «Accesibilidad»: modo de baja visión con un interruptor: texto, nombres, botones y fotos más grandes y más contraste.
+• Fotos de favoritos más grandes, con control de tamaño.
+• Tu propia imagen en la pantalla de llamada: el nombre va arriba y no tapa la cara.
+• Registro, SMS y contactos se abren al inicio de la lista; al volver de una conversación o ficha se conserva el lugar.
+• TalkBack dice quién escribió el mensaje.
+• Botones de la ficha alineados con letra grande.
+</es-ES>
+<fi-FI>
+• Uusi osio ”Esteettömyys”: heikkonäköisten tila yhdellä kytkimellä – suurempi teksti, nimet, painikkeet ja kuvat, parempi kontrasti.
+• Suuremmat suosikkien kuvat, koko liukusäätimellä.
+• Oma kuva puhelunäytöllä: nimi on ylhäällä eikä peitä kasvoja.
+• Puheluloki, SMS ja yhteystiedot avautuvat luettelon alusta; keskustelun tai kortin jälkeen paikka säilyy.
+• TalkBack kertoo, kuka viestin kirjoitti.
+• Kortin painikkeet ovat suorassa myös suurella fontilla.
+</fi-FI>
+<fr-FR>
+• Nouvelle section « Accessibilité » : mode basse vision en un seul bouton – texte, noms, boutons et photos plus grands, contraste plus élevé.
+• Photos des favoris plus grandes, taille réglable.
+• Votre image sur l’écran d’appel : le nom est en haut et ne cache plus le visage.
+• Journal, SMS et contacts s’ouvrent en haut de la liste ; votre place est gardée après une conversation ou une fiche.
+• TalkBack dit qui a écrit le message.
+• Boutons de la fiche alignés, même en grande police.
+</fr-FR>
+<hi-IN>
+• नया “सुलभता” भाग: एक स्विच से कम दृष्टि मोड — बड़ा टेक्स्ट, नाम, बटन और फ़ोटो, ज़्यादा कंट्रास्ट।
+• पसंदीदा की फ़ोटो बड़ी, आकार स्लाइडर से।
+• कॉल स्क्रीन पर आपकी तस्वीर: नाम ऊपर है और चेहरा नहीं ढकता।
+• कॉल लॉग, SMS और संपर्क सूची की शुरुआत से खुलते हैं; बातचीत या कार्ड के बाद जगह बनी रहती है।
+• TalkBack बताता है कि संदेश किसने लिखा।
+• बड़े फ़ॉन्ट में भी कार्ड के बटन एक सीध में।
+</hi-IN>
+<hu-HU>
+• Új „Kisegítő lehetőségek” rész: gyengénlátó mód egy kapcsolóval – nagyobb szöveg, nevek, gombok és fotók, erősebb kontraszt.
+• Nagyobb kedvenc-fotók, a méret csúszkával állítható.
+• Saját kép a hívásképernyőn: a név felül van, nem takarja az arcot.
+• A napló, az SMS és a névjegyek a lista elejéről nyílnak; beszélgetés vagy kártya után a hely megmarad.
+• A TalkBack megmondja, ki írta az üzenetet.
+• A kártya gombjai nagy betűvel is egy vonalban vannak.
+</hu-HU>
+<id>
+• Bagian baru “Aksesibilitas”: mode penglihatan lemah dengan satu tombol — teks, nama, tombol, dan foto lebih besar, kontras lebih tinggi.
+• Foto favorit lebih besar, ukurannya diatur dengan penggeser.
+• Gambar Anda di layar panggilan: nama di atas dan tidak menutupi wajah.
+• Log, SMS, dan kontak dibuka dari awal daftar; posisi tetap setelah percakapan atau kartu.
+• TalkBack menyebut siapa penulis pesan.
+• Tombol kartu tetap sejajar dengan font besar.
+</id>
+<it-IT>
+• Nuova sezione «Accessibilità»: modalità ipovisione con un interruttore: testo, nomi, pulsanti e foto più grandi, contrasto più alto.
+• Foto dei preferiti più grandi, con cursore per la dimensione.
+• La tua immagine nella schermata di chiamata: il nome è in alto e non copre il viso.
+• Registro, SMS e contatti si aprono dall’inizio; dopo una conversazione o una scheda il punto resta.
+• TalkBack dice chi ha scritto il messaggio.
+• Pulsanti della scheda allineati anche con caratteri grandi.
+</it-IT>
+<iw-IL>
+• מדור חדש "נגישות": מצב לקויי ראייה במתג אחד — טקסט, שמות, כפתורים ותמונות גדולים יותר וניגודיות גבוהה.
+• תמונות המועדפים גדולות יותר, והגודל נקבע במחוון.
+• תמונה משלך במסך השיחה: השם למעלה ולא מסתיר את הפנים.
+• היומן, ה-SMS ואנשי הקשר נפתחים מראש הרשימה; אחרי שיחה או כרטיס המקום נשמר.
+• TalkBack אומר מי כתב את ההודעה.
+• כפתורי הכרטיס מיושרים גם בגופן גדול.
+</iw-IL>
+<ja-JP>
+• 新しい「ユーザー補助」：スイッチ1つで弱視モード。文字・名前・ボタン・写真を大きく、コントラストを高く。
+• お気に入りの写真を大きく。サイズはスライダーで調整。
+• 通話画面に自分の画像を使うとき、名前は上に表示され、顔を隠しません。
+• 通話履歴・SMS・連絡先は一覧の先頭から開きます。会話やカードから戻ると元の位置のままです。
+• TalkBackがメッセージの送信者を読み上げます。
+• 大きな文字でもカードのボタンが揃います。
+</ja-JP>
+<ko-KR>
+• 새 ‘접근성’ 항목: 스위치 하나로 저시력 모드 — 글자, 이름, 버튼, 사진은 더 크게, 대비는 더 높게.
+• 즐겨찾기 사진이 더 커지고 슬라이더로 크기 조절.
+• 통화 화면에 내 그림을 쓰면 이름이 위에 표시되어 얼굴을 가리지 않습니다.
+• 통화 기록, SMS, 연락처는 목록 맨 위부터 열리고, 대화나 카드에서 돌아오면 위치가 유지됩니다.
+• TalkBack이 메시지를 쓴 사람을 알려 줍니다.
+• 큰 글꼴에서도 카드 버튼이 가지런합니다.
+</ko-KR>
+<nl-NL>
+• Nieuw onderdeel ‘Toegankelijkheid’: modus voor slechtzienden met één schakelaar – grotere tekst, namen, knoppen en foto’s, hoger contrast.
+• Grotere foto’s van favorieten, grootte met schuifregelaar.
+• Eigen afbeelding op het belscherm: de naam staat bovenaan en bedekt het gezicht niet.
+• Gesprekslijst, sms en contacten openen bovenaan; na een gesprek of kaart blijft uw plek behouden.
+• TalkBack zegt wie het bericht schreef.
+• Knoppen op de kaart blijven recht bij grote letters.
+</nl-NL>
+<no-NO>
+• Ny del «Tilgjengelighet»: modus for nedsatt syn med én bryter – større tekst, navn, knapper og bilder, høyere kontrast.
+• Større bilder av favoritter, størrelsen velges med en glidebryter.
+• Eget bilde på anropsskjermen: navnet står øverst og dekker ikke ansiktet.
+• Anropslogg, SMS og kontakter åpnes fra toppen; etter en samtale eller et kort beholdes plassen.
+• TalkBack sier hvem som skrev meldingen.
+• Knappene på kortet står rett også med stor skrift.
+</no-NO>
+<pl-PL>
+• Nowa sekcja „Ułatwienia dostępu”: tryb dla słabowidzących jednym przełącznikiem – większy tekst, nazwy, przyciski i zdjęcia, wyższy kontrast.
+• Większe zdjęcia ulubionych, rozmiar suwakiem.
+• Własny obraz na ekranie połączenia: nazwa jest u góry i nie zasłania twarzy.
+• Rejestr, SMS i kontakty otwierają się od początku listy; po rozmowie lub karcie miejsce zostaje.
+• TalkBack mówi, kto napisał wiadomość.
+• Przyciski karty są równo także przy dużej czcionce.
+</pl-PL>
+<pt-BR>
+• Nova seção “Acessibilidade”: modo de baixa visão com um botão: texto, nomes, botões e fotos maiores e mais contraste.
+• Fotos dos favoritos maiores, com controle de tamanho.
+• Sua imagem na tela de chamada: o nome fica no alto e não cobre o rosto.
+• Registro, SMS e contatos abrem no início da lista; ao voltar de uma conversa ou ficha, o lugar é mantido.
+• O TalkBack diz quem escreveu a mensagem.
+• Botões da ficha alinhados mesmo com letra grande.
+</pt-BR>
+<ro>
+• Secțiune nouă „Accesibilitate”: mod pentru vedere slabă cu un singur comutator – text, nume, butoane și poze mai mari, contrast mai ridicat.
+• Poze mai mari la favorite, cu glisor pentru dimensiune.
+• Imaginea ta pe ecranul de apel: numele este sus și nu acoperă fața.
+• Jurnalul, SMS-urile și contactele se deschid de la început; după o conversație sau o fișă, locul se păstrează.
+• TalkBack spune cine a scris mesajul.
+• Butoanele fișei rămân aliniate și cu font mare.
+</ro>
+<sk>
+• Nová sekcia Prístupnosť: režim pre slabý zrak jedným prepínačom – väčší text, mená, tlačidlá a fotky, vyšší kontrast.
+• Väčšie fotky obľúbených, veľkosť posúvačom.
+• Vlastný obrázok na obrazovke hovoru: meno je hore a nezakrýva tvár.
+• História, SMS a kontakty sa otvárajú od začiatku zoznamu; po konverzácii alebo karte miesto zostáva.
+• TalkBack povie, kto správu napísal.
+• Tlačidlá na karte sú v rovine aj s veľkým písmom.
+</sk>
+<sv-SE>
+• Nytt avsnitt ”Tillgänglighet”: läge för nedsatt syn med en knapp – större text, namn, knappar och foton, högre kontrast.
+• Större foton av favoriter, storleken väljs med ett reglage.
+• Egen bild på samtalsskärmen: namnet står överst och täcker inte ansiktet.
+• Samtalslistan, SMS och kontakter öppnas från början; efter en konversation eller ett kort behålls platsen.
+• TalkBack säger vem som skrev meddelandet.
+• Kortets knappar står rakt även med stor text.
+</sv-SE>
+<th>
+• หมวดใหม่ “การช่วยเหลือพิเศษ”: โหมดสายตาเลือนรางด้วยสวิตช์เดียว ข้อความ ชื่อ ปุ่ม และรูปใหญ่ขึ้น คอนทราสต์สูงขึ้น
+• รูปรายการโปรดใหญ่ขึ้น ปรับขนาดด้วยแถบเลื่อน
+• ใช้รูปของคุณบนหน้าจอสาย: ชื่ออยู่ด้านบน ไม่บังใบหน้า
+• บันทึกการโทร SMS และรายชื่อเปิดจากต้นรายการ เมื่อกลับจากแชทหรือการ์ดจะอยู่ตำแหน่งเดิม
+• TalkBack บอกว่าใครเขียนข้อความ
+• ปุ่มบนการ์ดเรียงตรงกันแม้ใช้ตัวอักษรใหญ่
+</th>
+<tr-TR>
+• Yeni “Erişilebilirlik” bölümü: tek anahtarla az gören modu – daha büyük metin, adlar, düğmeler ve fotoğraflar, daha yüksek kontrast.
+• Sık kullanılanların fotoğrafları daha büyük, boyutu kaydırıcıyla ayarlanır.
+• Arama ekranında kendi resminiz: ad üstte durur, yüzü kapatmaz.
+• Arama kaydı, SMS ve kişiler listenin başından açılır; sohbet veya karttan dönünce yeriniz korunur.
+• TalkBack mesajı kimin yazdığını söyler.
+• Kart düğmeleri büyük yazıda da hizalı.
+</tr-TR>
+<vi>
+• Mục mới “Hỗ trợ tiếp cận”: chế độ cho người thị lực kém chỉ với một công tắc — chữ, tên, nút và ảnh lớn hơn, tương phản cao hơn.
+• Ảnh mục yêu thích lớn hơn, chỉnh cỡ bằng thanh trượt.
+• Ảnh riêng trên màn hình gọi: tên nằm phía trên, không che khuôn mặt.
+• Nhật ký, SMS và danh bạ mở từ đầu danh sách; quay lại từ hội thoại hay thẻ vẫn giữ vị trí.
+• TalkBack đọc ai đã viết tin nhắn.
+• Các nút trên thẻ thẳng hàng cả khi chữ lớn.
+</vi>
+<zh-CN>
+• 新增“无障碍”部分：一键开启低视力模式，文字、姓名、按钮和照片更大，对比度更高。
+• 收藏联系人的照片更大，可用滑块调整大小。
+• 通话界面使用自己的图片时，姓名显示在顶部，不再遮挡面部。
+• 通话记录、短信和联系人从列表开头打开；从对话或名片返回时保留原位置。
+• TalkBack 会读出消息是谁写的。
+• 使用大字体时，名片按钮也保持对齐。
+</zh-CN>
