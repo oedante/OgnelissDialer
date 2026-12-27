@@ -194,7 +194,8 @@ internal fun PanelSearchButton(label: String, onClick: () -> Unit, modifier: Mod
             Text(
                 label,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.outline,
+                // Как подсказка самого поля: outline на оттенке поля бледнее 4,5 : 1
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

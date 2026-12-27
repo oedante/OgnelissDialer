@@ -1795,7 +1795,8 @@ private fun ComposeBar(
             onCall = onCall,
             onCallWithSim = onCallWithSim,
             callFill = callFill,
-            infoIcon = OgnelissIcons.Info,
+            // Человек, а не «i» (автор, 27.12.2026): за кнопкой — его карточка; в группе — «Участники»
+            infoIcon = OgnelissIcons.Person,
             infoLabelRes = R.string.subscriber_details,
             onInfo = onInfo,
             onMore = onMore,

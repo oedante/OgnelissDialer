@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -82,7 +83,7 @@ import com.ogneliss.dialer.ui.theme.Space
  * • Подложка полупрозрачная. На Android 12+ под ней размытая лента —
  *   «матовое стекло» ([PanelBackdrop]); раньше размытия у системы нет, и
  *   подложка плотнее, чтобы буквы под ней не спорили с кнопками.
- * • Поле поиска на острове — тоже полупрозрачное ([islandFieldColor]).
+ * • Поле на острове — тоже полупрозрачное, но заметное: оттенок ([islandFieldColor]).
  * • Высококонтрастная тема — плотная подложка: там граница важнее вида.
  *
  * Полоса под системной навигацией (NavBarStrip.kt) с островом — цвета
@@ -134,13 +135,22 @@ internal fun PanelIsland(
 }
 
 /**
- * Цвет поля на острове: поиск, «Кому». Клавиша (PanelColors.key) с прозрачностью —
- * сквозь поле видно стекло острова. Высокий контраст — плотная клавиша.
+ * Цвет поля на острове: поиск, «Кому», «Сообщение» — оттенок поверх стекла острова.
+ *
+ * 27.12.2026, автор: «поле ввода почти не отличается от панели». Было: клавиша
+ * (PanelColors.key) с прозрачностью 0,7 — в светлой теме белое на почти белом стекле,
+ * 1,04 : 1. Стало: немного цвета текста поверх острова. Поле темнее его в светлой теме
+ * и светлее в тёмной — при любой цветовой теме, цветах обоев и ленте под стеклом.
+ * Подсказка в таком поле — onSurfaceVariant: outline на нём бледнее 4,5 : 1.
+ * Высокий контраст — плотная клавиша, как была.
  */
 @Composable
 @ReadOnlyComposable
-internal fun islandFieldColor(): Color =
-    if (OgnelissTheme.surfaces.outlined) PanelColors.key() else PanelColors.key().copy(alpha = FIELD_ALPHA)
+internal fun islandFieldColor(): Color {
+    if (OgnelissTheme.surfaces.outlined) return PanelColors.key()
+    val scheme = MaterialTheme.colorScheme
+    return scheme.onSurface.copy(alpha = if (scheme.surface.luminance() > 0.5f) FIELD_TINT_LIGHT else FIELD_TINT_DARK)
+}
 
 /**
  * ЛЕНТА ПОД ОСТРОВОМ — ДЛЯ РАЗМЫТИЯ (Android 12+).
@@ -277,8 +287,9 @@ private const val GLASS_ALPHA = 0.72f
 /** Без размытия (Android 11 и ниже) — плотнее: чёткий текст под кнопками мешал бы. */
 private const val HAZE_ALPHA = 0.94f
 
-/** Поле поиска на острове. */
-private const val FIELD_ALPHA = 0.7f
+/** Оттенок поля на острове ([islandFieldColor]): около 1,2 : 1 к острову в светлой теме, 1,4 : 1 в тёмной. */
+private const val FIELD_TINT_LIGHT = 0.08f
+private const val FIELD_TINT_DARK = 0.12f
 
 /** Размытие ленты под островом. */
 private val GLASS_BLUR = 24.dp
