@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.role
 import com.ogneliss.dialer.ui.theme.Dimens
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.FlowRow
 import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -725,7 +724,7 @@ private fun LastCallInfo(
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun LastCallLine(row: CallLogRowState, timeOnly: Boolean) {
-    FlowRow(
+    androidx.compose.foundation.layout.FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Space.s),
         itemVerticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = Space.xxs)
