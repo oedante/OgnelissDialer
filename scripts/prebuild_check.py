@@ -1414,6 +1414,15 @@ if os.path.exists(faq_path):
                         encoding='utf-8').read()
     registry_nc = re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', registry_src, flags=re.S))
     registry_ids = set(re.findall(r'SettingEntry\(\s*"(\w+)"', registry_nc))
+    # Ползунки заводятся ключом из константы: SettingEntry(…ListNameScale.KEY, …) —
+    # берём значение KEY из объекта с этим именем (AppearanceValues.kt, 27.12.2026)
+    values_src = open(os.path.join(SRC, 'com/ogneliss/dialer/settings/AppearanceValues.kt'),
+                      encoding='utf-8').read()
+    key_of = dict(re.findall(r'^object (\w+)[^{]*\{(?:(?!^\}).)*?const val KEY = "(\w+)"',
+                             values_src, re.S | re.M))
+    for obj in re.findall(r'SettingEntry\(\s*(?:\w+\.)*(\w+)\.KEY\b', registry_nc):
+        if obj in key_of:
+            registry_ids.add(key_of[obj])
     locales = {d: open(os.path.join(RES, d, 'strings.xml'), encoding='utf-8').read()
                for d in ('values', 'values-ru', 'values-de', 'values-fr')
                if os.path.exists(os.path.join(RES, d, 'strings.xml'))}
