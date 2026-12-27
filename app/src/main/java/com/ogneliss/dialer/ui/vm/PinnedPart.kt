@@ -4,6 +4,8 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.settings.Prefs
+import com.ogneliss.dialer.widget.PinnedWidget
+import android.app.Application
 import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
@@ -32,8 +34,10 @@ interface PinnedActions {
 @Stable
 @ViewModelScoped
 class PinnedPart @Inject constructor(
+    private val app: Application,
     private val prefs: Prefs,
     private val pinned: PinnedController,
+    private val contactsRepo: ContactsRepository,
     ctx: VmContext
 ) : VmPart(ctx), PinnedActions {
     // ── Закреплённые абоненты ──────────────────────────────────────────────
@@ -126,8 +130,12 @@ class PinnedPart @Inject constructor(
                 _state.map { it.contacts }.distinctUntilChanged()
             ) { pins, contacts -> pins to contacts }
                 .collect { (pins, contacts) ->
-                    pinned.migrateIfNeeded(pins, contacts)?.let { (before, after) ->
-                        Logger.i(TAG, "Закреплённые обновлены по книге: $before → $after")
+                    val changed = pinned.migrateIfNeeded(pins, contacts, contactsRepo::currentLookupKey)
+                    if (changed != null) {
+                        Logger.i(TAG, "Закреплённые обновлены по книге: ${changed.first} → ${changed.second}")
+                    } else if (pins.isNotEmpty()) {
+                        // Записи те же, но имя или фото контакта могли смениться — виджет показывает их
+                        PinnedWidget.update(app)
                     }
                 }
         }

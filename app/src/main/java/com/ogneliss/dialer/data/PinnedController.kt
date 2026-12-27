@@ -1,10 +1,7 @@
 package com.ogneliss.dialer.data
 
-import android.content.Context
 import com.ogneliss.dialer.settings.Prefs
 import com.ogneliss.dialer.util.PhoneFormatter
-import com.ogneliss.dialer.widget.PinnedWidget
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,9 +18,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class PinnedController @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val prefs: Prefs,
-    private val contactsRepo: ContactsRepository
+    private val prefs: Prefs
 ) {
 
     /** Закрепить номер или его контакт. false — предел или пустой номер. */
@@ -57,18 +52,16 @@ class PinnedController @Inject constructor(
      *
      * Ключ, которого в книге больше нет, сначала спрашивается у самой книги:
      * Android узнаёт контакт и по прежнему ключу. Не узнал — по номеру.
+     * @param currentKey нынешний ключ по прежнему (ContactsRepository.currentLookupKey)
      * @return сколько записей было и стало, или null — ничего не менялось
      */
-    suspend fun migrateIfNeeded(pins: List<String>, contacts: List<Contact>): Pair<Int, Int>? {
-        val renewed = staleKeys(pins, contacts).mapNotNull { old ->
-            contactsRepo.currentLookupKey(old)?.let { old to it }
-        }.toMap()
-        val migrated = migrate(pins, contacts, renewed)
-        if (migrated == null) {
-            // Записи те же, но имя или фото контакта могли смениться — виджет показывает их
-            if (pins.isNotEmpty()) PinnedWidget.update(context)
-            return null
-        }
+    suspend fun migrateIfNeeded(
+        pins: List<String>,
+        contacts: List<Contact>,
+        currentKey: suspend (String) -> String?
+    ): Pair<Int, Int>? {
+        val renewed = staleKeys(pins, contacts).mapNotNull { old -> currentKey(old)?.let { old to it } }.toMap()
+        val migrated = migrate(pins, contacts, renewed) ?: return null
         prefs.setPinnedNumbers(migrated)
         return pins.size to migrated.size
     }
