@@ -356,13 +356,16 @@ internal fun CallNumberText(text: String) {
 /**
  * Цвет текста над своим снимком (2.7.6): белый или почти чёрный — что
  * контрастнее снимку под именем с подложкой цвета страницы
- * (CallBackgroundLayer.darkTextOver). null — снимка нет.
+ * (CallBackgroundLayer.darkTextOver). null — снимка нет. [nameOnTop] — имя
+ * вверху (callNameOnTop): яркость берётся у верхней полосы.
  */
 @Composable
-internal fun customCallTextColor(bg: CustomCallBackground?): Color? {
+internal fun customCallTextColor(bg: CustomCallBackground?, nameOnTop: Boolean): Color? {
     bg ?: return null
     val page = MaterialTheme.colorScheme.surface.luminance().toDouble()
-    return if (CallBackgroundLayer.darkTextOver(bg.luminance, page)) FlowUi.callTextDark else Color.White
+    val dark = if (nameOnTop) CallBackgroundLayer.darkTextOver(bg.bands.top, page, CallBackgroundLayer.TOP_BAND_SCRIM)
+    else CallBackgroundLayer.darkTextOver(bg.bands.middle, page)
+    return if (dark) FlowUi.callTextDark else Color.White
 }
 
 /**
@@ -374,7 +377,7 @@ internal fun customCallTextColor(bg: CustomCallBackground?): Color? {
 internal fun customCallControlsColor(bg: CustomCallBackground?): Color? {
     bg ?: return null
     val page = MaterialTheme.colorScheme.surface.luminance().toDouble()
-    return if (CallBackgroundLayer.darkTextOver(bg.controlsLuminance, page, CallBackgroundLayer.CONTROLS_BAND_SCRIM)) {
+    return if (CallBackgroundLayer.darkTextOver(bg.bands.controls, page, CallBackgroundLayer.CONTROLS_BAND_SCRIM)) {
         FlowUi.callTextDark
     } else Color.White
 }
@@ -528,17 +531,13 @@ internal suspend fun loadCustomCallBackground(
     context: android.content.Context,
     kind: CallBackgrounds.Kind
 ): CustomCallBackground? = CallBackgrounds.load(context, kind)?.let { bitmap ->
-    val (top, bottom) = CallBackgrounds.textBandLuminance(bitmap)
-    CustomCallBackground(bitmap.asImageBitmap(), top, bottom)
+    CustomCallBackground(bitmap.asImageBitmap(), CallBackgrounds.textBandLuminance(bitmap))
 }
 
-/** Свой снимок и яркость его полосы под именем и номером (2.7.6). */
+/** Свой снимок и яркость его полос — под именем и под кнопками (2.7.6). */
 internal class CustomCallBackground(
     val image: androidx.compose.ui.graphics.ImageBitmap,
-    /** Яркость полосы имени и номера. */
-    val luminance: Double,
-    /** Яркость полосы кнопок разговора (2.8.1). */
-    val controlsLuminance: Double = luminance
+    val bands: CallBackgrounds.Bands
 )
 
 /**
@@ -569,6 +568,22 @@ internal fun BoxScope.NavBarUnderPanel() {
  * экран) — смещения нет, и всё как раньше.
  */
 internal const val CALL_IDENTITY_BIAS = 0.4f
+
+/**
+ * ИМЯ ВВЕРХУ, А НЕ ПОСЕРЕДИНЕ (27.12.2026, снимки пользователя: на своей
+ * картинке без фото контакта имя, номер и «Входящий вызов» лежали на лице).
+ * Сдвиг 1.7.0 — для портрета в круге или квадрате: без него середина пуста.
+ * Когда портрета нет, а под именем картинка — своя ([customPicture]) или фото
+ * контакта на весь экран ([photoFullScreen]), — середина и есть её главное,
+ * а вверху подложка гуще. Под фото по ширине имя стоит само ([photoTop]);
+ * на живом и ровном фоне — по-прежнему ближе к середине.
+ */
+internal fun callNameOnTop(photoFullScreen: Boolean, customPicture: Boolean, portrait: Boolean, photoTop: Boolean): Boolean =
+    photoFullScreen || (customPicture && !portrait && !photoTop)
+
+/** Где по высоте стоит блок «портрет и имя»: 0 — вверху, под фото по ширине — сразу под ним. */
+internal fun callIdentityBias(photoTop: Boolean, nameOnTop: Boolean): Float =
+    if (photoTop || nameOnTop) 0f else CALL_IDENTITY_BIAS
 
 /**
  * ПОРТРЕТ И ПОДПИСИ ПОД НИМ — РАЗМЕР ПОРТРЕТА ПО МЕСТУ (1.5.6).

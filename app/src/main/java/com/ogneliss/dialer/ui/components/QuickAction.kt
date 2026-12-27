@@ -67,9 +67,9 @@ fun RowScope.QuickAction(
     onLongClickLabel: String? = null,
     /**
      * Главное действие ряда (1.8.0) — «Позвонить» в карточке: круг 64 dp
-     * вместо 48, значок крупнее, подпись темнее. Ряду с таким действием
-     * нужно выравнивание по низу: подписи стоят на одной линии, а крупный
-     * круг приподнимается над соседями.
+     * вместо 48, значок крупнее, подпись темнее. Низ у всех кругов ряда
+     * общий: подписи начинаются на одной линии, а крупный круг
+     * приподнимается над соседями.
      */
     prominent: Boolean = false,
     /**
@@ -87,6 +87,12 @@ fun RowScope.QuickAction(
 ) {
     val label = stringResource(labelRes)
     val circle = if (prominent) PROMINENT_CIRCLE else FlowUi.actionCircleSize
+    /*
+     * НИЗ КРУГА — ОБЩАЯ ЛИНИЯ РЯДА (27.12.2026, снимок пользователя: «кнопка
+     * съехала»). Ряд стоял по нижнему краю кнопок: при крупном шрифте подписи
+     * соседей занимали две строки, «Ещё» — одну, и её круг опускался на строку.
+     */
+    val circleBottom = with(androidx.compose.ui.platform.LocalDensity.current) { (Space.s + circle).roundToPx() }
 
     /*
      * ══════════════════════════════════════════════════════════════════════
@@ -114,6 +120,7 @@ fun RowScope.QuickAction(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .weight(1f)
+            .alignBy { circleBottom }
             .clip(MaterialTheme.shapes.medium)
             .then(
                 if (!enabled) {

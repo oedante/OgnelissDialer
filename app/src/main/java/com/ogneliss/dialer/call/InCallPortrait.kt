@@ -61,6 +61,8 @@ internal fun ColumnScope.PortraitCaller(
     caller: InCallCaller,
     photoBackground: Boolean,
     customText: Color?,
+    /** Имя — под строкой состояния, а не ближе к середине (callNameOnTop). */
+    nameOnTop: Boolean,
     photoTop: Boolean,
     photoHeight: Dp,
     statusBarTop: Dp,
@@ -151,9 +153,8 @@ internal fun ColumnScope.PortraitCaller(
             modifier = Modifier.fillMaxWidth(),
             maxSize = FlowUi.callPortraitMaxFor(largePortrait),
             widthFraction = FlowUi.callPortraitFractionFor(largePortrait),
-            // Ближе к середине экрана (1.7.0, разбор у CALL_IDENTITY_BIAS);
-            // под фото по ширине — сразу под ним
-            verticalBias = if (photoTop) 0f else CALL_IDENTITY_BIAS
+            // Портрет — ближе к середине, имя на картинке — вверху
+            verticalBias = callIdentityBias(photoTop, nameOnTop)
         ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

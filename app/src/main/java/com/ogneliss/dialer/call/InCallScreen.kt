@@ -253,7 +253,8 @@ internal fun InCallScreen(
     val bgLayer = CallBackgroundLayer.decide(photoBackground, photoTop, customBg != null, ambientBackground)
     val customLayer = bgLayer == CallBackgroundLayer.CUSTOM
     // 2.7.6: текст над своим снимком — белый или тёмный по яркости снимка
-    val customText = if (customLayer) customCallTextColor(customBg) else null
+    val nameOnTop = !landscape && !tabletop0 && callNameOnTop(photoBackground, customLayer, showPortrait, photoTop)
+    val customText = if (customLayer) customCallTextColor(customBg, nameOnTop) else null
     // 2.8.1: подписи под кнопками разговора — по яркости низа снимка
     val customControls = if (customLayer) customCallControlsColor(customBg) else null
     // Живой фон — когда нет фото на весь экран: фото само и есть фон.
@@ -449,7 +450,7 @@ internal fun InCallScreen(
             // --- Верх: кто звонит ---
             PortraitCaller(
                 caller = caller, photoBackground = photoBackground, customText = customText,
-                photoTop = photoTop, photoHeight = photoHeight, statusBarTop = statusBarTop,
+                nameOnTop = nameOnTop, photoTop = photoTop, photoHeight = photoHeight, statusBarTop = statusBarTop,
                 showPortrait = showPortrait, largePortrait = largePortrait, squarePortrait = squarePortrait,
                 trackPortrait = trackPortrait, trackName = trackName, simSlot = simSlot, simName = simName,
                 redialSession = redialSession, redialAttempt = redialAttempt, state = state, call = call,
