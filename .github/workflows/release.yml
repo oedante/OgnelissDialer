@@ -180,14 +180,18 @@ jobs:
           parts = [f'## Ogneliss Dialer {ver}', '']
           if ru:
               parts += ['### Что нового', '', ru, '']
+          # 27.12.2026: ссылки на магазины — кому APK не нужен, тот не читает про ключи
+          play = 'https://play.google.com/store/apps/details?id=com.ogneliss.dialer'
+          rustore = 'https://www.rustore.ru/catalog/app/com.ogneliss.dialer'
           parts += [
               f'Подробно — [RELEASE_NOTES_{ver}.md]({notes_url}).', '',
               '### Как поставить', '',
-              f'Скачайте `OgnelissDialer-{ver}.apk` ниже и откройте на телефоне '
+              f'Из магазина: [Google Play]({play}) · [RuStore]({rustore}).', '',
+              f'Без магазина: скачайте `OgnelissDialer-{ver}.apk` ниже и откройте на телефоне '
               '(Android 8 и новее; понадобится разрешить установку из этого источника).', '',
               'Версия из Google Play и версия отсюда подписаны разными ключами: '
               'одна поверх другой не встанет. Чтобы перейти, сохраните заметки и списки '
-              '(«Настройки → Данные и диагностика → Экспорт заметок и списков»), удалите приложение '
+              '(«Настройки → Данные → Экспорт заметок и списков»), удалите приложение '
               'и поставьте другую версию. Обновления отсюда ставятся поверх друг друга.', '',
               'Отпечаток сертификата подписи (SHA-256):', '', f'`{pretty}`', '',
               'Проверить: `apksigner verify --print-certs OgnelissDialer-' + ver + '.apk`; '
@@ -195,8 +199,12 @@ jobs:
           ]
           if en:
               parts += ['---', '', "### What's new", '', en, '',
+                        '### How to install', '',
+                        f'From a store: [Google Play]({play}) · [RuStore]({rustore}).', '',
+                        f'Without a store: download `OgnelissDialer-{ver}.apk` below and open it on the phone '
+                        '(Android 8 or later; you will need to allow installation from this source).', '',
                         'The Google Play version and this one are signed with different keys: '
-                        'uninstall one before installing the other (first save notes and lists: Settings → Data and diagnostics → Export notes and lists). '
+                        'uninstall one before installing the other (first save notes and lists: Settings → Data → Export notes and lists). '
                         f'Signing certificate SHA-256: `{pretty}`.', '']
           open('release-notes.md', 'w', encoding='utf-8').write('\n'.join(parts))
           PY
