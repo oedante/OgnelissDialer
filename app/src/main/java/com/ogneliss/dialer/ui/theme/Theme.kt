@@ -353,6 +353,14 @@ fun OgnelissDialerTheme(
     }
 
     /*
+     * Высокий контраст — выбранный в «Теме» или в настройках Android 14+ (SystemContrast).
+     * Он главнее цветов из обоев: было наоборот, и с «Цветами системы» тема «Высокий
+     * контраст» выбиралась, но ничего не меняла (27.12.2026).
+     */
+    val highContrast = rememberHighContrast(themeMode, dynamicColor)
+    val fromWallpaper = wallpaperColors(dynamicColor) && !highContrast
+
+    /*
      * ── ПОЧЕМУ ПАЛИТРА ТЕПЕРЬ СТАНДАРТНАЯ ──────────────────────────────────
      * Своя палитра, построенная от оранжевого логотипа, делала приложение
      * узнаваемым, но выбивалась из системы: рядом с приложениями Google
@@ -374,8 +382,7 @@ fun OgnelissDialerTheme(
     // Свой акцент (1.9.0) — там же, где тема: не при высоком контрасте
     // и не при цветах из обоев
     val presetApplies = (themePreset != ThemePreset.CLASSIC || look.accent != null) &&
-        themeMode != ThemeMode.HIGH_CONTRAST &&
-        !(dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        !highContrast && !fromWallpaper
     val midnightBlack = presetApplies && darkTheme && ThemePresets.blackDark(themePreset)
     /*
      * ЧЁРНЫЙ ФОН И ЦВЕТА СИСТЕМЫ (2.9.28, отзыв тестера 30.11.2026: «включены цвета
@@ -384,8 +391,7 @@ fun OgnelissDialerTheme(
      * становился серым фоном системы. Теперь из системы — цвета, а фон и строки остаются
      * чёрными, как без цветов системы (AmoledColors).
      */
-    val dynamicBlack = darkTheme && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-        themeMode != ThemeMode.HIGH_CONTRAST &&
+    val dynamicBlack = darkTheme && fromWallpaper &&
         (themeMode == ThemeMode.BLACK_AMOLED || ThemePresets.blackDark(themePreset))
     val scheme = when {
         // Material You: цвета берутся из обоев пользователя.
@@ -393,7 +399,8 @@ fun OgnelissDialerTheme(
         // в случайный оттенок, и приложение потеряло бы узнаваемость
         // Material You по умолчанию: на Android 12+ цвета берутся
         // из обоев, и приложение выглядит частью системы
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        // Проверка версии — внутри wallpaperColors; здесь её повтор — для Lint
+        fromWallpaper && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val ctx = LocalContext.current
             when {
                 dynamicBlack -> blackBackground(dynamicDarkColorScheme(ctx))
@@ -401,7 +408,7 @@ fun OgnelissDialerTheme(
                 else -> dynamicLightColorScheme(ctx)
             }
         }
-        themeMode == ThemeMode.HIGH_CONTRAST ->
+        highContrast ->
             if (darkTheme) HighContrastDark else HighContrastLight
         themeMode == ThemeMode.BLACK_AMOLED || midnightBlack ->
             presetScheme(AmoledColors, themePreset, look.accent, presetApplies, dark = true)
@@ -426,8 +433,8 @@ fun OgnelissDialerTheme(
     // Поверхности в стиле Ogneliss Mail (1.5.6) — под режим темы
     val surfaces = when {
         dynamicBlack -> dynamicSurfaces(scheme, darkTheme).copy(tintedPage = Color.Black)
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicSurfaces(scheme, darkTheme)
-        themeMode == ThemeMode.HIGH_CONTRAST ->
+        fromWallpaper -> dynamicSurfaces(scheme, darkTheme)
+        highContrast ->
             if (darkTheme) HighContrastDarkSurfaces else HighContrastLightSurfaces
         themeMode == ThemeMode.BLACK_AMOLED || midnightBlack ->
             if (presetApplies) ThemePresets.surfaces(AmoledSurfaces, themePreset, scheme, look.accent != null) else AmoledSurfaces

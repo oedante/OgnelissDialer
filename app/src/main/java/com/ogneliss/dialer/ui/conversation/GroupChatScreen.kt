@@ -438,6 +438,7 @@ private fun GroupMessageList(
                             Bubble(
                                 message = entry,
                                 incomingColor = incomingColor,
+                                author = name,
                                 showTime = showTime,
                                 joinsOlder = joinsOlder,
                                 lastOwn = entry.key == lastOwnKey,
@@ -477,6 +478,7 @@ private fun GroupMessageList(
                             Bubble(
                                 message = entry,
                                 incomingColor = incomingColor,
+                                author = name,
                                 showTime = showTime,
                                 joinsOlder = joinsOlder,
                                 lastOwn = false,

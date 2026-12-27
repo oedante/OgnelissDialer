@@ -29,10 +29,14 @@ interface JournalActions {
     fun onScrolledToTop()
     val logScrollIndex: Int
     val logScrollOffset: Int
-    fun rememberLogScroll(index: Int, offset: Int)
+    fun rememberLogScroll(index: Int, offset: Int, visit: Int)
+    /** Экран открыт в заходе [visit] (SectionScroll.kt): новый заход — место прежнего
+     *  забыто. Отдаёт строку, с которой начать. */
+    fun startLogVisit(visit: Int): Int
     val contactsScrollIndex: Int
     val contactsScrollOffset: Int
-    fun rememberContactsScroll(index: Int, offset: Int)
+    fun rememberContactsScroll(index: Int, offset: Int, visit: Int)
+    fun startContactsVisit(visit: Int): Int
     fun regroupOnly(): Job
     val closeSwipes: StateFlow<Int>
     fun closeAllSwipes()
@@ -380,9 +384,21 @@ class JournalPart @Inject constructor(
     override var logScrollOffset: Int = 0
         private set
 
-    override fun rememberLogScroll(index: Int, offset: Int) {
+    private var logVisit = 0
+
+    /** Прежний экран ещё растворяется, а раздел уже открыт заново — его место не записываем. */
+    override fun rememberLogScroll(index: Int, offset: Int, visit: Int) {
+        if (visit != logVisit) return
         logScrollIndex = index
         logScrollOffset = offset
+    }
+
+    override fun startLogVisit(visit: Int): Int {
+        if (visit != logVisit) {
+            logVisit = visit
+            rememberLogScroll(0, 0, visit)
+        }
+        return logScrollIndex
     }
 
     /**
@@ -398,9 +414,21 @@ class JournalPart @Inject constructor(
     override var contactsScrollOffset: Int = 0
         private set
 
-    override fun rememberContactsScroll(index: Int, offset: Int) {
+    private var contactsVisit = 0
+
+    /** Прежний экран ещё растворяется, а раздел уже открыт заново — его место не записываем. */
+    override fun rememberContactsScroll(index: Int, offset: Int, visit: Int) {
+        if (visit != contactsVisit) return
         contactsScrollIndex = index
         contactsScrollOffset = offset
+    }
+
+    override fun startContactsVisit(visit: Int): Int {
+        if (visit != contactsVisit) {
+            contactsVisit = visit
+            rememberContactsScroll(0, 0, visit)
+        }
+        return contactsScrollIndex
     }
 
     override fun regroupOnly() = viewModelScope.launch {

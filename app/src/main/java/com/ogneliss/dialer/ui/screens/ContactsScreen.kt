@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.rememberSectionEntry
+import com.ogneliss.dialer.ui.components.rememberSectionListState
 import com.ogneliss.dialer.ui.theme.PageTintsNavBar
 import com.ogneliss.dialer.ui.theme.PageTone
 import com.ogneliss.dialer.ui.theme.OgnelissTheme
@@ -23,7 +25,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.foundation.lazy.rememberLazyListState
 import com.ogneliss.dialer.settings.SwipeAction
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.*
@@ -264,16 +265,17 @@ fun ContactsScreen(
      * Человек прокрутил до буквы «С», открыл контакт, вернулся —
      * и снова листает с «А».
      */
-    val listState = rememberLazyListState(
-        initialFirstVisibleItemIndex = vm.contactsScrollIndex,
-        initialFirstVisibleItemScrollOffset = vm.contactsScrollOffset
-    )
+    // Пришли из другого раздела — с начала, из карточки — где были (SectionScroll.kt)
+    val sectionEntry = rememberSectionEntry()
+    val startIndex = remember(sectionEntry) { vm.startContactsVisit(sectionEntry) }
+    val listState = rememberSectionListState(sectionEntry, startIndex, vm.contactsScrollOffset)
 
     DisposableEffect(Unit) {
         onDispose {
             vm.rememberContactsScroll(
                 listState.firstVisibleItemIndex,
-                listState.firstVisibleItemScrollOffset
+                listState.firstVisibleItemScrollOffset,
+                sectionEntry
             )
         }
     }

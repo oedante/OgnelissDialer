@@ -24,9 +24,10 @@ import com.ogneliss.dialer.ui.components.Motion
  * ничего нет, и «Назад» в нём сворачивает приложение — это делает система: при
  * одном экране в стеке навигация «Назад» не забирает, своего обработчика нет.
  * Вложенные экраны (переписка, карточка, настройки) ложатся поверх раздела,
- * «Назад» возвращает в раздел. Состояние раздела — прокрутка, открытая
- * переписка — сохраняется при уходе и возвращается при возврате
- * (saveState/restoreState), как у нижней навигации Android.
+ * «Назад» возвращает в раздел. Состояние раздела — открытая переписка,
+ * фильтр — сохраняется при уходе и возвращается при возврате
+ * (saveState/restoreState), как у нижней навигации Android. Прокрутка — нет:
+ * из другого раздела список открывается с начала (SectionScroll.kt, 27.12.2026).
  *
  * Разделы, у которых есть свой вход снаружи, открываются поверх своего раздела
  * (RootScreen): переписка — поверх SMS, карточка из уведомления — поверх журнала.
@@ -36,13 +37,18 @@ internal class SectionNavigator(
     /** Раздел-основание (имя MainSection): сохраняется вместе со стеком навигации. */
     private val root: MutableState<String>,
     /** Счётчик переходов — тоже сохраняемый: поворот экрана не должен сойти за переход. */
-    private val visits: MutableIntState = mutableIntStateOf(0)
+    private val visits: MutableIntState = mutableIntStateOf(0),
+    /** Счётчик смен раздела: по нему список открывается с начала (SectionScroll.kt). */
+    private val entries: MutableIntState = mutableIntStateOf(0)
 ) {
     val rootSection: MainSection
         get() = MainSection.entries.firstOrNull { it.name == root.value } ?: MainSection.JOURNAL
 
     /** Сколько раз переходили между разделами (LocalSectionVisit): прежний закрывает свой поиск. */
     val visit: Int get() = visits.intValue
+
+    /** Который по счёту заход в раздел (LocalSectionEntry); повторное нажатие своего раздела — тот же. */
+    val entry: Int get() = entries.intValue
 
     /** Переход в раздел: он — основание; тот же раздел — к его началу. */
     fun open(section: MainSection) {
@@ -53,6 +59,7 @@ internal class SectionNavigator(
             nav.popBackStack(routePattern(section), inclusive = false)
             return
         }
+        entries.intValue++
         // Переход между разделами — только растворением, что бы ни открылось (2.10.5, Motion)
         Motion.markSectionSwitch(nav.currentBackStackEntry?.id)
         nav.navigate(section.route) {

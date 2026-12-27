@@ -326,6 +326,8 @@ internal fun RemindersScreen(
             Modifier
                 .padding(padding.withoutBottom())
                 .panelBackdropSource(panelBackdrop),
+            // Из другого раздела — с начала (SectionScroll.kt)
+            state = com.ogneliss.dialer.ui.components.rememberSectionListState(),
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + Space.l)
         ) {
             grouped.forEach { (day, items) ->

@@ -101,7 +101,7 @@ fun PanelSearchRow(
         OgnelissTextField(
             value = value,
             onValueChange = onValueChange,
-            // Поле на острове — полупрозрачная клавиша (islandFieldColor, 13.12.2026:
+            // Поле на острове — полупрозрачный оттенок (islandFieldColor, 13.12.2026:
             // «полупрозрачную панель поиска»); вид — общий (OgnelissTextField, 2.7.0)
             container = islandFieldColor(),
             placeholder = hint,

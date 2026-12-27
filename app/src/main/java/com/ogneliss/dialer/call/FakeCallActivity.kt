@@ -46,7 +46,6 @@ import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
-import com.ogneliss.dialer.settings.ThemeMode
 import com.ogneliss.dialer.settings.CallPhotoSize
 import com.ogneliss.dialer.settings.AnswerMode
 import com.ogneliss.dialer.settings.CallPhotoStyle
@@ -255,6 +254,8 @@ class FakeCallActivity : ComponentActivity() {
             // Тема, акцент, скругление, шрифт (1.8.4–1.9.0)
             val themeLook by prefs.themeLook.collectAsStateWithLifecycle(start.themeLook)
             val fontScale by prefs.fontScale.collectAsStateWithLifecycle(start.fontScale)
+            // Высокий контраст — из темы или из настроек Android (SystemContrast): без фона и снимков
+            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic)
             OgnelissDialerTheme(themeMode = theme, dynamicColor = dynamic, uiScale = uiScale, fontScale = fontScale, look = themeLook) {
                 // Раскладка окна: телефон, лёжа, раскладушка, планшет.
                 // Разбор — в ui/adaptive/WindowLayout.kt
@@ -280,10 +281,10 @@ class FakeCallActivity : ComponentActivity() {
                     name = caller?.first.orEmpty(),
                     number = callerNumber,
                     photoUri = photo,
-                    ambientBackground = callAnimation && theme != ThemeMode.HIGH_CONTRAST,
-                    bareControls = theme != ThemeMode.HIGH_CONTRAST,
+                    ambientBackground = callAnimation && !highContrast,
+                    bareControls = !highContrast,
                     // В высоком контрасте свой снимок не показываем — как и живой фон
-                    incomingBgMark = if (theme != ThemeMode.HIGH_CONTRAST) callBgIncoming else 0L,
+                    incomingBgMark = if (!highContrast) callBgIncoming else 0L,
                     photoStyle = callPhotoStyle,
                     largePortrait = callPhotoSize == CallPhotoSize.LARGE,
                     slideToAnswer = answerMode != AnswerMode.TAP,

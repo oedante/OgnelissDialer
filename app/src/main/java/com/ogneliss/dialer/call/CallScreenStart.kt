@@ -144,7 +144,12 @@ internal data class CallScreenStart(
         private suspend fun preloadBackground(context: Context, base: CallScreenStart, incoming: Boolean): StartBackground? {
             val kind = if (incoming) CallBackgrounds.Kind.INCOMING else CallBackgrounds.Kind.OUTGOING
             val mark = if (incoming) base.callBgIncoming else base.callBgOutgoing
-            if (mark <= 0L || base.theme == ThemeMode.HIGH_CONTRAST) return null
+            if (mark <= 0L || com.ogneliss.dialer.ui.theme.SystemContrast.applies(
+                    base.theme,
+                    com.ogneliss.dialer.ui.theme.wallpaperColors(base.dynamicColor),
+                    com.ogneliss.dialer.ui.theme.SystemContrast.systemHigh(context)
+                )
+            ) return null
             val image = withTimeoutOrNull(BACKGROUND_BUDGET_MS) { loadCustomCallBackground(context, kind) }
             if (image == null) Logger.i(TAG, "Свой фон ${kind.name} не успел к первому кадру")
             return image?.let { StartBackground(kind, mark, it) }
