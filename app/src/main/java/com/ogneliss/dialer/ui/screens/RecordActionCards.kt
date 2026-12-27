@@ -164,7 +164,7 @@ fun RecordActionCards(
                 .filter { c -> c.numbers.any { it.e164 == group.e164 } }
                 .minByOrNull { it.displayName.lowercase() }
     }
-    val pinned = vm.isPinned(group.e164)
+    val pinned = vm.isPinned(group.e164, group.contactId)
     val mark = state.spamMarks[group.e164]
     val exactRule = rules.firstOrNull { it.isBlock && it.pattern == group.e164 }
     // В белом списке — маска на номер не действует (белый список сильнее)
@@ -456,8 +456,8 @@ fun RecordActionCards(
                 stringResource(if (pinned) R.string.action_unpin else R.string.action_pin),
                 onClick = {
                     when {
-                        pinned -> vm.unpinNumber(group.e164)
-                        vm.pinNumber(group.e164) -> Unit
+                        pinned -> vm.unpinNumber(group.e164, group.contactId)
+                        vm.pinNumber(group.e164, group.contactId) -> Unit
                         // Список полон (2.1.0): было окно «Закреплённых уже N» —
                         // стало: экран «Закреплённые», там видно, кого открепить
                         else -> onOpenPinned()

@@ -77,10 +77,19 @@ internal fun isContactsList(entry: androidx.navigation.NavBackStackEntry): Boole
     entry.destination.route?.startsWith(MainSection.CONTACTS.route) == true &&
         entry.arguments?.getString("pick").isNullOrEmpty()
 
-/** Маршрут своего редактора контакта (1.7.0): правка по id или новый с номером и именем. */
-internal fun contactEditRoute(id: Long = -1L, number: String = "", name: String? = null): String =
+/**
+ * Маршрут своего редактора контакта (1.7.0): правка по id или новый с номером и именем.
+ * [numbers] — остальные номера карточки («Мой контакт» собран из нескольких карточек книги).
+ */
+internal fun contactEditRoute(
+    id: Long = -1L,
+    number: String = "",
+    name: String? = null,
+    numbers: List<String> = emptyList()
+): String =
     "contact_edit?id=$id&number=" + android.net.Uri.encode(number) +
-        "&name=" + android.net.Uri.encode(name.orEmpty())
+        "&name=" + android.net.Uri.encode(name.orEmpty()) +
+        "&numbers=" + android.net.Uri.encode(numbers.joinToString("\n"))
 
 /** Импорт контактов из файла .vcf (2.11.11): файл — строкой Uri. */
 internal const val CONTACT_IMPORT_ROUTE = "contact_import?uri={uri}"

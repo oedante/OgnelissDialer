@@ -31,9 +31,9 @@ interface ContactsActions {
     fun deleteContact(contactId: Long): Job
     suspend fun photoForNumber(number: String): String?
     val contactEditRequests: SharedFlow<DialerViewModel.ContactEditRequest>
-    fun createContact(number: String, name: String? = null)
+    fun createContact(number: String, name: String? = null, numbers: List<String> = emptyList())
     fun addNumberToExistingContact(number: String)
-    fun editContact(contactId: Long)
+    fun editContact(contactId: Long, numbers: List<String> = emptyList())
     fun pinContactShortcut(name: String, number: String, e164: String): Boolean
 
     /**
@@ -238,16 +238,16 @@ class ContactsPart @Inject constructor(
     private val _contactEditRequests = MutableSharedFlow<ContactEditRequest>(extraBufferCapacity = 2)
     override val contactEditRequests: SharedFlow<ContactEditRequest> = _contactEditRequests
 
-    override fun createContact(number: String, name: String?) {
-        _contactEditRequests.tryEmit(ContactEditRequest.Create(number, name))
+    override fun createContact(number: String, name: String?, numbers: List<String>) {
+        _contactEditRequests.tryEmit(ContactEditRequest.Create(number, name, numbers))
     }
 
     override fun addNumberToExistingContact(number: String) {
         _contactEditRequests.tryEmit(ContactEditRequest.Attach(number))
     }
 
-    override fun editContact(contactId: Long) {
-        _contactEditRequests.tryEmit(ContactEditRequest.Edit(contactId))
+    override fun editContact(contactId: Long, numbers: List<String>) {
+        _contactEditRequests.tryEmit(ContactEditRequest.Edit(contactId, numbers))
     }
 
 

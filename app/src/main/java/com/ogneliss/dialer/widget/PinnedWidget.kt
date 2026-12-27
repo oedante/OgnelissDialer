@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.ogneliss.dialer.MainActivity
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.call.CallNumberActivity
+import com.ogneliss.dialer.data.PinnedContacts
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.ui.theme.AvatarPalette
 import com.ogneliss.dialer.util.PermissionGuard
@@ -38,6 +39,9 @@ import java.util.concurrent.Executors
  * как в приложении) и имя. Касание — сразу вызов через CallNumberActivity:
  * без окна выбора приложения и без открытия журнала. Карту выбирает
  * приложение по своим правилам (как при звонке из журнала).
+ *
+ * Номер — из записи закрепления (28.12.2026: было — вся запись «contact:ключ|номер»,
+ * и у закреплённых контактов не было ни имени, ни звонка).
  *
  * Пусто — значок приложения: касание открывает приложение.
  * Обновляется при изменении закреплённых (Prefs.setPinnedNumbers),
@@ -110,7 +114,7 @@ object PinnedWidget {
         val prefs = EntryPointAccessors
             .fromApplication(context, SectionWidgets.WidgetEntryPoint::class.java).prefs()
         runBlocking { withTimeoutOrNull(1_000L) { prefs.pinnedNumbers.first() } }
-    }.getOrNull().orEmpty()
+    }.getOrNull().orEmpty().let(PinnedContacts::numbers)
 
     /** Имя и фото из книги. Без доступа к книге — только номер. */
     private fun lookup(context: Context, number: String): Pair<String?, Bitmap?> {

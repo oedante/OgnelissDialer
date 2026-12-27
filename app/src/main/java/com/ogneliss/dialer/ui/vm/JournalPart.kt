@@ -875,40 +875,9 @@ class JournalPart @Inject constructor(
          * Перегруппировка работает с уже прочитанными записями и стоит
          * доли миллисекунды: к провайдеру она не обращается.
          */
-        val contactNumbers = withContext(defaultDispatcher) {
-            /*
-             * ОДИН НОМЕР — НЕСКОЛЬКО КОНТАКТОВ.
-             *
-             * ── Когда так бывает ───────────────────────────────────────────
-             * Рабочий телефон записан и на человека, и на организацию.
-             * Или контакт задвоился после синхронизации с двумя
-             * аккаунтами. Или номер общий — семейный, дежурный.
-             *
-             * ── Почему нужен предсказуемый выбор ───────────────────────────
-             * Порядок контактов из провайдера не гарантирован: при разных
-             * чтениях он может отличаться. Если брать «какой попался»,
-             * карточка будет менять имя между обновлениями — то Иванов,
-             * то «Такси».
-             *
-             * Выбираем первого по алфавиту: это стабильно и не зависит
-             * от того, как провайдер отдал записи. Человек видит одно
-             * и то же имя всегда.
-             */
-            buildMap {
-                contacts
-                    .sortedBy { it.displayName.lowercase() }
-                    .forEach { contact ->
-                        contact.numbers.forEach { number ->
-                            // putIfAbsent: первый по алфавиту побеждает,
-                            // остальные не затирают его
-                            putIfAbsent(number.e164, contact.id)
-                            // И по последним 10 цифрам — разбор в CallLogGrouper.contactOf
-                            com.ogneliss.dialer.data.CallLogGrouper.tailKey(number.e164)
-                                ?.let { putIfAbsent(it, contact.id) }
-                        }
-                    }
-            }
-        }
+        // Свои номера — тоже: «Мой контакт» из нескольких карточек — один человек (ContactMatch)
+        val ownNumbers = ContactMatch.ownNumbers(prefs.ownNumber.first(), state.value.sims.map { it.number })
+        val contactNumbers = withContext(defaultDispatcher) { ContactMatch.idsByNumber(contacts, ownNumbers) }
         callLogLoader.setContactNumbers(contactNumbers)
 
         /*

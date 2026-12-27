@@ -331,6 +331,23 @@ class ContactsRepository @Inject constructor(
         }
     }
 
+    /**
+     * Нынешний ключ контакта по прежнему (28.12.2026): после правки, объединения или
+     * синхронизации ключ меняется, но книга узнаёт контакт и по старому. null — не узнала.
+     */
+    suspend fun currentLookupKey(old: String): String? = withContext(io) {
+        if (old.isBlank() || !PermissionGuard.canReadContacts(context)) return@withContext null
+        runCatching {
+            context.contentResolver.query(
+                Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_LOOKUP_URI, old),
+                arrayOf(ContactsContract.Contacts.LOOKUP_KEY), null, null, null
+            )?.use { c -> if (c.moveToFirst()) c.getString(0)?.takeIf { it.isNotBlank() } else null }
+        }.getOrElse {
+            Logger.w("Contacts", "Контакт по прежнему ключу не найден", it)
+            null
+        }
+    }
+
     /** Организация контакта: название, отдел, должность (2.6.0). */
     private class Org(val company: String, val department: String, val title: String)
 

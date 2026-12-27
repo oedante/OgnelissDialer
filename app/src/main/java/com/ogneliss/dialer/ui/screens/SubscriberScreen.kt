@@ -235,9 +235,7 @@ fun SubscriberScreen(
         else com.ogneliss.dialer.data.ContactMatch.ownContact(
             contacts = state.contacts,
             profile = ownProfile,
-            ownNumbers = (listOf(ownNumberPref) + state.sims.mapNotNull { it.number })
-                .filter { it.isNotBlank() }
-                .map { PhoneFormatter.toE164(it) }
+            ownNumbers = com.ogneliss.dialer.data.ContactMatch.ownNumbers(ownNumberPref, state.sims.map { it.number })
         )
     }
     /**
@@ -1177,7 +1175,8 @@ fun SubscriberScreen(
                             onSmsShortcut = {
                                 com.ogneliss.dialer.util.ContactShortcuts.requestPinDirect(appContext, title, group.number, ownPhotoUri, sms = true)
                             },
-                            onEdit = { id -> vm.editContact(id) },
+                            // «Мой контакт» собран из всех своих карточек: в форме — те же номера, что на экране
+                            onEdit = { id -> vm.editContact(id, ownContact?.numbers?.map { it.value }.orEmpty()) },
                             // Номер не из книги (1.7.0): «К контакту» и «Поделиться» —
                             // в меню; «В контакты» — кнопкой в ряду
                             onAddToExisting = if (knownContactId == null && !hiddenNumber) {

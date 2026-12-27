@@ -219,11 +219,12 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
      * иначе новый контакт с номером и именем.
      */
     composable(
-        "contact_edit?id={id}&number={number}&name={name}",
+        "contact_edit?id={id}&number={number}&name={name}&numbers={numbers}",
         arguments = listOf(
             navArgument(com.ogneliss.dialer.ui.contactedit.ARG_ID) { defaultValue = -1L; type = NavType.LongType },
             navArgument(com.ogneliss.dialer.ui.contactedit.ARG_NUMBER) { defaultValue = ""; type = NavType.StringType },
-            navArgument(com.ogneliss.dialer.ui.contactedit.ARG_NAME) { defaultValue = ""; type = NavType.StringType }
+            navArgument(com.ogneliss.dialer.ui.contactedit.ARG_NAME) { defaultValue = ""; type = NavType.StringType },
+            navArgument(com.ogneliss.dialer.ui.contactedit.ARG_NUMBERS) { defaultValue = ""; type = NavType.StringType }
         )
     ) {
         com.ogneliss.dialer.ui.contactedit.ContactEditScreen(

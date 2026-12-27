@@ -203,7 +203,7 @@ internal fun RowScope.CardQuickActions(
      */
     if (knownContactId == null) {
         QuickAction(OgnelissIcons.PersonAdd, R.string.action_add_contact, container = actionKey, rim = actionRim, labelPeers = quickLabels, enabled = !hiddenNumber) {
-            vm.createContact(group.number, null)
+            vm.createContact(group.number, null, group.numbers)
         }
     } else {
         QuickAction(OgnelissIcons.Share, R.string.action_share, container = actionKey, rim = actionRim, labelPeers = quickLabels) {

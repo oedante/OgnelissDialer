@@ -141,20 +141,21 @@ class ContactEditViewModel @Inject constructor(
     init {
         val number = savedState.get<String>(ARG_NUMBER).orEmpty()
         val name = savedState.get<String>(ARG_NAME).orEmpty()
-        viewModelScope.launch { if (isNew) startNew(number, name) else startEdit(number) }
+        val numbers = savedState.get<String>(ARG_NUMBERS).orEmpty().lines().filter { it.isNotBlank() }
+        viewModelScope.launch { if (isNew) startNew(number, name, numbers) else startEdit(number, numbers) }
     }
 
     /** Строки визитки, которых редактор не показывает (адрес, сайт), — в новый контакт (2.11.11). */
     private var cardExtra: List<com.ogneliss.dialer.data.RowValue> = emptyList()
 
-    private suspend fun startNew(number: String, name: String) {
+    private suspend fun startNew(number: String, name: String, cardNumbers: List<String>) {
         // Визитка из SMS (2.11.2, «Сохранить» в пузыре) или файла .vcf (2.11.11): все её поля,
         // фото и строки, которых редактор не показывает, — а не только имя и номер
         val offer = com.ogneliss.dialer.sms.VCardHandoff.take(name)
         val draft = offer?.let { com.ogneliss.dialer.data.VCardContact.draft(it.card, { nextKey++ }) } ?: ContactDraft(
             given = name.trim(),
             phones = listOf(EditableValue(nextKey++, number.trim(), ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE))
-        )
+        ).withPhones(cardNumbers) { nextKey++ }
         cardExtra = offer?.let { com.ogneliss.dialer.data.VCardContact.extraRows(it.card) }.orEmpty()
         val accounts = repo.accounts()
         val remembered = prefs.contactAccount.first()
@@ -175,7 +176,7 @@ class ContactEditViewModel @Inject constructor(
      * в списке, номер встаёт новой строкой. Он уже есть — ничего не
      * добавляется: второй такой же номер в контакте никому не нужен.
      */
-    private suspend fun startEdit(attachNumber: String) {
+    private suspend fun startEdit(attachNumber: String, cardNumbers: List<String>) {
         val loaded = repo.load(contactId)
         if (loaded == null) {
             // 2.1.0: экран закрывается сам, без «Контакт не найден» (ContactEditScreen)
@@ -183,19 +184,13 @@ class ContactEditViewModel @Inject constructor(
             _state.value = UiState(loading = false, notFound = true)
             return
         }
-        val digits = attachNumber.filter { it.isDigit() }
-        val known = loaded.draft.phones.any { phone ->
-            val own = phone.value.filter { it.isDigit() }
-            digits.isNotEmpty() && (own.endsWith(digits.takeLast(10)) || digits.endsWith(own.takeLast(10)))
-        }
-        val draft = if (attachNumber.isBlank() || known) loaded.draft else loaded.draft.copy(
-            phones = loaded.draft.phones +
-                EditableValue(nextKey++, attachNumber.trim(), ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)
-        )
+        // Номера карточки, которых в этой записи книги нет («Мой контакт» из нескольких карточек):
+        // видны сразу и сохраняются вместе с остальным; правкой человека не считаются — выйти можно без вопроса
+        val shown = loaded.draft.withPhones(cardNumbers) { nextKey++ }
         _state.value = UiState(
             loading = false,
-            draft = draft,
-            original = loaded.draft,
+            draft = shown.withPhones(listOf(attachNumber)) { nextKey++ },
+            original = shown,
             loaded = loaded,
             photoUri = loaded.photoUri
         )
@@ -329,7 +324,8 @@ class ContactEditViewModel @Inject constructor(
     }
 }
 
-/** Аргументы маршрута редактора: «contact_edit?id=…&number=…&name=…». */
+/** Аргументы маршрута редактора: «contact_edit?id=…&number=…&name=…&numbers=…» (номера — по одному в строке). */
 const val ARG_ID = "id"
 const val ARG_NUMBER = "number"
 const val ARG_NAME = "name"
+const val ARG_NUMBERS = "numbers"

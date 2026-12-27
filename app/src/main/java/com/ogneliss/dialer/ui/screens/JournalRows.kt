@@ -11,7 +11,8 @@ import com.ogneliss.dialer.ui.components.swipe.RevealAction
 import com.ogneliss.dialer.ui.SettingsState
 import com.ogneliss.dialer.settings.SwitchSetting
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ogneliss.dialer.data.PinnedContacts
+import com.ogneliss.dialer.data.ContactMatch
+import com.ogneliss.dialer.data.PinnedPeople
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -310,35 +311,22 @@ internal fun rememberJournalRows(
      * этого контакта; строка без звонков — с фото и открывает карточку
      * контакта тем же путём, что экран «Контакты».
      */
-    val pins = remember(pinnedNumbers) { pinnedNumbers.map(PinnedContacts::parse) }
-    val lookupById = remember(state.contacts) {
-        state.contacts.associate { it.id to it.lookupKey }
+    val ownNumber by vm.ownNumber.collectAsStateWithLifecycle()
+    // Кто закреплён и чьи это номера — одно правило с карточками и «Закреплёнными» (PinnedPeople)
+    val pinned = remember(pinnedNumbers, state.contacts, state.sims, ownNumber) {
+        PinnedPeople.of(
+            pins = pinnedNumbers,
+            contacts = state.contacts,
+            ownCards = if (pinnedNumbers.isEmpty()) emptyList() else ContactMatch.ownCards(
+                state.contacts, ContactMatch.ownNumbers(ownNumber, state.sims.map { it.number })
+            )
+        )
     }
-    /*
-     * Номер → контакт по книге на экране (2.0.0): закреплённый человек
-     * с двумя номерами находит строку звонка на любой из них, даже если
-     * журнал сгруппирован до того, как книга дочиталась.
-     */
-    val lookupByNumber = remember(state.contacts) {
-        buildMap {
-            state.contacts.forEach { contact ->
-                contact.numbers.forEach { n ->
-                    if (n.e164.isBlank()) return@forEach
-                    putIfAbsent(n.e164, contact.lookupKey)
-                    com.ogneliss.dialer.data.CallLogGrouper.tailKey(n.e164)?.let { putIfAbsent(it, contact.lookupKey) }
-                }
-            }
-        }
-    }
-    fun pinIndexOf(row: CallLogRowState): Int? {
-        val lookup = row.group.contactId?.let { lookupById[it] }
-            ?: lookupByNumber[row.e164]
-            ?: com.ogneliss.dialer.data.CallLogGrouper.tailKey(row.e164)?.let { lookupByNumber[it] }
-        return PinnedContacts.indexOf(pins, row.e164, lookup).takeIf { it >= 0 }
-    }
+    fun pinIndexOf(row: CallLogRowState): Int? =
+        pinned.indexOf(row.e164, row.group.contactId).takeIf { it >= 0 }
 
-    val pinnedRows = remember(rows, pins, lookupById, lookupByNumber, state.query) {
-        if (pins.isEmpty() || state.query.isNotEmpty()) emptyList()
+    val pinnedRows = remember(rows, pinned, state.query) {
+        if (pinned.people.isEmpty() || state.query.isNotEmpty()) emptyList()
         else {
             // Строки идут от новых к старым: у контакта остаётся последний звонок
             rows.mapNotNull { row -> pinIndexOf(row)?.let { it to row } }
@@ -368,27 +356,18 @@ internal fun rememberJournalRows(
      * фотография, номер. Позвонить по ней можно, а истории в ней нет —
      * потому что её и правда нет.
      */
-    val pinnedWithoutCalls = remember(pins, pinnedRows, state.contacts, state.query) {
-        if (pins.isEmpty() || state.query.isNotEmpty()) emptyList()
+    val pinnedWithoutCalls = remember(pinned, pinnedRows, state.query) {
+        if (pinned.people.isEmpty() || state.query.isNotEmpty()) emptyList()
         else {
             val covered = pinnedRows.mapNotNullTo(HashSet()) { pinIndexOf(it) }
-            val byLookup = state.contacts.associateBy { it.lookupKey }
-            val byNumber = buildMap {
-                state.contacts.forEach { contact ->
-                    contact.numbers.forEach { number -> if (number.e164.isNotBlank()) putIfAbsent(number.e164, contact) }
-                }
-            }
-
-            pins.withIndex()
+            pinned.people.withIndex()
                 .filterNot { it.index in covered }
-                .mapNotNull { (_, pin) ->
-                    // Контакт — по ключу; не нашёлся (удалён, ключ сменился) —
-                    // по запасному номеру, как закреплённый номер
-                    val contact = pin.lookupKey?.let { byLookup[it] } ?: byNumber[pin.e164]
-                    val e164 = pin.e164.ifEmpty { contact?.numbers?.firstOrNull()?.e164.orEmpty() }
+                .mapNotNull { (_, person) ->
+                    val contact = person.contact
+                    val e164 = person.e164
                     if (e164.isEmpty()) return@mapNotNull null
                     PinnedOnlyRow(
-                        key = pin.raw,
+                        key = person.pin.raw,
                         e164 = e164,
                         title = contact?.displayName ?: PhoneFormatter.format(e164),
                         photoUri = contact?.photoUri,
