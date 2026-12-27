@@ -643,6 +643,11 @@ class ScreenGalleryTest {
         Shot("choice_call_photo", dialog = true) { vm ->
             com.ogneliss.dialer.ui.screens.SettingsChoiceDialog(settingKey = "call_photo_style", vm = vm, onDismiss = {})
         },
+        // 2.11.15: сводные пункты настроек — несколько похожих в одной шторке
+        Shot("settings_group_vibration", dialog = true) { vm -> GroupSheet("vibration", vm) },
+        Shot("settings_group_redial", dialog = true) { vm -> GroupSheet("redial", vm) },
+        Shot("settings_group_live", dialog = true) { vm -> GroupSheet("call_live_background", vm) },
+        Shot("settings_group_avatars", dialog = true) { vm -> GroupSheet("avatars", vm) },
         // 2.7.0: выбор языка и цветовой темы — тоже шторки (обзор вида 15.11.2026)
         Shot("choice_language", dialog = true) { vm ->
             com.ogneliss.dialer.ui.screens.SettingsChoiceDialog(settingKey = "language", vm = vm, onDismiss = {})
@@ -977,6 +982,11 @@ class ScreenGalleryTest {
         settle(600)
     }
 
+    @Composable
+    private fun GroupSheet(id: String, vm: DialerViewModel) = com.ogneliss.dialer.ui.screens.SettingsGroupSheet(
+        entry = com.ogneliss.dialer.ui.settings.SettingsRegistry.byId(id)!!, vm = vm, onDismiss = {}
+    )
+
     private fun groupVm() = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.GroupChatViewModel::class.java]
     private fun messagesVm() = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.MessagesViewModel::class.java]
     private fun conversationVm() = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.ConversationViewModel::class.java]
@@ -1083,7 +1093,7 @@ class ScreenGalleryTest {
      */
     private val hugeShots = setOf(
         "journal", "journal_dialpad", "journal_select", "contacts", "card_plain", "sms_list", "sms_chat", "talk", "group_chat", "group_edit",
-        "menu", "settings_home", "settings_calls", "contact_edit", "dialog_note", "dialog_swipe_actions", "cards_record", "cards_number",
+        "menu", "settings_home", "settings_calls", "settings_group_redial", "contact_edit", "dialog_note", "dialog_swipe_actions", "cards_record", "cards_number",
         "sheet_filters", "reminders", "notes", "spam"
     )
 

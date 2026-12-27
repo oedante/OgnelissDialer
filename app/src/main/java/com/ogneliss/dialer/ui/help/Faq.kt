@@ -141,7 +141,7 @@ object Faq {
                 // 1.8.0: автодозвон, тихие часы, имя от оператора, памятка
                 FaqItem(
                     "redial", R.string.faq_q_redial, R.string.faq_a_redial,
-                    listOf(FaqLink.Setting("auto_redial"), FaqLink.Setting("auto_redial_pace"))
+                    listOf(FaqLink.Setting("redial"))
                 ),
                 FaqItem(
                     "quiet", R.string.faq_q_quiet, R.string.faq_a_quiet,

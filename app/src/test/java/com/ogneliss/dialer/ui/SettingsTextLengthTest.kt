@@ -46,7 +46,7 @@ class SettingsTextLengthTest {
         val tooLong = mutableListOf<String>()
         for ((lang, limit) in limits) {
             val context = contextFor(lang)
-            for (entry in SettingsRegistry.entries) {
+            for (entry in SettingsRegistry.entries.flatMap(SettingsRegistry::partsOf)) {
                 val res = entry.summaryRes ?: continue
                 val text = context.getString(res)
                 if (text.length > limit) tooLong += "$lang ${entry.id}: ${text.length} > $limit — $text"

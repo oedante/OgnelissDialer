@@ -4,6 +4,11 @@ import com.ogneliss.dialer.ui.settings.SettingKind
 import com.ogneliss.dialer.ui.settings.SettingsCategory
 import com.ogneliss.dialer.settings.SettingsCommands
 import com.ogneliss.dialer.ui.settings.SettingsRegistry
+import com.ogneliss.dialer.ui.settings.groupValue
+import com.ogneliss.dialer.R
+import com.ogneliss.dialer.call.AutoRedialMode
+import com.ogneliss.dialer.settings.Choices
+import com.ogneliss.dialer.settings.SwitchSetting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +23,9 @@ import org.junit.Test
  */
 class SettingsRegistryTest {
 
+    /** Каждая настройка: пункты и части сводных пунктов (2.11.15). */
+    private val allParts = SettingsRegistry.entries.flatMap(SettingsRegistry::partsOf)
+
     @Test
     fun `каждый раздел — в одной группе главного экрана`() {
         // 1.5.6: главный экран настроек собран группами, как в Ogneliss Mail.
@@ -28,7 +36,9 @@ class SettingsRegistryTest {
 
     @Test
     fun `у всех настроек уникальные идентификаторы`() {
-        val ids = SettingsRegistry.entries.map { it.id }
+        // 2.11.15: и у частей сводных пунктов — по id находятся значок и правило «действует ли»
+        val ids = SettingsRegistry.entries.map { it.id } +
+            SettingsRegistry.entries.filter { it.kind is SettingKind.Group }.flatMap(SettingsRegistry::partsOf).map { it.id }
         assertEquals("Обнаружены дублирующиеся id", ids.size, ids.distinct().size)
     }
 
@@ -40,7 +50,7 @@ class SettingsRegistryTest {
      */
     @Test
     fun `каждый переключатель — на экране ровно один раз`() {
-        val shown = SettingsRegistry.entries.mapNotNull { (it.kind as? SettingKind.Switch)?.setting }
+        val shown = allParts.mapNotNull { (it.kind as? SettingKind.Switch)?.setting }
         com.ogneliss.dialer.settings.SwitchSetting.entries.forEach { setting ->
             assertEquals(
                 "Переключатель ${setting.key}: описание есть, а пунктов в реестре — ${shown.count { it == setting }}",
@@ -52,7 +62,7 @@ class SettingsRegistryTest {
 
     @Test
     fun `каждый выбор обрабатывается SettingsCommands`() {
-        val choiceKeys = SettingsRegistry.entries
+        val choiceKeys = allParts
             .mapNotNull { (it.kind as? SettingKind.Choice)?.key }
 
         choiceKeys.forEach { key ->
@@ -258,6 +268,86 @@ class SettingsRegistryTest {
         assertTrue(ids(0).containsAll(two))
         // Правила есть, а вторую карту вынули — их видно
         assertTrue("sim_rules" in ids(1, rules = true))
+    }
+
+    /*
+     * СВОДНЫЕ ПУНКТЫ (2.11.15): несколько похожих настроек — одна строка и шторка.
+     */
+    @Test
+    fun `сводный пункт — из переключателей и простых выборов`() {
+        val groups = SettingsRegistry.entries.filter { it.kind is SettingKind.Group }
+        assertTrue("Сводных пунктов нет", groups.isNotEmpty())
+        groups.forEach { entry ->
+            val group = entry.kind as SettingKind.Group
+            assertTrue("${entry.id}: одну часть не сводят", group.parts.size > 1)
+            group.parts.forEach { part ->
+                assertEquals("${part.id}: раздел части — как у пункта", entry.category, part.category)
+                // Опасным — подтверждение и место на виду, а не внутри шторки
+                assertTrue("${part.id}: опасная настройка внутри сводного пункта", !part.dangerous)
+                // Шторка рисует варианты сама: выбор со своим окном (свайпы, язык, шрифт) ей не по силам
+                when (val kind = part.kind) {
+                    is SettingKind.Switch -> Unit
+                    is SettingKind.Choice -> assertTrue(
+                        "${part.id}: у выбора своё окно",
+                        kind.key in PICTURES || (Choices.of(kind.key) != null && kind.key !in OWN_WINDOW)
+                    )
+                    else -> throw AssertionError("${part.id}: в шторке нет такой строки")
+                }
+            }
+            if (group.master) assertTrue("${entry.id}: главный — переключатель", group.parts.first().kind is SettingKind.Switch)
+        }
+    }
+
+    @Test
+    fun `по id части находится сводный пункт`() {
+        // Ссылки ответов и поиск ведут к строке на экране, а она одна
+        assertEquals("vibration", SettingsRegistry.byId("vibrate_on_end")?.id)
+        assertEquals("redial", SettingsRegistry.byId("auto_redial_pace")?.id)
+        assertEquals("theme", SettingsRegistry.byId("theme")?.id)
+    }
+
+    @Test
+    fun `под названием сводного пункта — что выбрано`() {
+        fun value(id: String, state: SettingsState, label: (String) -> String = { it }) = groupValue(
+            SettingsRegistry.byId(id)!!.kind as SettingKind.Group, state,
+            text = { res -> TEXTS[res] ?: "?" }, label = label
+        )
+        val none = SettingsState().with(SwitchSetting.COLORED_CALL_ARROWS, false)
+        assertEquals("Выключено", value("log_row", none))
+        assertEquals(
+            "Длительность · Номер",
+            value("log_row", none.with(SwitchSetting.CALL_LOG_DURATION, true).with(SwitchSetting.CALL_LOG_NUMBER, true))
+        )
+        // Главный выключен — остальное не перечисляется
+        val post = SettingsState().with(SwitchSetting.POST_CALL_ENABLED, false).with(SwitchSetting.POST_CALL_UNKNOWN_ONLY, true)
+        assertEquals("Выключено", value("post_call_screen", post))
+        assertEquals("Только незнакомые", value("post_call_screen", post.with(SwitchSetting.POST_CALL_ENABLED, true)))
+        assertEquals(
+            "Включено",
+            value("post_call_screen", post.with(SwitchSetting.POST_CALL_ENABLED, true).with(SwitchSetting.POST_CALL_UNKNOWN_ONLY, false))
+        )
+        // Автодозвон выключен — попытки не показываются
+        assertEquals("auto_redial", value("redial", SettingsState(autoRedialMode = AutoRedialMode.OFF)))
+        assertEquals("auto_redial · auto_redial_pace", value("redial", SettingsState(autoRedialMode = AutoRedialMode.OFFER)))
+        // Одинаково — одним словом, по-разному — с названиями
+        assertEquals("Обычный", value("call_backgrounds", SettingsState()) { "Обычный" })
+        assertEquals(
+            "Входящий: Свой · Исходящий: Обычный",
+            value("call_backgrounds", SettingsState()) { if (it == "call_bg_incoming") "Свой" else "Обычный" }
+        )
+    }
+
+    private fun SettingsState.with(setting: SwitchSetting, on: Boolean) = copy(switches = switches + (setting to on))
+
+    private companion object {
+        val PICTURES = setOf("call_bg_incoming", "call_bg_outgoing", "avatar_no_photo", "avatar_unknown")
+        val OWN_WINDOW = setOf("ui_font", "ui_scale", "quiet_hours")
+        val TEXTS = mapOf(
+            R.string.a11y_setting_off to "Выключено", R.string.a11y_setting_on to "Включено",
+            R.string.settings_call_log_duration to "Длительность", R.string.settings_call_log_number to "Номер",
+            R.string.settings_post_call_unknown to "Только незнакомые",
+            R.string.settings_call_bg_incoming to "Входящий", R.string.settings_call_bg_outgoing to "Исходящий"
+        )
     }
 
     @Test

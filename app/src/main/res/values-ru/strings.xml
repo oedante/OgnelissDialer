@@ -190,7 +190,12 @@
     <string name="settings_file_logging_text">В файле на телефоне, номера и имена скрыты</string>
     <string name="settings_grouping">Группировка вызовов</string>
     <string name="settings_grouping_text">Как объединять повторные звонки в списке</string>
-    <string name="settings_haptic">Вибрация при нажатии</string>
+    <string name="settings_haptic">При нажатии</string>
+    <string name="settings_vibration">Вибрация</string>
+    <string name="settings_post_call_screen">Экран после звонка</string>
+    <string name="settings_call_backgrounds">Фон входящих и исходящих</string>
+    <string name="settings_call_texts">Подписи на экране вызова</string>
+    <string name="settings_log_row">Что показывать в строке</string>
     <string name="settings_key_tones">Тоны клавиш</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_summary">Язык интерфейса</string>
@@ -911,7 +916,7 @@
     <string name="cnap_source_named">%s — по данным оператора</string>
     <!-- Вопросы и ответы 1.8.0: автодозвон, тихие часы, имя от оператора, памятка -->
     <string name="faq_q_redial">Как дозвониться, если занято?</string>
-    <string name="faq_a_redial">После «Занято» или «Не отвечает» экран вызова предложит «Дозваниваться»: приложение само наберёт номер снова через паузу — столько раз, сколько задано (%2$s). Чтобы набирало без вопроса, выберите «Сразу» в %1$s. Экстренные и короткие служебные номера не повторяются, а «Завершить» всегда останавливает автодозвон.</string>
+    <string name="faq_a_redial">После «Занято» или «Не отвечает» экран вызова предложит «Дозваниваться»: приложение само наберёт номер снова через паузу. Сколько раз пробовать и набирать ли без вопроса («Сразу»), выберите в %1$s. Экстренные и короткие служебные номера не повторяются, а «Завершить» всегда останавливает автодозвон.</string>
     <string name="faq_q_quiet">Можно не слышать ночные звонки с незнакомых номеров?</string>
     <string name="faq_a_quiet">Да: %1$s. В выбранные часы такой звонок идёт без звука и не будит экран, а утром виден в журнале с пометкой «Без звука — тихие часы». Если тот же номер перезвонит за 15 минут, телефон зазвонит. Контакты и номера из белого списка звонят всегда.</string>
     <string name="faq_q_speaker">Как включать громкую связь, просто положив телефон?</string>
@@ -1163,11 +1168,11 @@
     <string name="shortcut_direct_call">Прямой вызов</string>
     <string name="shortcut_direct_sms">Прямое SMS</string>
     <string name="shortcut_sms_label">SMS: %1$s</string>
-    <string name="settings_vibrate_on_connect">Вибрация при ответе</string>
+    <string name="settings_vibrate_on_connect">При ответе</string>
     <string name="settings_vibrate_on_connect_text">Короткая вибрация, когда собеседник снял трубку</string>
-    <string name="settings_vibrate_on_end">Вибрация при завершении</string>
+    <string name="settings_vibrate_on_end">При завершении</string>
     <string name="settings_vibrate_on_end_text">Вибрация, когда разговор закончился</string>
-    <string name="settings_vibrate_on_cancel">Вибрация при сбросе до ответа</string>
+    <string name="settings_vibrate_on_cancel">При сбросе до ответа</string>
     <string name="settings_vibrate_on_cancel_text">Вибрация, когда вы сами сбросили исходящий, не дождавшись ответа</string>
     <string name="keywords_vibrate_on_end">вибрация, завершение, конец вызова, положил трубку, сброс, отклик</string>
     <string name="call_photo_width">По ширине экрана</string>

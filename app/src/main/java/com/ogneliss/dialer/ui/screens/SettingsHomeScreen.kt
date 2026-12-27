@@ -86,14 +86,19 @@ fun SettingsHomeScreen(
     val shownEntries = remember(fromGooglePlay) { SettingsRegistry.shown(SettingsRegistry.entries, fromGooglePlay) }
     val indexEntries = shownEntries.filter(isShown).map { entry ->
         val title = stringResource(entry.titleRes)
-        val summary = entry.summaryRes?.let { stringResource(it) }.orEmpty()
-        val keywords = entry.keywordsRes?.let { stringResource(it) }.orEmpty()
         val category = stringResource(entry.category.titleRes)
-        // Названия вариантов (2.11.14): «чёрная», «по фамилии», «10 секунд» — тоже слова настройки
-        val options = (entry.kind as? SettingKind.Choice)?.let { Choices.of(it.key) }
-            ?.let { choice -> choice.optionNames.map { stringResource(choice.labelResOf(it)) } }
-            .orEmpty().joinToString(" ")
-        entry to "$title $summary $keywords $category $options"
+        // У сводного пункта (2.11.15) — слова всех частей: «вибрация при ответе» находит «Вибрацию»
+        val words = SettingsRegistry.partsOf(entry).map { part ->
+            val name = stringResource(part.titleRes)
+            val summary = part.summaryRes?.let { stringResource(it) }.orEmpty()
+            val keywords = part.keywordsRes?.let { stringResource(it) }.orEmpty()
+            // Названия вариантов (2.11.14): «чёрная», «по фамилии», «10 секунд» — тоже слова настройки
+            val options = (part.kind as? SettingKind.Choice)?.let { Choices.of(it.key) }
+                ?.let { choice -> choice.optionNames.map { stringResource(choice.labelResOf(it)) } }
+                .orEmpty().joinToString(" ")
+            "$name $summary $keywords $options"
+        }
+        entry to "$title $category ${words.joinToString(" ")}"
     }
 
     val index = remember(indexEntries) { indexEntries.toMap() }

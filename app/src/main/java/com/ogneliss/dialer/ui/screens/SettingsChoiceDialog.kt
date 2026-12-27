@@ -56,37 +56,7 @@ fun SettingsChoiceDialog(
 ) {
     val ctx = LocalContext.current
 
-    /**
-     * Пары «значение → подпись» для конкретной настройки. 2.9.15 (техдолг, этап 2б):
-     * однотипные — из описания (Choices: варианты по порядку и их подписи, те же,
-     * что у строки настройки); здесь — особые.
-     */
-    val choice = com.ogneliss.dialer.settings.Choices.of(settingKey)
-    val options: List<Pair<String, String>> = choice?.let { c ->
-        c.optionNames.map { it to stringResource(c.labelResOf(it)) }
-    } ?: when (settingKey) {
-        "language" -> LocaleManager.options(ctx).map { it.tag to it.nativeName }
-        "theme_preset" -> com.ogneliss.dialer.settings.ThemePreset.entries.map {
-            it.name to stringResource(SettingsCommands.themePresetLabelRes(it))
-        }
-        // 2.7.4: фон вызова — обычный или свой снимок (из окна выбора фото)
-        "call_bg_incoming", "call_bg_outgoing" -> listOf(
-            SettingsCommands.CALL_BG_DEFAULT to stringResource(R.string.call_bg_default),
-            SettingsCommands.CALL_BG_CUSTOM to stringResource(R.string.call_bg_custom)
-        )
-        // 2.8.0: картинки вместо фото — обычное или своя картинка (окно выбора фото)
-        "avatar_no_photo", "avatar_unknown" -> listOf(
-            SettingsCommands.CALL_BG_DEFAULT to stringResource(SettingsCommands.avatarPictureLabelRes(settingKey, SettingsCommands.CALL_BG_DEFAULT)),
-            SettingsCommands.CALL_BG_CUSTOM to stringResource(R.string.avatar_custom)
-        )
-        "swipe_right", "swipe_left", "sms_swipe_right", "sms_swipe_left" ->
-            // Подписи берутся из единого места: у настроек и панели свайпа
-            // они обязаны совпадать
-            SwipeAction.entries.map {
-                it.key to stringResource(SettingsCommands.swipeActionLabelRes(it, settingKey.startsWith("sms_")))
-            }
-        else -> emptyList()
-    }
+    val options = choiceOptions(settingKey)
 
     /*
      * Текущее значение читается через состояние настроек.
@@ -255,17 +225,57 @@ fun SettingsChoiceDialog(
                     if (index < options.lastIndex) SheetDivider()
                 }
             }
-            if (previewable) {
-                androidx.compose.material3.FilledTonalButton(
-                    onClick = { com.ogneliss.dialer.call.FakeCall.preview(ctx) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = com.ogneliss.dialer.ui.theme.FlowUi.screenPadding, vertical = com.ogneliss.dialer.ui.theme.Space.m)
-                ) {
-                    androidx.compose.material3.Text(stringResource(R.string.settings_call_preview))
-                }
-            }
+            if (previewable) CallPreviewButton()
         }
+    }
+}
+
+/**
+ * Пары «значение → подпись» для настройки. 2.9.15 (техдолг, этап 2б): однотипные — из
+ * описания (Choices: варианты по порядку и их подписи, те же, что у строки настройки);
+ * здесь — особые. 2.11.15: и для шторки сводного пункта (SettingsGroupSheet).
+ */
+@Composable
+internal fun choiceOptions(settingKey: String): List<Pair<String, String>> {
+    val ctx = LocalContext.current
+    return com.ogneliss.dialer.settings.Choices.of(settingKey)?.let { c ->
+        c.optionNames.map { it to stringResource(c.labelResOf(it)) }
+    } ?: when (settingKey) {
+        "language" -> LocaleManager.options(ctx).map { it.tag to it.nativeName }
+        "theme_preset" -> com.ogneliss.dialer.settings.ThemePreset.entries.map {
+            it.name to stringResource(SettingsCommands.themePresetLabelRes(it))
+        }
+        // 2.7.4: фон вызова — обычный или свой снимок (из окна выбора фото)
+        "call_bg_incoming", "call_bg_outgoing" -> listOf(
+            SettingsCommands.CALL_BG_DEFAULT to stringResource(R.string.call_bg_default),
+            SettingsCommands.CALL_BG_CUSTOM to stringResource(R.string.call_bg_custom)
+        )
+        // 2.8.0: картинки вместо фото — обычное или своя картинка (окно выбора фото)
+        "avatar_no_photo", "avatar_unknown" -> listOf(
+            SettingsCommands.CALL_BG_DEFAULT to stringResource(SettingsCommands.avatarPictureLabelRes(settingKey, SettingsCommands.CALL_BG_DEFAULT)),
+            SettingsCommands.CALL_BG_CUSTOM to stringResource(R.string.avatar_custom)
+        )
+        "swipe_right", "swipe_left", "sms_swipe_right", "sms_swipe_left" ->
+            // Подписи берутся из единого места: у настроек и панели свайпа
+            // они обязаны совпадать
+            SwipeAction.entries.map {
+                it.key to stringResource(SettingsCommands.swipeActionLabelRes(it, settingKey.startsWith("sms_")))
+            }
+        else -> emptyList()
+    }
+}
+
+/** «Посмотреть экран вызова» внизу шторки (2.9.12, FakeCall.preview). */
+@Composable
+internal fun CallPreviewButton() {
+    val ctx = LocalContext.current
+    androidx.compose.material3.FilledTonalButton(
+        onClick = { com.ogneliss.dialer.call.FakeCall.preview(ctx) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = com.ogneliss.dialer.ui.theme.FlowUi.screenPadding, vertical = com.ogneliss.dialer.ui.theme.Space.m)
+    ) {
+        androidx.compose.material3.Text(stringResource(R.string.settings_call_preview))
     }
 }
 
@@ -280,7 +290,7 @@ private val CALL_PREVIEW_KEYS = setOf("call_photo_style", "call_photo_size", "ca
  * почты: плотность — что меняется, шрифт — откуда он.
  */
 @Composable
-private fun choiceHint(key: String, value: String): String? =
+internal fun choiceHint(key: String, value: String): String? =
     // 2.9.15: пояснения вариантов — в описании настройки (Choices)
     com.ogneliss.dialer.settings.Choices.of(key)?.hintResOf(value)?.let { stringResource(it) }
 

@@ -10,7 +10,7 @@ class SettingIconsTest {
 
     @Test
     fun уКаждойНастройкиЕстьЗначок() {
-        val missing = SettingsRegistry.entries.map { it.id }.filter { settingIcon(it) == null }
+        val missing = (SettingsRegistry.entries + SettingsRegistry.entries.flatMap(SettingsRegistry::partsOf)).map { it.id }.filter { settingIcon(it) == null }
         assertTrue("Нет значка у настроек: $missing", missing.isEmpty())
     }
 }
