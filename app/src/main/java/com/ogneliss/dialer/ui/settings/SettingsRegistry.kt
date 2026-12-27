@@ -214,6 +214,25 @@ sealed interface SettingKind {
     data class Action(val key: String) : SettingKind
     /** Ссылка в системные настройки Android. */
     data class SystemLink(val key: String) : SettingKind
+
+    /**
+     * Сводный пункт (2.12.0): одна строка раздела вместо нескольких об одном и том же —
+     * касание открывает шторку (SettingsGroupSheet) с переключателями и вариантами, под
+     * названием — что выбрано (groupValue). Было: четыре строки «Вибрация при …» в двух
+     * разделах, четыре — о строке журнала. Советы Android: меньше настроек на экране, похожие —
+     * вместе. Хранение прежнее: части — обычные пункты со своими ключами, у людей ничего
+     * не сбрасывается.
+     *
+     * Частями бывают переключатели и однотипные выборы (Choices, свои снимки); опасные
+     * (с подтверждением) — нет: им место на виду. Тесты — SettingsRegistryTest.
+     */
+    data class Group(
+        val parts: List<SettingEntry>,
+        /** Первая часть — главный переключатель: выключен — выключено всё. */
+        val master: Boolean = false,
+        /** Под названием — «Фон входящего вызова: Свой снимок», когда части выбраны по-разному. */
+        val labelled: Boolean = false
+    ) : SettingKind
 }
 
 /**
@@ -405,24 +424,30 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_panel_slots,
             groupRes = R.string.settings_group_panel_start
         ),
-        /*
-         * 2.7.0, форум (oleg_p, 15.11.2026): выбор экрана при запуске — журнал
-         * (по умолчанию), SMS, контакты или последний раздел. Разбор —
-         * settings/StartSection.kt. Свою группу завели, чтобы не путать
-         * с «Главным экраном» выше: тот про рабочий стол лаунчера.
-         */
         SettingEntry(
-            "start_section", SettingsCategory.GESTURES,
-            R.string.settings_start_section, R.string.settings_start_section_text,
-            SettingKind.Choice("start_section"),
-            keywordsRes = R.string.keywords_start_section,
-            groupRes = R.string.settings_group_panel_start
-        ),
-        SettingEntry(
-            "dialpad_open_at_start", SettingsCategory.GESTURES,
-            R.string.settings_dialpad_open, R.string.settings_dialpad_open_text,
-            SettingKind.Switch(SwitchSetting.DIALPAD_OPEN_AT_START),
-            // 2.1.0: из «Оформления» — это поведение журнала при запуске
+            "at_start", SettingsCategory.GESTURES,
+            R.string.settings_start_section, null,
+            SettingKind.Group(
+                listOf(
+                    /*
+                     * 2.7.0, форум (oleg_p, 15.11.2026): выбор экрана при запуске — журнал
+                     * (по умолчанию), SMS, контакты или последний раздел. Разбор —
+                     * settings/StartSection.kt. Свою группу завели, чтобы не путать
+                     * с «Главным экраном» выше: тот про рабочий стол лаунчера.
+                     */
+                    SettingEntry(
+                        "start_section", SettingsCategory.GESTURES,
+                        R.string.settings_start_section, R.string.settings_start_section_text,
+                        SettingKind.Choice("start_section"),
+                        keywordsRes = R.string.keywords_start_section
+                    ),
+                    SettingEntry(
+                        "dialpad_open_at_start", SettingsCategory.GESTURES,
+                        R.string.settings_dialpad_open, R.string.settings_dialpad_open_text,
+                        SettingKind.Switch(SwitchSetting.DIALPAD_OPEN_AT_START)
+                    )
+                )
+            ),
             groupRes = R.string.settings_group_panel_start
         ),
         SettingEntry(
@@ -445,11 +470,44 @@ object SettingsRegistry {
             advanced = true
         ),
         SettingEntry(
-            "haptic", SettingsCategory.GESTURES,
-            R.string.settings_haptic, null,
-            SettingKind.Switch(SwitchSetting.HAPTIC),
-            groupRes = R.string.settings_group_feedback,
-            keywordsRes = R.string.keywords_sound
+            "vibration", SettingsCategory.GESTURES,
+            R.string.settings_vibration, null,
+            SettingKind.Group(
+                listOf(
+                    SettingEntry(
+                        "haptic", SettingsCategory.GESTURES,
+                        R.string.settings_haptic, null,
+                        SettingKind.Switch(SwitchSetting.HAPTIC),
+                        keywordsRes = R.string.keywords_sound
+                    ),
+                    /*
+                     * 2.5.0, форум: вибрация, когда вызываемый снял трубку (Prefs.vibrateOnConnect).
+                     * Здесь, в «Отклике», рядом с вибрацией клавиш: в «Звонках» уже четырнадцать
+                     * настроек — больше читают прокруткой (SettingsRegistryTest).
+                     */
+                    // 2.10.3: в «Расширенные» — место в основном разделе отдано «Ярлыкам» (решение автора)
+                    SettingEntry(
+                        "vibrate_on_connect", SettingsCategory.GESTURES,
+                        R.string.settings_vibrate_on_connect, R.string.settings_vibrate_on_connect_text,
+                        SettingKind.Switch(SwitchSetting.VIBRATE_ON_CONNECT)
+                    ),
+                    // 2.10.5, 4PDA: вибрация в конце разговора — рядом с вибрацией при ответе
+                    SettingEntry(
+                        "vibrate_on_end", SettingsCategory.GESTURES,
+                        R.string.settings_vibrate_on_end, R.string.settings_vibrate_on_end_text,
+                        SettingKind.Switch(SwitchSetting.VIBRATE_ON_END),
+                        keywordsRes = R.string.keywords_vibrate_on_end
+                    ),
+                    // 2.11.13 (форум): сброс исходящего своей рукой до ответа — тоже вибрацией
+                    SettingEntry(
+                        "vibrate_on_cancel", SettingsCategory.GESTURES,
+                        R.string.settings_vibrate_on_cancel, R.string.settings_vibrate_on_cancel_text,
+                        SettingKind.Switch(SwitchSetting.VIBRATE_ON_CANCEL),
+                        keywordsRes = R.string.keywords_vibrate_on_end
+                    )
+                )
+            ),
+            groupRes = R.string.settings_group_feedback
         ),
         SettingEntry(
             "key_tones", SettingsCategory.GESTURES,
@@ -457,28 +515,6 @@ object SettingsRegistry {
             SettingKind.Switch(SwitchSetting.KEY_TONES),
             groupRes = R.string.settings_group_feedback,
             keywordsRes = R.string.keywords_sound
-        ),
-        /*
-         * 2.5.0, форум: вибрация, когда вызываемый снял трубку (Prefs.vibrateOnConnect).
-         * Здесь, в «Отклике», рядом с вибрацией клавиш: в «Звонках» уже четырнадцать
-         * настроек — больше читают прокруткой (SettingsRegistryTest).
-         */
-        // 2.10.3: в «Расширенные» — место в основном разделе отдано «Ярлыкам» (решение автора)
-        SettingEntry(
-            "vibrate_on_connect", SettingsCategory.GESTURES,
-            R.string.settings_vibrate_on_connect, R.string.settings_vibrate_on_connect_text,
-            SettingKind.Switch(SwitchSetting.VIBRATE_ON_CONNECT),
-            groupRes = R.string.settings_group_feedback,
-            advanced = true
-        ),
-        // 2.10.5, 4PDA: вибрация в конце разговора — рядом с вибрацией при ответе
-        SettingEntry(
-            "vibrate_on_end", SettingsCategory.GESTURES,
-            R.string.settings_vibrate_on_end, R.string.settings_vibrate_on_end_text,
-            SettingKind.Switch(SwitchSetting.VIBRATE_ON_END),
-            keywordsRes = R.string.keywords_vibrate_on_end,
-            groupRes = R.string.settings_group_feedback,
-            advanced = true
         ),
         SettingEntry(
             "panel_swipe_nav", SettingsCategory.GESTURES,
@@ -694,55 +730,55 @@ object SettingsRegistry {
             advanced = true
         ),
         SettingEntry(
-            "post_call", SettingsCategory.CALLS,
-            R.string.settings_post_call, R.string.settings_post_call_text,
-            SettingKind.Switch(SwitchSetting.POST_CALL_ENABLED),
+            "post_call_screen", SettingsCategory.CALLS,
+            R.string.settings_post_call_screen, null,
+            SettingKind.Group(
+                listOf(
+                    SettingEntry(
+                        "post_call", SettingsCategory.CALLS,
+                        R.string.settings_post_call, R.string.settings_post_call_text,
+                        SettingKind.Switch(SwitchSetting.POST_CALL_ENABLED)
+                    ),
+                    SettingEntry(
+                        "post_call_unknown", SettingsCategory.CALLS,
+                        R.string.settings_post_call_unknown, R.string.settings_post_call_unknown_text,
+                        SettingKind.Switch(SwitchSetting.POST_CALL_UNKNOWN_ONLY)
+                    )
+                ),
+                master = true
+            ),
             groupRes = R.string.settings_group_after_call
         ),
         SettingEntry(
-            "post_call_unknown", SettingsCategory.CALLS,
-            R.string.settings_post_call_unknown, R.string.settings_post_call_unknown_text,
-            SettingKind.Switch(SwitchSetting.POST_CALL_UNKNOWN_ONLY),
-            groupRes = R.string.settings_group_after_call,
-            advanced = true
+            "redial", SettingsCategory.CALLS,
+            R.string.settings_auto_redial, null,
+            SettingKind.Group(
+                listOf(
+                    /*
+                     * Автодозвон (1.8.0, автор: «Автодозвон»): «занято» — набрать снова.
+                     * Два пункта: режим и темп. Темп — готовыми сочетаниями, разбор
+                     * в RedialPace; правила — в call/RedialPolicy.kt.
+                     */
+                    SettingEntry(
+                        "auto_redial", SettingsCategory.CALLS,
+                        R.string.settings_auto_redial, R.string.settings_auto_redial_text,
+                        SettingKind.Choice("auto_redial"),
+                        keywordsRes = R.string.keywords_auto_redial
+                    ),
+                    SettingEntry(
+                        "auto_redial_pace", SettingsCategory.CALLS,
+                        R.string.settings_auto_redial_pace, R.string.settings_auto_redial_pace_text,
+                        SettingKind.Choice("auto_redial_pace"),
+                        keywordsRes = R.string.keywords_auto_redial
+                    )
+                )
+            ),
+            groupRes = R.string.settings_group_after_call
         ),
         SettingEntry(
             "callback_suggestion", SettingsCategory.CALLS,
             R.string.settings_callback_suggestion, R.string.settings_callback_suggestion_text,
             SettingKind.Switch(SwitchSetting.CALLBACK_SUGGESTION),
-            groupRes = R.string.settings_group_after_call,
-            advanced = true
-        ),
-        /*
-         * 2.11.13 (форум): сброс исходящего своей рукой до ответа — тоже вибрацией.
-         * Место — «После вызова» в «Вызовах»: у «Жестов» в «Расширенных» уже восемь
-         * пунктов, предел SettingsRegistryTest.
-         */
-        SettingEntry(
-            "vibrate_on_cancel", SettingsCategory.CALLS,
-            R.string.settings_vibrate_on_cancel, R.string.settings_vibrate_on_cancel_text,
-            SettingKind.Switch(SwitchSetting.VIBRATE_ON_CANCEL),
-            keywordsRes = R.string.keywords_vibrate_on_end,
-            groupRes = R.string.settings_group_after_call,
-            advanced = true
-        ),
-        /*
-         * Автодозвон (1.8.0, автор: «Автодозвон»): «занято» — набрать снова.
-         * Два пункта: режим и темп. Темп — готовыми сочетаниями, разбор
-         * в RedialPace; правила — в call/RedialPolicy.kt.
-         */
-        SettingEntry(
-            "auto_redial", SettingsCategory.CALLS,
-            R.string.settings_auto_redial, R.string.settings_auto_redial_text,
-            SettingKind.Choice("auto_redial"),
-            keywordsRes = R.string.keywords_auto_redial,
-            groupRes = R.string.settings_group_after_call
-        ),
-        SettingEntry(
-            "auto_redial_pace", SettingsCategory.CALLS,
-            R.string.settings_auto_redial_pace, R.string.settings_auto_redial_pace_text,
-            SettingKind.Choice("auto_redial_pace"),
-            keywordsRes = R.string.keywords_auto_redial,
             groupRes = R.string.settings_group_after_call,
             advanced = true
         ),
@@ -782,73 +818,103 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_call_preview
         ),
         SettingEntry(
-            "call_photo_style", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_photo, R.string.settings_call_photo_text,
-            SettingKind.Choice("call_photo_style")
-        ),
-        // 1.5.7: отзыв valmikk — портрет крупнее (разбор в CallPhotoSize)
-        SettingEntry(
-            "call_photo_size", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_photo_size, R.string.settings_call_photo_size_text,
-            SettingKind.Choice("call_photo_size"),
-            advanced = true
-        ),
-        SettingEntry(
-            "call_hide_contact_number", SettingsCategory.CALL_SCREEN,
-            R.string.settings_hide_contact_number, R.string.settings_hide_contact_number_text,
-            SettingKind.Switch(SwitchSetting.CALL_HIDE_CONTACT_NUMBER),
-            advanced = true
-        ),
-        /*
-         * Подписи состояния (2.9.7, письмо пользователя: «показывать или скрывать
-         * подписи „Входящий“, „Вызов“, оставив только таймер»). Рядом с «Типом
-         * номера вместо номера» — тоже о том, сколько текста на экране вызова.
-         */
-        SettingEntry(
-            "call_status_labels", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_status_labels, R.string.settings_call_status_labels_text,
-            SettingKind.Switch(SwitchSetting.CALL_STATUS_LABELS),
-            keywordsRes = R.string.keywords_call_status_labels,
-            advanced = true
-        ),
-        /*
-         * Тип номера в уведомлении о входящем (2.9.15, письмо пользователя: «remove
-         * the label mobile below the name»). Рядом с подписями состояния — тоже
-         * о том, сколько текста вокруг имени звонящего.
-         */
-        SettingEntry(
-            "call_notification_number_type", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_notification_number_type, R.string.settings_call_notification_number_type_text,
-            SettingKind.Switch(SwitchSetting.CALL_NOTIFICATION_NUMBER_TYPE),
-            advanced = true
+            "call_photo", SettingsCategory.CALL_SCREEN,
+            R.string.settings_call_photo, null,
+            SettingKind.Group(
+                listOf(
+                    SettingEntry(
+                        "call_photo_style", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_photo, R.string.settings_call_photo_text,
+                        SettingKind.Choice("call_photo_style")
+                    ),
+                    // 1.5.7: отзыв valmikk — портрет крупнее (разбор в CallPhotoSize)
+                    SettingEntry(
+                        "call_photo_size", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_photo_size, R.string.settings_call_photo_size_text,
+                        SettingKind.Choice("call_photo_size")
+                    )
+                )
+            )
         ),
         SettingEntry(
-            "call_animation", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_animation, R.string.settings_call_animation_text,
-            SettingKind.Switch(SwitchSetting.CALL_ANIMATION)
+            "call_live_background", SettingsCategory.CALL_SCREEN,
+            R.string.settings_call_animation, null,
+            SettingKind.Group(
+                listOf(
+                    SettingEntry(
+                        "call_animation", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_animation, R.string.settings_call_animation_text,
+                        SettingKind.Switch(SwitchSetting.CALL_ANIMATION)
+                    ),
+                    /*
+                     * Облик живого фона (2.9.5, автор: «экран в светлой и тёмной теме с пламенем
+                     * и лисой и анимацией волн»). Разбор — AmbientStyle (CallAmbientBackground).
+                     */
+                    SettingEntry(
+                        "call_ambient_style", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_ambient_style, R.string.settings_call_ambient_style_text,
+                        SettingKind.Choice("call_ambient_style"),
+                        keywordsRes = R.string.keywords_call_ambient_style
+                    )
+                ),
+                master = true
+            )
         ),
-        /*
-         * Облик живого фона (2.9.5, автор: «экран в светлой и тёмной теме с пламенем
-         * и лисой и анимацией волн»). Разбор — AmbientStyle (CallAmbientBackground).
-         */
         SettingEntry(
-            "call_ambient_style", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_ambient_style, R.string.settings_call_ambient_style_text,
-            SettingKind.Choice("call_ambient_style"),
-            keywordsRes = R.string.keywords_call_ambient_style
+            "call_backgrounds", SettingsCategory.CALL_SCREEN,
+            R.string.settings_call_backgrounds, null,
+            SettingKind.Group(
+                listOf(
+                    // 2.7.4: свой снимок вместо живого фона — отдельно для входящих и исходящих
+                    SettingEntry(
+                        "call_bg_incoming", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_bg_incoming, R.string.settings_call_bg_incoming_text,
+                        SettingKind.Choice("call_bg_incoming"),
+                        keywordsRes = R.string.keywords_call_bg
+                    ),
+                    SettingEntry(
+                        "call_bg_outgoing", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_bg_outgoing, R.string.settings_call_bg_outgoing_text,
+                        SettingKind.Choice("call_bg_outgoing"),
+                        keywordsRes = R.string.keywords_call_bg
+                    )
+                ),
+                labelled = true
+            )
         ),
-        // 2.7.4: свой снимок вместо живого фона — отдельно для входящих и исходящих
         SettingEntry(
-            "call_bg_incoming", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_bg_incoming, R.string.settings_call_bg_incoming_text,
-            SettingKind.Choice("call_bg_incoming"),
-            keywordsRes = R.string.keywords_call_bg
-        ),
-        SettingEntry(
-            "call_bg_outgoing", SettingsCategory.CALL_SCREEN,
-            R.string.settings_call_bg_outgoing, R.string.settings_call_bg_outgoing_text,
-            SettingKind.Choice("call_bg_outgoing"),
-            keywordsRes = R.string.keywords_call_bg
+            "call_texts", SettingsCategory.CALL_SCREEN,
+            R.string.settings_call_texts, null,
+            SettingKind.Group(
+                listOf(
+                    SettingEntry(
+                        "call_hide_contact_number", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_hide_contact_number, R.string.settings_hide_contact_number_text,
+                        SettingKind.Switch(SwitchSetting.CALL_HIDE_CONTACT_NUMBER)
+                    ),
+                    /*
+                     * Подписи состояния (2.9.7, письмо пользователя: «показывать или скрывать
+                     * подписи „Входящий“, „Вызов“, оставив только таймер»). Рядом с «Типом
+                     * номера вместо номера» — тоже о том, сколько текста на экране вызова.
+                     */
+                    SettingEntry(
+                        "call_status_labels", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_status_labels, R.string.settings_call_status_labels_text,
+                        SettingKind.Switch(SwitchSetting.CALL_STATUS_LABELS),
+                        keywordsRes = R.string.keywords_call_status_labels
+                    ),
+                    /*
+                     * Тип номера в уведомлении о входящем (2.9.15, письмо пользователя: «remove
+                     * the label mobile below the name»). Рядом с подписями состояния — тоже
+                     * о том, сколько текста вокруг имени звонящего.
+                     */
+                    SettingEntry(
+                        "call_notification_number_type", SettingsCategory.CALL_SCREEN,
+                        R.string.settings_call_notification_number_type, R.string.settings_call_notification_number_type_text,
+                        SettingKind.Switch(SwitchSetting.CALL_NOTIFICATION_NUMBER_TYPE)
+                    )
+                )
+            )
         ),
 
         // ── Журнал вызовов ─────────────────────────────────────────────────
@@ -871,33 +937,45 @@ object SettingsRegistry {
             SettingKind.Choice("carrier_info"),
             groupRes = R.string.settings_group_log_view
         ),
-        /*
-         * 2.7.0, форум (21vasya, 15.11.2026): цветные стрелки вызовов. Хотели
-         * в «Оформлении», но там уже четырнадцать пунктов — предел
-         * SettingsRegistryTest; стрелки живут в журнале, поэтому здесь,
-         * в группе «Вид журнала». Разбор — ui/theme/CallArrowColor.kt.
-         */
         SettingEntry(
-            "colored_call_arrows", SettingsCategory.CALL_LOG,
-            R.string.settings_colored_call_arrows, R.string.settings_colored_call_arrows_text,
-            SettingKind.Switch(SwitchSetting.COLORED_CALL_ARROWS),
-            keywordsRes = R.string.keywords_colored_call_arrows,
-            groupRes = R.string.settings_group_log_view
-        ),
-        // 2.9.8: форум, Bublikov34 — «не нашёл включение отображения длительности звонка в журнале»
-        SettingEntry(
-            "call_log_duration", SettingsCategory.CALL_LOG,
-            R.string.settings_call_log_duration, R.string.settings_call_log_duration_text,
-            SettingKind.Switch(SwitchSetting.CALL_LOG_DURATION),
-            keywordsRes = R.string.keywords_call_log_duration,
-            groupRes = R.string.settings_group_log_view
-        ),
-        // 2.9.36: форум, oleg_p — номер и «сколько прошло» в строке журнала; по умолчанию выкл.
-        SettingEntry(
-            "call_log_number", SettingsCategory.CALL_LOG,
-            R.string.settings_call_log_number, R.string.settings_call_log_number_text,
-            SettingKind.Switch(SwitchSetting.CALL_LOG_NUMBER),
-            keywordsRes = R.string.keywords_call_log_number,
+            "log_row", SettingsCategory.CALL_LOG,
+            R.string.settings_log_row, null,
+            SettingKind.Group(
+                listOf(
+                    // 2.9.8: форум, Bublikov34 — «не нашёл включение отображения длительности звонка в журнале»
+                    SettingEntry(
+                        "call_log_duration", SettingsCategory.CALL_LOG,
+                        R.string.settings_call_log_duration, R.string.settings_call_log_duration_text,
+                        SettingKind.Switch(SwitchSetting.CALL_LOG_DURATION),
+                        keywordsRes = R.string.keywords_call_log_duration
+                    ),
+                    // 2.9.36: форум, oleg_p — номер и «сколько прошло» в строке журнала; по умолчанию выкл.
+                    SettingEntry(
+                        "call_log_number", SettingsCategory.CALL_LOG,
+                        R.string.settings_call_log_number, R.string.settings_call_log_number_text,
+                        SettingKind.Switch(SwitchSetting.CALL_LOG_NUMBER),
+                        keywordsRes = R.string.keywords_call_log_number
+                    ),
+                    SettingEntry(
+                        "call_log_age", SettingsCategory.CALL_LOG,
+                        R.string.settings_call_log_age, R.string.settings_call_log_age_text,
+                        SettingKind.Switch(SwitchSetting.CALL_LOG_AGE),
+                        keywordsRes = R.string.keywords_call_log_age
+                    ),
+                    /*
+                     * 2.7.0, форум (21vasya, 15.11.2026): цветные стрелки вызовов. Хотели
+                     * в «Оформлении», но там уже четырнадцать пунктов — предел
+                     * SettingsRegistryTest; стрелки живут в журнале, поэтому здесь,
+                     * в группе «Вид журнала». Разбор — ui/theme/CallArrowColor.kt.
+                     */
+                    SettingEntry(
+                        "colored_call_arrows", SettingsCategory.CALL_LOG,
+                        R.string.settings_colored_call_arrows, R.string.settings_colored_call_arrows_text,
+                        SettingKind.Switch(SwitchSetting.COLORED_CALL_ARROWS),
+                        keywordsRes = R.string.keywords_colored_call_arrows
+                    )
+                )
+            ),
             groupRes = R.string.settings_group_log_view
         ),
         // «Пропущенные — жирным» (2.10.3) убрана в 2.10.9 — разбор в SwitchSetting
@@ -936,26 +1014,16 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_log_calls
         ),
         SettingEntry(
-            "call_log_age", SettingsCategory.CALL_LOG,
-            R.string.settings_call_log_age, R.string.settings_call_log_age_text,
-            SettingKind.Switch(SwitchSetting.CALL_LOG_AGE),
-            keywordsRes = R.string.keywords_call_log_age,
-            groupRes = R.string.settings_group_log_view,
-            advanced = true
-        ),
-        SettingEntry(
             "sort_order", SettingsCategory.CALL_LOG,
             R.string.settings_sort_order, R.string.settings_sort_order_text,
             SettingKind.Choice("sort_order"),
-            groupRes = R.string.settings_group_search_stats,
-            advanced = true
+            groupRes = R.string.settings_group_search_stats
         ),
         SettingEntry(
             "stats", SettingsCategory.CALL_LOG,
             R.string.stats_title, R.string.stats_summary,
             SettingKind.Action("stats"),
-            groupRes = R.string.settings_group_search_stats,
-            advanced = true
+            groupRes = R.string.settings_group_search_stats
         ),
 
         // ── Контакты ───────────────────────────────────────────────────────
@@ -1018,47 +1086,56 @@ object SettingsRegistry {
             SettingKind.Action("speed_dial"),
             groupRes = R.string.settings_group_at_hand
         ),
-        /*
-         * 2.8.0: картинки вместо фото (форум, iKovalsky, как в TruePhone; автор:
-         * «совместим варианты А и Б и дадим выбор, где применять»). Здесь, а не
-         * в «Оформлении»: там 16 пунктов — предел SettingsRegistryTest; а придут
-         * сюда чаще всего ради экрана вызова. Поиск по настройкам находит и так.
-         */
         SettingEntry(
-            "avatar_no_photo", SettingsCategory.CONTACTS,
-            R.string.settings_avatar_no_photo, R.string.settings_avatar_no_photo_text,
-            SettingKind.Choice("avatar_no_photo"),
-            groupRes = R.string.settings_group_avatar_pictures,
-            keywordsRes = R.string.keywords_avatar_pictures,
+            "avatars", SettingsCategory.CONTACTS,
+            R.string.settings_group_avatar_pictures, null,
+            SettingKind.Group(
+                listOf(
+                    /*
+                     * 2.8.0: картинки вместо фото (форум, iKovalsky, как в TruePhone; автор:
+                     * «совместим варианты А и Б и дадим выбор, где применять»). Здесь, а не
+                     * в «Оформлении»: там 16 пунктов — предел SettingsRegistryTest; а придут
+                     * сюда чаще всего ради экрана вызова. Поиск по настройкам находит и так.
+                     */
+                    SettingEntry(
+                        "avatar_no_photo", SettingsCategory.CONTACTS,
+                        R.string.settings_avatar_no_photo, R.string.settings_avatar_no_photo_text,
+                        SettingKind.Choice("avatar_no_photo"),
+                        keywordsRes = R.string.keywords_avatar_pictures
+                    ),
+                    SettingEntry(
+                        "avatar_unknown", SettingsCategory.CONTACTS,
+                        R.string.settings_avatar_unknown, R.string.settings_avatar_unknown_text,
+                        SettingKind.Choice("avatar_unknown"),
+                        keywordsRes = R.string.keywords_avatar_pictures
+                    ),
+                    SettingEntry(
+                        "avatar_scope", SettingsCategory.CONTACTS,
+                        R.string.settings_avatar_scope, null,
+                        SettingKind.Choice("avatar_scope"),
+                        keywordsRes = R.string.keywords_avatar_pictures
+                    )
+                )
+            ),
             advanced = true
         ),
         SettingEntry(
-            "avatar_unknown", SettingsCategory.CONTACTS,
-            R.string.settings_avatar_unknown, R.string.settings_avatar_unknown_text,
-            SettingKind.Choice("avatar_unknown"),
-            groupRes = R.string.settings_group_avatar_pictures,
-            keywordsRes = R.string.keywords_avatar_pictures,
-            advanced = true
-        ),
-        SettingEntry(
-            "avatar_scope", SettingsCategory.CONTACTS,
-            R.string.settings_avatar_scope, null,
-            SettingKind.Choice("avatar_scope"),
-            groupRes = R.string.settings_group_avatar_pictures,
-            keywordsRes = R.string.keywords_avatar_pictures,
-            advanced = true
-        ),
-        SettingEntry(
-            "notes_retention", SettingsCategory.CONTACTS,
-            R.string.settings_notes_retention, R.string.settings_notes_retention_text,
-            SettingKind.Choice("notes_retention"),
-            groupRes = R.string.settings_group_notes,
-            advanced = true
-        ),
-        SettingEntry(
-            "notes_retention_scope", SettingsCategory.CONTACTS,
-            R.string.settings_notes_scope, R.string.settings_notes_scope_text,
-            SettingKind.Choice("notes_retention_scope"),
+            "notes_cleanup", SettingsCategory.CONTACTS,
+            R.string.settings_notes_retention, null,
+            SettingKind.Group(
+                listOf(
+                    SettingEntry(
+                        "notes_retention", SettingsCategory.CONTACTS,
+                        R.string.settings_notes_retention, R.string.settings_notes_retention_text,
+                        SettingKind.Choice("notes_retention")
+                    ),
+                    SettingEntry(
+                        "notes_retention_scope", SettingsCategory.CONTACTS,
+                        R.string.settings_notes_scope, R.string.settings_notes_scope_text,
+                        SettingKind.Choice("notes_retention_scope")
+                    )
+                )
+            ),
             groupRes = R.string.settings_group_notes,
             advanced = true
         ),
@@ -1595,7 +1672,13 @@ object SettingsRegistry {
     fun groupKey(screen: SettingsCategory, entry: SettingEntry, advancedOf: SettingsCategory? = null): Int? =
         if (screen == SettingsCategory.ADVANCED && advancedOf == null) advancedTitleRes(entry.category) else entry.groupRes
 
-    fun byId(id: String): SettingEntry? = entries.firstOrNull { it.id == id }
+    /** Пункт по id; id части сводного пункта — сам сводный (2.12.0): на экране строка одна. */
+    fun byId(id: String): SettingEntry? =
+        entries.firstOrNull { it.id == id } ?: entries.firstOrNull { e -> partsOf(e).any { it.id == id } }
+
+    /** Сам пункт, а у сводного — его части: там, где важна каждая настройка (поиск, сброс, тесты). */
+    fun partsOf(entry: SettingEntry): List<SettingEntry> =
+        (entry.kind as? SettingKind.Group)?.parts ?: listOf(entry)
 
     /**
      * Пункты, которые есть на этом устройстве (2.1.0): «Оценить» —

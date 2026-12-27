@@ -50,7 +50,7 @@ import javax.inject.Inject
  * открыть группу не должно создавать пустые переписки у тех, кому ещё не писали.
  *
  * Получатель — [UiState.to]: по умолчанию тот, кто прислал последнее; сдвиг сообщения
- * влево — ответ его отправителю (с цитатой над полем), «Кому» над полем — выбор вручную.
+ * влево — ответ его отправителю (с цитатой над полем), «Кому» на панели — выбор вручную.
  * Отправка — как в переписке: через очередь с «Отменить» (SmsQueue) или сразу.
  * Картинок и «Отправить позже» здесь нет: это ответ в общей ленте, полное — в переписке.
  */
@@ -92,12 +92,16 @@ class GroupChatViewModel @Inject constructor(
         val replyTo: Message? = null,
         val draft: String = "",
         val sending: Boolean = false,
-        /** «2 · 35» — сколько SMS уйдёт и сколько знаков осталось; null — одна с запасом. */
-        val counter: String? = null,
+        /** Сколько SMS уйдёт — цифрой на «Отправить», когда больше одной. */
+        val parts: Int = 1,
         /** Очередь отправки участникам (окно «Отменить»). */
         val queued: List<ConversationViewModel.Queued> = emptyList(),
         /** Номер в очереди → кому. */
-        val queuedTo: Map<Long, String> = emptyMap()
+        val queuedTo: Map<Long, String> = emptyMap(),
+        val sims: List<com.ogneliss.dialer.data.SimSlot> = emptyList(),
+        /** Карта SMS и звонка (2.12.0): выбранная человеком ([simChosen]) или по умолчанию ([withSim]). */
+        val subId: Int? = null,
+        val simChosen: Boolean = false
     )
 
     val groupId: String = savedState.get<String>(ARG_ID).orEmpty()
@@ -114,11 +118,17 @@ class GroupChatViewModel @Inject constructor(
     /** Карта «для звонков и SMS» (2.9.1); null — не выбрана. */
     @Volatile private var outgoingSubId: Int? = null
 
+    /** Карта системы для SMS — когда «для звонков и SMS» не выбрана и участник ещё не писал. */
+    @Volatile private var systemSubId: Int? = null
+
     init {
         viewModelScope.launch {
             val slots = runCatching { sims.slotsAsync() }.getOrDefault(emptyList())
             outgoingSubId = runCatching { prefs.defaultSim.first() }.getOrDefault(-1)
                 .let { slot -> slots.firstOrNull { it.slotIndex == slot }?.subscriptionId }
+            // Карта системы для SMS: её возьмёт и SmsSender — на панели видно ту же
+            systemSubId = if (slots.size > 1) withContext(io) { SmsSender.resolveSubId(app, null) } else null
+            _state.update { withSim(it.copy(sims = slots)) }
         }
         // Группа меняется в редакторе — лента перечитывается под новых участников
         viewModelScope.launch {
@@ -177,39 +187,66 @@ class GroupChatViewModel @Inject constructor(
             // Получатель по умолчанию — кто прислал последнее; выбранный человеком — как был
             val chosen = savedState.get<String>(KEY_TO)?.takeIf { smsPinKey(it) in members }
             val lastFrom = messages.lastOrNull { !it.outgoing }?.address
-            s.copy(
+            withSim(s.copy(
                 messages = deletes.visible(messages),
                 addresses = all,
                 loading = false,
                 isDefaultSms = isDefault,
                 to = chosen ?: s.to?.takeIf { smsPinKey(it) in members } ?: lastFrom ?: all.values.firstOrNull()
-            )
+            ))
         }
     }
 
     fun onDraft(text: String) {
         savedState[KEY_DRAFT] = text
-        _state.update { it.copy(draft = text, counter = smsPartsCounter(text)) }
+        _state.update { it.copy(draft = text, parts = smsParts(text)) }
     }
 
-    /** Выбрать получателя («Кому» над полем). */
+    /** Выбрать получателя («Кому» на панели). */
     fun chooseRecipient(address: String) {
         savedState[KEY_TO] = address
-        _state.update { it.copy(to = address, replyTo = it.replyTo?.takeIf { m -> smsPinKey(m.address) == smsPinKey(address) }) }
+        _state.update {
+            withSim(it.copy(to = address, replyTo = it.replyTo?.takeIf { m -> smsPinKey(m.address) == smsPinKey(address) }))
+        }
+    }
+
+    /**
+     * Карта получателя (2.12.0): выбранная человеком — на всю группу; иначе «для звонков и SMS»,
+     * карта последнего сообщения участника или карта системы. Она же стоит на панели: видно,
+     * с какой карты уйдёт.
+     */
+    private fun withSim(s: UiState): UiState {
+        if (s.simChosen) return s
+        val key = s.to?.let(::smsPinKey)
+        return s.copy(
+            subId = outgoingSubId
+                ?: s.messages.lastOrNull { it.subId != null && smsPinKey(it.address) == key }?.subId
+                ?: systemSubId
+        )
+    }
+
+    /** SIM на панели группы (2.12.0): касание — следующая, удержание — выбор. */
+    fun selectSim(subId: Int) = _state.update { it.copy(subId = subId, simChosen = true) }
+
+    /** Карта звонка: выбранная на панели — её слот, иначе −1: обычный путь (как в переписке). */
+    fun callSlot(): Int {
+        val s = _state.value
+        if (!s.simChosen) return -1
+        return s.sims.firstOrNull { it.subscriptionId == s.subId }?.slotIndex ?: -1
     }
 
     /** Сдвиг сообщения влево — ответ его отправителю, с цитатой над полем. */
     fun replyTo(message: Message) {
         if (message.address.isBlank()) return
         savedState[KEY_TO] = message.address
-        _state.update { it.copy(to = message.address, replyTo = message) }
+        _state.update { withSim(it.copy(to = message.address, replyTo = message)) }
     }
 
     fun clearReply() = _state.update { it.copy(replyTo = null) }
 
     /**
-     * Отправить одному [UiState.to], не всей группе. Карта — «для звонков и SMS», иначе
-     * карта последнего сообщения этого участника. Не ушло — текст остаётся в поле,
+     * Отправить одному [UiState.to], не всей группе. Карта — та, что на панели ([withSim]).
+     * Не ушло — текст остаётся в поле,
      * неотправленное — пузырём с повтором (правило автора: без сообщений об ошибках).
      */
     fun send() {
@@ -221,8 +258,7 @@ class GroupChatViewModel @Inject constructor(
             Logger.w(TAG, "Отправка без роли SMS пропущена")
             return
         }
-        val subId = outgoingSubId
-            ?: s.messages.lastOrNull { smsPinKey(it.address) == smsPinKey(to) && it.subId != null }?.subId
+        val subId = s.subId
         val undo = SmsSettings.undoSeconds(app)
         if (undo > 0) {
             clearDraft()
@@ -281,6 +317,6 @@ class GroupChatViewModel @Inject constructor(
 
     private fun clearDraft() {
         savedState[KEY_DRAFT] = ""
-        _state.update { it.copy(draft = "", counter = null, sending = false, replyTo = null) }
+        _state.update { it.copy(draft = "", parts = 1, sending = false, replyTo = null) }
     }
 }

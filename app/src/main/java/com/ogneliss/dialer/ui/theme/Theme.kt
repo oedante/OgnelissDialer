@@ -439,7 +439,7 @@ fun OgnelissDialerTheme(
      * МАСШТАБ ИНТЕРФЕЙСА И РАЗМЕР ШРИФТА (2.2.1, как в Ogneliss Mail) —
      * разбор в UiScale.kt. Подменяется плотность для всего, что внутри
      * темы: размеры в dp и текст умножаются на масштаб; текст — ещё
-     * и на «Размер шрифта» (поверх системного, итог не больше 1,6).
+     * и на «Размер шрифта» (поверх системного, итог не больше 2,0).
      */
     val baseDensity = LocalDensity.current
     val configuration = LocalConfiguration.current

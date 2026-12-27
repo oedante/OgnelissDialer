@@ -200,7 +200,12 @@
     <string name="settings_file_logging_text">Dans un fichier du téléphone, numéros et noms masqués</string>
     <string name="settings_grouping">Regrouper les appels</string>
     <string name="settings_grouping_text">Comment les appels répétés sont réunis dans la liste</string>
-    <string name="settings_haptic">Vibrer à l’appui des touches</string>
+    <string name="settings_haptic">À l’appui des touches</string>
+    <string name="settings_vibration">Vibrations</string>
+    <string name="settings_post_call_screen">Écran après l’appel</string>
+    <string name="settings_call_backgrounds">Fond entrant et sortant</string>
+    <string name="settings_call_texts">Libellés de l’écran d’appel</string>
+    <string name="settings_log_row">Détails de chaque ligne</string>
     <string name="settings_key_tones">Tonalités des touches</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_summary">Langue de l’interface</string>
@@ -847,6 +852,7 @@
     <string name="sim_chooser_title_sms">Depuis quelle SIM écrire ?</string>
     <string name="a11y_choose_sim">Choisir la SIM</string>
     <string name="a11y_choose_sim_sms">SMS depuis une autre SIM</string>
+    <string name="a11y_choose_number">Choisir le numéro</string>
     <!-- 1.8.0: выбор SIM карточками -->
     <string name="sim_choice_same_operator">même opérateur</string>
     <!-- 1.8.0: выбор номера карточками -->
@@ -901,7 +907,7 @@
     <string name="cnap_source_named">%s — selon l’opérateur</string>
     <!-- Вопросы и ответы 1.8.0: автодозвон, тихие часы, имя от оператора, памятка -->
     <string name="faq_q_redial">Comment joindre quelqu’un si c’est occupé ?</string>
-    <string name="faq_a_redial">Après « Occupé » ou « Pas de réponse », l’écran d’appel propose « Réessayer » : l’application rappelle le numéro après une pause, autant de fois que réglé (%2$s). Pour rappeler sans demander, choisissez « Tout de suite » : %1$s. Les numéros d’urgence et les numéros courts ne sont jamais rappelés, et « Raccrocher » arrête toujours.</string>
+    <string name="faq_a_redial">Après « Occupé » ou « Pas de réponse », l’écran d’appel propose « Réessayer » : l’application rappelle le numéro après une pause. Le nombre d’essais et le rappel sans demander (« Tout de suite ») se règlent ici : %1$s. Les numéros d’urgence et les numéros courts ne sont jamais rappelés, et « Raccrocher » arrête toujours.</string>
     <string name="faq_q_quiet">Puis-je ne pas entendre les appels nocturnes d’inconnus ?</string>
     <string name="faq_a_quiet">Oui : %1$s. Pendant ces heures, un tel appel arrive sans sonnerie et n’allume pas l’écran ; le matin, il figure au journal avec « Silencieux — heures calmes ». Si le même numéro rappelle dans les 15 minutes, le téléphone sonne. Les contacts et les numéros de la liste d’exceptions sonnent toujours.</string>
     <string name="faq_q_speaker">Comment activer le haut-parleur automatiquement ?</string>
@@ -943,8 +949,6 @@
     <string name="sms_send_failed">Message non envoyé</string>
     <string name="sms_sim_default">SIM par défaut</string>
     <string name="sms_switch_sim">Changer de SIM</string>
-    <string name="conv_number_expand">Afficher le numéro complet</string>
-    <string name="conv_number_collapse">Masquer le numéro</string>
     <string name="number_primary">Numéro par défaut</string>
     <string name="number_primary_set">Par défaut</string>
     <string name="number_primary_clear">Plus par défaut</string>
@@ -978,7 +982,7 @@
     <string name="faq_q_codes">Comment coller un code reçu par SMS ?</string>
     <string name="faq_a_codes">Quand un message contient un code de vérification, la notification affiche un bouton « Copier 123456 », et la conversation montre le même bouton sous le message. Le code est placé dans le presse-papiers en tant que donnée sensible, et votre clavier propose de le coller d\'une touche. Le remplissage automatique dans une autre appli est assuré par votre clavier ou votre service de saisie automatique (par exemple Gboard ou la saisie automatique Google) — cela continue de fonctionner avec le composeur comme appli SMS. Le code est détecté sur le téléphone : le composeur n\'a pas accès à Internet. Un appui long sur un message permet de copier tout le texte, un numéro qu\'il contient ou d\'en sélectionner une partie.</string>
     <string name="faq_q_groups">Comment regrouper des conversations ?</string>
-    <string name="faq_a_groups">Un groupe SMS réunit les conversations de plusieurs personnes en un fil, par exemple famille ou travail. Créer : dans SMS ⋮ → Nouveau groupe. Ajouter une personne : appui long sur une entrée du journal, un contact ou une conversation → Ajouter au groupe SMS, ou dans la fiche Plus → Ajouter au groupe SMS. Une réponse depuis le groupe part vers une seule personne : balayez son message vers la gauche. Les groupes fonctionnent quand l’app est l’app SMS par défaut.</string>
+    <string name="faq_a_groups">Un groupe SMS réunit les conversations de plusieurs personnes en un fil, par exemple famille ou travail. Créer : dans SMS ⋮ → Nouveau groupe. Ajouter une personne : appui long sur une entrée du journal, un contact ou une conversation → Ajouter au groupe SMS, ou dans la fiche Plus → Ajouter au groupe SMS. Une réponse depuis le groupe part vers une seule personne : balayez son message vers la gauche ou choisissez la personne dans la barre du bas — vous pouvez aussi l’appeler de là. Les groupes fonctionnent quand l’app est l’app SMS par défaut.</string>
     <string name="faq_q_conversation">Comment ouvrir les détails d’une personne dans le journal façon messagerie ?</string>
     <string name="faq_a_conversation">Avec « Journal façon messagerie » activé (%1$s), toucher une ligne ouvre la conversation. Les détails — numéros, note, actions — s’ouvrent par un double toucher sur la ligne, un toucher sur la photo ou sur le nom en haut de la conversation. Un appui long sur la photo lance toujours la sélection.</string>
 
@@ -1153,11 +1157,11 @@
     <string name="shortcut_direct_call">Appel direct</string>
     <string name="shortcut_direct_sms">SMS direct</string>
     <string name="shortcut_sms_label">SMS à %1$s</string>
-    <string name="settings_vibrate_on_connect">Vibrer à la réponse</string>
+    <string name="settings_vibrate_on_connect">À la réponse</string>
     <string name="settings_vibrate_on_connect_text">Brève vibration quand votre correspondant décroche</string>
-    <string name="settings_vibrate_on_end">Vibrer en fin d’appel</string>
+    <string name="settings_vibrate_on_end">En fin d’appel</string>
     <string name="settings_vibrate_on_end_text">Une vibration quand la conversation est terminée</string>
-    <string name="settings_vibrate_on_cancel">Vibrer à l’annulation avant réponse</string>
+    <string name="settings_vibrate_on_cancel">À l’annulation avant réponse</string>
     <string name="settings_vibrate_on_cancel_text">Une vibration quand vous raccrochez un appel sortant avant la réponse</string>
     <string name="keywords_vibrate_on_end">vibration, vibrer, fin d’appel, raccrocher, terminé, retour</string>
     <string name="call_photo_width">Pleine largeur</string>

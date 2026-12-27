@@ -190,7 +190,12 @@
     <string name="settings_file_logging_text">В файле на телефоне, номера и имена скрыты</string>
     <string name="settings_grouping">Группировка вызовов</string>
     <string name="settings_grouping_text">Как объединять повторные звонки в списке</string>
-    <string name="settings_haptic">Вибрация при нажатии</string>
+    <string name="settings_haptic">При нажатии</string>
+    <string name="settings_vibration">Вибрация</string>
+    <string name="settings_post_call_screen">Экран после звонка</string>
+    <string name="settings_call_backgrounds">Фон входящих и исходящих</string>
+    <string name="settings_call_texts">Подписи на экране вызова</string>
+    <string name="settings_log_row">Что показывать в строке</string>
     <string name="settings_key_tones">Тоны клавиш</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_summary">Язык интерфейса</string>
@@ -857,6 +862,7 @@
     <string name="sim_chooser_title_sms">С какой SIM написать?</string>
     <string name="a11y_choose_sim">Выбрать SIM</string>
     <string name="a11y_choose_sim_sms">SMS с другой SIM</string>
+    <string name="a11y_choose_number">Выбрать номер</string>
     <!-- 1.8.0: выбор SIM карточками -->
     <string name="sim_choice_same_operator">тот же оператор</string>
     <!-- 1.8.0: выбор номера карточками -->
@@ -911,7 +917,7 @@
     <string name="cnap_source_named">%s — по данным оператора</string>
     <!-- Вопросы и ответы 1.8.0: автодозвон, тихие часы, имя от оператора, памятка -->
     <string name="faq_q_redial">Как дозвониться, если занято?</string>
-    <string name="faq_a_redial">После «Занято» или «Не отвечает» экран вызова предложит «Дозваниваться»: приложение само наберёт номер снова через паузу — столько раз, сколько задано (%2$s). Чтобы набирало без вопроса, выберите «Сразу» в %1$s. Экстренные и короткие служебные номера не повторяются, а «Завершить» всегда останавливает автодозвон.</string>
+    <string name="faq_a_redial">После «Занято» или «Не отвечает» экран вызова предложит «Дозваниваться»: приложение само наберёт номер снова через паузу. Сколько раз пробовать и набирать ли без вопроса («Сразу»), выберите в %1$s. Экстренные и короткие служебные номера не повторяются, а «Завершить» всегда останавливает автодозвон.</string>
     <string name="faq_q_quiet">Можно не слышать ночные звонки с незнакомых номеров?</string>
     <string name="faq_a_quiet">Да: %1$s. В выбранные часы такой звонок идёт без звука и не будит экран, а утром виден в журнале с пометкой «Без звука — тихие часы». Если тот же номер перезвонит за 15 минут, телефон зазвонит. Контакты и номера из белого списка звонят всегда.</string>
     <string name="faq_q_speaker">Как включать громкую связь, просто положив телефон?</string>
@@ -953,8 +959,6 @@
     <string name="sms_send_failed">Сообщение не отправлено</string>
     <string name="sms_sim_default">SIM по умолчанию</string>
     <string name="sms_switch_sim">Сменить SIM</string>
-    <string name="conv_number_expand">Показать номер целиком</string>
-    <string name="conv_number_collapse">Свернуть номер</string>
     <string name="number_primary">Основной номер</string>
     <string name="number_primary_set">Сделать основным</string>
     <string name="number_primary_clear">Не основной</string>
@@ -988,7 +992,7 @@
     <string name="faq_q_codes">Как вставить код из SMS?</string>
     <string name="faq_a_codes">Когда в сообщении есть код подтверждения, в уведомлении появляется кнопка «Копировать 123456», а в переписке — такая же под сообщением. Код попадает в буфер обмена с пометкой «секретно», и клавиатура предложит вставить его одним касанием. Подставлять код в поле другого приложения автоматически умеет клавиатура или служба автозаполнения (например, Gboard или «Автозаполнение Google») — с диалером в роли приложения SMS это продолжает работать. Код ищется на телефоне: у диалера нет доступа в интернет. Долгое нажатие на сообщение позволяет скопировать весь текст, номер телефона из него или выделить нужную часть.</string>
     <string name="faq_q_groups">Как собрать переписки в группу?</string>
-    <string name="faq_a_groups">Группа SMS — переписки нескольких людей одной лентой, например семья или работа. Создать: в разделе SMS ⋮ → «Новая группа». Добавить человека: долгое нажатие на запись журнала, контакт или переписку → «В группу SMS» или в карточке «Ещё» → «В группу SMS». Ответ из группы уходит одному человеку: сдвиньте его сообщение влево. Группы работают, когда приложение — SMS по умолчанию.</string>
+    <string name="faq_a_groups">Группа SMS — переписки нескольких людей одной лентой, например семья или работа. Создать: в разделе SMS ⋮ → «Новая группа». Добавить человека: долгое нажатие на запись журнала, контакт или переписку → «В группу SMS» или в карточке «Ещё» → «В группу SMS». Ответ из группы уходит одному человеку: сдвиньте его сообщение влево или выберите человека на панели внизу — оттуда же ему можно позвонить. Группы работают, когда приложение — SMS по умолчанию.</string>
     <string name="faq_q_conversation">Как открыть сведения о человеке в журнале-мессенджере?</string>
     <string name="faq_a_conversation">При включённом «Журнал как мессенджер» (%1$s) касание строки открывает беседу. Сведения — номера, заметка, действия — открывают двойным касанием строки, касанием портрета или касанием имени вверху беседы. Долгое нажатие на портрет, как и раньше, включает выбор.</string>
 
@@ -1163,11 +1167,11 @@
     <string name="shortcut_direct_call">Прямой вызов</string>
     <string name="shortcut_direct_sms">Прямое SMS</string>
     <string name="shortcut_sms_label">SMS: %1$s</string>
-    <string name="settings_vibrate_on_connect">Вибрация при ответе</string>
+    <string name="settings_vibrate_on_connect">При ответе</string>
     <string name="settings_vibrate_on_connect_text">Короткая вибрация, когда собеседник снял трубку</string>
-    <string name="settings_vibrate_on_end">Вибрация при завершении</string>
+    <string name="settings_vibrate_on_end">При завершении</string>
     <string name="settings_vibrate_on_end_text">Вибрация, когда разговор закончился</string>
-    <string name="settings_vibrate_on_cancel">Вибрация при сбросе до ответа</string>
+    <string name="settings_vibrate_on_cancel">При сбросе до ответа</string>
     <string name="settings_vibrate_on_cancel_text">Вибрация, когда вы сами сбросили исходящий, не дождавшись ответа</string>
     <string name="keywords_vibrate_on_end">вибрация, завершение, конец вызова, положил трубку, сброс, отклик</string>
     <string name="call_photo_width">По ширине экрана</string>

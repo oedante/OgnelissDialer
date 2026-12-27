@@ -146,7 +146,21 @@ fun Dialpad(
         else -> 0.dp
     }
     // Текст растёт с размером шрифта, а высота ряда — нет: порог растёт вместе с ним
-    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    /*
+     * КРУПНЫЙ ШРИФТ — ПО ШИРИНЕ КЛАВИШИ (2.12.0). Цифра и буквы растут, пока пара помещается
+     * в клавишу (на телефоне — примерно до полутора раз). Было: ячейки росли вместе со шрифтом
+     * без предела, и при 200 % «PQRS» и «WXYZ» обрезались краем клавиши.
+     */
+    val keyWidth = (minOf(maxWidth, DIALPAD_MAX_WIDTH) - Space.m * 2) / 3 - KEY_GAP * 2
+    val fontScale = density.fontScale.coerceAtMost((keyWidth / (DIGIT_SLOT + Space.s + LETTERS_SLOT)).coerceAtLeast(1f))
+    val keyDensity = if (fontScale == density.fontScale) density
+        else androidx.compose.ui.unit.Density(density.density, fontScale)
+    // Цифра — главная на клавише: ей предел не нужен, размер — весь выбранный
+    val digitStyle = MaterialTheme.typography.headlineMedium.let { base ->
+        if (fontScale == density.fontScale) base
+        else base.copy(fontSize = with(keyDensity) { with(density) { base.fontSize.toDp() }.toSp() })
+    }
     val stacked = rowHeight >= STACK_MIN * fontScale
     /*
      * Ячейки «цифра слева, буквы справа» растут с размером шрифта (2.7.7, галерея
@@ -157,6 +171,7 @@ fun Dialpad(
     // Буквы языка не латиница (русская локаль) — под ними строка латиницы у всех клавиш
     // 2.11.13: «Латиница на клавишах» выключена — только буквы языка (Appearance.dialpadLatin)
     val latinRow = appearance.dialpadLatin && stringResource(R.string.key_2_alt).isNotEmpty()
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides keyDensity) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -371,7 +386,7 @@ fun Dialpad(
                             Box(Modifier.width(DIGIT_SLOT * slotScale), contentAlignment = Alignment.Center) {
                                 Text(
                                     key.digit.toString(),
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    style = digitStyle,
                                     fontWeight = FontWeight.Normal,
                                     maxLines = 1
                                 )
@@ -406,6 +421,7 @@ fun Dialpad(
                 }
             }
         }
+    }
     }
     }
     }

@@ -47,7 +47,8 @@ class ChoiceSettingTest {
 
     @Test
     fun `у каждого описания — пункт на экране с тем же заголовком`() {
-        val entries = SettingsRegistry.entries.filter { it.kind is SettingKind.Choice }
+        // 2.12.0: и среди частей сводных пунктов
+        val entries = SettingsRegistry.entries.flatMap(SettingsRegistry::partsOf).filter { it.kind is SettingKind.Choice }
         Choices.ALL.forEach { c ->
             val shown = entries.filter { (it.kind as SettingKind.Choice).key == c.key }
             assertEquals("${c.key}: пунктов в реестре", 1, shown.size)

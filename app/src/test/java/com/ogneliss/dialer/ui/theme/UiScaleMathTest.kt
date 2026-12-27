@@ -7,12 +7,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * Масштаб интерфейса и размер шрифта (2.2.1) — те же правила, что
- * в Ogneliss Mail (`UiZoom.auto`, `main.dart`): числа в этих проверках
- * должны совпадать с тем, что почта даёт на том же экране.
+ * в Ogneliss Mail (`UiZoom.auto`, `main.dart`): при обычном шрифте числа в этих проверках
+ * должны совпадать с тем, что почта даёт на том же экране. Крупный шрифт (2.12.0) здесь —
+ * полного размера, в почте — пока наполовину.
  */
 class UiScaleMathTest {
 
@@ -38,11 +40,50 @@ class UiScaleMathTest {
     }
 
     @Test
-    fun `авто — крупный шрифт учитывается наполовину`() {
-        // Шрифт ×1,3 → t = 1,15; 412 / (412 × 1,15) = 0,8696 → 86 %
-        assertEquals(0.86f, UiScaleMath.factor(UiScale.AUTO, 412, 1.3f), 0.0001f)
+    fun `авто — немного увеличенный шрифт учитывается наполовину`() {
+        // Шрифт ×1,15 → t = 1,075; 412 / (412 × 1,075) = 0,9302 → 93 %
+        assertEquals(0.93f, UiScaleMath.factor(UiScale.AUTO, 412, 1.15f), 0.0001f)
         // Мелкий шрифт — целиком: 380 / (412 × 0,85) = 1,085 → без изменений
         assertEquals(1f, UiScaleMath.factor(UiScale.AUTO, 380, 0.85f), 0.0001f)
+    }
+
+    @Test
+    fun `авто — крупный шрифт полного размера, масштаб не вмешивается`() {
+        for (width in listOf(320, 360, 393, 412)) for (font in listOf(1.3f, 1.5f, 1.8f, 2f)) {
+            assertEquals("$width dp, шрифт $font", 1f, UiScaleMath.factor(UiScale.AUTO, width, font), 0.0001f)
+        }
+        // Плотность — сама системная: текст точно такой, как в остальных приложениях
+        val base = Density(3f, 2f)
+        assertSame(base, UiScaleMath.scaledDensity(base, 1f))
+        // Выбранный вручную масштаб действует и при крупном шрифте: человек просил мельче всё
+        assertEquals(0.85f, UiScaleMath.factor(UiScale.S85, 360, 2f), 0.0001f)
+    }
+
+    @Test
+    fun `авто — чем крупнее шрифт в системе, тем крупнее текст на экране`() {
+        // Плавный переход между 1,15 и 1,3: итог (шрифт × масштаб) не убывает.
+        // Допуск — ступенька «до 0,97 не трогаем» (AUTO_KEEP): она была и раньше
+        for (width in listOf(360, 393, 412)) {
+            var last = 0f
+            for (percent in 100..200) {
+                val t = percent / 100f
+                val shown = t * UiScaleMath.factor(UiScale.AUTO, width, t)
+                assertTrue("$width dp, $percent %: $shown после $last", shown >= last - 0.04f)
+                last = shown
+            }
+        }
+    }
+
+    @Test
+    fun `замер по плотности совпадает с тем, что рисует Text`() {
+        // Text берёт из плотности только density и fontScale — перевод sp должен идти по ним же
+        for (font in listOf(1f, 1.3f, 1.6f, 2f)) for (layout in listOf(0.85f, 0.95f, 1.1f)) {
+            val scaled = UiScaleMath.scaledDensity(Density(3f, font), layout, 1.2f)
+            val text = Density(scaled.density, scaled.fontScale)
+            for (size in listOf(11, 14, 28)) {
+                assertEquals(with(text) { size.sp.toPx() }, with(scaled) { size.sp.toPx() }, 0.001f)
+            }
+        }
     }
 
     @Test

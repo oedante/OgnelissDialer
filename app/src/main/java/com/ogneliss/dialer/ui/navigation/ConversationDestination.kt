@@ -147,29 +147,23 @@ internal fun ConversationPane(
     onClose: () -> Unit,
     details: Boolean = false,
     /** Стрелка «Назад»: карточка во весь экран — окно стало узким (2.11.14). */
-    showBack: Boolean = false
+    showBack: Boolean = false,
+    /** Текст в поле — «Переслать» (2.12.0, раздел SMS на планшете). */
+    body: String? = null,
+    /** Сообщение, к которому прокрутить, — найденное поиском (2.12.0). */
+    messageKey: String? = null,
+    /** Номер открытия с текстом или сообщением: у каждого — своя модель; 0 — обычное. */
+    visit: Int = 0
 ) {
-    val owner = checkNotNull(LocalViewModelStoreOwner.current)
-    val defaults = owner as? HasDefaultViewModelProviderFactory
-    val context = LocalContext.current
-    val paneStore = remember(card, number) { PaneStoreOwner() }
-    DisposableEffect(paneStore) { onDispose { paneStore.viewModelStore.clear() } }
-    val extras = remember(owner, card, number) {
-        MutableCreationExtras(defaults?.defaultViewModelCreationExtras ?: CreationExtras.Empty).apply {
-            set(
-                DEFAULT_ARGS_KEY,
-                bundleOf(ConversationRequest.ARG_ADDRESS to number, ConversationRequest.ARG_CARD to card)
-            )
-        }
-    }
-    val factory = remember(owner, context) {
-        defaults?.let { HiltViewModelFactory(context, it.defaultViewModelProviderFactory) }
-    }
-    val paneVm: ConversationViewModel = viewModel(
-        viewModelStoreOwner = paneStore,
-        key = "conversation:$card:$number",
-        factory = factory,
-        extras = extras
+    val key = "conversation:$card:$number" + if (visit == 0) "" else "#$visit"
+    val paneVm: ConversationViewModel = paneViewModel(
+        key,
+        bundleOf(
+            ConversationRequest.ARG_ADDRESS to number,
+            ConversationRequest.ARG_CARD to card,
+            ConversationRequest.ARG_BODY to body.orEmpty(),
+            ConversationRequest.ARG_MSG to messageKey.orEmpty()
+        )
     )
     ConversationDestination(
         dialer = dialer,
@@ -183,8 +177,30 @@ internal fun ConversationPane(
     )
 }
 
+/**
+ * Модель правой панели (2.12.0 — и для ленты группы SMS): своя на каждый [key], живёт, пока
+ * панель на экране; [args] — как аргументы маршрута. Разбор — у [ConversationPane].
+ */
+@Composable
+internal inline fun <reified T : androidx.lifecycle.ViewModel> paneViewModel(key: String, args: android.os.Bundle): T {
+    val owner = checkNotNull(LocalViewModelStoreOwner.current)
+    val defaults = owner as? HasDefaultViewModelProviderFactory
+    val context = LocalContext.current
+    val paneStore = remember(key) { PaneStoreOwner() }
+    DisposableEffect(paneStore) { onDispose { paneStore.viewModelStore.clear() } }
+    val extras = remember(owner, key) {
+        MutableCreationExtras(defaults?.defaultViewModelCreationExtras ?: CreationExtras.Empty).apply {
+            set(DEFAULT_ARGS_KEY, args)
+        }
+    }
+    val factory = remember(owner, context) {
+        defaults?.let { HiltViewModelFactory(context, it.defaultViewModelProviderFactory) }
+    }
+    return viewModel(viewModelStoreOwner = paneStore, key = key, factory = factory, extras = extras)
+}
+
 /** Хранилище модели беседы в правой панели — живёт, пока панель на экране. */
-private class PaneStoreOwner : ViewModelStoreOwner {
+internal class PaneStoreOwner : ViewModelStoreOwner {
     override val viewModelStore = ViewModelStore()
 }
 

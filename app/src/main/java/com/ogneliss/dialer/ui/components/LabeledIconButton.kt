@@ -113,9 +113,20 @@ fun LabeledIconButton(
     /** Нажать нельзя — раздел не дал действия (2.11.14: «Меню» выглядело рабочим и молчало). */
     enabled: Boolean = true,
     /** Раздел (Role.Tab): TalkBack говорит «выбрано» и место в ряду; false — кнопка. */
-    tab: Boolean = false
+    tab: Boolean = false,
+    /** Подпись не из ресурса (2.12.0, панель переписки: последние цифры номера); null — [labelRes]. */
+    labelText: String? = null,
+    /** Заливка и значок сплошной кнопки (2.12.0: зелёная «Позвонить»); null — цвет акцента. */
+    fill: Color? = null,
+    onFill: Color? = null,
+    /** Своё содержимое таблетки вместо значка (2.12.0: SIM с цифрой, номер с галочкой). */
+    pill: (@Composable () -> Unit)? = null,
+    /** Долгое нажатие (2.12.0: выбор SIM) и подписи обоих действий для TalkBack. */
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
+    onClickLabel: String? = null
 ) {
-    val label = stringResource(labelRes)
+    val label = labelText ?: stringResource(labelRes)
     val description = contentDescription ?: label
 
     Column(
@@ -123,7 +134,13 @@ fun LabeledIconButton(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
-            .clickable(enabled = enabled, onClick = onClick)
+            .then(
+                if (onLongClick != null) {
+                    Modifier.combinedClickableCompat(onClick, onLongClick, onClickLabel, onLongClickLabel)
+                } else {
+                    Modifier.clickable(enabled = enabled, onClickLabel = onClickLabel, onClick = onClick)
+                }
+            )
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .semantics(mergeDescendants = true) {
                 this.contentDescription = description
@@ -167,14 +184,15 @@ fun LabeledIconButton(
             Modifier
                 .size(width = PILL_WIDTH, height = PILL_HEIGHT)
                 .clip(if (filled) MaterialTheme.shapes.medium else CircleShape)
-                .then(if (filled) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier),
+                .then(if (filled) Modifier.background(fill ?: MaterialTheme.colorScheme.primary) else Modifier),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
+            if (pill != null) pill()
+            else Icon(
                 icon,
                 contentDescription = null,
                 tint = when {
-                    filled -> MaterialTheme.colorScheme.onPrimary
+                    filled -> onFill ?: MaterialTheme.colorScheme.onPrimary
                     selected -> MaterialTheme.colorScheme.primary
                     else -> tint
                 }
@@ -187,22 +205,9 @@ fun LabeledIconButton(
 
             // Подписи — 12 sp, как в навигации Mail (было 11); включённая —
             // темнее и плотнее
-            val labelDensity = androidx.compose.ui.platform.LocalDensity.current
             val labelStyle = MaterialTheme.typography.labelMedium.let {
                 if (selected) it.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else it
-            }.let {
-                /*
-                 * ПОТОЛОК РАЗМЕРА ПОДПИСИ (2.6.0, крайние настройки). При шрифте
-                 * 160 % и масштабе 110 % на экране 360 dp подписи не помещались,
-                 * а ужатые поодиночке выходили разного размера: «SMS» крупно,
-                 * «Журнал» мелко. Подпись под значком растёт со шрифтом до
-                 * LABEL_MAX — дальше все одинаковые; значки сами говорят, что это.
-                 */
-                with(labelDensity) {
-                    if (it.fontSize.isSp && it.fontSize.toDp() > LABEL_MAX) it.copy(fontSize = LABEL_MAX.toSp(), lineHeight = (LABEL_MAX * 4 / 3).toSp())
-                    else it
-                }
-            }
+            }.cappedAt(LABEL_MAX)
             val labelColor = if (selected) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurfaceVariant
             if (fitLabel) {
@@ -233,7 +238,13 @@ fun LabeledIconButton(
     }
 }
 
-/** Предел размера подписи под кнопкой панели (2.6.0): 12 sp при шрифте 125 %. */
+/**
+ * Потолок размера подписи (2.6.0, крайние настройки): при шрифте 160 % и масштабе 110 % на
+ * экране 360 dp подписи не помещались, а ужатые поодиночке выходили разного размера: «SMS»
+ * крупно, «Журнал» мелко. Дальше предела все одинаковые; значки сами говорят, что это.
+ *
+ * Предел размера подписи под кнопкой панели (2.6.0): 12 sp при шрифте 125 %.
+ */
 private val LABEL_MAX = 15.dp
 
 /** Непрозрачность недоступной кнопки — как у Material. */

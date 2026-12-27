@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.toSection
+import com.ogneliss.dialer.settings.PanelSlot
 import androidx.annotation.StringRes
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,6 +24,11 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
  * (у папок «Все» скрыть нельзя): раздел, которого нет ни на панели,
  * ни в «Меню», человек убрал сам. Экран настройки помечает такие разделы
  * «Нет на нижней панели», чтобы это было видно до выключения.
+ *
+ * 2.12.0 (решение владельца 27.12.2026): по умолчанию «Меню» не повторяет разделы, которые
+ * стоят на нижней панели, — «SMS» и «Контакты» были и там, и там. Отличие от 2.9.2: это
+ * видно в настройке (переключатель выключен) и включается обратно. Кто порядок уже менял —
+ * у того всё, как он выбрал.
  */
 internal enum class MenuTool(@StringRes val labelRes: Int) {
     OWN_CONTACT(R.string.menu_my_contact),
@@ -59,9 +66,17 @@ internal enum class MenuTool(@StringRes val labelRes: Int) {
         /** Нет обязательной строки: FolderOrder ждёт имя, пустое не совпадёт ни с одним. */
         const val NO_FIXED = ""
 
-        /** Видимые строки по порядку; null — все, как по умолчанию. */
-        fun visible(raw: String?): List<MenuTool> =
-            FolderOrder.visible(raw, keys, NO_FIXED).map { valueOf(it) }
+        /** Порядок по умолчанию: разделы нижней панели [onPanel] скрыты — они и так под рукой. */
+        fun defaults(onPanel: Set<MainSection>): String =
+            FolderOrder.encode(entries.map { it.name to (it.section == null || it.section !in onPanel) }, NO_FIXED)
+
+        /** Видимые строки по порядку; [raw] пуст — по умолчанию ([defaults]). */
+        fun visible(raw: String?, onPanel: Set<MainSection> = emptySet()): List<MenuTool> =
+            FolderOrder.visible(raw?.takeIf { it.isNotBlank() } ?: defaults(onPanel), keys, NO_FIXED).map { valueOf(it) }
+
+        /** Разделы, которые стоят на нижней панели. */
+        fun onPanel(slots: List<PanelSlot>): Set<MainSection> =
+            slots.filter { it != PanelSlot.MENU }.mapTo(HashSet()) { it.toSection() }
 
         /** Строки для экрана настройки (MenuFoldersScreen): ключ, подпись, значок. */
         fun items(): List<Triple<String, Int, ImageVector>> = entries.map { Triple(it.name, it.labelRes, it.icon) }

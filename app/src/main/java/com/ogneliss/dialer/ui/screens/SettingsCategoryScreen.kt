@@ -119,6 +119,7 @@ fun SettingsCategoryScreen(
     // Сохраняются (2.11.14): поворот экрана закрывал открытое окно
     var pendingId by rememberSaveable { mutableStateOf<String?>(null) }
     var openChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    var openGroup by rememberSaveable { mutableStateOf<String?>(null) }
     var editingSimLabels by rememberSaveable { mutableStateOf(false) }
 
     val state by vm.settingsState.collectAsStateWithLifecycle()
@@ -183,7 +184,7 @@ fun SettingsCategoryScreen(
     val leftExtra by vm.swipeLeftExtra.collectAsStateWithLifecycle()
     val smsRightExtra by vm.smsSwipeRightExtra.collectAsStateWithLifecycle()
     val smsLeftExtra by vm.smsSwipeLeftExtra.collectAsStateWithLifecycle()
-    val isChanged: (SettingEntry) -> Boolean = { entry ->
+    val partChanged: (SettingEntry) -> Boolean = { entry ->
         when (val k = entry.kind) {
             is SettingKind.Switch -> state.switchValue(k.key) != defaults.switchValue(k.key)
             is SettingKind.Slider -> sliderValue(k.key, state) != sliderValue(k.key, defaults)
@@ -197,6 +198,8 @@ fun SettingsCategoryScreen(
             else -> false
         }
     }
+    // Сводный пункт (2.12.0) изменён, если изменена хоть одна его часть
+    val isChanged: (SettingEntry) -> Boolean = { entry -> SettingsRegistry.partsOf(entry).any(partChanged) }
     val changedEntries = entries.filter(isChanged)
     // «Расширенные» одного раздела — с его именем: «Вызовы: расширенные» (2.11.14)
     val screenTitle = advancedOf?.let {
@@ -341,6 +344,18 @@ fun SettingsCategoryScreen(
                         icon = rowIcon,
                         enabled = enabled,
                         onClick = { openChoice = kind.key }
+                    )
+
+                    // Сводный пункт (2.12.0): что выбрано — под названием, выбор — в шторке
+                    is SettingKind.Group -> SettingsChoiceRow(
+                        title = title,
+                        currentValue = com.ogneliss.dialer.ui.settings.groupValue(
+                            kind, state, text = ctx::getString, label = { vm.choiceLabel(ctx, it) }
+                        ),
+                        changed = isChanged(entry),
+                        icon = rowIcon,
+                        enabled = enabled,
+                        onClick = { openGroup = entry.id }
                     )
 
                     is SettingKind.Action -> SettingsActionRow(
@@ -502,7 +517,7 @@ fun SettingsCategoryScreen(
             },
             confirmButton = {
                 DialogConfirmButton(stringResource(R.string.settings_reset_section_action), onClick = {
-                    changedEntries.forEach { entry ->
+                    changedEntries.flatMap(SettingsRegistry::partsOf).filter(partChanged).forEach { entry ->
                         when (val k = entry.kind) {
                             is SettingKind.Switch -> vm.setSwitch(k.key, defaults.switchValue(k.key))
                             is SettingKind.Slider -> vm.setSlider(k.key, sliderValue(k.key, defaults))
@@ -540,6 +555,9 @@ fun SettingsCategoryScreen(
             vm = vm,
             onDismiss = { openChoice = null }
         )
+    }
+    openGroup?.let(SettingsRegistry::byId)?.let { entry ->
+        SettingsGroupSheet(entry = entry, vm = vm, onDismiss = { openGroup = null })
     }
 }
 

@@ -202,7 +202,12 @@
     <string name="settings_file_logging_text">In einer Datei auf dem Telefon, Nummern und Namen maskiert</string>
     <string name="settings_grouping">Anrufe gruppieren</string>
     <string name="settings_grouping_text">Wie wiederholte Anrufe in der Liste zusammengefasst werden</string>
-    <string name="settings_haptic">Vibration beim Tippen</string>
+    <string name="settings_haptic">Beim Tippen</string>
+    <string name="settings_vibration">Vibration</string>
+    <string name="settings_post_call_screen">Bildschirm nach dem Anruf</string>
+    <string name="settings_call_backgrounds">Hintergrund ein- und ausgehend</string>
+    <string name="settings_call_texts">Texte im Anrufbildschirm</string>
+    <string name="settings_log_row">Angaben in der Zeile</string>
     <string name="settings_key_tones">Tastentöne</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_language_summary">Sprache der Oberfläche</string>
@@ -848,6 +853,7 @@
     <string name="sim_chooser_title_sms">Mit welcher SIM schreiben?</string>
     <string name="a11y_choose_sim">SIM wählen</string>
     <string name="a11y_choose_sim_sms">SMS von anderer SIM</string>
+    <string name="a11y_choose_number">Nummer wählen</string>
     <!-- 1.8.0: выбор SIM карточками -->
     <string name="sim_choice_same_operator">gleicher Anbieter</string>
     <!-- 1.8.0: выбор номера карточками -->
@@ -902,7 +908,7 @@
     <string name="cnap_source_named">%s — laut Netzbetreiber</string>
     <!-- Вопросы и ответы 1.8.0: автодозвон, тихие часы, имя от оператора, памятка -->
     <string name="faq_q_redial">Wie komme ich durch, wenn besetzt ist?</string>
-    <string name="faq_a_redial">Nach „Besetzt“ oder „Keine Antwort“ bietet der Anrufbildschirm „Weiter versuchen“ an: Die App wählt die Nummer nach einer Pause erneut — so oft wie eingestellt (%2$s). Um ohne Nachfrage zu wählen, stellen Sie „Sofort“ ein: %1$s. Notruf- und kurze Servicenummern werden nie wiederholt, und „Auflegen“ stoppt immer.</string>
+    <string name="faq_a_redial">Nach „Besetzt“ oder „Keine Antwort“ bietet der Anrufbildschirm „Weiter versuchen“ an: Die App wählt die Nummer nach einer Pause erneut. Wie oft und ob ohne Nachfrage („Sofort“), stellen Sie hier ein: %1$s. Notruf- und kurze Servicenummern werden nie wiederholt, und „Auflegen“ stoppt immer.</string>
     <string name="faq_q_quiet">Kann ich nächtliche Anrufe unbekannter Nummern stummschalten?</string>
     <string name="faq_a_quiet">Ja: %1$s. In dieser Zeit kommt ein solcher Anruf lautlos an und weckt den Bildschirm nicht; morgens steht er in der Anrufliste mit „Stumm — Ruhezeit“. Ruft dieselbe Nummer innerhalb von 15 Minuten erneut an, klingelt das Telefon. Kontakte und Nummern auf der Freigabeliste klingeln immer.</string>
     <string name="faq_q_speaker">Wie schalte ich den Lautsprecher automatisch ein?</string>
@@ -944,8 +950,6 @@
     <string name="sms_send_failed">Nachricht nicht gesendet</string>
     <string name="sms_sim_default">Standard-SIM</string>
     <string name="sms_switch_sim">SIM wechseln</string>
-    <string name="conv_number_expand">Ganze Nummer zeigen</string>
-    <string name="conv_number_collapse">Nummer einklappen</string>
     <string name="number_primary">Standardnummer</string>
     <string name="number_primary_set">Als Standard</string>
     <string name="number_primary_clear">Kein Standard</string>
@@ -979,7 +983,7 @@
     <string name="faq_q_codes">Wie füge ich einen Code aus einer SMS ein?</string>
     <string name="faq_a_codes">Enthält eine Nachricht einen Bestätigungscode, zeigt die Benachrichtigung die Taste „123456 kopieren“, und in der Unterhaltung steht dieselbe Taste unter der Nachricht. Der Code landet als vertraulich markiert in der Zwischenablage, und Ihre Tastatur bietet ihn mit einem Tippen zum Einfügen an. Das automatische Ausfüllen in anderen Apps übernimmt Ihre Tastatur oder Ihr Autofill-Dienst (etwa Gboard oder Autofill mit Google) – das funktioniert mit dem Dialer als SMS-App weiter. Der Code wird auf dem Telefon erkannt: Der Dialer hat keinen Internetzugriff. Langes Drücken auf eine Nachricht kopiert den ganzen Text, eine Nummer daraus oder einen markierten Teil.</string>
     <string name="faq_q_groups">Wie fasse ich Unterhaltungen zu einer Gruppe zusammen?</string>
-    <string name="faq_a_groups">Eine SMS-Gruppe sind Unterhaltungen mehrerer Personen in einem Verlauf, etwa Familie oder Arbeit. Erstellen: in SMS ⋮ → Neue Gruppe. Person hinzufügen: Anrufeintrag, Kontakt oder Unterhaltung lange drücken → Zur SMS-Gruppe, oder in der Karte Mehr → Zur SMS-Gruppe. Eine Antwort aus der Gruppe geht an eine Person: ihre Nachricht nach links wischen. Gruppen funktionieren, wenn die App Standard-SMS-App ist.</string>
+    <string name="faq_a_groups">Eine SMS-Gruppe sind Unterhaltungen mehrerer Personen in einem Verlauf, etwa Familie oder Arbeit. Erstellen: in SMS ⋮ → Neue Gruppe. Person hinzufügen: Anrufeintrag, Kontakt oder Unterhaltung lange drücken → Zur SMS-Gruppe, oder in der Karte Mehr → Zur SMS-Gruppe. Eine Antwort aus der Gruppe geht an eine Person: ihre Nachricht nach links wischen oder die Person unten in der Leiste wählen – von dort aus lässt sie sich auch anrufen. Gruppen funktionieren, wenn die App Standard-SMS-App ist.</string>
     <string name="faq_q_conversation">Wie öffne ich die Details einer Person in der Messenger-Anrufliste?</string>
     <string name="faq_a_conversation">Ist „Anrufliste als Messenger“ an (%1$s), öffnet Tippen auf eine Zeile die Unterhaltung. Details — Nummern, Notiz, Aktionen — öffnen Sie per Doppeltippen auf die Zeile, Tippen aufs Foto oder auf den Namen oben in der Unterhaltung. Langes Drücken aufs Foto startet weiterhin die Auswahl.</string>
 
@@ -1154,11 +1158,11 @@
     <string name="shortcut_direct_call">Direktanruf</string>
     <string name="shortcut_direct_sms">Direkt-SMS</string>
     <string name="shortcut_sms_label">SMS an %1$s</string>
-    <string name="settings_vibrate_on_connect">Vibrieren bei Annahme</string>
+    <string name="settings_vibrate_on_connect">Bei Annahme</string>
     <string name="settings_vibrate_on_connect_text">Kurze Vibration, wenn der Angerufene abnimmt</string>
-    <string name="settings_vibrate_on_end">Vibrieren bei Gesprächsende</string>
+    <string name="settings_vibrate_on_end">Bei Gesprächsende</string>
     <string name="settings_vibrate_on_end_text">Vibration, wenn ein Gespräch beendet ist</string>
-    <string name="settings_vibrate_on_cancel">Vibrieren beim Abbrechen vor der Annahme</string>
+    <string name="settings_vibrate_on_cancel">Beim Abbrechen vor der Annahme</string>
     <string name="settings_vibrate_on_cancel_text">Vibration, wenn Sie einen ausgehenden Anruf vor der Annahme beenden</string>
     <string name="keywords_vibrate_on_end">vibration, vibrieren, gesprächsende, auflegen, beendet, rückmeldung</string>
     <string name="call_photo_width">Volle Breite</string>

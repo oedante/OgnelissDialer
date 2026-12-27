@@ -145,10 +145,17 @@ class ConversationViewModel @Inject constructor(
     /**
      * Номер человека (2.11.0): из книги — с подписью («Мобильный»), открытый
      * номер вне книги — без неё. [key] — smsPinKey: «8 912…» и «+7 912…» — один.
-     * [type] — тип номера в книге (Phone.TYPE_…, 2.11.6: значок в чипе); null — вне книги.
+     * [type] — тип номера в книге (Phone.TYPE_…, 2.11.6: значок у номера); null — вне книги.
+     * [primary] — основной номер контакта (2.12.0, разбор у PrimaryNumber): галочка на панели.
      */
     @Immutable
-    data class PersonNumber(val value: String, val label: String?, val key: String, val type: Int? = null)
+    data class PersonNumber(
+        val value: String,
+        val label: String?,
+        val key: String,
+        val type: Int? = null,
+        val primary: Boolean = false
+    )
 
     /** SMS в очереди (2.2.0): ждёт окна «Отменить» или выбранного времени. */
     @Immutable
@@ -187,8 +194,8 @@ class ConversationViewModel @Inject constructor(
         val draft: String = "",
         val images: List<Uri> = emptyList(),
         val sending: Boolean = false,
-        /** «2 SMS · осталось 35» — для длинного текста; null — одна SMS с запасом. */
-        val counter: String? = null,
+        /** Сколько SMS уйдёт (2.12.0: цифрой на «Отправить», когда больше одной). */
+        val parts: Int = 1,
         /** Звонки в ленте (2.2.0): от старых к новым, по всем номерам человека (2.11.0). */
         val calls: List<CallEvent> = emptyList(),
         /** Номера человека (2.11.0): из книги, иначе один открытый номер; у буквенного — пусто. */
@@ -294,7 +301,7 @@ class ConversationViewModel @Inject constructor(
                 val saved = withContext(io) { runCatching { drafts.get(draftKey) }.getOrNull() }?.body
                 if (!saved.isNullOrEmpty() && _state.value.draft.isEmpty()) {
                     savedState[KEY_DRAFT] = saved
-                    _state.update { it.copy(draft = saved, counter = counterFor(saved)) }
+                    _state.update { it.copy(draft = saved, parts = smsParts(saved)) }
                 }
             }
         }
@@ -371,7 +378,7 @@ class ConversationViewModel @Inject constructor(
 
     fun onDraft(text: String) {
         savedState[KEY_DRAFT] = text
-        _state.update { it.copy(draft = text, counter = counterFor(text)) }
+        _state.update { it.copy(draft = text, parts = smsParts(text)) }
         persistDraft(text, DRAFT_SAVE_DELAY_MS)
     }
 
@@ -392,7 +399,7 @@ class ConversationViewModel @Inject constructor(
     /** Поле ввода очищено после отправки — и черновик в базе. */
     private fun clearDraft() {
         savedState[KEY_DRAFT] = ""
-        _state.update { it.copy(draft = "", images = emptyList(), counter = null, sending = false) }
+        _state.update { it.copy(draft = "", images = emptyList(), parts = 1, sending = false) }
         persistDraft("", 0)
     }
 
@@ -640,8 +647,6 @@ class ConversationViewModel @Inject constructor(
         }
     }
 
-    private fun counterFor(text: String): String? = smsPartsCounter(text)
-
     /**
      * Имя, фото и номера из книги — шапка и выбор номера (2.11.0: и все номера
      * контакта с подписями «Мобильный», «Рабочий»). Открытый номер — всегда
@@ -665,14 +670,8 @@ class ConversationViewModel @Inject constructor(
                 }
             }.getOrNull()
         } ?: return
-        // Классическая переписка (2.11.2) — один открытый номер, без выбора номеров человека
-        val bookNumbers = if (classic) emptyList()
-        else found.id?.let { id -> withContext(io) { contactNumbers(id) } }.orEmpty()
-        val openedKey = smsPinKey(address)
-        // Открытый номер — первым, если его нет в книге в том же виде (8… и +7… — один номер)
-        val numbers = (if (bookNumbers.any { it.key == openedKey }) bookNumbers
-        else listOf(PersonNumber(address, null, openedKey)) + bookNumbers)
-            .distinctBy { it.key }
+        val bookNumbers = found.id?.let { id -> withContext(io) { bookNumbers(id) } }.orEmpty()
+        val numbers = withOpened(bookNumbers)
         numberKeys.value = numbers.mapTo(HashSet()) { it.key } + draftKey
         _state.update {
             it.copy(
@@ -687,6 +686,34 @@ class ConversationViewModel @Inject constructor(
         }
     }
 
+    /** Открытый номер — первым, если его нет в книге в том же виде (8… и +7… — один номер). */
+    private fun withOpened(bookNumbers: List<PersonNumber>): List<PersonNumber> {
+        val openedKey = smsPinKey(address)
+        return (if (bookNumbers.any { it.key == openedKey }) bookNumbers
+        else listOf(PersonNumber(address, null, openedKey)) + bookNumbers)
+            .distinctBy { it.key }
+    }
+
+    /**
+     * Номера контакта заново (2.12.0) — после «Сведений» и по возвращении на экран: там
+     * отмечают основной номер, и галочка на панели должна это показать. Выбранный номер
+     * остаётся; прочитать не удалось — остаётся прежний список.
+     */
+    fun refreshNumbers() {
+        val id = _state.value.contactId ?: return
+        viewModelScope.launch {
+            val book = withContext(io) { bookNumbers(id) }
+            if (book.isEmpty()) return@launch
+            val numbers = withOpened(book)
+            numberKeys.value = numbers.mapTo(HashSet()) { it.key } + draftKey
+            _state.update { it.copy(numbers = numbers) }
+        }
+    }
+
+    /** Классическая переписка (2.11.2) — только открытый номер, с типом и отметкой основного (2.12.0). */
+    private fun bookNumbers(contactId: Long): List<PersonNumber> =
+        contactNumbers(contactId).let { all -> if (classic) all.filter { it.key == smsPinKey(address) } else all }
+
     /** Номера контакта с подписями типа — в порядке книги, основной первым. */
     private fun contactNumbers(contactId: Long): List<PersonNumber> = runCatching {
         val out = ArrayList<PersonNumber>()
@@ -695,7 +722,8 @@ class ConversationViewModel @Inject constructor(
             arrayOf(
                 ContactsContract.CommonDataKinds.Phone.NUMBER,
                 ContactsContract.CommonDataKinds.Phone.TYPE,
-                ContactsContract.CommonDataKinds.Phone.LABEL
+                ContactsContract.CommonDataKinds.Phone.LABEL,
+                ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY
             ),
             "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
             arrayOf(contactId.toString()),
@@ -706,7 +734,9 @@ class ConversationViewModel @Inject constructor(
                 val label = ContactsContract.CommonDataKinds.Phone
                     .getTypeLabel(app.resources, c.getInt(1), c.getString(2))
                     ?.toString()?.takeIf { it.isNotBlank() }
-                out += PersonNumber(number, label, smsPinKey(number), type = c.getInt(1))
+                // Основной — один и первый (порядок запроса), как у PrimaryNumber.merge
+                val primary = out.isEmpty() && c.getInt(3) != 0
+                out += PersonNumber(number, label, smsPinKey(number), type = c.getInt(1), primary = primary)
             }
         }
         out.distinctBy { it.key }
@@ -714,14 +744,8 @@ class ConversationViewModel @Inject constructor(
 }
 
 /**
- * «2 SMS · осталось 35»: длинный текст делится на части, каждая —
- * отдельное SMS у оператора. Кириллица — 70 знаков на SMS, латиница — 160.
- * Общее у переписки и группы (2.10.4).
+ * Сколько SMS уйдёт: длинный текст делится на части, каждая — отдельное SMS у оператора.
+ * Кириллица — 70 знаков на SMS, латиница — 160. Общее у переписки и группы (2.10.4).
  */
-internal fun smsPartsCounter(text: String): String? {
-    if (text.isEmpty()) return null
-    val r = runCatching { SmsMessage.calculateLength(text, false) }.getOrNull() ?: return null
-    val parts = r[0]
-    val left = r[2]
-    return if (parts > 1 || left <= 20) "$parts · $left" else null
-}
+internal fun smsParts(text: String): Int =
+    if (text.isEmpty()) 1 else runCatching { SmsMessage.calculateLength(text, false)[0] }.getOrDefault(1)

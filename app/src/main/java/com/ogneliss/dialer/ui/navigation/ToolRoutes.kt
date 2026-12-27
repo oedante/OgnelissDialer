@@ -3,7 +3,6 @@ package com.ogneliss.dialer.ui.navigation
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import com.ogneliss.dialer.ui.components.toSection
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
@@ -97,14 +96,15 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
     }
 
     /*
-     * «Инструменты меню» (2.9.3, автор: «как сейчас раздел папок; по умолчанию
-     * всё включено»): порядок и показ строк — тем же экраном, что папки.
+     * «Инструменты меню» (2.9.3, автор: «как сейчас раздел папок»; с 2.12.0 по умолчанию —
+     * без разделов нижней панели): порядок и показ строк — тем же экраном, что папки.
      * Обязательной строки нет; раздел, которого нет на нижней панели,
      * помечен — выключив его здесь, человек убирает его совсем.
      */
     composable("menu_tools") {
         val toolsScope = rememberCoroutineScope()
         val offPanel = stringResource(R.string.menu_tool_off_panel)
+        val onPanel = com.ogneliss.dialer.ui.screens.MenuTool.onPanel(panelSlots)
         com.ogneliss.dialer.ui.screens.MenuFoldersScreen(
             title = stringResource(R.string.menu_tools_title),
             folders = com.ogneliss.dialer.ui.screens.MenuTool.items(),
@@ -112,12 +112,10 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
             onSave = { v -> toolsScope.launch { vm.prefs.setMenuTools(v) } },
             onBack = { nav.popBackStack() },
             fixed = com.ogneliss.dialer.ui.screens.MenuTool.NO_FIXED,
+            defaults = com.ogneliss.dialer.ui.screens.MenuTool.defaults(onPanel),
             note = { key ->
                 val section = com.ogneliss.dialer.ui.screens.MenuTool.valueOf(key).section
-                val onPanel = section != null && panelSlots.any {
-                    it != com.ogneliss.dialer.settings.PanelSlot.MENU && it.toSection() == section
-                }
-                if (section != null && !onPanel) offPanel else null
+                if (section != null && section !in onPanel) offPanel else null
             }
         )
     }

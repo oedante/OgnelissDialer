@@ -277,12 +277,14 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             if (isSectionList(initialState)) Motion.enterSibling(this) else Motion.enterBackward(this)
         }
     ) {
+        // Планшет: переписка — справа от списка (2.12.0, MessagesHost)
+        com.ogneliss.dialer.ui.MessagesHost(vm = vm, nav = nav, openSection = openSection) { open, openGroup ->
         com.ogneliss.dialer.ui.conversation.MessagesScreen(
             vm = vm,
             onOpenConversation = { number ->
                 // Пересылка (2.2.0): текст ждёт в SmsForward — уходит в поле переписки
                 val forwarded = com.ogneliss.dialer.ui.conversation.SmsForward.take()
-                nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(number, forwarded, null).route())
+                open(com.ogneliss.dialer.ui.conversation.ConversationRequest(number, forwarded, null))
             },
             onOpenSection = openSection,
             onOpenDialpad = {
@@ -298,14 +300,15 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             onOpenBlockLists = { nav.navigate("blocklists") },
             // 2.2.0: найденное поиском сообщение — переписка, прокрученная к нему
             onOpenMessage = { address, key ->
-                nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(address, null, null, key).route())
+                open(com.ogneliss.dialer.ui.conversation.ConversationRequest(address, null, null, key))
             },
             // 2.10.4: группы SMS — общая лента и редактор
-            onOpenGroup = { id -> nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(id)) },
+            onOpenGroup = openGroup,
             onEditGroup = { id -> nav.navigate(smsGroupEditRoute(id)) },
             // «В группу SMS» в карточках строки → «Новая группа» (2.10.5)
             onNewGroupWith = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
         )
+        }
     }
 
     /*
@@ -324,6 +327,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             onOpenConversation = { address ->
                 nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(address, null, null).route())
             },
+            onCall = { number, slot -> vm.call(number, slot) },
             onEdit = { id -> nav.navigate(smsGroupEditRoute(id)) }
         )
     }

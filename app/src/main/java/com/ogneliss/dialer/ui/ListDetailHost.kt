@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
@@ -31,14 +32,14 @@ import com.ogneliss.dialer.ui.components.predictiveBackScale
  * правило автора 07.11.2026, пояснений не показываем; значок остался.
  */
 @Composable
-private fun DetailPlaceholder() {
+private fun DetailPlaceholder(icon: ImageVector) {
     Column(
         Modifier.fillMaxSize().padding(Space.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            OgnelissIcons.Person,
+            icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(48.dp)
@@ -92,15 +93,10 @@ internal fun ListDetailHost(
     enabled: Boolean = true,
     list: @Composable (openCard: (String) -> Unit) -> Unit
 ) {
-    // 2.9.31 (Б2): «список + карточка» — и на раскладушке от 720 dp (было: только планшет от 840)
-    val window = LocalWindowLayout.current
-    val listDetail = enabled && (window.mode == LayoutMode.TABLET ||
-        (window.mode == LayoutMode.FOLDABLE && window.widthDp >= LIST_DETAIL_MIN_WIDTH_DP))
+    val listDetail = enabled && hasTwoPanes()
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     // Справа беседа открыта сразу со «Сведениями» (2.11.14, detailsKey)
     var detailsFor by rememberSaveable { mutableStateOf<String?>(null) }
-    // «Назад» за пальцем (2.9.38, Б3): обработчик — ниже обеих панелей, ход — карточке
-    val back = com.ogneliss.dialer.ui.components.rememberPredictiveBackProgress()
 
     // 2.11.2: беседа — только при «Журнал как мессенджер»; по умолчанию — карточка, как до 2.11.0
     val settings by vm.settingsState.collectAsStateWithLifecycle()
@@ -125,7 +121,89 @@ internal fun ListDetailHost(
         }
     }
 
-    val detail: @Composable (key: String, showBack: Boolean) -> Unit = { key, showBack ->
+    TwoPaneHost(
+        opened = selectedKey,
+        onClose = { selectedKey = null },
+        twoPanes = listDetail,
+        enabled = enabled,
+        placeholder = OgnelissIcons.Person,
+        list = { list(openCard) }
+    ) { key, showBack ->
+        // 2.11.0: беседа, если есть номер; иначе карточка, как раньше.
+        // 2.11.2: беседа — только при «Журнал как мессенджер»
+        val number = remember(key, conversation) {
+            if (!conversation) null
+            else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
+        }
+        if (number != null) {
+            com.ogneliss.dialer.ui.navigation.ConversationPane(
+                dialer = vm,
+                nav = nav,
+                openSection = openSection,
+                card = key,
+                number = number,
+                onClose = { selectedKey = null },
+                details = detailsFor == key,
+                showBack = showBack
+            )
+        } else {
+            SubscriberScreen(
+                groupKey = key,
+                vm = vm,
+                onOpenBlockLists = { nav.navigate("blocklists") },
+                onBack = { selectedKey = null },
+                showBack = showBack,
+                onNewSmsGroup = { number ->
+                    nav.navigate(com.ogneliss.dialer.ui.navigation.smsGroupEditRoute(null, number))
+                }
+            )
+        }
+    }
+}
+
+/** Помещаются ли рядом список и подробности: планшет, а с 2.9.31 (Б2) — и раскладушка от 720 dp. */
+@Composable
+internal fun hasTwoPanes(): Boolean {
+    val window = LocalWindowLayout.current
+    return window.mode == LayoutMode.TABLET ||
+        (window.mode == LayoutMode.FOLDABLE && window.widthDp >= LIST_DETAIL_MIN_WIDTH_DP)
+}
+
+/**
+ * Что открыто справа (2.12.0) — ключ строки: список отмечает её цветом, как в почте. null —
+ * ничего или одна панель. Читают строки журнала, контактов и SMS ([isOpenedBeside]).
+ */
+internal val LocalOpenedKey = compositionLocalOf<String?> { null }
+
+/** Строка с ключом [key] открыта в правой панели. */
+@Composable
+internal fun isOpenedBeside(key: String): Boolean = LocalOpenedKey.current == key
+
+/**
+ * ДВЕ ПАНЕЛИ: СПИСОК СЛЕВА, ВЫБРАННОЕ СПРАВА — ОБЩАЯ РАСКЛАДКА (2.12.0).
+ *
+ * Была внутри [ListDetailHost] — для карточки абонента. Понадобилась и разделу SMS (список
+ * переписок и переписка), а вторая такая же раскладка однажды разошлась бы с первой.
+ *
+ * [opened] — ключ выбранного (null — ничего), [detail] получает его и признак «показать
+ * стрелку „Назад“»: она нужна, когда окно стало узким и выбранное — во весь экран.
+ */
+@Composable
+internal fun TwoPaneHost(
+    opened: String?,
+    onClose: () -> Unit,
+    twoPanes: Boolean,
+    enabled: Boolean = true,
+    /** Значок правой панели, пока ничего не выбрано. */
+    placeholder: ImageVector,
+    /** Ключ строки, которую список отметит цветом; обычно — сам [opened]. */
+    openedRow: String? = opened,
+    list: @Composable () -> Unit,
+    detail: @Composable (key: String, showBack: Boolean) -> Unit
+) {
+    // «Назад» за пальцем (2.9.38, Б3): обработчик — ниже обеих панелей, ход — карточке
+    val back = com.ogneliss.dialer.ui.components.rememberPredictiveBackProgress()
+    val pane: @Composable (key: String, showBack: Boolean) -> Unit = { key, showBack ->
         // key(): у каждого абонента своё состояние карточки —
         // прокрутка, открытые диалоги
         androidx.compose.runtime.key(key) {
@@ -134,71 +212,36 @@ internal fun ListDetailHost(
                     back.reader,
                     androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
                 )
-            ) {
-                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше.
-                // 2.11.2: беседа — только при «Журнал как мессенджер»
-                val number = remember(key, conversation) {
-                    if (!conversation) null
-                    else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
-                }
-                if (number != null) {
-                    com.ogneliss.dialer.ui.navigation.ConversationPane(
-                        dialer = vm,
-                        nav = nav,
-                        openSection = openSection,
-                        card = key,
-                        number = number,
-                        onClose = { selectedKey = null },
-                        details = detailsFor == key,
-                        showBack = showBack
-                    )
-                } else {
-                    SubscriberScreen(
-                        groupKey = key,
-                        vm = vm,
-                        onOpenBlockLists = { nav.navigate("blocklists") },
-                        onBack = { selectedKey = null },
-                        showBack = showBack,
-                        onNewSmsGroup = { number ->
-                            nav.navigate(com.ogneliss.dialer.ui.navigation.smsGroupEditRoute(null, number))
-                        }
-                    )
-                }
-            }
+            ) { detail(key, showBack) }
         }
     }
 
-    if (!listDetail) {
+    if (!twoPanes) {
         /*
          * СЛОЖИЛИ ИЛИ ПОВЕРНУЛИ — ОТКРЫТАЯ КАРТОЧКА ОСТАЁТСЯ (2.11.14). Было: в узком окне
          * рисовался только список, и карточка, открытая рядом с ним, пропадала. Теперь она
          * во весь экран, «Назад» возвращает к списку. Список под ней живёт (прокрутка), но
          * TalkBack его не читает.
          */
-        val key = selectedKey.takeIf { enabled }
+        val key = opened.takeIf { enabled }
         Box(Modifier.fillMaxSize()) {
             Box(if (key == null) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
-                list(openCard)
+                list()
             }
-            if (key != null) detail(key, true)
+            if (key != null) pane(key, true)
         }
-        com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = key != null) { selectedKey = null }
+        com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = key != null) { onClose() }
     } else {
         // Две панели — под строкой состояния, как до 1.5.8: фото карточки
         // справа не уходит под часы, которые стоят над журналом слева
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
-                ProvidePaneLayout { list(openCard) }
+                CompositionLocalProvider(LocalOpenedKey provides openedRow) { ProvidePaneLayout { list() } }
             }
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 ProvidePaneLayout {
-                    val key = selectedKey
-                    if (key == null) {
-                        DetailPlaceholder()
-                    } else {
-                        detail(key, false)
-                    }
+                    if (opened == null) DetailPlaceholder(placeholder) else pane(opened, false)
                 }
             }
         }
@@ -209,7 +252,7 @@ internal fun ListDetailHost(
          * оставалась. Объявлен после обеих панелей — спрашивается раньше обработчиков списка
          * (выбор, поиск, «наверх»), как на телефоне.
          */
-        com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = selectedKey != null) { selectedKey = null }
+        com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = opened != null) { onClose() }
     }
 }
 

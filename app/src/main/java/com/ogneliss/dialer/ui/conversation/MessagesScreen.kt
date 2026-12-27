@@ -818,7 +818,8 @@ fun MessagesScreen(
                         // Номер переписки как запись журнала — для кнопок панели
                         val group = remember(thread.address, contact) { threadAsGroup(thread.address, contact) }
                         val slot = thread.last.subId?.let { id -> dialer.sims.firstOrNull { it.subscriptionId == id }?.slotIndex }
-                        val selected = selection.isSelected(threadKey(thread))
+                        val selected = if (selection.isActive) selection.isSelected(threadKey(thread))
+                            else com.ogneliss.dialer.ui.isOpenedBeside(com.ogneliss.dialer.ui.smsRowKey(thread.address))
                         // В режиме выбора касание отмечает строку (2.1.0)
                         val onRowClick: () -> Unit = {
                             when {
@@ -908,7 +909,7 @@ fun MessagesScreen(
                                                 )
                                             )
                                         )
-                                        .semantics { if (selection.isActive) this.selected = selected }
+                                        .semantics { if (selection.isActive || selected) this.selected = selected }
                                 )
                             }
                         }
@@ -948,7 +949,12 @@ fun MessagesScreen(
                                 sender = sender,
                                 emptyLine = if (last == null) memberNames else null,
                                 modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .background(
+                                        // Открыта справа от списка (2.12.0, планшет)
+                                        if (com.ogneliss.dialer.ui.isOpenedBeside(com.ogneliss.dialer.ui.smsGroupRowKey(group.id)))
+                                            MaterialTheme.colorScheme.secondaryContainer
+                                        else MaterialTheme.colorScheme.surfaceContainerLow
+                                    )
                                     .combinedClickable(
                                         // В режиме выбора группа не отмечается: выбор — у переписок
                                         onClick = { if (!selection.isActive) onOpenGroup(group.id) },
