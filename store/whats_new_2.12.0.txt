@@ -3,6 +3,7 @@
 • SMS и группы: звонок, номер, SIM и «Сведения» — внизу, у большого пальца; у основного номера галочка.
 • Планшет: список SMS и переписка рядом.
 • Крупный шрифт телефона — в полный размер, до 200 %.
+• Шрифт телефона или свой файл шрифта — теперь сразу в «Оформлении».
 • Настройки короче: похожие собраны в один пункт, выбранное видно сразу. Ваш выбор сохранён.
 • «Меню» не повторяет кнопки нижней панели.
 </ru-RU>
@@ -11,6 +12,7 @@
 • الرسائل والمجموعات: الاتصال والرقم والشريحة والتفاصيل في الأسفل قرب الإبهام، والرقم الرئيسي بعلامة صح.
 • الجهاز اللوحي: قائمة الرسائل والمحادثة جنبًا إلى جنب.
 • خط الهاتف الكبير بحجمه الكامل حتى 200%.
+• خط من الهاتف أو ملف خط خاص بك: الآن مباشرة في «المظهر».
 • إعدادات أقصر: الخيارات المتشابهة معًا، واختياراتك محفوظة.
 • القائمة لا تكرر أزرار الشريط السفلي.
 </ar>
@@ -19,6 +21,7 @@
 • SMS a skupiny: volání, číslo, SIM a podrobnosti dole u palce; hlavní číslo má zatržítko.
 • Tablet: seznam SMS a konverzace vedle sebe.
 • Velké písmo telefonu v plné velikosti, až 200 %.
+• Písmo telefonu nebo vlastní soubor: nyní přímo ve „Vzhledu“.
 • Kratší nastavení: podobné volby pohromadě, vaše volby zůstaly.
 • Menu už neopakuje tlačítka dolní lišty.
 </cs-CZ>
@@ -27,6 +30,7 @@
 • SMS og grupper: opkald, nummer, SIM og detaljer nederst ved tommelfingeren; hovednummeret har et flueben.
 • Tablet: SMS-liste og samtale side om side.
 • Telefonens store skrift i fuld størrelse, op til 200 %.
+• Telefonens skrifttype eller din egen fil: nu direkte under “Udseende”.
 • Kortere indstillinger: lignende valg samlet, dine valg bevares.
 • Menuen gentager ikke længere knapperne i bundlinjen.
 </da-DK>
@@ -35,6 +39,7 @@
 • SMS und Gruppen: Anruf, Nummer, SIM und Details unten beim Daumen; Hauptnummer mit Häkchen.
 • Tablet: SMS-Liste und Unterhaltung nebeneinander.
 • Große Systemschrift in voller Größe, bis 200 %.
+• Schrift des Telefons oder eigene Schriftdatei: jetzt direkt unter „Darstellung“.
 • Kürzere Einstellungen: Ähnliches ist zusammengefasst, Ihre Auswahl bleibt.
 • Das Menü wiederholt die Tasten der unteren Leiste nicht mehr.
 </de-DE>
@@ -43,6 +48,7 @@
 • SMS and groups: call, number, SIM and details are at the bottom, near your thumb; the primary number has a check mark.
 • Tablets: SMS list and conversation side by side.
 • Large phone font is shown at full size, up to 200%.
+• Phone fonts or your own font file: now right in Appearance.
 • Shorter settings: similar options are grouped, current values visible. Your choices are kept.
 • Menu no longer repeats the bottom bar buttons.
 </en-US>
@@ -51,6 +57,7 @@
 • SMS y grupos: llamar, número, SIM y detalles abajo, junto al pulgar; el número principal lleva una marca.
 • Tablet: lista de SMS y conversación lado a lado.
 • La letra grande del teléfono, a tamaño completo, hasta 200 %.
+• Fuente del teléfono o tu propio archivo: ahora en «Apariencia».
 • Ajustes más cortos: opciones parecidas agrupadas; se conserva tu elección.
 • El Menú ya no repite los botones de la barra inferior.
 </es-ES>
@@ -59,6 +66,7 @@
 • SMS ja ryhmät: soitto, numero, SIM ja tiedot alhaalla peukalon ulottuvilla; päänumerossa on valintamerkki.
 • Tabletti: SMS-luettelo ja keskustelu rinnakkain.
 • Puhelimen suuri fontti täydessä koossa, 200 %:iin asti.
+• Puhelimen fontti tai oma fonttitiedosto: nyt suoraan kohdassa ”Ulkoasu”.
 • Lyhyemmät asetukset: samankaltaiset yhdessä, valintasi säilyvät.
 • Valikko ei enää toista alapalkin painikkeita.
 </fi-FI>
@@ -67,6 +75,7 @@
 • SMS et groupes : appel, numéro, SIM et infos en bas, sous le pouce ; numéro principal coché.
 • Tablette : liste des SMS et conversation côte à côte.
 • Grande police du téléphone en taille réelle, jusqu’à 200 %.
+• Police du téléphone ou votre propre fichier : directement dans « Apparence ».
 • Réglages plus courts : options semblables regroupées, vos choix sont conservés.
 • Le Menu ne répète plus les boutons de la barre du bas.
 </fr-FR>
@@ -75,6 +84,7 @@
 • SMS और समूह: कॉल, नंबर, सिम और विवरण नीचे, अंगूठे के पास; मुख्य नंबर पर निशान।
 • टैबलेट: SMS सूची और बातचीत साथ-साथ।
 • फ़ोन का बड़ा फ़ॉन्ट पूरे आकार में, 200% तक।
+• फ़ोन का फ़ॉन्ट या अपनी फ़ॉन्ट फ़ाइल: अब सीधे “दिखावट” में।
 • छोटी सेटिंग: मिलते-जुलते विकल्प एक साथ, आपकी पसंद सुरक्षित।
 • मेनू अब नीचे की पट्टी के बटन नहीं दोहराता।
 </hi-IN>
@@ -83,6 +93,7 @@
 • SMS és csoportok: hívás, szám, SIM és részletek alul, kézre állóan; a fő szám pipával jelölve.
 • Táblagép: SMS-lista és beszélgetés egymás mellett.
 • A telefon nagy betűmérete teljes méretben, 200%-ig.
+• A telefon betűtípusa vagy saját fájl: most közvetlenül a „Megjelenés” alatt.
 • Rövidebb beállítások: a hasonlók egy helyen, a választásai megmaradnak.
 • A Menü nem ismétli az alsó sáv gombjait.
 </hu-HU>
@@ -91,6 +102,7 @@
 • SMS dan grup: panggil, nomor, SIM, dan detail di bawah, dekat jempol; nomor utama bertanda centang.
 • Tablet: daftar SMS dan percakapan berdampingan.
 • Font besar ponsel tampil penuh, hingga 200%.
+• Font ponsel atau file font sendiri: kini langsung di “Tampilan”.
 • Setelan lebih ringkas: opsi serupa disatukan, pilihan Anda tetap.
 • Menu tidak lagi mengulang tombol bilah bawah.
 </id>
@@ -99,6 +111,7 @@
 • SMS e gruppi: chiamata, numero, SIM e dettagli in basso, vicino al pollice; il numero principale ha la spunta.
 • Tablet: elenco SMS e conversazione affiancati.
 • Caratteri grandi del telefono a dimensione piena, fino al 200%.
+• Font del telefono o un tuo file: ora direttamente in «Aspetto».
 • Impostazioni più brevi: voci simili raggruppate, le tue scelte restano.
 • Il Menu non ripete più i pulsanti della barra in basso.
 </it-IT>
@@ -107,6 +120,7 @@
 • SMS וקבוצות: חיוג, מספר, SIM ופרטים למטה, ליד האגודל; למספר הראשי יש סימון.
 • טאבלט: רשימת ה-SMS והשיחה זו לצד זו.
 • גופן גדול של הטלפון בגודל מלא, עד 200%.
+• גופן מהטלפון או קובץ גופן משלך: עכשיו ישירות ב"מראה".
 • הגדרות קצרות יותר: אפשרויות דומות יחד, הבחירות שלך נשמרו.
 • התפריט לא חוזר על כפתורי הסרגל התחתון.
 </iw-IL>
@@ -115,6 +129,7 @@
 • SMSとグループ：発信・番号・SIM・詳細を下にまとめ、親指で操作。主番号にはチェック印。
 • タブレット：SMS一覧と会話を並べて表示。
 • 端末の大きな文字をそのままの大きさで表示（200%まで）。
+• 端末のフォントや自分のフォントファイルを「外観」からすぐ選べます。
 • 設定を短く：似た項目をまとめました。選択内容はそのままです。
 • メニューは下部バーのボタンを繰り返しません。
 </ja-JP>
@@ -123,6 +138,7 @@
 • SMS와 그룹: 통화, 번호, SIM, 세부정보를 엄지 가까이 아래에 배치; 기본 번호에 체크 표시.
 • 태블릿: SMS 목록과 대화를 나란히 표시.
 • 휴대전화의 큰 글꼴을 200%까지 그대로 표시.
+• 휴대전화 글꼴이나 내 글꼴 파일을 이제 ‘화면’ 설정에서 바로 선택.
 • 더 짧은 설정: 비슷한 항목을 하나로, 선택한 값은 유지.
 • 메뉴가 하단 바 버튼을 반복하지 않습니다.
 </ko-KR>
@@ -131,6 +147,7 @@
 • SMS en groepen: bellen, nummer, simkaart en details onderaan, bij uw duim; hoofdnummer met vinkje.
 • Tablet: sms-lijst en gesprek naast elkaar.
 • Grote lettertypes op volle grootte, tot 200%.
+• Lettertype van de telefoon of een eigen bestand: nu direct bij ‘Weergave’.
 • Kortere instellingen: vergelijkbare opties samen, uw keuzes blijven.
 • Het Menu herhaalt de knoppen van de onderbalk niet meer.
 </nl-NL>
@@ -139,6 +156,7 @@
 • SMS og grupper: ring, nummer, SIM og detaljer nederst ved tommelen; hovednummeret har en hake.
 • Nettbrett: SMS-liste og samtale side ved side.
 • Telefonens store skrift i full størrelse, opptil 200 %.
+• Telefonens skrifttype eller din egen fil: nå rett under «Utseende».
 • Kortere innstillinger: lignende valg samlet, valgene dine beholdes.
 • Menyen gjentar ikke lenger knappene i bunnlinjen.
 </no-NO>
@@ -147,6 +165,7 @@
 • SMS i grupy: połączenie, numer, SIM i szczegóły na dole, pod kciukiem; numer główny ma znacznik.
 • Tablet: lista SMS i rozmowa obok siebie.
 • Duża czcionka telefonu w pełnym rozmiarze, do 200%.
+• Czcionka telefonu lub własny plik: teraz od razu w „Wyglądzie”.
 • Krótsze ustawienia: podobne opcje razem, Twoje wybory zachowane.
 • Menu nie powtarza przycisków dolnego paska.
 </pl-PL>
@@ -155,6 +174,7 @@
 • SMS e grupos: ligar, número, SIM e detalhes embaixo, perto do polegar; o número principal tem uma marca.
 • Tablet: lista de SMS e conversa lado a lado.
 • Fonte grande do telefone em tamanho total, até 200%.
+• Fonte do telefone ou seu próprio arquivo: agora em “Aparência”.
 • Configurações mais curtas: opções parecidas agrupadas; suas escolhas foram mantidas.
 • O Menu não repete mais os botões da barra inferior.
 </pt-BR>
@@ -163,6 +183,7 @@
 • SMS și grupuri: apel, număr, SIM și detalii jos, lângă degetul mare; numărul principal are bifă.
 • Tabletă: lista SMS și conversația alături.
 • Fontul mare al telefonului la dimensiune completă, până la 200%.
+• Fontul telefonului sau fișierul dvs.: acum direct în „Aspect”.
 • Setări mai scurte: opțiuni similare grupate, alegerile dvs. rămân.
 • Meniul nu mai repetă butoanele barei de jos.
 </ro>
@@ -171,6 +192,7 @@
 • SMS a skupiny: volanie, číslo, SIM a podrobnosti dole pri palci; hlavné číslo má fajku.
 • Tablet: zoznam SMS a konverzácia vedľa seba.
 • Veľké písmo telefónu v plnej veľkosti, až 200 %.
+• Písmo telefónu alebo vlastný súbor: teraz priamo vo „Vzhľade“.
 • Kratšie nastavenia: podobné voľby spolu, vaše voľby zostali.
 • Menu už neopakuje tlačidlá dolnej lišty.
 </sk>
@@ -179,6 +201,7 @@
 • SMS och grupper: ring, nummer, SIM och detaljer längst ned vid tummen; huvudnumret har en bock.
 • Surfplatta: SMS-lista och konversation sida vid sida.
 • Telefonens stora text i full storlek, upp till 200 %.
+• Telefonens typsnitt eller en egen fil: nu direkt under ”Utseende”.
 • Kortare inställningar: liknande val samlade, dina val finns kvar.
 • Menyn upprepar inte längre knapparna i nedre fältet.
 </sv-SE>
@@ -187,6 +210,7 @@
 • SMS และกลุ่ม: โทร หมายเลข ซิม และรายละเอียดอยู่ด้านล่างใกล้นิ้วโป้ง หมายเลขหลักมีเครื่องหมายถูก
 • แท็บเล็ต: รายการ SMS กับบทสนทนาอยู่ข้างกัน
 • แบบอักษรใหญ่ของโทรศัพท์แสดงเต็มขนาด ถึง 200%
+• แบบอักษรของโทรศัพท์หรือไฟล์ของคุณเอง: เลือกได้ใน “ลักษณะ” ทันที
 • การตั้งค่าสั้นลง: รวมตัวเลือกที่คล้ายกัน ค่าที่เลือกไว้ยังอยู่
 • เมนูไม่ซ้ำปุ่มในแถบด้านล่าง
 </th>
@@ -195,6 +219,7 @@
 • SMS ve gruplar: arama, numara, SIM ve ayrıntılar altta, parmağınızın yanında; ana numara işaretli.
 • Tablet: SMS listesi ve yazışma yan yana.
 • Telefonun büyük yazı tipi tam boyutta, %200’e kadar.
+• Telefonun yazı tipi veya kendi dosyanız: artık doğrudan “Görünüm”de.
 • Daha kısa ayarlar: benzer seçenekler bir arada, seçimleriniz korunur.
 • Menü artık alt çubuktaki düğmeleri tekrarlamıyor.
 </tr-TR>
@@ -203,6 +228,7 @@
 • SMS và nhóm: gọi, số, SIM và chi tiết ở dưới, gần ngón cái; số chính có dấu kiểm.
 • Máy tính bảng: danh sách SMS và cuộc trò chuyện cạnh nhau.
 • Phông chữ lớn của điện thoại hiện đúng cỡ, đến 200%.
+• Phông chữ của điện thoại hoặc tệp của bạn: nay có ngay trong “Giao diện”.
 • Cài đặt gọn hơn: các mục giống nhau được gộp, lựa chọn của bạn được giữ.
 • Menu không lặp lại nút của thanh dưới.
 </vi>
@@ -211,6 +237,7 @@
 • 短信和群组：拨号、号码、SIM 卡和详情都在底部，拇指可及；主号码带勾选标记。
 • 平板：短信列表与对话并排显示。
 • 手机大字体按完整大小显示，最高 200%。
+• 手机字体或自己的字体文件：现可直接在“外观”中选择。
 • 设置更简短：相似选项合并，您的选择保持不变。
 • 菜单不再重复底部栏的按钮。
 </zh-CN>

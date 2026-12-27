@@ -24,8 +24,8 @@ import java.io.File
  *
  * ── Список ─────────────────────────────────────────────────────────────────
  * Android 10+ — SystemFonts.getAvailableFonts() (и шрифты оболочки, и обновляемые);
- * раньше — файлы /system/fonts. Семейство — имя файла до «-»: «NotoSerif-Bold.ttf» →
- * «Noto Serif». В список — только семейства с буквами образца (латиница и буквы
+ * раньше — файлы /system/fonts. Семейство и начертание — из самого файла (2.12.0, FontFile);
+ * не прочиталось — по имени файла до «-»: «NotoSerif-Bold.ttf» → «Noto Serif». В список — только семейства с буквами образца (латиница и буквы
  * языка приложения, R.string.ui_font_sample): шрифты письменностей (арабский, тайский…),
  * значки и эмодзи русский или английский текст не наберут. Сборники .ttc — нет:
  * это CJK на десятки мегабайт.
@@ -33,7 +33,9 @@ import java.io.File
  * ── Начертания ────────────────────────────────────────────────────────────
  * Хранится путь обычного (Regular) файла. При сборке семейства рядом ищутся файлы
  * того же семейства с весом в имени (Medium, Bold…) — полужирный тогда настоящий,
- * а не дорисованный. Нет таких — Compose дорисует сам.
+ * а не дорисованный. Вариативный файл (2.12.0) — один на всю насыщенность: из него берутся
+ * и обычное, и полужирное, в том числе у своего файла. Нет ни того, ни другого — Compose
+ * дорисует сам.
  *
  * ── Битый или пропавший файл ──────────────────────────────────────────────
  * Каждый файл проверяется сборкой Typeface до того, как попадёт в FontFamily: файл,
@@ -53,17 +55,21 @@ object DeviceFonts {
         val files = fontFiles().filter { it.extension.lowercase() in EXTENSIONS }
         return files.groupBy { familyKey(it) }
             .mapNotNull { (key, group) ->
-                val regular = group.minByOrNull { file -> kotlin.math.abs(weightOf(file).weight - 400) * 2 + if (isItalic(file)) 1 else 0 }
+                val regular = group.minByOrNull { file ->
+                    // Вариативный — раньше: в нём есть и обычное начертание, и полужирное
+                    val off = if (infoOf(file)?.weights?.contains(400) == true) 0 else kotlin.math.abs(weightOf(file).weight - 400) * 2 + 2
+                    off + if (isItalic(file)) 1 else 0
+                }
                     ?: return@mapNotNull null
                 if (!covers(regular, sample)) return@mapNotNull null
-                Entry(prettyName(key), regular.absolutePath)
+                Entry(key, regular.absolutePath)
             }
             .distinctBy { it.name }
             .sortedBy { it.name.lowercase() }
     }
 
     /** Подпись файла шрифта: «Noto Serif»; для своего файла — имя без расширения. */
-    fun nameOf(path: String?): String? = path?.let { prettyName(familyKey(File(it))) }
+    fun nameOf(path: String?): String? = path?.let { familyKey(File(it)) }
 
     /**
      * Семейство для интерфейса: [path] и (для шрифта телефона) соседние начертания.
@@ -74,17 +80,45 @@ object DeviceFonts {
             if (path != null) Logger.w(TAG, "Файл шрифта не читается, оставлен системный")
             return null
         }
-        val fonts = mutableListOf(Font(main, weightOf(main), styleOf(main)))
+        val fonts = mutableListOf<Font>()
+        fonts += fontsOf(main)
         if (siblings) {
             val key = familyKey(main)
+            val stem = stemOf(main)
             main.parentFile?.listFiles()
-                ?.filter { it != main && it.extension.lowercase() in EXTENSIONS && familyKey(it) == key }
+                // Сначала по имени: заголовки двухсот файлов системы ради темы не читаются
+                ?.filter { it != main && it.extension.lowercase() in EXTENSIONS && stemOf(it) == stem && familyKey(it) == key }
                 ?.filter { usable(it) }
-                ?.forEach { fonts += Font(it, weightOf(it), styleOf(it)) }
+                ?.forEach { fonts += fontsOf(it) }
         }
         // Два файла с одним весом и наклоном — Compose взял бы первый; дубли не нужны
         return FontFamily(fonts.distinctBy { (it.weight to it.style) })
     }
+
+    /**
+     * Начертания из одного файла: у вариативного — все, что есть на оси (Compose сам ставит
+     * её по насыщенности из Font), у обычного — одно.
+     */
+    internal fun weightsOf(file: File): List<FontWeight> {
+        val axis = infoOf(file)?.weights ?: return listOf(weightOf(file))
+        return VARIABLE_WEIGHTS.filter { it.weight in axis }.ifEmpty { listOf(weightOf(file)) }
+    }
+
+    private fun fontsOf(file: File): List<Font> = weightsOf(file).map { Font(file, it, styleOf(file)) }
+
+    /** Насыщенность, которая встречается в оформлении (Type.kt). */
+    private val VARIABLE_WEIGHTS =
+        listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
+
+    /*
+     * Заголовок файла — один раз на запуск: подписи и начертания спрашивают его и из вёрстки.
+     * Файлы не меняются: системные — до обновления прошивки, свой — под новым именем.
+     */
+    private val infos = java.util.concurrent.ConcurrentHashMap<String, FontFile>()
+    private val UNKNOWN = FontFile(null, null, false, null)
+
+    private fun infoOf(file: File): FontFile? =
+        infos.getOrPut(file.absolutePath) { FontFile.read(file) ?: UNKNOWN }.takeIf { it !== UNKNOWN }
 
     /**
      * Свой файл: копия в папке приложения (fonts/ui_<время>.ttf), прежняя копия удаляется.
@@ -151,18 +185,21 @@ object DeviceFonts {
                 letters.all { paint.hasGlyph(it.toString()) }
             }.getOrDefault(false)
         }
-        val key = familyKey(file)
+        val key = familyKey(file).replace(" ", "")
         return usable(file) && !(key.startsWith("Noto") && key !in LEGACY_NOTO) &&
             !key.contains("Emoji") && !key.contains("Symbol")
     }
 
     private val LEGACY_NOTO = setOf("NotoSerif", "NotoSans", "NotoSansMono")
 
-    /** «NotoSerif-BoldItalic.ttf» → «NotoSerif»; «Roboto[wght].ttf» → «Roboto». */
+    /** Семейство: как назвал себя файл; иначе — по имени файла. */
     private fun familyKey(file: File): String =
+        if (file.name.startsWith("ui_")) importedName(file.absolutePath).orEmpty() else infoOf(file)?.family ?: prettyName(stemOf(file))
+
+    /** «NotoSerif-BoldItalic.ttf» → «NotoSerif»; «Roboto[wght].ttf» → «Roboto». */
+    private fun stemOf(file: File): String =
         file.nameWithoutExtension.substringBefore('-').substringBefore('[').substringBefore('_')
             .ifBlank { file.nameWithoutExtension }
-            .let { if (file.name.startsWith("ui_")) importedName(file.absolutePath).orEmpty() else it }
 
     /** «NotoSerif» → «Noto Serif», «SECRobotoLight» → «SEC Roboto Light». */
     private fun prettyName(key: String): String =
@@ -172,11 +209,12 @@ object DeviceFonts {
     private fun style(file: File): String =
         file.nameWithoutExtension.substringAfter('-', "").lowercase()
 
-    private fun isItalic(file: File): Boolean = style(file).contains("italic")
+    private fun isItalic(file: File): Boolean = infoOf(file)?.italic == true || style(file).contains("italic")
 
     private fun styleOf(file: File): FontStyle = if (isItalic(file)) FontStyle.Italic else FontStyle.Normal
 
     private fun weightOf(file: File): FontWeight {
+        infoOf(file)?.weight?.let { return FontWeight(it) }
         val s = style(file).replace("italic", "")
         return when {
             s.contains("thin") || s.contains("hairline") -> FontWeight.Thin

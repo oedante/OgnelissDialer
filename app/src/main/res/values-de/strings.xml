@@ -133,6 +133,7 @@
     <string name="keywords_accessibility">barrierefreiheit große schrift sehen senioren kleiner Text Textgröße</string>
     <string name="keywords_language">locale übersetzung sprache deutsch englisch russisch</string>
     <string name="keywords_spam">spam betrug werbung sperren unerwünscht</string>
+    <string name="keywords_font">schrift schriftart eigene schrift installieren datei ttf otf roboto</string>
     <string name="keywords_theme">dunkel nacht schwarz farbe amoled kontrast akzent schrift ecken rundung dichte kompakt Dunkelmodus Nachtmodus</string>
     <string name="log_clear_all">Anrufliste leeren</string>
     <string name="log_share_subject">Ogneliss Dialer Protokoll</string>
@@ -236,7 +237,7 @@
     <string name="settings_section_about">Über die App</string>
     <string name="settings_section_about_summary">Datenschutz, Bedingungen, Version</string>
     <string name="settings_section_appearance">Darstellung</string>
-    <string name="settings_section_appearance_summary">Design, Farben, Schriftgröße, Skalierung, Sprache</string>
+    <string name="settings_section_appearance_summary">Design, Farben, Schrift, Skalierung, Sprache</string>
     <string name="settings_section_maintenance">Daten</string>
     <string name="settings_section_maintenance_summary">Sicherungen, Export, Diagnose</string>
     <string name="settings_section_calls">Anrufe</string>
@@ -248,7 +249,7 @@
     <string name="settings_section_system">Android-Einstellungen</string>
     <string name="settings_section_system_summary">Ton, Benachrichtigungen, Akku, Standard-Apps</string>
     <string name="settings_section_gestures">Leiste und Gesten</string>
-    <string name="settings_section_gestures_summary">Leiste, Start, Wischen, Verknüpfungen, Vibration</string>
+    <string name="settings_section_gestures_summary">Leiste, Start, Drehung, Wischen, Vibration</string>
     <string name="settings_section_spam">Spamschutz</string>
     <string name="settings_section_spam_summary">Sperrliste, Ausnahmen, Markierungen</string>
     <string name="settings_show_photo">Kontaktfotos anzeigen</string>
@@ -303,7 +304,7 @@
     <string name="list_density_compact_hint">Mehr Zeilen auf dem Bildschirm, kleinere Fotos</string>
     <string name="list_density_comfortable_hint">Mehr Abstand zwischen den Zeilen, größere Fotos</string>
     <string name="settings_ui_font">Schriftart</string>
-    <string name="settings_ui_font_text">Schrift der Oberfläche: die des Telefons oder auf jedem Telefon gleich</string>
+    <string name="settings_ui_font_text">Systemschrift, jede Schrift des Telefons oder eigene Datei</string>
     <string name="ui_font_system">System</string>
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>

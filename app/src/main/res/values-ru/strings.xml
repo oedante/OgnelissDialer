@@ -121,6 +121,7 @@
     <string name="keywords_accessibility">доступность крупный шрифт зрение пожилые мелкий текст размер текста увеличить буквы</string>
     <string name="keywords_language">локаль перевод язык русский английский</string>
     <string name="keywords_spam">спам мошенники обзвон блокировка нежелательные</string>
+    <string name="keywords_font">шрифт свой шрифт шрифты установить файл начертание ttf otf roboto</string>
     <string name="keywords_theme">тёмная темная ночная чёрная цвет амолед акцент шрифт скругление углы плотность компактная тёмный режим ночной режим</string>
     <string name="log_clear_all">Очистить журнал</string>
     <string name="log_share_subject">Журнал Ogneliss Dialer</string>
@@ -224,7 +225,7 @@
     <string name="settings_section_about">О приложении</string>
     <string name="settings_section_about_summary">Конфиденциальность, условия, версия</string>
     <string name="settings_section_appearance">Оформление</string>
-    <string name="settings_section_appearance_summary">Тема, цвета, размер шрифта, масштаб, язык</string>
+    <string name="settings_section_appearance_summary">Тема, цвета, шрифт и его размер, масштаб, язык</string>
     <string name="settings_section_maintenance">Данные</string>
     <string name="settings_section_maintenance_summary">Резервные копии, выгрузка, диагностика</string>
     <string name="settings_section_calls">Вызовы</string>
@@ -236,7 +237,7 @@
     <string name="settings_section_system">Настройки Android</string>
     <string name="settings_section_system_summary">Звук, уведомления, батарея, роли приложений</string>
     <string name="settings_section_gestures">Панель и жесты</string>
-    <string name="settings_section_gestures_summary">Нижняя панель, запуск, свайпы, ярлыки, вибрация</string>
+    <string name="settings_section_gestures_summary">Нижняя панель, запуск, поворот, свайпы, вибрация</string>
     <string name="settings_section_spam">Защита от спама</string>
     <string name="settings_section_spam_summary">Чёрный и белый списки, метки</string>
     <string name="settings_show_photo">Показывать фото контактов</string>
@@ -291,7 +292,7 @@
     <string name="list_density_compact_hint">Больше строк на экране, фото мельче</string>
     <string name="list_density_comfortable_hint">Больше воздуха между строками, фото крупнее</string>
     <string name="settings_ui_font">Шрифт</string>
-    <string name="settings_ui_font_text">Шрифт интерфейса: шрифт телефона или одинаковый на любом телефоне</string>
+    <string name="settings_ui_font_text">Системный, любой шрифт телефона или свой файл .ttf, .otf</string>
     <string name="ui_font_system">Системный</string>
     <string name="ui_font_roboto">Roboto</string>
     <string name="ui_font_serif">Noto Serif</string>
