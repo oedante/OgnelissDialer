@@ -12,7 +12,7 @@ Apache 2.0 с файлом NOTICE. Решение автора — после о
 | Текст лицензии Apache 2.0 | `LICENSE` |
 | Уведомление об авторстве — его обязаны сохранять те, кто распространяет код или свою версию (раздел 4(d) лицензии) | `NOTICE` |
 | Название и значок лицензия не передаёт (раздел 6) — правила для своих версий | `TRADEMARKS.md` |
-| Описание проекта, сборка, как помочь | `README.md` |
+| Описание проекта, сборка, как помочь | `README.md`, на английском — `README.en.md` |
 | Пояснение лицензии по-русски и по-английски, сторонние библиотеки | `legal/LICENSE.md` |
 | В приложении: «О приложении» → «Лицензия» (Apache 2.0, NOTICE, название и значок) и «Исходный код» (ссылка на GitHub); в соглашении при первом запуске — Условия использования вместо прежнего EULA | `assets/legal/*/license.txt`, `AboutScreen`, `ConsentScreen` |
 | Сайт: лицензия — по прежнему адресу `/dialer/eula` (на него ссылаются старые версии), условия, политика, сторонние лицензии | `docs/www/` |
@@ -108,9 +108,11 @@ git push origin v1.7.0
 
 ### 3. Настройки репозитория на GitHub
 
-- About: описание «Offline phone dialer for Android — no internet
-  permission», сайт `https://ogneliss.ru/dialer/`, темы `android`,
-  `dialer`, `kotlin`, `jetpack-compose`, `privacy`, `offline`.
+- About: описание «Звонки, контакты и SMS для Android — без интернета
+  и рекламы. Offline phone dialer and SMS app for Android: no internet permission, no ads», сайт `https://ogneliss.ru/dialer/`,
+  темы `android`, `dialer`, `sms`, `kotlin`, `jetpack-compose`, `privacy`, `offline`.
+- Страница проекта — `README.md` (русский) и `README.en.md` (английский): правка в одном —
+  правка и в другом. Снимки — `docs/readme/`, как обновить — `store/SCREENSHOTS.md`.
 - Issues — включить: README зовёт туда с ошибками и идеями.
 - Wiki и Projects — выключить, если не нужны.
 - Releases: к тегу `v1.7.0` можно приложить подписанный APK — тот же,

@@ -1,64 +1,113 @@
-# Ogneliss Dialer
+<p align="center">
+  <img src="docs/www/app-icon.png" width="112" alt="Значок Ogneliss Dialer">
+</p>
 
-Приложение для набора номера на Android. Kotlin, Jetpack Compose.
-**Работает полностью офлайн: у приложения нет разрешения на доступ
-в интернет.** Код открыт по [лицензии Apache 2.0](LICENSE).
+<h1 align="center">Ogneliss Dialer</h1>
 
-- Google Play: https://play.google.com/store/apps/details?id=com.ogneliss.dialer
-- APK без Google Play: [Releases](https://github.com/oedante/OgnelissDialer/releases)
-  (подписан другим ключом — поверх версии из Play не встанет)
-- Сайт и документы: https://ogneliss.ru/dialer
-- Вопросы и предложения: [Issues](https://github.com/oedante/OgnelissDialer/issues)
-  или oedante@gmail.com
+<p align="center">
+  Звонки, контакты и SMS для Android — без интернета и без рекламы
+</p>
 
-*English summary below.*
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.ogneliss.dialer"><b>Google Play</b></a> ·
+  <a href="https://www.rustore.ru/catalog/app/com.ogneliss.dialer"><b>RuStore</b></a> ·
+  <a href="https://github.com/oedante/OgnelissDialer/releases/latest"><b>APK</b></a> ·
+  <a href="https://ogneliss.ru/dialer/">Сайт</a> ·
+  <a href="https://ogneliss.ru/dialer/faq">Вопросы и ответы</a>
+</p>
+
+<p align="center">
+  <b>Русский</b> · <a href="README.en.md">English</a>
+</p>
+
+Ogneliss Dialer заменяет штатный «Телефон», а по желанию — и «Сообщения».
+**У приложения нет разрешения на доступ в интернет:** передать в сеть журнал,
+контакты, переписку или заметки оно не может. Рекламы, подписок, аналитики
+и отчётов о сбоях нет. Код открыт по [лицензии Apache 2.0](LICENSE).
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/1_journal.webp" alt="Журнал"><br><sub>Журнал</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/2_dialpad.webp" alt="Набор и поиск"><br><sub>Набор и поиск</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/3_contact.webp" alt="Карточка контакта"><br><sub>Карточка контакта</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/4_call.webp" alt="Входящий вызов"><br><sub>Входящий вызов</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/5_talk.webp" alt="Звонки и SMS лентой"><br><sub>Звонки и SMS лентой</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/6_group.webp" alt="Группа SMS"><br><sub>Группа SMS</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/7_rules.webp" alt="Правила номеров"><br><sub>Правила номеров</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/readme/ru/8_dark.webp" alt="Тёмная тема"><br><sub>Тёмная тема</sub></td>
+  </tr>
+</table>
+
+<sub>Люди, номера и сообщения на снимках вымышлены.</sub>
+
+## Скачать
+
+| Откуда | Что важно знать |
+|---|---|
+| [Google Play](https://play.google.com/store/apps/details?id=com.ogneliss.dialer) | обновляется само; кроме русского, английского, немецкого и французского — ещё 44 языка с машинным переводом |
+| [RuStore](https://www.rustore.ru/catalog/app/com.ogneliss.dialer) | российский магазин приложений |
+| [GitHub Releases](https://github.com/oedante/OgnelissDialer/releases) | APK для установки вручную, с контрольной суммой |
+
+Нужен Android 8.0 или новее. Обновляйте приложение оттуда же, откуда
+поставили: версии из Google Play и с GitHub подписаны разными ключами, одна
+поверх другой не встанет. При переходе сохраните заметки и списки:
+«Настройки → Данные → Экспорт заметок и списков».
 
 ## Что умеет
 
-- **Набор и поиск:** T9 на кириллице и латинице сразу, быстрый набор
-  на цифрах 2–9, пауза и ожидание для голосовых меню; поиск буквами —
-  по имени и заметке.
-- **Журнал и контакты — соседи:** одна нижняя панель, переключатель
-  между списками, долгое нажатие — все разделы. Имена — «Имя Фамилия»
-  или «Фамилия Имя», сортировка по имени или по фамилии.
-- **Журнал вызовов:** группировка по дням, закреплённые абоненты,
-  фильтры, свайпы с выбором действий, действия по долгому нажатию
-  карточками, удаление с «Отменить».
-- **Оператор и регион** незнакомого номера — по официальному плану
-  нумерации, без сети (пока для российских номеров).
-- **Свой редактор контактов:** имя, номера, почта, работа, день рождения,
-  примечание и фото с обрезкой — без перехода в системные «Контакты»;
-  выбор аккаунта для нового контакта, «Добавить номер к контакту».
-  Записи мессенджеров и SIM не меняются.
-- **Заметки и напоминания** к любому номеру, даже не из контактов.
-- **Защита от спама:** чёрный и белый списки, маски вида `8800*`,
-  метки «спам» и «мошенники», предупреждение о платных номерах,
-  **тихие часы для незнакомых** (ночью — без звука, повторный звонок
-  за 15 минут — со звуком). Экстренные номера не блокируются никогда.
-- **Экран вызова:** живой фон, портрет звонящего, быстрый ответ SMS,
-  Bluetooth, **автодозвон** при «Занято», **название организации
-  от оператора** («маркировка звонков»), памятка о мошенниках в долгом
-  разговоре с незнакомым номером.
-- **Две SIM-карты:** выбор карты — долгим нажатием на любую кнопку
-  звонка или SMS, с меткой «тот же оператор».
-- **Псевдозвонок:** телефон «звонит», чтобы можно было отойти
-  от неудобного разговора.
-- **Вопросы и ответы** — прямо в приложении: кнопка под ответом
-  открывает нужную настройку. Те же ответы на сайте —
-  https://ogneliss.ru/dialer/faq.
-- Светлая, тёмная и чёрная темы, масштаб под экран, телефоны лёжа,
-  планшеты и раскладушки.
+**Набор и поиск**
+- T9 на кириллице и латинице сразу; имя и фамилия — в любом порядке.
+- Быстрый набор на цифрах 2–9, пауза и ожидание для голосовых меню.
 
-Рекламы, подписок, аналитики и отчётов о сбоях нет.
+**Журнал**
+- Дни отдельными карточками, закреплённые сверху, зелёная трубка в каждой строке.
+- Оператор и регион незнакомого номера — по официальному плану нумерации,
+  без сети (пока для российских номеров).
+- Свайпы с выбором действий, фильтры; пропущенные без перезвона — одним щипком.
+- По желанию — журнал как мессенджер: звонки и SMS человека одной лентой.
+
+**SMS**
+- Приложение SMS по умолчанию или просто переписка из диалера: SMS и MMS,
+  отложенная отправка, код из сообщения — кнопкой «Копировать».
+- Группы: сообщения нескольких человек в одной ленте, ответ — кому выберете.
+
+**Контакты**
+- Свой редактор с фото, импорт из файла `.vcf`, основной номер с галочкой.
+- Мессенджеры контакта — прямо из карточки, для каждого его номера.
+- Заметки и напоминания перезвонить — к любому номеру, даже не из контактов.
+
+**Защита от спама**
+- Чёрный и белый списки, маски вида `8800*`, правила для отдельной SIM
+  и по времени, звонки только из своего региона.
+- Тихие часы для незнакомых: ночью — без звука, повторный звонок
+  за 15 минут — со звуком.
+- Экстренные номера не блокируются никогда.
+
+**Экран вызова**
+- Живой фон в цветах обоев или фото на весь экран, ответ касанием или сдвигом.
+- Ответ сообщением, заметка во время разговора, выбор гарнитуры.
+- Автодозвон при «Занято», название организации от оператора, напоминание
+  о мошенниках в долгом разговоре с незнакомым номером.
+- Псевдозвонок: телефон «звонит», чтобы можно было отойти от неудобного разговора.
+
+**Две SIM и оформление**
+- Свои названия и цвета карт, выбор карты долгим нажатием на кнопку звонка или SMS.
+- Светлая, тёмная и чёрная темы, цвета системы, свой шрифт, размер текста до 200 %.
+- Телефон лёжа, раскладушки и планшеты: список и карточка или переписка рядом.
+
+Как что включить — в самом приложении, «Меню → Вопросы и ответы», и
+[на сайте](https://ogneliss.ru/dialer/faq).
 
 ## Приватность — проверяемо
 
 Обещание «данные не покидают устройство» держится на том, что
 в приложении нет разрешения `android.permission.INTERNET`. Это проверяет
-CI на каждой сборке ([`.github/workflows/android.yml`](.github/workflows/android.yml)):
+CI на каждой сборке ([`android.yml`](.github/workflows/android.yml)):
 если зависимость протащит разрешение в итоговый манифест, сборка упадёт.
 Номера и имена в журнале диагностики маскируются — это проверяет
-автотест.
+автотест. SMS и MMS отправляет сам телефон через вашего оператора.
 
 ## Сборка
 
@@ -79,8 +128,6 @@ python3 scripts/audit.py            # строки, ресурсы, мёртвы
 Проверять лучше на **реальном телефоне**: эмулятор не даёт полноценно
 проверить роль приложения для звонков и телефонию.
 
-### Релизная сборка
-
 Ключ подписи в репозиторий не попадает (`*.jks`, `*.keystore`,
 `keystore.properties` — в `.gitignore`). Шаблон настроек подписи —
 [`keystore.properties.example`](keystore.properties.example).
@@ -91,9 +138,10 @@ python3 scripts/audit.py            # строки, ресурсы, мёртвы
 app/            приложение
 benchmark/      замеры запуска и прокрутки (Macrobenchmark)
 docs/           архитектура, дизайн-система, заметки о выпусках
+docs/readme/    снимки экрана для этой страницы (scripts/readme_shots.py)
 docs/www/       сайт с документами (ogneliss.ru/dialer), четыре языка
 legal/          лицензия, условия, политика конфиденциальности
-store/          значок, тексты и снимки для Google Play
+store/          значок, тексты и снимки для магазинов
 scripts/        проверки перед сборкой, сборка справочника нумерации
 ```
 
@@ -102,10 +150,10 @@ scripts/        проверки перед сборкой, сборка спр�
 
 ## Как помочь
 
-Ошибки и идеи — в [Issues](https://github.com/oedante/OgnelissDialer/issues).
-Перед pull request прогоните `scripts/prebuild_check.py`,
-`scripts/audit.py` и юнит-тесты. Строк интерфейса в коде нет —
-только ресурсы (`app/src/main/res/values*/strings.xml`).
+Ошибки и идеи — в [Issues](https://github.com/oedante/OgnelissDialer/issues)
+или на oedante@gmail.com. Перед pull request прогоните
+`scripts/prebuild_check.py`, `scripts/audit.py` и юнит-тесты. Строк
+интерфейса в коде нет — только ресурсы (`app/src/main/res/values*/strings.xml`).
 
 ## Лицензия
 
@@ -123,35 +171,3 @@ scripts/        проверки перед сборкой, сборка спр�
 Подробно — [TRADEMARKS.md](TRADEMARKS.md).
 
 Сторонние библиотеки — на своих условиях: [legal/LICENSE.md](legal/LICENSE.md).
-
----
-
-## English
-
-Ogneliss Dialer is a phone dialer for Android built with Kotlin and Jetpack
-Compose. **It works fully offline: the app has no internet permission**,
-and CI fails the build if a dependency ever adds one.
-
-Features: T9 search (Cyrillic and Latin) and search by name and note,
-call log and contacts side by side under one bottom bar, call history with
-grouping, filters and swipe actions, offline operator and region lookup,
-notes and call-back reminders for any number, spam protection with
-block/allow lists and masks, quiet hours for unknown numbers, auto redial,
-company names sent by the carrier, a fraud reminder in long calls with
-unknown numbers, a calm in-call screen, two SIM cards (long-press any call
-or SMS button to pick one), a fake call, in-app questions and answers that
-open the right setting, light/dark/black themes. No ads, no subscriptions,
-no analytics.
-
-Google Play: https://play.google.com/store/apps/details?id=com.ogneliss.dialer ·
-APK without Google Play: [Releases](https://github.com/oedante/OgnelissDialer/releases)
-(signed with a different key — it will not install over the Play version).
-
-Build with a recent Android Studio and JDK 17: `./gradlew assembleDebug`.
-
-The code is released under the [Apache License 2.0](LICENSE). If you
-distribute it or a version based on it, keep the copyright notices and the
-[NOTICE](NOTICE) text ("Uses the open source project Ogneliss Dialer by Oleg
-Ermishin"). The name "Ogneliss" and the app icon are not covered by the
-license — please give modified versions your own name and icon
-([TRADEMARKS.md](TRADEMARKS.md)).
