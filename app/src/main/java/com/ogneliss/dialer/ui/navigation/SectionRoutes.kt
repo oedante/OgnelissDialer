@@ -327,6 +327,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             onOpenConversation = { address ->
                 nav.navigate(com.ogneliss.dialer.ui.conversation.ConversationRequest(address, null, null).route())
             },
+            onCall = { number, slot -> vm.call(number, slot) },
             onEdit = { id -> nav.navigate(smsGroupEditRoute(id)) }
         )
     }

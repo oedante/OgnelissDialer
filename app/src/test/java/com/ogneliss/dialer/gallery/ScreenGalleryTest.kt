@@ -920,7 +920,7 @@ class ScreenGalleryTest {
                 it.copy(
                     title = "Анна Смирнова", subtitle = "+7 900 111-00-01", dialable = true,
                     messages = (older + chat).sortedBy { m -> m.date },
-                    loading = false, isDefaultSms = true, sims = sims
+                    loading = false, isDefaultSms = true, sims = sims, subId = sims.first().subscriptionId, target = "+79001110001"
                 )
             }
             settle(600)
@@ -929,11 +929,24 @@ class ScreenGalleryTest {
             mutate<com.ogneliss.dialer.ui.conversation.ConversationViewModel.UiState>(conversationVm()) {
                 it.copy(
                     title = "Анна Смирнова", subtitle = "+7 900 111-00-01", dialable = true, messages = chat,
-                    loading = false, isDefaultSms = true, sims = sims
+                    loading = false, isDefaultSms = true, sims = sims, subId = sims.first().subscriptionId, target = "+79001110001"
                 )
             }
             settle(600)
         }) { _ -> com.ogneliss.dialer.ui.conversation.ConversationScreen(onBack = {}, onOpenCard = {}, onCall = { _, _ -> }) },
+        // 2.11.15: есть что отправить — «Отправить» в поле цветная
+        Shot("talk_draft", prepare = { grantSmsRole() }, act = { _ ->
+            showTalk()
+            mutate<com.ogneliss.dialer.ui.conversation.ConversationViewModel.UiState>(conversationVm()) {
+                it.copy(draft = "Привет! Буду через час", counter = "1 SMS · осталось 48")
+            }
+            settle(400)
+        }) { _ ->
+            com.ogneliss.dialer.ui.conversation.ConversationScreen(
+                onBack = {}, onOpenCard = {}, onCall = { _, _ -> }, threadActions = { _, _ -> }, infoPanel = { _ -> },
+                numberInfo = { _, _ -> "Билайн · Краснодарский край" }
+            )
+        },
         // 2.11.14: «Журнал как мессенджер» — звонки пузырями, два номера человека, своя SIM
         Shot("talk", prepare = { grantSmsRole() }, act = { _ -> showTalk() }) { _ ->
             com.ogneliss.dialer.ui.conversation.ConversationScreen(
@@ -947,36 +960,56 @@ class ScreenGalleryTest {
             )
         },
         // 2.11.14: группа SMS — лента и редактор (новая группа с одним участником)
-        Shot("group_chat", prepare = { grantSmsRole() }, act = { _ ->
-            val group = com.ogneliss.dialer.sms.SmsGroup("g1", "Семья", listOf("+79001110001", "+79001110002"), color = 3, icon = 1, created = now)
-            // Сначала группа: экран перечитывает её ленту (в тесте она пустая), затем — сообщения
-            mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) { it.copy(group = group, loading = false, isDefaultSms = true) }
-            settle(600)
+        Shot("group_chat", prepare = { grantSmsRole() }, act = { _ -> showGroup() }) { vm ->
+            com.ogneliss.dialer.ui.conversation.GroupChatScreen(
+                vm = vm, onBack = {}, onOpenConversation = {}, onCall = { _, _ -> }, onEdit = {}
+            )
+        },
+        // 2.11.15: ответ участнику — цитата и «Кому: Имя» над текстом в поле
+        Shot("group_draft", prepare = { grantSmsRole() }, act = { _ ->
+            showGroup()
             mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) {
-                it.copy(
-                    group = group, messages = (chat + msg(20, "+79001110002", "Я тоже подъеду, но к четырём.", 24, false)).sortedBy { m -> m.date },
-                    loading = false, isDefaultSms = true, to = "+79001110001"
-                )
+                it.copy(draft = "Хорошо, жду к четырём", to = "+79001110002", replyTo = it.messages.last { m -> m.address == "+79001110002" })
             }
-            settle(600)
-        }) { vm -> com.ogneliss.dialer.ui.conversation.GroupChatScreen(vm = vm, onBack = {}, onOpenConversation = {}, onEdit = {}) },
+            settle(400)
+        }) { vm ->
+            com.ogneliss.dialer.ui.conversation.GroupChatScreen(
+                vm = vm, onBack = {}, onOpenConversation = {}, onCall = { _, _ -> }, onEdit = {}
+            )
+        },
         Shot("group_edit", prepare = { grantSmsRole() }) { vm ->
             com.ogneliss.dialer.ui.conversation.GroupEditScreen(vm = vm, groupId = null, initialMember = "+79001110001", onBack = {}, onSaved = { _, _ -> })
         }
     )
+
+    /** Лента группы из двух участников; ответ — Анне. */
+    private fun showGroup() {
+        val group = com.ogneliss.dialer.sms.SmsGroup("g1", "Семья", listOf("+79001110001", "+79001110002"), color = 3, icon = 1, created = now)
+        // Сначала группа: экран перечитывает её ленту (в тесте она пустая), затем — сообщения
+        mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) { it.copy(group = group, loading = false, isDefaultSms = true) }
+        settle(600)
+        mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) {
+            it.copy(
+                group = group, messages = (chat + msg(20, "+79001110002", "Я тоже подъеду, но к четырём.", 24, false)).sortedBy { m -> m.date },
+                loading = false, isDefaultSms = true, to = "+79001110001", sims = sims, subId = sims.first().subscriptionId
+            )
+        }
+        settle(600)
+    }
 
     /** Беседа с Анной: переписка и три звонка — принятый, пропущенный, исходящий (2.11.14). */
     private fun showTalk() {
         val a = "+79001110001"
         fun call(id: Long, type: CallType, minutesAgo: Long, sec: Long) =
             com.ogneliss.dialer.ui.conversation.ConversationViewModel.CallEvent(id, type, now - minutesAgo * 60_000, sec, 0, a)
-        fun number(value: String, label: String, type: Int) = com.ogneliss.dialer.ui.conversation.ConversationViewModel.PersonNumber(value, label, value, type)
+        fun number(value: String, label: String, type: Int, primary: Boolean = false) =
+            com.ogneliss.dialer.ui.conversation.ConversationViewModel.PersonNumber(value, label, com.ogneliss.dialer.sms.smsPinKey(value), type, primary)
         mutate<com.ogneliss.dialer.ui.conversation.ConversationViewModel.UiState>(conversationVm()) {
             it.copy(
                 title = "Анна Смирнова", subtitle = "+7 900 111-00-01", dialable = true, messages = chat,
                 calls = listOf(call(1, CallType.INCOMING, 182, 74), call(2, CallType.MISSED, 60, 0), call(3, CallType.OUTGOING, 10, 312)),
-                numbers = listOf(number(a, "Мобильный", 2), number("+79001110009", "Рабочий", 3)), target = a, contactId = 1L,
-                loading = false, isDefaultSms = true, sims = sims
+                numbers = listOf(number(a, "Мобильный", 2, primary = true), number("+79001110009", "Рабочий", 3)), target = a, contactId = 1L,
+                loading = false, isDefaultSms = true, sims = sims, subId = sims.first().subscriptionId, draft = "", counter = null
             )
         }
         settle(600)

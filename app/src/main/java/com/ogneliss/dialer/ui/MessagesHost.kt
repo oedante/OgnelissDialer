@@ -95,6 +95,7 @@ internal fun MessagesHost(
                 vm = vm,
                 onBack = close,
                 onOpenConversation = { member -> openBeside(ConversationRequest(member, null, null), group = group) },
+                onCall = { number, slot -> vm.call(number, slot) },
                 onEdit = { id -> nav.navigate(smsGroupEditRoute(id)) },
                 showBack = showBack,
                 groupVm = paneViewModel("sms_group:$group", Bundle().apply { putString(GroupChatViewModel.ARG_ID, group) })

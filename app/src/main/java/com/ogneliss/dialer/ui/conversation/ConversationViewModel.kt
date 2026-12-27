@@ -145,10 +145,17 @@ class ConversationViewModel @Inject constructor(
     /**
      * Номер человека (2.11.0): из книги — с подписью («Мобильный»), открытый
      * номер вне книги — без неё. [key] — smsPinKey: «8 912…» и «+7 912…» — один.
-     * [type] — тип номера в книге (Phone.TYPE_…, 2.11.6: значок в чипе); null — вне книги.
+     * [type] — тип номера в книге (Phone.TYPE_…, 2.11.6: значок у номера); null — вне книги.
+     * [primary] — основной номер контакта (2.11.15, разбор у PrimaryNumber): галочка на панели.
      */
     @Immutable
-    data class PersonNumber(val value: String, val label: String?, val key: String, val type: Int? = null)
+    data class PersonNumber(
+        val value: String,
+        val label: String?,
+        val key: String,
+        val type: Int? = null,
+        val primary: Boolean = false
+    )
 
     /** SMS в очереди (2.2.0): ждёт окна «Отменить» или выбранного времени. */
     @Immutable
@@ -665,14 +672,8 @@ class ConversationViewModel @Inject constructor(
                 }
             }.getOrNull()
         } ?: return
-        // Классическая переписка (2.11.2) — один открытый номер, без выбора номеров человека
-        val bookNumbers = if (classic) emptyList()
-        else found.id?.let { id -> withContext(io) { contactNumbers(id) } }.orEmpty()
-        val openedKey = smsPinKey(address)
-        // Открытый номер — первым, если его нет в книге в том же виде (8… и +7… — один номер)
-        val numbers = (if (bookNumbers.any { it.key == openedKey }) bookNumbers
-        else listOf(PersonNumber(address, null, openedKey)) + bookNumbers)
-            .distinctBy { it.key }
+        val bookNumbers = found.id?.let { id -> withContext(io) { bookNumbers(id) } }.orEmpty()
+        val numbers = withOpened(bookNumbers)
         numberKeys.value = numbers.mapTo(HashSet()) { it.key } + draftKey
         _state.update {
             it.copy(
@@ -687,6 +688,34 @@ class ConversationViewModel @Inject constructor(
         }
     }
 
+    /** Открытый номер — первым, если его нет в книге в том же виде (8… и +7… — один номер). */
+    private fun withOpened(bookNumbers: List<PersonNumber>): List<PersonNumber> {
+        val openedKey = smsPinKey(address)
+        return (if (bookNumbers.any { it.key == openedKey }) bookNumbers
+        else listOf(PersonNumber(address, null, openedKey)) + bookNumbers)
+            .distinctBy { it.key }
+    }
+
+    /**
+     * Номера контакта заново (2.11.15) — после «Сведений» и по возвращении на экран: там
+     * отмечают основной номер, и галочка на панели должна это показать. Выбранный номер
+     * остаётся; прочитать не удалось — остаётся прежний список.
+     */
+    fun refreshNumbers() {
+        val id = _state.value.contactId ?: return
+        viewModelScope.launch {
+            val book = withContext(io) { bookNumbers(id) }
+            if (book.isEmpty()) return@launch
+            val numbers = withOpened(book)
+            numberKeys.value = numbers.mapTo(HashSet()) { it.key } + draftKey
+            _state.update { it.copy(numbers = numbers) }
+        }
+    }
+
+    /** Классическая переписка (2.11.2) — только открытый номер, с типом и отметкой основного (2.11.15). */
+    private fun bookNumbers(contactId: Long): List<PersonNumber> =
+        contactNumbers(contactId).let { all -> if (classic) all.filter { it.key == smsPinKey(address) } else all }
+
     /** Номера контакта с подписями типа — в порядке книги, основной первым. */
     private fun contactNumbers(contactId: Long): List<PersonNumber> = runCatching {
         val out = ArrayList<PersonNumber>()
@@ -695,7 +724,8 @@ class ConversationViewModel @Inject constructor(
             arrayOf(
                 ContactsContract.CommonDataKinds.Phone.NUMBER,
                 ContactsContract.CommonDataKinds.Phone.TYPE,
-                ContactsContract.CommonDataKinds.Phone.LABEL
+                ContactsContract.CommonDataKinds.Phone.LABEL,
+                ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY
             ),
             "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
             arrayOf(contactId.toString()),
@@ -706,7 +736,9 @@ class ConversationViewModel @Inject constructor(
                 val label = ContactsContract.CommonDataKinds.Phone
                     .getTypeLabel(app.resources, c.getInt(1), c.getString(2))
                     ?.toString()?.takeIf { it.isNotBlank() }
-                out += PersonNumber(number, label, smsPinKey(number), type = c.getInt(1))
+                // Основной — один и первый (порядок запроса), как у PrimaryNumber.merge
+                val primary = out.isEmpty() && c.getInt(3) != 0
+                out += PersonNumber(number, label, smsPinKey(number), type = c.getInt(1), primary = primary)
             }
         }
         out.distinctBy { it.key }

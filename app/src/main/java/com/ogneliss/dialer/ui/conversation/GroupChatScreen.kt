@@ -1,9 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
 import com.ogneliss.dialer.ui.theme.PageTone
-import com.ogneliss.dialer.ui.theme.PanelColors
-import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
-import com.ogneliss.dialer.ui.theme.reportsBottomPanel
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,27 +12,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -82,7 +70,8 @@ import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
 import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.PhotoViewerDialog
-import com.ogneliss.dialer.ui.components.READABLE_MAX_WIDTH
+import com.ogneliss.dialer.ui.components.panelBackdropSource
+import com.ogneliss.dialer.ui.components.withoutBottom
 import com.ogneliss.dialer.ui.components.RowAvatar
 import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
@@ -93,7 +82,6 @@ import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.OgnelissTheme
 import com.ogneliss.dialer.ui.theme.Space
-import com.ogneliss.dialer.util.LocalCallAvailability
 import com.ogneliss.dialer.util.PhoneFormatter
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -111,10 +99,13 @@ import kotlin.math.roundToInt
  *   у своих — «Кому: Имя». Касание имени или портрета — переписка с ним.
  * • Сдвиг сообщения влево — ответ его отправителю: цитата над полем, «Кому» — он.
  *   Для TalkBack — то же действием «Ответить» у сообщения.
- * • «Кому» над полем — всегда виден: ответ уходит одному, и человек видит кому; касание —
- *   выбор участника. По умолчанию — кто прислал последнее.
- * • Шапка: значок группы, название и участники; касание — редактор. «⋮» — те же действия,
- *   что по долгому нажатию в списке: закрепить, скрыть, изменить, удалить.
+ * • «Кому» виден всегда: ответ уходит одному, и человек видит кому. Полное имя — подписью
+ *   поля, портрет — под полем, где у переписки номер; касание портрета — выбор участника
+ *   (2.11.15). По умолчанию — кто прислал последнее.
+ * • Низ — тот же остров, что у переписки (2.11.15, ChatActions): SIM, «Кому», «Позвонить»
+ *   участнику, «Участники» (редактор) и «Ещё» — те же действия, что по долгому нажатию
+ *   в списке: закрепить, скрыть, изменить, удалить.
+ * • Шапка: значок группы, название и участники; касание — редактор.
  */
 @Composable
 fun GroupChatScreen(
@@ -122,6 +113,8 @@ fun GroupChatScreen(
     onBack: () -> Unit,
     /** Переписка с участником — по касанию его имени или портрета. */
     onOpenConversation: (String) -> Unit,
+    /** «Позвонить» участнику «Кому» (2.11.15): номер и слот карты, −1 — по правилам. */
+    onCall: (String, Int) -> Unit,
     onEdit: (String) -> Unit,
     /** false — лента справа от списка SMS на планшете (2.11.15): назад — «Назад» системы. */
     showBack: Boolean = true,
@@ -194,6 +187,10 @@ fun GroupChatScreen(
         group.members.joinToString(", ") { k -> nameOf(state.addresses[k] ?: k) }
     }
 
+    // Лента уходит под остров, как в переписке (2.11.15)
+    val panelBackdrop = com.ogneliss.dialer.ui.components.rememberPanelBackdrop(
+        com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(PageTone.LIST)
+    )
     ScreenScaffold(
         title = group.name,
         onBack = onBack,
@@ -224,28 +221,48 @@ fun GroupChatScreen(
                 }
             }
         },
-        actions = {
-            IconButton(onClick = { actionsOpen = true }) {
-                Icon(OgnelissIcons.MoreVert, contentDescription = stringResource(R.string.action_more))
-            }
-        },
         bottomBar = {
-            GroupComposeBar(
+            com.ogneliss.dialer.ui.components.WithPanelBackdrop(panelBackdrop) { GroupComposeBar(
                 state = state,
                 toName = state.to?.let(nameOf),
-                // «Кому» выбирают, только когда есть из кого
-                canPick = group.members.size > 1,
                 replyName = state.replyTo?.let { nameOf(it.address) },
+                actions = { modifier ->
+                    val to = state.to.orEmpty()
+                    val contact = contactOf(to)
+                    val label = recipientLabel(contact, to)
+                    ChatActions(
+                        sims = state.sims,
+                        subId = state.subId,
+                        onSelectSim = groupVm::selectSim,
+                        targetLabel = label,
+                        target = { cell, labels -> RecipientPlace(contact, nameOf(to), label, { pickOpen = true }, cell, labels) },
+                        // Банк или магазин буквами в группе — писать и звонить ему некуда
+                        canDial = to.any { it.isDigit() } && to.none { it.isLetter() },
+                        onCall = { onCall(to, groupVm.callSlot()) },
+                        onCallWithSim = { sim ->
+                            groupVm.selectSim(sim.subscriptionId)
+                            onCall(to, sim.slotIndex)
+                        },
+                        callFill = groupVm.callSlot().takeIf { it >= 0 }?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) },
+                        infoIcon = OgnelissIcons.Groups,
+                        infoLabelRes = R.string.sms_group_members,
+                        onInfo = { onEdit(group.id) },
+                        onMore = { actionsOpen = true },
+                        modifier = modifier
+                    )
+                },
                 onDraft = groupVm::onDraft,
-                onPick = { pickOpen = true },
                 onClearReply = groupVm::clearReply,
                 onSend = groupVm::send
-            )
+            ) }
         }
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad)) {
+        val underPanel = pad.calculateBottomPadding()
+        Column(Modifier.fillMaxSize().padding(pad.withoutBottom()).panelBackdropSource(panelBackdrop)) {
             if (state.messages.isEmpty() && state.queued.isEmpty() && !state.loading) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { MessagesEmpty(archive = false) }
+                Box(
+                    Modifier.weight(1f).fillMaxWidth().padding(bottom = underPanel), contentAlignment = Alignment.Center
+                ) { MessagesEmpty(archive = false) }
             } else {
                 val smsTextScale by groupVm.smsTextScale.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalSmsTextScale provides smsTextScale) {
@@ -254,6 +271,7 @@ fun GroupChatScreen(
                         contactOf = contactOf,
                         nameOf = nameOf,
                         modifier = Modifier.weight(1f),
+                        bottomInset = underPanel,
                         onReply = groupVm::replyTo,
                         onLongPress = { actionsFor = it },
                         selectableKey = selectableKey,
@@ -340,6 +358,8 @@ private fun GroupMessageList(
     contactOf: (String) -> Contact?,
     nameOf: (String) -> String,
     modifier: Modifier,
+    /** Высота острова снизу (2.11.15): последнее сообщение поднимается над ним. */
+    bottomInset: androidx.compose.ui.unit.Dp,
     onReply: (Message) -> Unit,
     onLongPress: (Message) -> Unit,
     /** Сообщение, текст которого выделяется в пузыре (2.11.2); null — нет. */
@@ -376,10 +396,12 @@ private fun GroupMessageList(
     val lastOwnKey = newestFirst.firstOrNull { it.outgoing }?.key
     val replyLabel = stringResource(R.string.sms_reply)
     LazyColumn(
-        modifier = modifier.fillMaxWidth().scrollEdgeFade(listState, reverse = true),
+        modifier = modifier.fillMaxWidth().scrollEdgeFade(listState, reverse = true, bottomEdge = false),
         state = listState,
         reverseLayout = true,
-        contentPadding = PaddingValues(horizontal = FlowUi.screenPadding, vertical = Space.m)
+        contentPadding = PaddingValues(
+            start = FlowUi.screenPadding, end = FlowUi.screenPadding, top = Space.m, bottom = Space.m + bottomInset
+        )
     ) {
         // Очередь «Отменить» — ниже всего, с подписью, кому уйдёт
         state.queued.asReversed().forEach { queued ->
@@ -551,37 +573,31 @@ private fun SwipeToReply(
 }
 
 /**
- * Строка ввода группы: цитата (ответ сдвигом), «Кому: Имя» и поле с «Отправить».
- * Короче, чем в переписке: без картинок, карты и «Отправить позже» — это ответ в ленте.
+ * Низ группы — тот же остров, что у переписки (2.11.15, автор: «в группах тоже надо будет
+ * компоновку пересмотреть»): цитата (ответ сдвигом), поле с «Кому: Имя» и «Отправить» внутри,
+ * под ним — ряд действий ([actions]): SIM, «Кому», «Позвонить», «Участники», «Ещё».
+ * Поле короче, чем в переписке: без картинок и «Отправить позже» — это ответ в ленте.
  */
 @Composable
 private fun GroupComposeBar(
     state: GroupChatViewModel.UiState,
     toName: String?,
-    canPick: Boolean,
     replyName: String?,
+    /** Ряд действий под полем (ChatActions). */
+    actions: @Composable (Modifier) -> Unit,
     onDraft: (String) -> Unit,
-    onPick: () -> Unit,
     onClearReply: () -> Unit,
     onSend: () -> Unit
 ) {
     // Отправить можно, когда есть текст и получатель; пока уходит — нет (двойное касание)
     val canSend = !state.sending && state.draft.isNotBlank() && state.to != null
-    // Полоса под системной навигацией — цвета строки ввода, сообщение «Отменить» — над ней (2.11.14)
-    PanelReachesNavBar()
-    Surface(
-        color = PanelColors.panel(),
-        modifier = Modifier
-            .reportsBottomPanel()
-            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
-    ) {
+    val place = chatActionsPlace(shown = true)
+    ComposeIsland {
         Column(
             Modifier
                 .fillMaxWidth()
-                .wrapContentWidth(Alignment.CenterHorizontally)
-                .widthIn(max = READABLE_MAX_WIDTH)
-                .fillMaxWidth()
-                .padding(horizontal = Space.s, vertical = Space.s)
+                // Под рядом действий своего отступа нет: он в высоте ряда
+                .padding(start = Space.s, end = Space.s, top = Space.s, bottom = if (place == ChatActionsPlace.BELOW) 0.dp else Space.s)
         ) {
             // Цитата ответа — полоской акцента слева, как в мессенджерах; крестик — убрать
             val reply = state.replyTo
@@ -613,71 +629,30 @@ private fun GroupComposeBar(
                     }
                 }
             }
-            // «Кому: Имя» — словом цвета действия; с одним участником выбирать не из кого
-            if (toName != null) {
-                Row(
-                    Modifier
-                        .padding(start = Space.xs, bottom = Space.xs)
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(enabled = canPick, onClickLabel = stringResource(R.string.sms_group_pick), onClick = onPick)
-                        .heightIn(min = TO_ROW)
-                        .padding(horizontal = Space.s),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        stringResource(R.string.sms_group_to, toName),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (canPick) Icon(
-                        OgnelissIcons.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(FlowUi.iconSizeInline)
-                    )
-                }
-            }
+            // Поле — то же, что в переписке (SmsComposeField), «Отправить» — в нём; подпись — «Кому: Имя»
             Row(verticalAlignment = Alignment.Bottom) {
-                Spacer(Modifier.size(Space.s))
-                // Поле — то же, что в переписке (SmsComposeField): форма темы и клавиатура предложений
-                SmsComposeField(state.draft, onDraft, Modifier.weight(1f))
-                // Нет SIM или режим полёта — кнопка серая, как в переписке (2.1.0)
-                val canSms = LocalCallAvailability.current.canSms
-                val container = when {
-                    !canSend -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                    canSms -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                }
-                val tint = when {
-                    !canSend -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    canSms -> MaterialTheme.colorScheme.onPrimary
-                    else -> MaterialTheme.colorScheme.outline
-                }
-                Box(Modifier.height(COMPOSE_ROW), contentAlignment = Alignment.Center) {
-                    Box(
-                        Modifier
-                            .padding(start = Space.xs)
-                            .size(SEND_BUTTON)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(container)
-                            .clickable(enabled = canSend, role = androidx.compose.ui.semantics.Role.Button, onClick = onSend),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(OgnelissIcons.Send, contentDescription = stringResource(R.string.sms_send), tint = tint)
+                SmsComposeField(
+                    state.draft, onDraft, Modifier.weight(1f),
+                    label = toName?.let { stringResource(R.string.sms_group_to, it) },
+                    trailing = {
+                        val slot = state.sims.firstOrNull { it.subscriptionId == state.subId }?.slotIndex
+                        ComposeSendButton(
+                            enabled = canSend, onSend = onSend, onSendLater = null,
+                            fill = slot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
+                        )
                     }
-                }
+                )
+                if (place == ChatActionsPlace.BESIDE) actions(Modifier.chatActionsBeside())
             }
             if (state.counter != null) {
                 Text(
                     state.counter,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Space.s + Space.l, top = Space.xxs)
+                    modifier = Modifier.padding(start = Space.l, top = Space.xxs)
                 )
             }
+            if (place == ChatActionsPlace.BELOW) actions(Modifier.fillMaxWidth().height(FlowUi.panelRowHeight()))
         }
     }
 }
@@ -690,5 +665,3 @@ private val SENDER_AVATAR = 32.dp
 private val PICK_AVATAR = 28.dp
 /** Сдвиг до ответа. */
 private val REPLY_SWIPE = 64.dp
-/** Строка «Кому» — цель касания 48 dp (2.11.14, было 40), но не шире текста. */
-private val TO_ROW = 48.dp

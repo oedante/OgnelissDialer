@@ -852,6 +852,7 @@
     <string name="sim_chooser_title_sms">Depuis quelle SIM écrire ?</string>
     <string name="a11y_choose_sim">Choisir la SIM</string>
     <string name="a11y_choose_sim_sms">SMS depuis une autre SIM</string>
+    <string name="a11y_choose_number">Choisir le numéro</string>
     <!-- 1.8.0: выбор SIM карточками -->
     <string name="sim_choice_same_operator">même opérateur</string>
     <!-- 1.8.0: выбор номера карточками -->
@@ -948,8 +949,6 @@
     <string name="sms_send_failed">Message non envoyé</string>
     <string name="sms_sim_default">SIM par défaut</string>
     <string name="sms_switch_sim">Changer de SIM</string>
-    <string name="conv_number_expand">Afficher le numéro complet</string>
-    <string name="conv_number_collapse">Masquer le numéro</string>
     <string name="number_primary">Numéro par défaut</string>
     <string name="number_primary_set">Par défaut</string>
     <string name="number_primary_clear">Plus par défaut</string>
@@ -983,7 +982,7 @@
     <string name="faq_q_codes">Comment coller un code reçu par SMS ?</string>
     <string name="faq_a_codes">Quand un message contient un code de vérification, la notification affiche un bouton « Copier 123456 », et la conversation montre le même bouton sous le message. Le code est placé dans le presse-papiers en tant que donnée sensible, et votre clavier propose de le coller d\'une touche. Le remplissage automatique dans une autre appli est assuré par votre clavier ou votre service de saisie automatique (par exemple Gboard ou la saisie automatique Google) — cela continue de fonctionner avec le composeur comme appli SMS. Le code est détecté sur le téléphone : le composeur n\'a pas accès à Internet. Un appui long sur un message permet de copier tout le texte, un numéro qu\'il contient ou d\'en sélectionner une partie.</string>
     <string name="faq_q_groups">Comment regrouper des conversations ?</string>
-    <string name="faq_a_groups">Un groupe SMS réunit les conversations de plusieurs personnes en un fil, par exemple famille ou travail. Créer : dans SMS ⋮ → Nouveau groupe. Ajouter une personne : appui long sur une entrée du journal, un contact ou une conversation → Ajouter au groupe SMS, ou dans la fiche Plus → Ajouter au groupe SMS. Une réponse depuis le groupe part vers une seule personne : balayez son message vers la gauche. Les groupes fonctionnent quand l’app est l’app SMS par défaut.</string>
+    <string name="faq_a_groups">Un groupe SMS réunit les conversations de plusieurs personnes en un fil, par exemple famille ou travail. Créer : dans SMS ⋮ → Nouveau groupe. Ajouter une personne : appui long sur une entrée du journal, un contact ou une conversation → Ajouter au groupe SMS, ou dans la fiche Plus → Ajouter au groupe SMS. Une réponse depuis le groupe part vers une seule personne : balayez son message vers la gauche ou choisissez la personne dans la barre du bas — vous pouvez aussi l’appeler de là. Les groupes fonctionnent quand l’app est l’app SMS par défaut.</string>
     <string name="faq_q_conversation">Comment ouvrir les détails d’une personne dans le journal façon messagerie ?</string>
     <string name="faq_a_conversation">Avec « Journal façon messagerie » activé (%1$s), toucher une ligne ouvre la conversation. Les détails — numéros, note, actions — s’ouvrent par un double toucher sur la ligne, un toucher sur la photo ou sur le nom en haut de la conversation. Un appui long sur la photo lance toujours la sélection.</string>
 

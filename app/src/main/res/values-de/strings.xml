@@ -853,6 +853,7 @@
     <string name="sim_chooser_title_sms">Mit welcher SIM schreiben?</string>
     <string name="a11y_choose_sim">SIM wählen</string>
     <string name="a11y_choose_sim_sms">SMS von anderer SIM</string>
+    <string name="a11y_choose_number">Nummer wählen</string>
     <!-- 1.8.0: выбор SIM карточками -->
     <string name="sim_choice_same_operator">gleicher Anbieter</string>
     <!-- 1.8.0: выбор номера карточками -->
@@ -949,8 +950,6 @@
     <string name="sms_send_failed">Nachricht nicht gesendet</string>
     <string name="sms_sim_default">Standard-SIM</string>
     <string name="sms_switch_sim">SIM wechseln</string>
-    <string name="conv_number_expand">Ganze Nummer zeigen</string>
-    <string name="conv_number_collapse">Nummer einklappen</string>
     <string name="number_primary">Standardnummer</string>
     <string name="number_primary_set">Als Standard</string>
     <string name="number_primary_clear">Kein Standard</string>
@@ -984,7 +983,7 @@
     <string name="faq_q_codes">Wie füge ich einen Code aus einer SMS ein?</string>
     <string name="faq_a_codes">Enthält eine Nachricht einen Bestätigungscode, zeigt die Benachrichtigung die Taste „123456 kopieren“, und in der Unterhaltung steht dieselbe Taste unter der Nachricht. Der Code landet als vertraulich markiert in der Zwischenablage, und Ihre Tastatur bietet ihn mit einem Tippen zum Einfügen an. Das automatische Ausfüllen in anderen Apps übernimmt Ihre Tastatur oder Ihr Autofill-Dienst (etwa Gboard oder Autofill mit Google) – das funktioniert mit dem Dialer als SMS-App weiter. Der Code wird auf dem Telefon erkannt: Der Dialer hat keinen Internetzugriff. Langes Drücken auf eine Nachricht kopiert den ganzen Text, eine Nummer daraus oder einen markierten Teil.</string>
     <string name="faq_q_groups">Wie fasse ich Unterhaltungen zu einer Gruppe zusammen?</string>
-    <string name="faq_a_groups">Eine SMS-Gruppe sind Unterhaltungen mehrerer Personen in einem Verlauf, etwa Familie oder Arbeit. Erstellen: in SMS ⋮ → Neue Gruppe. Person hinzufügen: Anrufeintrag, Kontakt oder Unterhaltung lange drücken → Zur SMS-Gruppe, oder in der Karte Mehr → Zur SMS-Gruppe. Eine Antwort aus der Gruppe geht an eine Person: ihre Nachricht nach links wischen. Gruppen funktionieren, wenn die App Standard-SMS-App ist.</string>
+    <string name="faq_a_groups">Eine SMS-Gruppe sind Unterhaltungen mehrerer Personen in einem Verlauf, etwa Familie oder Arbeit. Erstellen: in SMS ⋮ → Neue Gruppe. Person hinzufügen: Anrufeintrag, Kontakt oder Unterhaltung lange drücken → Zur SMS-Gruppe, oder in der Karte Mehr → Zur SMS-Gruppe. Eine Antwort aus der Gruppe geht an eine Person: ihre Nachricht nach links wischen oder die Person unten in der Leiste wählen – von dort aus lässt sie sich auch anrufen. Gruppen funktionieren, wenn die App Standard-SMS-App ist.</string>
     <string name="faq_q_conversation">Wie öffne ich die Details einer Person in der Messenger-Anrufliste?</string>
     <string name="faq_a_conversation">Ist „Anrufliste als Messenger“ an (%1$s), öffnet Tippen auf eine Zeile die Unterhaltung. Details — Nummern, Notiz, Aktionen — öffnen Sie per Doppeltippen auf die Zeile, Tippen aufs Foto oder auf den Namen oben in der Unterhaltung. Langes Drücken aufs Foto startet weiterhin die Auswahl.</string>
 

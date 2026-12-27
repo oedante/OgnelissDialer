@@ -883,6 +883,7 @@
     <string name="sim_chooser_title_sms">Which SIM to text from?</string>
     <string name="a11y_choose_sim">Choose SIM</string>
     <string name="a11y_choose_sim_sms">Text from another SIM</string>
+    <string name="a11y_choose_number">Choose number</string>
     <!-- 1.8.0: выбор SIM карточками -->
     <string name="sim_choice_same_operator">same carrier</string>
     <!-- 1.8.0: выбор номера карточками -->
@@ -979,8 +980,6 @@
     <string name="sms_send_failed">Message not sent</string>
     <string name="sms_sim_default">Default SIM</string>
     <string name="sms_switch_sim">Switch SIM</string>
-    <string name="conv_number_expand">Show full number</string>
-    <string name="conv_number_collapse">Hide number</string>
     <string name="number_primary">Default number</string>
     <string name="number_primary_set">Set as default</string>
     <string name="number_primary_clear">Clear default</string>
@@ -1014,7 +1013,7 @@
     <string name="faq_q_codes">How do I paste a code from an SMS?</string>
     <string name="faq_a_codes">When a message contains a verification code, the notification gets a “Copy 123456” button, and the conversation shows the same button under the message. The code goes to the clipboard marked as sensitive, and your keyboard offers to paste it with one tap. Filling the code into another app automatically is done by your keyboard or autofill service (for example, Gboard or Autofill with Google) — that keeps working with the dialer as your SMS app. The code is found on the phone: the dialer has no internet access. Long-press a message to copy the whole text, a phone number from it, or select any part.</string>
     <string name="faq_q_groups">How do I put conversations into a group?</string>
-    <string name="faq_a_groups">An SMS group is several people’s conversations in one feed, like family or work. Create one in SMS: ⋮ → New group. Add a person: long-press a call log entry, contact or conversation → Add to SMS group, or in the card More → Add to SMS group. A reply from the group goes to one person: swipe their message to the left. Groups need the app to be the default SMS app.</string>
+    <string name="faq_a_groups">An SMS group is several people’s conversations in one feed, like family or work. Create one in SMS: ⋮ → New group. Add a person: long-press a call log entry, contact or conversation → Add to SMS group, or in the card More → Add to SMS group. A reply from the group goes to one person: swipe their message to the left, or pick the person on the bottom bar — you can call them from there too. Groups need the app to be the default SMS app.</string>
     <string name="faq_q_conversation">How do I open a person’s details in the messenger-style call log?</string>
     <string name="faq_a_conversation">With “Call log as a messenger” on (%1$s), tapping a row opens the conversation. Details — numbers, note, actions — open with a double tap on the row, a tap on the photo, or a tap on the name at the top of the conversation. Long-pressing the photo still starts selection.</string>
 
