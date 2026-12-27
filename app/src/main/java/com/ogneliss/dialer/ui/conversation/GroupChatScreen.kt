@@ -123,6 +123,8 @@ fun GroupChatScreen(
     /** Переписка с участником — по касанию его имени или портрета. */
     onOpenConversation: (String) -> Unit,
     onEdit: (String) -> Unit,
+    /** false — лента справа от списка SMS на планшете (2.11.15): назад — «Назад» системы. */
+    showBack: Boolean = true,
     groupVm: GroupChatViewModel = hiltViewModel()
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -195,6 +197,7 @@ fun GroupChatScreen(
     ScreenScaffold(
         title = group.name,
         onBack = onBack,
+        showBack = showBack,
         pinnedTopBar = true,
         // Переписка — белая страница: пузыри, а не строки списка
         tone = PageTone.LIST,

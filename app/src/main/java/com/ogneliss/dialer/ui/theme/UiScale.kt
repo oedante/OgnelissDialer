@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import com.ogneliss.dialer.settings.UiScale
 import kotlin.math.floor
 
@@ -36,8 +35,8 @@ import kotlin.math.floor
  *
  * • «Авто» (по умолчанию): вёрстка рассчитана на телефон шириной 412 dp
  *   при обычном шрифте; z = наименьшая сторона / (412 × t), где t —
- *   множитель шрифта (крупный шрифт учитывается наполовину: он выбран ради
- *   крупного текста, и уменьшать его целиком неправильно). z от 0,97 —
+ *   множитель шрифта наполовину; с 2.11.15 при крупном шрифте (от 130 %)
+ *   масштаб не вмешивается вовсе (UiScaleMath.autoFactor). z от 0,97 —
  *   без изменений (разница незаметна); не меньше 0,85; шаг 1 %.
  *   Планшеты и раскладушки (от 600 dp) не трогаются — у них свои раскладки.
  * • Вручную («Оформление → Масштаб интерфейса»): 85, 90, 95, 100, 110 %.
@@ -133,6 +132,12 @@ object UiScaleMath {
     /** С какого множителя шрифт считается крупным — [isLargeFont]. */
     const val LARGE_FONT = 1.3f
 
+    /** До этого множителя шрифта «Авто» считает, как раньше ([autoFactor], 2.11.15). */
+    const val FONT_KEEP = 1.15f
+
+    /** Против ошибки округления: 0,95 × 100 = 94,99999. */
+    private const val STEP_TOLERANCE = 0.001f
+
     /** Ширина, под которую сверстан интерфейс (dp, обычный шрифт) — как `UiZoom.referenceWidth` почты. */
     const val REFERENCE_WIDTH_DP = 412f
 
@@ -156,24 +161,27 @@ object UiScaleMath {
     /**
      * Масштаб «Авто» — по наименьшей стороне экрана (не меняется при повороте)
      * и итоговому множителю шрифта [textScale].
+     *
+     * КРУПНЫЙ ШРИФТ — ПОЛНОГО РАЗМЕРА (2.11.15, решение владельца 27.12.2026). Было: «Авто»
+     * уменьшало всё вместе с текстом — 200 % в системе у нас становились ~170 %, и в приложении
+     * для звонков буквы были мельче, чем в остальных. Стало: от [LARGE_FONT] масштаб — 100 %,
+     * всё ровно такое, как рисует система. До [FONT_KEEP] — как было; между ними — плавно.
      */
     fun autoFactor(smallestWidthDp: Int, textScale: Float = 1f): Float {
         if (smallestWidthDp <= 0 || smallestWidthDp >= WIDE_WIDTH_DP) return 1f
         val t = if (textScale <= 1f) textScale else 1f + (textScale.coerceIn(1f, TEXT_MAX) - 1f) / 2f
-        val z = smallestWidthDp / (REFERENCE_WIDTH_DP * t)
+        val fitted = (smallestWidthDp / (REFERENCE_WIDTH_DP * t)).coerceIn(AUTO_MIN, 1f)
+        val large = ((textScale - FONT_KEEP) / (LARGE_FONT - FONT_KEEP)).coerceIn(0f, 1f)
+        val z = fitted + (1f - fitted) * large
         if (z >= AUTO_KEEP) return 1f
         // Шаг 1 %: масштаб не «дрожит» от мелких изменений размера окна
-        return floor(z.coerceIn(AUTO_MIN, 1f) * 100f) / 100f
+        return floor(z * 100f + STEP_TOLERANCE) / 100f
     }
 
     /** Итоговый масштаб по настройке: «Авто» или выбранный вручную. */
     fun factor(scale: UiScale, smallestWidthDp: Int, textScale: Float = 1f): Float =
         scale.fixed ?: autoFactor(smallestWidthDp, textScale)
 
-    /**
-     * Плотность с масштабом [layout] и «Размером шрифта» [fontSetting];
-     * оба по единице и системный шрифт в пределах — исходная, без обёртки.
-     */
     /**
      * Плотность для окна шириной [fitWidth] (dp приложения) на экране
      * [screenWidthDp] (системные dp): поместилось в масштабе — [scaled],
@@ -185,52 +193,21 @@ object UiScaleMath {
         val layout = scaled.density / baseDensity
         if (fitWidth.value * layout <= screenWidthDp) return scaled
         val shrink = (screenWidthDp / (fitWidth.value * layout)).coerceAtLeast(1f / layout)
-        return if (shrink >= 1f) scaled else ShrunkDensity(scaled, shrink)
+        return if (shrink >= 1f) scaled else Density(scaled.density * shrink, scaled.fontScale)
     }
 
+    /**
+     * Плотность с масштабом [layout] и «Размером шрифта» [fontSetting];
+     * оба по единице и системный шрифт в пределах — исходная, без изменений.
+     *
+     * Обычная Density, а не своя (2.11.15). Была — своя, с переводом sp в dp через системную:
+     * чтобы не потерять неровный рост крупного шрифта (Android 14+: мелкое растёт сильнее
+     * заголовков). Но Text берёт из плотности только два числа, density и fontScale, и считает
+     * сам — по той же таблице Android, она есть и в Density. Своя расходилась с ним: замеры
+     * по ней (высота строки, ячейки клавиш) — одни, буквы на экране — другие.
+     */
     fun scaledDensity(base: Density, layout: Float, fontSetting: Float = 1f): Density {
-        // Во сколько раз текст отличается от системного: настройка и предел TEXT_MAX
-        val ratio = if (base.fontScale > 0f) textScale(base.fontScale, fontSetting) / base.fontScale else fontSetting
-        return if (layout == 1f && ratio == 1f) base else ScaledDensity(base, layout, layout * ratio)
+        val font = textScale(base.fontScale, fontSetting)
+        return if (layout == 1f && font == base.fontScale) base else Density(base.density * layout, font)
     }
-}
-
-/**
- * Плотность масштаба, уменьшенная в [shrink] раз целиком — и размеры,
- * и текст (окно постоянной ширины на узком экране, [ScaledWindow]).
- * Перевод sp ↔ dp — как у масштаба: тот же текст в dp, меньше пикселей.
- */
-private class ShrunkDensity(private val scaled: Density, shrink: Float) : Density {
-    override val density: Float = scaled.density * shrink
-    override val fontScale: Float = scaled.fontScale
-
-    override fun TextUnit.toDp(): Dp = with(scaled) { this@toDp.toDp() }
-
-    override fun Dp.toSp(): TextUnit = with(scaled) { this@toSp.toSp() }
-}
-
-/**
- * Плотность с отдельными множителями для размеров ([layout]) и текста ([text]).
- *
- * Перевод sp ↔ dp делегируется исходной плотности: на Android 14+ крупный
- * системный шрифт растёт нелинейно (FontScaleConverter), и простая
- * Density(density, fontScale) эту нелинейность потеряла бы.
- *
- * Проверка: текст в пикселях = исходные пиксели × text —
- * toDp(sp) × text / layout × (density × layout).
- */
-private class ScaledDensity(
-    private val base: Density,
-    private val layout: Float,
-    private val text: Float
-) : Density {
-    override val density: Float = base.density * layout
-    override val fontScale: Float = base.fontScale * text / layout
-
-    override fun TextUnit.toDp(): Dp {
-        val unscaled = with(base) { this@toDp.toDp() }
-        return unscaled * (text / layout)
-    }
-
-    override fun Dp.toSp(): TextUnit = with(base) { (this@toSp * (layout / text)).toSp() }
 }

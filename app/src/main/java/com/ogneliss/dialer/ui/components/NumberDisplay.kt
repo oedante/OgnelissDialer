@@ -197,19 +197,21 @@ fun NumberDisplay(
              * в края и прокручивается, как раньше. Значки по краям — по 48 dp,
              * так что центр строки — центр клавиатуры.
              */
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            val shown = DialString.formatForDisplay(query)
+            // Подсказка — мельче набранного (1.3.6): пустое поле
+            // не должно кричать «Номер» во всю высоту строки
+            val numberStyle = if (query.isEmpty()) MaterialTheme.typography.headlineSmall
+                else fittedNumberStyle(shown, MaterialTheme.typography.displaySmall, constraints.maxWidth)
             Column(
                 Modifier.horizontalScroll(scrollState, reverseScrolling = true),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    DialString.formatForDisplay(query).ifEmpty {
+                    shown.ifEmpty {
                         stringResource(R.string.dialpad_number_hint)
                     },
-                    // Подсказка — мельче набранного (1.3.6): пустое поле
-                    // не должно кричать «Номер» во всю высоту строки
-                    style = if (query.isEmpty()) MaterialTheme.typography.headlineSmall
-                    else MaterialTheme.typography.displaySmall,
+                    style = numberStyle,
                     // Подсказка бледнее набранного: иначе пустое поле
                     // выглядит как уже введённое слово
                     // outline, а не outlineVariant: на белом поле
@@ -278,3 +280,21 @@ fun NumberDisplay(
         }
     }
 }
+
+/**
+ * Размер набранного номера (2.11.15): не помещается в строку — цифры ужимаются (не мельче
+ * [NUMBER_MIN_SCALE]), и только потом строка прокручивается. Было: сразу прокрутка — при
+ * крупном шрифте начало номера уходило за край уже на восьмой цифре. Высота строки прежняя:
+ * панель не прыгает при наборе.
+ */
+@Composable
+private fun fittedNumberStyle(text: String, style: androidx.compose.ui.text.TextStyle, maxWidth: Int): androidx.compose.ui.text.TextStyle {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    return remember(text, style, maxWidth) {
+        val width = measurer.measure(text, style, softWrap = false, maxLines = 1).size.width
+        if (width <= maxWidth || width == 0) style
+        else style.copy(fontSize = style.fontSize * (maxWidth.toFloat() / width).coerceAtLeast(NUMBER_MIN_SCALE))
+    }
+}
+
+private const val NUMBER_MIN_SCALE = 0.55f

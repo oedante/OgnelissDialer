@@ -199,7 +199,9 @@ internal fun OverflowMenu(
             // Колонка справа: в меню — только то, чего на колонке нет (2.11.14). Было: ничего, и раздел,
             // выключенный в «Колонке справа», на планшете и лёжа было не открыть вовсе
             val onRail = if (sideRail == null) emptySet() else RailItem.visible(settings.railItems).mapTo(HashSet()) { it.name }
-            MenuTool.visible(settings.menuTools).filter { it.name !in onRail }.forEach { tool ->
+            // Есть нижняя панель — её разделы меню по умолчанию не повторяет (2.11.15)
+            val onPanel = if (sideRail == null) MenuTool.onPanel(com.ogneliss.dialer.ui.components.LocalPanelSlots.current) else emptySet()
+            MenuTool.visible(settings.menuTools, onPanel).filter { it.name !in onRail }.forEach { tool ->
                 when (tool) {
                     // «Мой контакт» — шапкой панели (2.9.31, «Меню» В4), не строкой
                     MenuTool.OWN_CONTACT -> Unit

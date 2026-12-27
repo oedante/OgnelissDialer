@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.cappedAt
 import com.ogneliss.dialer.ui.theme.onDarkSurface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
@@ -159,7 +160,8 @@ private fun ActionRow(
                     Text(
                         (order + 1).toString(),
                         color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.labelLarge
+                        // Круг не растёт со шрифтом — и цифра тоже (2.11.15: при 200 % её срезало)
+                        style = MaterialTheme.typography.labelLarge.cappedAt(16.dp)
                     )
                 }
             }

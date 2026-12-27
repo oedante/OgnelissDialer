@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -62,6 +63,7 @@ fun FitText(
     hyphenate: Boolean = false
 ) {
     val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
     /*
      * Мерить тем же стилем, каким рисует Text (1.3.4, 04.10.2026).
      * Было: замер по style, а Text рисует LocalTextStyle.current.merge(style).
@@ -72,7 +74,7 @@ fun FitText(
     val merged = LocalTextStyle.current.merge(style)
     BoxWithConstraints(modifier) {
         val maxWidth = constraints.maxWidth
-        val fitted = remember(text, merged, maxWidth, maxLines, minScale, peers, hyphenate) {
+        val fitted = remember(text, merged, maxWidth, maxLines, minScale, peers, hyphenate, density) {
             if (maxWidth == Constraints.Infinity || !merged.fontSize.isSp) {
                 merged
             } else {
@@ -88,8 +90,9 @@ fun FitText(
                 val target = maxWidth * FIT_SAFETY
                 // Чуть шире места — чуть ужать («Контакты»); намного — перенести по слогам
                 val hyphenated = if (hyphenate && maxLines > 1 && widest > target / HYPHENATE_BELOW) {
-                    merged.copy(hyphens = Hyphens.Auto).takeIf {
-                        hyphenatesCleanly(measurer, text, it, maxWidth, maxLines)
+                    // Весь ряд переносится — или весь ужимается (2.11.15): иначе «Ещё» выходило крупнее соседей
+                    merged.copy(hyphens = Hyphens.Auto).takeIf { style ->
+                        all.all { hyphenatesCleanly(measurer, it, style, maxWidth, maxLines) }
                     }
                 } else null
                 if (widest <= target || widest == 0) {
@@ -97,10 +100,23 @@ fun FitText(
                 } else if (hyphenated != null) {
                     hyphenated
                 } else {
-                    val scale = (target / widest).coerceAtLeast(minScale)
+                    /*
+                     * 2.11.15: в две строки слово, не вставшее и при [minScale], ужимается дальше —
+                     * до WORD_FLOOR. Мельче, но целиком: «Написат / ь» читается хуже.
+                     */
+                    val floor = if (maxLines > 1) minOf(minScale, WORD_FLOOR) else minScale
+                    val scale = (target / widest).coerceAtLeast(floor)
+                    /*
+                     * Ужимаем РАЗМЕР НА ЭКРАНЕ, а не число sp (2.11.15). При крупном шрифте Android
+                     * переводит sp в точки нелинейно: при 200 % 14 sp — 26 dp, а 12 sp — 24. Было:
+                     * sp × доля — текст выходил шире замера, и «SIM 1» на кнопке вызова резалось
+                     * в «SIM…» — карты не различить.
+                     */
+                    val fontSize = with(density) { (merged.fontSize.toDp() * scale).toSp() }
+                    val ratio = fontSize.value / merged.fontSize.value
                     merged.copy(
-                        fontSize = merged.fontSize * scale,
-                        lineHeight = if (merged.lineHeight.isSp) merged.lineHeight * scale else merged.lineHeight,
+                        fontSize = fontSize,
+                        lineHeight = if (merged.lineHeight.isSp) merged.lineHeight * ratio else merged.lineHeight,
                         // 2.7.0: разрядка ужимается вместе с шрифтом. Было: 0,5 sp
                         // оставалась как есть, ужатое слово выходило шире замера и
                         // всё равно рвалось («Напомнит / ь» при шрифте 160 %)
@@ -155,6 +171,9 @@ internal fun hyphenatesCleanly(
     }
     return true
 }
+
+/** До какой доли ужимается слово, чтобы не порваться (2.11.15), — при maxLines > 1. */
+private const val WORD_FLOOR = 0.6f
 
 /** Ужать меньше чем до этой доли не хватает — переносим по слогам (иначе ужимаем). */
 private const val HYPHENATE_BELOW = 0.85f

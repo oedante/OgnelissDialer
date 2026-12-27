@@ -54,6 +54,8 @@ internal fun MenuFoldersScreen(
      * виду). У «Инструментов» меню (2.9.3) такой нет — MenuTool.NO_FIXED.
      */
     fixed: String = folders.first().first,
+    /** Порядок и показ, пока человек ничего не менял (2.11.15); null — всё показано. */
+    defaults: String? = null,
     /** Пояснение под строкой («Нет на нижней панели», 2.9.3); null — без него. */
     note: @Composable (String) -> String? = { null },
     /**
@@ -66,7 +68,7 @@ internal fun MenuFoldersScreen(
     bottom: Pair<Int, ImageVector>? = null
 ) {
     val keys = folders.map { it.first }
-    val order = FolderOrder.parse(raw, keys, fixed)
+    val order = FolderOrder.parse(raw?.takeIf { it.isNotBlank() } ?: defaults, keys, fixed)
     ScreenScaffold(title = title, onBack = onBack, pinnedTopBar = true) { pad ->
         // Все строки — одной карточкой: закреплённые места сверху и снизу — её края
         val count = order.size + (if (top != null) 1 else 0) + (if (bottom != null) 1 else 0)

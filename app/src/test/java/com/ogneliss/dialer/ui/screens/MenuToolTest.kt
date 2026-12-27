@@ -1,10 +1,12 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.settings.PanelSlot
+import com.ogneliss.dialer.ui.components.MainSection
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * «Инструменты» меню (2.9.3): по умолчанию всё и по порядку; скрытое и
+ * «Инструменты» меню (2.9.3): по умолчанию по порядку, без разделов нижней панели (2.11.15); скрытое и
  * переставленное — из строки FolderOrder; обязательной строки нет.
  */
 class MenuToolTest {
@@ -13,6 +15,21 @@ class MenuToolTest {
     fun `по умолчанию видно всё по порядку`() {
         assertEquals(MenuTool.entries.toList(), MenuTool.visible(null))
         assertEquals(MenuTool.entries.toList(), MenuTool.visible(""))
+    }
+
+    @Test
+    fun `по умолчанию разделы нижней панели не повторяются`() {
+        val onPanel = MenuTool.onPanel(listOf(PanelSlot.JOURNAL, PanelSlot.CONTACTS, PanelSlot.MESSAGES, PanelSlot.MENU))
+        val shown = MenuTool.visible(null, onPanel)
+        assertEquals(listOf(MenuTool.OWN_CONTACT, MenuTool.FAKE_CALL, MenuTool.NOTES, MenuTool.REMINDERS), shown)
+        // Раздела нет на панели — в меню он остаётся
+        assertEquals(true, MenuTool.CONTACTS in MenuTool.visible("", setOf(MainSection.MESSAGES)))
+    }
+
+    @Test
+    fun `выбранный человеком порядок важнее панели`() {
+        val raw = "MESSAGES,CONTACTS,-OWN_CONTACT,-FAKE_CALL,-NOTES,-REMINDERS"
+        assertEquals(listOf(MenuTool.MESSAGES, MenuTool.CONTACTS), MenuTool.visible(raw, setOf(MainSection.MESSAGES, MainSection.CONTACTS)))
     }
 
     @Test

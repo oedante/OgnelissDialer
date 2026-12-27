@@ -455,7 +455,8 @@ class ScreenGalleryTest {
             settle(500)
             rule.onAllNodesWithText("Анна Смирнова")[0].performClick()
             settle(300)
-            rule.onAllNodesWithText("Иван Петров")[0].performClick()
+            // Соседняя строка: при шрифте 200 % строки ниже — под нижней панелью, касание до них не дойдёт
+            rule.onAllNodesWithText("Сантехник, после 18:00")[0].performClick()
             settle(500)
         }, content = journalContent),
         // «Цветные стрелки вызовов» включены (настройка «Журнал вызовов»)
@@ -885,6 +886,26 @@ class ScreenGalleryTest {
             rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.messages_new))[0].performClick()
             settle(600)
         }) { vm -> messagesContent(vm) },
+        // 2.11.15: планшет — список и переписка рядом; строка открытой переписки отмечена
+        Shot("sms_two_panes", prepare = { grantSmsRole() }, act = { _ ->
+            mutate<com.ogneliss.dialer.ui.conversation.MessagesViewModel.UiState>(messagesVm()) { it.copy(loading = false, isDefaultSms = true, threads = threads, problem = null, autostartHint = false) }
+            settle(500)
+            if (rule.activity.resources.configuration.smallestScreenWidthDp >= 720) {
+                rule.onAllNodesWithText("Анна Смирнова")[0].performClick()
+                settle(800)
+                assertTrue("переписка не открылась рядом", rule.onAllNodesWithText(rule.activity.getString(R.string.sms_compose_hint)).fetchSemanticsNodes().isNotEmpty())
+            }
+        }) { vm ->
+            com.ogneliss.dialer.ui.MessagesHost(vm = vm, nav = androidx.navigation.compose.rememberNavController(), openSection = {}) { open, openGroup ->
+                com.ogneliss.dialer.ui.conversation.MessagesScreen(
+                    vm = vm,
+                    onOpenConversation = { open(com.ogneliss.dialer.ui.conversation.ConversationRequest(it, null, null)) },
+                    onOpenGroup = openGroup,
+                    onOpenSection = {}, onOpenDialpad = {}, onOpenSettings = {}, onOpenNotes = {},
+                    onOpenReminders = {}, onOpenHelp = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
+                )
+            }
+        },
         // 2.9.0: длинная переписка — сверху тень: выше есть старые сообщения
         Shot("sms_chat_long", prepare = { grantSmsRole() }, act = { _ ->
             val older = (1..4).flatMap { round ->
@@ -1087,7 +1108,7 @@ class ScreenGalleryTest {
      */
     private val formFactorShots = setOf(
         "journal", "journal_dialpad", "contacts", "card_plain", "settings_home", "settings_calls",
-        "sms_list", "sms_chat", "menu", "notes"
+        "sms_list", "sms_two_panes", "sms_chat", "menu", "notes"
     )
 
     @Test

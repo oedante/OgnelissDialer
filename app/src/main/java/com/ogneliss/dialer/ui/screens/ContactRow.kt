@@ -162,7 +162,11 @@ internal fun ContactRow(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .background(
+                        // Открыт справа от списка (2.11.15, планшет)
+                        if (com.ogneliss.dialer.ui.isOpenedBeside("contact:" + contact.id)) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerLow
+                    )
                     // Подписи для TalkBack (1.5.8): звезды в строке больше нет —
                     // «В избранное» в карточках долгого нажатия, и о нём
                     // нужно сказать словами

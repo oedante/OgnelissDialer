@@ -157,7 +157,12 @@ fun ScreenTopBar(
         windowInsets = windowInsets,
         // Отступ заголовка — как в почте (FlowUi.topBarTitleInset, 1.8.4)
         title = {
-            Box(Modifier.padding(start = if (showBack) FlowUi.topBarTitleInset else 0.dp)) {
+            val inset = when {
+                !showBack -> 0.dp
+                titleContent != null -> FlowUi.topBarPortraitInset
+                else -> FlowUi.topBarTitleInset
+            }
+            Box(Modifier.padding(start = inset)) {
                 if (titleContent != null) titleContent()
                 // 2.7.0: заголовок сначала ужимается (до 75 %), потом многоточие.
                 // Было: сразу «Новый …» рядом с «Сохранить» при шрифте 160 %.

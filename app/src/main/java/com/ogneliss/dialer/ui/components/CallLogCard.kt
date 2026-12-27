@@ -65,9 +65,9 @@ import com.ogneliss.dialer.ui.theme.LocalAppearance
  *
  * ── Что показано и в каком порядке ─────────────────────────────────────────
  * Слева — о человеке: имя, под ним заметка, номер (по настройке) и подпись
- * определителя. Справа, на месте прежней трубки, — о последнем вызове
- * (LastCallInfo; просьба автора, 07.12.2026): время, под ним стрелка, SIM и длительность.
- * Касание времени — звонок, остальной строки — карточка абонента.
+ * определителя. Справа — о последнем вызове (LastCallInfo; просьба автора, 07.12.2026):
+ * время, под ним стрелка, SIM и длительность, — и зелёная трубка (2.11.15).
+ * Касание времени и трубки — звонок, остальной строки — карточка абонента.
  * Пропущенные выделены цветом ошибки: это единственное, что человек
  * ищет в журнале взглядом.
  */
@@ -216,7 +216,9 @@ fun CallLogCard(
                     // перекрывает цвет карточки, и отметка выбора
                     // была не видна
                     .background(
-                        if (selected) MaterialTheme.colorScheme.secondaryContainer
+                        // Или открыта справа от списка (2.11.15, планшет)
+                        if (selected || (!selectionActive && com.ogneliss.dialer.ui.isOpenedBeside(row.key)))
+                            MaterialTheme.colorScheme.secondaryContainer
                         else MaterialTheme.colorScheme.surfaceContainerLow
                     )
                     // Подписи для TalkBack: долгое нажатие — карточки действий (1.5.8);
@@ -334,6 +336,13 @@ fun CallLogCard(
                  * строка журнала стала бы выше ради немногих длинных имён.
                  */
                 val textBlock = callLogTextBlockHeight(MaterialTheme.typography.listName)
+                /*
+                 * КРУПНЫЙ ШРИФТ — ВРЕМЯ СТРОКОЙ ПОД ИМЕНЕМ (2.11.15). От 150 % время и трубка
+                 * справа забирали половину строки, и от имени оставалось «Сантехник, пос…».
+                 * Сведения о вызове встают последней строкой, справа — только трубка.
+                 */
+                val callBelow = row.count > 0 &&
+                    androidx.compose.ui.platform.LocalDensity.current.fontScale >= CALL_BELOW_FONT
                 Column(Modifier.weight(1f).heightIn(min = textBlock)) {
                     /*
                      * Имя и значок напоминания в одной строке.
@@ -533,6 +542,8 @@ fun CallLogCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+
+                    if (callBelow) LastCallLine(row, timeOnly)
                 }
 
                 /*
@@ -583,6 +594,11 @@ fun CallLogCard(
                  *
                  * Строка без звонков (найденный контакт) показывать справа
                  * нечего — у неё трубка, как раньше.
+                 *
+                 * ── Трубка вернулась (2.11.15, решение владельца 27.12.2026) ──
+                 * Что время звонит, по виду строки не понять: проверка глазами
+                 * новичка — «чем перезвонить, не видно». Трубка — внутри той же
+                 * области, что время: звонит всё, как и привыкли с 07.12.2026.
                  */
                 val callable = !selectionActive && onCall != null && !row.group.presentation.hidden
                 // callable == true уже значит onCall != null: Kotlin 2 переносит проверку
@@ -591,7 +607,7 @@ fun CallLogCard(
                 // вызов stringResource с аргументом добавлял неустойчивый аргумент (массив
                 // vararg) в метриках Compose
                 val callDescription = stringResource(R.string.a11y_call_number, row.title)
-                if (row.count > 0) {
+                if (row.count > 0 && !callBelow) {
                     Spacer(Modifier.width(Space.xs))
                     val callNow: (() -> Unit)? = if (callable) onCall.let { call -> { call(row) } } else null
                     val chooseSim: (() -> Unit)? = if (callable) onCallLongPress?.let { long -> { long(row) } } else null
@@ -600,7 +616,9 @@ fun CallLogCard(
                         timeOnly = timeOnly,
                         callDescription = callDescription,
                         onCall = callNow,
-                        onCallLongPress = chooseSim
+                        onCallLongPress = chooseSim,
+                        // У скрытого номера и при выборе трубки нет, но место её — чтобы время не прыгало
+                        handsetSlot = onCall != null
                     )
                 } else if (callable) {
                     Spacer(Modifier.width(Space.xs))
@@ -621,11 +639,11 @@ fun CallLogCard(
 }
 
 /**
- * ПОСЛЕДНИЙ ВЫЗОВ В СТРОКЕ ЖУРНАЛА — СПРАВА, НА МЕСТЕ ТРУБКИ (07.12.2026).
+ * ПОСЛЕДНИЙ ВЫЗОВ В СТРОКЕ ЖУРНАЛА — СПРАВА, РЯДОМ С ТРУБКОЙ (07.12.2026, 2.11.15).
  *
- * Две строки, прижатые вправо:
+ * Две строки, прижатые вправо, и трубка у края — там же, где в контактах:
  *
- *       13:56          ← время; у закреплённых — с датой: «30 нояб., 18:26»
+ *       13:56  ☎       ← время; у закреплённых — с датой: «30 нояб., 18:26»
  *    ↙ ▢1 0:17         ← тип, пропущенные подряд, SIM, длительность
  *
  * Время — первой строкой и крупнее остального: по нему ищут глазами
@@ -649,19 +667,10 @@ private fun LastCallInfo(
     /** «Позвонить: имя» — подпись кнопки для TalkBack. */
     callDescription: String,
     onCall: (() -> Unit)?,
-    onCallLongPress: (() -> Unit)?
+    onCallLongPress: (() -> Unit)?,
+    /** Справа от времени — место трубки (2.11.15); сама трубка — когда есть [onCall]. */
+    handsetSlot: Boolean
 ) {
-    val scheme = MaterialTheme.colorScheme
-    // 2.9.32 (Б7): под заголовком дня — только время
-    val whenText = if (timeOnly && row.timeLabel.isNotEmpty()) row.timeLabel else row.dateLabel
-    // 2.9.8: длительность последнего разговора — по настройке (CallDurationText)
-    val duration = if (LocalAppearance.current.callLogDuration) {
-        com.ogneliss.dialer.util.CallDurationText.short(row.group.durationSec)
-    } else null
-    // 2.9.36: «2 ч 15 мин назад» — по настройке «Сколько прошло с вызова» (CallAge)
-    val age = LocalCallAgeNow.current?.let { now ->
-        row.group.lastDate.takeIf { it > 0 }?.let { callAgeLabel(now, it) }
-    }
     val chooseSimLabel = stringResource(R.string.a11y_choose_sim)
     val press = when {
         onCall == null -> Modifier
@@ -672,9 +681,8 @@ private fun LastCallInfo(
         )
         else -> Modifier.clickable(onClick = onCall)
     }
-    Column(
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.Center,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .heightIn(min = Dimens.MIN_TOUCH_TARGET)
             .clip(MaterialTheme.shapes.small)
@@ -686,64 +694,117 @@ private fun LastCallInfo(
                     contentDescription = callDescription
                 }
             )
-            .padding(horizontal = Space.s, vertical = Space.xs)
+            // Трубка — на том же месте, что у строк контактов: 12 dp до края (кнопка 48, значок 24)
+            .padding(start = Space.s, end = if (handsetSlot) HANDSET_END else Space.s, top = Space.xs, bottom = Space.xs)
     ) {
-        Text(
-            whenText,
-            style = MaterialTheme.typography.bodyMedium,
-            // Пропущенный — красное время рядом с красной стрелкой (1.4.0):
-            // единственный цветной сигнал строки
-            color = if (row.hasMissed) scheme.error else scheme.onSurfaceVariant,
-            maxLines = 1
-        )
+    Column(horizontalAlignment = Alignment.End) {
+        LastCallTime(row, timeOnly)
         Spacer(Modifier.height(Space.xxs))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                typeIcon(row.lastType),
-                contentDescription = null,
-                modifier = Modifier.size(FlowUi.iconSizeSmall),
-                // 2.7.0: цвет по типу — callArrowTint (настройка «Цветные стрелки вызовов»)
-                tint = com.ogneliss.dialer.ui.theme.callArrowTint(
-                    row.lastType, scheme.outline, missed = row.hasMissed
-                )
-            )
-            // 2.9.32 (Б8): несколько пропущенных подряд — число рядом со стрелкой
-            val streak = row.group.missedStreak
-            if (streak >= 2) {
-                Text(
-                    streak.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.error,
-                    modifier = Modifier.padding(start = Space.xxs)
-                )
-            }
-            // Бейдж показывает НОМЕР СЛОТА, а не номер абонента:
-            // раньше сюда попадал ноль независимо от карты,
-            // и понять, с какой SIM шёл вызов, было нельзя
-            row.simSlotIndex?.let { slot ->
-                Spacer(Modifier.width(Space.xs))
-                SimBadge(slot)
-            }
-            duration?.let { text ->
-                Spacer(Modifier.width(Space.xs))
-                Text(
-                    text,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 1
-                )
-            }
-        }
-        age?.let { text ->
-            Text(
-                text,
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.outline,
-                maxLines = 1
-            )
-        }
+        Row(verticalAlignment = Alignment.CenterVertically) { LastCallMarks(row) }
+        LastCallAge(row)
+    }
+    if (handsetSlot) {
+        Spacer(Modifier.width(Space.m))
+        if (onCall != null) Icon(
+            OgnelissIcons.Call,
+            // Подпись — у всей области
+            contentDescription = null,
+            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
+            modifier = Modifier.size(HANDSET)
+        ) else Spacer(Modifier.width(HANDSET))
+    }
     }
 }
+
+/**
+ * Сведения о последнем вызове строкой под именем (2.11.15) — при крупном шрифте: то же,
+ * что в [LastCallInfo], в том же порядке; не помещается (дата у закреплённых, длительность) —
+ * переносится, а не обрезается.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun LastCallLine(row: CallLogRowState, timeOnly: Boolean) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = Space.xxs)
+    ) {
+        LastCallTime(row, timeOnly)
+        Row(verticalAlignment = Alignment.CenterVertically) { LastCallMarks(row) }
+        LastCallAge(row)
+    }
+}
+
+/** Когда был последний вызов: под заголовком дня — только время (2.9.32, Б7). */
+@Composable
+private fun LastCallTime(row: CallLogRowState, timeOnly: Boolean) {
+    Text(
+        if (timeOnly && row.timeLabel.isNotEmpty()) row.timeLabel else row.dateLabel,
+        style = MaterialTheme.typography.bodyMedium,
+        // Пропущенный — красное время рядом с красной стрелкой (1.4.0):
+        // единственный цветной сигнал строки
+        color = if (row.hasMissed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1
+    )
+}
+
+/** Стрелка типа, пропущенные подряд, SIM и длительность — по порядку в строке. */
+@Composable
+private fun LastCallMarks(row: CallLogRowState) {
+    val scheme = MaterialTheme.colorScheme
+    Icon(
+        typeIcon(row.lastType),
+        contentDescription = null,
+        modifier = Modifier.size(FlowUi.iconSizeSmall),
+        // 2.7.0: цвет по типу — callArrowTint (настройка «Цветные стрелки вызовов»)
+        tint = com.ogneliss.dialer.ui.theme.callArrowTint(row.lastType, scheme.outline, missed = row.hasMissed)
+    )
+    // 2.9.32 (Б8): несколько пропущенных подряд — число рядом со стрелкой
+    val streak = row.group.missedStreak
+    if (streak >= 2) {
+        Text(
+            streak.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.error,
+            modifier = Modifier.padding(start = Space.xxs)
+        )
+    }
+    // Бейдж показывает НОМЕР СЛОТА, а не номер абонента:
+    // раньше сюда попадал ноль независимо от карты,
+    // и понять, с какой SIM шёл вызов, было нельзя
+    row.simSlotIndex?.let { slot ->
+        Spacer(Modifier.width(Space.xs))
+        SimBadge(slot)
+    }
+    // 2.9.8: длительность последнего разговора — по настройке (CallDurationText)
+    val duration = if (LocalAppearance.current.callLogDuration) {
+        com.ogneliss.dialer.util.CallDurationText.short(row.group.durationSec)
+    } else null
+    duration?.let { text ->
+        Spacer(Modifier.width(Space.xs))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+/** «2 ч 15 мин назад» (2.9.36) — по настройке «Сколько прошло с вызова» (CallAge). */
+@Composable
+private fun LastCallAge(row: CallLogRowState) {
+    val now = LocalCallAgeNow.current ?: return
+    val date = row.group.lastDate.takeIf { it > 0 } ?: return
+    Text(
+        callAgeLabel(now, date),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.outline,
+        maxLines = 1
+    )
+}
+
+/** С какого шрифта сведения о вызове уходят под имя (2.11.15): 150 % и крупнее. */
+private const val CALL_BELOW_FONT = 1.5f
+
+/** Трубка строки: значок и отступ до края — как у [ActionIconButton] (48 dp со значком 24). */
+private val HANDSET = 24.dp
+private val HANDSET_END = 12.dp
 
 /** Портрет абонента для шапки меню долгого нажатия — тот же, что в строке журнала. */
 @Composable
