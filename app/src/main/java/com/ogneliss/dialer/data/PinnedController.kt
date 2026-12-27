@@ -1,7 +1,10 @@
 package com.ogneliss.dialer.data
 
+import android.content.Context
 import com.ogneliss.dialer.settings.Prefs
 import com.ogneliss.dialer.util.PhoneFormatter
+import com.ogneliss.dialer.widget.PinnedWidget
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,7 +21,9 @@ import javax.inject.Singleton
  */
 @Singleton
 class PinnedController @Inject constructor(
-    private val prefs: Prefs
+    @ApplicationContext private val context: Context,
+    private val prefs: Prefs,
+    private val contactsRepo: ContactsRepository
 ) {
 
     /** Закрепить номер или его контакт. false — предел или пустой номер. */
@@ -28,8 +33,9 @@ class PinnedController @Inject constructor(
         return true
     }
 
-    suspend fun unpin(current: List<String>, e164: String, lookupKey: String?) =
-        prefs.setPinnedNumbers(PinnedContacts.unpinSubscriber(current, e164, lookupKey))
+    /** Снять записи [keys] (PinnedPeople.keysToUnpin). */
+    suspend fun unpin(current: List<String>, keys: Set<String>) =
+        prefs.setPinnedNumbers(current.filterNot { it in keys })
 
     /** Открепление из списка «Закреплённые» — по записи, а не по номеру. */
     suspend fun unpinKey(current: List<String>, key: String) =
@@ -45,13 +51,24 @@ class PinnedController @Inject constructor(
         prefs.setPinnedNumbers(PinnedContacts.move(current, key, up))
 
     /**
-     * Перевод закреплений по номеру на контакты. Пишет в настройки только
-     * при изменении (migrate возвращает тот же список, если менять нечего) —
-     * поэтому подписка на настройки не зацикливается.
+     * Закрепления — вслед за книгой (PinnedContacts.migrate). Пишет в настройки
+     * только при изменении (migrate возвращает тот же список, если менять
+     * нечего) — поэтому подписка на настройки не зацикливается.
+     *
+     * Ключ, которого в книге больше нет, сначала спрашивается у самой книги:
+     * Android узнаёт контакт и по прежнему ключу. Не узнал — по номеру.
      * @return сколько записей было и стало, или null — ничего не менялось
      */
     suspend fun migrateIfNeeded(pins: List<String>, contacts: List<Contact>): Pair<Int, Int>? {
-        val migrated = migrate(pins, contacts) ?: return null
+        val renewed = staleKeys(pins, contacts).mapNotNull { old ->
+            contactsRepo.currentLookupKey(old)?.let { old to it }
+        }.toMap()
+        val migrated = migrate(pins, contacts, renewed)
+        if (migrated == null) {
+            // Записи те же, но имя или фото контакта могли смениться — виджет показывает их
+            if (pins.isNotEmpty()) PinnedWidget.update(context)
+            return null
+        }
         prefs.setPinnedNumbers(migrated)
         return pins.size to migrated.size
     }
@@ -81,12 +98,40 @@ class PinnedController @Inject constructor(
         fun isContactPinned(pins: List<String>, contact: Contact): Boolean =
             withoutContact(pins, contact).size != pins.size
 
-        /** Новый список после перевода или null, если менять нечего. */
-        fun migrate(pins: List<String>, contacts: List<Contact>): List<String>? {
-            if (pins.isEmpty() || contacts.isEmpty()) return null
-            val byE164 = HashMap<String, String>()
-            contacts.forEach { c -> c.numbers.forEach { byE164.putIfAbsent(it.e164, c.lookupKey) } }
-            val migrated = PinnedContacts.migrate(pins) { byE164[it] }
+        /**
+         * Книга прочитана, а не взята из кэша: в кэше ключей нет (ContactCache.load),
+         * и переводить закрепления по нему нельзя — ключ записался бы пустым.
+         */
+        private fun hasKeys(contacts: List<Contact>): Boolean = contacts.any { it.lookupKey.isNotBlank() }
+
+        /** Ключи закреплений, которых в прочитанной книге нет. */
+        fun staleKeys(pins: List<String>, contacts: List<Contact>): List<String> {
+            if (pins.isEmpty() || !hasKeys(contacts)) return emptyList()
+            val known = contacts.mapTo(HashSet()) { it.lookupKey }
+            return pins.mapNotNull { PinnedContacts.parse(it).lookupKey }.filter { it.isNotBlank() && it !in known }
+        }
+
+        /**
+         * Новый список или null, если менять нечего.
+         * @param renewed прежний ключ → нынешний (ContactsRepository.currentLookupKey)
+         */
+        fun migrate(
+            pins: List<String>,
+            contacts: List<Contact>,
+            renewed: Map<String, String> = emptyMap()
+        ): List<String>? {
+            if (pins.isEmpty() || !hasKeys(contacts)) return null
+            val byKey = contacts.filter { it.lookupKey.isNotBlank() }.associateBy { it.lookupKey }
+            val migrated = PinnedContacts.migrate(pins) { pin ->
+                val key = pin.lookupKey.orEmpty()
+                val current = renewed[key]
+                when {
+                    key in byKey -> byKey[key]
+                    // Книга контакт знает, а на экране его нет (скрытая книга) — не подменять другим
+                    current != null -> byKey[current]
+                    else -> ContactMatch.bestFor(contacts, pin.e164)
+                }
+            }
             return if (migrated === pins) null else migrated
         }
 
@@ -97,21 +142,21 @@ class PinnedController @Inject constructor(
         fun entries(
             pins: List<String>,
             contacts: List<Contact>,
-            callLog: List<CallLogGroup>
+            callLog: List<CallLogGroup>,
+            ownCards: List<Contact> = emptyList()
         ): List<PinnedEntry> {
-            val byLookup = contacts.associateBy { it.lookupKey }
-            return pins.map { raw ->
-                val pin = PinnedContacts.parse(raw)
-                val contact = pin.lookupKey?.let { byLookup[it] }
-                    ?: contacts.firstOrNull { c -> c.numbers.any { it.e164 == pin.e164 } }
-                // Последний звонок этого контакта (с любого номера) или номера
-                val group = callLog.firstOrNull { g ->
-                    (contact != null && g.contactId == contact.id) || g.e164 == pin.e164
-                }
-                val number = group?.number ?: contact?.numbers?.firstOrNull()?.value ?: pin.e164
+            val pinned = PinnedPeople.of(pins, contacts, ownCards)
+            // Последний звонок каждого: строки журнала идут от новых к старым
+            val latest = HashMap<Int, CallLogGroup>()
+            callLog.forEach { g -> pinned.indexOf(g.e164, g.contactId).let { if (it >= 0) latest.putIfAbsent(it, g) } }
+            return pinned.people.mapIndexed { index, person ->
+                val contact = person.contact
+                val group = latest[index]
+                val number = group?.number
+                    ?: contact?.numbers?.firstOrNull { it.e164 == person.e164 }?.value ?: person.e164
                 PinnedEntry(
-                    key = raw,
-                    e164 = group?.e164 ?: contact?.numbers?.firstOrNull()?.e164 ?: pin.e164,
+                    key = person.pin.raw,
+                    e164 = group?.e164 ?: person.e164,
                     displayName = contact?.displayName ?: group?.displayName,
                     formattedNumber = PhoneFormatter.format(number),
                     photoUri = contact?.photoUri ?: group?.photoUri

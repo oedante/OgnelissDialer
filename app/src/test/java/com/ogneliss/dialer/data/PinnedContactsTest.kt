@@ -194,6 +194,11 @@ class PinnedContactsTest {
 
     private val lk = "0r12-ABC,x|y%z"   // нарочно с «,», «|», «%»
 
+    private val anna = Contact(
+        id = 1, lookupKey = lk, displayName = "Анна Петрова", photoUri = null, starred = false,
+        numbers = listOf("+79104445566", "+79671112233").map { PhoneNumber(it, "Mobile", it) }
+    )
+
     @Test
     fun `ключ контакта со служебными символами разбирается обратно`() {
         val pin = PinnedContacts.parse(PinnedContacts.contactKey(lk, "+79104445566"))
@@ -225,7 +230,7 @@ class PinnedContactsTest {
     fun `миграция сливает номера одного контакта и сохраняет порядок`() {
         val old = listOf("+79104445566", "+79671112233", "+79001112233")
         val migrated = PinnedContacts.migrate(old) {
-            if (it == "+79104445566" || it == "+79671112233") lk else null
+            if (it.e164 == "+79104445566" || it.e164 == "+79671112233") anna else null
         }
         assertEquals(2, migrated.size)
         assertEquals(lk, PinnedContacts.parse(migrated[0]).lookupKey)
@@ -238,7 +243,14 @@ class PinnedContactsTest {
         // Номер не из книги остаётся номером: поиск возвращает ключ только
         // для номера контакта (1.3.3: прежняя версия теста отдавала ключ
         // для любого номера и проверяла не то)
-        assertTrue(PinnedContacts.migrate(migrated) { if (it == "+79104445566") lk else null } === migrated)
+        assertTrue(PinnedContacts.migrate(migrated) { if (it.e164 == "+79104445566") anna else null } === migrated)
+    }
+
+    @Test
+    fun `виджету отдаются номера, а не записи целиком`() {
+        // 28.12.2026: виджет звонил на «contact:ключ|номер»
+        val current = listOf(PinnedContacts.contactKey(lk, "+79104445566"), "+79001112233", PinnedContacts.contactKey(lk, ""))
+        assertEquals(listOf("+79104445566", "+79001112233"), PinnedContacts.numbers(current))
     }
 
     @Test

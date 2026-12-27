@@ -356,10 +356,10 @@ internal fun RootEventEffects(
         vm.contactEditRequests.collect { request ->
             when (request) {
                 is DialerViewModel.ContactEditRequest.Create -> nav.navigate(
-                    contactEditRoute(number = request.number, name = request.name)
+                    contactEditRoute(number = request.number, name = request.name, numbers = request.numbers)
                 )
                 is DialerViewModel.ContactEditRequest.Edit -> nav.navigate(
-                    contactEditRoute(id = request.contactId)
+                    contactEditRoute(id = request.contactId, numbers = request.numbers)
                 )
                 is DialerViewModel.ContactEditRequest.Attach -> nav.navigate(
                     "contacts?pick=attach&number=" + android.net.Uri.encode(request.number)

@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.data
 
+import com.ogneliss.dialer.util.PhoneFormatter
+
 /**
  * КАКОЙ КОНТАКТ КНИГИ ОТНОСИТСЯ К НОМЕРУ (2.1.0).
  *
@@ -38,6 +40,42 @@ object ContactMatch {
             .thenByDescending { it.numbers.size + it.emails.size + it.events.size }
             .thenBy { it.displayName.lowercase() }
 
+    /** Свои номера: указанный в «Моём контакте» и номера SIM-карт, в E.164. */
+    fun ownNumbers(saved: String, simNumbers: List<String?>): List<String> =
+        (listOf(saved) + simNumbers.filterNotNull()).filter { it.isNotBlank() }
+            .map { PhoneFormatter.toE164(it) }.filter { it.isNotBlank() }.distinct()
+
+    /** Карточки книги со своими номерами — все о владельце телефона; самая полная первой. */
+    fun ownCards(contacts: List<Contact>, ownNumbers: List<String>): List<Contact> {
+        val keys = ownNumbers.filter { it.isNotBlank() }
+            .flatMapTo(HashSet()) { listOfNotNull(it, CallLogGrouper.tailKey(it)) }
+        if (keys.isEmpty()) return emptyList()
+        return contacts.filter { c -> c.numbers.any { it.e164 in keys || CallLogGrouper.tailKey(it.e164) in keys } }
+            .sortedWith(FULLEST_FIRST)
+    }
+
+    /**
+     * Номер → контакт: по этой карте журнал собирает звонки человека.
+     *
+     * Номер записан у нескольких контактов — берётся первый по алфавиту: порядок книги
+     * не гарантирован, и имя менялось бы между обновлениями. Ключи — E.164 и последние
+     * десять цифр (CallLogGrouper.contactOf). Свои номера в разных карточках — один
+     * человек, как в «Моём контакте» (28.12.2026): все они ведут к самой полной.
+     */
+    fun idsByNumber(contacts: List<Contact>, ownNumbers: List<String>): Map<String, Long> {
+        val own = ownCards(contacts, ownNumbers)
+        val ownIds = own.mapTo(HashSet()) { it.id }
+        return buildMap {
+            contacts.sortedBy { it.displayName.lowercase() }.forEach { contact ->
+                val id = if (contact.id in ownIds) own.first().id else contact.id
+                contact.numbers.forEach { number ->
+                    putIfAbsent(number.e164, id)
+                    CallLogGrouper.tailKey(number.e164)?.let { putIfAbsent(it, id) }
+                }
+            }
+        }
+    }
+
     /**
      * «МОЙ КОНТАКТ» — ВСЁ О СЕБЕ ОДНОЙ КАРТОЧКОЙ.
      *
@@ -58,7 +96,7 @@ object ContactMatch {
         val seeds = (ownNumbers + profile?.numbers.orEmpty().map { it.e164 })
             .filter { it.isNotBlank() }
             .distinct()
-        val matched = seeds.flatMap { allFor(contacts, it) }.distinctBy { it.id }.sortedWith(FULLEST_FIRST)
+        val matched = ownCards(contacts, seeds)
         val best = matched.firstOrNull()
         if (best == null && profile == null && seeds.isEmpty()) return null
 

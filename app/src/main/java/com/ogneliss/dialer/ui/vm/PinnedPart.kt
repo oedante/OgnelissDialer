@@ -17,10 +17,11 @@ import kotlinx.coroutines.launch
  */
 interface PinnedActions {
     val pinnedNumbers: StateFlow<List<String>>
-    fun pinNumber(e164: String): Boolean
-    fun unpinNumber(e164: String): Job
+    /** [contactId] — контакт строки, если известен: один номер бывает у двух контактов. */
+    fun pinNumber(e164: String, contactId: Long? = null): Boolean
+    fun unpinNumber(e164: String, contactId: Long? = null): Job
     fun unpinKey(key: String): Job
-    fun isPinned(e164: String): Boolean
+    fun isPinned(e164: String, contactId: Long? = null): Boolean
     fun movePinned(key: String, up: Boolean): Job
     fun pinnedEntries(): List<PinnedEntry>
     /** Закреплён ли контакт — для предупреждения в подтверждении удаления. */
@@ -40,13 +41,26 @@ class PinnedPart @Inject constructor(
     override val pinnedNumbers = prefs.pinnedNumbers
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private val ownNumber = prefs.ownNumber.stateIn(viewModelScope, SharingStarted.Eagerly, "")
+
     /*
      * Закрепление контакта, а не номера (1.3.2) — устройство в PinnedContacts,
      * запись и сборка списка — в PinnedController (1.3.4). Снаружи
      * по-прежнему передаётся номер: ViewModel сама находит, есть ли он в книге.
      */
-    private fun lookupKeyFor(e164: String): String? =
-        state.value.contacts.firstOrNull { c -> c.numbers.any { it.e164 == e164 } }?.lookupKey
+    private fun lookupKeyFor(e164: String, contactId: Long?): String? = state.value.contacts.let { contacts ->
+        contactId?.let { id -> contacts.firstOrNull { it.id == id } } ?: ContactMatch.bestFor(contacts, e164)
+    }?.lookupKey
+
+    /** Кто закреплён сейчас — правило у PinnedPeople, общее с журналом. */
+    private fun people(): PinnedPeople = PinnedPeople.of(pinnedNumbers.value, state.value.contacts, ownCards())
+
+    private fun ownCards(): List<Contact> = if (pinnedNumbers.value.isEmpty()) emptyList() else {
+        ContactMatch.ownCards(
+            state.value.contacts,
+            ContactMatch.ownNumbers(ownNumber.value, state.value.sims.map { it.number })
+        )
+    }
 
     /**
      * Закрепить номер вверху журнала.
@@ -54,8 +68,10 @@ class PinnedPart @Inject constructor(
      * @return false, если достигнут предел — интерфейс тогда объяснит
      *         причину, а не сделает вид, что всё получилось
      */
-    override fun pinNumber(e164: String): Boolean {
-        val lookupKey = lookupKeyFor(e164)
+    override fun pinNumber(e164: String, contactId: Long?): Boolean {
+        // Человек уже закреплён, пусть и по другому номеру, — второй строки не нужно
+        if (isPinned(e164, contactId)) return true
+        val lookupKey = lookupKeyFor(e164, contactId)
         // Предел проверяется сразу: ответ нужен интерфейсу до записи
         if (PinnedContacts.pinSubscriber(pinnedNumbers.value, e164, lookupKey) == null) return false
         viewModelScope.launch {
@@ -69,8 +85,8 @@ class PinnedPart @Inject constructor(
         return true
     }
 
-    override fun unpinNumber(e164: String) = viewModelScope.launch {
-        pinned.unpin(pinnedNumbers.value, e164, lookupKeyFor(e164))
+    override fun unpinNumber(e164: String, contactId: Long?) = viewModelScope.launch {
+        pinned.unpin(pinnedNumbers.value, people().keysToUnpin(e164, contactId))
         // Как и закрепление: обновляем всё, а не только порядок групп
         refresh()
     }
@@ -92,17 +108,16 @@ class PinnedPart @Inject constructor(
         }
     }
 
-    override fun isPinned(e164: String): Boolean =
-        PinnedContacts.isSubscriberPinned(pinnedNumbers.value, e164, lookupKeyFor(e164))
+    override fun isPinned(e164: String, contactId: Long?): Boolean = people().indexOf(e164, contactId) >= 0
 
     override fun movePinned(key: String, up: Boolean) = viewModelScope.launch {
         pinned.move(pinnedNumbers.value, key, up)
     }
 
     /*
-     * Перевод старых закреплений по номеру на контакты — как только
-     * загружены контакты, и после каждого их изменения (номер могли
-     * добавить в книгу).
+     * Закрепления — вслед за книгой: как только загружены контакты и после
+     * каждого их изменения. Номер могли добавить в книгу, а у исправленного
+     * контакта ключ и номер становятся другими (28.12.2026).
      */
     init {
         viewModelScope.launch {
@@ -112,14 +127,14 @@ class PinnedPart @Inject constructor(
             ) { pins, contacts -> pins to contacts }
                 .collect { (pins, contacts) ->
                     pinned.migrateIfNeeded(pins, contacts)?.let { (before, after) ->
-                        Logger.i(TAG, "Закреплённые переведены на контакты: $before → $after")
+                        Logger.i(TAG, "Закреплённые обновлены по книге: $before → $after")
                     }
                 }
         }
     }
 
     override fun pinnedEntries(): List<PinnedEntry> =
-        PinnedController.entries(pinnedNumbers.value, state.value.contacts, state.value.callLog)
+        PinnedController.entries(pinnedNumbers.value, state.value.contacts, state.value.callLog, ownCards())
 
     /** Закреплён ли контакт — для предупреждения в подтверждении удаления. */
     override fun isContactPinned(contactId: Long): Boolean =

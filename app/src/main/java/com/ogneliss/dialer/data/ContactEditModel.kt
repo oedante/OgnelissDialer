@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.data
 
+import android.provider.ContactsContract
+
 /*
  * ══════════════════════════════════════════════════════════════════════════
  * СВОЙ РЕДАКТОР КОНТАКТОВ (1.7.0) — МОДЕЛЬ И ПЛАН ЗАПИСИ
@@ -90,6 +92,18 @@ data class ContactDraft(
         get() = given.isBlank() && middle.isBlank() && family.isBlank() &&
             phones.none { it.value.isNotBlank() } && emails.none { it.value.isNotBlank() } &&
             company.isBlank()
+
+    /**
+     * Черновик с номерами [numbers], которых в нём ещё нет, — новыми строками. Тот же
+     * номер — по последним десяти цифрам: «8 912…» и «+7 912…» второй строкой не встают.
+     */
+    fun withPhones(numbers: List<String>, nextKey: () -> Long): ContactDraft {
+        fun same(number: String): String = CallLogGrouper.tailKey(number) ?: number.filter { it.isDigit() }
+        val seen = phones.mapTo(HashSet()) { same(it.value) }
+        val added = numbers.filter { same(it).isNotEmpty() && seen.add(same(it)) }
+            .map { EditableValue(nextKey(), it.trim(), ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE) }
+        return if (added.isEmpty()) this else copy(phones = phones + added)
+    }
 }
 
 /** Контакт, открытый для правки: черновик и где что лежит. */

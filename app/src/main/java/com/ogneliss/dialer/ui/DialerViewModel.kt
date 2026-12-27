@@ -262,8 +262,9 @@ class DialerViewModel @Inject constructor(
 
     /** Запрос своего редактора контакта (1.7.0) — разбор и отправка у ContactsPart. */
     sealed interface ContactEditRequest {
-        data class Create(val number: String, val name: String?) : ContactEditRequest
-        data class Edit(val contactId: Long) : ContactEditRequest
+        /** [numbers] — все номера карточки: каких в форме нет, встают строками. */
+        data class Create(val number: String, val name: String?, val numbers: List<String> = emptyList()) : ContactEditRequest
+        data class Edit(val contactId: Long, val numbers: List<String> = emptyList()) : ContactEditRequest
         /** Выбрать контакт и открыть его с этим номером в новой строке. */
         data class Attach(val number: String) : ContactEditRequest
     }

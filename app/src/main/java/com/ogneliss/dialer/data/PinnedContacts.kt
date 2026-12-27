@@ -213,25 +213,37 @@ object PinnedContacts {
                 (pin.e164.isNotEmpty() && pin.e164 == e164)
         }
 
+    /** Номера закреплённых по порядку — для виджета: запись контакта ему не номер. */
+    fun numbers(current: List<String>): List<String> = current.map { parse(it).e164 }.filter { it.isNotBlank() }
+
     /**
-     * Перевод закреплённых номеров на контакты. Номер, который есть
-     * в книге, становится ключом контакта; два закреплённых номера одного
-     * человека сливаются в один (остаётся тот, что выше). Порядок
-     * сохраняется. Возвращает тот же список, если менять нечего, —
-     * по этому признаку вызывающий решает, писать ли в настройки.
+     * ЗАКРЕПЛЕНИЯ — ВСЛЕД ЗА КНИГОЙ.
+     *
+     * Номер, который есть в книге, становится ключом контакта; устаревший ключ
+     * (контакт исправили, объединили, телефон сменили) и убранный из контакта
+     * номер заменяются нынешними (28.12.2026: было — ключ записывался один раз,
+     * и после правки контакта закрепление держалось за один номер). Две записи
+     * об одном человеке сливаются в одну — остаётся та, что выше. Порядок
+     * сохраняется. Возвращает тот же список, если менять нечего, — по этому
+     * признаку вызывающий решает, писать ли в настройки.
+     *
+     * @param ownerOf контакт книги для записи; null — на экране такого нет
      */
-    fun migrate(current: List<String>, lookupKeyOf: (String) -> String?): List<String> {
+    fun migrate(current: List<String>, ownerOf: (Pin) -> Contact?): List<String> {
         val result = mutableListOf<String>()
         val seenContacts = HashSet<String>()
         val seenNumbers = HashSet<String>()
         current.forEach { raw ->
             val pin = parse(raw)
-            val key = pin.lookupKey ?: lookupKeyOf(pin.e164)
+            val owner = ownerOf(pin)?.takeIf { it.lookupKey.isNotBlank() }
             when {
-                key != null -> if (seenContacts.add(key)) {
-                    result += if (pin.lookupKey != null) raw else contactKey(key, pin.e164)
+                owner != null -> if (seenContacts.add(owner.lookupKey)) {
+                    result += contactKey(owner.lookupKey, PinnedPeople.currentNumber(pin, owner))
                 }
-                seenNumbers.add(pin.e164) -> result += raw
+                // Контакта на экране нет: удалён или его книга скрыта — запись остаётся
+                !pin.lookupKey.isNullOrBlank() -> if (seenContacts.add(pin.lookupKey)) result += raw
+                // Запись с пустым ключом (до 28.12.2026 — перевод по кэшу книги, где ключей нет)
+                pin.e164.isNotBlank() -> if (seenNumbers.add(pin.e164)) result += pin.e164
             }
         }
         return if (result == current) current else result
