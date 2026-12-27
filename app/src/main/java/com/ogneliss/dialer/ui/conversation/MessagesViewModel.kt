@@ -128,7 +128,9 @@ class MessagesViewModel @Inject constructor(
         /** Папки (2.2.0): порядок и видимость. */
         val folders: List<Pair<SmsFolder, Boolean>> = SmsFolders.DEFAULT,
         /** Найденные по тексту SMS (2.2.0), новые первыми. */
-        val found: List<Message> = emptyList()
+        val found: List<Message> = emptyList(),
+        /** Поиск по тексту ещё идёт (2.11.14): «ничего не найдено» — только когда закончен. */
+        val searching: Boolean = false
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -163,13 +165,14 @@ class MessagesViewModel @Inject constructor(
     fun search(query: String) {
         searchJob?.cancel()
         if (query.trim().length < 2) {
-            _state.update { it.copy(found = emptyList()) }
+            _state.update { it.copy(found = emptyList(), searching = false) }
             return
         }
+        _state.update { it.copy(searching = true) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DELAY_MS)
             val found = withContext(io) { suspendRunCatching { MessageStore.search(app, query) }.getOrDefault(emptyList()) }
-            _state.update { it.copy(found = found) }
+            _state.update { it.copy(found = found, searching = false) }
         }
     }
 

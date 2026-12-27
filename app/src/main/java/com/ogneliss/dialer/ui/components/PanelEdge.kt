@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -21,7 +22,9 @@ import androidx.compose.ui.unit.dp
 fun Modifier.panelStartLine(color: Color): Modifier = drawWithContent {
     drawContent()
     val stroke = PANEL_LINE.toPx()
-    drawLine(color, Offset(stroke / 2f, 0f), Offset(stroke / 2f, size.height), stroke)
+    // Справа налево «начало» — правый край (2.11.14)
+    val x = if (layoutDirection == LayoutDirection.Rtl) size.width - stroke / 2f else stroke / 2f
+    drawLine(color, Offset(x, 0f), Offset(x, size.height), stroke)
 }
 
 /** Толщина линии — как у OgnelissDivider. */

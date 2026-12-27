@@ -207,6 +207,9 @@ class ConversationViewModel @Inject constructor(
 
     private val dialableAddress = address.any { it.isDigit() } && address.none { it.isLetter() }
 
+    /** Удаление сообщений с «Отменить» (2.11.14): разбор у MessageDeletes. До init: лента читается уже там. */
+    private val deletes: MessageDeletes = MessageDeletes(app, io) { refresh() }
+
     private val _state = MutableStateFlow(
         UiState(
             title = PhoneFormatter.format(address),
@@ -353,7 +356,7 @@ class ConversationViewModel @Inject constructor(
         val calls = loadCalls(messages)
         _state.update { s ->
             s.copy(
-                messages = messages,
+                messages = deletes.visible(messages),
                 calls = calls,
                 loading = false,
                 isDefaultSms = isDefault,
@@ -540,15 +543,7 @@ class ConversationViewModel @Inject constructor(
         }
     }
 
-    /** Удалить выбранные (2.2.0). */
-    fun deleteMany(messages: List<Message>) {
-        val keys = messages.filter { it.id > 0 }.map { it.key }
-        if (keys.isEmpty()) return
-        viewModelScope.launch {
-            withContext(io) { MessageStore.delete(app, keys) }
-            refresh()
-        }
-    }
+    fun deleteWithUndo(messages: List<Message>): Pair<() -> Unit, () -> Unit>? = deletes.start(messages)
 
     /**
      * Звонки в ленту (2.2.0; 2.11.0 — по всем номерам человека, всегда и без отсечки
@@ -641,15 +636,6 @@ class ConversationViewModel @Inject constructor(
                 }
             }
             if (!ok) Logger.w(TAG, "Повтор не ушёл")
-            refresh()
-        }
-    }
-
-    fun delete(message: Message) {
-        viewModelScope.launch {
-            withContext(io) {
-                if (message.id > 0) MessageStore.delete(app, listOf(message.key))
-            }
             refresh()
         }
     }

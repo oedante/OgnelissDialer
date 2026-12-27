@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.draw.alpha
 import com.ogneliss.dialer.ui.theme.RowIcon
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -18,7 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.Dimens
@@ -49,9 +52,10 @@ fun SettingsCategoryCard(
     icon: ImageVector,
     title: String,
     summary: String,
+    /** Открыт справа (планшет, 2.11.14): без отметки было не видно, чей это раздел. */
+    selected: Boolean = false,
     onClick: () -> Unit
 ) {
-    val a11yLabel = stringResource(R.string.a11y_expand_category, title)
 
     OgnelissListRow(
         headline = title,
@@ -67,14 +71,15 @@ fun SettingsCategoryCard(
         },
         onClick = onClick,
         /*
-         * Подпись для чтения с экрана объединяет строку целиком:
-         * TalkBack иначе зачитал бы заголовок, описание и стрелку
-         * тремя отдельными элементами.
+         * Строка для чтения с экрана — одним элементом. Своей подписи нет (2.11.14):
+         * «Открыть раздел …» заменяло описание раздела, и TalkBack его не читал.
          */
-        modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = a11yLabel
-            role = Role.Button
-        }
+        modifier = Modifier
+            .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                if (selected) this.selected = true
+            }
     )
 }
 
@@ -95,6 +100,8 @@ fun SettingsSwitchRow(
     changed: Boolean = false,
     /** Значок слева, цветом акцента — как в настройках Ogneliss Mail (2.2.2). */
     icon: ImageVector? = null,
+    /** Действует ли сейчас: главный пункт выключен — строка погашена (2.11.14). */
+    enabled: Boolean = true,
     onChange: (Boolean) -> Unit
 ) {
     val stateText = stringResource(
@@ -114,18 +121,19 @@ fun SettingsSwitchRow(
     OgnelissRowLayout(
         headline = {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                // weight(fill = false): заголовок в две строки не вытесняет точку «изменено» (2.8.6)
+                val titleModifier = Modifier.weight(1f, fill = false)
+                if (alert) Text(title, titleModifier, color = alertText) else Text(title, titleModifier)
+                // Треугольник — после названия (2.11.14): перед ним он сдвигал его с общей линии
                 if (dangerous) {
+                    Spacer(Modifier.width(Space.s))
                     Icon(
                         OgnelissIcons.Warning,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(FlowUi.iconSizeInline)
                     )
-                    Spacer(Modifier.width(6.dp))
                 }
-                // weight(fill = false): заголовок в две строки не вытесняет точку «изменено» (2.8.6)
-                val titleModifier = Modifier.weight(1f, fill = false)
-                if (alert) Text(title, titleModifier, color = alertText) else Text(title, titleModifier)
                 if (changed) ChangedDot()
             }
         },
@@ -133,7 +141,7 @@ fun SettingsSwitchRow(
         leading = icon?.let { { SettingLeadingIcon(it, if (alert) MaterialTheme.colorScheme.error else null) } },
         trailing = {
             // null: нажатие ловит вся строка, отдельная цель не нужна
-            Switch(checked = checked, onCheckedChange = null)
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
         },
         /*
          * Заголовок — не текст, а строка со значком предупреждения
@@ -142,7 +150,8 @@ fun SettingsSwitchRow(
          */
         modifier = Modifier
             .then(if (alert) Modifier.background(MaterialTheme.colorScheme.errorContainer) else Modifier)
-            .toggleableRow(checked, stateText) { onChange(!checked) }
+            .dimmedIf(!enabled)
+            .toggleableRow(checked, stateText, enabled) { onChange(!checked) }
     )
 }
 
@@ -154,6 +163,8 @@ fun SettingsChoiceRow(
     /** Значение отличается от исходного — точка после заголовка (1.5.8). */
     changed: Boolean = false,
     icon: ImageVector? = null,
+    /** Действует ли сейчас — разбор у [SettingsSwitchRow]. */
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     if (!changed) {
@@ -161,8 +172,11 @@ fun SettingsChoiceRow(
             headline = title,
             supporting = currentValue,
             leading = icon?.let { { SettingLeadingIcon(it) } },
-            onClick = onClick,
-            modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button }
+            onClick = if (enabled) onClick else null,
+            modifier = Modifier.dimmedIf(!enabled).semantics(mergeDescendants = true) {
+                role = Role.Button
+                if (!enabled) disabled()
+            }
         )
         return
     }
@@ -177,7 +191,8 @@ fun SettingsChoiceRow(
         supporting = { Text(currentValue) },
         leading = icon?.let { { SettingLeadingIcon(it) } },
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .dimmedIf(!enabled)
+            .clickable(enabled = enabled, onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button }
     )
 }
@@ -230,7 +245,7 @@ fun SettingsActionRow(
         headline = title,
         supporting = summary,
         // У разрушительного действия и значок красный — как заголовок
-        leading = icon?.let { { SettingLeadingIcon(it, if (dangerous) BlockRed else null) } },
+        leading = icon?.let { { SettingLeadingIcon(it, if (dangerous) MaterialTheme.colorScheme.danger else null) } },
         trailing = if (opensScreen) {
             { Icon(OgnelissIcons.KeyboardArrowRight, contentDescription = null) }
         } else {
@@ -238,7 +253,7 @@ fun SettingsActionRow(
         },
         // Красный у разрушительных действий — тот же цвет, что
         // у блокировки: разбор в Color.kt
-        headlineColor = if (dangerous) BlockRed else null,
+        headlineColor = if (dangerous) MaterialTheme.colorScheme.danger else null,
         onClick = onClick,
         modifier = if (onClick != null) {
             Modifier.semantics(mergeDescendants = true) { role = Role.Button }
@@ -255,7 +270,9 @@ fun DangerousSettingDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     /** Кнопка согласия: «Включить»; у «Отключить уведомления SMS» — «Отключить» (2.8.6). */
-    confirmText: String = stringResource(R.string.confirm_enable)
+    confirmText: String = stringResource(R.string.confirm_enable),
+    /** Необратимое (сброс настроек) — кнопка цветом ошибки (2.11.14). */
+    destructive: Boolean = false
 ) {
     /*
      * Общий контейнер приложения.
@@ -280,13 +297,18 @@ fun DangerousSettingDialog(
             }
         },
         confirmButton = {
-            DialogConfirmButton(confirmText, onClick = { onConfirm(); onDismiss() })
+            DialogConfirmButton(confirmText, onClick = { onConfirm(); onDismiss() }, destructive = destructive)
         },
         dismissButton = {
             DialogTextButton(stringResource(R.string.nav_cancel), onClick = onDismiss)
         }
     )
 }
+
+/** Погашенная строка: пункт сейчас не действует. Прозрачность — как у недоступного в Material. */
+internal fun Modifier.dimmedIf(dim: Boolean): Modifier = if (dim) alpha(DIMMED_ALPHA) else this
+
+private const val DIMMED_ALPHA = 0.38f
 
 /**
  * Модификатор строки-переключателя.
@@ -296,9 +318,10 @@ fun DangerousSettingDialog(
 private fun Modifier.toggleableRow(
     checked: Boolean,
     stateText: String,
+    enabled: Boolean,
     onToggle: () -> Unit
 ): Modifier = this
-    .clickable(onClick = onToggle)
+    .clickable(enabled = enabled, onClick = onToggle)
     .semantics(mergeDescendants = true) {
         role = Role.Switch
         stateDescription = stateText

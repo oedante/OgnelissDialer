@@ -1,5 +1,12 @@
 package com.ogneliss.dialer.ui.components
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import com.ogneliss.dialer.ui.theme.LocalAppearance
 import androidx.compose.foundation.shape.CircleShape
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -67,6 +74,16 @@ fun CallLogSkeleton(
         label = "alpha"
     )
 
+    /*
+     * Появляется не сразу (2.11.14): на быстрой загрузке заглушка мелькала —
+     * а мелькание раздражает сильнее, чем короткая пауза.
+     */
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SHOW_AFTER_MS)
+        shown = true
+    }
+
     val loadingLabel = stringResource(R.string.a11y_loading)
 
     Column(
@@ -77,7 +94,7 @@ fun CallLogSkeleton(
             .semantics(mergeDescendants = true) { contentDescription = loadingLabel }
     ) {
         repeat(rows) {
-            SkeletonRow(alpha)
+            SkeletonRow(if (shown) alpha else 0f)
         }
     }
 }
@@ -89,13 +106,18 @@ private fun SkeletonRow(alpha: Float) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.xl, vertical = 14.dp),
+            // Те же поле, портрет и отступ, что у настоящей строки (2.11.14): было 24, 44
+            // и 14 dp — когда приходили данные, список прыгал
+            .padding(
+                horizontal = Space.l,
+                vertical = LocalAppearance.current.rowPadding(OgnelissTheme.surfaces.outlined)
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Кружок на месте аватара
         Box(
             Modifier
-                .size(44.dp)
+                .size(LocalAppearance.current.avatarSize)
                 .clip(CircleShape)
                 .background(color)
         )
@@ -123,3 +145,6 @@ private fun SkeletonRow(alpha: Float) {
         }
     }
 }
+
+/** Сколько ждать данных, прежде чем показать заглушку. */
+private const val SHOW_AFTER_MS = 200L

@@ -253,4 +253,13 @@ class PinnedContactsTest {
         assertEquals(lk, PinnedContacts.parse(pinned.single()).lookupKey)
         assertEquals(pinned, PinnedContacts.pinSubscriber(pinned, "+79671112233", lk))
     }
+
+    @Test
+    fun `«Отменить» возвращает запись на прежнее место`() {
+        // 2.11.14
+        val before = listOf("A", "B", "C")
+        assertEquals(before, PinnedContacts.restored(listOf("A", "C"), before, "B"))
+        // Список за это время стал короче — в конец
+        assertEquals(listOf("C"), PinnedContacts.restored(emptyList(), before, "C"))
+    }
 }

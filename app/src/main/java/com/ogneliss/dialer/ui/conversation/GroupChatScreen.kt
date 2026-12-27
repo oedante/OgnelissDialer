@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.theme.PanelColors
+import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
+import com.ogneliss.dialer.ui.theme.reportsBottomPanel
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,7 +62,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -77,7 +80,7 @@ import com.ogneliss.dialer.sms.SmsRole
 import com.ogneliss.dialer.sms.smsPinKey
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.PhotoViewerDialog
 import com.ogneliss.dialer.ui.components.READABLE_MAX_WIDTH
 import com.ogneliss.dialer.ui.components.RowAvatar
@@ -134,7 +137,10 @@ fun GroupChatScreen(
     LaunchedEffect(state.loading, state.group) {
         if (!state.loading && state.group == null) onBack()
     }
-    val group = state.group ?: return
+    // Шапка и поле — сразу (2.11.14): пока лента читается, название и участники — из списка
+    // групп. Было: на это время — пустой белый экран
+    val known by vm.smsGroups.collectAsStateWithLifecycle()
+    val group = state.group ?: known.firstOrNull { it.id == groupVm.groupId } ?: return
     /*
      * Имена и фото — из книги общего VM (как в списке SMS): у ленты своей книги нет,
      * а читать контакты заново на каждое открытие группы незачем.
@@ -190,6 +196,8 @@ fun GroupChatScreen(
         title = group.name,
         onBack = onBack,
         pinnedTopBar = true,
+        // Переписка — белая страница: пузыри, а не строки списка
+        tone = PageTone.LIST,
         titleContent = {
             Row(
                 Modifier
@@ -234,14 +242,7 @@ fun GroupChatScreen(
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             if (state.messages.isEmpty() && state.queued.isEmpty() && !state.loading) {
-                Box(Modifier.weight(1f).fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.sms_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { MessagesEmpty(archive = false) }
             } else {
                 val smsTextScale by groupVm.smsTextScale.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalSmsTextScale provides smsTextScale) {
@@ -282,8 +283,8 @@ fun GroupChatScreen(
      * (SingleChoiceSheet): кружок у текущего получателя, портрет и номер второй строкой.
      */
     if (pickOpen) {
-        ChoiceSheet(title = stringResource(R.string.sms_group_pick), onDismiss = { pickOpen = false }) {
-            ListSheetGroup {
+        ChoiceSheet(title = stringResource(R.string.sms_group_pick), onDismiss = { pickOpen = false }, scrollable = true) {
+            SheetGroup {
                 group.members.forEachIndexed { i, key ->
                     val address = state.addresses[key] ?: key
                     val contact = contactOf(address)
@@ -313,8 +314,12 @@ fun GroupChatScreen(
             onCopy = { value, kind -> SmsClipboard.copy(context, value, kind) },
             onSelectText = { selectableKey = message.key },
             onRetry = { groupVm.retry(message) },
-            onDelete = { groupVm.delete(message) },
-            onDismiss = { actionsFor = null }
+            onDelete = {
+                groupVm.deleteWithUndo(listOf(message))?.let { (commit, undo) -> vm.notifyMessagesDeleted(1, commit, undo) }
+            },
+            onDismiss = { actionsFor = null },
+            // Сдвиг пузыря — жест без подсказки; ответ — и пунктом (2.11.14)
+            onReply = if (message.outgoing) null else ({ groupVm.replyTo(message) })
         )
     }
 
@@ -559,9 +564,13 @@ private fun GroupComposeBar(
 ) {
     // Отправить можно, когда есть текст и получатель; пока уходит — нет (двойное касание)
     val canSend = !state.sending && state.draft.isNotBlank() && state.to != null
+    // Полоса под системной навигацией — цвета строки ввода, сообщение «Отменить» — над ней (2.11.14)
+    PanelReachesNavBar()
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+        color = PanelColors.panel(),
+        modifier = Modifier
+            .reportsBottomPanel()
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
     ) {
         Column(
             Modifier
@@ -597,7 +606,7 @@ private fun GroupComposeBar(
                         )
                     }
                     IconButton(onClick = onClearReply) {
-                        Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))
+                        Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.a11y_remove_item, stringResource(R.string.sms_group_reply_to, replyName)))
                     }
                 }
             }
@@ -678,5 +687,5 @@ private val SENDER_AVATAR = 32.dp
 private val PICK_AVATAR = 28.dp
 /** Сдвиг до ответа. */
 private val REPLY_SWIPE = 64.dp
-/** Строка «Кому» — цель касания не ниже 40 dp, но не шире текста. */
-private val TO_ROW = 40.dp
+/** Строка «Кому» — цель касания 48 dp (2.11.14, было 40), но не шире текста. */
+private val TO_ROW = 48.dp

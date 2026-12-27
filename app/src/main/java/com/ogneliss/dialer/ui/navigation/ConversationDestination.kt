@@ -52,6 +52,8 @@ internal fun ConversationDestination(
     card: String,
     onBack: () -> Unit,
     showBack: Boolean = true,
+    /** Сразу с панелью «Сведения» (2.11.14, ConversationRequest.details). */
+    details: Boolean = false,
     vm: ConversationViewModel = hiltViewModel()
 ) {
     val panelKey = card.ifEmpty { "number:" + vm.address }
@@ -59,6 +61,7 @@ internal fun ConversationDestination(
     val settings by dialer.settingsState.collectAsStateWithLifecycle()
     ConversationScreen(
         classic = !settings[com.ogneliss.dialer.settings.SwitchSetting.CONVERSATION_JOURNAL],
+        openInfoAtStart = details,
         onBack = onBack,
         onOpenCard = { number ->
             nav.navigate("subscriber/" + android.net.Uri.encode("number:$number"))
@@ -98,6 +101,7 @@ internal fun ConversationDestination(
                 onDismiss = dismiss
             )
         },
+        onDeleted = { count, commit, undo -> dialer.notifyMessagesDeleted(count, commit, undo) },
         // Панель «Сведения»: карточка абонента без ленты истории — шторкой поверх беседы
         infoPanel = { close ->
             SubscriberScreen(
@@ -106,7 +110,8 @@ internal fun ConversationDestination(
                 onOpenBlockLists = { nav.navigate("blocklists") },
                 onBack = close,
                 showBack = false,
-                panel = true
+                panel = true,
+                onNewSmsGroup = { number -> close(); nav.navigate(smsGroupEditRoute(null, number)) }
             )
         },
         // Оператор и регион под именем — по настройке журнала «Оператор и регион»
@@ -139,7 +144,10 @@ internal fun ConversationPane(
     openSection: (MainSection) -> Unit,
     card: String,
     number: String,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    details: Boolean = false,
+    /** Стрелка «Назад»: карточка во весь экран — окно стало узким (2.11.14). */
+    showBack: Boolean = false
 ) {
     val owner = checkNotNull(LocalViewModelStoreOwner.current)
     val defaults = owner as? HasDefaultViewModelProviderFactory
@@ -169,7 +177,8 @@ internal fun ConversationPane(
         openSection = openSection,
         card = card,
         onBack = onClose,
-        showBack = false,
+        showBack = showBack,
+        details = details,
         vm = paneVm
     )
 }

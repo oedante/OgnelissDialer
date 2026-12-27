@@ -88,6 +88,7 @@ class PrefsKeysTest {
         "GESTURE_HINT_SHOWN" to "Boolean:gesture_hint_shown",
         "GROUPING_MODE" to "String:grouping_mode",
         "HIDDEN_CONTACT_BOOKS" to "Set:hidden_contact_books",
+        "HOLD_HINT_DONE" to "Boolean:hold_hint_done",
         "INSTALL_ID" to "String:install_id",
         "JOURNAL_FOLDERS" to "String:journal_folders",
         "JOURNAL_STYLE" to "String:journal_style",

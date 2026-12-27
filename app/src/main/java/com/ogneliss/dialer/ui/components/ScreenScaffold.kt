@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import com.ogneliss.dialer.ui.theme.PageTintsNavBar
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
 import androidx.compose.foundation.layout.*
@@ -68,10 +69,11 @@ fun ScreenScaffold(
      */
     pinnedTopBar: Boolean = false,
     /**
-     * Вид страницы (1.5.6, как в Ogneliss Mail): LIST — белый список,
-     * TINTED — серо-голубые настройки с карточками. Разбор — Surfaces.kt.
+     * Вид страницы (1.5.6, как в Ogneliss Mail): TINTED — серо-голубая с карточками,
+     * с 2.11.14 обычный вид любого экрана; LIST — белая, только для переписки и
+     * длинного текста (документы). Разбор — Surfaces.kt.
      */
-    tone: PageTone = PageTone.LIST,
+    tone: PageTone = PageTone.TINTED,
     /**
      * Свой заголовок вместо строки [title] (2.1.3): портрет и имя в шапке
      * переписки. null — обычный текст.
@@ -89,6 +91,9 @@ fun ScreenScaffold(
     } else {
         TopAppBarDefaults.enterAlwaysScrollBehavior()
     }
+
+    // Полоса под системной навигацией — цвета страницы (2.11.14)
+    if (tone == PageTone.TINTED) PageTintsNavBar()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

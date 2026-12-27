@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.ogneliss.dialer.ui.components.GroupPosition
+import com.ogneliss.dialer.ui.components.listCard
+import com.ogneliss.dialer.ui.components.ListCards
 import com.ogneliss.dialer.ui.theme.RowIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -197,6 +200,12 @@ internal fun NewMessageSuggestions(
 ) {
     val typed = NewMessage.typedNumber(query)
     val rows = if (query.isBlank()) recents else suggestions
+    // Подсказки — одной карточкой, как строки списков (2.11.14). Список перевёрнут:
+    // первый элемент — нижний край карточки
+    val first = if (typed != null) 1 else 0
+    val count = rows.size + first
+    val place: (Int) -> GroupPosition = { i -> GroupPosition.of(count - 1 - i, count) }
+    ListCards {
     LazyColumn(
         modifier = modifier,
         reverseLayout = true,
@@ -206,6 +215,7 @@ internal fun NewMessageSuggestions(
         if (typed != null) {
             item(key = "typed") {
                 SuggestionRow(
+                    position = place(0),
                     title = stringResource(typedTitleRes, PhoneFormatter.format(typed)),
                     subtitle = null,
                     onClick = { onPick(typed) }
@@ -226,9 +236,10 @@ internal fun NewMessageSuggestions(
                 }
             }
         }
-        items(rows, key = { it.key }) { row ->
+        itemsIndexed(rows, key = { _, it -> it.key }) { index, row ->
             val number = PhoneFormatter.format(row.number)
             SuggestionRow(
+                position = place(index + first),
                 title = row.name ?: number,
                 subtitle = listOf(number.takeIf { row.name != null }.orEmpty(), row.label)
                     .filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null },
@@ -246,15 +257,17 @@ internal fun NewMessageSuggestions(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = Space.l, vertical = Space.s)
+                        .padding(horizontal = FlowUi.groupInset + Space.l, vertical = Space.s)
                 )
             }
         }
+    }
     }
 }
 
 @Composable
 private fun SuggestionRow(
+    position: GroupPosition,
     title: String,
     subtitle: String?,
     onClick: () -> Unit,
@@ -263,6 +276,7 @@ private fun SuggestionRow(
     Row(
         Modifier
             .fillMaxWidth()
+            .listCard(position)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(

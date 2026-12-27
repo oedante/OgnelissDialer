@@ -46,7 +46,7 @@ fun SelectionTopBar(
         },
         navigationIcon = {
             IconButton(onClick = onClose) {
-                Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.nav_close))
+                Icon(OgnelissIcons.Close, contentDescription = stringResource(R.string.selection_exit))
             }
         },
         actions = {

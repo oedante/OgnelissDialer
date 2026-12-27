@@ -80,7 +80,8 @@ internal object ThemePresets {
             surfaceContainerHighest = n(base.surfaceContainerHighest),
             surfaceBright = n(base.surfaceBright),
             surfaceDim = n(base.surfaceDim),
-            outline = n(base.outline),
+            // Им пишут вторичный текст (оператор, адрес SMS) — подгонка как у текста (2.11.14)
+            outline = text(base.outline),
             outlineVariant = n(base.outlineVariant),
             inverseSurface = n(base.inverseSurface),
             inverseOnSurface = n(base.inverseOnSurface)

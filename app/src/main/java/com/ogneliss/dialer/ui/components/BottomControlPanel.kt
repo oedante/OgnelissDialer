@@ -178,7 +178,8 @@ fun BottomControlPanel(
      * вся высота. ActionRow составляется всегда (передаёт колонке «Набор»/«Скрыть»
      * и «Меню», держит окно меню), но ничего не рисует.
      */
-    val sideRail = if (side) null else LocalSideRail.current
+    // 2.11.14: и с клавиатурой сбоку — иначе «Меню» и кнопка действия на колонке не работали
+    val sideRail = LocalSideRail.current
     if (sideRail != null) {
         ActionRow(
             section = MainSection.JOURNAL,
@@ -192,7 +193,7 @@ fun BottomControlPanel(
             onMenu = onMenu,
             menuContent = menuContent
         )
-        if (!expanded && !searching) return
+        if (!side && !expanded && !searching) return
     }
 
     /*
@@ -266,7 +267,6 @@ fun BottomControlPanel(
                          * панели и с отступами: попасть в четыре пикселя
                          * высоты пальцем невозможно.
                          */
-                        .padding(vertical = Space.s)
                         // Пока идёт поиск, полоска клавиатуру набора не открывает:
                         // поле поиска и клавиши спорили бы за одно место (1.6.0)
                         .verticalSwipeGesture(
@@ -289,7 +289,10 @@ fun BottomControlPanel(
                         .clickable(enabled = !searching, onClick = onToggleExpanded)
                         .semantics {
                             contentDescription = handleHint
-                        },
+                        }
+                        // Отступ — после касания (2.11.14): стоял до него, и зоной были
+                        // только сами 4 dp полоски, а не область вокруг неё
+                        .padding(vertical = Space.s),
                     contentAlignment = Alignment.Center
                 ) {
                     Surface(
@@ -507,7 +510,8 @@ fun BottomControlPanel(
                                 onCall = onCall
                             )
                         }
-                        if (onOpenContacts != null) {
+                        // Рядом колонка разделов — «Контакты» уже на ней (2.11.14)
+                        if (onOpenContacts != null && !(side && sideRail != null)) {
                             FilledTonalIconButton(
                                 onClick = onOpenContacts,
                                 shape = sideShape,
@@ -678,6 +682,8 @@ internal fun ActionRow(
      * разделы — тогда здесь только центр и «Меню».
      */
     val railShown = com.ogneliss.dialer.ui.adaptive.LocalNavigationRailShown.current
+    // У SMS, контактов и напоминаний отбор один — «1» (2.11.14); до того метка была только у журнала
+    val badge = menuBadge ?: "1".takeIf { filterActive }
     /*
      * РАЗДЕЛЫ СПРАВА (2.9.3, проба; разбор в SideSectionRail): ряд не рисуется —
      * центральная кнопка и «Меню» уходят в колонку у правого края. Окно «Меню»
@@ -706,7 +712,7 @@ internal fun ActionRow(
             ),
             onCenter = center?.onClick ?: onToggleExpanded,
             onMenu = onMenu,
-            menuBadge = menuBadge
+            menuBadge = badge
         )
         androidx.compose.runtime.SideEffect { sideRail.publish(owner, sideActions) }
         androidx.compose.runtime.DisposableEffect(sideRail, owner) {
@@ -741,7 +747,7 @@ internal fun ActionRow(
             Box {
                 LabeledIconButton(OgnelissIcons.Menu, R.string.bar_menu, onMenu, fitLabel = true, labelPeers = rowLabels)
                 // Отметка включённого фильтра — на значке фильтра в шапке раздела (2.2.1, SectionTopBar)
-                if (menuBadge != null) Badge(Modifier.align(Alignment.TopEnd)) { Text(menuBadge) }
+                if (badge != null) CountBadge(Modifier.align(Alignment.TopEnd)) { Text(badge) }
                 menuContent()
             }
         }
@@ -973,7 +979,7 @@ private fun ActionRail(
         Box {
             LabeledIconButton(OgnelissIcons.Menu, R.string.bar_menu, onMenu, showLabel = labels, fitLabel = true)
             if (filter.isActive) {
-                Badge(Modifier.align(Alignment.TopEnd)) { Text(filter.activeCount.toString()) }
+                CountBadge(Modifier.align(Alignment.TopEnd)) { Text(filter.activeCount.toString()) }
             }
             menuContent()
         }

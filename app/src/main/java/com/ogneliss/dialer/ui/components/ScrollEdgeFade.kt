@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyListState
@@ -32,7 +33,11 @@ import androidx.compose.ui.unit.dp
  * нижней панели (PanelIsland) и видна сквозь него — тень у нижнего края
  * экрана легла бы полосой под островом.
  */
-fun Modifier.scrollEdgeFade(state: LazyListState, reverse: Boolean = false, bottomEdge: Boolean = true): Modifier = composed {
+fun Modifier.scrollEdgeFade(state: LazyListState, reverse: Boolean = false, bottomEdge: Boolean = true): Modifier =
+    scrollEdgeFade(state as ScrollableState, reverse, bottomEdge)
+
+/** То же для любой прокрутки: колонка разделов справа (2.11.14) листается обычным ScrollState. */
+fun Modifier.scrollEdgeFade(state: ScrollableState, reverse: Boolean = false, bottomEdge: Boolean = true): Modifier = composed {
     val shade = edgeShade()
     val before by remember(state, reverse) {
         derivedStateOf { if (reverse) state.canScrollForward else state.canScrollBackward }

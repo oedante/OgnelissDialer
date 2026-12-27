@@ -12,7 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.components.ChoiceSheet
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.SheetDivider
 import com.ogneliss.dialer.ui.components.SheetRow
 import com.ogneliss.dialer.ui.theme.Dimens
@@ -205,8 +205,8 @@ internal fun GroupActionsSheet(
     onDismiss: () -> Unit
 ) {
     val close: (() -> Unit) -> () -> Unit = { action -> { onDismiss(); action() } }
-    ChoiceSheet(title = group.name, onDismiss = onDismiss) {
-        ListSheetGroup {
+    ChoiceSheet(title = group.name, onDismiss = onDismiss, scrollable = true) {
+        SheetGroup {
             SheetRow(
                 icon = OgnelissIcons.PushPin,
                 label = stringResource(if (group.pinned) R.string.action_unpin else R.string.action_pin),
@@ -241,7 +241,7 @@ internal fun GroupsSheetSection(
     onOpen: (SmsGroup) -> Unit,
     onCreate: () -> Unit
 ) {
-    ListSheetGroup(title = stringResource(R.string.sms_groups_header)) {
+    SheetGroup(title = stringResource(R.string.sms_groups_header)) {
         groups.forEach { s ->
             ListItem(
                 leadingContent = { GroupAvatar(s.group.color, s.group.icon, size = SHEET_GROUP_AVATAR) },
@@ -295,9 +295,9 @@ internal fun AddToGroupSheet(
     var chosen by rememberSaveable { mutableStateOf(initial) }
     val key = remember(chosen) { smsPinKey(chosen) }
     val current = remember(smsGroups, key) { smsGroups.firstOrNull { key in it.members } }
-    ChoiceSheet(title = title, onDismiss = onDismiss) {
+    ChoiceSheet(title = title, onDismiss = onDismiss, scrollable = true) {
         if (numbers.size > 1) {
-            ListSheetGroup(title = stringResource(R.string.cards_section_number)) {
+            SheetGroup(title = stringResource(R.string.cards_section_number)) {
                 numbers.forEachIndexed { i, (address, label) ->
                     if (i > 0) SheetDivider()
                     SheetChoiceRow(
@@ -309,7 +309,7 @@ internal fun AddToGroupSheet(
                 }
             }
         }
-        ListSheetGroup(title = stringResource(R.string.sms_groups_header)) {
+        SheetGroup(title = stringResource(R.string.sms_groups_header)) {
             smsGroups.forEachIndexed { i, g ->
                 val here = g.id == current?.id
                 ListItem(

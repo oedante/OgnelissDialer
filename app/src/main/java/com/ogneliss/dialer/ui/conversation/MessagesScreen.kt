@@ -1,5 +1,18 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PageTintsNavBar
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.components.ListCards
+import com.ogneliss.dialer.ui.components.listCard
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.ogneliss.dialer.ui.components.rememberListSearch
+import com.ogneliss.dialer.ui.components.EmptyReason
+import com.ogneliss.dialer.ui.components.EmptyState
+import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import com.ogneliss.dialer.ui.components.TopBarMenuItem
@@ -79,8 +92,6 @@ import com.ogneliss.dialer.ui.components.SectionBand
 import com.ogneliss.dialer.ui.components.SimBadge
 import com.ogneliss.dialer.ui.components.swipe.RevealAction
 import com.ogneliss.dialer.ui.screens.LetterHeader
-import com.ogneliss.dialer.ui.screens.spokenDayLabel
-import androidx.compose.ui.graphics.compositeOver
 import com.ogneliss.dialer.ui.theme.LocalAppearance
 import java.util.Locale
 import com.ogneliss.dialer.R
@@ -119,7 +130,7 @@ import kotlinx.coroutines.launch
  * • Каркас журнала и контактов: без верхней строки с заголовком — было
  *   «Сообщения» крупно и карандаш сверху, единственный такой раздел;
  *   «Написать» — круглой кнопкой справа внизу, как «Написать» в почте.
- * • По дням: «СЕГОДНЯ», «ВЧЕРА», «29 октября · ЧЕТВЕРГ» и плавающая дата
+ * • По дням: «Сегодня», «Вчера», «29 октября · четверг» и плавающая дата
  *   при прокрутке (JournalDays, FloatingDatePill) — как журнал.
  * • Закреплённые переписки — сверху, своим списком (Prefs.smsPinned),
  *   отдельно от закреплённых журнала. Закрепить — карточки долгого нажатия.
@@ -198,8 +209,9 @@ fun MessagesScreen(
      * в контактах; включается из «Ещё». Ищет по имени из книги, номеру
      * и тексту последнего сообщения.
      */
-    var searching by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    val listSearch = rememberListSearch()
+    val searching = listSearch.open
+    val query = listSearch.query
     // «Новое сообщение» (2.1.3: поле «Кому» на месте панели, NewMessagePicker.kt)
     // переживает поворот: человек мог начать набирать
     var composeNew by rememberSaveable { mutableStateOf(false) }
@@ -346,6 +358,17 @@ fun MessagesScreen(
      * вместо них одна строка группы. Архив, чёрный список и папки — только у остальных.
      */
     val groups by vm.smsGroups.collectAsStateWithLifecycle()
+    // Полоса «Группы SMS» — один раз (2.11.14): несколько переписок, групп нет
+    var groupsHintDone by remember { mutableStateOf(com.ogneliss.dialer.sms.SmsSettings.groupsHintDone(context)) }
+    LaunchedEffect(groups.isNotEmpty()) {
+        if (groups.isNotEmpty() && !groupsHintDone) {
+            groupsHintDone = true
+            com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
+        }
+    }
+    // Одна полоса за раз: сверху уже просят стать телефоном по умолчанию — подождёт (2.11.14)
+    val showGroupsHint = !groupsHintDone && !com.ogneliss.dialer.ui.LocalTopStripShown.current && groups.isEmpty() && query.isBlank() &&
+        folder == SmsFolder.ALL && state.threads.size >= GROUPS_HINT_MIN_THREADS
     val memberIndex = remember(groups) { SmsGroups.index(groups) }
     val (groupedThreads, freeThreads) = remember(visibleThreads, memberIndex) {
         if (memberIndex.isEmpty()) emptyList<MessagesViewModel.Thread>() to visibleThreads
@@ -515,7 +538,7 @@ fun MessagesScreen(
      *    «Кому», и «Назад» не должно отменять то, чего на экране не видно (с черновиком
      *    пересылки).
      */
-    BackHandler(enabled = searching) { searching = false; query = "" }
+    BackHandler(enabled = searching, onBack = listSearch::close)
     BackHandler(enabled = showArchive && !selection.isActive) { showArchive = false }
     BackHandler(enabled = selection.isActive) { selection.clear() }
     BackHandler(enabled = composeNew && !selection.isActive) { cancelCompose() }
@@ -537,8 +560,11 @@ fun MessagesScreen(
     }
 
     // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
-    val panelBackdrop = rememberPanelBackdrop()
+    val panelBackdrop = rememberPanelBackdrop(OgnelissTheme.pageColor(PageTone.TINTED))
+    // Полоса под системной навигацией — цвета страницы, как у настроек
+    PageTintsNavBar()
     Scaffold(
+        containerColor = OgnelissTheme.pageColor(PageTone.TINTED),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             when {
@@ -636,8 +662,8 @@ fun MessagesScreen(
                     searching = searching,
                     searchQuery = query,
                     searchHint = stringResource(R.string.messages_search_hint),
-                    onSearchChange = { query = it },
-                    onCloseSearch = { searching = false; query = "" },
+                    onSearchChange = { listSearch.query = it },
+                    onCloseSearch = listSearch::close,
                     onMenu = { menuOpen = true },
                     onSwipeRight = if (swipeNav) { { onOpenSection(MainSection.JOURNAL) } } else null,
                     onSwipeLeft = if (swipeNav) { { onOpenSection(MainSection.CONTACTS) } } else null,
@@ -681,7 +707,7 @@ fun MessagesScreen(
                             } else null,
                             onFilters = if (state.isDefaultSms) { { menuOpen = false; foldersOpen = true } } else null,
                             filtersCount = if (folder != SmsFolder.ALL) 1 else 0,
-                            onSearch = if (state.isDefaultSms) { { menuOpen = false; searching = true } } else null
+                            onSearch = if (state.isDefaultSms) { { menuOpen = false; listSearch.start() } } else null
                         )
                     }
                 )
@@ -726,6 +752,27 @@ fun MessagesScreen(
                                 },
                                 onDismiss = messagesVm::dismissAutostartHint
                             )
+                        } else if (showGroupsHint) {
+                            /*
+                             * ГРУППЫ SMS — ОДИН РАЗ (2.11.14). Про группы знали только те, кто
+                             * заглянул в «⋮» или в карточки действий. Полоса — когда переписок
+                             * уже несколько, а групп нет; по одной за раз с полосой автозапуска.
+                             */
+                            Strip(
+                                text = stringResource(R.string.sms_groups_hint),
+                                icon = OgnelissIcons.Groups,
+                                action = stringResource(R.string.sms_group_new),
+                                onAction = {
+                                    groupsHintDone = true
+                                    com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
+                                    onEditGroup(null)
+                                },
+                                critical = false,
+                                onDismiss = {
+                                    groupsHintDone = true
+                                    com.ogneliss.dialer.sms.SmsSettings.markGroupsHintDone(context)
+                                }
+                            )
                         }
                     }
                 }
@@ -757,9 +804,11 @@ fun MessagesScreen(
                     (showArchive || archivedThreads.isEmpty() || query.isNotBlank() || inFolder != null)
                 ) {
                     // Пустой общий список при непустом архиве — не «пусто»: сверху строка «Архив · N»
-                    // Пустая папка — без надписи (тихий интерфейс): вкладки внизу и так говорят, где человек
-                    if (query.isBlank() && inFolder == null) {
-                        Box(Modifier.padding(bottom = clearance)) { MessagesEmpty(archive = showArchive) }
+                    // 2.11.14: и папка, и поиск без результата — словами: белый экран читался как
+                    // «ещё грузится» или «сломалось»
+                    Box(Modifier.padding(bottom = clearance)) {
+                        if (query.isBlank()) MessagesEmpty(archive = showArchive)
+                        else if (!state.searching) EmptyState(EmptyReason.NoSearchResults(query.trim()))
                     }
                 } else {
                     @Composable
@@ -778,7 +827,7 @@ fun MessagesScreen(
                                 else -> onOpenConversation(thread.address)
                             }
                         }
-                        Column {
+                        Column(Modifier.listCard(position)) {
                             if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
                                 Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                                     RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))
@@ -847,8 +896,19 @@ fun MessagesScreen(
                                                     cardsFor = thread
                                                 }
                                             },
-                                            onLongClickLabel = if (selection.isActive) null else stringResource(R.string.sms_message_actions)
+                                            onLongClickLabel = if (selection.isActive) null else stringResource(R.string.a11y_record_actions)
                                         )
+                                        .then(
+                                            if (selection.isActive) Modifier else Modifier.swipeA11yActions(
+                                                listOf(
+                                                    CustomAccessibilityAction(stringResource(R.string.a11y_avatar_select)) {
+                                                        selection.start(threadKey(thread))
+                                                        true
+                                                    }
+                                                )
+                                            )
+                                        )
+                                        .semantics { if (selection.isActive) this.selected = selected }
                                 )
                             }
                         }
@@ -871,7 +931,7 @@ fun MessagesScreen(
                         val sender = last?.takeUnless { it.outgoing }?.let { m ->
                             contactOf(m.address)?.displayName?.substringBefore(' ') ?: rowTitle(m.address)
                         }
-                        Column {
+                        Column(Modifier.listCard(position)) {
                             if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
                                 Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                                     RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))
@@ -918,6 +978,7 @@ fun MessagesScreen(
                             (folder != SmsFolder.ALL).also { if (it) folderName = SmsFolder.ALL.name }
                         }
                     )
+                    ListCards {
                     LazyColumn(
                         // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
                         // Снизу тени нет: лента уходит под остров (PanelIsland)
@@ -948,7 +1009,7 @@ fun MessagesScreen(
                         days.forEach { (day, list) ->
                             item(key = "day_$day", contentType = "date_header") {
                                 val dayText = dayLabels[day].orEmpty()
-                                SectionBand(dayText, description = spokenDayLabel(dayText, dayLocale))
+                                SectionBand(dayText, description = dayText.replace(" · ", ", "))
                             }
                             itemsIndexed(list, key = { _, e -> e.key }, contentType = { _, e -> entryType(e) }) { i, e ->
                                 EntryItem(e, e.key, GroupPosition.of(i, list.size))
@@ -959,8 +1020,9 @@ fun MessagesScreen(
                             item(key = "found_header", contentType = "date_header") {
                                 LetterHeader(stringResource(R.string.messages_found_header))
                             }
-                            itemsIndexed(state.found, key = { _, m -> "found_" + m.key }, contentType = { _, _ -> "found" }) { _, m ->
+                            itemsIndexed(state.found, key = { _, m -> "found_" + m.key }, contentType = { _, _ -> "found" }) { i, m ->
                                 FoundMessageRow(
+                                    position = GroupPosition.of(i, state.found.size),
                                     message = m,
                                     title = rowTitle(m.address),
                                     query = query,
@@ -968,6 +1030,7 @@ fun MessagesScreen(
                                 )
                             }
                         }
+                    }
                     }
 
                     // Плавающая дата — как в журнале: день верхней строки при прокрутке
@@ -1036,8 +1099,6 @@ private fun entryType(e: SmsListEntry): String = when (e) {
     is SmsListEntry.Group -> "group"
 }
 
-/** Непрочитанная переписка (Б13, 2.9.33): фон `primary` 7 % и точка 10 dp — как в дизайн-системе. */
-private const val UNREAD_TINT = 0.07f
 private val UNREAD_DOT = 10.dp
 /** Точка ложится на край круга портрета, а не висит в углу квадрата. */
 private val UNREAD_DOT_INSET = 3.dp
@@ -1095,13 +1156,16 @@ internal fun ThreadRow(
     }
     val line = when {
         emptyLine != null -> emptyLine
+        // Не ушло — словами, а не только значком справа (2.11.14)
+        thread.last.outgoing && thread.last.status == com.ogneliss.dialer.sms.Message.Status.FAILED ->
+            stringResource(R.string.sms_not_sent_line, body)
         thread.last.outgoing -> stringResource(R.string.sms_you, body)
         sender != null -> stringResource(R.string.sms_group_from, sender, body)
         else -> body
     }
     /*
      * Время справа (2.1.0): в группе дня — только время, как в журнале:
-     * день уже в заголовке, и «7 нояб. 2026 г.» под «СЕГОДНЯ» повторял его.
+     * день уже в заголовке, и «7 нояб. 2026 г.» под «Сегодня» повторял его.
      * У закреплённых заголовка дня нет — сегодня время, раньше дата.
      */
     val time = remember(thread.last.date, pinned) {
@@ -1113,16 +1177,15 @@ internal fun ThreadRow(
         )
     }
     /*
-     * Непрочитанное — как в дизайн-системе (Б13, 2.9.33, обзор UI): фон `primary` 7 %, точка 10 dp
-     * на портрете, время и счётчик цветом акцента. Было: только жирное имя и красный `Badge`,
-     * который читался как ошибка.
+     * Непрочитанное — как в дизайн-системе (Б13, 2.9.33, обзор UI): точка 10 dp на портрете,
+     * время и счётчик цветом акцента. Было: только жирное имя и красный `Badge`, который
+     * читался как ошибка. Фон строки `primary` 7 % убран (2.11.14): в плашке он совпадал
+     * с цветом страницы, и карточка выглядела разорванной; трёх отметок достаточно.
      */
     val accent = MaterialTheme.colorScheme.primary
-    val rowTint = if (unread) accent.copy(alpha = UNREAD_TINT) else androidx.compose.ui.graphics.Color.Transparent
     Row(
         modifier
             .fillMaxWidth()
-            .background(rowTint)
             .padding(
                 horizontal = Space.l,
                 vertical = LocalAppearance.current.rowPadding(OgnelissTheme.surfaces.outlined)
@@ -1138,11 +1201,9 @@ internal fun ThreadRow(
                 // Портрет — своя цель касания: тело строки по долгому нажатию — карточки
                 if (onAvatarLongClick != null) Modifier
                     .clip(CircleShape)
-                    .combinedClickable(
-                        onClick = onAvatarClick,
-                        onLongClick = onAvatarLongClick,
-                        onLongClickLabel = stringResource(R.string.a11y_avatar_select)
-                    )
+                    .combinedClickable(onClick = onAvatarClick, onLongClick = onAvatarLongClick)
+                    // TalkBack: портрет без имени — лишняя остановка; «Выбрать» — в действиях строки (2.11.14)
+                    .clearAndSetSemantics { }
                 else Modifier
             ) {
                 when {
@@ -1156,7 +1217,7 @@ internal fun ThreadRow(
                     .align(Alignment.TopStart)
                     .offset(x = UNREAD_DOT_INSET, y = UNREAD_DOT_INSET)
                     .size(UNREAD_DOT)
-                    .border(2.dp, rowTint.compositeOver(MaterialTheme.colorScheme.surface), CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
                     .padding(Space.xxs)
                     .background(accent, CircleShape)
             )
@@ -1243,14 +1304,19 @@ internal fun ThreadRow(
                     Spacer(Modifier.width(Space.s))
                     Icon(
                         OgnelissIcons.Warning,
-                        contentDescription = stringResource(R.string.sms_not_sent),
+                        // Сказано текстом строки
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(FAILED_ICON)
                     )
                 }
                 if (unread) {
                     Spacer(Modifier.width(Space.s))
-                    Badge(containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                    val unreadText = stringResource(R.string.a11y_unread_messages, thread.unread)
+                    Badge(
+                        containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = unreadText }
+                    ) {
                         Text(thread.unread.toString())
                     }
                 }
@@ -1268,7 +1334,7 @@ private fun ArchiveEntryRow(count: Int, onOpen: () -> Unit) {
     Surface(
         onClick = onOpen,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().listCard(GroupPosition.SINGLE)
     ) {
         Row(
             Modifier.padding(horizontal = Space.l, vertical = Space.m),
@@ -1342,3 +1408,6 @@ internal fun contactIndex(contacts: List<Contact>): Map<String, Contact> = build
         }
     }
 }
+
+/** С какого числа переписок показывать полосу «Группы SMS» (2.11.14): с одной-двумя группы не нужны. */
+private const val GROUPS_HINT_MIN_THREADS = 5

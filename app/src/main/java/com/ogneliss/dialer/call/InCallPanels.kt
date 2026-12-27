@@ -5,6 +5,8 @@ package com.ogneliss.dialer.call
  * тоновый набор (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.ui.semantics.contentDescription
 import com.ogneliss.dialer.ui.theme.PanelColors
@@ -51,7 +53,8 @@ internal fun QuickReplySheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = com.ogneliss.dialer.ui.components.sheetContainerColor()) {
         ScaledSheetContent {
-            Column(Modifier.padding(bottom = Space.xxl)) {
+            // Лёжа и с крупным шрифтом ответы не помещались: последний был не достать (2.11.14)
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.xxl)) {
                 com.ogneliss.dialer.ui.components.SheetTitle(stringResource(R.string.quick_reply_title))
                 // Ответы — в скруглённой панели, как строки остальных шторок (1.2.2)
                 com.ogneliss.dialer.ui.components.SheetGroup {
@@ -209,10 +212,12 @@ internal fun DtmfPanel(
                 Text(
                     entered.ifEmpty { stringResource(R.string.incall_dtmf_hint) },
                     style = MaterialTheme.typography.headlineSmall,
-                    color = if (entered.isEmpty()) MaterialTheme.colorScheme.outline
+                    color = if (entered.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
                     else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
-                    maxLines = 1
+                    maxLines = 1,
+                    // Не помещается — видны последние нажатые, а не первые (2.11.14)
+                    overflow = androidx.compose.ui.text.style.TextOverflow.StartEllipsis
                 )
 
                 if (entered.isNotEmpty()) {

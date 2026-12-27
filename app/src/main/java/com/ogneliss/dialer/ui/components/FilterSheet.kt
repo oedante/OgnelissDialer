@@ -8,7 +8,6 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -60,11 +59,9 @@ fun FilterSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
-        // Белая, как журнал: фильтры отбирают его записи (1.6.1)
-        containerColor = listSheetContainerColor(),
+        containerColor = sheetContainerColor(),
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets.navigationBars }
+        sheetState = sheetState
     ) {
         ScaledSheetContent {
             Column(
@@ -86,7 +83,7 @@ fun FilterSheet(
                 /*
                  * Группы — как разделы журнала (1.6.1, автор: «фильтры сделаем
                  * как в журнале»): скруглённая полоса с подписью, как «СЕГОДНЯ»
-                 * над записями, фишки — под ней на белой странице.
+                 * над записями, фишки — под ней в карточке (2.11.14, как строки журнала).
                  */
                 FilterGroup(stringResource(R.string.filter_group_type)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -295,11 +292,11 @@ fun FilterButton(filter: CallLogFilter, onClick: () -> Unit) {
  */
 @Composable
 private fun FilterGroup(title: String, content: @Composable () -> Unit) {
-    ListSheetGroup(title = title) {
+    SheetGroup(title = title) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(start = Space.l, end = Space.l, bottom = Space.xs)
+                .padding(horizontal = Space.l, vertical = Space.xs)
         ) { content() }
     }
 }

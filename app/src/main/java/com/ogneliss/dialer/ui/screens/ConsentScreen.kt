@@ -1,12 +1,15 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.Dimens
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -116,12 +119,14 @@ fun ConsentScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(MaterialTheme.shapes.medium)
-                                .clickable { accepted = !accepted }
+                                // Одна остановка TalkBack: строка с состоянием, а не строка и флажок (2.11.14)
+                                .toggleable(accepted, role = Role.Checkbox) { accepted = it }
+                                .heightIn(min = Dimens.MIN_TOUCH_TARGET)
                                 .testTag("consent_checkbox")
                                 .padding(bottom = Space.s),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Checkbox(checked = accepted, onCheckedChange = { accepted = it })
+                            Checkbox(checked = accepted, onCheckedChange = null)
                             Spacer(Modifier.width(Space.s))
                             Text(
                                 stringResource(R.string.consent_checkbox),

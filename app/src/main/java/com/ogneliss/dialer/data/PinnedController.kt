@@ -35,6 +35,12 @@ class PinnedController @Inject constructor(
     suspend fun unpinKey(current: List<String>, key: String) =
         prefs.setPinnedNumbers(current.filterNot { it == key })
 
+    /** «Отменить» открепление (2.11.14): запись — на прежнее место; закреплена снова сама — ничего. */
+    suspend fun restore(current: List<String>, before: List<String>, key: String) {
+        if (key in current) return
+        prefs.setPinnedNumbers(PinnedContacts.restored(current, before, key))
+    }
+
     suspend fun move(current: List<String>, key: String, up: Boolean) =
         prefs.setPinnedNumbers(PinnedContacts.move(current, key, up))
 

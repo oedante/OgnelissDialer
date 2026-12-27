@@ -1,5 +1,13 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,8 +92,18 @@ internal fun SectionTopBar(
     val sideMenuOpen = if (sideRail != null) onOpenMenu else null
     val items = when {
         sideMenuOpen != null -> emptyList()
-        onOpenMenu == null -> menu
+        // «Меню» уже на нижней панели, а других пунктов нет — «⋮» с одним «Меню» лишний (2.11.14)
+        onOpenMenu == null || (menu.isEmpty() && com.ogneliss.dialer.settings.PanelSlot.MENU in LocalPanelSlots.current) -> menu
         else -> listOf(TopBarMenuItem(OgnelissIcons.Menu, menuLabel, onClick = onOpenMenu)) + menu
+    }
+    /*
+     * Телефон лёжа и клавиатура ввода (поиск): без шапки (2.11.14). Над клавиатурой остаётся
+     * около 160 dp — шапка и поле поиска занимали их целиком, результатам места не было.
+     */
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    if (com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.isShort && WindowInsets.isImeVisible) {
+        Spacer(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)))
+        return
     }
     TopAppBar(
         title = {

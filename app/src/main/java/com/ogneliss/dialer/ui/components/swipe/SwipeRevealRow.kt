@@ -123,6 +123,19 @@ data class RevealAction(
     val onClick: () -> Unit
 )
 
+/** Действия свайпа строки — для TalkBack; пусто вне [SwipeRevealRow] (2.11.14). */
+private val LocalSwipeA11yActions = compositionLocalOf { emptyList<CustomAccessibilityAction>() }
+
+/**
+ * Действия свайпа в меню TalkBack — на самой нажимаемой строке внутри [SwipeRevealRow].
+ * [extra] — свои действия строки (портрет: «Выбрать», «Открыть сведения»).
+ */
+@Composable
+internal fun Modifier.swipeA11yActions(extra: List<CustomAccessibilityAction> = emptyList()): Modifier {
+    val all = LocalSwipeA11yActions.current + extra
+    return if (all.isEmpty()) this else semantics { customActions = all }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SwipeRevealRow(
@@ -434,10 +447,28 @@ fun SwipeRevealRow(
         rowScope.launch { dragState.animateTo(RevealState.CLOSED) }
     }
 
-    // ── Доступность: дублируем действия панели для TalkBack ────────────────
-    val a11yActions = remember(startActions, endActions) {
-        (startActions + endActions).map { action ->
-            CustomAccessibilityAction(action.description) { action.onClick(); true }
+    /*
+     * ── Доступность: действия свайпа — и для TalkBack ────────────────────────
+     * 2.11.14: и одиночные свайпы (сразу действие — вид по умолчанию). Было: в список
+     * попадали только кнопки панели, и при обычных настройках он был пуст. Действия
+     * отдаются строке ([swipeA11yActions]): фокус TalkBack стоит на ней, а не на этой
+     * рамке, и со списком на рамке он их не показывал.
+     */
+    val directStart by rememberUpdatedState(onDirectStart)
+    val directEnd by rememberUpdatedState(onDirectEnd)
+    val a11yActions = remember(
+        startActions, endActions, directStartAction, directEndAction, onDirectStart != null, onDirectEnd != null
+    ) {
+        buildList {
+            if (onDirectStart != null && directStartAction != null) {
+                add(CustomAccessibilityAction(directStartAction.description) { directStart?.invoke(); true })
+            }
+            if (onDirectEnd != null && directEndAction != null) {
+                add(CustomAccessibilityAction(directEndAction.description) { directEnd?.invoke(); true })
+            }
+            (startActions + endActions).forEach { action ->
+                add(CustomAccessibilityAction(action.description) { action.onClick(); true })
+            }
         }
     }
 
@@ -445,7 +476,6 @@ fun SwipeRevealRow(
         modifier
             .fillMaxWidth()
             .clipToBounds()
-            .semantics { customActions = a11yActions }
     ) {
 
         // Панель раскрывается ровно на пройденное расстояние.
@@ -697,7 +727,7 @@ fun SwipeRevealRow(
                             hasStartDirect || hasEndDirect)
                 )
         ) {
-            content()
+            CompositionLocalProvider(LocalSwipeA11yActions provides a11yActions) { content() }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -145,6 +146,29 @@ val OgnelissTypography = BaseTypography.copy(
     labelLarge = BaseTypography.labelLarge.copy(textDirection = TextDirection.ContentOrLtr),
     labelMedium = BaseTypography.labelMedium.copy(textDirection = TextDirection.ContentOrLtr),
     labelSmall = BaseTypography.labelSmall.copy(textDirection = TextDirection.ContentOrLtr)
+)
+
+/**
+ * Письмо справа налево: строки — у правого края (2.11.14). Направление текста берётся по
+ * содержимому (выше), и «начало» у латиницы, кириллицы и одних цифр — слева: подписи
+ * разделов и имена прилипали к левому краю, хотя весь экран зеркальный.
+ */
+internal fun Typography.alignedRight(): Typography = copy(
+    displayLarge = displayLarge.copy(textAlign = TextAlign.Right),
+    displayMedium = displayMedium.copy(textAlign = TextAlign.Right),
+    displaySmall = displaySmall.copy(textAlign = TextAlign.Right),
+    headlineLarge = headlineLarge.copy(textAlign = TextAlign.Right),
+    headlineMedium = headlineMedium.copy(textAlign = TextAlign.Right),
+    headlineSmall = headlineSmall.copy(textAlign = TextAlign.Right),
+    titleLarge = titleLarge.copy(textAlign = TextAlign.Right),
+    titleMedium = titleMedium.copy(textAlign = TextAlign.Right),
+    titleSmall = titleSmall.copy(textAlign = TextAlign.Right),
+    bodyLarge = bodyLarge.copy(textAlign = TextAlign.Right),
+    bodyMedium = bodyMedium.copy(textAlign = TextAlign.Right),
+    bodySmall = bodySmall.copy(textAlign = TextAlign.Right),
+    labelLarge = labelLarge.copy(textAlign = TextAlign.Right),
+    labelMedium = labelMedium.copy(textAlign = TextAlign.Right),
+    labelSmall = labelSmall.copy(textAlign = TextAlign.Right)
 )
 
 /**

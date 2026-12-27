@@ -10,7 +10,7 @@ import androidx.compose.ui.draw.alpha
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.components.FitText
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.text.font.FontStyle
@@ -86,7 +86,7 @@ internal fun CallerIdentity(
     com.ogneliss.dialer.ui.components.FitText(
         display.title,
         modifier = titleModifier,
-        color = if (danger) BlockRed else androidx.compose.ui.graphics.Color.Unspecified,
+        color = if (danger) MaterialTheme.colorScheme.danger else androidx.compose.ui.graphics.Color.Unspecified,
         // До половины: при шрифте 160 % имя больше обычного вдвое — половина и есть обычное
         minScale = 0.5f,
         style = androidx.compose.ui.text.TextStyle(

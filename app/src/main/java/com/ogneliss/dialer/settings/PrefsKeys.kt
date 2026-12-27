@@ -149,6 +149,7 @@ internal object PrefsKeys {
     val LIST_PHOTO_SCALE = floatPreferencesKey("list_photo_scale")
     // 2.2.2: подсказка о свайпах в журнале показана
     val SWIPE_HINT_DONE = booleanPreferencesKey("swipe_hint_done")
+    val HOLD_HINT_DONE = booleanPreferencesKey("hold_hint_done")
     val GROUPING_MODE = stringPreferencesKey("grouping_mode")
     val SORT_ORDER = stringPreferencesKey("sort_order")
     val DEFAULT_SIM = intPreferencesKey("default_sim")
@@ -212,4 +213,18 @@ internal object PrefsKeys {
     val INSTALL_ID = stringPreferencesKey("install_id")
     val CONSENT_VERSION = intPreferencesKey("consent_version")
     val SCHEMA_VERSION = intPreferencesKey("schema_version")
+
+    /**
+     * НЕ НАСТРОЙКИ, А ДАННЫЕ И СЛУЖЕБНЫЕ ОТМЕТКИ (2.11.14): «Сбросить настройки» их не трогает.
+     * Новый ключ, в котором лежит то, что человек создал или собрал (список, название, правило),
+     * — добавить сюда: тест ResetKeepsDataTest напомнит о «sms_groups» и остальных.
+     */
+    val DATA: Set<String> = setOf(
+        SMS_PINNED, SMS_ARCHIVED, SMS_GROUPS, CALL_ARCHIVED, PINNED_NUMBERS,
+        SIM_RULES, SIM_LABEL_1, SIM_LABEL_2, SIM_CACHE, OWN_NUMBER, FAKE_CALL_AT,
+        LAST_SECTION, CONTACT_ACCOUNT, EMOJI_RECENT, SWIPE_HINT_DONE, HOLD_HINT_DONE, GESTURE_HINT_SHOWN,
+        // Язык — выбор человека, а не оформление: и «Вернуть как было» его не меняет
+        LANGUAGE,
+        ONBOARDING_DONE, INSTALL_ID, CONSENT_VERSION, SCHEMA_VERSION
+    ).mapTo(HashSet()) { it.name }
 }

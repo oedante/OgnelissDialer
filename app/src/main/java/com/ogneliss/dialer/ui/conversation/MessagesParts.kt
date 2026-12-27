@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.ui.graphics.RectangleShape
+import com.ogneliss.dialer.ui.theme.FlowUi
+import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.components.EmptyStateLayout
 import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.components.EmptyReason
@@ -22,7 +25,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -133,20 +135,33 @@ internal fun Strip(
     action: String,
     onAction: () -> Unit,
     critical: Boolean,
-    onDismiss: (() -> Unit)? = null
+    onDismiss: (() -> Unit)? = null,
+    /** Вторая строка, мельче: что именно включить на этом телефоне. */
+    detail: String? = null,
+    /** Отступ под строку состояния, когда полоса — самая верхняя (RootChrome). */
+    contentModifier: Modifier = Modifier,
+    /**
+     * Подсказка внутри раздела — карточкой, как всё на странице (2.11.14). false — полоса
+     * во всю ширину: только у самого верха приложения, под строкой состояния (RootChrome).
+     */
+    card: Boolean = true
 ) {
     Surface(
+        shape = if (card) OgnelissShapeTokens.card else RectangleShape,
         color = if (critical) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
         contentColor = if (critical) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().then(
+            if (card) Modifier.padding(start = FlowUi.groupInset, end = FlowUi.groupInset, top = Space.m) else Modifier
+        )
     ) {
         /*
          * Крупный шрифт (2.7.0, галерея): кнопка справа съедала половину ширины,
          * и текст без предела строк вставал столбиком в 7–8 строк по слову.
          * От 130 % кнопки уходят под текст, текст — во всю ширину полосы.
          */
-        val stacked = LocalDensity.current.fontScale >= STRIP_STACK_FONT_SCALE
+        val stacked = com.ogneliss.dialer.ui.theme.isLargeFont()
         val message: @Composable () -> Unit = {
+            Column {
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -155,6 +170,8 @@ internal fun Strip(
                 // 160 % оставалось «Проведите по строке вправо …». Полоса
                 // растёт по высоте; все её тексты короткие и важные
             )
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall)
+            }
         }
         val buttons: @Composable () -> Unit = {
             TextButton(onClick = onAction) { Text(action) }
@@ -169,8 +186,9 @@ internal fun Strip(
             top = Space.xs, bottom = Space.xs
         )
         if (stacked) {
-            Column(Modifier.fillMaxWidth().then(padding)) {
-                Row(Modifier.padding(top = Space.s), verticalAlignment = Alignment.CenterVertically) {
+            Column(contentModifier.fillMaxWidth().then(padding)) {
+                // Справа — тот же отступ, что слева: текст идёт во всю ширину полосы
+                Row(Modifier.padding(top = Space.s, end = Space.m), verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, contentDescription = null, modifier = Modifier.size(STRIP_ICON))
                     Spacer(Modifier.width(Space.m))
                     Box(Modifier.weight(1f)) { message() }
@@ -178,18 +196,16 @@ internal fun Strip(
                 Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) { buttons() }
             }
         } else {
-            Row(padding, verticalAlignment = Alignment.CenterVertically) {
+            Row(contentModifier.then(padding), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(STRIP_ICON))
                 Spacer(Modifier.width(Space.m))
-                Box(Modifier.weight(1f)) { message() }
+                // Три строки текста не упираются в края плашки (2.11.14)
+                Box(Modifier.weight(1f).padding(vertical = Space.s)) { message() }
                 buttons()
             }
         }
     }
 }
-
-/** С какого размера шрифта кнопки полосы — под текстом, а не справа. */
-private const val STRIP_STACK_FONT_SCALE = 1.3f
 
 /** Значок пустого состояния — 72 dp (дизайн-система, «Пустое состояние»). */
 

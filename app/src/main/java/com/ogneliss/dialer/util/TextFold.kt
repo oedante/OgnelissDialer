@@ -109,6 +109,22 @@ object TextFold {
             .sortedBy { it.first }
     }
 
+    /**
+     * Все слова запроса есть в тексте — в любом порядке, каждое началом слова (2.11.14).
+     * Для поиска по настройкам и вопросам: «тема тёмная» и «звонок отмена» находят то же,
+     * что «тёмная тема» и «отмена звонка». Одна подстрока целиком — тоже совпадение
+     * (середина слова: «домлен» → «Уведомления»), как в [contains].
+     */
+    fun containsWords(text: String, query: String): Boolean {
+        if (contains(text, query)) return true
+        val tokens = query.split(SEPARATOR).filter { it.isNotEmpty() }
+        return tokens.size > 1 && tokens.all { token ->
+            var at = indexOf(text, token)
+            while (at > 0 && text[at - 1].isLetterOrDigit()) at = indexOf(text, token, at + 1)
+            at >= 0
+        }
+    }
+
     private const val MAX_WORDS = 8
 
     /** Разделитель слов: всё, что не буква и не цифра. */

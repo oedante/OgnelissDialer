@@ -1,14 +1,16 @@
 package com.ogneliss.dialer.ui.components
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -81,9 +83,6 @@ sealed interface EmptyReason {
     /** Архив пуст (2.7.0: была мелкая серая строка без значка). */
     data object NoArchive : EmptyReason
 
-    /** Ничего не закреплено (2.7.0: был свой значок и заголовок на экране). */
-    data object NoPinned : EmptyReason
-
     /** Переписок нет; в архиве SMS — [archive] (2.7.0: был свой блок по центру экрана). */
     data class NoMessages(val archive: Boolean = false) : EmptyReason
 }
@@ -140,6 +139,7 @@ fun EmptyState(
         icon = icon,
         title = title,
         modifier = modifier,
+        delayMs = if (reason is EmptyReason.NoSearchResults) SEARCH_DELAY_MS else 0L,
         actions = if (actionLabel != null && onAction != null) {
             { Button(onClick = onAction) { Text(actionLabel) } }
         } else null
@@ -164,21 +164,33 @@ internal fun EmptyStateLayout(
     icon: ImageVector,
     title: String?,
     modifier: Modifier = Modifier,
+    /** Сколько ждать до появления: у поиска ответ приходит не сразу, и надпись мигала бы. */
+    delayMs: Long = 0L,
     actions: (@Composable ColumnScope.() -> Unit)? = null
 ) {
-    val alpha by animateFloatAsState(1f, tween(Motion.QUICK_MS), label = "emptyState")
+    /*
+     * Проявление с нуля (2.11.14). Было: animateFloatAsState с постоянной целью 1 —
+     * он сразу отдаёт 1, и надпись возникала мгновенно: на первой цифре набора
+     * «Ничего не найдено» вспыхивало, пока поиск ещё считал.
+     */
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (delayMs > 0) delay(delayMs)
+        appear.animateTo(1f, tween(Motion.QUICK_MS))
+    }
 
     Column(
         modifier
             .fillMaxWidth()
-            .graphicsLayer { this.alpha = alpha }
+            .graphicsLayer { alpha = appear.value }
             .padding(Space.xxl),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
             icon, null,
             Modifier.size(EMPTY_ICON_SIZE),
-            tint = MaterialTheme.colorScheme.outlineVariant
+            // Не бледнее 3 : 1 к фону (2.11.14): outlineVariant давал 1,3 : 1 — значок терялся
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (title != null) {
             Spacer(Modifier.height(Space.l))
@@ -195,6 +207,9 @@ internal fun EmptyStateLayout(
     }
 }
 
+/** Дольше паузы перед поиском (120 мс) и самого поиска: пустой ответ — уже настоящий. */
+private const val SEARCH_DELAY_MS = 350L
+
 /** Значок пустого экрана. */
 private val EMPTY_ICON_SIZE = 72.dp
 
@@ -207,7 +222,6 @@ private fun iconFor(reason: EmptyReason): ImageVector = when (reason) {
     EmptyReason.NoNotes -> OgnelissIcons.StickyNote2
     EmptyReason.NoReminders -> OgnelissIcons.Alarm
     EmptyReason.NoArchive -> OgnelissIcons.Archive
-    EmptyReason.NoPinned -> OgnelissIcons.PushPin
     is EmptyReason.NoMessages -> OgnelissIcons.Textsms
 }
 
@@ -221,7 +235,6 @@ private fun titleFor(reason: EmptyReason): Int = when (reason) {
     EmptyReason.NoNotes -> R.string.empty_no_notes
     EmptyReason.NoReminders -> R.string.empty_no_reminders
     EmptyReason.NoArchive -> R.string.archive_empty
-    EmptyReason.NoPinned -> R.string.pinned_empty
     is EmptyReason.NoMessages -> if (reason.archive) R.string.archive_empty else R.string.messages_empty
 }
 

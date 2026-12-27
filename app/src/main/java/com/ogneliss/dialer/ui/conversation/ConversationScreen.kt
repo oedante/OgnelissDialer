@@ -1,5 +1,13 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.components.SheetRow
+import com.ogneliss.dialer.ui.components.SheetGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.ogneliss.dialer.ui.theme.PanelColors
+import com.ogneliss.dialer.ui.theme.PanelReachesNavBar
+import com.ogneliss.dialer.ui.theme.reportsBottomPanel
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,7 +62,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ModalBottomSheet
@@ -102,7 +109,7 @@ import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
-import com.ogneliss.dialer.ui.components.listSheetContainerColor
+import com.ogneliss.dialer.ui.components.sheetContainerColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import com.ogneliss.dialer.data.CallType
@@ -187,11 +194,15 @@ fun ConversationScreen(
      * действия. null — кнопки нет (галерея без разделов).
      */
     threadActions: (@Composable (address: String, dismiss: () -> Unit) -> Unit)? = null,
+    /** Показать «Сообщение удалено · Отменить» (2.11.14); по умолчанию — удалить сразу. */
+    onDeleted: (count: Int, commit: () -> Unit, undo: () -> Unit) -> Unit = { _, commit, _ -> commit() },
     /**
      * Панель «Сведения» (2.11.0): карточка абонента без ленты истории — шторкой снизу
      * по касанию шапки. null — касание шапки открывает карточку экраном ([onOpenCard]).
      */
     infoPanel: (@Composable (onClose: () -> Unit) -> Unit)? = null,
+    /** Открыть сразу с панелью «Сведения» (2.11.14: двойное касание строки журнала, портрет). */
+    openInfoAtStart: Boolean = false,
     /** Оператор и регион номера под именем (2.11.0) — по настройке журнала; null — строки нет. */
     numberInfo: @Composable (e164: String, known: Boolean) -> String? = { _, _ -> null },
     /**
@@ -241,6 +252,16 @@ fun ConversationScreen(
     }
     val shownTitle = heading?.title ?: state.title
     var infoOpen by rememberSaveable { mutableStateOf(false) }
+    /*
+     * Из журнала двойным касанием или касанием портрета (2.11.14) — сразу со «Сведениями».
+     * Один раз на запрос: после поворота закрытая панель не открывается снова; на планшете
+     * повторное двойное касание той же строки (запрос меняется) — открывает.
+     */
+    var startInfoShown by rememberSaveable(openInfoAtStart) { mutableStateOf(false) }
+    LaunchedEffect(openInfoAtStart) {
+        if (openInfoAtStart && !startInfoShown && infoPanel != null) infoOpen = true
+        startInfoShown = true
+    }
     val openInfo: () -> Unit = { if (infoPanel != null) infoOpen = true else onOpenCard(vm.address) }
     // Звонок из беседы — на выбранный номер; карта — выбранная явно, иначе обычный путь
     val callTarget: (String) -> Unit = { number -> onCall(number, vm.callSlot()) }
@@ -253,6 +274,10 @@ fun ConversationScreen(
     var scheduling by remember { mutableStateOf(false) }
     BackHandler(enabled = selection.isActive) { selection.clear() }
     val selected = { state.messages.filter { selection.isSelected(it.key) } }
+    // Удаление — сразу из ленты, из хранилища — когда погаснет «Отменить» (2.11.14, MessageDeletes)
+    val deleteMessages: (List<Message>) -> Unit = { list ->
+        vm.deleteWithUndo(list)?.let { (commit, undo) -> onDeleted(list.size, commit, undo) }
+    }
 
     // Вернулись на экран — перечитать; на экране — без уведомлений о неотправленном здесь
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -289,6 +314,8 @@ fun ConversationScreen(
         onBack = onBack,
         showBack = showBack,
         pinnedTopBar = true,
+        // Переписка — белая страница: пузыри, а не строки списка
+        tone = PageTone.LIST,
         /*
          * ШАПКА БЕСЕДЫ (2.1.3: портрет и имя, как в мессенджерах; 2.11.0 — «сверху как
          * шапка основная информация контакта»): портрет, имя, подпись и номер, на который
@@ -369,7 +396,7 @@ fun ConversationScreen(
                         )
                     },
                     onDelete = {
-                        vm.deleteMany(selected())
+                        deleteMessages(selected())
                         selection.clear()
                     }
                 )
@@ -398,15 +425,8 @@ fun ConversationScreen(
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             if (classic && state.messages.isEmpty() && state.queued.isEmpty() && !state.loading) {
-                // Классическая переписка (2.11.2): пустая — «Сообщений нет», как до 2.11.0
-                Box(Modifier.weight(1f).fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.sms_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                // Классическая переписка (2.11.2): пустая — «Сообщений нет», общим видом (2.11.14)
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { MessagesEmpty(archive = false) }
             } else if (!classic && state.messages.isEmpty() && state.calls.isEmpty() && state.queued.isEmpty() && !state.loading) {
                 /*
                  * ПУСТАЯ БЕСЕДА (2.11.0): человеку не звонили и не писали — крупный
@@ -481,7 +501,7 @@ fun ConversationScreen(
             // Выделение — в пузыре (2.11.2): одно выбранное сообщение, долгое нажатие по тексту
             onSelectText = null,
             onRetry = { vm.retry(message) },
-            onDelete = { vm.delete(message) },
+            onDelete = { deleteMessages(listOf(message)) },
             onDismiss = { actionsFor = null; selection.clear() }
         )
     }
@@ -508,8 +528,7 @@ fun ConversationScreen(
         ModalBottomSheet(
             onDismissRequest = { infoOpen = false },
             sheetState = sheetState,
-            containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED),
-            contentWindowInsets = { WindowInsets.navigationBars }
+            containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
         ) {
             // Шторка — своё окно: масштаб приложения — как у остальных шторок
             ScaledSheetContent {
@@ -533,12 +552,15 @@ private fun ConversationHeader(
     onClick: (() -> Unit)?
 ) {
     val targetKey = remember(state.target) { com.ogneliss.dialer.sms.smsPinKey(state.target) }
+    // Крупный шрифт (2.11.14): строка обрывалась на «Мобильный · +7 900 …» — остаётся главное,
+    // сам номер; подпись номера и оператор с регионом — в «Сведениях»
+    val large = com.ogneliss.dialer.ui.theme.isLargeFont()
     val numberLine = when {
         !state.dialable -> null
         // Имени нет, заголовок — заметка: номер строкой под ней
         state.subtitle == null -> heading?.numberUnderNote()
         else -> listOfNotNull(
-            state.numbers.firstOrNull { it.key == targetKey }?.label,
+            state.numbers.firstOrNull { it.key == targetKey }?.label.takeIf { !large },
             com.ogneliss.dialer.util.PhoneFormatter.format(state.target)
         ).joinToString(" · ")
     }
@@ -547,7 +569,8 @@ private fun ConversationHeader(
             .clip(MaterialTheme.shapes.medium)
             .then(
                 if (onClick != null) Modifier.clickable(
-                    onClickLabel = stringResource(R.string.sms_open_card),
+                    // Беседа открывает «Сведения», а не карточку (2.11.14: подпись для TalkBack)
+                    onClickLabel = stringResource(R.string.a11y_open_details),
                     onClick = onClick
                 ) else Modifier
             )
@@ -569,7 +592,7 @@ private fun ConversationHeader(
                 overflow = TextOverflow.Ellipsis
             )
             heading?.noteUnderName()?.let { HeaderNoteLine(it) }
-            listOfNotNull(numberLine, info).forEach { line ->
+            listOfNotNull(numberLine, info.takeIf { !large || numberLine == null }).forEach { line ->
                 Text(
                     line,
                     style = MaterialTheme.typography.bodySmall,
@@ -681,6 +704,30 @@ private fun MessageList(
         if (state.calls.isEmpty()) messages.asReversed()
         else (messages + state.calls).sortedByDescending { if (it is Message) it.date else (it as ConversationViewModel.CallEvent).date }
     }
+    /*
+     * НОМЕР — ТАМ, ГДЕ ОН СМЕНИЛСЯ (2.11.14). Было: «Мобильный» под каждым пузырём — одно
+     * и то же слово по всей ленте. Стало: у первого сообщения дня и там, где номер другой.
+     */
+    val captioned: Set<String> = remember(newestFirst, numberLabels) {
+        if (numberLabels.isEmpty()) emptySet() else buildSet {
+            var last: String? = null
+            var day = 0L
+            for (at in newestFirst.indices.reversed()) {
+                val entry = newestFirst[at]
+                val message = entry as? Message
+                val call = entry as? ConversationViewModel.CallEvent
+                val date = message?.date ?: call?.date ?: continue
+                val label = labelOf(message?.address ?: call?.number.orEmpty()) ?: continue
+                if (day == 0L || !sameDay(day, date)) last = null
+                day = date
+                // Подпись видна только у пузырей со временем — в середине цепочки её не показать
+                if (label != last && (message == null || showsTime(newestFirst, at))) {
+                    (message?.key ?: call?.key)?.let(::add)
+                    last = label
+                }
+            }
+        }
+    }
     val messageKeys = remember(messages) { messages.mapTo(HashSet()) { it.key } }
     LaunchedEffect(messages, focusKey) {
         if (focusDone || focusKey == null || messages.isEmpty()) return@LaunchedEffect
@@ -734,9 +781,7 @@ private fun MessageList(
                  * от следующего); состояние («Не отправлено», «Доставлено»)
                  * показывается всегда.
                  */
-                val newer = newestFirst.getOrNull(index - 1) as? Message
-                val showTime = newer == null || newer.outgoing != entry.outgoing ||
-                    newer.date - entry.date > TIME_GROUP_MS || !sameDay(newer.date, entry.date)
+                val showTime = showsTime(newestFirst, index)
                 // Б15: сообщения подряд — группой; тот же признак «подряд», что у времени
                 val olderMsg = newestFirst.getOrNull(index + 1) as? Message
                 val joinsOlder = olderMsg != null && olderMsg.outgoing == entry.outgoing &&
@@ -750,7 +795,7 @@ private fun MessageList(
                             joinsOlder = joinsOlder,
                             lastOwn = entry.key == lastOwnKey,
                             starred = entry.key in state.starred,
-                            numberLabel = labelOf(entry.address),
+                            numberLabel = labelOf(entry.address).takeIf { entry.key in captioned },
                             onLongPress = { m ->
                                 if (selection.isActive) selection.toggle(m.key) else selection.start(m.key)
                             },
@@ -769,7 +814,7 @@ private fun MessageList(
                     CallBubble(
                         event = entry,
                         incomingColor = incomingColor,
-                        numberLabel = labelOf(entry.number),
+                        numberLabel = labelOf(entry.number).takeIf { entry.key in captioned },
                         // В режиме выбора звонки не выбираются — и не звонят
                         onClick = if (selection.isActive || !state.dialable) null
                         else ({ onCallBack(entry.number.ifBlank { state.target }) })
@@ -818,7 +863,7 @@ private fun SelectableRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent)
-            .clickable(onClickLabel = stringResource(R.string.sms_message_actions)) { selection.toggle(key) },
+            .clickable { selection.toggle(key) },
         verticalAlignment = Alignment.CenterVertically
     ) {
         SelectionMark(on)
@@ -1628,7 +1673,13 @@ internal const val TIME_GROUP_MS = 3 * 60_000L
  * Было (2.11.1): скрепка только для картинок и только при MMS.
  */
 @Composable
-private fun AttachButton(pictures: Boolean, onPickImages: () -> Unit, onContactText: (String) -> Unit) {
+private fun AttachButton(
+    pictures: Boolean,
+    onPickImages: () -> Unit,
+    onContactText: (String) -> Unit,
+    /** «Отправить позже» (2.11.14): было только удержанием «Отправить»; null — нечего отправлять. */
+    onSendLater: (() -> Unit)?
+) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
@@ -1648,7 +1699,7 @@ private fun AttachButton(pictures: Boolean, onPickImages: () -> Unit, onContactT
             .onFailure { com.ogneliss.dialer.log.Logger.w("AttachButton", "Выбор контакта не открылся: ${it.javaClass.simpleName}") }
     }
     Box {
-        IconButton(onClick = { if (pictures) open = true else pickContactSafe() }) {
+        IconButton(onClick = { if (pictures || onSendLater != null) open = true else pickContactSafe() }) {
             // Скрепка наклонена, как в мессенджерах
             Icon(
                 OgnelissIcons.AttachFile,
@@ -1658,7 +1709,7 @@ private fun AttachButton(pictures: Boolean, onPickImages: () -> Unit, onContactT
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             ScaledSheetContent {
-                DropdownMenuItem(
+                if (pictures) DropdownMenuItem(
                     text = { Text(stringResource(R.string.sms_attach_picture), style = MaterialTheme.typography.bodyLarge) },
                     onClick = { open = false; onPickImages() },
                     modifier = Modifier.heightIn(min = FlowUi.menuItemHeight),
@@ -1669,6 +1720,12 @@ private fun AttachButton(pictures: Boolean, onPickImages: () -> Unit, onContactT
                     onClick = { open = false; pickContactSafe() },
                     modifier = Modifier.heightIn(min = FlowUi.menuItemHeight),
                     leadingIcon = { Icon(OgnelissIcons.Person, contentDescription = null) }
+                )
+                if (onSendLater != null) DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sms_send_later), style = MaterialTheme.typography.bodyLarge) },
+                    onClick = { open = false; onSendLater() },
+                    modifier = Modifier.heightIn(min = FlowUi.menuItemHeight),
+                    leadingIcon = { Icon(OgnelissIcons.Schedule, contentDescription = null) }
                 )
             }
         }
@@ -1718,9 +1775,13 @@ private fun ComposeBar(
         if (v.text != state.draft) onDraft(v.text)
     }
     val emoji = rememberEmojiPanelState()
+    // Полоса под системной навигацией — цвета строки ввода, сообщение «Отменить» — над ней (2.11.14)
+    PanelReachesNavBar()
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+        color = PanelColors.panel(),
+        modifier = Modifier
+            .reportsBottomPanel()
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
     ) {
         // Поле — той же ширины, что лента (2.9.29, этап 7, обзор окон А11): лента на широком
         // окне не шире 720 dp по центру (ReadableWidth), а поле тянулось во всю ширину.
@@ -1814,6 +1875,8 @@ private fun ComposeBar(
                                 AttachButton(
                                     pictures = state.mmsEnabled,
                                     onPickImages = onPickImages,
+                                    // Картинки (MMS) уходят сразу — отложить можно только текст
+                                    onSendLater = onSendLater.takeIf { canSendNow && state.images.isEmpty() },
                                     onContactText = { text ->
                                         // Контакт — с новой строки, если в поле уже есть текст
                                         val before = fieldValue.text.substring(0, fieldValue.selection.min.coerceIn(0, fieldValue.text.length))
@@ -2230,7 +2293,7 @@ internal fun SmsComposeField(
         TextField(
             value = value,
             onValueChange = onValueChange,
-            placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
+            placeholder = { ComposeHint() },
             maxLines = 6,
             // Заглавная в начале предложения (08.12.2026): разбор у SentenceKeyboard
             keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
@@ -2239,6 +2302,17 @@ internal fun SmsComposeField(
             modifier = fieldModifier
         )
     }
+}
+
+/** Подсказка поля — одной строкой (2.11.14): при крупном шрифте «Сообщение» переносилось по слогам. */
+@Composable
+private fun ComposeHint() {
+    com.ogneliss.dialer.ui.components.FitText(
+        stringResource(R.string.sms_compose_hint),
+        style = MaterialTheme.typography.bodyLarge,
+        maxLines = 1,
+        minScale = 0.7f
+    )
 }
 
 /**
@@ -2258,7 +2332,7 @@ internal fun SmsComposeCursorField(
         TextField(
             value = value,
             onValueChange = onValueChange,
-            placeholder = { Text(stringResource(R.string.sms_compose_hint)) },
+            placeholder = { ComposeHint() },
             maxLines = 6,
             keyboardOptions = com.ogneliss.dialer.ui.components.SentenceKeyboard,
             shape = MaterialTheme.shapes.medium,
@@ -2464,50 +2538,66 @@ internal fun MessageActionsSheet(
     onSelectText: (() -> Unit)?,
     onRetry: () -> Unit,
     onDelete: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** «Ответить» (2.11.14) — в ленте группы, где иначе только сдвиг пузыря; null — пункта нет. */
+    onReply: (() -> Unit)? = null
 ) {
     val code = remember(message.key) { if (message.outgoing) null else OtpDetector.code(message.body) }
     val phones = remember(message.key) { OtpDetector.phones(message.body).take(3) }
-    val itemColors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = listSheetContainerColor()) {
+    /*
+     * Строки — общие (SheetRow, 2.11.14): тот же размер и отступ, что в остальных шторках,
+     * «Удалить» — цветом ошибки и отдельно, внизу. Было — свой ListItem, все строки
+     * одинаковые; лёжа нижние не помещались и не прокручивались.
+     */
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = sheetContainerColor()) {
         ScaledSheetContent {
-            Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding)) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = FlowUi.sheetBottomPadding)
+            ) {
                 val row: @Composable (String, androidx.compose.ui.graphics.vector.ImageVector, () -> Unit) -> Unit =
-                    { label, icon, action ->
-                        ListItem(
-                            headlineContent = { Text(label) },
-                            leadingContent = { Icon(icon, contentDescription = null) },
-                            colors = itemColors,
-                            modifier = Modifier.clickable { action(); onDismiss() }
-                        )
+                    { label, icon, action -> SheetRow(icon, label, onClick = { action(); onDismiss() }) }
+                SheetGroup {
+                    if (onReply != null) row(stringResource(R.string.sms_reply), OgnelissIcons.Reply, onReply)
+                    if (code != null) {
+                        row(stringResource(R.string.sms_copy_code_action, code), OgnelissIcons.ContentCopy) {
+                            onCopy(code, SmsClipboard.Kind.CODE)
+                        }
                     }
-                if (code != null) {
-                    row(stringResource(R.string.sms_copy_code_action, code), OgnelissIcons.ContentCopy) {
-                        onCopy(code, SmsClipboard.Kind.CODE)
+                    if (message.body.isNotBlank()) {
+                        row(stringResource(R.string.sms_copy_text), OgnelissIcons.ContentCopy) {
+                            onCopy(message.body, SmsClipboard.Kind.TEXT)
+                        }
                     }
-                }
-                if (message.body.isNotBlank()) {
-                    row(stringResource(R.string.sms_copy_text), OgnelissIcons.ContentCopy) {
-                        onCopy(message.body, SmsClipboard.Kind.TEXT)
+                    phones.forEach { phone ->
+                        row(stringResource(R.string.sms_copy_number, phone), OgnelissIcons.ContentCopy) {
+                            onCopy(phone, SmsClipboard.Kind.NUMBER)
+                        }
                     }
-                }
-                phones.forEach { phone ->
-                    row(stringResource(R.string.sms_copy_number, phone), OgnelissIcons.ContentCopy) {
-                        onCopy(phone, SmsClipboard.Kind.NUMBER)
+                    if (message.body.isNotBlank() && onSelectText != null) {
+                        row(stringResource(R.string.sms_select_text), OgnelissIcons.SelectAll, onSelectText)
                     }
-                }
-                if (message.body.isNotBlank() && onSelectText != null) {
-                    row(stringResource(R.string.sms_select_text), OgnelissIcons.SelectAll, onSelectText)
-                }
-                if (message.status == Message.Status.FAILED && !message.isMms) {
-                    row(stringResource(R.string.sms_retry), OgnelissIcons.Send, onRetry)
-                }
-                if (canDelete) {
-                    row(stringResource(R.string.sms_delete), OgnelissIcons.Delete, onDelete)
+                    if (message.status == Message.Status.FAILED && !message.isMms) {
+                        row(stringResource(R.string.sms_retry), OgnelissIcons.Send, onRetry)
+                    }
+                    if (canDelete) SheetRow(
+                        OgnelissIcons.Delete,
+                        stringResource(R.string.sms_delete),
+                        onClick = { onDelete(); onDismiss() },
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         }
     }
+}
+
+/** Время под пузырём — у последнего из сообщений подряд (разбор в ленте, 2.1.3). */
+private fun showsTime(newestFirst: List<Any>, index: Int): Boolean {
+    val entry = newestFirst[index] as? Message ?: return true
+    val newer = newestFirst.getOrNull(index - 1) as? Message ?: return true
+    return newer.outgoing != entry.outgoing || newer.date - entry.date > TIME_GROUP_MS || !sameDay(newer.date, entry.date)
 }
 
 /** Один календарный день в часовом поясе телефона. */

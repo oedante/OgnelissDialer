@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.Text
 import com.ogneliss.dialer.ui.theme.Space
@@ -106,7 +107,13 @@ fun LabeledIconButton(
      * Две строки подписи с переносом по слогам (2.9.11, колонка справа: «Мой
      * контакт», «Напоми-нания» — вместо подписи, ужатой до 60 %). Только с [fitLabel].
      */
-    twoLineLabel: Boolean = false
+    twoLineLabel: Boolean = false,
+    /** До какой доли ужимать подпись с [fitLabel]; на колонке справа — не мельче 0,85 (2.11.14). */
+    minLabelScale: Float = 0.6f,
+    /** Нажать нельзя — раздел не дал действия (2.11.14: «Меню» выглядело рабочим и молчало). */
+    enabled: Boolean = true,
+    /** Раздел (Role.Tab): TalkBack говорит «выбрано» и место в ряду; false — кнопка. */
+    tab: Boolean = false
 ) {
     val label = stringResource(labelRes)
     val description = contentDescription ?: label
@@ -116,11 +123,12 @@ fun LabeledIconButton(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .semantics(mergeDescendants = true) {
                 this.contentDescription = description
-                role = Role.Button
-                if (selected) this.selected = true
+                role = if (tab) Role.Tab else Role.Button
+                if (tab || selected) this.selected = selected
             }
             .padding(horizontal = Space.xs, vertical = Space.xxs)
             .widthIn(min = Dimens.MIN_TOUCH_TARGET)
@@ -207,7 +215,7 @@ fun LabeledIconButton(
                     style = labelStyle,
                     color = labelColor,
                     maxLines = if (twoLineLabel) 2 else 1,
-                    minScale = 0.6f,
+                    minScale = minLabelScale,
                     textAlign = if (twoLineLabel) androidx.compose.ui.text.style.TextAlign.Center else null,
                     peers = labelPeers,
                     hyphenate = twoLineLabel
@@ -227,6 +235,9 @@ fun LabeledIconButton(
 
 /** Предел размера подписи под кнопкой панели (2.6.0): 12 sp при шрифте 125 %. */
 private val LABEL_MAX = 15.dp
+
+/** Непрозрачность недоступной кнопки — как у Material. */
+private const val DISABLED_ALPHA = 0.38f
 
 /** Размер «таблетки» боковой кнопки панели. */
 internal val PILL_WIDTH = 56.dp

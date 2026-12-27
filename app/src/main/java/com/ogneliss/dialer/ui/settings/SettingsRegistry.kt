@@ -448,13 +448,15 @@ object SettingsRegistry {
             "haptic", SettingsCategory.GESTURES,
             R.string.settings_haptic, null,
             SettingKind.Switch(SwitchSetting.HAPTIC),
-            groupRes = R.string.settings_group_feedback
+            groupRes = R.string.settings_group_feedback,
+            keywordsRes = R.string.keywords_sound
         ),
         SettingEntry(
             "key_tones", SettingsCategory.GESTURES,
             R.string.settings_key_tones, null,
             SettingKind.Switch(SwitchSetting.KEY_TONES),
-            groupRes = R.string.settings_group_feedback
+            groupRes = R.string.settings_group_feedback,
+            keywordsRes = R.string.keywords_sound
         ),
         /*
          * 2.5.0, форум: вибрация, когда вызываемый снял трубку (Prefs.vibrateOnConnect).
@@ -755,13 +757,15 @@ object SettingsRegistry {
             "fake_call_button", SettingsCategory.CALLS,
             R.string.settings_fake_call_button, R.string.settings_fake_call_button_text,
             SettingKind.Switch(SwitchSetting.FAKE_CALL_BUTTON),
-            groupRes = R.string.settings_group_fake_call
+            groupRes = R.string.settings_group_fake_call,
+            keywordsRes = R.string.keywords_fake_call
         ),
         SettingEntry(
             "fake_call_number", SettingsCategory.CALLS,
             R.string.settings_fake_call_number, R.string.settings_fake_call_number_text,
             SettingKind.Action("fake_call_number"),
-            groupRes = R.string.settings_group_fake_call
+            groupRes = R.string.settings_group_fake_call,
+            keywordsRes = R.string.keywords_fake_call
         ),
 
         // ── Экран вызова ───────────────────────────────────────────────────
@@ -1227,7 +1231,7 @@ object SettingsRegistry {
         ),
         SettingEntry(
             "block_hidden", SettingsCategory.SPAM,
-            R.string.settings_block_hidden, null,
+            R.string.settings_block_hidden, R.string.settings_block_hidden_text,
             SettingKind.Switch(SwitchSetting.BLOCK_HIDDEN),
             groupRes = R.string.settings_group_block_rules
         ),
@@ -1317,7 +1321,8 @@ object SettingsRegistry {
             R.string.settings_external_lookup, R.string.settings_external_lookup_text,
             SettingKind.Action("external_lookup"),
             groupRes = R.string.settings_group_lookup,
-            advanced = true
+            advanced = true,
+            keywordsRes = R.string.keywords_caller_id
         ),
         /*
          * Памятка о мошенниках (1.8.0, автор: «Памятка о мошенниках»):
@@ -1342,13 +1347,15 @@ object SettingsRegistry {
             "backup_export", SettingsCategory.MAINTENANCE,
             R.string.settings_backup_export, R.string.settings_backup_export_text,
             SettingKind.Action("backup_export"),
-            groupRes = R.string.settings_group_backup
+            groupRes = R.string.settings_group_backup,
+            keywordsRes = R.string.keywords_backup
         ),
         SettingEntry(
             "backup_import", SettingsCategory.MAINTENANCE,
             R.string.settings_backup_import, R.string.settings_backup_import_text,
             SettingKind.Action("backup_import"),
-            groupRes = R.string.settings_group_backup
+            groupRes = R.string.settings_group_backup,
+            keywordsRes = R.string.keywords_backup
         ),
         /*
          * Импорт контактов из .vcf (2.11.11, форум: «как из .vcf файла восстановить контакты» —
@@ -1395,28 +1402,32 @@ object SettingsRegistry {
             R.string.settings_file_logging, R.string.settings_file_logging_text,
             SettingKind.Switch(SwitchSetting.FILE_LOGGING),
             groupRes = R.string.settings_group_diagnostics,
-            advanced = true
+            advanced = true,
+            keywordsRes = R.string.keywords_log
         ),
         SettingEntry(
             "log_save", SettingsCategory.MAINTENANCE,
             R.string.settings_log_save, R.string.settings_log_save_text,
             SettingKind.Action("log_save"),
             groupRes = R.string.settings_group_diagnostics,
-            advanced = true
+            advanced = true,
+            keywordsRes = R.string.keywords_log
         ),
         SettingEntry(
             "log_share", SettingsCategory.MAINTENANCE,
             R.string.settings_log_share, null,
             SettingKind.Action("log_share"),
             groupRes = R.string.settings_group_diagnostics,
-            advanced = true
+            advanced = true,
+            keywordsRes = R.string.keywords_log
         ),
         SettingEntry(
             "log_clear", SettingsCategory.MAINTENANCE,
             R.string.settings_log_clear, null,
             SettingKind.Action("log_clear"),
             groupRes = R.string.settings_group_diagnostics,
-            advanced = true
+            advanced = true,
+            keywordsRes = R.string.keywords_log
         ),
         SettingEntry(
             "reset", SettingsCategory.MAINTENANCE,
@@ -1435,7 +1446,8 @@ object SettingsRegistry {
         ),
         SettingEntry(
             "sys_sound", SettingsCategory.SYSTEM,
-            R.string.settings_sound, null, SettingKind.SystemLink("sound")
+            R.string.settings_sound, null, SettingKind.SystemLink("sound"),
+            keywordsRes = R.string.keywords_sound
         ),
         SettingEntry(
             "sys_notifications", SettingsCategory.SYSTEM,
@@ -1443,12 +1455,14 @@ object SettingsRegistry {
         ),
         SettingEntry(
             "sys_default_apps", SettingsCategory.SYSTEM,
-            R.string.settings_default_apps, null, SettingKind.SystemLink("default_apps")
+            R.string.settings_default_apps, null, SettingKind.SystemLink("default_apps"),
+            keywordsRes = R.string.keywords_default_apps
         ),
         SettingEntry(
             "battery", SettingsCategory.SYSTEM,
             R.string.settings_battery, R.string.settings_battery_text,
-            SettingKind.Action("battery")
+            SettingKind.Action("battery"),
+            keywordsRes = R.string.keywords_battery
         ),
         // 1.8.1, проверка прошивок: разрешения прошивки для экрана входящего
         // (Xiaomi, vivo, OPPO…) и полноэкранные уведомления Android 14+ —
@@ -1578,8 +1592,8 @@ object SettingsRegistry {
      * для экрана и для теста «подгруппы не разорваны».
      */
     @StringRes
-    fun groupKey(screen: SettingsCategory, entry: SettingEntry): Int? =
-        if (screen == SettingsCategory.ADVANCED) advancedTitleRes(entry.category) else entry.groupRes
+    fun groupKey(screen: SettingsCategory, entry: SettingEntry, advancedOf: SettingsCategory? = null): Int? =
+        if (screen == SettingsCategory.ADVANCED && advancedOf == null) advancedTitleRes(entry.category) else entry.groupRes
 
     fun byId(id: String): SettingEntry? = entries.firstOrNull { it.id == id }
 
@@ -1588,17 +1602,62 @@ object SettingsRegistry {
      * только у установленного из Google Play (util/InstallSource).
      * Одно правило для раздела и для поиска по настройкам.
      */
-    fun shown(list: List<SettingEntry>, fromGooglePlay: Boolean): List<SettingEntry> =
-        if (fromGooglePlay) list else list.filter { it.id !in STORE_ONLY }
+    fun shown(
+        list: List<SettingEntry>,
+        fromGooglePlay: Boolean,
+        sdk: Int = android.os.Build.VERSION.SDK_INT
+    ): List<SettingEntry> = list.filter {
+        when (it.id) {
+            in STORE_ONLY -> fromGooglePlay
+            // Цвета обоев есть с Android 12 (2.11.14): ниже переключатель включался и ничего не менял
+            "dynamic_color" -> sdk >= android.os.Build.VERSION_CODES.S
+            // Экран входящего просит доступ только на части прошивок — как в «Разрешениях»
+            "incoming_screen" -> com.ogneliss.dialer.util.IncomingCallAccess.restrictiveShell
+            else -> true
+        }
+    }
 
     /**
      * Пункт зависит от другой настройки (2.9.12): «Правила для SIM 2» — только при
-     * «Свои для каждой SIM». Остальные пункты видны всегда.
+     * «Свои для каждой SIM». 2.11.14: настройки выбора карты — только когда карт две;
+     * [simCount] null или 0 — неизвестно (нет разрешения), показываем. Уже изменённое или
+     * заполненное видно всегда: вторую карту могли вынуть на время.
      */
-    fun visibleFor(entry: SettingEntry, state: com.ogneliss.dialer.ui.SettingsState): Boolean = when (entry.id) {
-        "spam_sim2" -> state.spamSimScope == com.ogneliss.dialer.call.SpamSimScope.SEPARATE
+    fun visibleFor(
+        entry: SettingEntry,
+        state: com.ogneliss.dialer.ui.SettingsState,
+        simCount: Int? = null,
+        hasSimRules: Boolean = false
+    ): Boolean {
+        val oneSim = simCount == 1
+        return when (entry.id) {
+            "spam_sim2" -> state.spamSimScope == com.ogneliss.dialer.call.SpamSimScope.SEPARATE
+            "spam_sim_scope" -> !oneSim || state.spamSimScope != com.ogneliss.dialer.call.SpamSimScope.ALL
+            "outgoing_sim" -> !oneSim || state.outgoingSim != com.ogneliss.dialer.settings.OutgoingSim.ASK
+            "remember_sim" -> !oneSim ||
+                state[SwitchSetting.REMEMBER_SIM] != SwitchSetting.REMEMBER_SIM.default
+            "sim_rules" -> !oneSim || hasSimRules
+            else -> true
+        }
+    }
+
+    /**
+     * Действует ли пункт сейчас (2.11.14): главный выключен — зависимый погашен, как в настройках
+     * Android. Было: «Облик живого фона» выбирали при выключенном фоне, и ничего не менялось.
+     */
+    fun enabledFor(entry: SettingEntry, state: com.ogneliss.dialer.ui.SettingsState): Boolean = when (entry.id) {
+        "call_ambient_style" -> state[SwitchSetting.CALL_ANIMATION]
+        "auto_redial_pace" -> state.autoRedialMode != com.ogneliss.dialer.call.AutoRedialMode.OFF
+        "post_call_unknown" -> state[SwitchSetting.POST_CALL_ENABLED]
+        "notes_retention_scope" -> state.notesRetention != com.ogneliss.dialer.data.NotesRetention.Period.NEVER
+        com.ogneliss.dialer.settings.ListPhotoScale.KEY -> state[SwitchSetting.SHOW_PHOTO]
+        "theme_preset" -> !systemColors(state)
         else -> true
     }
+
+    /** Красят обои: цветовая тема при этом не действует (Theme.kt). */
+    fun systemColors(state: com.ogneliss.dialer.ui.SettingsState): Boolean =
+        state[SwitchSetting.DYNAMIC_COLOR] && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
     /** Пункты, которым без Google Play некуда вести. */
     private val STORE_ONLY = setOf("rate_app")

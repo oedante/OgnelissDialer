@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.contactedit
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import com.ogneliss.dialer.ui.theme.ScaledWindow
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -13,9 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,8 +74,8 @@ fun PhotoCropDialog(
                 Modifier
                     .fillMaxSize()
                     .background(Color.Black)
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
+                    // Вырез камеры и боковая навигация лёжа — тоже (2.11.14)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
             ) {
                 // 2.1.0: без подсказки «Сдвиньте и увеличьте снимок…» — правило автора
                 // 07.11.2026, пояснений не показываем; рамка обрезки говорит сама

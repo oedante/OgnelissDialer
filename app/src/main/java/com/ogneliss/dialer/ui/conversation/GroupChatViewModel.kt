@@ -102,6 +102,9 @@ class GroupChatViewModel @Inject constructor(
 
     val groupId: String = savedState.get<String>(ARG_ID).orEmpty()
 
+    /** Удаление сообщений с «Отменить» (2.11.14): разбор у MessageDeletes. До init: лента читается уже там. */
+    private val deletes: MessageDeletes = MessageDeletes(app, io) { refresh() }
+
     private val _state = MutableStateFlow(UiState(draft = savedState.get<String>(KEY_DRAFT).orEmpty()))
     val state: StateFlow<UiState> = _state
 
@@ -175,7 +178,7 @@ class GroupChatViewModel @Inject constructor(
             val chosen = savedState.get<String>(KEY_TO)?.takeIf { smsPinKey(it) in members }
             val lastFrom = messages.lastOrNull { !it.outgoing }?.address
             s.copy(
-                messages = messages,
+                messages = deletes.visible(messages),
                 addresses = all,
                 loading = false,
                 isDefaultSms = isDefault,
@@ -274,12 +277,7 @@ class GroupChatViewModel @Inject constructor(
         }
     }
 
-    fun delete(message: Message) {
-        viewModelScope.launch {
-            withContext(io) { if (message.id > 0) MessageStore.delete(app, listOf(message.key)) }
-            refresh()
-        }
-    }
+    fun deleteWithUndo(messages: List<Message>): Pair<() -> Unit, () -> Unit>? = deletes.start(messages)
 
     private fun clearDraft() {
         savedState[KEY_DRAFT] = ""

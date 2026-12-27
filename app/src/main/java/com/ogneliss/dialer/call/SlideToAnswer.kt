@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.call
 
+import com.ogneliss.dialer.ui.theme.callAccent
+import com.ogneliss.dialer.ui.theme.danger
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -172,13 +174,13 @@ internal fun SlideToAnswer(
         ) {
             val declineSide: @Composable RowScope.(Boolean) -> Unit = { atStart ->
                 if (atStart) {
-                    Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = DeclineRed)
+                    Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = MaterialTheme.colorScheme.danger)
                     Spacer(Modifier.width(Space.s))
                 }
                 Text(
                     declineLabel,
                     style = MaterialTheme.typography.labelLarge,
-                    color = DeclineRed,
+                    color = MaterialTheme.colorScheme.danger,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -186,18 +188,18 @@ internal fun SlideToAnswer(
                 )
                 if (!atStart) {
                     Spacer(Modifier.width(Space.s))
-                    Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = DeclineRed)
+                    Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = MaterialTheme.colorScheme.danger)
                 }
             }
             val answerSide: @Composable RowScope.(Boolean) -> Unit = { atStart ->
                 if (atStart) {
-                    Icon(OgnelissIcons.Call, contentDescription = null, tint = CallGreen)
+                    Icon(OgnelissIcons.Call, contentDescription = null, tint = MaterialTheme.colorScheme.callAccent)
                     Spacer(Modifier.width(Space.s))
                 }
                 Text(
                     answerLabel,
                     style = MaterialTheme.typography.labelLarge,
-                    color = CallGreen,
+                    color = MaterialTheme.colorScheme.callAccent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -205,7 +207,7 @@ internal fun SlideToAnswer(
                 )
                 if (!atStart) {
                     Spacer(Modifier.width(Space.s))
-                    Icon(OgnelissIcons.Call, contentDescription = null, tint = CallGreen)
+                    Icon(OgnelissIcons.Call, contentDescription = null, tint = MaterialTheme.colorScheme.callAccent)
                 }
             }
             if (swapped) {
@@ -348,7 +350,7 @@ internal fun VerticalSwipeToAnswer(
             },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SwipeEdgeLabel(OgnelissIcons.ArrowUpward, answerLabel, CallGreen, 0.6f + 0.4f * (-progress).coerceAtLeast(0f))
+        SwipeEdgeLabel(OgnelissIcons.ArrowUpward, answerLabel, MaterialTheme.colorScheme.callAccent)
         Spacer(Modifier.height(Space.s))
         Box(Modifier.height(V_RANGE * 2 + V_KNOB), contentAlignment = Alignment.Center) {
             // Дорожка — куда тянуть
@@ -405,14 +407,17 @@ internal fun VerticalSwipeToAnswer(
             }
         }
         Spacer(Modifier.height(Space.s))
-        SwipeEdgeLabel(OgnelissIcons.ArrowDownward, declineLabel, DeclineRed, 0.6f + 0.4f * progress.coerceAtLeast(0f))
+        SwipeEdgeLabel(OgnelissIcons.ArrowDownward, declineLabel, MaterialTheme.colorScheme.danger)
     }
 }
 
-/** Подпись края вертикального свайпа: стрелка и действие, ярче по мере сдвига. */
+/**
+ * Подпись края вертикального свайпа: стрелка и действие. В полный цвет сразу
+ * (2.11.14): было 60 % с усилением по мере сдвига — в покое подпись едва читалась.
+ */
 @Composable
-private fun SwipeEdgeLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: Color, alpha: Float) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.graphicsLayer { this.alpha = alpha }) {
+private fun SwipeEdgeLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(Space.xs))
         Text(label, style = MaterialTheme.typography.labelLarge, color = color)

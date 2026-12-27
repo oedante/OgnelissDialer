@@ -5,6 +5,7 @@ package com.ogneliss.dialer.call
  * кнопки «Ответить» / «Завершить» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
@@ -305,10 +306,11 @@ internal fun ToggleTile(
             // labelMedium: подпись под значком — тот же стиль, что у подписей в нижней панели журнала
             // Длинное имя гарнитуры (2.10.0) — многоточием на второй строке, а не обрезкой
             // На фото на весь экран — с тенью, как имя и номер (2.10.3, callTextShadow)
-            Text(
+            // FitText (2.11.14): при крупном шрифте «Удержать» рвалось посреди слова
+            FitText(
                 label, style = MaterialTheme.typography.labelMedium.copy(shadow = callTextShadow()),
                 textAlign = TextAlign.Center,
-                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                maxLines = 2, hyphenate = true
             )
         }
     }
@@ -394,7 +396,8 @@ internal fun BigButton(
          * телефон достают из кармана на ходу.
          */
         modifier = modifier
-            .height(FlowUi.primaryActionHeight + 16.dp)
+            // Не ниже (2.11.14): при шрифте 200 % подпись в две строки выше кнопки
+            .heightIn(min = FlowUi.primaryActionHeight + 16.dp)
             // Одна кнопка («Завершить») — не уже 152 dp, чтобы в неё легко
             // попасть; две в ряду — сколько даст ряд
             .then(if (shareRow) Modifier else Modifier.widthIn(min = FlowUi.callActionMinWidth))

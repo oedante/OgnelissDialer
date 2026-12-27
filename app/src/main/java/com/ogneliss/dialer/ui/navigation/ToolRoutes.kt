@@ -82,7 +82,6 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
      */
     composable("rail_items") {
         val railScope = rememberCoroutineScope()
-        val nearAction = stringResource(R.string.rail_items_near_action)
         com.ogneliss.dialer.ui.screens.MenuFoldersScreen(
             title = stringResource(R.string.rail_items_title),
             folders = com.ogneliss.dialer.ui.screens.RailItem.items(),
@@ -90,12 +89,10 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
             onSave = { v -> railScope.launch { vm.prefs.setRailItems(v) } },
             onBack = { nav.popBackStack() },
             fixed = com.ogneliss.dialer.ui.screens.RailItem.FIXED,
-            // Первый видимый — сразу над кнопкой действия: подсказка, откуда счёт
-            note = { key ->
-                nearAction.takeIf {
-                    com.ogneliss.dialer.ui.screens.RailItem.visible(settings.railItems).firstOrNull()?.name == key
-                }
-            }
+            // Порядок — как на самой колонке: «Меню» сверху, первый пункт — над кнопкой действия (2.11.14)
+            bottomUp = true,
+            top = R.string.bar_menu to com.ogneliss.dialer.ui.theme.OgnelissIcons.Menu,
+            bottom = R.string.bar_center_dial to com.ogneliss.dialer.ui.theme.OgnelissIcons.Dialpad
         )
     }
 

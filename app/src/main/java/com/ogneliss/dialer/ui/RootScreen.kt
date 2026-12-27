@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.windowInsetsEndWidth
+import androidx.compose.foundation.layout.isImeVisible
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.components.CardsBlurState
 import com.ogneliss.dialer.ui.components.LocalCardsBlur
@@ -27,7 +30,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -143,7 +145,8 @@ fun RootScreen(
      */
     // Разделы и «Назад» (2.9.9): раздел — основание стека, разбор в SectionNavigator
     val rootSectionState = rememberSaveable { mutableStateOf(MainSection.JOURNAL.name) }
-    val sections = remember(nav) { SectionNavigator(nav, rootSectionState) }
+    val sectionVisits = rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    val sections = remember(nav) { SectionNavigator(nav, rootSectionState, sectionVisits) }
     val openSection: (MainSection) -> Unit = { section -> sections.open(section) }
 
     val vm: DialerViewModel = hiltViewModel()
@@ -371,8 +374,14 @@ fun RootScreen(
     // Полоса под системной навигацией — цвета нижней панели (1.5.1):
     // разбор в ui/theme/NavBarStrip.kt
     val navBarStrip = remember { NavBarStripState() }
+    // Высота нижней панели экрана: над ней встаёт сообщение «Отменить» (BottomPanelInset.kt)
+    val bottomPanel = remember { com.ogneliss.dialer.ui.theme.BottomPanelInset() }
     val navBarStripColor by animateColorAsState(
-        if (navBarStrip.panels > 0) PanelColors.panel() else MaterialTheme.colorScheme.background,
+        when {
+            navBarStrip.panels > 0 -> PanelColors.panel()
+            navBarStrip.tinted > 0 -> com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
+            else -> MaterialTheme.colorScheme.background
+        },
         animationSpec = tween(Motion.NORMAL_MS),
         label = "navBarStrip"
     )
@@ -394,6 +403,7 @@ fun RootScreen(
     val callAvailability = com.ogneliss.dialer.util.rememberCallAvailability()
     CompositionLocalProvider(
         LocalNavBarStrip provides navBarStrip,
+        com.ogneliss.dialer.ui.theme.LocalBottomPanelInset provides bottomPanel,
         LocalTouchAnchor provides rootAnchor,
         LocalCardsBlur provides cardsBlur,
         com.ogneliss.dialer.util.LocalCallAvailability provides callAvailability
@@ -418,6 +428,17 @@ fun RootScreen(
             .windowInsetsBottomHeight(WindowInsets.navigationBars)
             .background(navBarStripColor)
     )
+    // То же справа, за колонкой разделов: под вырезом и кнопками лёжа оставалась белая полоса (2.11.14)
+    val sideRailVisible = remember { mutableStateOf(false) }
+    if (sideRailVisible.value) {
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .windowInsetsEndWidth(WindowInsets.safeDrawing)
+                .background(com.ogneliss.dialer.ui.theme.PanelColors.panel())
+        )
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -479,14 +500,25 @@ fun RootScreen(
         val sideMode = railLayout.mode != LayoutMode.PHONE
         val sideRailState = remember { com.ogneliss.dialer.ui.components.SideRailState() }
         val currentSection: MainSection? = when {
+            // Первый кадр: маршрута ещё нет, раздел уже известен (2.11.14) — иначе при запуске
+            // и каждом повороте колонка выезжала анимацией и сдвигала список
+            backStack == null -> sections.rootSection
             currentRoute.startsWith(MainSection.CONTACTS.route) ->
                 MainSection.CONTACTS.takeIf { backStack?.arguments?.getString("pick").isNullOrEmpty() }
             else -> MainSection.entries.firstOrNull { it.route == currentRoute }
         }
 
+        // Телефон лёжа с открытой клавиатурой ввода: высоты и так нет — без колонки (2.11.14)
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        val typingShort = railLayout.isShort && WindowInsets.isImeVisible
+        val sideRailShown = sideMode && currentSection != null && !typingShort
+        androidx.compose.runtime.SideEffect { sideRailVisible.value = sideRailShown }
+
         CompositionLocalProvider(
             LocalNavigationRailShown provides showRail,
             com.ogneliss.dialer.ui.conversation.LocalMessageLinkHandler provides messageLinks,
+            LocalTopStripShown provides topStripShown,
+            com.ogneliss.dialer.ui.components.LocalSectionVisit provides sections.visit,
             com.ogneliss.dialer.ui.components.LocalSideRail provides (if (sideMode) sideRailState else null)
         ) {
         Row(
@@ -539,7 +571,7 @@ fun RootScreen(
             }
             // Колонка разделов справа (2.9.3, проба): появляется и уходит сдвигом от края
             androidx.compose.animation.AnimatedVisibility(
-                visible = sideMode && currentSection != null,
+                visible = sideRailShown,
                 enter = androidx.compose.animation.expandHorizontally(expandFrom = Alignment.Start),
                 exit = androidx.compose.animation.shrinkHorizontally(shrinkTowards = Alignment.Start)
             ) {
@@ -562,14 +594,23 @@ fun RootScreen(
          * и настройки, где своего Scaffold с полем нет. Поэтому стоит
          * не внутри навигации, а поверх неё.
          *
-         * Отступ снизу — под панелью навигации: иначе сообщение
-         * наезжает на кнопки системы.
+         * Отступ снизу — от навигации и клавиатуры и ещё на высоту нижней панели
+         * экрана (2.11.14): было только от навигации, и «Отменить» закрывало кнопки
+         * карточки и разделов, а с открытой клавиатурой пряталось под ней.
          */
+        val panelHeight = with(androidx.compose.ui.platform.LocalDensity.current) { bottomPanel.px.toDp() }
         SnackbarHost(
             appSnackbar,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
+                // Справа — колонка разделов: «Отменить» закрывало кнопку действия (2.11.14)
+                .padding(
+                    bottom = panelHeight,
+                    end = if (sideRailVisible.value) com.ogneliss.dialer.ui.components.sideRailWidth() else 0.dp
+                )
         ) { data ->
             // С кнопкой — кольцо с секундами до конца (1.5.8): разбор в CountdownSnackbar
             com.ogneliss.dialer.ui.components.CountdownSnackbar(data)

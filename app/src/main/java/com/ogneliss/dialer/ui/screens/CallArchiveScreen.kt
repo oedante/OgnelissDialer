@@ -1,5 +1,11 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.ogneliss.dialer.ui.components.GroupPosition
+import com.ogneliss.dialer.ui.components.listCard
+import com.ogneliss.dialer.ui.components.ListCards
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.components.EmptyState
 import com.ogneliss.dialer.ui.components.EmptyReason
 import android.text.format.DateUtils
@@ -17,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -120,17 +125,19 @@ fun CallArchiveScreen(vm: DialerViewModel, onBack: () -> Unit) {
             }
         } else {
             val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            ListCards {
             LazyColumn(
                 // Выбор протягиванием по кружкам (2.1.3, DragSelect)
                 Modifier.fillMaxSize().padding(pad)
                     .dragSelect(selection, listState) { it as? String },
                 state = listState,
-                contentPadding = PaddingValues(bottom = Space.l)
+                contentPadding = PaddingValues(top = Space.s, bottom = Space.l)
             ) {
                 // 2.1.0: без строки «Новый звонок вернёт запись в журнал» —
                 // правило автора 07.11.2026, пояснений не показываем
-                items(archived, key = { it.key }, contentType = { "archived_call" }) { group ->
+                itemsIndexed(archived, key = { _, it -> it.key }, contentType = { _, _ -> "archived_call" }) { index, group ->
                     ArchivedCallRow(
+                        position = GroupPosition.of(index, archived.size),
                         group = group,
                         selectionActive = selection.isActive,
                         selected = selection.isSelected(group.key),
@@ -140,6 +147,7 @@ fun CallArchiveScreen(vm: DialerViewModel, onBack: () -> Unit) {
                     )
                 }
             }
+            }
         }
     }
 }
@@ -147,6 +155,7 @@ fun CallArchiveScreen(vm: DialerViewModel, onBack: () -> Unit) {
 /** Строка архива: портрет (или кружок выбора), имя, номер и дата последнего вызова. */
 @Composable
 private fun ArchivedCallRow(
+    position: GroupPosition,
     group: CallLogGroup,
     selectionActive: Boolean,
     selected: Boolean,
@@ -162,8 +171,12 @@ private fun ArchivedCallRow(
     }
     // У контакта номер — во второй строке с датой; у номера без имени он уже в заголовке
     val subtitle = if (group.displayName.isNullOrBlank()) date else "${PhoneFormatter.format(group.number)} · $date"
-    Column {
-        RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))
+    Column(Modifier.listCard(position)) {
+        if (position == GroupPosition.MIDDLE || position == GroupPosition.LAST) {
+            Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                RowDivider(Modifier.padding(start = Space.l + LocalAppearance.current.avatarSize + Space.m))
+            }
+        }
         Row(
             Modifier
                 .fillMaxWidth()
@@ -173,6 +186,7 @@ private fun ArchivedCallRow(
                 )
                 // Долгое нажатие — тоже выбор: в архиве оно не занято карточками
                 .combinedClickable(onClick = onToggle, onLongClick = onToggle)
+                .semantics { this.selected = selected }
                 .padding(
                     horizontal = Space.l,
                     vertical = LocalAppearance.current.rowPadding(OgnelissTheme.surfaces.outlined)

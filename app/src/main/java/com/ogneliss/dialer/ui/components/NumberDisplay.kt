@@ -264,7 +264,8 @@ fun NumberDisplay(
                         onLongClick = {
                             feedback.onBackspace(view, appearance.haptic)
                             onClear()
-                        }
+                        },
+                        onLongClickLabel = stringResource(R.string.action_clear)
                     ),
                 contentAlignment = Alignment.Center
             ) {

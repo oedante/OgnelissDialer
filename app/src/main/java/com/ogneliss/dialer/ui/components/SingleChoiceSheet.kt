@@ -1,6 +1,9 @@
 package com.ogneliss.dialer.ui.components
 
 
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.theme.LocalPageTone
+import androidx.compose.runtime.CompositionLocalProvider
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -66,18 +69,17 @@ fun <T> SingleChoiceSheet(
      */
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = listSheetContainerColor()) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = sheetContainerColor()) {
         ScaledSheetContent {
             // Прокрутка — для длинного содержимого снизу (группы SMS): варианты сами короткие
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 SheetTitle(stringResource(titleRes))
 
                 /*
-                 * Варианты — строками во всю ширину на белом, как записи
-                 * журнала (1.6.1, автор: «фильтры сделаем как в журнале»):
-                 * та же форма, что у фильтров журнала (ListSheetGroup).
+                 * Варианты — карточкой, как разделы журнала (1.6.1, автор:
+                 * «фильтры сделаем как в журнале»; карточкой — с 2.11.14).
                  */
-                ListSheetGroup {
+                SheetGroup {
                     options.forEachIndexed { index, (value, labelRes) ->
                         SheetChoiceRow(
                             selected = current == value,
@@ -109,26 +111,36 @@ fun <T> SingleChoiceSheet(
  * В отличие от [SingleChoiceSheet] (варианты — пары «значение — строка»)
  * содержимое здесь своё: вариантов с пояснением, поиска, плиток цвета.
  * Рамка общая: раскрыта сразу полностью, цвет страницы журнала
- * ([listSheetContainerColor]), заголовок — [SheetTitle], масштаб интерфейса
+ * ([sheetContainerColor]), заголовок — [SheetTitle], масштаб интерфейса
  * ([ScaledSheetContent], иначе упадёт scripts/ui_roles_check.py, правило 3).
  *
  * [content] выполняется в ColumnScope шторки: длинный список получает
  * `Modifier.weight(1f, fill = false)` и прокручивается внутри шторки,
  * а заголовок и поле поиска остаются на месте. Кнопки «Закрыть» нет:
  * шторка закрывается смахиванием вниз и касанием мимо.
+ *
+ * [scrollable] — содержимое без своей прокрутки (строки, группы строк): прокручивает
+ * рамка (2.11.14). Было: на невысоком экране и с крупным шрифтом нижние строки
+ * не достать. Со списком внутри (LazyColumn) — false, у него прокрутка своя.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChoiceSheet(
     title: String,
     onDismiss: () -> Unit,
+    scrollable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = listSheetContainerColor()) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = sheetContainerColor()) {
         ScaledSheetContent {
             SheetTitle(title)
-            content()
+            // Строки длинного списка (язык, шрифты) — GroupedRow: ему нужен вид страницы
+            CompositionLocalProvider(LocalPageTone provides PageTone.TINTED) {
+                if (scrollable) {
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+                } else content()
+            }
             // imePadding: с клавиатурой (поиск языка) список сжимается, а не уходит под неё
             Spacer(Modifier.imePadding().height(FlowUi.sheetBottomPadding))
         }

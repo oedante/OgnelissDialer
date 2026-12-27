@@ -46,7 +46,9 @@ internal fun SettingsCategoryHost(
     reveal: SettingReveal? = null,
     onRevealConsumed: () -> Unit = {},
     /** Ссылка на «Расширенные настройки» внизу раздела (2.8.6). */
-    onOpenAdvanced: ((String) -> Unit)? = null
+    onOpenAdvanced: ((String) -> Unit)? = null,
+    /** «Расширенные» только этого раздела (2.11.14); null — все. */
+    advancedOf: SettingsCategory? = null
 ) {
     val context = LocalContext.current
 
@@ -128,6 +130,7 @@ internal fun SettingsCategoryHost(
         onRevealConsumed = onRevealConsumed,
         // У самих «Расширенных» ссылки на себя нет
         onOpenAdvanced = onOpenAdvanced.takeIf { category != SettingsCategory.ADVANCED },
+        advancedOf = advancedOf,
         onAction = { key ->
             if (key == "sms_restore") {
                 // Любой тип: XML копии в проводниках часто помечен как text/plain или octet-stream

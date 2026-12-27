@@ -30,7 +30,13 @@ data class ConversationRequest(
      * Ключ карточки абонента (2.11.0) — для панели «Сведения»: строка журнала,
      * «contact:id». null — карточка по номеру беседы («number:…»).
      */
-    val card: String? = null
+    val card: String? = null,
+    /**
+     * Открыть сразу с панелью «Сведения» (2.11.14, переписка владельца с пользователем:
+     * «удобный доступ к карточке контакта — по одному тапу переписка, по двойному
+     * карточка»): двойное касание строки журнала или касание портрета в журнале-беседе.
+     */
+    val details: Boolean = false
 ) {
     /** Маршрут экрана переписки (RootScreen). */
     fun route(): String = buildString {
@@ -39,16 +45,19 @@ data class ConversationRequest(
         subId?.let { append("&sub=").append(it) }
         messageKey?.let { append("&msg=").append(Uri.encode(it)) }
         card?.let { append("&card=").append(Uri.encode(it)) }
+        if (details) append("&details=true")
     }
 
     companion object {
-        const val ROUTE = "conversation?address={address}&body={body}&sub={sub}&msg={msg}&card={card}"
+        const val ROUTE = "conversation?address={address}&body={body}&sub={sub}&msg={msg}&card={card}&details={details}"
         const val ARG_ADDRESS = "address"
         const val ARG_BODY = "body"
         const val ARG_SUB = "sub"
         const val ARG_MSG = "msg"
         /** Ключ карточки для панели «Сведения» (2.11.0). */
         const val ARG_CARD = "card"
+        /** Сразу с панелью «Сведения» (2.11.14). */
+        const val ARG_DETAILS = "details"
 
         /** Пометка намерения уведомления о входящем SMS (MessageNotifications). */
         const val EXTRA_INCOMING = "com.ogneliss.dialer.extra.SMS_INCOMING"

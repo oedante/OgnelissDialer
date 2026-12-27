@@ -4584,6 +4584,30 @@ object OgnelissIcons {
         }
     }
 
+    /** Человек в круге — «Мой контакт» (2.11.14): с Person его путали с «Контактами». */
+    val AccountCircle: ImageVector by lazy {
+        legacy24("AccountCircle") {
+            moveTo(12f, 2f)
+            curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
+            curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
+            curveTo(17.52f, 22f, 22f, 17.52f, 22f, 12f)
+            curveTo(22f, 6.48f, 17.52f, 2f, 12f, 2f)
+            close()
+            moveTo(12f, 5f)
+            curveTo(13.66f, 5f, 15f, 6.34f, 15f, 8f)
+            curveTo(15f, 9.66f, 13.66f, 11f, 12f, 11f)
+            curveTo(10.34f, 11f, 9f, 9.66f, 9f, 8f)
+            curveTo(9f, 6.34f, 10.34f, 5f, 12f, 5f)
+            close()
+            moveTo(12f, 19.2f)
+            curveTo(9.5f, 19.2f, 7.29f, 17.92f, 6f, 15.98f)
+            curveTo(6.03f, 13.99f, 10f, 12.9f, 12f, 12.9f)
+            curveTo(13.99f, 12.9f, 17.97f, 13.99f, 18f, 15.98f)
+            curveTo(16.71f, 17.92f, 14.5f, 19.2f, 12f, 19.2f)
+            close()
+        }
+    }
+
     val Person: ImageVector by lazy {
         rounded("Person") {
             moveTo(480f, -480f)

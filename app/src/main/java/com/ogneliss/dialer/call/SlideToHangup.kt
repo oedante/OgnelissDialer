@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.call
 
+import com.ogneliss.dialer.ui.theme.danger
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -102,7 +103,7 @@ internal fun SlideToHangup(onHangup: () -> Unit, modifier: Modifier = Modifier) 
         Text(
             hint,
             style = MaterialTheme.typography.labelLarge,
-            color = DeclineRed,
+            color = MaterialTheme.colorScheme.danger,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,

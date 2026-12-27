@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,7 +96,7 @@ internal fun EmojiPanel(
             PanelButton(
                 icon = OgnelissIcons.Backspace,
                 label = stringResource(R.string.emoji_backspace),
-                selected = false,
+                selected = null,
                 onClick = onBackspace,
                 modifier = Modifier.weight(1f)
             )
@@ -132,17 +133,27 @@ internal fun EmojiPanel(
 
 /** Кнопка ряда разделов: значок, у открытого раздела — цветом акцента. */
 @Composable
-private fun PanelButton(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun PanelButton(
+    icon: ImageVector,
+    label: String,
+    /** Открыт ли раздел; null — кнопка действия («Стереть»), а не вкладка. */
+    selected: Boolean?,
+    onClick: () -> Unit,
+    modifier: Modifier
+) {
     Box(
         modifier
             .height(PANEL_TABS)
-            .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick),
+            .then(
+                if (selected != null) Modifier.selectable(selected, role = Role.Tab, onClick = onClick)
+                else Modifier.clickable(role = Role.Button, onClick = onClick)
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             icon,
             contentDescription = label,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (selected == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(FlowUi.iconSizeInline)
         )
     }

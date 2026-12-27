@@ -155,14 +155,18 @@ internal fun CallStatusPill(
             modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                if (active) OgnelissIcons.Call else OgnelissIcons.Schedule,
-                contentDescription = null,
-                // 20 dp вместо 18: значок рядом с titleMedium,
-                // и размер по сетке смотрится ровнее с текстом
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(Space.s))
+            // Значок — только у идущего разговора, рядом с его временем (2.11.14). Часы стояли
+            // и у «Входящий», и у «Завершён» — время там ни при чём
+            if (active) {
+                Icon(
+                    OgnelissIcons.Call,
+                    contentDescription = null,
+                    // 20 dp вместо 18: значок рядом с titleMedium,
+                    // и размер по сетке смотрится ровнее с текстом
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(Space.s))
+            }
             Text(text, style = MaterialTheme.typography.titleMedium)
         }
     }

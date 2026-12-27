@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
 import com.ogneliss.dialer.ui.theme.ScaledWindow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -339,6 +343,11 @@ internal fun CardsOverlay(
 
                 Column(
                     Modifier
+                        // Вырез и боковая навигация лёжа; на широком окне — не во всю ширину,
+                        // а посередине (2.11.14): кнопки тянулись на весь планшет
+                        .align(Alignment.TopCenter)
+                        .windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal))
+                        .widthIn(max = STACK_MAX_WIDTH)
                         .fillMaxWidth()
                         .offset { IntOffset(0, top.value.roundToInt()) }
                         .heightIn(max = with(density) { stackMaxHeight.toDp() })
@@ -654,6 +663,9 @@ private val BLUR_RADIUS = 14.dp
 private val CARD_INSET = 12.dp
 private val CARD_GAP = 12.dp
 private val STACK_MARGIN = 16.dp
+
+/** Стопка карточек не шире — на планшете и лёжа (2.11.14). */
+private val STACK_MAX_WIDTH = 520.dp
 private val PREVIEW_PADDING = 16.dp
 /** Верх стопки — чуть выше точки нажатия: портрет карточки встаёт на место портрета строки. */
 private val ANCHOR_LIFT = 44.dp

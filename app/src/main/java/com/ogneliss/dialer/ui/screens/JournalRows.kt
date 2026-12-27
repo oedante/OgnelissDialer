@@ -50,7 +50,6 @@ internal class JournalRows(
     val pinnedRows: List<CallLogRowState>,
     val pinnedWithoutCalls: List<PinnedOnlyRow>,
     val dateGroups: List<Pair<Long, List<CallLogRowState>>>,
-    val dayLocale: Locale,
     val dayLabels: Map<Long, String>,
     val dayLabelForKey: (Any) -> String?,
     val liveRow: (CallLogRowState) -> CallLogRowState
@@ -415,7 +414,7 @@ internal fun rememberJournalRows(
      * потоке это заметный рывок при каждом обновлении журнала.
      *
      * С 1.8.1 — по дням, как лента Ogneliss Mail (разбор в JournalDays):
-     * «СЕГОДНЯ», «ВЧЕРА», «29 октября · ЧЕТВЕРГ». Заодно — день каждой
+     * «Сегодня», «Вчера», «29 октября · четверг». Заодно — день каждой
      * строки для плавающей даты (FloatingDatePill).
      */
     val dayList by produceState(
@@ -809,7 +808,6 @@ internal fun rememberJournalRows(
         pinnedRows = pinnedRows,
         pinnedWithoutCalls = pinnedWithoutCalls,
         dateGroups = dateGroups,
-        dayLocale = dayLocale,
         dayLabels = dayLabels,
         dayLabelForKey = dayLabelForKey,
         liveRow = liveRow

@@ -23,7 +23,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "theme_preset" -> OgnelissIcons.Palette
     "dynamic_color" -> OgnelissIcons.Image
     "font_scale" -> OgnelissIcons.EditNote
-    "sms_text_scale" -> OgnelissIcons.Textsms
+    "sms_text_scale" -> OgnelissIcons.EditNote
     "ui_scale" -> OgnelissIcons.Smartphone
     "ui_font" -> OgnelissIcons.Article
     "corner_size" -> OgnelissIcons.RadioButtonUnchecked
@@ -111,7 +111,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "call_photo_style" -> OgnelissIcons.Image
     "call_ambient_style" -> OgnelissIcons.Palette
     "spam_sim_scope" -> OgnelissIcons.SimCard
-    "call_photo_size" -> OgnelissIcons.Person
+    "call_photo_size" -> OgnelissIcons.AccountCircle
     "call_animation" -> OgnelissIcons.Bolt
     "call_bg_incoming", "call_bg_outgoing" -> OgnelissIcons.AddPhotoAlternate
     // 2.8.0: картинки вместо фото
@@ -138,7 +138,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "block_unknown" -> OgnelissIcons.PersonOff
     // 2.11.13: кроме контактов и своего региона — «дома», значок своего края
     "block_other_regions" -> OgnelissIcons.Home
-    "call_log_blocked" -> OgnelissIcons.Block
+    "call_log_blocked" -> OgnelissIcons.Visibility
     "quiet_hours" -> OgnelissIcons.Schedule
     // 2.9.12: свои правила второй карты
     "spam_sim2" -> OgnelissIcons.SimCard
@@ -148,10 +148,10 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "external_lookup" -> OgnelissIcons.Search
     "scam_memo" -> OgnelissIcons.PrivacyTip
     // Обслуживание
-    "backup_export" -> OgnelissIcons.Save
+    "backup_export" -> OgnelissIcons.Archive
     "backup_import" -> OgnelissIcons.Restore
     "contacts_import" -> OgnelissIcons.Contacts
-    "calllog_export" -> OgnelissIcons.FileDownload
+    "calllog_export" -> OgnelissIcons.History
     "file_logging" -> OgnelissIcons.Code
     "log_save" -> OgnelissIcons.FileDownload
     "log_share" -> OgnelissIcons.Share

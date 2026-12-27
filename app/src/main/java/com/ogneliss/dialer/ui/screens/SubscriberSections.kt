@@ -7,6 +7,7 @@ package com.ogneliss.dialer.ui.screens
  * перенесены без правок, читают его там же, где и раньше.
  */
 
+import com.ogneliss.dialer.ui.components.SegmentedChoice
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.ogneliss.dialer.ui.theme.RowIcon
 import com.ogneliss.dialer.data.CallLogDateGroup
@@ -16,7 +17,7 @@ import androidx.compose.material3.FilledTonalButton
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.components.GroupedRow
 import com.ogneliss.dialer.ui.components.GroupPosition
-import com.ogneliss.dialer.ui.theme.BlockRed
+import com.ogneliss.dialer.ui.theme.danger
 import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.FlowRow
@@ -298,7 +299,7 @@ internal fun LazyListScope.cardNoteSection(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clickable { editingNote = true }
+                .clickable(onClickLabel = stringResource(R.string.action_edit)) { editingNote = true }
         ) {
             /*
              * ВЫСОТА КАК У СТРОКИ НОМЕРА.
@@ -418,7 +419,7 @@ internal fun LazyListScope.cardNoteSection(
                                     OgnelissIcons.Report,
                                     contentDescription = null,
                                     modifier = Modifier.size(FlowUi.iconSizeInline),
-                                    tint = BlockRed
+                                    tint = MaterialTheme.colorScheme.danger
                                 )
                             }
                         } else null,
@@ -818,16 +819,20 @@ private fun HistoryFilterRow(current: HistoryFilter, onSelect: (HistoryFilter) -
         Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.xs),
         horizontalArrangement = Arrangement.spacedBy(Space.s)
     ) {
-        listOf(
-            HistoryFilter.ALL to R.string.history_filter_all,
-            HistoryFilter.CALLS to R.string.history_filter_calls,
-            HistoryFilter.SMS to R.string.nav_messages
-        ).forEach { (filter, label) ->
-            FilterChip(
-                selected = current == filter,
-                onClick = { onSelect(filter) },
-                label = { Text(stringResource(label)) }
-            )
-        }
+        // Один из трёх — сегментами, как везде в приложении (Б16); фишки — для отбора нескольких
+        SegmentedChoice(
+            options = listOf(HistoryFilter.ALL, HistoryFilter.CALLS, HistoryFilter.SMS),
+            selected = current,
+            onSelect = onSelect,
+            label = { filter ->
+                stringResource(
+                    when (filter) {
+                        HistoryFilter.ALL -> R.string.history_filter_all
+                        HistoryFilter.CALLS -> R.string.history_filter_calls
+                        HistoryFilter.SMS -> R.string.nav_messages
+                    }
+                )
+            }
+        )
     }
 }

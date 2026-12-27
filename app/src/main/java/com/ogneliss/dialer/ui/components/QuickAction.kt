@@ -163,8 +163,8 @@ fun RowScope.QuickAction(
              * «Позвон / ить»), а короткая «Ещё» оставалась крупной — длинные
              * ужимались, она нет, и в ряду выходили разные размеры. Стало:
              * подпись растёт со шрифтом до LABEL_MAX, дальше все одинаковые;
-             * слово, которое всё равно не помещается, ужимается до 60 %
-             * (FitText), перенос — только между словами.
+             * слово, которое всё равно не помещается, переносится
+             * по слогам (2.11.14; до того ужималось до 60 %).
              */
             val density = androidx.compose.ui.platform.LocalDensity.current
             val base = MaterialTheme.typography.labelSmall.let {
@@ -180,7 +180,9 @@ fun RowScope.QuickAction(
                 style = labelStyle,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
-                minScale = 0.6f,
+                // 2.11.14: не мельче 11 sp — длинное слово переносится по слогам, а не ужимается до 7
+                minScale = 0.9f,
+                hyphenate = true,
                 color = if (prominent) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 peers = labelPeers
             )
@@ -190,10 +192,10 @@ fun RowScope.QuickAction(
 
 /**
  * Предел размера подписи под круглой кнопкой (2.7.0): как LABEL_MAX нижней панели,
- * но 12 dp, а не 15: колонка кругов уже (пять на экран, 59 dp при шрифте 160 %), и при
- * 15 «Ещё» оставалась заметно крупнее ужатых «Напомнить» и «Поделиться».
+ * но 14 dp, а не 15: колонка кругов уже (пять на экран). До 2.11.14 — 12 dp: при шрифте
+ * 200 % подпись оставалась такой же мелкой, как при обычном.
  */
-private val LABEL_MAX = 12.dp
+private val LABEL_MAX = 14.dp
 
 /** Круг главного действия ряда: заметно крупнее соседних 48 dp. */
 private val PROMINENT_CIRCLE = 64.dp

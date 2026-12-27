@@ -24,7 +24,7 @@ import com.ogneliss.dialer.settings.SettingsCommands
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
 import com.ogneliss.dialer.ui.components.SheetDivider
 import com.ogneliss.dialer.util.LocaleManager
@@ -161,7 +161,7 @@ fun SettingsChoiceDialog(
 
     /*
      * СВОЁ ВРЕМЯ ТИХИХ ЧАСОВ (2.11.5): «Своё время» открывает окно с полями «С» и «До»
-     * поверх шторки. Сохранил — вариант и промежуток записываются разом, шторка
+     * вместо шторки. Сохранил — вариант и промежуток записываются разом, шторка
      * закрывается; отменил — остаётся шторка и прежний выбор. Под вариантом —
      * сохранённый промежуток: видно, что включится.
      */
@@ -180,6 +180,9 @@ fun SettingsChoiceDialog(
             },
             onDismiss = { choosingQuietTime = false }
         )
+        // Без шторки под окном (2.11.14): было три слоя — шторка, окно, часы. Отменил —
+        // шторка возвращается
+        return
     }
 
     /*
@@ -213,7 +216,7 @@ fun SettingsChoiceDialog(
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
         ) {
-            ListSheetGroup {
+            SheetGroup {
                 options.forEachIndexed { index, (value, label) ->
                     SheetChoiceRow(
                         selected = value == current,
@@ -326,14 +329,13 @@ private fun PhoneFontSheet(current: String?, onPick: (String) -> Unit, onDismiss
                 val family = remember(entry.path) {
                     com.ogneliss.dialer.ui.theme.DeviceFonts.family(entry.path, siblings = false)
                 }
-                ListSheetGroup {
+                com.ogneliss.dialer.ui.components.GroupedRow(com.ogneliss.dialer.ui.components.GroupPosition.of(index, list.size)) {
                     SheetChoiceRow(
                         selected = entry.path == current,
                         label = entry.name,
                         labelFont = family,
                         onClick = { onPick(entry.path) }
                     )
-                    if (index < list.lastIndex) SheetDivider()
                 }
             }
         }

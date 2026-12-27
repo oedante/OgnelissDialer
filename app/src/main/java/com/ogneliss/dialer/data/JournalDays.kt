@@ -19,8 +19,8 @@ import java.util.TimeZone
  *
  * ── Стало (автор: «добавим плашку с датой в журнал… можно сделать UI
  * одинаковыми» с Ogneliss Mail) ─────────────────────────────────────────────
- * Каждый день — своя подпись, как в почте: «СЕГОДНЯ», «ВЧЕРА»,
- * «29 октября · ЧЕТВЕРГ»; прошлый год — «29 октября 2025» (день недели
+ * Каждый день — своя подпись, как в почте: «Сегодня», «Вчера»,
+ * «29 октября · четверг»; прошлый год — «29 октября 2025» (день недели
  * давнего дня бесполезен, а год без подписи не узнать). При прокрутке
  * подпись верхнего дня висит плашкой вверху (FloatingDatePill).
  *
@@ -58,21 +58,24 @@ object JournalDays {
         zone: TimeZone = TimeZone.getDefault()
     ): String {
         val todayStart = startOfDay(nowMillis, zone)
-        if (dayStart >= todayStart) return today.uppercase(locale)
+        if (dayStart >= todayStart) return today
         val yesterdayStart = Calendar.getInstance(zone).apply {
             timeInMillis = todayStart
             add(Calendar.DAY_OF_MONTH, -1)
         }.timeInMillis
-        if (dayStart >= yesterdayStart) return yesterday.uppercase(locale)
+        if (dayStart >= yesterdayStart) return yesterday
 
         val date = Date(dayStart)
         val sameYear = year(dayStart, zone) == year(nowMillis, zone)
-        // Вся подпись прописными (2.4.0): было «29 октября · ЧЕТВЕРГ» — два
-        // регистра в одной подписи, рядом с «СЕГОДНЯ» и «ВЧЕРА»
-        if (!sameYear) return format(dayMonthYear, locale, zone, date).uppercase(locale)
+        // Обычным регистром, как подписи всех разделов приложения (2.11.14). С 2.4.0 —
+        // прописными: «СЕГОДНЯ» рядом с «Избранные» и «Закреплённые» было вторым видом подписи
+        if (!sameYear) return format(dayMonthYear, locale, zone, date).capitalized(locale)
         val weekday = format("EEEE", locale, zone, date)
-        return (format(dayMonth, locale, zone, date) + " · " + weekday).uppercase(locale)
+        return (format(dayMonth, locale, zone, date) + " · " + weekday).capitalized(locale)
     }
+
+    private fun String.capitalized(locale: Locale): String =
+        replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
 
     /**
      * Строки другого рода — в дни журнала, по времени (2.11.3: группы SMS среди звонков).

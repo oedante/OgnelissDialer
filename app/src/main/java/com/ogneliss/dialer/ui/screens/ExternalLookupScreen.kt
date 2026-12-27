@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.ogneliss.dialer.ui.components.DialogConfirmButton
 import com.ogneliss.dialer.ui.components.DialogTextButton
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -59,9 +61,11 @@ fun ExternalLookupScreen(
     vm: DialerViewModel,
     onBack: () -> Unit
 ) {
-    val providers by produceState(initialValue = emptyList<DirectoryProvider>()) {
+    val found by produceState<List<DirectoryProvider>?>(initialValue = null) {
         value = vm.availableLookupProviders()
     }
+    // null — список ещё читается: «справочников нет» до ответа системы мигало (2.11.14)
+    val providers = found.orEmpty()
     val enabled by vm.enabledLookupProviders.collectAsStateWithLifecycle()
     var confirming by remember { mutableStateOf<DirectoryProvider?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -84,7 +88,7 @@ fun ExternalLookupScreen(
              * справочника, с названием приложения.
              */
 
-            if (providers.isEmpty()) {
+            if (found?.isEmpty() == true) {
                 item {
                     /*
                      * ПУСТОЙ СПИСОК — ЭТО НОРМА, И ЭТО НАДО ОБЪЯСНИТЬ.
@@ -129,14 +133,14 @@ fun ExternalLookupScreen(
                 GroupedRow(GroupPosition.of(index, providers.size), dividerStart = Space.l) {
                 OgnelissListRow(
                     headline = provider.displayName,
-                    supporting = provider.packageName,
                     // null у переключателя: нажатие ловит вся строка
                     trailing = { Switch(checked = isOn, onCheckedChange = null) },
-                    onClick = {
+                    // Переключатель и для TalkBack (2.11.14): было — просто строка, без «включено»
+                    modifier = Modifier.toggleable(value = isOn, role = Role.Switch) { on ->
                         // Выключение свободно, включение — с подтверждением:
                         // возврат к безопасному состоянию защищать незачем
-                        if (isOn) vm.setLookupProvider(provider.id, false)
-                        else confirming = provider
+                        if (on) confirming = provider
+                        else vm.setLookupProvider(provider.id, false)
                     }
                 )
                 }
@@ -155,7 +159,7 @@ fun ExternalLookupScreen(
          */
         OgnelissDialog(
             onDismissRequest = { confirming = null },
-            title = stringResource(R.string.confirm_title),
+            title = stringResource(R.string.external_lookup_confirm_title, provider.displayName),
             content = {
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(

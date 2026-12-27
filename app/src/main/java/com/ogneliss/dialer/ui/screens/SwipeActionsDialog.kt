@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.onDarkSurface
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
 import com.ogneliss.dialer.ui.components.DialogConfirmButton
 import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.Space
@@ -83,6 +86,7 @@ fun SwipeActionsDialog(
 
     OgnelissDialog(
         onDismissRequest = onDismiss,
+        scrollable = false,
         title = vm.choiceTitle(LocalContext.current, settingKey),
         content = {
             Column {
@@ -144,7 +148,10 @@ private fun ActionRow(
         // Номер места на панели вместо галочки: порядок здесь важен
         Surface(
             shape = CircleShape,
-            color = if (order >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = if (order >= 0) MaterialTheme.colorScheme.primary else Color.Transparent,
+            // Пустой — ободком, как пустой флажок Material (2.11.14): серый круг на сером
+            // окне почти не был виден
+            border = if (order >= 0) null else BorderStroke(2.dp, MaterialTheme.colorScheme.onSurfaceVariant),
             modifier = Modifier.size(28.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -162,7 +169,7 @@ private fun ActionRow(
             Icon(
                 visual.first,
                 contentDescription = null,
-                tint = if (enabled) visual.second else MaterialTheme.colorScheme.outline,
+                tint = if (enabled) visual.second.onDarkSurface() else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(Modifier.width(Space.m))

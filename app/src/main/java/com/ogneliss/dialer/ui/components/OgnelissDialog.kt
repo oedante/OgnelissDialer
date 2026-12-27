@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.ui.theme.ScaledWindow
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -8,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,6 +52,11 @@ fun OgnelissDialog(
     confirmButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
+    /**
+     * Содержимое прокручивает окно (2.11.14). false — внутри свой список (LazyColumn):
+     * прокрутка в прокрутке Compose не допускает, список сжимается сам.
+     */
+    scrollable: Boolean = true,
     content: @Composable () -> Unit
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
@@ -69,12 +78,20 @@ fun OgnelissDialog(
                          * спорит с содержимым, ради которого диалог открыли,
                          * и съедает строку в маленьком окне.
                          */
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() }
                     )
 
+                    /*
+                     * Содержимое уступает место кнопкам (2.11.14). Было: содержимое мерилось
+                     * первым, и на невысоком экране — лёжа, над клавиатурой, с крупным
+                     * шрифтом — кнопки «Отмена» и «Сохранить» уходили за край окна.
+                     */
                     Column(
                         Modifier
                             .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                             .padding(top = Space.m, bottom = Space.s),
                         // 8 dp между элементами: как между карточками
                         // в списках, только чуть свободнее
@@ -94,7 +111,7 @@ fun OgnelissDialog(
                     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     androidx.compose.foundation.layout.FlowRow(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        horizontalArrangement = Arrangement.spacedBy(Space.s, androidx.compose.ui.Alignment.End),
                         verticalArrangement = Arrangement.Center
                     ) {
                         dismissButton?.invoke()

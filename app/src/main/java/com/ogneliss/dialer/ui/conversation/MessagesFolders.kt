@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.foundation.background
+import com.ogneliss.dialer.ui.components.GroupPosition
+import com.ogneliss.dialer.ui.components.listCard
+import androidx.compose.foundation.layout.Box
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -100,7 +104,11 @@ internal fun StarredList(
     bottomPadding: Dp = 0.dp
 ) {
     val context = LocalContext.current
-    // Пусто — пустой список без надписи (тихий интерфейс): вкладка и так подписана
+    // Пусто — словами, как в остальных списках (2.11.14)
+    if (starred.isEmpty()) {
+        Box(Modifier.padding(bottom = bottomPadding)) { MessagesEmpty(archive = false) }
+        return
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPadding)) {
         items(starred, key = { it.msgKey }) { e ->
             // Дата полностью: избранное хранится долго, «вчера» здесь ни о чём не скажет
@@ -155,7 +163,13 @@ internal fun StarredList(
  * вокруг совпадения, совпадение — цветом. Касание — переписка у него.
  */
 @Composable
-internal fun FoundMessageRow(message: Message, title: String, query: String, onClick: () -> Unit) {
+internal fun FoundMessageRow(
+    message: Message,
+    title: String,
+    query: String,
+    position: GroupPosition = GroupPosition.SINGLE,
+    onClick: () -> Unit
+) {
     val context = LocalContext.current
     val date = remember(message.date) {
         DateUtils.formatDateTime(context, message.date, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
@@ -166,6 +180,8 @@ internal fun FoundMessageRow(message: Message, title: String, query: String, onC
     Column(
         Modifier
             .fillMaxWidth()
+            .listCard(position)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(horizontal = FlowUi.screenPadding, vertical = Space.s)
     ) {

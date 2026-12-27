@@ -47,7 +47,7 @@ import com.ogneliss.dialer.settings.SettingsCommands
 import com.ogneliss.dialer.settings.ThemePreset
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
 import com.ogneliss.dialer.ui.components.SheetDivider
 import com.ogneliss.dialer.ui.theme.FlowUi
@@ -131,7 +131,7 @@ internal fun ColorThemeDialog(
      * прежнее: выбор применяется сразу и шторку НЕ закрывает — тему и акцент
      * выбирают вместе и сразу видят результат; закрывается смахиванием.
      * Темы — строки SheetChoiceRow с кружком акцента, как варианты других
-     * настроек; подписи разделов — полоса списка (ListSheetGroup).
+     * настроек; подписи разделов — полоса списка (SheetGroup).
      */
     ChoiceSheet(title = stringResource(R.string.settings_theme_preset), onDismiss = onDismiss) {
         Column(
@@ -139,10 +139,11 @@ internal fun ColorThemeDialog(
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
         ) {
-            ListSheetGroup(title = stringResource(R.string.color_theme_section)) {
+            SheetGroup(title = stringResource(R.string.color_theme_section)) {
                 ThemePreset.entries.forEachIndexed { index, p ->
                     SheetChoiceRow(
-                        selected = p == preset && accent == null,
+                        // И при своём акценте (2.11.14): было не видно, какая тема выбрана
+                        selected = p == preset,
                         label = stringResource(SettingsCommands.themePresetLabelRes(p)),
                         onClick = { pick(p, null) },
                         swatch = {
@@ -159,7 +160,7 @@ internal fun ColorThemeDialog(
             }
 
             Spacer(Modifier.height(Space.m))
-            ListSheetGroup(title = stringResource(R.string.accent_title)) {
+            SheetGroup(title = stringResource(R.string.accent_title)) {
                 FlowRow(
                     Modifier
                         .fillMaxWidth()
@@ -196,9 +197,11 @@ internal fun ColorThemeDialog(
                 // Свой цвет: тон по кругу, насыщенность; яркость подбирается
                 // под тему сама. Сохраняется, когда палец отпущен
                 if (editing) {
+                    val hueName = stringResource(R.string.accent_hue)
+                    val satName = stringResource(R.string.accent_saturation)
                     Column(Modifier.padding(horizontal = FlowUi.sheetPadding)) {
                         Text(
-                            stringResource(R.string.accent_hue),
+                            hueName,
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.padding(top = Space.s)
                         )
@@ -221,16 +224,18 @@ internal fun ColorThemeDialog(
                             value = hue,
                             onValueChange = { hue = it },
                             valueRange = 0f..359f,
+                            modifier = Modifier.semantics { contentDescription = hueName },
                             onValueChangeFinished = { pick(preset, customArgb()) }
                         )
                         Text(
-                            stringResource(R.string.accent_saturation),
+                            satName,
                             style = MaterialTheme.typography.labelLarge
                         )
                         Slider(
                             value = sat,
                             onValueChange = { sat = it },
                             valueRange = SAT_MIN..1f,
+                            modifier = Modifier.semantics { contentDescription = satName },
                             onValueChangeFinished = { pick(preset, customArgb()) }
                         )
                     }

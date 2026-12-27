@@ -63,7 +63,7 @@ internal enum class RailItem(@StringRes val labelRes: Int) {
     /** Значок — тот же, что у раздела на панели и у строки меню. */
     val icon: ImageVector
         get() = section?.icon ?: when (this) {
-            OWN_CONTACT -> OgnelissIcons.Person
+            OWN_CONTACT -> OgnelissIcons.AccountCircle
             else -> OgnelissIcons.MobileVibrate
         }
 
@@ -81,3 +81,9 @@ internal enum class RailItem(@StringRes val labelRes: Int) {
         fun items(): List<Triple<String, Int, ImageVector>> = entries.map { Triple(it.name, it.labelRes, it.icon) }
     }
 }
+
+/** Псевдозвонок уже на колонке справа — плавающая кнопка рядом с ней была бы второй (2.11.14). */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun fakeCallOnRail(raw: String?): Boolean =
+    com.ogneliss.dialer.ui.components.LocalSideRail.current != null && RailItem.FAKE_CALL in RailItem.visible(raw)

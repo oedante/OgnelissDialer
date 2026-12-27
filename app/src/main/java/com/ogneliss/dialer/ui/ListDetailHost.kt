@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -96,20 +97,27 @@ internal fun ListDetailHost(
     val listDetail = enabled && (window.mode == LayoutMode.TABLET ||
         (window.mode == LayoutMode.FOLDABLE && window.widthDp >= LIST_DETAIL_MIN_WIDTH_DP))
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    // Справа беседа открыта сразу со «Сведениями» (2.11.14, detailsKey)
+    var detailsFor by rememberSaveable { mutableStateOf<String?>(null) }
     // «Назад» за пальцем (2.9.38, Б3): обработчик — ниже обеих панелей, ход — карточке
     val back = com.ogneliss.dialer.ui.components.rememberPredictiveBackProgress()
 
     // 2.11.2: беседа — только при «Журнал как мессенджер»; по умолчанию — карточка, как до 2.11.0
     val settings by vm.settingsState.collectAsStateWithLifecycle()
     val conversation = settings[com.ogneliss.dialer.settings.SwitchSetting.CONVERSATION_JOURNAL]
-    val openCard: (String) -> Unit = { key ->
-        if (listDetail) selectedKey = key
-        else {
+    val openCard: (String) -> Unit = { raw ->
+        // 2.11.14: «details|ключ» — беседа сразу с панелью «Сведения» (detailsKey)
+        val details = raw.startsWith(DETAILS_KEY_PREFIX)
+        val key = raw.removePrefix(DETAILS_KEY_PREFIX)
+        if (listDetail) {
+            selectedKey = key
+            detailsFor = key.takeIf { details }
+        } else {
             val number = if (!vm.settingsState.value[com.ogneliss.dialer.settings.SwitchSetting.CONVERSATION_JOURNAL]) null
             else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
             if (number != null) {
                 nav.navigate(
-                    com.ogneliss.dialer.ui.conversation.ConversationRequest(number, null, null, card = key).route()
+                    com.ogneliss.dialer.ui.conversation.ConversationRequest(number, null, null, card = key, details = details).route()
                 )
             }
             // Ключ кодируется: в нём бывают символы, недопустимые в маршруте
@@ -117,8 +125,64 @@ internal fun ListDetailHost(
         }
     }
 
+    val detail: @Composable (key: String, showBack: Boolean) -> Unit = { key, showBack ->
+        // key(): у каждого абонента своё состояние карточки —
+        // прокрутка, открытые диалоги
+        androidx.compose.runtime.key(key) {
+            Box(
+                Modifier.predictiveBackScale(
+                    back.reader,
+                    androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+                )
+            ) {
+                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше.
+                // 2.11.2: беседа — только при «Журнал как мессенджер»
+                val number = remember(key, conversation) {
+                    if (!conversation) null
+                    else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
+                }
+                if (number != null) {
+                    com.ogneliss.dialer.ui.navigation.ConversationPane(
+                        dialer = vm,
+                        nav = nav,
+                        openSection = openSection,
+                        card = key,
+                        number = number,
+                        onClose = { selectedKey = null },
+                        details = detailsFor == key,
+                        showBack = showBack
+                    )
+                } else {
+                    SubscriberScreen(
+                        groupKey = key,
+                        vm = vm,
+                        onOpenBlockLists = { nav.navigate("blocklists") },
+                        onBack = { selectedKey = null },
+                        showBack = showBack,
+                        onNewSmsGroup = { number ->
+                            nav.navigate(com.ogneliss.dialer.ui.navigation.smsGroupEditRoute(null, number))
+                        }
+                    )
+                }
+            }
+        }
+    }
+
     if (!listDetail) {
-        list(openCard)
+        /*
+         * СЛОЖИЛИ ИЛИ ПОВЕРНУЛИ — ОТКРЫТАЯ КАРТОЧКА ОСТАЁТСЯ (2.11.14). Было: в узком окне
+         * рисовался только список, и карточка, открытая рядом с ним, пропадала. Теперь она
+         * во весь экран, «Назад» возвращает к списку. Список под ней живёт (прокрутка), но
+         * TalkBack его не читает.
+         */
+        val key = selectedKey.takeIf { enabled }
+        Box(Modifier.fillMaxSize()) {
+            Box(if (key == null) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
+                list(openCard)
+            }
+            if (key != null) detail(key, true)
+        }
+        com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = key != null) { selectedKey = null }
     } else {
         // Две панели — под строкой состояния, как до 1.5.8: фото карточки
         // справа не уходит под часы, которые стоят над журналом слева
@@ -133,41 +197,7 @@ internal fun ListDetailHost(
                     if (key == null) {
                         DetailPlaceholder()
                     } else {
-                        // key(): у каждого абонента своё состояние карточки —
-                        // прокрутка, открытые диалоги
-                        androidx.compose.runtime.key(key) {
-                            Box(
-                                Modifier.predictiveBackScale(
-                                    back.reader,
-                                    androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
-                                )
-                            ) {
-                                // 2.11.0: беседа, если есть номер; иначе карточка, как раньше.
-                                // 2.11.2: беседа — только при «Журнал как мессенджер»
-                                val number = remember(key, conversation) {
-                                    if (!conversation) null
-                                    else com.ogneliss.dialer.ui.conversation.ConversationTarget.numberFor(key, vm.state.value)
-                                }
-                                if (number != null) {
-                                    com.ogneliss.dialer.ui.navigation.ConversationPane(
-                                        dialer = vm,
-                                        nav = nav,
-                                        openSection = openSection,
-                                        card = key,
-                                        number = number,
-                                        onClose = { selectedKey = null }
-                                    )
-                                } else {
-                                    SubscriberScreen(
-                                        groupKey = key,
-                                        vm = vm,
-                                        onOpenBlockLists = { nav.navigate("blocklists") },
-                                        onBack = { selectedKey = null },
-                                        showBack = false
-                                    )
-                                }
-                            }
-                        }
+                        detail(key, false)
                     }
                 }
             }
@@ -182,6 +212,15 @@ internal fun ListDetailHost(
         com.ogneliss.dialer.ui.components.PredictiveBackEffect(back, enabled = selectedKey != null) { selectedKey = null }
     }
 }
+
+/**
+ * Ключ «открыть со сведениями» (2.11.14): журнал-беседа, двойное касание строки
+ * или касание портрета — беседа сразу с панелью «Сведения». Без беседы — карточка, как
+ * обычное касание.
+ */
+internal const val DETAILS_KEY_PREFIX = "details|"
+
+internal fun detailsKey(key: String): String = DETAILS_KEY_PREFIX + key
 
 /** С какой ширины окна карточка открывается рядом со списком (2.9.31, Б2). */
 private const val LIST_DETAIL_MIN_WIDTH_DP = 720

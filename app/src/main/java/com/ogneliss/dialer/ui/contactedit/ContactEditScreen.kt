@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.contactedit
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.ogneliss.dialer.ui.components.DialogConfirmButton
 import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.ui.theme.ScaledSheetContent
@@ -17,12 +21,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -68,16 +70,14 @@ import com.ogneliss.dialer.data.ContactAccount
 import com.ogneliss.dialer.data.ContactBirthday
 import com.ogneliss.dialer.data.ContactDraft
 import com.ogneliss.dialer.data.EditableValue
-import com.ogneliss.dialer.ui.components.ListSheetGroup
+import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.OgnelissDialog
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.components.ScreenScaffold
 import com.ogneliss.dialer.ui.components.SettingsGroup
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
 import com.ogneliss.dialer.ui.components.SheetDivider
-import com.ogneliss.dialer.ui.components.SheetGroup
 import com.ogneliss.dialer.ui.components.SheetRow
-import com.ogneliss.dialer.ui.components.listSheetContainerColor
 import com.ogneliss.dialer.ui.components.sheetContainerColor
 import com.ogneliss.dialer.ui.theme.Dimens
 import com.ogneliss.dialer.ui.theme.FlowUi
@@ -177,9 +177,13 @@ fun ContactEditScreen(
                     CircularProgressIndicator(Modifier.padding(horizontal = Space.l).size(24.dp), strokeWidth = 2.dp)
                 } else {
                     // Пусто — неактивна (2.1.0): разбор у UiState.canSave
-                    TextButton(onClick = vm::save, enabled = state.canSave) {
-                        Text(stringResource(R.string.contact_edit_save))
-                    }
+                    val save = stringResource(R.string.contact_edit_save)
+                    // Крупный шрифт (2.11.14): «Сохранить» оставляло от заголовка «Изме…» — галочка
+                    if (com.ogneliss.dialer.ui.theme.isLargeFont()) {
+                        IconButton(onClick = vm::save, enabled = state.canSave) {
+                            Icon(OgnelissIcons.Check, contentDescription = save)
+                        }
+                    } else TextButton(onClick = vm::save, enabled = state.canSave) { Text(save) }
                 }
             }
             if (!vm.isNew && !state.notFound) {
@@ -294,8 +298,7 @@ fun ContactEditScreen(
         ModalBottomSheet(
             onDismissRequest = { menuOpen = false },
             containerColor = sheetContainerColor(),
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            contentWindowInsets = { WindowInsets.navigationBars }
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ) {
             ScaledSheetContent {
                 Column(Modifier.padding(bottom = Space.l)) {
@@ -374,12 +377,14 @@ private fun PhotoBlock(state: ContactEditViewModel.UiState, onPick: () -> Unit, 
         val preview = remember(newPhoto) {
             newPhoto?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
         }
+        val photoAction = stringResource(if (state.hasPhoto) R.string.contact_edit_photo_change else R.string.contact_edit_photo_pick)
         Box(
             Modifier
                 .size(size)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .clickable(onClick = onPick),
+                .clickable(role = Role.Button, onClick = onPick)
+                .semantics { contentDescription = photoAction },
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -436,13 +441,13 @@ internal fun ContactAccountSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = listSheetContainerColor(),
+        containerColor = sheetContainerColor(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         ScaledSheetContent {
-            Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 com.ogneliss.dialer.ui.components.SheetTitle(stringResource(R.string.contact_edit_account_title))
-                ListSheetGroup {
+                SheetGroup {
                     accounts.forEachIndexed { index, account ->
                         SheetChoiceRow(
                             selected = account.key == selected?.key,
@@ -694,11 +699,13 @@ private fun BirthdayDialog(raw: String, onDone: (String) -> Unit, onDismiss: () 
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable { noYear = !noYear }
-                .padding(horizontal = Space.m),
+                .toggleable(noYear, role = Role.Checkbox) { noYear = it }
+                .heightIn(min = com.ogneliss.dialer.ui.theme.Dimens.MIN_TOUCH_TARGET)
+                .padding(horizontal = Space.l),
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(checked = noYear, onCheckedChange = { noYear = it })
+            Checkbox(checked = noYear, onCheckedChange = null)
             Text(stringResource(R.string.contact_edit_no_year))
         }
     }
@@ -718,15 +725,15 @@ private fun TypeSheet(isPhone: Boolean, current: EditableValue, onSelect: (Int) 
     val options = if (isPhone) PHONE_TYPES else EMAIL_TYPES
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = listSheetContainerColor(),
+        containerColor = sheetContainerColor(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         ScaledSheetContent {
-            Column(Modifier.padding(bottom = FlowUi.sheetBottomPadding)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
                 com.ogneliss.dialer.ui.components.SheetTitle(
                     stringResource(if (isPhone) R.string.contact_edit_phone_type else R.string.contact_edit_email_type)
                 )
-                ListSheetGroup {
+                SheetGroup {
                     // Свой тип строки (например, «Дача») — первым и отмеченным
                     val extra = current.type !in options.map { it.first }
                     if (extra) {

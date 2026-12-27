@@ -154,7 +154,7 @@ internal fun CardButtons(
         Modifier
             .fillMaxWidth()
             .padding(start = Space.s, end = Space.l, top = Space.xs, bottom = Space.m),
-        horizontalArrangement = Arrangement.spacedBy(Space.xs, Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.End),
         verticalArrangement = Arrangement.spacedBy(Space.xs),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {

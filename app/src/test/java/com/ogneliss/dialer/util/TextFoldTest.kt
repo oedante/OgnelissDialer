@@ -74,4 +74,13 @@ class TextFoldTest {
         assertEquals(null, parts("Иван Петров", "иван сид"))
         assertEquals(null, TextFold.wordPrefixRanges(null, "иван пет"))
     }
+
+    @Test
+    fun `слова запроса — в любом порядке и началом слова`() {
+        // Поиск по настройкам (2.11.14)
+        assertTrue(TextFold.containsWords("Тёмная тема, ночной режим", "тема темная"))
+        assertTrue(TextFold.containsWords("Уведомления SMS", "домлен"))
+        assertFalse(TextFold.containsWords("Уведомления SMS", "sms домлен"))
+        assertFalse(TextFold.containsWords("Тёмная тема", "тема звонок"))
+    }
 }

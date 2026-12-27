@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.listCard
+import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import com.ogneliss.dialer.ui.components.ActionIconButton
 import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.ui.components.RowAvatar
@@ -119,6 +121,7 @@ internal fun ContactRow(
         shape = rowShape,
         modifier = Modifier
             .fillMaxWidth()
+            .listCard(groupPosition)
             /*
              * Отступы из правил FlowUI, а не числами.
              *
@@ -170,6 +173,7 @@ internal fun ContactRow(
                         onClick = onOpen,
                         onLongClick = onLongPress
                     )
+                    .then(if (pickMode) Modifier else Modifier.swipeA11yActions())
                     // Тот же отступ, что в журнале: экраны должны
                     // выглядеть одинаково (1.7.0: 10 dp без линий, 6 — с ними)
                     .padding(
@@ -214,6 +218,9 @@ internal fun ContactRow(
                      * цветовосприятия один цвет не читается.
                      */
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Крупный шрифт (2.11.14): рядом с номером слово не помещалось («Заблок») —
+                        // остаётся красный значок, слово произносит TalkBack
+                        val blockedByIcon = com.ogneliss.dialer.ui.theme.isLargeFont()
                         /*
                          * НАШЛИ ПО ОРГАНИЗАЦИИ — ОНА ВМЕСТО НОМЕРА (2.6.0).
                          * Запрос «газпром» нашёл «Ивана Петрова»: без строки
@@ -265,17 +272,19 @@ internal fun ContactRow(
                             Spacer(Modifier.width(Space.s))
                             Icon(
                                 OgnelissIcons.Block,
-                                contentDescription = null,
+                                contentDescription = if (blockedByIcon) stringResource(R.string.contact_blocked) else null,
                                 modifier = Modifier.size(FlowUi.iconSizeSmall),
                                 tint = MaterialTheme.colorScheme.error
                             )
-                            Spacer(Modifier.width(Space.xs))
-                            Text(
-                                stringResource(R.string.contact_blocked),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                maxLines = 1
-                            )
+                            if (!blockedByIcon) {
+                                Spacer(Modifier.width(Space.xs))
+                                Text(
+                                    stringResource(R.string.contact_blocked),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

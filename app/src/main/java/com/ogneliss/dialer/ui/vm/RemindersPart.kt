@@ -1,7 +1,10 @@
 package com.ogneliss.dialer.ui.vm
 
 import android.app.Application
+import com.ogneliss.dialer.R
+import com.ogneliss.dialer.concurrency.suspendRunCatching
 import com.ogneliss.dialer.data.*
+import com.ogneliss.dialer.util.PhoneFormatter
 import com.ogneliss.dialer.log.Logger
 import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
@@ -23,6 +26,7 @@ interface ReminderActions {
     fun requestReminder(group: CallLogGroup)
     fun dismissReminderRequest()
     fun scheduleReminderAt(number: String, displayName: String?, atMillis: Long)
+    fun remindAt(number: String, displayName: String?, atMillis: Long): Job
 }
 
 // @Stable — разбор у VmContext (2.9.17)
@@ -45,9 +49,47 @@ class RemindersPart @Inject constructor(
             )
         }
 
-    /** Отмена напоминания: из карточки абонента. */
+    /**
+     * Отмена напоминания: из карточки абонента и из списка. С «Отменить» (2.11.14):
+     * срок, набранный руками, терялся от одного случайного касания.
+     */
     override fun cancelReminder(number: String) = viewModelScope.launch {
+        val before = current(number)
         reminders.cancel(number)
+        if (before != null) notify(R.string.msg_reminder_deleted) { restore(number, before) }
+    }
+
+    /** Напоминание номера сейчас: к нему возвращает «Отменить». */
+    private suspend fun current(number: String): RemindersRepository.Reminder? =
+        suspendRunCatching { reminders.forNumber(PhoneFormatter.toE164(number)).first() }.getOrNull()
+
+    /** Вернуть [before]; не было или срок уже прошёл — просто без напоминания. */
+    private fun restore(number: String, before: RemindersRepository.Reminder?) {
+        viewModelScope.launch {
+            if (before != null && before.atMillis > System.currentTimeMillis()) {
+                reminders.schedule(before.e164, before.displayName, before.atMillis)
+            } else reminders.cancel(number)
+        }
+    }
+
+    /**
+     * Готовый срок («Через час», «Завтра утром») — ставится сразу, без окна даты
+     * и времени (2.11.14). Было: после выбора срока открывалось второе окно с тем же
+     * временем и «Сохранить» — два окна ради одного касания. Промах по строке виден
+     * в сообщении со временем, «Отменить» возвращает прежнее напоминание.
+     */
+    override fun remindAt(number: String, displayName: String?, atMillis: Long): Job {
+        _reminderRequest.value = null
+        return viewModelScope.launch {
+            val before = current(number)
+            reminders.schedule(number, displayName, atMillis)
+            val sameDay = java.text.DateFormat.getDateInstance().let {
+                it.format(java.util.Date(atMillis)) == it.format(java.util.Date())
+            }
+            val at = if (sameDay) java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+            else java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+            notify(R.string.msg_reminder_set, at.format(java.util.Date(atMillis))) { restore(number, before) }
+        }
     }
 
     /**

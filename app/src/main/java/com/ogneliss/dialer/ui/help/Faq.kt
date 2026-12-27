@@ -183,7 +183,13 @@ object Faq {
                     "sms", R.string.faq_q_sms, R.string.faq_a_sms,
                     listOf(FaqLink.Setting("sms_default_app"))
                 ),
-                FaqItem("codes", R.string.faq_q_codes, R.string.faq_a_codes)
+                FaqItem("codes", R.string.faq_q_codes, R.string.faq_a_codes),
+                // 2.11.14: группы SMS (о них не знали) и сведения о человеке в журнале-беседе
+                FaqItem("groups", R.string.faq_q_groups, R.string.faq_a_groups),
+                FaqItem(
+                    "conversation", R.string.faq_q_conversation, R.string.faq_a_conversation,
+                    listOf(FaqLink.Setting("conversation_journal"))
+                )
             )
         ),
         FaqSection(

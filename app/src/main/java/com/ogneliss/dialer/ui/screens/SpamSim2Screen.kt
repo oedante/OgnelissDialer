@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.DangerousSettingDialog
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -58,9 +59,9 @@ fun SpamSim2Screen(vm: DialerViewModel, onBack: () -> Unit) {
     val rules by vm.prefs.spamSim2Rules.collectAsStateWithLifecycle(SpamPolicy.Settings())
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
-    /** Шторка выбора тихих часов открыта. */
-    var choosingQuiet by remember { mutableStateOf(false) }
-    var choosingQuietTime by remember { mutableStateOf(false) }
+    var confirmUnknown by rememberSaveable { mutableStateOf(false) }
+    var choosingQuiet by rememberSaveable { mutableStateOf(false) }
+    var choosingQuietTime by rememberSaveable { mutableStateOf(false) }
 
     ScreenScaffold(
         tone = com.ogneliss.dialer.ui.theme.PageTone.TINTED,
@@ -85,7 +86,7 @@ fun SpamSim2Screen(vm: DialerViewModel, onBack: () -> Unit) {
                 )
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_block_hidden),
-                    summary = null,
+                    summary = stringResource(R.string.settings_block_hidden_text),
                     checked = rules.blockHidden,
                     icon = OgnelissIcons.PhoneDisabled,
                     onChange = { v -> scope.launch { vm.prefs.setSpamSim2BlockHidden(v) } }
@@ -94,8 +95,13 @@ fun SpamSim2Screen(vm: DialerViewModel, onBack: () -> Unit) {
                     title = stringResource(R.string.settings_block_unknown),
                     summary = stringResource(R.string.settings_block_unknown_text),
                     checked = rules.blockNotInContacts,
+                    // Как в самом разделе (2.11.14): красная строка и вопрос — курьер и врач не дозвонятся
+                    dangerous = true,
                     icon = OgnelissIcons.PersonOff,
-                    onChange = { v -> scope.launch { vm.prefs.setSpamSim2BlockNotInContacts(v) } }
+                    onChange = { v ->
+                        if (v) confirmUnknown = true
+                        else scope.launch { vm.prefs.setSpamSim2BlockNotInContacts(false) }
+                    }
                 )
                 SettingsChoiceRow(
                     title = stringResource(R.string.settings_quiet_hours),
@@ -105,6 +111,19 @@ fun SpamSim2Screen(vm: DialerViewModel, onBack: () -> Unit) {
                 )
             }
         }
+    }
+
+    if (confirmUnknown) {
+        DangerousSettingDialog(
+            title = stringResource(R.string.confirm_block_unknown_title),
+            explanation = stringResource(R.string.confirm_block_unknown),
+            confirmText = stringResource(R.string.confirm_block_action),
+            onConfirm = {
+                confirmUnknown = false
+                scope.launch { vm.prefs.setSpamSim2BlockNotInContacts(true) }
+            },
+            onDismiss = { confirmUnknown = false }
+        )
     }
 
     // Выбор — шторкой снизу, как у остальных настроек с вариантами (2.7.0)

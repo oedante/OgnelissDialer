@@ -217,7 +217,9 @@ fun SubscriberScreen(
      * снизу, без ленты «История» — звонки и SMS уже в беседе под шторкой — и без
      * отступов под строку состояния (шторка до неё не доходит).
      */
-    panel: Boolean = false
+    panel: Boolean = false,
+    /** «Новая группа» из «Ещё → В группу SMS» (2.11.14): редактор с этим номером; null — без неё. */
+    onNewSmsGroup: ((String) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     /*
@@ -400,7 +402,7 @@ fun SubscriberScreen(
     val showStatsState = remember { mutableStateOf(false) }
     var showStats by showStatsState
 
-    CardStatsSheet(group = group, showStatsState = showStatsState)
+    CardStatsSheet(history = history, showStatsState = showStatsState)
 
     CardQrSheet(state = state, ownContact = ownContact, group = group, showQrState = showQrState)
 
@@ -481,7 +483,14 @@ fun SubscriberScreen(
      * при звонке и часто оставляет пустым. Точечный запрос к книге
      * идёт по индексу PhoneLookup и занимает миллисекунды.
      */
-    val ownPhotoUri by produceState<String?>(initialValue = group.photoUri, group.e164) {
+    // Начальное — из уже загруженной книги (2.11.14): с кэшем журнала шапка сначала
+    // рисовалась без фото и через мгновение перестраивалась под обложку
+    val bookPhotoUri = remember(group.key, group.e164) {
+        group.photoUri
+            ?: (state.contacts.firstOrNull { it.id == group.contactId }
+                ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164))?.photoUri
+    }
+    val ownPhotoUri by produceState<String?>(initialValue = bookPhotoUri, group.e164) {
         value = suspendRunCatching { vm.photoForNumber(group.number) }.getOrNull()
             ?: group.photoUri
     }
@@ -557,6 +566,34 @@ fun SubscriberScreen(
     }
     /** Номера карточки: все номера контакта и номера строки журнала (разбор у cardNumbersOf). */
     val cardNumbers = remember(cardContact, group.numbers) { cardNumbersOf(cardContact, group.numbers) }
+
+    /*
+     * «Ещё → В группу SMS» (2.11.14): та же шторка, что у карточек действий журнала
+     * (RecordActionCards). Группы живут в разделе SMS — пока приложение не SMS
+     * по умолчанию, их нет и там, и пункта нет.
+     */
+    val smsGroupsAvailable = remember { com.ogneliss.dialer.sms.SmsRole.isDefault(appContext) }
+    var smsGroupSheet by remember { mutableStateOf(false) }
+    if (smsGroupSheet) {
+        val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()
+        val bookNumbers = remember(cardContact) {
+            cardContact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
+        }
+        com.ogneliss.dialer.ui.conversation.AddToGroupSheet(
+            title = stringResource(R.string.sms_group_add_to),
+            numbers = if (bookNumbers.size >= 2) {
+                bookNumbers.map { it.value to it.label.takeIf { l -> l.isNotBlank() } }
+            } else listOf(group.number to null),
+            initial = bookNumbers.firstOrNull { it.e164 == group.e164 }?.value ?: group.number,
+            smsGroups = smsGroups,
+            onAdd = { g, address ->
+                vm.saveSmsGroup(g.copy(members = g.members + com.ogneliss.dialer.sms.smsPinKey(address)))
+                smsGroupSheet = false
+            },
+            onCreate = onNewSmsGroup?.let { create -> { address -> smsGroupSheet = false; create(address) } },
+            onDismiss = { smsGroupSheet = false }
+        )
+    }
 
     /*
      * «Поделиться» текстом — общее для ряда кнопок и меню: у номера
@@ -1104,7 +1141,9 @@ fun SubscriberScreen(
                                 Icon(
                                     if (starContact.starred) OgnelissIcons.Star
                                     else OgnelissIcons.StarBorder,
-                                    contentDescription = stringResource(R.string.action_favourite)
+                                    contentDescription = stringResource(
+                                        if (starContact.starred) R.string.cards_unfavourite else R.string.action_favourite
+                                    )
                                 )
                             }
                         }
@@ -1149,6 +1188,9 @@ fun SubscriberScreen(
                             onMarkSpam = if (showMarkSection || hiddenNumber) null else {
                                 { markRequested = true }
                             },
+                            onAddToSmsGroup = if (smsGroupsAvailable && !hiddenNumber && group.number.isNotBlank()) {
+                                { smsGroupSheet = true }
+                            } else null,
                             open = moreOpen,
                             onDismiss = { moreOpen = false },
                             blockLabelRes = blockLabelRes,
@@ -1298,7 +1340,12 @@ fun SubscriberScreen(
                     .trackTouch(touchAnchor)
                     .then(
                         if (landscape) {
-                            Modifier.widthIn(max = CARD_CONTENT_MAX_WIDTH)
+                            // Предел — внутри доли ряда, по центру (2.11.14): weight задаёт
+                            // ширину жёстко, и на планшете строки шли на 890 dp
+                            Modifier
+                                .wrapContentWidth(Alignment.CenterHorizontally)
+                                .widthIn(max = CARD_CONTENT_MAX_WIDTH)
+                                .fillMaxWidth()
                         } else {
                             Modifier
                         }

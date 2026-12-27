@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.PageTone
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -117,7 +118,9 @@ fun LegalScreen(
 
     ScreenScaffold(
         title = stringResource(document.titleRes),
-        onBack = onBack
+        onBack = onBack,
+        // Длинный текст читают на белой странице
+        tone = PageTone.LIST
     ) { pad ->
         // Политика и условия — абзацами, заголовками и таблицей (2.9.29, этап 7, А13; разбор —
         // LegalText). Тексты лицензий — как в файле: в них важны отступы и переносы

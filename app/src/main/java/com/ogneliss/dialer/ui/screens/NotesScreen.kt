@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import com.ogneliss.dialer.ui.components.rememberListSearch
 import com.ogneliss.dialer.ui.components.ActionIconButton
 import com.ogneliss.dialer.ui.theme.listName
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -30,13 +33,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
-import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.EmptyReason
 import com.ogneliss.dialer.ui.components.CallLogSkeleton
@@ -93,11 +94,12 @@ internal fun NotesScreen(
     val state by vm.state.collectAsStateWithLifecycle()
 
     /** Поиск идёт по имени, номеру и тексту самой заметки. */
-    var search by remember { mutableStateOf("") }
+    val listSearch = rememberListSearch()
+    val search = listSearch.query
     /** Поле поиска открыто — на месте кнопок панели (ListPanel, как в контактах). */
-    var searching by remember { mutableStateOf(false) }
+    val searching = listSearch.open
     var menuOpen by remember { mutableStateOf(false) }
-    val closeSearch: () -> Unit = { searching = false; search = "" }
+    val closeSearch: () -> Unit = listSearch::close
     BackHandler(enabled = searching, onBack = closeSearch)
 
 
@@ -208,7 +210,7 @@ internal fun NotesScreen(
      * постоянное поле поиска над кнопками панели и «Меню» с переходами.
      */
     // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
-    val panelBackdrop = rememberPanelBackdrop()
+    val panelBackdrop = rememberPanelBackdrop(OgnelissTheme.pageColor(PageTone.TINTED))
     ScreenScaffold(
         title = stringResource(R.string.nav_notes),
         onBack = {},
@@ -235,16 +237,16 @@ internal fun NotesScreen(
                     searching = searching,
                     searchQuery = search,
                     searchHint = hint,
-                    onSearchChange = { search = it },
+                    onSearchChange = { listSearch.query = it },
                     onCloseSearch = closeSearch,
                     onMenu = { menuOpen = true },
                     // Влево — следующий раздел (напоминания), вправо — предыдущий, как в контактах
                     onSwipeLeft = onSwipeNext,
                     onSwipeRight = onSwipePrevious,
-                    onOpenSearch = { searching = true },
+                    onOpenSearch = listSearch::start,
                     searchButtonLabel = hint,
                     menuContent = {
-                        SectionMenu(vm, menuOpen, { menuOpen = false }, links, MainSection.NOTES, onSearch = { searching = true })
+                        SectionMenu(vm, menuOpen, { menuOpen = false }, links, MainSection.NOTES, onSearch = listSearch::start)
                     }
                 )
             }
@@ -280,7 +282,7 @@ internal fun NotesScreen(
          * и заканчиваются за доли секунды.
          */
         if (grouped.isEmpty() && state.loading && search.isBlank()) {
-            CallLogSkeleton()
+            CallLogSkeleton(Modifier.padding(padding))
             return@ScreenScaffold
         }
 
@@ -306,18 +308,12 @@ internal fun NotesScreen(
          * и текстом остаётся полэкрана пустоты. 560 dp — примерно
          * ширина телефона в портрете, то есть привычная длина строки.
          */
-        // Шире телефона — список не растягивается во всю ширину.
-        // Раньше смотрели на ориентацию, и раскрытая раскладушка
-        // в портрете получала строки на всю ширину: разбор в WindowLayout
-        val landscape = LocalWindowLayout.current.isWide
-
         // Снизу — без поля: лента уходит под остров панели (PanelIsland.kt, 13.12.2026)
         // и поднимает последнюю строку над ним внутренним отступом
         LazyColumn(
             Modifier
                 .padding(padding.withoutBottom())
-                .panelBackdropSource(panelBackdrop)
-                .then(if (landscape) Modifier.widthIn(max = 560.dp) else Modifier),
+                .panelBackdropSource(panelBackdrop),
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + Space.l)
         ) {
             grouped.forEach { (letter, rows) ->

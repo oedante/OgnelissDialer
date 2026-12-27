@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.theme.PageTintsNavBar
+import com.ogneliss.dialer.ui.theme.PageTone
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
+import com.ogneliss.dialer.ui.components.ListCards
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.data.JournalFolder
 import com.ogneliss.dialer.ui.components.SectionTopBar
@@ -151,6 +155,10 @@ fun MainDialerScreen(
     val scope = rememberCoroutineScope()
     // Подсказка о свайпах (2.2.2): до чтения настроек считаем показанной — без мелькания
     val swipeHintDone by vm.prefs.swipeHintDone.collectAsStateWithLifecycle(true)
+    // Об удержании (2.11.14) — следующей и не в тот же раз: одна подсказка за запуск
+    val holdHintDone by vm.prefs.holdHintDone.collectAsStateWithLifecycle(true)
+    var swipeHintSeen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (!swipeHintDone) LaunchedEffect(Unit) { swipeHintSeen = true }
     val context = LocalContext.current
 
 
@@ -168,6 +176,8 @@ fun MainDialerScreen(
         searching = false
         vm.onQueryChange("")
     }
+    // Ушли в другой раздел — поиск закрыт (2.11.14, ListSearch.kt)
+    com.ogneliss.dialer.ui.components.CloseSearchOnSectionChange(searching, closeSearch)
     LaunchedEffect(settings[SwitchSetting.DIALPAD_OPEN_AT_START]) {
         if (settings[SwitchSetting.DIALPAD_OPEN_AT_START]) dialpadExpanded = true
     }
@@ -262,6 +272,8 @@ fun MainDialerScreen(
     var fakeCallAt by fakeCallAtState
     val selectedGroupState = remember { mutableStateOf<CallLogGroup?>(null) }
     var selectedGroup by selectedGroupState
+    // Удержал строку сам — подсказка об удержании не нужна
+    if (selectedGroup != null && !holdHintDone) LaunchedEffect(Unit) { vm.prefs.setHoldHintDone() }
     /*
      * Где нажали запись — туда встаёт карточка записи (1.5.7, меню
      * долгого нажатия карточками, как в Ogneliss Mail).
@@ -576,7 +588,6 @@ fun MainDialerScreen(
     )
     val dateGroups = journalDays.days
     val pinnedGroups = journalDays.pinned
-    val dayLocale = journalRows.dayLocale
     val dayLabels = journalDays.dayLabels
     val dayLabelForKey = journalDays.dayLabelForKey
     val liveRow = journalRows.liveRow
@@ -941,8 +952,12 @@ fun MainDialerScreen(
     }
 
     // Лента под островом нижней панели — для размытия под ним (PanelIsland.kt)
-    val panelBackdrop = rememberPanelBackdrop()
+    val panelBackdrop = rememberPanelBackdrop(OgnelissTheme.pageColor(PageTone.TINTED))
+    // Полоса под системной навигацией — цвета страницы, как у настроек
+    PageTintsNavBar()
     Scaffold(
+        // 2.11.14: под плашками — страница как в настройках
+        containerColor = OgnelissTheme.pageColor(PageTone.TINTED),
         // Под карточками долгого нажатия экран размывается (1.5.7)
         // Размытие под карточками — в корне (RootScreen.kt, LocalCardsBlur, 1.8.0)
         modifier = Modifier,
@@ -972,7 +987,8 @@ fun MainDialerScreen(
             // на экран, а нужна не каждому
             // При клавиатуре сбоку кнопка легла бы поверх неё — прячем
             // При поиске кнопка висела бы над клавиатурой — прячем (1.6.0)
-            if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad && !searching) SmallFloatingActionButton(
+            // Псевдозвонок уже на колонке разделов рядом — второй не нужен (2.11.14)
+            if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad && !searching && !fakeCallOnRail(settings.railItems)) SmallFloatingActionButton(
                 onClick = { fakeCallOpen = true },
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1153,6 +1169,7 @@ fun MainDialerScreen(
                         vm.filter.value.isActive.also { if (it) vm.setFilter(com.ogneliss.dialer.data.CallLogFilter()) }
                     }
                 )
+                ListCards {
                 LazyColumn(
                     state = listState,
                     // Тень у края прокрутки (2.1.2, Д7 — как в Mail)
@@ -1172,7 +1189,8 @@ fun MainDialerScreen(
                      * последней строки, а прокрутить строку выше было некуда.
                      */
                     contentPadding = PaddingValues(
-                        top = Space.xs,
+                        // Находки — без подписи раздела: отступ, чтобы плашка не прилипла к шапке
+                        top = if (state.query.isNotEmpty() && contactRows.isNotEmpty()) Space.m else Space.xs,
                         bottom = clearance + if (settings[SwitchSetting.FAKE_CALL_BUTTON] && !sideDialpad) FAB_CLEARANCE else Space.xs
                     )
                 ) {
@@ -1189,20 +1207,41 @@ fun MainDialerScreen(
                      * довести и отпустить. Уходит по «Понятно» и после первого
                      * свайпа (DialerViewModel.performSwipe).
                      */
+                    // 2.11.14: только над строками (над «звонков нет» проводить не по чему)
+                    // и не вместе с полосой «Сегодня»: напоминание важнее
+                    val hintRight = settings.swipeRight != com.ogneliss.dialer.settings.SwipeAction.NONE
+                    val hintLeft = settings.swipeLeft != com.ogneliss.dialer.settings.SwipeAction.NONE
                     if (!swipeHintDone && state.query.isEmpty() && !selection.isActive &&
-                        (settings.swipeRight != com.ogneliss.dialer.settings.SwipeAction.NONE ||
-                            settings.swipeLeft != com.ogneliss.dialer.settings.SwipeAction.NONE)
+                        list.isNotEmpty() && todayReminders.isEmpty() && (hintRight || hintLeft)
                     ) {
                         item(key = "swipe_hint", contentType = "swipe_hint") {
                             com.ogneliss.dialer.ui.conversation.Strip(
-                                text = stringResource(
-                                    R.string.swipe_hint_text,
-                                    stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeRight)),
-                                    stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeLeft))
-                                ),
+                                text = run {
+                                    val right = stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeRight))
+                                    val left = stringResource(com.ogneliss.dialer.settings.SettingsCommands.swipeActionLabelRes(settings.swipeLeft))
+                                    when {
+                                        hintRight && hintLeft -> stringResource(R.string.swipe_hint_text, right, left)
+                                        hintRight -> stringResource(R.string.swipe_hint_right, right)
+                                        else -> stringResource(R.string.swipe_hint_left, left)
+                                    }
+                                },
                                 icon = OgnelissIcons.Swipe,
                                 action = stringResource(R.string.swipe_hint_ok),
                                 onAction = { scope.launch { vm.prefs.setSwipeHintDone() } },
+                                critical = false
+                            )
+                        }
+                    }
+
+                    if (swipeHintDone && !swipeHintSeen && !holdHintDone && state.query.isEmpty() &&
+                        !selection.isActive && list.isNotEmpty() && todayReminders.isEmpty()
+                    ) {
+                        item(key = "hold_hint", contentType = "swipe_hint") {
+                            com.ogneliss.dialer.ui.conversation.Strip(
+                                text = stringResource(R.string.hold_hint_text),
+                                icon = OgnelissIcons.TouchApp,
+                                action = stringResource(R.string.swipe_hint_ok),
+                                onAction = { scope.launch { vm.prefs.setHoldHintDone() } },
                                 critical = false
                             )
                         }
@@ -1286,7 +1325,8 @@ fun MainDialerScreen(
                      * «есть ли что показывать». Пока строки догоняют, экран
                      * просто пуст долю секунды, без ложного сообщения.
                      */
-                    if (list.isEmpty() &&
+                    // 2.11.14: нашёлся контакт — «ничего не найдено» под ним было бы неправдой
+                    if (list.isEmpty() && (state.query.isEmpty() || contactRows.isEmpty()) &&
                         (!state.loading || state.query.isNotEmpty() || activeFilter.isActive)
                     ) {
                         item {
@@ -1296,6 +1336,8 @@ fun MainDialerScreen(
                                         EmptyReason.NoSearchResults(state.query)
                                     !state.hasCallLogPermission ->
                                         EmptyReason.NoCallLogPermission
+                                    // Звонки есть, но отбор их не пропустил — не «звонков пока нет»
+                                    activeFilter.isActive -> EmptyReason.NoSearchResults("")
                                     else -> EmptyReason.NoCalls
                                 },
                                 // Кнопка есть только у «нет доступа» (разбор у requestCallLog)
@@ -1319,7 +1361,8 @@ fun MainDialerScreen(
 
                         // Закреплённые группы SMS (2.11.4) — над закреплёнными звонками, как в SMS
                         // над закреплёнными переписками; строки — одним списком со звонками
-                        val pinnedCount = pinnedGroups.size + pinnedRows.size
+                        // и закреплёнными без истории (2.11.14: одна плашка на раздел)
+                        val pinnedCount = pinnedGroups.size + pinnedRows.size + pinnedWithoutCalls.size
                         itemsIndexed(
                             pinnedGroups,
                             key = { _, g -> com.ogneliss.dialer.ui.conversation.JournalGroups.pinnedKey(g) },
@@ -1374,12 +1417,13 @@ fun MainDialerScreen(
                          * и длительность; здесь их нет и не будет. Подставлять
                          * пустые поля значило бы делать вид, что звонок был.
                          */
-                        items(
+                        itemsIndexed(
                             pinnedWithoutCalls,
-                            key = { "pin_only_${it.key}" },
-                            contentType = { "pinned_only_row" }
-                        ) { row ->
+                            key = { _, it -> "pin_only_${it.key}" },
+                            contentType = { _, _ -> "pinned_only_row" }
+                        ) { index, row ->
                             PinnedOnlyCard(
+                                position = groupPositionOf(pinnedGroups.size + pinnedRows.size + index, pinnedCount),
                                 row = row,
                                 onCall = { vm.call(row.e164) },
                                 onCallLongPress = if (state.sims.size > 1) {
@@ -1401,7 +1445,7 @@ fun MainDialerScreen(
                     dateGroups.forEach { (day, rowsInBucket) ->
                         item(key = "day_$day", contentType = "date_header") {
                             val dayText = dayLabels[day].orEmpty()
-                            SectionBand(dayText, description = spokenDayLabel(dayText, dayLocale))
+                            SectionBand(dayText, description = dayText.replace(" · ", ", "))
                         }
 
 
@@ -1460,6 +1504,7 @@ fun MainDialerScreen(
                         }
                     }
                 }
+                }
 
                 // Плавающая дата (1.8.1, как в Ogneliss Mail): пока листают —
                 // день верхней строки по центру сверху
@@ -1478,7 +1523,8 @@ fun MainDialerScreen(
                     listState,
                     Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = padding.calculateTopPadding() + Space.xxl + Space.m),
+                        // Плашка даты растёт с размером шрифта — отступ под ней тоже (2.11.14)
+                        .padding(top = padding.calculateTopPadding() + (Space.xxl + Space.m) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)),
                     newCount = newCalls
                 )
             }
@@ -1518,7 +1564,7 @@ fun MainDialerScreen(
                                 if (landscapeRail) Modifier
                                 else Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.End))
                             )
-                            .width(SIDE_DIALPAD_WIDTH)
+                            .width(sideDialpadWidth())
                             .fillMaxHeight()
                             .padding(end = Space.s, bottom = Space.s)
                     ) {

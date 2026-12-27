@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import com.ogneliss.dialer.settings.SwitchSetting
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.theme.Space
@@ -115,7 +117,8 @@ fun SpamProtectionScreen(
                         )
                     else -> stringResource(R.string.spam_layer_other_app_none)
                 },
-                active = roleState.weAreScreener || roleState.otherScreenerPackage != null
+                // Определителя нет — это не поломка: состояние не показываем (2.11.14, было «Выключено»)
+                active = if (roleState.weAreScreener || roleState.otherScreenerPackage != null) true else null
             )
             com.ogneliss.dialer.ui.components.RowDivider(Modifier.padding(start = LAYER_DIVIDER_START))
 
@@ -168,9 +171,24 @@ private fun LayerCard(
     icon: ImageVector,
     title: String,
     text: String,
-    active: Boolean,
+    /** Работает ли слой; null — состояния нет, и оно не показывается. */
+    active: Boolean?,
     onClick: (() -> Unit)? = null
 ) {
+    val status: @Composable () -> Unit = {
+        if (active != null) Text(
+            stringResource(if (active) R.string.spam_layer_active else R.string.spam_layer_inactive),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    // Стрелка у строк, за которыми есть экран, — как в «Настройках» (2.11.14)
+    val chevron: @Composable () -> Unit = {
+        if (onClick != null) Icon(OgnelissIcons.KeyboardArrowRight, contentDescription = null)
+    }
+    // Крупный шрифт (2.11.14): состояние справа забирало треть строки, и «Определитель» рвался
+    // посреди слова — от 130 % состояние встаёт под пояснение
+    val stacked = com.ogneliss.dialer.ui.theme.isLargeFont()
     com.ogneliss.dialer.ui.components.OgnelissRowLayout(
         // Слой нажимается, если за ним есть экран; если нет — это сведение
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
@@ -184,13 +202,14 @@ private fun LayerCard(
         },
         // Порядковый номер показывает очерёдность срабатывания
         headline = { Text("$order. $title") },
-        supporting = { Text(text) },
+        supporting = {
+            if (stacked) Column { Text(text); status() } else Text(text)
+        },
         trailing = {
-            Text(
-                stringResource(if (active) R.string.spam_layer_active else R.string.spam_layer_inactive),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!stacked) status()
+                chevron()
+            }
         }
     )
 }

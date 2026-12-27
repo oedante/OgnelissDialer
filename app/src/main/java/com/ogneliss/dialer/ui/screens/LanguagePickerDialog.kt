@@ -1,16 +1,17 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.ogneliss.dialer.ui.components.GroupPosition
+import com.ogneliss.dialer.ui.components.GroupedRow
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +28,6 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.ChoiceSheet
 import com.ogneliss.dialer.ui.components.SheetChoiceRow
-import com.ogneliss.dialer.ui.components.SheetDivider
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.util.LocaleManager
 import java.text.Collator
@@ -134,19 +134,19 @@ fun LanguagePickerDialog(
             // «Как в системе» — всегда первым, в поиске не участвует
             if (query.isBlank()) {
                 item(key = "system") {
-                    Column {
+                    GroupedRow(GroupPosition.of(0, shown.size + 1)) {
                         SheetChoiceRow(
                             selected = current.isNullOrEmpty(),
                             label = systemLabel,
                             onClick = { choose(LocaleManager.SYSTEM) }
                         )
-                        SheetDivider()
                     }
                 }
             }
-            items(shown, key = { it.tag }) { entry ->
+            val before = if (query.isBlank()) 1 else 0
+            itemsIndexed(shown, key = { _, it -> it.tag }) { index, entry ->
                 val sameName = entry.native.equals(entry.localized, ignoreCase = true)
-                Column {
+                GroupedRow(GroupPosition.of(index + before, shown.size + before)) {
                     SheetChoiceRow(
                         selected = entry.tag == current,
                         label = entry.native,
@@ -158,7 +158,6 @@ fun LanguagePickerDialog(
                         ).joinToString(" · ").ifEmpty { null },
                         onClick = { choose(entry.tag) }
                     )
-                    SheetDivider()
                 }
             }
         }

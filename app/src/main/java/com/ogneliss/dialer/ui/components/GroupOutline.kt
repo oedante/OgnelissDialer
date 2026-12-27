@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -96,6 +98,41 @@ fun GroupedRow(
         )
     }
 }
+
+/**
+ * СПИСКИ ПЛАШКАМИ (2.11.14, форум: «современный вид — плашки в журнале и контактах»).
+ *
+ * Журнал, SMS и контакты выглядят как настройки: серо-голубая страница, раздел (день,
+ * буква) — одна карточка со скруглением. Цвета и значки прежние. Настройки «как раньше»
+ * нет намеренно (владелец: «правила интерфейса должны быть едиными для всего
+ * приложения»): сплошной белый список рядом с карточками настроек — второй вид.
+ *
+ * Обёртка ставится один раз вокруг LazyColumn: цвет карточки подменяется для всего
+ * списка сразу, а не в каждой строке, — при прокрутке новых схем цвета не создаётся.
+ * Сама строка берёт только форму — [listCard].
+ */
+@Composable
+fun ListCards(content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val card = OgnelissTheme.surfaces.card
+    val inCard = remember(scheme, card) { scheme.copy(surface = card, surfaceContainerLow = card) }
+    CompositionLocalProvider(LocalPageTone provides PageTone.TINTED) {
+        MaterialTheme(
+            colorScheme = inCard,
+            shapes = MaterialTheme.shapes,
+            typography = MaterialTheme.typography,
+            content = content
+        )
+    }
+}
+
+/** Место строки в плашке раздела: поля по бокам, скругление и рамка. Вне [ListCards] — без изменений. */
+@Composable
+fun Modifier.listCard(position: GroupPosition): Modifier =
+    if (LocalPageTone.current != PageTone.TINTED) this
+    else padding(horizontal = FlowUi.groupInset)
+        .clip(segmentShape(position))
+        .segmentBorder(position, OgnelissTheme.surfaces.cardBorder)
 
 /** Форма части карточки по месту строки в группе. */
 private fun segmentShape(position: GroupPosition) = when (position) {

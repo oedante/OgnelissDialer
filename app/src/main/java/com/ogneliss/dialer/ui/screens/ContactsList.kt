@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
+import com.ogneliss.dialer.ui.components.listCard
 import com.ogneliss.dialer.util.TextFold
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.ogneliss.dialer.ui.components.GroupPosition
@@ -13,7 +16,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.components.RowAvatar
 import com.ogneliss.dialer.ui.components.combinedClickableCompat
-import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.settings.SwipeAction
 import androidx.compose.material3.*
@@ -150,10 +152,13 @@ private fun FavouritePortraits(
     onOpen: (Contact) -> Unit,
     onLongPress: (Contact) -> Unit
 ) {
+    // Избранные — такой же блок, как буквы ниже (2.11.14, ListCards)
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = FlowUi.groupInset, vertical = Space.xs)
+            .listCard(GroupPosition.SINGLE)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(horizontal = Space.xs, vertical = Space.s)
     ) {
         // Крупный шрифт — ячейка шире: иначе фамилия обрезается до «Смирн…»
         val cell = PORTRAIT_CELL * LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -269,6 +274,9 @@ internal fun LazyListScope.letterSections(env: ContactListEnv) {
         // Выдача поиска — без подписи (Б9): порядок там по совпадению, не по алфавиту
         if (letter != SEARCH_SECTION) item(key = LETTER_HEADER_KEY + letter) {
             LetterHeader(letter.toString())
+        } else item(key = "search_top") {
+            // Плашка находок не прилипает к шапке
+            Spacer(Modifier.height(Space.m))
         }
         itemsIndexed(contacts, key = { _, it -> it.id }) { index, contact ->
             ContactRow(
