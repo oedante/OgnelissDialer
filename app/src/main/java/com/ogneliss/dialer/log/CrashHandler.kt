@@ -102,6 +102,10 @@ object CrashHandler {
                     throwable
                 )
 
+                // Прошивка не приняла уведомление службы вызова (2.12.3): следующий
+                // звонок — уже обычным уведомлением, разбор у CallNoticeGuard
+                runCatching { com.ogneliss.dialer.call.CallNoticeGuard.onCrash(appContext ?: context, throwable) }
+
                 // Этап сохраняется отдельно: при следующем запуске
                 // приложение сообщит, на чём оборвалось в прошлый раз
                 saveCrashStage(appContext ?: context, Stage.current)

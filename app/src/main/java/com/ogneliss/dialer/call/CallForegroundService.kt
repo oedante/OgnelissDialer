@@ -64,6 +64,17 @@ class CallForegroundService : Service() {
              */
             connectedAt: Long = 0L
         ): Boolean {
+            /*
+             * ПРОШИВКА ОТВЕРГАЕТ УВЕДОМЛЕНИЕ СЛУЖБЫ (2.12.3, CallNoticeGuard):
+             * там — обычное уведомление, а служба, если уже стоит (входящий
+             * до ответа), снимается вместе со своим.
+             */
+            val notice = CallNotice(callerName, number, incoming, alert, quiet, connectedAt)
+            if (CallNoticeGuard.plain(context, notice.kind)) {
+                stopService(context)
+                PlainCallNotice.show(context, notice)
+                return true
+            }
             val i = Intent(context, CallForegroundService::class.java)
                 .putExtra("name", callerName)
                 .putExtra(EXTRA_NUMBER, number)
@@ -85,6 +96,8 @@ class CallForegroundService : Service() {
                     context.startForegroundService(i)
                 } else context.startService(i)
                 requested = true
+                // Место обычного уведомления занимает уведомление службы (2.12.3)
+                PlainCallNotice.hide(context)
                 true
             }.getOrElse {
                 Logger.w(TAG, "Служба вызова не запустилась", it)
@@ -121,12 +134,19 @@ class CallForegroundService : Service() {
          * команды запуска, когда startForeground уже вызван.
          */
         fun stop(context: Context) {
+            PlainCallNotice.hide(context)
+            stopService(context)
+        }
+
+        private fun stopService(context: Context) {
             if (!requested) return
             val i = Intent(context, CallForegroundService::class.java).setAction(ACTION_STOP)
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(i)
                 } else context.startService(i)
+                // Вторая остановка подряд подняла бы уже снятую службу с уведомлением (2.12.3)
+                requested = false
             }.onFailure {
                 Logger.w(TAG, "Команда остановки не принята — останавливаю напрямую", it)
                 runCatching { context.stopService(Intent(context, CallForegroundService::class.java)) }
@@ -169,59 +189,45 @@ class CallForegroundService : Service() {
          * состоянию: пока звонит — входящее с кнопками (всплывающее или
          * тихое, 2.1.0), при разговоре — обычное.
          */
-        lastIntent = intent
-        val (id, notification) = build(intent, name, number, CallerCard.cached(number))
-        showForeground(id, notification)
+        val notice = CallNotice(
+            name = name,
+            number = number,
+            incoming = intent?.getBooleanExtra(EXTRA_INCOMING, false) == true,
+            alert = intent?.getBooleanExtra(EXTRA_ALERT, false) == true,
+            quiet = intent?.getBooleanExtra(EXTRA_QUIET, false) == true,
+            connectedAt = intent?.getLongExtra(EXTRA_CONNECTED_AT, 0L) ?: 0L
+        )
+        lastNotice = notice
+        val card = CallerCard.cached(number)
+        show(notice, card)
         /*
          * Фото и тип номера (2.1.0, CallerCard): уведомление уже на экране,
          * фото подставляется, когда загрузится, — тем же номером уведомления
          * и только если служба всё ещё ведёт этот же звонок.
          */
-        if (CallerCard.cached(number) == null) {
-            CallerCard.load(this, number) { card ->
-                val current = lastIntent
-                if (!alive || current?.getStringExtra(EXTRA_NUMBER) != number) return@load
-                val currentName = current?.getStringExtra("name") ?: name
-                val (id2, updated) = build(current, currentName, number, card)
-                showForeground(id2, updated)
+        if (card == null) {
+            CallerCard.load(this, number) { loaded ->
+                val current = lastNotice
+                if (alive && current != null && current.number == number) show(current, loaded)
             }
         }
         return START_NOT_STICKY
     }
 
     /** Последняя команда — по ней уведомление пересобирается, когда загрузится фото (2.1.0). */
-    @Volatile private var lastIntent: Intent? = null
+    @Volatile private var lastNotice: CallNotice? = null
     @Volatile private var alive = true
 
-    /** Уведомление по команде [intent] и номер, под которым его показать. */
-    private fun build(intent: Intent?, label: String, number: String?, card: CallerCard.Info?): Pair<Int, Notification> {
-        // Имя из книги — вместо номера или имени от сети (2.7.9, CallerCard.Info.name)
-        val name = card?.name ?: label
-        val incoming = intent?.getBooleanExtra(EXTRA_INCOMING, false) == true
-        val alert = intent?.getBooleanExtra(EXTRA_ALERT, false) == true
-        val quiet = intent?.getBooleanExtra(EXTRA_QUIET, false) == true
-
-        val notification = runCatching {
-            when {
-                incoming && quiet -> CallNotifications.quietIncoming(this, name, number, card)
-                incoming -> CallNotifications.incoming(this, name, number, alert, card = card)
-                else -> {
-                    val connectedAt = intent?.getLongExtra(EXTRA_CONNECTED_AT, 0L) ?: 0L
-                    CallNotifications.ongoing(
-                        this, name, number,
-                        connectedAt.takeIf { it > 0L } ?: System.currentTimeMillis(),
-                        card
-                    )
-                }
-            }
-        }.getOrElse {
-            Logger.w(TAG, "Уведомление вызова не собрано — ставлю простое", it)
-            fallbackNotification(name)
-        }
-        // Всплывающее входящее — под своим номером: система видит новое
-        // уведомление и запускает полноэкранный показ (CallNotifications.ID_INCOMING)
-        val id = if (incoming && alert && !quiet) CallNotifications.ID_INCOMING else CallNotifications.ID_ONGOING
-        return id to notification
+    /**
+     * Всплывающее входящее — под своим номером: система видит новое
+     * уведомление и запускает полноэкранный показ (CallNotifications.ID_INCOMING).
+     */
+    private fun show(notice: CallNotice, card: CallerCard.Info?) {
+        CallNoticeGuard.posting(notice.kind)
+        showForeground(
+            if (notice.popsUp) CallNotifications.ID_INCOMING else CallNotifications.ID_ONGOING,
+            CallNotifications.forCall(this, notice, card)
+        )
     }
 
     /*
@@ -252,27 +258,18 @@ class CallForegroundService : Service() {
      */
     private fun stopNow(startId: Int) {
         // Фото, загрузившееся после остановки, уведомление не возвращает
-        lastIntent = null
+        lastNotice = null
         if (!inForeground) {
-            showForeground(CallNotifications.ID_ONGOING, fallbackNotification(getString(com.ogneliss.dialer.R.string.incall_ongoing)))
+            showForeground(
+                CallNotifications.ID_ONGOING,
+                CallNotifications.simple(this, getString(com.ogneliss.dialer.R.string.incall_ongoing))
+            )
         }
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         inForeground = false
         // Пришла новая команда запуска (следующий вызов) — служба остаётся
         stopSelf(startId)
     }
-
-    /** Простое уведомление вызова — когда собрать обычное не вышло. */
-    private fun fallbackNotification(name: String): Notification =
-        androidx.core.app.NotificationCompat.Builder(this, CallNotifications.CHANNEL_ONGOING)
-            .setSmallIcon(com.ogneliss.dialer.R.drawable.ic_call)
-            // 2.9.10: в шапке — «Ogneliss • Звонок» (автор: «в уведомлении писать на локальном языке звонок или SMS»)
-            .setSubText(getString(com.ogneliss.dialer.R.string.notif_source_call))
-            .setContentTitle(name)
-            .setCategory(androidx.core.app.NotificationCompat.CATEGORY_CALL)
-            .setOngoing(true)
-            .setSilent(true)
-            .build()
 
     override fun onDestroy() {
         alive = false
