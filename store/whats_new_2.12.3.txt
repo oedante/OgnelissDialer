@@ -2,134 +2,161 @@
 • Закреплённые и журнал больше не расходятся: звонки с любого номера контакта — в его закреплённой строке, и после правки контакта тоже.
 • «Мой контакт» с несколькими номерами — одна карточка; при изменении видны все номера.
 • Виджет «Закреплённые» показывает имя и фото контакта и звонит ему.
+• Исправлено: на некоторых телефонах приложение закрывалось при исходящем звонке.
 </ru-RU>
 <ar>
 • لم يعد المثبَّتون منفصلين عن السجل: المكالمات من أي رقم لجهة الاتصال تظهر في صفها المثبَّت، حتى بعد تعديلها.
 • «جهة اتصالي» بعدة أرقام أصبحت بطاقة واحدة، وعند التعديل تظهر كل الأرقام.
 • أداة المثبَّتين تعرض اسم جهة الاتصال وصورتها وتتصل بها.
+• تم الإصلاح: كان التطبيق يُغلق عند إجراء مكالمة صادرة على بعض الهواتف.
 </ar>
 <cs-CZ>
 • Připnuté kontakty a historie se už nerozcházejí: hovory z kteréhokoli čísla kontaktu jsou v jeho připnutém řádku, i po úpravě kontaktu.
 • Můj kontakt s více čísly je jedna karta; při úpravě vidíte všechna čísla.
 • Widget Připnuté ukazuje jméno a fotku kontaktu a volá mu.
+• Opraveno: na některých telefonech se aplikace při odchozím hovoru zavírala.
 </cs-CZ>
 <da-DK>
 • Fastgjorte og opkaldslisten skilles ikke længere ad: opkald fra ethvert af kontaktens numre vises i den fastgjorte række, også efter redigering.
 • Min kontakt med flere numre er ét kort; ved redigering ses alle numre.
 • Widgetten med fastgjorte viser kontaktens navn og foto og ringer op.
+• Rettet: på nogle telefoner lukkede appen ved udgående opkald.
 </da-DK>
 <de-DE>
 • Angeheftete und Anrufliste laufen nicht mehr auseinander: Anrufe von jeder Nummer eines Kontakts stehen in seiner angehefteten Zeile – auch nach dem Bearbeiten.
 • „Mein Kontakt“ mit mehreren Nummern ist eine Karte; beim Bearbeiten sind alle Nummern zu sehen.
 • Das Widget „Angeheftet“ zeigt Name und Foto des Kontakts und ruft ihn an.
+• Behoben: Auf manchen Telefonen schloss sich die App bei ausgehenden Anrufen.
 </de-DE>
 <en-US>
 • Pinned contacts and the call log no longer split: calls from any of a contact’s numbers appear in its pinned row, even after you edit the contact.
 • My contact with several numbers is one card; editing shows all the numbers.
 • The Pinned widget shows the contact’s name and photo and calls them.
+• Fixed: on some phones the app closed when making a call.
 </en-US>
 <es-ES>
 • Los fijados y el registro ya no se separan: las llamadas desde cualquier número del contacto aparecen en su fila fijada, también después de editarlo.
 • «Mi contacto» con varios números es una sola ficha; al editarla se ven todos los números.
 • El widget de fijados muestra el nombre y la foto del contacto y le llama.
+• Corregido: en algunos teléfonos la app se cerraba al hacer una llamada.
 </es-ES>
 <fi-FI>
 • Kiinnitetyt ja puheluloki eivät enää erkane: puhelut mistä tahansa yhteystiedon numerosta näkyvät sen kiinnitetyllä rivillä, myös muokkauksen jälkeen.
 • Oma yhteystieto, jossa on useita numeroita, on yksi kortti; muokattaessa näkyvät kaikki numerot.
 • Kiinnitettyjen widget näyttää yhteystiedon nimen ja kuvan ja soittaa.
+• Korjattu: joissakin puhelimissa sovellus sulkeutui soitettaessa.
 </fi-FI>
 <fr-FR>
 • Les épinglés et le journal ne se séparent plus : les appels depuis n’importe quel numéro d’un contact figurent sur sa ligne épinglée, même après modification.
 • « Ma fiche » avec plusieurs numéros est une seule fiche ; en modification, tous les numéros sont visibles.
 • Le widget « Épinglés » affiche le nom et la photo du contact et l’appelle.
+• Corrigé : sur certains téléphones, l’appli se fermait lors d’un appel sortant.
 </fr-FR>
 <hi-IN>
 • पिन किए गए संपर्क और कॉल लॉग अब अलग नहीं होते: संपर्क के किसी भी नंबर की कॉल उसकी पिन की गई पंक्ति में दिखती है, संपर्क बदलने के बाद भी।
 • कई नंबरों वाला “मेरा संपर्क” अब एक ही कार्ड है; बदलते समय सभी नंबर दिखते हैं।
 • पिन किए गए संपर्कों का विजेट नाम और फ़ोटो दिखाता है और कॉल करता है।
+• ठीक किया गया: कुछ फ़ोनों पर कॉल करते समय ऐप बंद हो जाता था।
 </hi-IN>
 <hu-HU>
 • A kitűzöttek és a hívásnapló már nem válnak szét: a névjegy bármelyik számáról érkező hívás a kitűzött sorában látszik, szerkesztés után is.
 • A saját névjegy több számmal is egy kártya; szerkesztéskor minden szám látszik.
 • A kitűzöttek widgetje mutatja a névjegy nevét és fotóját, és hívja őt.
+• Javítva: egyes telefonokon az alkalmazás kimenő híváskor bezárult.
 </hu-HU>
 <id>
 • Kontak yang disematkan dan log panggilan tidak lagi terpisah: panggilan dari nomor mana pun milik kontak muncul di baris sematannya, juga setelah kontak diedit.
 • Kontak saya dengan beberapa nomor menjadi satu kartu; saat diedit semua nomor terlihat.
 • Widget sematan menampilkan nama dan foto kontak serta meneleponnya.
+• Diperbaiki: di beberapa ponsel aplikasi tertutup saat melakukan panggilan.
 </id>
 <it-IT>
 • I contatti fissati e il registro non si separano più: le chiamate da qualsiasi numero del contatto sono nella sua riga fissata, anche dopo una modifica.
 • Il mio contatto con più numeri è un’unica scheda; in modifica si vedono tutti i numeri.
 • Il widget dei fissati mostra nome e foto del contatto e lo chiama.
+• Corretto: su alcuni telefoni l’app si chiudeva durante una chiamata in uscita.
 </it-IT>
 <iw-IL>
 • אנשי קשר מוצמדים ויומן השיחות כבר לא נפרדים: שיחות מכל מספר של איש הקשר מופיעות בשורה המוצמדת שלו, גם אחרי עריכה.
 • ״איש הקשר שלי״ עם כמה מספרים הוא כרטיס אחד; בעריכה רואים את כל המספרים.
 • הווידג׳ט של המוצמדים מציג את השם והתמונה של איש הקשר ומתקשר אליו.
+• תוקן: בחלק מהטלפונים האפליקציה נסגרה בשיחה יוצאת.
 </iw-IL>
 <ja-JP>
 • 固定した連絡先と通話履歴が分かれなくなりました。連絡先のどの番号からの通話も、編集後も固定した行に表示されます。
 • 複数の番号がある自分の連絡先は1枚のカードになり、編集時にすべての番号が表示されます。
 • 固定した連絡先のウィジェットに名前と写真が表示され、発信できます。
+• 一部の機種で発信時にアプリが終了する問題を修正しました。
 </ja-JP>
 <ko-KR>
 • 고정한 연락처와 통화 기록이 더 이상 나뉘지 않습니다. 연락처의 어떤 번호로 통화해도, 연락처를 수정한 뒤에도 고정된 줄에 표시됩니다.
 • 번호가 여러 개인 내 연락처는 카드 하나이며, 수정할 때 모든 번호가 보입니다.
 • 고정 위젯에 연락처의 이름과 사진이 표시되고 바로 전화를 걸 수 있습니다.
+• 일부 휴대전화에서 전화를 걸 때 앱이 종료되던 문제를 수정했습니다.
 </ko-KR>
 <nl-NL>
 • Vastgezette contacten en de oproeplijst lopen niet meer uiteen: oproepen van elk nummer van een contact staan in de vastgezette rij, ook na het bewerken.
 • Mijn contact met meerdere nummers is één kaart; bij bewerken zie je alle nummers.
 • De widget met vastgezette contacten toont naam en foto en belt het contact.
+• Opgelost: op sommige telefoons sloot de app bij een uitgaand gesprek.
 </nl-NL>
 <no-NO>
 • Festede og anropsloggen skilles ikke lenger: anrop fra alle kontaktens numre vises i den festede raden, også etter redigering.
 • Min kontakt med flere numre er ett kort; ved redigering vises alle numrene.
 • Widgeten med festede viser kontaktens navn og bilde og ringer opp.
+• Rettet: på noen telefoner lukket appen seg ved utgående anrop.
 </no-NO>
 <pl-PL>
 • Przypięte kontakty i rejestr już się nie rozdzielają: połączenia z dowolnego numeru kontaktu są w jego przypiętym wierszu, także po edycji.
 • Mój kontakt z kilkoma numerami to jedna karta; przy edycji widać wszystkie numery.
 • Widżet przypiętych pokazuje imię i zdjęcie kontaktu i do niego dzwoni.
+• Naprawiono: na niektórych telefonach aplikacja zamykała się przy połączeniu wychodzącym.
 </pl-PL>
 <pt-BR>
 • Os fixados e o registro não se separam mais: chamadas de qualquer número do contato ficam na linha fixada dele, mesmo depois de editar o contato.
 • Meu contato com vários números é um só cartão; ao editar, todos os números aparecem.
 • O widget de fixados mostra o nome e a foto do contato e liga para ele.
+• Corrigido: em alguns telefones, o app fechava ao fazer uma chamada.
 </pt-BR>
 <ro>
 • Contactele fixate și jurnalul nu se mai separă: apelurile de la orice număr al contactului apar în rândul lui fixat, și după editare.
 • Contactul meu cu mai multe numere este o singură fișă; la editare se văd toate numerele.
 • Widgetul cu contacte fixate arată numele și fotografia contactului și îl apelează.
+• Remediat: pe unele telefoane aplicația se închidea la efectuarea unui apel.
 </ro>
 <sk>
 • Pripnuté kontakty a história sa už nerozchádzajú: hovory z ktoréhokoľvek čísla kontaktu sú v jeho pripnutom riadku, aj po úprave kontaktu.
 • Môj kontakt s viacerými číslami je jedna karta; pri úprave vidíte všetky čísla.
 • Widget Pripnuté ukazuje meno a fotku kontaktu a volá mu.
+• Opravené: na niektorých telefónoch sa aplikácia pri odchádzajúcom hovore zatvárala.
 </sk>
 <sv-SE>
 • Fästa kontakter och samtalsloggen går inte längre isär: samtal från alla kontaktens nummer visas på den fästa raden, även efter redigering.
 • Min kontakt med flera nummer är ett kort; vid redigering syns alla nummer.
 • Widgeten med fästa visar kontaktens namn och foto och ringer upp.
+• Åtgärdat: på vissa telefoner stängdes appen vid utgående samtal.
 </sv-SE>
 <th>
 • รายชื่อที่ปักหมุดกับบันทึกการโทรไม่แยกกันอีกต่อไป: สายจากทุกหมายเลขของรายชื่อจะอยู่ในแถวที่ปักหมุด แม้หลังแก้ไขรายชื่อ
 • รายชื่อของฉันที่มีหลายหมายเลขรวมเป็นการ์ดเดียว และเห็นทุกหมายเลขเมื่อแก้ไข
 • วิดเจ็ตรายชื่อที่ปักหมุดแสดงชื่อและรูปของรายชื่อ และโทรออกได้
+• แก้ไขแล้ว: ในโทรศัพท์บางรุ่น แอปปิดตัวลงเมื่อโทรออก
 </th>
 <tr-TR>
 • Sabitlenenler ile arama kaydı artık ayrılmıyor: kişinin herhangi bir numarasından gelen aramalar, kişi düzenlendikten sonra da sabitlenmiş satırında görünür.
 • Birden çok numarası olan “Kişim” tek karttır; düzenlerken tüm numaralar görünür.
 • Sabitlenenler widget’ı kişinin adını ve fotoğrafını gösterir ve onu arar.
+• Düzeltildi: bazı telefonlarda arama yapılırken uygulama kapanıyordu.
 </tr-TR>
 <vi>
 • Liên hệ đã ghim và nhật ký không còn bị tách: cuộc gọi từ mọi số của liên hệ nằm ở hàng đã ghim, kể cả sau khi sửa liên hệ.
 • Liên hệ của tôi có nhiều số là một thẻ; khi sửa sẽ thấy tất cả các số.
 • Tiện ích đã ghim hiển thị tên và ảnh của liên hệ và gọi cho họ.
+• Đã sửa: trên một số điện thoại, ứng dụng bị đóng khi gọi đi.
 </vi>
 <zh-CN>
 • 置顶联系人与通话记录不再分开：联系人任一号码的通话都显示在其置顶行中，编辑联系人后也是如此。
 • 有多个号码的“我的联系人”合为一张卡片，编辑时可看到所有号码。
 • 置顶小部件会显示联系人的姓名和照片，并可直接拨打。
+• 修复：部分手机拨打电话时应用会关闭。
 </zh-CN>

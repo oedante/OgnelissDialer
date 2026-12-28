@@ -83,6 +83,11 @@ class CallLogRepository @Inject constructor(
          * показывает «Звонков пока нет» и выглядит полностью
          * неработающим — при живом журнале.
          *
+         * 2.12.3: дело не только в прошивке. Пока приложение не звонилка
+         * по умолчанию, строгую проверку включает сам Android (CallLogProvider,
+         * setStrictGrammar) — на любом телефоне. Это обычное состояние,
+         * поэтому в журнал — одна строка без стека.
+         *
          * ── Как устроен запасной путь ──────────────────────────────────────
          * Читаем без LIMIT и обрезаем сами. Это дороже: провайдер отдаёт
          * весь журнал, а не страницу. Но курсор ленивый — строки
@@ -114,11 +119,7 @@ class CallLogRepository @Inject constructor(
             .onFailure { error ->
                 out.clear()
 
-                Logger.w(
-                    TAG,
-                    "Прошивка не приняла LIMIT, читаю без него (offset=$offset)",
-                    error
-                )
+                Logger.w(TAG, "LIMIT не принят, читаю без него (offset=$offset): ${error.message}")
 
                 runCatching { readWith("${CallLog.Calls.DATE} DESC") }
                     .onFailure {
@@ -246,27 +247,38 @@ class CallLogRepository @Inject constructor(
             if (!PermissionGuard.canReadCallLog(context)) return@withContext emptyList()
             val out = mutableListOf<CallLogEntry>()
 
-            // Запасной путь тот же, что при чтении журнала: часть прошивок
-            // отвергает LIMIT в строке сортировки, и без отката история
-            // абонента не открывалась бы вовсе
-            val readWith: (String) -> Unit = { sortOrder ->
-                context.contentResolver.query(
-                    CallLog.Calls.CONTENT_URI,
-                    projection(),
-                    "PHONE_NUMBERS_EQUAL(${CallLog.Calls.NUMBER}, ?)",
-                    arrayOf(number),
-                    sortOrder
-                )?.use { c ->
+            val readWith: (android.net.Uri, String?, Array<String>?, String) -> Unit = { uri, where, args, sortOrder ->
+                context.contentResolver.query(uri, projection(), where, args, sortOrder)?.use { c ->
                     while (out.size < limit && c.moveToNext()) out += readEntry(c)
                 }
             }
 
-            runCatching { readWith("${CallLog.Calls.DATE} DESC LIMIT $limit") }
+            /*
+             * ЗАПАСНОЙ ПУТЬ — АДРЕС С НОМЕРОМ, БЕЗ УСЛОВИЯ (2.12.3).
+             *
+             * Было: и запасной запрос шёл с PHONE_NUMBERS_EQUAL в условии. Но
+             * пока приложение не звонилка по умолчанию, Android отвергает
+             * в условии любые функции («Invalid token PHONE_NUMBERS_EQUAL»):
+             * история в карточке и в беседе была пустой при живом журнале.
+             * Стало: CONTENT_FILTER_URI — тот же поиск по номеру, но условие
+             * подставляет сам провайдер, и проверку оно не проходит.
+             */
+            runCatching {
+                readWith(
+                    CallLog.Calls.CONTENT_URI, "PHONE_NUMBERS_EQUAL(${CallLog.Calls.NUMBER}, ?)",
+                    arrayOf(number), "${CallLog.Calls.DATE} DESC LIMIT $limit"
+                )
+            }
                 .onFailure { error ->
                     out.clear()
-                    Logger.w(TAG, "Прошивка не приняла LIMIT в истории по номеру", error)
+                    Logger.w(TAG, "История по номеру — запасным запросом: ${error.message}")
 
-                    runCatching { readWith("${CallLog.Calls.DATE} DESC") }
+                    runCatching {
+                        readWith(
+                            android.net.Uri.withAppendedPath(CallLog.Calls.CONTENT_FILTER_URI, android.net.Uri.encode(number)),
+                            null, null, "${CallLog.Calls.DATE} DESC"
+                        )
+                    }
                         .onFailure {
                             Logger.w(TAG, "Не удалось прочитать историю по номеру", it)
                         }

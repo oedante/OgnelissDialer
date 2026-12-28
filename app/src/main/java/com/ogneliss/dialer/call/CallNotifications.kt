@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.ogneliss.dialer.R
+import com.ogneliss.dialer.log.Logger
 
 /**
  * УВЕДОМЛЕНИЯ О ВЫЗОВАХ.
@@ -135,6 +136,41 @@ object CallNotifications {
     }
 
     /**
+     * Уведомление по описанию вызова: пока звонит — входящее, дальше — разговор.
+     * Не собралось — простое. [plain] — без передней службы (2.12.3, CallNoticeGuard).
+     */
+    internal fun forCall(context: Context, notice: CallNotice, card: CallerCard.Info?, plain: Boolean = false): Notification {
+        // Имя из книги — вместо номера или имени от сети (2.7.9, CallerCard.Info.name)
+        val name = card?.name ?: notice.name
+        return runCatching {
+            when {
+                notice.incoming && notice.quiet -> quietIncoming(context, name, notice.number, card, plain)
+                notice.incoming -> incoming(context, name, notice.number, notice.alert, card = card, plain = plain)
+                else -> ongoing(
+                    context, name, notice.number,
+                    notice.connectedAt.takeIf { it > 0L } ?: System.currentTimeMillis(),
+                    card, plain
+                )
+            }
+        }.getOrElse {
+            Logger.w("CallNotice", "Уведомление вызова не собрано — ставлю простое", it)
+            simple(context, name)
+        }
+    }
+
+    /** Простое уведомление вызова — когда обычное не собралось или его не приняли. */
+    fun simple(context: Context, name: String): Notification =
+        NotificationCompat.Builder(context, CHANNEL_ONGOING)
+            .setSmallIcon(R.drawable.ic_call)
+            // 2.9.10: в шапке — «Ogneliss • Звонок» (автор: «в уведомлении писать на локальном языке звонок или SMS»)
+            .setSubText(context.getString(R.string.notif_source_call))
+            .setContentTitle(name)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setOngoing(true)
+            .setSilent(true)
+            .build()
+
+    /**
      * ВХОДЯЩИЙ — ВСЕГДА С «ОТВЕТИТЬ» И «ОТКЛОНИТЬ» (2.1.0).
      *
      * Было: пока звонит, а экран вызова открыт, служба показывала «Текущий
@@ -148,6 +184,7 @@ object CallNotifications {
      *        и всплытия), без полноэкранного показа, но с теми же кнопками.
      * @param number номер звонящего: по нему «Не беспокоить» узнаёт
      *        контакт и избранных (исключения режима) — [caller].
+     * @param plain без передней службы: CallStyle там не разрешён (2.12.3).
      */
     fun incoming(
         context: Context,
@@ -156,7 +193,8 @@ object CallNotifications {
         alert: Boolean,
         text: String = context.getString(R.string.incall_incoming),
         /** Фото и тип номера из книги (2.1.0, CallerCard); null — ещё не загружены или нет. */
-        card: CallerCard.Info? = null
+        card: CallerCard.Info? = null,
+        plain: Boolean = false
     ): Notification {
         val open = pending(context, InCallActivity::class.java, 0)
         /*
@@ -197,7 +235,7 @@ object CallNotifications {
             builder.setSilent(true)
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (callStyle(plain)) {
             builder.setStyle(
                 NotificationCompat.CallStyle.forIncomingCall(
                     person,
@@ -221,8 +259,19 @@ object CallNotifications {
      * защищают. Кнопки «Ответить» и «Отклонить» остаются: кто не спит
      * и смотрит в телефон, ответит из шторки.
      */
-    fun quietIncoming(context: Context, callerName: String, number: String?, card: CallerCard.Info? = null): Notification =
-        incoming(context, callerName, number, alert = false, text = context.getString(R.string.quiet_call_notification), card = card)
+    fun quietIncoming(
+        context: Context,
+        callerName: String,
+        number: String?,
+        card: CallerCard.Info? = null,
+        plain: Boolean = false
+    ): Notification = incoming(
+        context, callerName, number, alert = false,
+        text = context.getString(R.string.quiet_call_notification), card = card, plain = plain
+    )
+
+    /** CallStyle — с Android 12 и только у передней службы: обычному уведомлению система его не разрешает. */
+    private fun callStyle(plain: Boolean) = !plain && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     /*
      * ЗВОНЯЩИЙ В УВЕДОМЛЕНИИ — С НОМЕРОМ (2.1.0).
@@ -249,7 +298,8 @@ object CallNotifications {
         callerName: String,
         number: String?,
         startedAt: Long,
-        card: CallerCard.Info? = null
+        card: CallerCard.Info? = null,
+        plain: Boolean = false
     ): Notification {
         val person = caller(callerName, number, card)
         val builder = NotificationCompat.Builder(context, CHANNEL_ONGOING)
@@ -283,7 +333,7 @@ object CallNotifications {
          * как у входящего: система рисует «Завершить» красной кнопкой
          * и не урезает уведомление.
          */
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (callStyle(plain)) {
             builder.setStyle(
                 NotificationCompat.CallStyle.forOngoingCall(
                     person,

@@ -193,6 +193,8 @@ class OgnelissApp : Application(), Configuration.Provider, ImageLoaderFactory {
         // звонить оно сможет и без них
         runCatching { CallNotifications.ensureChannels(this) }
             .onFailure { Logger.e("App", "Не удалось создать каналы уведомлений", it) }
+        // 2.12.3: обычное уведомление вызова не уходит вместе с процессом (CallNoticeGuard)
+        runCatching { com.ogneliss.dialer.call.PlainCallNotice.clearStale(this) }
 
         // 2.1.0: роль SMS у нас — канал «Сообщения» с первого запуска, а не с первого SMS
         runCatching {
