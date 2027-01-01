@@ -14,6 +14,7 @@ import android.telecom.GatewayInfo
 import android.telecom.PhoneAccountHandle
 import android.telecom.StatusHints
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.isDialog
@@ -254,7 +255,14 @@ class InCallScreenGalleryTest {
         shot("narrow_active", active(), audio = earpiece)
         withControls(AnswerMode.SLIDE, hangup = true) {
             shot("narrow_slide_incoming", ringing())
-            shot("narrow_slide_active", active(), audio = earpiece)
+            // Таймер обрезался целиком (2.12.4): он должен быть на виду и с одной линией, и с двумя
+            val timer = { rule.onNodeWithText("00:0", substring = true, useUnmergedTree = true).assertIsDisplayed(); Unit }
+            shot("narrow_slide_active", active(), audio = earpiece, action = timer)
+            shot("narrow_slide_two_lines", active(), held(), audio = earpiece) {
+                timer()
+                // Кто ждёт на удержании — тоже на виду
+                rule.onNodeWithText("+7 900 222-00-02", useUnmergedTree = true).assertIsDisplayed()
+            }
         }
     }
 

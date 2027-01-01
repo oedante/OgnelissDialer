@@ -151,22 +151,32 @@ internal fun ColumnScope.PortraitCaller(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }
         ) {
-        CallerIdentity(
-            display = callerDisplay,
-            number = number,
-            carrierLine = carrierLine,
-            simSlot = simSlot,
-            simName = simName,
-            numberLine = numberLine,
-            danger = isDangerTagged,
-            titleSize = FlowUi.callNameSize,
-            operatorLine = operatorLine,
-            titleModifier = trackName
-        )
-        Spacer(Modifier.height(Space.m))
-        if (redialSession != null) RedialStatus(redialSession) else {
-            CallStatusLine(state, call)
-            redialAttempt?.let { RedialAttemptLine(it) }
+        /*
+         * ТЕСНО — СНАЧАЛА СОСТОЯНИЕ ВЫЗОВА (2.12.4, ревью 18). Экран 320 dp, шрифт 200 %, отбой
+         * сдвигом: имя и «оператор · область» занимали всё место, и таймер обрезался целиком.
+         * Теперь он над именем: обрежется последнее — оператор. Входящий — как был, имя первым.
+         */
+        val statusFirst = isTightCallScreen() && state != Call.STATE_RINGING && redialSession == null
+        repeat(2) { place ->
+            if ((place == 0) == statusFirst) {
+                if (redialSession != null) RedialStatus(redialSession) else {
+                    CallStatusLine(state, call)
+                    redialAttempt?.let { RedialAttemptLine(it) }
+                }
+            } else CallerIdentity(
+                display = callerDisplay,
+                number = number,
+                // Две линии и тесно: кто ждёт на удержании — важнее, чем откуда номер
+                carrierLine = carrierLine.takeUnless { statusFirst && secondary != null },
+                simSlot = simSlot,
+                simName = simName,
+                numberLine = numberLine,
+                danger = isDangerTagged,
+                titleSize = FlowUi.callNameSize,
+                operatorLine = operatorLine,
+                titleModifier = trackName
+            )
+            if (place == 0) Spacer(Modifier.height(if (statusFirst) Space.xs else Space.m))
         }
         /*
          * ВТОРАЯ ЛИНИЯ НА УДЕРЖАНИИ — ПЛАШКОЙ (2.3.0, как в системном
@@ -536,7 +546,9 @@ internal fun ColumnScope.CallMiddleBlock(
 internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
     val it = secondary
     val held = remember(revision, CallManager.idOf(it)) { CallDetailsCompat.state(it) == Call.STATE_HOLDING }
-    Spacer(Modifier.height(Space.s))
+    // Тесно (2.12.4) — одно имя или номер, без «На удержании:»: о нём говорит знак паузы
+    val tight = isTightCallScreen()
+    Spacer(Modifier.height(if (tight) Space.xxs else Space.s))
     androidx.compose.material3.AssistChip(
         onClick = { CallManager.swapCalls() },
         // Пока второй номер набирается — не нажимается (2.4.3, CallLines.swap)
@@ -544,23 +556,20 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
         leadingIcon = {
             Icon(
                 if (held) OgnelissIcons.Pause else OgnelissIcons.Call,
-                contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline)
+                contentDescription = if (tight && held) stringResource(R.string.incall_on_hold) else null,
+                modifier = Modifier.size(FlowUi.iconSizeInline)
             )
         },
         label = {
-            Text(
-                listOfNotNull(stringResource(
-                    if (held) R.string.incall_secondary else R.string.incall_second_line,
-                    // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
-                    if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
-                    else CallDetailsCompat.contactDisplayName(it.details)
-                        ?: PhoneFormatter.format(
-                            CallDetailsCompat.number(it.details).orEmpty()
-                        )
-                ), rememberLineSim(CallManager.idOf(it))).joinToString(" · "),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
+            val who = if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
+            else CallDetailsCompat.contactDisplayName(it.details)
+                ?: PhoneFormatter.format(CallDetailsCompat.number(it.details).orEmpty())
+            val line = if (tight) who else listOfNotNull(
+                stringResource(if (held) R.string.incall_secondary else R.string.incall_second_line, who),
+                rememberLineSim(CallManager.idOf(it))
+            ).joinToString(" · ")
+            Text(line, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     )
 

@@ -67,12 +67,14 @@ internal fun SlideToHangup(
         description = if (target == null) hint else "$hint, $target",
         mirrored = rtl, swapped = false, onFire = { onHangup() }, modifier = modifier
     ) { armed ->
-        if (target != null) Text(
+        // Тесно — слова только под пальцем, «отпустите…»: место нужнее таймеру (2.12.4). Чей это
+        // вызов, там видно вверху: имя и таймер; второй абонент — отдельно, со знаком паузы
+        if (target != null && !isTightCallScreen()) com.ogneliss.dialer.ui.components.FitText(
+            // Ужимается, а не обрывается: у номера различают последние цифры
             target, style = MaterialTheme.typography.titleMedium.copy(shadow = callTextShadow()),
-            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clearAndSetSemantics {}
+            textAlign = TextAlign.Center, minScale = 0.6f, modifier = Modifier.clearAndSetSemantics {}
         )
-        SlideHint(
+        if (armed != 0 || !isTightCallScreen()) SlideHint(
             when {
                 armed != 0 && dialing -> R.string.incall_release_cancel
                 armed != 0 -> R.string.incall_release_hangup
@@ -133,6 +135,18 @@ internal fun HangupControl(callId: Long, target: HangupTarget, state: Int) {
         onClick = hangup
     )
 }
+
+/**
+ * Телефон стоя, шрифт очень крупный: подписям над панелью остаётся меньше двух строк имени.
+ * Лёжа — нет: подписи там в своей колонке, кнопкам они не мешают.
+ */
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun isTightCallScreen(): Boolean = !LocalWindowLayout.current.isShort &&
+    LocalWindowLayout.current.heightDp / androidx.compose.ui.platform.LocalDensity.current.fontScale < TIGHT_CALL_DP
+
+/** 640 dp при шрифте 160 %. */
+private const val TIGHT_CALL_DP = 400
 
 /** Дольше двойного касания, короче, чем успевает решить человек. */
 private const val DOUBLE_TAP_MS = 500L
