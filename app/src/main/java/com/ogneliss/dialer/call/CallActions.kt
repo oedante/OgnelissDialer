@@ -57,7 +57,7 @@ class CallActions(
      *   (TelecomServiceImpl.placeCall: «default dialer is always allowed
      *   to attempt to place a call… in case it turns out to be an emergency
      *   call»). Не вышло (мы не диалер по умолчанию) — системный набор
-     *   с этим номером ([dialEmergencyInSystemDialer]);
+     *   с этим номером ([SystemEmergencyDialer]);
      * • обычный номер — системное окно разрешения, после «Разрешить» —
      *   тот же вызов (PermissionPrompt).
      *
@@ -69,7 +69,12 @@ class CallActions(
     fun placeCall(number: String, slotIndex: Int = -1) {
         val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) ==
             PackageManager.PERMISSION_GRANTED
-        val emergency = !allowed && com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(context, number)
+        /*
+         * 2.12.4: экстренность — по номеру, а не по разрешению. Было «нет разрешения И номер
+         * экстренный»: с выданным разрешением отказ Telecom запасного пути не включал, и 112
+         * не уходил никуда.
+         */
+        val emergency = com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(context, number)
         if (!allowed && !emergency) {
             com.ogneliss.dialer.util.PermissionPrompt.ask(arrayOf(Manifest.permission.CALL_PHONE)) { granted ->
                 if (granted) placeCall(number, slotIndex)
@@ -81,12 +86,13 @@ class CallActions(
         /*
          * КАРТА БЕЗ ВОПРОСА (2.9.11, «Карта по номеру»): карту не выбрали явно —
          * спрашиваем SimRouter. Экстренному номеру карту выбирает система: она знает,
-         * какая сеть сейчас доступна.
+         * какая сеть сейчас доступна. С 2.12.4 — и когда слот пришёл снаружи: это может
+         * быть не касание, а запомненная для номера или общая карта (DialingPart.call).
          */
         val slot = when {
+            emergency -> -1
             slotIndex >= 0 -> slotIndex
             else -> autoSlot(number)
-                ?.takeUnless { emergency || com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(context, number) }
                 ?.also { Logger.i("Call", "Карта без вопроса: SIM ${it + 1} (Карта по номеру / для звонков)") }
                 ?: -1
         }
@@ -99,25 +105,8 @@ class CallActions(
         val placed = tm != null && runCatching { tm.placeCall(uri, extras); true }
             .onFailure { Logger.w("Call", "Вызов не передан системе", it) }
             .getOrDefault(false)
-        if (!placed && emergency) dialEmergencyInSystemDialer(number)
-    }
-
-    /**
-     * Экстренный номер, а позвонить сами не можем: системный набор с этим
-     * номером — у системного диалера экстренный вызов есть всегда (2.1.0).
-     * До Android 10 имени системного диалера не узнать — набор по умолчанию.
-     */
-    private fun dialEmergencyInSystemDialer(number: String) {
-        val intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            context.getSystemService(TelecomManager::class.java)?.systemDialerPackage
-                ?.takeIf { it != context.packageName }
-                ?.let { intent.setPackage(it) }
-        }
-        Logger.w("Call", "Экстренный вызов — через системный набор")
-        runCatching { context.startActivity(intent) }
-            .onFailure { Logger.w("Call", "Системный набор не открылся", it) }
+        // Передан — не повторяем: второй запрос сбил бы первый
+        if (!placed && emergency) SystemEmergencyDialer.open(context, number)
     }
 
     /*

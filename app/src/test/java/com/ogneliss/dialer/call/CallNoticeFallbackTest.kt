@@ -108,6 +108,28 @@ class CallNoticeFallbackTest {
         assertNull(shade.getNotification(PlainCallNotice.ID_CALL).fullScreenIntent)
     }
 
+    /** «Ответить», которое оборвёт разговор (2.12.4), — экран с выбором, а не ответ из шторки. */
+    @Test
+    fun `ответ ценой разговора — кнопка открывает экран вызова`() {
+        for (plain in listOf(false, true)) {
+            fun answer(endsCurrent: Boolean): Pair<android.app.PendingIntent, String> {
+                val n = CallNotifications.forCall(
+                    app, CallNotice("Борис", "+79001234567", incoming = true, endsCurrent = endsCurrent), null, plain
+                )
+                val intent = n.extras.getParcelable("android.answerIntent", android.app.PendingIntent::class.java)
+                    ?: n.actions.single { it.title.toString() == app.getString(R.string.incall_answer) }.actionIntent
+                return intent to n.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+            }
+            val (usual, usualText) = answer(endsCurrent = false)
+            assertTrue(shadowOf(usual).isBroadcast)
+            assertFalse(app.getString(R.string.incall_waiting_no_hold) in usualText)
+            val (asking, askingText) = answer(endsCurrent = true)
+            assertTrue(shadowOf(asking).isActivity)
+            assertEquals(InCallActivity::class.java.name, shadowOf(asking).savedIntent.component?.className)
+            assertTrue(app.getString(R.string.incall_waiting_no_hold) in askingText)
+        }
+    }
+
     @Test
     fun `другое падение отказом не считается`() {
         CallNoticeGuard.posting(Kind.ONGOING)

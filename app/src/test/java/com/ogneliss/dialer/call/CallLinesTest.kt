@@ -250,6 +250,23 @@ class CallLinesTest {
     }
 
     @Test
+    fun `«Ответить» в уведомлении — разговор без спроса не обрывает`() {
+        val answer = { lines: List<Line<String>> -> CallLines.noticeAnswer(lines) }
+        assertEquals(CallLines.NoticeAnswer.ANSWER, answer(listOf(ringing("работа"))))
+        assertEquals(CallLines.NoticeAnswer.HOLD_AND_ANSWER, answer(listOf(active("мама"), ringing("работа"))))
+        // Удержать нельзя, текущий набирается, идёт конференция без удержания — выбор на экране
+        assertEquals(CallLines.NoticeAnswer.ASK, answer(listOf(active("мама", caps = 0), ringing("работа"))))
+        assertEquals(CallLines.NoticeAnswer.ASK, answer(listOf(dialing("мама"), ringing("работа"))))
+        assertEquals(CallLines.NoticeAnswer.ASK, answer(listOf(
+            Line("конференция", Call.STATE_ACTIVE, conference = true), ringing("работа")
+        )))
+        // Звонящий ушёл или его принял кто-то другой — кнопка относилась не к разговору
+        assertEquals(CallLines.NoticeAnswer.NOTHING, answer(listOf(active("мама", caps = 0))))
+        assertEquals(CallLines.NoticeAnswer.NOTHING, answer(listOf(held("мама"), active("работа"))))
+        assertEquals(CallLines.NoticeAnswer.NOTHING, answer(emptyList()))
+    }
+
+    @Test
     fun `ждущего нет — решать нечего`() {
         assertNull(CallLines.waitingAnswer(listOf(active("мама"))))
         assertNull(CallLines.waitingAnswer(listOf(ringing("работа"))))

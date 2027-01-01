@@ -38,6 +38,12 @@ internal class InCallCaller(
     val noteState: InCallNoteState
 )
 
+/** Заголовок и то, для чего он посчитан (2.12.4). */
+internal data class CallerTitle(val number: String, val withNote: Boolean, val display: NoteDisplay.Result) {
+    /** Годится ли сейчас: та же линия, и на запертом телефоне — без заметки. */
+    fun fits(number: String, locked: Boolean): Boolean = this.number == number && !(locked && withNote)
+}
+
 /**
  * Номер, имя, портрет, подписи, метки и заметка текущей линии. Код — прежний, из
  * InCallScreen: живые значения читаются из call по revision, в состояние попадают
@@ -59,7 +65,9 @@ internal fun rememberInCallCaller(
     /** У сохранённого контакта — тип номера вместо номера. */
     hideContactNumber: Boolean,
     /** «Фамилия Имя» (1.6.2). */
-    familyFirst: Boolean
+    familyFirst: Boolean,
+    /** Телефон заперт: заметку не показываем (2.12.4, CallPrivacy). */
+    locked: Boolean
 ): InCallCaller {
     /*
      * ЛИЧНОСТЬ СОБЕСЕДНИКА «ЗАЛИПАЕТ».
@@ -341,13 +349,14 @@ internal fun rememberInCallCaller(
     val spamLabel = stringResource(R.string.tag_spam)
         .replaceFirstChar { it.titlecase() }
 
-    val callerDisplay by produceState(
-        initialValue = NoteDisplay.Result(
-            title = PhoneFormatter.format(number),
-            subtitle = null,
-            titleFromNote = false
+    val computed by produceState(
+        initialValue = CallerTitle(
+            number = number,
+            withNote = false,
+            display = NoteDisplay.Result(PhoneFormatter.format(number), null, false)
         ),
-        number,
+        // Одним ключом: четыре ключа — это уже vararg, нестабильный массив (compose_stability_check)
+        number to locked,
         /*
          * name — тоже ключ.
          *
@@ -363,8 +372,9 @@ internal fun rememberInCallCaller(
         // Имя от оператора (1.8.0) — тоже: приходит вместе с вызовом или чуть позже
         networkName
     ) {
-        value = runCatching {
-            val stored = notesRepo.get(PhoneFormatter.toE164(number))
+        val display = runCatching {
+            // Заперт — заметку и не читаем: на экране ей взяться неоткуда
+            val stored = if (locked) null else notesRepo.get(PhoneFormatter.toE164(number))
             // Отметка — из своего хранилища, а не из заметки
             val tags = listOfNotNull(
                 spamMarksRepo.get(PhoneFormatter.toE164(number))?.type?.key
@@ -418,7 +428,15 @@ internal fun rememberInCallCaller(
         }.getOrElse {
             NoteDisplay.Result(PhoneFormatter.format(number), null, false)
         }
+        value = CallerTitle(number, withNote = !locked, display = display)
     }
+    /*
+     * Телефон заперли или линия сменилась, а новый заголовок ещё не готов (2.12.4):
+     * produceState держит прежнее значение до конца пересчёта, и заметка — или чужая
+     * заметка — мелькнула бы. До готовности — только имя или номер.
+     */
+    val callerDisplay = computed.display.takeIf { computed.fits(number, locked) }
+        ?: NoteDisplay.forCallScreen(name ?: networkName, note = null, formattedNumber = PhoneFormatter.format(number))
 
     /*
      * Есть ли у номера опасная метка — для цвета заголовка.

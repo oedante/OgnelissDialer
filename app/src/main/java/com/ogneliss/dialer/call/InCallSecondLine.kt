@@ -79,11 +79,13 @@ internal fun WaitingCallBanner(
     call: Call,
     contactsRepo: com.ogneliss.dialer.data.ContactsRepository,
     /**
-     * Текущий можно удержать (2.4.3). Нельзя — главная кнопка «Завершить
+     * Текущий можно удержать (2.4.3). Нельзя — остаётся «Завершить
      * и ответить», а «Ответить и удержать» не показывается: Telecom всё
      * равно завершил бы неудерживаемый вызов (CallLines.waitingAnswer).
      */
     holdPossible: Boolean,
+    /** «Завершить текущий и ответить»: оба вызова — те, что были на экране (2.12.4). */
+    onEndAndAnswer: () -> Unit,
     onReplyWithText: () -> Unit
 ) {
     val label = rememberCallerLabel(call, contactsRepo)
@@ -119,17 +121,22 @@ internal fun WaitingCallBanner(
 
             Spacer(Modifier.height(Space.m))
 
-            // Главная — зелёная: удержать, если можно, иначе завершить и ответить
-            Button(
-                onClick = {
-                    if (holdPossible) CallManager.answerWaitingHoldCurrent() else CallManager.answerWaitingEndCurrent()
-                },
+            /*
+             * Зелёная — только у ответа, который никого не теряет (2.12.4). Было: удержать
+             * нельзя — зелёной становилась «Завершить текущий и ответить», и привычное
+             * «зелёная = ответить» обрывало разговор. Теперь — причина словами и обычная кнопка.
+             */
+            if (!holdPossible) Text(
+                stringResource(R.string.incall_waiting_no_hold),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            else Button(
+                onClick = { CallManager.answerWaitingHoldCurrent(call) },
                 colors = ButtonDefaults.buttonColors(containerColor = CallGreen, contentColor = androidx.compose.ui.graphics.Color.White),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    stringResource(if (holdPossible) R.string.incall_waiting_hold_answer else R.string.incall_waiting_end_answer)
-                )
+                Text(stringResource(R.string.incall_waiting_hold_answer))
             }
 
             Spacer(Modifier.height(Space.s))
@@ -140,8 +147,8 @@ internal fun WaitingCallBanner(
              * выходил неровным (снимок incall_waiting).
              */
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                if (holdPossible) OutlinedButton(
-                    onClick = { CallManager.answerWaitingEndCurrent() },
+                OutlinedButton(
+                    onClick = onEndAndAnswer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(

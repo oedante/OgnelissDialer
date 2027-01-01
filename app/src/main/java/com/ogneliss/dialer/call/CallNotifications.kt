@@ -145,7 +145,7 @@ object CallNotifications {
         return runCatching {
             when {
                 notice.incoming && notice.quiet -> quietIncoming(context, name, notice.number, card, plain)
-                notice.incoming -> incoming(context, name, notice.number, notice.alert, card = card, plain = plain)
+                notice.incoming -> incoming(context, name, notice.number, notice.alert, card = card, plain = plain, endsCurrent = notice.endsCurrent)
                 else -> ongoing(
                     context, name, notice.number,
                     notice.connectedAt.takeIf { it > 0L } ?: System.currentTimeMillis(),
@@ -194,8 +194,19 @@ object CallNotifications {
         text: String = context.getString(R.string.incall_incoming),
         /** Фото и тип номера из книги (2.1.0, CallerCard); null — ещё не загружены или нет. */
         card: CallerCard.Info? = null,
-        plain: Boolean = false
+        plain: Boolean = false,
+        endsCurrent: Boolean = false
     ): Notification {
+        /*
+         * ОТВЕТ, КОТОРЫЙ ОБОРВЁТ РАЗГОВОР (2.12.4). Подпись «Ответить» у CallStyle ставит
+         * система, сменить её нельзя. Поэтому последствие — строкой уведомления, а кнопка
+         * открывает экран вызова: там «Завершить текущий и ответить» написано прямо.
+         * Сразу экраном, а не через CallControlReceiver: с Android 12 приёмнику кнопки
+         * уведомления открывать экран запрещено.
+         */
+        val answer = if (endsCurrent) pending(context, InCallActivity::class.java, REQ_CHOICE)
+        else actionIntent(context, CallControlReceiver.ACTION_ANSWER)
+        val consequence = context.getString(R.string.incall_waiting_no_hold).takeIf { endsCurrent }
         val open = pending(context, InCallActivity::class.java, 0)
         /*
          * 2.11.10: длинное ФИО — в две строки (разбор у CallerNameLines): первая часть —
@@ -205,11 +216,11 @@ object CallNotifications {
         val lines = CallerNameLines.split(callerName)
         val typeLabel = card?.typeLabel?.takeIf { CallerCard.showNumberType }
         val line2 = if (lines.second != null) {
-            listOfNotNull(lines.second, typeLabel, text.takeIf { it != context.getString(R.string.incall_incoming) })
+            listOfNotNull(lines.second, consequence ?: typeLabel, text.takeIf { it != context.getString(R.string.incall_incoming) })
         } else {
             // «Мобильный · Входящий вызов» — тип номера, как в стандартных звонилках (2.1.0);
             // 2.9.15 — если не выключен в настройках (CallerCard.showNumberType)
-            listOfNotNull(typeLabel, text)
+            if (consequence != null) listOf(consequence) else listOfNotNull(typeLabel, text)
         }.joinToString(" · ")
         val person = caller(lines.first, number, card)
         val builder = NotificationCompat.Builder(context, if (alert) CHANNEL_INCOMING else CHANNEL_ONGOING)
@@ -240,12 +251,12 @@ object CallNotifications {
                 NotificationCompat.CallStyle.forIncomingCall(
                     person,
                     actionIntent(context, CallControlReceiver.ACTION_REJECT),
-                    actionIntent(context, CallControlReceiver.ACTION_ANSWER)
+                    answer
                 )
             )
         } else {
             builder.addAction(0, context.getString(R.string.incall_decline), actionIntent(context, CallControlReceiver.ACTION_REJECT))
-            builder.addAction(0, context.getString(R.string.incall_answer), actionIntent(context, CallControlReceiver.ACTION_ANSWER))
+            builder.addAction(0, context.getString(R.string.incall_answer), answer)
         }
         return builder.build()
     }
@@ -347,6 +358,9 @@ object CallNotifications {
         builder.addAction(0, context.getString(R.string.incall_notif_mic), actionIntent(context, CallControlReceiver.ACTION_MUTE))
         return builder.build()
     }
+
+    /** Код запроса «Ответить» с выбором: 0 и 1 — касание плашки входящего и разговора. */
+    private const val REQ_CHOICE = 2
 
     private fun pending(context: Context, cls: Class<*>, req: Int): PendingIntent =
         PendingIntent.getActivity(

@@ -181,10 +181,36 @@ internal object IncomingScreen {
     fun notify(context: Context, call: Call, alert: Boolean) {
         alerting = alert
         logChannelSound(context)
+        val endsCurrent = CallManager.answerEndsCurrent
+        noticeEndsCurrent = endsCurrent
         CallForegroundService.start(
             context, label(context, call), CallDetailsCompat.number(call.details),
-            incoming = true, alert = alert
+            incoming = true, alert = alert, endsCurrent = endsCurrent
         )
+    }
+
+    /** Что обещает «Ответить» в показанном уведомлении; null — входящего уведомления нет. */
+    @Volatile private var noticeEndsCurrent: Boolean? = null
+
+    /**
+     * Сеть сменила возможности текущего вызова, пока звонит второй (2.12.4): «Ответить»
+     * теперь оборвёт разговор или, наоборот, уже нет — уведомление пересобирается.
+     */
+    fun followAnswer(context: Context) {
+        val shown = noticeEndsCurrent ?: return
+        val call = ringing() ?: return
+        if (call in quietCalls || shown == CallManager.answerEndsCurrent) return
+        notify(context, call, alerting)
+    }
+
+    /** Экран вызова с выбором: удержать, завершить и ответить, отклонить. */
+    fun openChoice(context: Context) {
+        runCatching {
+            context.startActivity(
+                Intent(context, InCallActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            )
+        }.onFailure { Logger.w(TAG, "Экран выбора не открылся", it) }
     }
 
     /*
@@ -343,6 +369,7 @@ internal object IncomingScreen {
 
     private fun resetRinging() {
         alerting = false
+        noticeEndsCurrent = null
         bannerOnly = false
         everShown = false
         created = false

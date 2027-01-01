@@ -72,6 +72,8 @@ class GroupChatViewModel @Inject constructor(
         private const val TAG = "GroupChat"
         private const val KEY_DRAFT = "draft"
         private const val KEY_TO = "to"
+        /** Карта черновика (2.12.4): возвращается вместе с текстом и получателем. */
+        private const val KEY_SUB = "sub"
         /** Сообщений с каждой переписки — последние: ленту листают ради свежего. */
         private const val PER_THREAD = 300
     }
@@ -86,7 +88,7 @@ class GroupChatViewModel @Inject constructor(
         val isDefaultSms: Boolean = false,
         /** Ключ участника → адрес его переписки; нет переписки — ключ (номер E.164). */
         val addresses: Map<String, String> = emptyMap(),
-        /** Кому уйдёт ответ — адрес; null — некому (у группы нет участников). */
+        /** Кому уйдёт ответ — адрес; null — некому или закреплённого за черновиком в группе уже нет. */
         val to: String? = null,
         /** Сообщение, на которое отвечают сдвигом, — цитатой над полем; null — без цитаты. */
         val replyTo: Message? = null,
@@ -129,6 +131,7 @@ class GroupChatViewModel @Inject constructor(
             // Карта системы для SMS: её возьмёт и SmsSender — на панели видно ту же
             systemSubId = if (slots.size > 1) withContext(io) { SmsSender.resolveSubId(app, null) } else null
             _state.update { withSim(it.copy(sims = slots)) }
+            pinDraft(onlyMissing = true)
         }
         // Группа меняется в редакторе — лента перечитывается под новых участников
         viewModelScope.launch {
@@ -185,29 +188,50 @@ class GroupChatViewModel @Inject constructor(
         _state.update { s ->
             val all = group.members.associateWith { key -> addresses[key] ?: key }
             // Получатель по умолчанию — кто прислал последнее; выбранный человеком — как был
-            val chosen = savedState.get<String>(KEY_TO)?.takeIf { smsPinKey(it) in members }
             val lastFrom = messages.lastOrNull { !it.outgoing }?.address
             withSim(s.copy(
                 messages = deletes.visible(messages),
                 addresses = all,
                 loading = false,
                 isDefaultSms = isDefault,
-                to = chosen ?: s.to?.takeIf { smsPinKey(it) in members } ?: lastFrom ?: all.values.firstOrNull()
+                // Закреплённый за черновиком не подменяется (2.12.4, GroupRecipient)
+                to = GroupRecipient.resolve(
+                    pinned = savedState[KEY_TO], current = s.to, hasDraft = s.draft.isNotBlank(),
+                    members = members, lastFrom = lastFrom, first = all.values.firstOrNull()
+                )
             ))
         }
+        pinDraft(onlyMissing = true)
     }
 
     fun onDraft(text: String) {
+        val started = _state.value.draft.isBlank() && text.isNotBlank()
         savedState[KEY_DRAFT] = text
         _state.update { it.copy(draft = text, parts = smsParts(text)) }
+        if (started) pinDraft()
+    }
+
+    /**
+     * Закрепить за черновиком получателя и карту — те, что человек видит на панели.
+     * [onlyMissing] — дописать только то, чего ещё не было: начали писать раньше, чем
+     * прочиталась лента или список карт.
+     */
+    private fun pinDraft(onlyMissing: Boolean = false) {
+        val s = _state.value
+        val to = s.to ?: return
+        if (s.draft.isBlank()) return
+        if (!onlyMissing || savedState.get<String>(KEY_TO) == null) savedState[KEY_TO] = to
+        if (!onlyMissing || savedState.get<Int>(KEY_SUB) == null) savedState[KEY_SUB] = s.subId
     }
 
     /** Выбрать получателя («Кому» на панели). */
     fun chooseRecipient(address: String) {
         savedState[KEY_TO] = address
+        savedState.remove<Int>(KEY_SUB)
         _state.update {
             withSim(it.copy(to = address, replyTo = it.replyTo?.takeIf { m -> smsPinKey(m.address) == smsPinKey(address) }))
         }
+        pinDraft()
     }
 
     /**
@@ -217,6 +241,11 @@ class GroupChatViewModel @Inject constructor(
      */
     private fun withSim(s: UiState): UiState {
         if (s.simChosen) return s
+        // Начатый черновик уходит с той карты, что была на панели (2.12.4)
+        val pinned = savedState.get<Int>(KEY_SUB)
+        if (s.draft.isNotBlank() && pinned != null && (s.sims.isEmpty() || s.sims.any { it.subscriptionId == pinned })) {
+            return s.copy(subId = pinned)
+        }
         val key = s.to?.let(::smsPinKey)
         return s.copy(
             subId = outgoingSubId
@@ -226,7 +255,10 @@ class GroupChatViewModel @Inject constructor(
     }
 
     /** SIM на панели группы (2.12.0): касание — следующая, удержание — выбор. */
-    fun selectSim(subId: Int) = _state.update { it.copy(subId = subId, simChosen = true) }
+    fun selectSim(subId: Int) {
+        _state.update { it.copy(subId = subId, simChosen = true) }
+        pinDraft()
+    }
 
     /** Карта звонка: выбранная на панели — её слот, иначе −1: обычный путь (как в переписке). */
     fun callSlot(): Int {
@@ -239,7 +271,9 @@ class GroupChatViewModel @Inject constructor(
     fun replyTo(message: Message) {
         if (message.address.isBlank()) return
         savedState[KEY_TO] = message.address
+        savedState.remove<Int>(KEY_SUB)
         _state.update { withSim(it.copy(to = message.address, replyTo = message)) }
+        pinDraft()
     }
 
     fun clearReply() = _state.update { it.copy(replyTo = null) }

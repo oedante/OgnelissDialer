@@ -62,14 +62,16 @@ class CallForegroundService : Service() {
              * пересборки (сняли второй входящий, ушёл участник конференции)
              * обнулялся посреди разговора.
              */
-            connectedAt: Long = 0L
+            connectedAt: Long = 0L,
+            /** Ответ завершит текущий разговор (2.12.4, CallNotice.endsCurrent). */
+            endsCurrent: Boolean = false
         ): Boolean {
             /*
              * ПРОШИВКА ОТВЕРГАЕТ УВЕДОМЛЕНИЕ СЛУЖБЫ (2.12.3, CallNoticeGuard):
              * там — обычное уведомление, а служба, если уже стоит (входящий
              * до ответа), снимается вместе со своим.
              */
-            val notice = CallNotice(callerName, number, incoming, alert, quiet, connectedAt)
+            val notice = CallNotice(callerName, number, incoming, alert, quiet, connectedAt, endsCurrent)
             if (CallNoticeGuard.plain(context, notice.kind)) {
                 stopService(context)
                 PlainCallNotice.show(context, notice)
@@ -82,6 +84,7 @@ class CallForegroundService : Service() {
                 .putExtra(EXTRA_ALERT, alert)
                 .putExtra(EXTRA_QUIET, quiet)
                 .putExtra(EXTRA_CONNECTED_AT, connectedAt)
+                .putExtra(EXTRA_ENDS_CURRENT, endsCurrent)
             /*
              * БЕЗ ИСКЛЮЧЕНИЙ НАРУЖУ (2.1.0).
              *
@@ -116,6 +119,9 @@ class CallForegroundService : Service() {
 
         /** Время соединения для таймера уведомления (2.1.0). */
         const val EXTRA_CONNECTED_AT = "connectedAt"
+
+        /** Ответ завершит текущий разговор (2.12.4). */
+        const val EXTRA_ENDS_CURRENT = "endsCurrent"
 
         /** Номер звонящего для уведомления (2.1.0). */
         const val EXTRA_NUMBER = "number"
@@ -195,7 +201,8 @@ class CallForegroundService : Service() {
             incoming = intent?.getBooleanExtra(EXTRA_INCOMING, false) == true,
             alert = intent?.getBooleanExtra(EXTRA_ALERT, false) == true,
             quiet = intent?.getBooleanExtra(EXTRA_QUIET, false) == true,
-            connectedAt = intent?.getLongExtra(EXTRA_CONNECTED_AT, 0L) ?: 0L
+            connectedAt = intent?.getLongExtra(EXTRA_CONNECTED_AT, 0L) ?: 0L,
+            endsCurrent = intent?.getBooleanExtra(EXTRA_ENDS_CURRENT, false) == true
         )
         lastNotice = notice
         val card = CallerCard.cached(number)

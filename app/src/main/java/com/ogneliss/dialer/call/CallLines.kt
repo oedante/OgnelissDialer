@@ -222,6 +222,20 @@ object CallLines {
     enum class WaitingAnswer { HOLD_CURRENT, END_CURRENT }
 
     /**
+     * «ОТВЕТИТЬ» В УВЕДОМЛЕНИИ (2.12.4). Подпись кнопки у системы одна, и она не говорит,
+     * что текущий разговор оборвётся. Поэтому из шторки отвечаем, только когда никто
+     * не теряется; ответ ценой разговора — [NoticeAnswer.ASK]: экран вызова, где это
+     * написано на кнопке. Звонящего уже нет — ничего: «Ответить» относилось не к разговору.
+     */
+    fun <K> noticeAnswer(lines: List<Line<K>>): NoticeAnswer = when (waitingAnswer(lines)) {
+        WaitingAnswer.HOLD_CURRENT -> NoticeAnswer.HOLD_AND_ANSWER
+        WaitingAnswer.END_CURRENT -> NoticeAnswer.ASK
+        null -> if (primary(lines)?.state == Call.STATE_RINGING) NoticeAnswer.ANSWER else NoticeAnswer.NOTHING
+    }
+
+    enum class NoticeAnswer { ANSWER, HOLD_AND_ANSWER, ASK, NOTHING }
+
+    /**
      * Ответить ли теперь: завершился именно тот вызов, которого ждали,
      * а второй ещё звонит (мог успеть сбросить — тогда отвечать не на что).
      */

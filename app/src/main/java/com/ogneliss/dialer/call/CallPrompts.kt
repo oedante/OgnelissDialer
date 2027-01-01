@@ -88,11 +88,14 @@ internal fun SimSelectDialog(call: Call, simRepo: SimRepository) {
  */
 @Composable
 internal fun PostDialDialog(wait: CallManager.PostDialWait) {
+    // После «;» бывает код конференции или PIN: на запертом телефоне — без цифр (2.12.4)
+    val send = if (rememberCallLocked()) stringResource(R.string.incall_postdial_send_locked)
+    else stringResource(R.string.incall_postdial_send, wait.remaining)
     OgnelissDialog(
         onDismissRequest = {},
         title = stringResource(R.string.incall_postdial_title),
         confirmButton = {
-            DialogConfirmButton(stringResource(R.string.incall_postdial_send, wait.remaining), onClick = { CallManager.continuePostDial(true) })
+            DialogConfirmButton(send, onClick = { CallManager.continuePostDial(true) })
         },
         dismissButton = {
             DialogTextButton(stringResource(R.string.nav_cancel), onClick = { CallManager.continuePostDial(false) })

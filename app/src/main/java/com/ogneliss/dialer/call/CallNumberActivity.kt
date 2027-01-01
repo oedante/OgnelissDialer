@@ -74,7 +74,11 @@ class CallNumberActivity : Activity() {
         if (notificationId != 0) {
             runCatching { NotificationManagerCompat.from(this).cancel(notificationId) }
         }
-        if (!number.isNullOrBlank() && !placeCall(number)) openDialpad(number)
+        if (!number.isNullOrBlank() && !placeCall(number)) {
+            // Экстренный — сразу в набор прошивки (2.12.4): наш только что получил отказ
+            val emergency = com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(this, number)
+            if (!emergency || !SystemEmergencyDialer.open(this, number)) openDialpad(number)
+        }
         finish()
     }
 

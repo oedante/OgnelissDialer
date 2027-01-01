@@ -77,6 +77,9 @@ class NotesRepository @Inject constructor(private val dao: NumberNoteDao) {
      */
     suspend fun delete(e164: String) = dao.delete(e164)
 
+    /** Сменить только текст, не трогая меток и подписи (2.12.4, NumberNoteDao.updateText). */
+    suspend fun updateText(e164: String, note: String) = dao.updateText(e164, note.trim())
+
     suspend fun addTag(e164: String, tag: String) {
         val cur = get(e164)
         val tags = (cur?.tags.orEmpty() + tag).distinct()

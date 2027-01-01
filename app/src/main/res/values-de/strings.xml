@@ -621,6 +621,7 @@
     <string name="incall_waiting_title">Zweiter eingehender Anruf</string>
     <string name="incall_waiting_hold_answer">Aktuellen halten und annehmen</string>
     <string name="incall_waiting_end_answer">Aktuellen beenden und annehmen</string>
+    <string name="incall_waiting_no_hold">Halten nicht möglich: Annehmen beendet den aktuellen Anruf</string>
     <string name="incall_conference_title">Konferenz: %1$d Teilnehmer</string>
     <string name="incall_conference_split">Separat sprechen</string>
     <string name="incall_conference_drop">Trennen</string>
@@ -1056,6 +1057,7 @@
     <string name="sms_open_conversation">Unterhaltung öffnen</string>
     <string name="incall_postdial_title">Restliche Ziffern senden?</string>
     <string name="incall_postdial_send">%1$s senden</string>
+    <string name="incall_postdial_send_locked">Durchwahl senden</string>
     <string name="missed_call_back">Zurückrufen</string>
     <string name="incall_notif_mic">Mikrofon</string>
     <!-- 2.1.0: архив и выбор по портрету в журнале и SMS -->

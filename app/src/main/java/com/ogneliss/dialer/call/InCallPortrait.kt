@@ -426,7 +426,11 @@ internal fun ColumnScope.CallMiddleBlock(
         CallManager.waitingAnswer != com.ogneliss.dialer.call.CallLines.WaitingAnswer.END_CURRENT
     }
     waitingCall?.let { incoming ->
-        WaitingCallBanner(incoming, contactsRepo, holdPossible, onReplyWithText = onQuickReply)
+        WaitingCallBanner(
+            incoming, contactsRepo, holdPossible,
+            onEndAndAnswer = { CallManager.answerWaitingEndCurrent(call, incoming) },
+            onReplyWithText = onQuickReply
+        )
         Spacer(Modifier.height(Space.m))
     }
 
