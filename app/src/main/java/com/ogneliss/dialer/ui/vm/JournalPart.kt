@@ -44,6 +44,9 @@ interface JournalActions {
     fun onPermissionsChanged()
     fun refresh(force: Boolean = true)
     fun loadMore()
+
+    /** Есть ли в журнале записи старше загруженных (2.12.4): SMS старше них ждут своей страницы. */
+    val canLoadMore: Boolean
 }
 
 // @Stable — разбор у VmContext (2.9.17)
@@ -1070,6 +1073,8 @@ class JournalPart @Inject constructor(
         Stage.set("idle")
         viewModelScope.launch { search.applyFilter(_state.value.query) }
     }
+
+    override val canLoadMore: Boolean get() = callLogLoader.canLoadMore
 
     /**
      * Подгрузка следующей страницы при прокрутке к концу списка.

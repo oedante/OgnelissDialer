@@ -3,10 +3,12 @@ package com.ogneliss.dialer.data
 import com.ogneliss.dialer.fake.FakeContactEditorLauncher
 import com.ogneliss.dialer.fake.FakeContactWriter
 import com.ogneliss.dialer.fake.FakeShortcutSink
+import com.ogneliss.dialer.util.RussianNumbers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -20,6 +22,8 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ContactActionsControllerTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     private fun contact(
         id: Long,

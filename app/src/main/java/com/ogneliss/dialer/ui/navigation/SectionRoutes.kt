@@ -2,6 +2,8 @@ package com.ogneliss.dialer.ui.navigation
 
 import com.ogneliss.dialer.settings.SwitchSetting
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -61,6 +63,7 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
          * в портрете всё как было — карточка открывается
          * отдельным экраном.
          */
+        val journalSettings by vm.settingsState.collectAsStateWithLifecycle()
         ListDetailHost(vm = vm, nav = nav, openSection = openSection) { openCard ->
             MainDialerScreen(
                 vm = vm,
@@ -87,7 +90,9 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                 onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) },
                 // Группа в журнале-беседе (2.11.2) → её общая лента; «Изменить» — редактор (2.11.4)
                 onOpenGroup = { id -> nav.navigate(com.ogneliss.dialer.ui.conversation.GroupChatViewModel.route(id)) },
-                onEditGroup = { id -> nav.navigate(smsGroupEditRoute(id)) }
+                onEditGroup = { id -> nav.navigate(smsGroupEditRoute(id)) },
+                // Переписки и группы SMS — только в журнале-беседе (2.12.4)
+                messagesVm = if (!journalSettings[SwitchSetting.CONVERSATION_JOURNAL]) null else hiltViewModel()
             )
         }
     }

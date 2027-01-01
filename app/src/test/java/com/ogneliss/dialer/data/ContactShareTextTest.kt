@@ -1,11 +1,16 @@
 package com.ogneliss.dialer.data
 
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class ContactShareTextTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
+
     @Test
     fun `имя и номера строками, повторы одного номера убираются`() {
         val text = ContactShareText.format("Иван Петров", listOf("+79001234567", "8 900 123-45-67", "+79007654321"))!!

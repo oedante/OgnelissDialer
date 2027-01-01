@@ -147,7 +147,8 @@ SHA1: BA:3B:…, а новый APK-файл – сертификатами с о
 keytool -printcert -jarfile app\build\outputs\bundle\release\app-release.aab
 ```
 
-SHA1 должен быть `BA:3B:66:1C:…`. С 1.8.1 `bundleRelease` без
+SHA1 должен совпасть с Play Console → «Подписи приложений» → «Ключ загрузки»: на 01.01.2027 —
+`90:CB:C8:94:…` (прежний `BA:3B:66:1C:…` устарел). С 1.8.1 `bundleRelease` без
 `keystore.properties` останавливается с ошибкой, а не подписывает
 бандл отладочным ключом.
 

@@ -120,7 +120,6 @@ import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.listName
 import com.ogneliss.dialer.util.PhoneFormatter
 import com.ogneliss.dialer.util.RoleAccess
-import kotlinx.coroutines.launch
 
 /**
  * РАЗДЕЛ «SMS» (2.0.0) — список переписок.
@@ -234,18 +233,7 @@ fun MessagesScreen(
      * (DialerViewModel.notifyWithUndo), из хранилища — когда оно погаснет.
      * Закрепление и архив снимаются только у удалённых на самом деле.
      */
-    fun deleteThreads(threads: List<MessagesViewModel.Thread>) {
-        if (threads.isEmpty()) return
-        val (commit, undo) = messagesVm.deleteWithUndo(threads) { deleted ->
-            vm.forgetSmsThreads(deleted.map { it.address })
-        }
-        vm.notifyWithUndo(
-            textRes = if (threads.size == 1) R.string.msg_sms_thread_deleted else R.string.msg_sms_threads_deleted,
-            arg = if (threads.size == 1) null else threads.size.toString(),
-            onTimeout = commit,
-            undo = undo
-        )
-    }
+    fun deleteThreads(threads: List<MessagesViewModel.Thread>) = deleteThreadsWithUndo(vm, messagesVm, threads)
     // «Удалить переписку» из «⋮» переписки (Б14): тем же путём, с «Отменить»
     val deleteRequest = SmsThreadDelete.pending
     LaunchedEffect(deleteRequest, state.threads) {
@@ -460,9 +448,8 @@ fun MessagesScreen(
         }
     }
     val pinnedSet = remember(pinnedKeys) { pinnedKeys.toSet() }
-    // Переписки без уведомлений (2.11.13): файл настроек SMS, без потока — меняются только здесь
-    var mutedSet by remember { mutableStateOf(com.ogneliss.dialer.sms.SmsSettings.mutedKeys(context)) }
-    val muteScope = androidx.compose.runtime.rememberCoroutineScope()
+    // Переписки без уведомлений (2.11.13); с 2.12.4 — в модели: те же строки есть в журнале-беседе
+    val mutedSet = state.muted
     /*
      * Группы в общем списке (2.10.4): не в архиве и не в папках — кроме «Непрочитанных»;
      * скрытые — только в «Фильтрах». Поиск находит группу по названию и по участникам.
@@ -1052,30 +1039,14 @@ fun MessagesScreen(
     }
 
     cardsFor?.let { thread ->
-        val contact = contactOf(thread.address)
-        RecordActionCards(
-            group = remember(thread.address, contact) { threadAsGroup(thread.address, contact) },
+        ThreadActionCards(
+            thread = thread,
+            contact = contactOf(thread.address),
             vm = vm,
+            messagesVm = messagesVm,
             anchorY = cardsAnchorY,
-            origin = CardsOrigin.MESSAGES,
-            onOpenCard = {
-                cardsFor = null
-                onOpenCard(contact?.let { "contact:${it.id}" } ?: "number:${thread.address}")
-            },
-            onOpenBlockLists = { cardsFor = null; onOpenBlockLists() },
-            onDeleteThread = { cardsFor = null; deleteThreads(listOf(thread)) },
-            smsPinned = smsPinKey(thread.address) in pinnedSet,
-            onToggleSmsPin = { vm.toggleSmsPin(thread.address) },
-            smsMuted = smsPinKey(thread.address) in mutedSet,
-            onToggleSmsMute = {
-                val mute = smsPinKey(thread.address) !in mutedSet
-                com.ogneliss.dialer.sms.SmsSettings.setMuted(context, thread.address, mute)
-                mutedSet = com.ogneliss.dialer.sms.SmsSettings.mutedKeys(context)
-                // Висящее уведомление этой переписки снимается сразу (запрос к базе — не на главном потоке)
-                if (mute) muteScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                    com.ogneliss.dialer.sms.MessageNotifications.showForAddress(context.applicationContext, thread.address)
-                }
-            },
+            onOpenCard = onOpenCard,
+            onOpenBlockLists = onOpenBlockLists,
             onNewSmsGroup = onNewGroupWith,
             onDismiss = { cardsFor = null }
         )
@@ -1094,6 +1065,66 @@ fun MessagesScreen(
     }
 
     roleHelp?.let { help -> RoleHelpDialog(help) { roleHelp = null } }
+}
+
+/**
+ * Удалить переписки: сразу из списка, с «Отменить»; закрепление и место в архиве снимаются только
+ * у удалённых на самом деле. Общее у раздела SMS и журнала-беседы (2.12.4).
+ */
+internal fun deleteThreadsWithUndo(
+    vm: DialerViewModel,
+    messagesVm: MessagesViewModel,
+    threads: List<MessagesViewModel.Thread>
+) {
+    if (threads.isEmpty()) return
+    val (commit, undo) = messagesVm.deleteWithUndo(threads) { deleted ->
+        vm.forgetSmsThreads(deleted.map { it.address })
+    }
+    vm.notifyWithUndo(
+        textRes = if (threads.size == 1) R.string.msg_sms_thread_deleted else R.string.msg_sms_threads_deleted,
+        arg = if (threads.size == 1) null else threads.size.toString(),
+        onTimeout = commit,
+        undo = undo
+    )
+}
+
+/**
+ * Действия переписки по долгому нажатию — те же карточки, что у строки журнала. 2.12.4: отдельно
+ * от экрана — строка переписки есть и в журнале-беседе.
+ */
+@Composable
+internal fun ThreadActionCards(
+    thread: MessagesViewModel.Thread,
+    contact: Contact?,
+    vm: DialerViewModel,
+    messagesVm: MessagesViewModel,
+    anchorY: Float?,
+    onOpenCard: (String) -> Unit,
+    onOpenBlockLists: () -> Unit,
+    onNewSmsGroup: ((String) -> Unit)?,
+    onDismiss: () -> Unit
+) {
+    val sms by messagesVm.state.collectAsStateWithLifecycle()
+    val pinnedSms by vm.smsPinned.collectAsStateWithLifecycle()
+    val key = smsPinKey(thread.address)
+    RecordActionCards(
+        group = remember(thread.address, contact) { threadAsGroup(thread.address, contact) },
+        vm = vm,
+        anchorY = anchorY,
+        origin = CardsOrigin.MESSAGES,
+        onOpenCard = {
+            onDismiss()
+            onOpenCard(contact?.let { "contact:${it.id}" } ?: "number:${thread.address}")
+        },
+        onOpenBlockLists = { onDismiss(); onOpenBlockLists() },
+        onDeleteThread = { onDismiss(); deleteThreadsWithUndo(vm, messagesVm, listOf(thread)) },
+        smsPinned = key in pinnedSms,
+        onToggleSmsPin = { vm.toggleSmsPin(thread.address) },
+        smsMuted = key in sms.muted,
+        onToggleSmsMute = { messagesVm.setMuted(thread.address, key !in sms.muted) },
+        onNewSmsGroup = onNewSmsGroup,
+        onDismiss = onDismiss
+    )
 }
 
 /** Ключ строки ленты (MessagesViewModel.Thread.key). */

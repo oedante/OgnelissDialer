@@ -87,8 +87,15 @@ def registry():
                  lambda m: f'"{keys[m.group(1)]}"' if m.group(1) in keys else m.group(0), src)
     cats = dict(re.findall(r'^\s{4}([A-Z_]+)\(\s*"settings/[a-z_]+",\s*R\.string\.(\w+)', src, re.M))
     entries = {}
-    for m in re.finditer(r'SettingEntry\((.*?)\n\s{8}\)', src, re.S):
-        body = m.group(1)
+    # 2.12.4: пункт бывает и внутри группы («Управление вызовом») — скобки считаем, а не ищем
+    # закрывающую по отступу: раньше вложенные пункты в список не попадали
+    for m in re.finditer(r'(?<!class )\bSettingEntry\(', src):
+        depth, own, i = 1, [], m.end()
+        while depth:
+            depth += {'(': 1, ')': -1}.get(src[i], 0)
+            own.append(src[i] if depth == 1 else ' ')  # вложенное — не своё: там чужой advanced
+            i += 1
+        body = ''.join(own)
         head = re.match(r'\s*"(\w+)",\s*SettingsCategory\.([A-Z_]+),\s*R\.string\.(\w+)', body)
         if head:
             entries[head.group(1)] = (head.group(2), head.group(3), bool(re.search(r'advanced\s*=\s*true', body)))
