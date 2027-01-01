@@ -1,13 +1,17 @@
 package com.ogneliss.dialer.ui
 
 import androidx.compose.runtime.saveable.SaverScope
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Rule
 import org.junit.Test
 
 /** SMS на планшете (2.12.0): что открыто справа от списка — ключи панели и строки. */
 class OpenedSmsTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     private val anna = "+79001110001"
 

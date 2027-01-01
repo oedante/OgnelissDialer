@@ -8,9 +8,11 @@ import com.ogneliss.dialer.data.RulePattern
 import com.ogneliss.dialer.settings.SimRule
 import com.ogneliss.dialer.settings.SimRules
 import com.ogneliss.dialer.t9.T9Engine
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import kotlin.random.Random
 
@@ -34,6 +36,8 @@ import kotlin.random.Random
  *   правило не срабатывало ни разу.
  */
 class InvariantsTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     // ── T9 ──────────────────────────────────────────────────────────────────
 

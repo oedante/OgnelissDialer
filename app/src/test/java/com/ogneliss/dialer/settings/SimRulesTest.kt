@@ -1,15 +1,19 @@
 package com.ogneliss.dialer.settings
 
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
  * «Карта по номеру» (2.9.11): правила «начало номера → SIM».
  */
 class SimRulesTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     @Test
     fun `маска пишется как удобно`() {

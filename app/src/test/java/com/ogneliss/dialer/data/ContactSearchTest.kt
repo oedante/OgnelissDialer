@@ -1,8 +1,10 @@
 package com.ogneliss.dialer.data
 
 import com.ogneliss.dialer.settings.SortOrder
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -14,6 +16,8 @@ import org.junit.Test
  * находит «Клинова».
  */
 class ContactSearchTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     private val now = 1_700_000_000_000L
     private val day = 24L * 60 * 60 * 1000

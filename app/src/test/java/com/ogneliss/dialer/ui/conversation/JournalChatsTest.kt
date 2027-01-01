@@ -8,8 +8,10 @@ import com.ogneliss.dialer.data.PhoneNumber
 import com.ogneliss.dialer.data.RuleKind
 import com.ogneliss.dialer.sms.Message
 import com.ogneliss.dialer.sms.smsPinKey
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -17,6 +19,8 @@ import org.junit.Test
  * «не показываются смс, если они только как смс были без звонков и сохранённых контактов».
  */
 class JournalChatsTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     private val hour = 3_600_000L
     private val day = 24 * hour

@@ -1,8 +1,10 @@
 package com.ogneliss.dialer.data
 
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -19,6 +21,8 @@ import org.junit.Test
  *    не поймёт, почему телефон молчит.
  */
 class RulePatternTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     // ── Нормализация обычных номеров ───────────────────────────────────────
 

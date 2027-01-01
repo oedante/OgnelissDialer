@@ -1,8 +1,10 @@
 package com.ogneliss.dialer.ui.components
 
 import com.ogneliss.dialer.t9.T9Engine
+import com.ogneliss.dialer.util.RussianNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -17,6 +19,8 @@ import org.junit.Test
  * и HighlightedNumber.
  */
 class HighlightRangeTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     /** Повторяет вычисление диапазона из HighlightedName. */
     private fun nameRange(name: String, digits: String): IntRange? {

@@ -2,8 +2,12 @@
 """
 ОТПРАВКА БАНДЛА ВО ВНУТРЕННЕЕ ТЕСТИРОВАНИЕ GOOGLE PLAY (2.12.4, просьба владельца).
 
-    play_upload.py next-code                     — следующий свободный versionCode
-    play_upload.py upload файл.aab "название"    — загрузить и открыть внутренним тестировщикам
+    play_upload.py next-code                     — versionCode для сборки: из кода, а занят — следующий
+    play_upload.py notes файл.txt                — проверить «Что нового»: языки и длину
+    play_upload.py upload файл.aab "название" файл.txt — загрузить и открыть внутренним тестировщикам
+
+«Что нового» — store/whats_new_<версия>.txt, на всех языках (владелец, 01.01.2027: «в подписях
+к внутреннему тестированию нужно использовать все языки как раньше»).
 
 Канал — только internal, вписан в код: в рабочий выпуск отсюда ничего не уйдёт.
 
@@ -14,6 +18,7 @@
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,6 +32,8 @@ TRACK = "internal"
 API = os.environ.get("PLAY_API_BASE", "https://androidpublisher.googleapis.com")
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 NAME_MAX = 50  # предел длины названия выпуска в Play
+NOTES_MAX = 500  # предел «Что нового» на одном языке
+NOTES_LANGUAGES = 27  # столько языков у страницы в Play: меньше — кто-то прочтёт чужой текст
 
 HINTS = {
     401: "ключ не подошёл: проверьте секрет PLAY_SERVICE_ACCOUNT_JSON — в нём должен быть весь файл JSON",
@@ -64,6 +71,26 @@ def request(method: str, url: str, token: str = "", body: bytes | None = None, k
 class PlayError(Exception):
     def __init__(self, code: int, reason: str):
         super().__init__(f"Google Play: {reason} (HTTP {code})" + (f". {HINTS[code]}" if code in HINTS else ""))
+
+
+def release_notes(path: str) -> list[dict]:
+    """«Что нового» из store/whats_new_<версия>.txt: <ru-RU> … </ru-RU>, как его вставляли в Play Console."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        fail(f"Нет файла «Что нового»: {path}")
+    notes = [{"language": m[1], "text": m[2].strip()} for m in re.finditer(r"<([A-Za-z-]+)>\n(.*?)\n</\1>", text, re.S)]
+    # Незакрытый или перепутанный язык в разбор не попадает — ловим по числу открытых
+    opened = re.findall(r"^<([A-Za-z-]+)>$", text, re.M)
+    if sorted(opened) != sorted(n["language"] for n in notes) or len(set(opened)) != len(opened):
+        fail(f"{path}: язык не закрыт или повторяется")
+    if len(notes) < NOTES_LANGUAGES:
+        fail(f"{path}: языков {len(notes)}, нужно {NOTES_LANGUAGES}")
+    for n in notes:
+        if not 0 < len(n["text"]) <= NOTES_MAX:
+            fail(f"{path}: {n['language']} — {len(n['text'])} знаков, предел {NOTES_MAX}")
+    return notes
 
 
 def b64(data: bytes) -> str:
@@ -131,20 +158,25 @@ class Edit:
 
 def main() -> None:
     command = sys.argv[1] if len(sys.argv) > 1 else ""
-    if command not in ("next-code", "upload"):
-        fail("Команда: next-code или upload файл.aab название")
+    if command not in ("next-code", "notes", "upload") or len(sys.argv) < {"next-code": 2, "notes": 3, "upload": 5}[command]:
+        fail("Команда: next-code, notes файл.txt или upload файл.aab название файл.txt")
+    if command == "notes":
+        print(f"«Что нового»: языков {len(release_notes(sys.argv[2]))}")
+        return
+    notes = release_notes(sys.argv[4]) if command == "upload" else []
     try:
         edit = Edit(access_token())
         try:
             if command == "next-code":
-                # Номер из кода тоже занят: он мог быть выпущен не через Play
-                print(max(edit.used_codes() + [int(os.environ.get("CODE_IN_SOURCE", "0"))]) + 1)
+                # Номер из кода, пока он больше всех занятых; повторная сборка той же версии — следующий
+                print(max(int(os.environ.get("CODE_IN_SOURCE", "0")), max(edit.used_codes(), default=0) + 1))
                 edit.drop()
                 return
             code = edit.upload(sys.argv[2])
             edit.call("PUT", f"/tracks/{TRACK}", {
                 "track": TRACK,
-                "releases": [{"name": sys.argv[3][:NAME_MAX], "versionCodes": [str(code)], "status": "completed"}],
+                "releases": [{"name": sys.argv[3][:NAME_MAX], "versionCodes": [str(code)], "status": "completed",
+                              "releaseNotes": notes}],
             })
             edit.call("POST", ":commit")
             print(f"Во внутреннем тестировании: сборка {code}")

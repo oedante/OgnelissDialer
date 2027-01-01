@@ -3,6 +3,7 @@ package com.ogneliss.dialer.util
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -12,6 +13,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class DialTargetTest {
+
+    @get:Rule val russianNumbers = RussianNumbers()
 
     @Test
     fun `одни цифры, разные страны — два номера`() {
