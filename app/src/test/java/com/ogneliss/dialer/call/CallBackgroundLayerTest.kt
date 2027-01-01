@@ -123,4 +123,24 @@ class CallBackgroundLayerTest {
         val night = CallBackgroundLayer.luminance(0xFF141821.toInt())
         assertFalse(CallBackgroundLayer.darkTextOver(night, darkPage, CallBackgroundLayer.CONTROLS_BAND_SCRIM))
     }
+
+    /** 2.12.4: снимок стоя на экране лёжа — голова остаётся; на высоком экране режутся бока поровну. */
+    @Test
+    fun `видимая часть снимка — по экрану`() {
+        val lying = CallBackgroundLayer.visible(1536, 2048, 800, 360)
+        assertEquals(1f, lying.width, 1e-3f)
+        assertTrue("лицо на 36 % высоты видно: $lying", lying.top < 0.25f && lying.top + lying.height > 0.45f)
+        val tall = CallBackgroundLayer.visible(2048, 1152, 1080, 2400)
+        assertEquals(1f, tall.height, 1e-3f)
+        assertEquals(0.5f, tall.left + tall.width / 2, 1e-3f)
+        assertEquals(CallBackgroundLayer.Companion.Visible(0f, 0f, 1f, 1f), CallBackgroundLayer.visible(0, 0, 1080, 2400))
+    }
+
+    /** Края снимка белые, середина чёрная: на узком экране виден только чёрный. */
+    @Test
+    fun `яркость — только того, что на экране`() {
+        val sample = IntArray(24 * 48) { i -> if (i % 24 in 8..15) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
+        val seen = CallBackgroundLayer.visible(2048, 1152, 1080, 2400)
+        assertEquals(0.0, CallBackgrounds.bands(sample, seen, landscape = false).middle, 1e-9)
+    }
 }

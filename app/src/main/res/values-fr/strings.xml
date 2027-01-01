@@ -21,7 +21,7 @@
     <string name="a11y_setting_off">Désactivé</string>
     <string name="a11y_setting_on">Activé</string>
     <string name="about_no_internet">Ogneliss n’a pas l’autorisation d’accès à Internet. Vous pouvez le vérifier vous-même dans les détails de l’application installée — votre journal d’appels, vos contacts et vos notes restent sur cet appareil.</string>
-    <string name="action_add_contact">Ajouter aux contacts</string>
+    <string name="action_add_contact">Nouveau contact</string>
     <string name="action_block">Bloquer le numéro</string>
     <string name="action_unblock">Débloquer le numéro</string>
     <string name="blocked_notice_channel">Appels bloqués</string>
@@ -428,7 +428,7 @@
     <string name="stats_total_time">Temps passé à parler</string>
     <string name="subscriber_history">Historique</string>
     <string name="subscriber_numbers">Numéros</string>
-    <string name="subscriber_details">Informations</string>
+    <string name="subscriber_details">Infos</string>
     <string name="subscriber_summary">Résumé des appels</string>
     <string name="subscriber_total_time">%1$s de conversation au total</string>
     <string name="stat_incoming">Entrants</string>

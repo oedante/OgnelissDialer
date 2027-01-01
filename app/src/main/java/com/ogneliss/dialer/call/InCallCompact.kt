@@ -70,6 +70,8 @@ internal fun CompactCaller(
     // отступом от пустоты
     val shownState = if (redialSession != null) Call.STATE_DIALING else state
     if (showPortrait) {
+        // Ореол портрета шире его самого: без отступа край прокрутки срезал его сверху (2.12.4)
+        Spacer(Modifier.height(Space.m))
         // Лёжа — по высоте окна (1.5.6): 30 % высоты,
         // от 72 до 140 dp; было 88 dp на любом экране
         CallerAvatar(
@@ -85,24 +87,30 @@ internal fun CompactCaller(
         Spacer(Modifier.height(Space.m))
     }
 
-    CallerIdentity(
-        display = callerDisplay,
-        number = number,
-        carrierLine = carrierLine,
-        simSlot = simSlot,
-        simName = simName,
-        numberLine = numberLine,
-        danger = isDangerTagged,
-        titleSize = FlowUi.callNameSizeLandscape,
-        operatorLine = operatorLine,
-        titleModifier = trackName.callNameStage(shownState)
-    )
+    // На своём снимке — на плашке (callTextPlate); поле — чтобы её край не срезала прокрутка
+    Column(
+        Modifier.padding(horizontal = Space.l, vertical = Space.s).callTextPlate(LocalCallControlsText.current != null),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        CallerIdentity(
+            display = callerDisplay,
+            number = number,
+            carrierLine = carrierLine,
+            simSlot = simSlot,
+            simName = simName,
+            numberLine = numberLine,
+            danger = isDangerTagged,
+            titleSize = FlowUi.callNameSizeLandscape,
+            operatorLine = operatorLine,
+            titleModifier = trackName.callNameStage(shownState)
+        )
 
-    Spacer(Modifier.height(Space.s))
-    if (redialSession != null) RedialStatus(redialSession) else {
-        CallStatusLine(state, call)
-        redialAttempt?.let { RedialAttemptLine(it) }
-        secondary?.let { HoldingLineChip(it, revision, call) }
+        Spacer(Modifier.height(Space.s))
+        if (redialSession != null) RedialStatus(redialSession) else {
+            CallStatusLine(state, call)
+            redialAttempt?.let { RedialAttemptLine(it) }
+            secondary?.let { HoldingLineChip(it, revision, call) }
+        }
     }
 }
 
@@ -142,6 +150,7 @@ internal fun InCallControlsBlock(
             secondHeld = secondary?.let { CallDetailsCompat.state(it) } == Call.STATE_HOLDING,
             isHolding = state == Call.STATE_HOLDING,
             canHold = canHold,
+            connecting = state == Call.STATE_DIALING || state == Call.STATE_CONNECTING,
             canMerge = canMerge,
             canAddCall = canAddCall,
             canSwap = canSwap,

@@ -79,6 +79,26 @@ enum class CallBackgroundLayer {
         const val CONTROLS_BAND_TO = 1.0f
         const val CONTROLS_BAND_SCRIM = 0.62
 
+        /**
+         * СКОЛЬКО СРЕЗАЕТСЯ СВЕРХУ (2.12.4, владелец: «проверь размещение на телефонах с разными
+         * диагоналями»). Снимок заполняет экран, лишнее уходит за край. Было — поровну сверху
+         * и снизу: лёжа у снимка стоя пропадала голова. Человек на фото — в верхней половине, поэтому
+         * сверху срезается четверть лишнего. По ширине — по-прежнему поровну.
+         */
+        const val CROP_TOP_SHARE = 0.25f
+
+        /** Видимая часть снимка, доли его ширины и высоты. */
+        data class Visible(val left: Float, val top: Float, val width: Float, val height: Float)
+
+        fun visible(imageW: Int, imageH: Int, screenW: Int, screenH: Int): Visible {
+            if (imageW <= 0 || imageH <= 0 || screenW <= 0 || screenH <= 0) return Visible(0f, 0f, 1f, 1f)
+            val image = imageW.toFloat() / imageH
+            val screen = screenW.toFloat() / screenH
+            val w = (screen / image).coerceAtMost(1f)
+            val h = (image / screen).coerceAtMost(1f)
+            return Visible((1f - w) / 2f, (1f - h) * CROP_TOP_SHARE, w, h)
+        }
+
         /** Относительная яркость цвета sRGB (WCAG), 0…1. */
         fun luminance(argb: Int): Double {
             fun ch(v: Int): Double {
@@ -97,13 +117,15 @@ enum class CallBackgroundLayer {
             width: Int,
             height: Int,
             from: Float = TEXT_BAND_FROM,
-            to: Float = TEXT_BAND_TO
+            to: Float = TEXT_BAND_TO,
+            left: Float = 0.1f,
+            right: Float = 0.9f
         ): Double {
             if (width <= 0 || height <= 0 || pixels.size < width * height) return 0.0
             val y0 = (height * from).toInt().coerceIn(0, height - 1)
             val y1 = (height * to).toInt().coerceIn(y0 + 1, height)
-            val x0 = (width * 0.1f).toInt().coerceIn(0, width - 1)
-            val x1 = (width * 0.9f).toInt().coerceIn(x0 + 1, width)
+            val x0 = (width * left).toInt().coerceIn(0, width - 1)
+            val x1 = (width * right).toInt().coerceIn(x0 + 1, width)
             var sum = 0.0
             var n = 0
             for (y in y0 until y1) for (x in x0 until x1) {

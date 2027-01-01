@@ -563,7 +563,7 @@ internal fun FakeCallScreen(
                 ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.onSizeChanged { identityPx = it.height }
+                    modifier = Modifier.onSizeChanged { identityPx = it.height }.callTextPlate(showPortrait && customText != null)
                 ) {
                 // Как у настоящего вызова (2.6.0): слово не рвётся, имя ужимается
                 com.ogneliss.dialer.ui.components.FitText(
@@ -616,7 +616,7 @@ internal fun FakeCallScreen(
                 contentColor = customControls ?: MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth()
             ) {
-            CompositionLocalProvider(LocalControlsOnAmbient provides (bare && !controlsOnPhoto)) {
+            CompositionLocalProvider(LocalControlsOnAmbient provides (bare && !controlsOnPhoto), LocalCallControlsText provides customControls) {
             Column(
                 Modifier.fillMaxWidth().padding(top = Space.l, start = FlowUi.contentPadding, end = FlowUi.contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -710,7 +710,7 @@ private fun FakeControlsRow(
                 { m -> MicTile(muted, m, onMute) },
                 { m -> ToggleTile(speaker, OgnelissIcons.VolumeUp, speakerLabel, m, onClick = onSpeaker) },
                 { m -> ToggleTile(false, OgnelissIcons.Dialpad, keypad, m, toggle = false, onClick = onDialpad) },
-                { m -> HoldTile(holding, m, onHold) }
+                { m -> HoldTile(holding, m, onClick = onHold) }
             )
         )
     }

@@ -1,5 +1,10 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.ogneliss.dialer.ui.components.holdScale
 import com.ogneliss.dialer.ui.components.pressScale
 import com.ogneliss.dialer.ui.components.Motion
@@ -34,7 +39,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -49,6 +53,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -86,6 +91,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -534,7 +540,7 @@ fun ConversationScreen(
 
     /*
      * ПАНЕЛЬ «СВЕДЕНИЯ» (2.11.0, автор: «расширенную информацию контакта можно выводить
-     * отдельно панелью»): шторка снизу на 94 % высоты — беседа видна над ней; внутри —
+     * отдельно панелью»): шторка снизу почти во всю высоту — беседа видна над ней; внутри —
      * карточка абонента без ленты истории (она здесь). Смахнуть вниз — назад к беседе.
      * Сразу во всю высоту: у карточки внизу остров действий, на половине он был бы
      * за краем экрана.
@@ -545,14 +551,31 @@ fun ConversationScreen(
         val close: () -> Unit = {
             sheetScope.launch { sheetState.hide() }.invokeOnCompletion { infoOpen = false }
         }
+        /*
+         * ВЫСОТА И ОТСТУПЫ НЕ ЗАВИСЯТ ОТ ПОЛОЖЕНИЯ (2.12.4, владелец: «если информацию о контакте
+         * потянуть наверх, она начинает дёргаться»). Было: высота — доля места за вычетом отступа
+         * под строку состояния, а его шторка Material добавляет, только когда касается её. Отступ
+         * менял высоту, высота — положение, положение — отступ, и так каждый кадр. Стало: место
+         * считается один раз от окна, шторка никогда не доходит до строки состояния.
+         */
+        val panelHeight = with(LocalDensity.current) {
+            val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+            window - WindowInsets.statusBars.getTop(this) - INFO_PANEL_ABOVE.roundToPx()
+        }
+        val navigation = WindowInsets.navigationBars.getBottom(LocalDensity.current)
         ModalBottomSheet(
             onDismissRequest = { infoOpen = false },
             sheetState = sheetState,
+            contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
             containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
         ) {
             // Шторка — своё окно: масштаб приложения — как у остальных шторок
             ScaledSheetContent {
-                Box(Modifier.fillMaxWidth().fillMaxHeight(INFO_PANEL_HEIGHT)) { infoPanel(close) }
+                val height = with(LocalDensity.current) { panelHeight.toDp() }
+                val bottom = with(LocalDensity.current) { navigation.toDp() }
+                Box(
+                    Modifier.fillMaxWidth().height(height).padding(bottom = bottom).nestedScroll(StayDown)
+                ) { infoPanel(close) }
             }
         }
     }
@@ -1687,8 +1710,20 @@ private val CALL_BUBBLE_ICON = 20.dp
 /** Стрелка своего звонка — приглушённым цветом пузыря (2.11.0; время и карта с 2.11.6 — под пузырём). */
 private const val META_ALPHA = 0.72f
 
-/** Панель «Сведения» — доля высоты экрана: над ней видна шапка беседы (2.11.0). */
-private const val INFO_PANEL_HEIGHT = 0.94f
+/**
+ * Список кончился, а палец ещё идёт вверх (2.12.4): остаток движения шторке не отдаётся — она уже
+ * раскрыта, и рывок только подбрасывал её. Вниз — по-прежнему: смахнуть и закрыть.
+ */
+private object StayDown : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        if (available.y < 0f) available else Offset.Zero
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+        if (available.y < 0f) available else Velocity.Zero
+}
+
+/** Над содержимым панели «Сведения»: её ручка (48 dp) и полоска беседы под строкой состояния. */
+private val INFO_PANEL_ABOVE = 64.dp
 
 /** Высота одной строки поля сообщения (TextField): по её середине стоят кнопки ряда (2.8.9). */
 internal val COMPOSE_ROW = 56.dp

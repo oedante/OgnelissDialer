@@ -5,6 +5,8 @@ package com.ogneliss.dialer.call
  * кнопки «Ответить» / «Завершить» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
 import com.ogneliss.dialer.ui.components.pressScale
 import com.ogneliss.dialer.ui.components.Motion
 import androidx.compose.animation.animateColorAsState
@@ -64,6 +66,8 @@ internal fun ControlsRow(
     isHolding: Boolean,
     /** Сеть позволяет удержание: разбор в CallManager.canHold. */
     canHold: Boolean = true,
+    /** Ещё не соединились (2.12.4): «Удержать» видна, но погашена — ответят, и ряды не подпрыгнут. */
+    connecting: Boolean = false,
     /** Две линии можно объединить: разбор в CallManager.canMerge. */
     canMerge: Boolean = false,
     /** Можно набрать ещё номер, не прерывая разговор. */
@@ -123,8 +127,8 @@ internal fun ControlsRow(
          * Было: обе плитки; «Удержать» ставило на удержание обе линии,
          * и какая станет главной, было не угадать.
          */
-        if (canHold && !secondHeld) {
-            add { m -> HoldTile(isHolding, m, onHold) }
+        if ((canHold || connecting) && !secondHeld) {
+            add { m -> HoldTile(isHolding, m, enabled = canHold, onClick = onHold) }
         }
         /*
          * «Добавить вызов» — набрать ещё номер, не кладя трубку.
@@ -133,8 +137,10 @@ internal fun ControlsRow(
          * звонил сам. Позвонить третьему можно было, только выйдя
          * из экрана вызова в журнал, — и догадаться об этом нельзя.
          */
-        if (canAddCall) {
-            add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, onClick = onAddCall) }
+        // Линия одна — плитка есть всегда (2.12.4): на гудках и удержании погашена. Было: пропадала,
+        // и «Удержать» переезжала из-под пальца в среднюю колонку
+        if (canAddCall || !secondHeld && !canSwap && !canMerge) {
+            add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, enabled = canAddCall, onClick = onAddCall) }
         }
         /*
          * По возможности, а не по числу линий (2.12.4, ревью 05): у конференции с вызовами
@@ -258,6 +264,7 @@ internal fun MicTile(muted: Boolean, modifier: Modifier, onClick: () -> Unit) = 
     active = muted,
     icon = if (muted) OgnelissIcons.MicOff else OgnelissIcons.Mic,
     label = stringResource(if (muted) R.string.incall_mic_off else R.string.incall_mic),
+    otherLabel = stringResource(if (muted) R.string.incall_mic else R.string.incall_mic_off),
     modifier = modifier, toggle = false,
     clickLabel = stringResource(if (muted) R.string.incall_mic_turn_on else R.string.incall_mic_turn_off),
     onClick = onClick
@@ -265,10 +272,11 @@ internal fun MicTile(muted: Boolean, modifier: Modifier, onClick: () -> Unit) = 
 
 /** «Удержать», а на удержании — «Вернуться к разговору» (2.12.4): что сделает касание. */
 @Composable
-internal fun HoldTile(holding: Boolean, modifier: Modifier, onClick: () -> Unit) = ToggleTile(
+internal fun HoldTile(holding: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) = ToggleTile(
     active = holding, icon = if (holding) OgnelissIcons.Call else OgnelissIcons.Pause,
     label = stringResource(if (holding) R.string.incall_unhold else R.string.incall_hold),
-    modifier = modifier, toggle = false, onClick = onClick
+    otherLabel = stringResource(if (holding) R.string.incall_hold else R.string.incall_unhold),
+    modifier = modifier, toggle = false, enabled = enabled, onClick = onClick
 )
 
 @Composable
@@ -281,6 +289,12 @@ internal fun ToggleTile(
     toggle: Boolean = true,
     /** Что сделает касание — для TalkBack у кнопки-меню («Выбрать, куда идёт звук»). */
     clickLabel: String? = null,
+    /**
+     * Подпись в другом состоянии (2.12.4, проверка на четырёх языках). Место — под более высокую
+     * из двух: «Микрофон» становился «Микрофон выключен» в две строки, и весь ряд подпрыгивал.
+     */
+    otherLabel: String? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     /*
@@ -307,12 +321,13 @@ internal fun ToggleTile(
     val clickable = if (toggle) {
         Modifier.toggleable(
             value = active,
+            enabled = enabled,
             interactionSource = press,
             role = androidx.compose.ui.semantics.Role.Switch,
             onValueChange = { onClick() }
         )
     } else {
-        Modifier.clickable(onClickLabel = clickLabel, role = androidx.compose.ui.semantics.Role.Button, interactionSource = press, onClick = onClick)
+        Modifier.clickable(enabled = enabled, onClickLabel = clickLabel, role = androidx.compose.ui.semantics.Role.Button, interactionSource = press, onClick = onClick)
     }
     Column(
         modifier
@@ -320,6 +335,7 @@ internal fun ToggleTile(
             .then(clickable)
             // Подписи нет (выключена в оформлении) — название читается TalkBack из описания
             .then(if (labels) Modifier else Modifier.semantics { contentDescription = label })
+            .then(if (enabled) Modifier else Modifier.alpha(DISABLED_TILE))
             .padding(vertical = Space.xs),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -341,11 +357,14 @@ internal fun ToggleTile(
             // Длинное имя гарнитуры (2.10.0) — многоточием на второй строке, а не обрезкой
             // На фото на весь экран — с тенью, как имя и номер (2.10.3, callTextShadow)
             // FitText (2.11.14): при крупном шрифте «Удержать» рвалось посреди слова
-            FitText(
-                label, style = MaterialTheme.typography.labelMedium.copy(shadow = callTextShadow()),
-                textAlign = TextAlign.Center,
-                maxLines = 2, hyphenate = true
-            )
+            val style = MaterialTheme.typography.labelMedium.copy(shadow = callTextShadow())
+            Box(contentAlignment = Alignment.TopCenter) {
+                if (otherLabel != null) FitText(
+                    otherLabel, style = style, textAlign = TextAlign.Center, maxLines = 2, hyphenate = true,
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics {}
+                )
+                FitText(label, style = style, textAlign = TextAlign.Center, maxLines = 2, hyphenate = true)
+            }
         }
     }
 }
@@ -353,6 +372,9 @@ internal fun ToggleTile(
 /** Высокое окно — телефоны 19,5 : 9 и выше: кнопки разговора крупные (72 dp), нижний блок поднят. */
 internal const val TALL_WINDOW_DP = 760
 private val LARGE_TILE = 72.dp
+
+/** Прозрачность погашенной плитки — 38 %, как у выключенных элементов Material. */
+private const val DISABLED_TILE = 0.38f
 
 /**
  * КНОПКА ОТВЕТА И ОТКЛОНЕНИЯ.

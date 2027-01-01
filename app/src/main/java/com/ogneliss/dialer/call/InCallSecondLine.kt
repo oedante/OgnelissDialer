@@ -167,7 +167,8 @@ internal fun WaitingCallBanner(
                 stringResource(R.string.incall_waiting_current, currentName),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                // Две строки: по-немецки номер терял последние цифры — те, что различают
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
 
@@ -188,7 +189,7 @@ internal fun WaitingCallBanner(
                 colors = ButtonDefaults.buttonColors(containerColor = CallGreen, contentColor = androidx.compose.ui.graphics.Color.White),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.incall_waiting_hold_answer))
+                Text(stringResource(R.string.incall_waiting_hold_answer), textAlign = TextAlign.Center)
             }
 
             Spacer(Modifier.height(Space.s))
@@ -222,7 +223,7 @@ internal fun WaitingCallBanner(
              */
             if (QuickReply.isAvailable(CallManager.idOf(call))) {
                 TextButton(onClick = onReplyWithText, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.quick_reply_action))
+                    Text(stringResource(R.string.quick_reply_action), textAlign = TextAlign.Center)
                 }
             }
         }

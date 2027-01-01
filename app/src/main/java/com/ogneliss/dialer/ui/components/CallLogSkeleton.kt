@@ -84,12 +84,14 @@ fun CallLogSkeleton(
     Column(
         modifier
             .fillMaxWidth()
+            // Проявляется (2.12.4), а не включается разом
+            .recede(alpha = if (shown) 1f else 0f, scale = 1f)
             // Для TalkBack заглушка — один элемент «загрузка»:
             // восемь пустых строк он перечислял бы по очереди
             .semantics(mergeDescendants = true) { contentDescription = loadingLabel }
     ) {
         repeat(rows) {
-            SkeletonRow(if (shown) alpha else 0f)
+            SkeletonRow(alpha)
         }
     }
 }

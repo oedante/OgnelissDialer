@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.components.Motion
-import com.ogneliss.dialer.ui.components.stage
+import com.ogneliss.dialer.ui.components.recede
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -37,14 +37,14 @@ import kotlin.math.sin
 
 /** Портрет: пришёл, на удержании, вызов окончен. */
 internal fun Modifier.callPortraitStage(state: Int): Modifier = when (state) {
-    Call.STATE_HOLDING, Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> stage(alpha = 0.5f, scale = 0.92f)
-    else -> stage(alpha = 1f, scale = 1f, alphaFrom = 0f, scaleFrom = 0.92f)
+    Call.STATE_HOLDING, Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> recede(alpha = 0.5f, scale = 0.92f)
+    else -> recede(alpha = 1f, scale = 1f, alphaFrom = 0f, scaleFrom = 0.92f)
 }
 
 /** Имя — только бледнее и не слишком: его читают и на удержании. */
 internal fun Modifier.callNameStage(state: Int): Modifier = when (state) {
-    Call.STATE_HOLDING, Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> stage(alpha = 0.75f, scale = 1f)
-    else -> stage(alpha = 1f, scale = 1f)
+    Call.STATE_HOLDING, Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> recede(alpha = 0.75f, scale = 1f)
+    else -> recede(alpha = 1f, scale = 1f)
 }
 
 /**

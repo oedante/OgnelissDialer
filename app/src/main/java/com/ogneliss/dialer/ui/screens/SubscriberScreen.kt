@@ -977,7 +977,12 @@ fun SubscriberScreen(
             // Строка заголовка — и строка состояния над ней, если фото под ней
             val barPx = with(density) { 64.dp.toPx() } + statusBarPx
             val travel = (coverHeightPx - barPx).coerceAtLeast(1f)
-            (cardListState.firstVisibleItemScrollOffset / travel).coerceIn(0f, 1f)
+            /*
+             * Подложка — только на последних 120 dp пути (2.12.4). Было: с первого пикселя, и поверх
+             * фото, пока его видно почти целиком, лежала полупрозрачная полоса с резким краем.
+             */
+            val fade = with(density) { COVER_BAR_FADE.toPx() }.coerceAtMost(travel)
+            ((cardListState.firstVisibleItemScrollOffset - (travel - fade)) / fade).coerceIn(0f, 1f)
         }
     }
     val nameHidden by remember {
@@ -1558,6 +1563,9 @@ const val OWN_CARD_KEY = "own"
 
 /** Строка заголовка над стеклом без фото (2.10.6) проявляется за первые 48 dp прокрутки. */
 private val GLASS_BAR_FADE = 48.dp
+
+/** Строка заголовка над фото проявляется, когда от него под ней осталось 120 dp. */
+private val COVER_BAR_FADE = 120.dp
 
 /** Свет фона в две колонки — по верху экрана на такую высоту (шапка — в своей колонке). */
 private val GLASS_TWO_COLUMNS_HEADER = 340.dp

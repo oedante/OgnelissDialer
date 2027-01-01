@@ -31,5 +31,8 @@ class TestOgnelissApp : OgnelissApp() {
             this, Configuration.Builder().setWorkerFactory(factory).build()
         )
         super.onCreate()
+        // Время ведёт тест: свой перерисовщик брал бы кадры мимо его часов, и бегущие точки вызова
+        // крутились бы без конца. Кому нужна скорость — включает сам (MotionSpeedTest)
+        com.ogneliss.dialer.ui.components.MotionScale.installed = false
     }
 }

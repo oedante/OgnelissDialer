@@ -86,7 +86,7 @@ internal fun rememberShownButtons(callId: Long): MutableState<Boolean> = remembe
 @Composable
 internal fun ShowButtons(textRes: Int, state: PullState, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-        if (state.tapped) TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).appearOn(Unit)) {
+        if (state.tapped) TextButton(onClick = onClick, colors = callTextButtonColors(), modifier = Modifier.heightIn(min = 48.dp).appearOn(Unit)) {
             Text(stringResource(textRes))
         }
     }

@@ -91,7 +91,7 @@ internal fun PullToAnswer(
         SlideHint(
             when {
                 !state.armed -> R.string.incall_slide_idle
-                state.held == ANSWER -> R.string.incall_release_answer
+                state.held == PULL_ANSWER -> R.string.incall_release_answer
                 else -> R.string.incall_release_decline
             }
         )
@@ -105,7 +105,7 @@ internal fun PullToAnswer(
             }
             val answer: @Composable () -> Unit = {
                 PullCircle(
-                    state, ANSWER, stringResource(R.string.incall_answer), OgnelissIcons.Call, CallGreen, callId, onAnswer,
+                    state, PULL_ANSWER, stringResource(R.string.incall_answer), OgnelissIcons.Call, CallGreen, callId, onAnswer,
                     Modifier.weight(1f), calls = true
                 )
             }
@@ -114,7 +114,7 @@ internal fun PullToAnswer(
     }
 }
 
-private const val ANSWER = 1
+private const val PULL_ANSWER = 1
 private const val DECLINE = 2
 
 /** Строка над кругом: что делать, а у порога — что случится (2.12.4). Цвет — по фону под ней. */

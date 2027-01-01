@@ -97,4 +97,12 @@ class PrimaryNumberTest {
             PrimaryNumber.callNumber(row(work, 7, NumberPresentation.RESTRICTED), contacts, enabled = true)
         )
     }
+
+    /** 2.12.4: было — запись с добавочным пропадала рядом с тем же номером без него. */
+    @Test
+    fun `добавочный и другая страна — отдельные номера`() {
+        val office = PhoneNumber("+7 495 123-45-67", "Рабочий", "+74951234567")
+        val desk = PhoneNumber("+7 495 123-45-67,12", "Стол", "+74951234567")
+        assertEquals(listOf(office, desk), PrimaryNumber.merge(listOf(office, desk)))
+    }
 }

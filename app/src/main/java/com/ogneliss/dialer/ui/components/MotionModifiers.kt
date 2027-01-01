@@ -41,7 +41,7 @@ fun Modifier.appearOn(key: Any?, scaleFrom: Float = 1f, atStart: Boolean = true)
     this then StageElement(1f, 1f, 0f, scaleFrom, key, atStart)
 
 /** Отходит на второй план и возвращается: удержание вызова, конец разговора. */
-fun Modifier.stage(alpha: Float, scale: Float, alphaFrom: Float = alpha, scaleFrom: Float = scale): Modifier =
+fun Modifier.recede(alpha: Float, scale: Float, alphaFrom: Float = alpha, scaleFrom: Float = scale): Modifier =
     this then StageElement(alpha, scale, alphaFrom, scaleFrom, Unit, atStart = true)
 
 private const val PRESSED_BUTTON = 0.95f
@@ -128,7 +128,7 @@ private data class StageElement(
 ) : ModifierNodeElement<StageNode>() {
     override fun create() = StageNode(this)
     override fun update(node: StageNode) = node.update(this)
-    override fun InspectorInfo.inspectableProperties() { name = "stage" }
+    override fun InspectorInfo.inspectableProperties() { name = "recede" }
 }
 
 private class StageNode(private var now: StageElement) : Modifier.Node(), LayoutModifierNode {

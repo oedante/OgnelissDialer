@@ -150,7 +150,7 @@ internal fun ColumnScope.PortraitCaller(
         ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }
+            modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }.callTextPlate(showPortrait && customText != null)
         ) {
         /*
          * ТЕСНО — СНАЧАЛА СОСТОЯНИЕ ВЫЗОВА (2.12.4, ревью 18). Экран 320 dp, шрифт 200 %, отбой
@@ -446,11 +446,11 @@ internal fun ColumnScope.CallMiddleBlock(
      * может длиться двадцать минут, и к концу начало
      * уже забыто.
      *
-     * Показывается только на активном вызове: во время
-     * гудков записывать нечего.
+     * С 2.12.4 — и на гудках, и на удержании: строка пропадала с «Удержать», и кнопка уезжала
+     * из-под пальца. Звонит второй — строки нет: решают, отвечать ли, и место нужнее плашке.
      */
     // У конференции номера нет — и заметки к ней тоже (2.4.3)
-    if (state == Call.STATE_ACTIVE && number.isNotBlank()) {
+    if (isNotePossible(state) && number.isNotBlank() && (waitingCall == null || showNote)) {
         // Подпись — по настройке «Подписи под кнопками»
         // (1.3.2, отзыв в Google Play); без подписи значок
         // описан для TalkBack
@@ -459,7 +459,7 @@ internal fun ColumnScope.CallMiddleBlock(
             else R.string.incall_note_add
         )
         if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
-            TextButton(onClick = onToggleNote) {
+            TextButton(onClick = onToggleNote, colors = callTextButtonColors()) {
                 Icon(OgnelissIcons.EditNote, contentDescription = null)
                 Spacer(Modifier.width(Space.s))
                 Text(noteLabel)
@@ -514,6 +514,7 @@ internal fun ColumnScope.CallMiddleBlock(
         if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
             TextButton(
                 onClick = { onQuickReply(shownId) },
+                colors = callTextButtonColors(),
                 modifier = Modifier.heightIn(min = 56.dp)
             ) {
                 // Стиль темы вместо числа: кегль подписи кнопки
@@ -576,4 +577,9 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
         }
     )
 
+}
+
+private fun isNotePossible(state: Int) = when (state) {
+    Call.STATE_ACTIVE, Call.STATE_HOLDING, Call.STATE_DIALING, Call.STATE_CONNECTING -> true
+    else -> false
 }
