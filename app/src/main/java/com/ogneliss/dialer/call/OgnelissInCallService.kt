@@ -204,14 +204,16 @@ class OgnelissInCallService : InCallService() {
     private fun postOngoing(call: Call) {
         val label = ongoingLabel(call)
         val connectedAt = call.details?.connectTimeMillis ?: 0L
-        val signature = "$label|$connectedAt"
+        // И сам вызов (2.12.4): «Завершить» в уведомлении — для него, а не для похожего
+        val signature = "$label|$connectedAt|${CallManager.idOf(call)}"
         if (signature == shownOngoing) return
         shownOngoing = signature
         CallForegroundService.start(
             this, label,
             if (CallManager.isConference(call)) null else CallDetailsCompat.number(call.details),
             incoming = false,
-            connectedAt = connectedAt
+            connectedAt = connectedAt,
+            callId = CallManager.idOf(call)
         )
     }
 
@@ -427,7 +429,7 @@ class OgnelissInCallService : InCallService() {
         if (quiet) {
             Logger.i(TAG, "Тихий входящий: экран не открываем, звонок глушим")
             IncomingScreen.markQuiet(call)
-            CallForegroundService.start(this, name, number, incoming = true, quiet = true)
+            CallForegroundService.start(this, name, number, incoming = true, quiet = true, callId = CallManager.idOf(call))
             silenceRinger()
             return
         }
@@ -467,7 +469,7 @@ class OgnelissInCallService : InCallService() {
          * не запустилась она — экран вызова всё равно открывается.
          */
         if (!ringing) {
-            CallForegroundService.start(this, name, number, incoming = false)
+            CallForegroundService.start(this, name, number, incoming = false, callId = CallManager.idOf(call))
             openCallScreen()
             return
         }
@@ -705,7 +707,9 @@ class OgnelissInCallService : InCallService() {
             if (CallManager.service === this) CallManager.service = null
             CallForegroundService.stop(this)
         } else {
-            refreshNotificationFor(CallManager.primary)
+            // Сначала — кто ещё звонит (2.12.4): было — текущий разговор, и второй из двух
+            // звонящих оставался без «Ответить» в шторке
+            refreshNotificationFor(CallManager.waiting ?: CallManager.primary)
         }
     }
 

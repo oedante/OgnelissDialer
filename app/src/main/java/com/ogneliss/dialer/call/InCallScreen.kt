@@ -97,9 +97,19 @@ internal fun InCallScreen(
     // Состояние панелей локальное для экрана: при повороте оно должно
     // сбрасываться. Открытая DTMF-панель после поворота перекрыла бы
     // кнопку завершения вызова в ландшафте
-    var showDialpad by remember { mutableStateOf(false) }
-    var showQuickReply by remember { mutableStateOf(false) }
-    var showNote by remember { mutableStateOf(false) }
+    /*
+     * ПАНЕЛИ И ВВОД — ОДНОЙ ЛИНИИ (2.12.4, ревью 06). Было: открытые клавиши, набранные цифры
+     * и поле заметки жили на экране — переключили линию, и цифры, введённые банку, стояли
+     * в наборе для Анны. Стало: сменилась линия — клавиши и заметка закрыты, цифр нет.
+     * Вызов на миг приходит пустым (ответ, конец разговора) — линия та же.
+     */
+    val lastLine = remember { longArrayOf(CallManager.NO_CALL) }
+    if (call != null) lastLine[0] = CallManager.idOf(call)
+    val line = lastLine[0]
+    var showDialpad by remember(line) { mutableStateOf(false) }
+    // Кому отвечаем сообщением (CallManager.idOf): шторка — для этого вызова, а не «для звонящего»
+    var replyTo by remember { mutableLongStateOf(CallManager.NO_CALL) }
+    var showNote by remember(line) { mutableStateOf(false) }
     /*
      * «Назад» сперва закрывает панель тонального набора и заметку (2.9.26, обзор порядка «Назад»,
      * этап 6): они рисуются внутри экрана, а не окнами, и без обработчика «Назад» прятало весь
@@ -110,7 +120,7 @@ internal fun InCallScreen(
         showNote = false
     }
     val context = LocalContext.current
-    var dtmfBuffer by remember { mutableStateOf("") }
+    var dtmfBuffer by remember(line) { mutableStateOf("") }
     /*
      * Состояние перечитывается по revision.
      *
@@ -177,19 +187,16 @@ internal fun InCallScreen(
         key = number
     )
 
-    if (showQuickReply) {
+    // Перестал звонить — шторка закрывается (2.12.4): отвечать некому
+    val replyOpen = remember(revision, replyTo) { QuickReply.isAvailable(replyTo) }
+    if (replyOpen) {
         QuickReplySheet(
             templates = QuickReply.defaultTemplates(context),
             onSend = { message ->
-                // Если отклонение с текстом не сработало, вызов всё равно
-                // нужно сбросить: пользователь этого и хотел
-                // 2.1.0: при втором входящем сбрасываем его, а не идущий разговор
-                if (!QuickReply.rejectWith(message)) {
-                    if (CallManager.waiting != null) CallManager.rejectWaiting() else CallManager.reject()
-                }
-                showQuickReply = false
+                QuickReply.rejectWith(replyTo, message)
+                replyTo = CallManager.NO_CALL
             },
-            onDismiss = { showQuickReply = false }
+            onDismiss = { replyTo = CallManager.NO_CALL }
         )
     }
 
@@ -365,7 +372,7 @@ internal fun InCallScreen(
                 revision = revision, call = call, contactsRepo = contactsRepo, state = state,
                 redialSession = redialSession, number = number, showDialpad = dialpadOpen,
                 showNote = noteOpen, onToggleNote = toggleNote,
-                onQuickReply = { showQuickReply = true }, controlsBlock = controlsBlock, noteState = noteState
+                onQuickReply = { replyTo = it }, controlsBlock = controlsBlock, noteState = noteState
             )
         }
 
@@ -379,17 +386,17 @@ internal fun InCallScreen(
          * места мало, — не ниже 48 dp, удобной для пальца высоты.
          */
         val dtmfKeyHeight = fittedDtmfKeyHeight(
-            windowHeightDp = windowLayout0.heightDp,
-            reservedDp = if (landscape) CallScreenRules.DTMF_RESERVED_LANDSCAPE_DP
+            // «Ноутбуком» клавиши — над сгибом: место там и считаем (2.12.4)
+            windowHeightDp = if (tabletop0) windowLayout0.hinge.startDp.toInt() else windowLayout0.heightDp,
+            reservedDp = if (landscape || tabletop0) CallScreenRules.DTMF_RESERVED_LANDSCAPE_DP
             else CallScreenRules.DTMF_RESERVED_PORTRAIT_DP
         )
         val dtmfBlock: @Composable () -> Unit = {
             DtmfPanel(
                 entered = dtmfBuffer,
-                onDigit = { digit ->
-                    CallManager.playDtmf(digit)
-                    dtmfBuffer += digit
-                },
+                // В строке — то, что ушло в линию: нет вызова — нет и цифры (2.12.4)
+                onPress = { digit -> if (CallManager.pressDtmf(line, digit)) dtmfBuffer += digit },
+                onRelease = { digit -> CallManager.releaseDtmf(digit) },
                 onBackspace = { dtmfBuffer = dtmfBuffer.dropLast(1) },
                 onClose = { showDialpad = false },
                 keyHeight = dtmfKeyHeight
@@ -398,7 +405,7 @@ internal fun InCallScreen(
 
         val mainButtons: @Composable () -> Unit = {
             CompactCallButtons(
-                memo = memo, redialSession = redialSession, state = state, slideAnswer = slideAnswer,
+                callId = CallManager.idOf(call), memo = memo, redialSession = redialSession, state = state, slideAnswer = slideAnswer,
                 verticalAnswer = verticalAnswer, landscape = landscape, swapAnswer = swapAnswer
             )
         }
@@ -423,7 +430,10 @@ internal fun InCallScreen(
         val windowLayout = LocalWindowLayout.current
         val hinge = windowLayout.hinge
         if (windowLayout.posture == FoldPosture.TABLETOP && hinge != null && !hinge.vertical) {
-            TabletopCallLayout(hinge, identityBlock, { middleBlock(showDialpad) }, mainButtons)
+            // Клавиши — на месте имени, как лёжа (2.12.4, ревью 09). Было: нажали «Клавиши» —
+            // кнопки разговора пропадали, а самих клавиш не было нигде
+            val keysOpen = showDialpad && state != Call.STATE_RINGING && redialSession == null
+            TabletopCallLayout(hinge, if (keysOpen) dtmfBlock else identityBlock, { middleBlock(false) }, mainButtons)
             return@Surface
         }
 
@@ -475,8 +485,9 @@ internal fun InCallScreen(
             PortraitControlsPanel(
                 bare = bare, onPhoto = controlsOnPhoto, customControls = customControls,
                 showDialpad = showDialpad, showNote = noteOpen,
-                onToggleNote = toggleNote, onQuickReply = { showQuickReply = true },
-                dtmfBlock = dtmfBlock, controlsBlock = controlsBlock, memo = memo, revision = revision,
+                onToggleNote = toggleNote, onQuickReply = { replyTo = it },
+                dtmfBlock = dtmfBlock, controlsBlock = controlsBlock, callId = CallManager.idOf(call),
+                memo = memo, revision = revision,
                 call = call, contactsRepo = contactsRepo, state = state, redialSession = redialSession,
                 number = number, noteState = noteState, slideAnswer = slideAnswer,
                 verticalAnswer = verticalAnswer, landscape = landscape, swapAnswer = swapAnswer

@@ -157,7 +157,7 @@ internal fun WaitingCallBanner(
                     )
                 }
                 OutlinedButton(
-                    onClick = { CallManager.rejectWaiting() },
+                    onClick = { CallManager.reject(CallManager.idOf(call)) },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.danger),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.incall_decline)) }
@@ -165,10 +165,9 @@ internal fun WaitingCallBanner(
             /*
              * 2.1.0: отклонить второй входящий с текстом. Было: кнопка
              * «Отклонить с сообщением» показывалась только у единственного
-             * звонящего вызова. Стало: и здесь, а QuickReply отвечает
-             * именно второму входящему (QuickReply.target).
+             * звонящего вызова. Стало: и здесь — именно для этого вызова.
              */
-            if (QuickReply.isAvailable()) {
+            if (QuickReply.isAvailable(CallManager.idOf(call))) {
                 TextButton(onClick = onReplyWithText, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.quick_reply_action))
                 }
@@ -210,7 +209,9 @@ internal fun ConferencePanel(
                 modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s)
             )
 
-            participants.forEach { child ->
+            // Строка — за своим участником (2.12.4, ревью 06): вышел один — имя и кнопки
+            // следующего не достаются его строке. И TalkBack называет, кого отключить
+            participants.forEach { child -> key(CallManager.idOf(child)) {
                 val label = rememberCallerLabel(child, contactsRepo)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -231,7 +232,7 @@ internal fun ConferencePanel(
                         IconButton(onClick = { CallManager.splitParticipant(child) }) {
                             Icon(
                                 OgnelissIcons.CallSplit,
-                                contentDescription = stringResource(R.string.incall_conference_split)
+                                contentDescription = stringResource(R.string.incall_conference_split).format(label)
                             )
                         }
                     }
@@ -240,13 +241,13 @@ internal fun ConferencePanel(
                         IconButton(onClick = { CallManager.dropParticipant(child) }) {
                             Icon(
                                 OgnelissIcons.CallEnd,
-                                contentDescription = stringResource(R.string.incall_conference_drop),
+                                contentDescription = stringResource(R.string.incall_conference_drop).format(label),
                                 tint = MaterialTheme.colorScheme.danger
                             )
                         }
                     }
                 }
-            }
+            } }
         }
     }
 }

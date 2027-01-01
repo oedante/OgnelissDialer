@@ -50,6 +50,7 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -77,13 +78,18 @@ import kotlin.math.roundToInt
  * Switch Access и голоса у ручки действие «Завершить».
  */
 @Composable
-internal fun SlideToHangup(onHangup: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SlideToHangup(
+    onHangup: () -> Unit,
+    /** Чей это жест — как у [SlideToAnswer] (2.12.4). */
+    callId: Long = 0L,
+    modifier: Modifier = Modifier
+) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val drag = remember { Animatable(0f) }
-    var armed by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(false) }
+    val drag = remember(callId) { Animatable(0f) }
+    var armed by remember(callId) { mutableStateOf(false) }
+    var done by remember(callId) { mutableStateOf(false) }
     val label = stringResource(R.string.incall_hangup)
     val hint = stringResource(R.string.incall_slide_hangup_hint)
 
@@ -124,22 +130,26 @@ internal fun SlideToHangup(onHangup: () -> Unit, modifier: Modifier = Modifier) 
                     contentDescription = hint
                     customActions = listOf(CustomAccessibilityAction(label) { done = true; onHangup(); true })
                 }
-                .pointerInput(maxTravel, rtl) {
+                .pointerInput(maxTravel, rtl, callId) {
                     // Положение — здесь, а не по drag.value: snapTo выполнится позже (как в SlideToAnswer)
                     var current = 0f
                     detectHorizontalDragGestures(
                         onDragStart = { current = drag.value },
                         onDragEnd = end@{
                             if (done) return@end
+                            armed = false
+                            if (current / maxTravel < TRIGGER) {
+                                scope.launch { drag.animateTo(0f, spring()) }
+                                return@end
+                            }
+                            // Команда — сразу, движение — следом; не сработала — дать повторить (2.12.4)
+                            done = true
+                            onHangup()
                             scope.launch {
-                                if (current / maxTravel >= TRIGGER) {
-                                    done = true
-                                    drag.animateTo(maxTravel, tween(Q_MS))
-                                    onHangup()
-                                } else {
-                                    drag.animateTo(0f, spring())
-                                }
-                                armed = false
+                                drag.animateTo(maxTravel, tween(Q_MS))
+                                delay(RETRY_MS)
+                                done = false
+                                drag.animateTo(0f, spring())
                             }
                         },
                         onDragCancel = {

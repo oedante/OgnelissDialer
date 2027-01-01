@@ -196,8 +196,15 @@ internal fun rememberInCallCaller(
      * produceState: пока запрос идёт, показывается обобщённая иконка,
      * и экран не ждёт результата.
      */
-    val contactPhotoUri by produceState<String?>(initialValue = null, number) {
-        value = suspendRunCatching { contactsRepo.photoUriForNumber(number) }.getOrNull()
+    /*
+     * key(number) — здесь и ниже (2.12.4, ревью 06): produceState при смене ключа держит прежнее
+     * значение, пока не готово новое, и над номером Анны секунду стояли фото Бориса, его
+     * оператор или красный цвет «мошенника». Новый номер — с чистого листа.
+     */
+    val contactPhotoUri by key(number) {
+        produceState<String?>(initialValue = null, number) {
+            value = suspendRunCatching { contactsRepo.photoUriForNumber(number) }.getOrNull()
+        }
     }
     /*
      * Фото нет — своя картинка (2.8.0, AvatarPictures), если её показывать на
@@ -209,10 +216,12 @@ internal fun rememberInCallCaller(
         ?: avatarPictures.forCallScreen(known = !name.isNullOrBlank())
     // Тип номера — только если он понадобится: настройка включена
     // и звонит сохранённый контакт
-    val numberType by produceState<String?>(null, number, hideContactNumber, name) {
-        value = if (hideContactNumber && !name.isNullOrBlank()) {
-            suspendRunCatching { contactsRepo.numberTypeLabel(number) }.getOrNull()
-        } else null
+    val numberType by key(number) {
+        produceState<String?>(null, number, hideContactNumber, name) {
+            value = if (hideContactNumber && !name.isNullOrBlank()) {
+                suspendRunCatching { contactsRepo.numberTypeLabel(number) }.getOrNull()
+            } else null
+        }
     }
     /*
      * ══════════════════════════════════════════════════════════════════════
@@ -324,7 +333,7 @@ internal fun rememberInCallCaller(
      * Ключ — номер: пока идёт разговор, он не меняется, и повторных
      * обращений не будет.
      */
-    val carrierLine by produceState<String?>(null, number, carrierInfo, name) {
+    val carrierLine by key(number) { produceState<String?>(null, number, carrierInfo, name) {
         value = withContext(Dispatchers.IO) {
             val known = !name.isNullOrBlank()
             val show = when (carrierInfo) {
@@ -341,7 +350,7 @@ internal fun rememberInCallCaller(
                 ).filter { it.isNotBlank() }.joinToString(" · ")
             }
         }
-    }
+    } }
 
     // Метки из заметки — с заглавной: на экране вызова это заголовок
     val fraudLabel = stringResource(R.string.tag_fraud)
@@ -445,10 +454,12 @@ internal fun rememberInCallCaller(
      * на вопрос «что написать», а этот — «каким цветом». Смешать их
      * значило бы добавить в общий NoteDisplay поле, нужное только здесь.
      */
-    val isDangerTagged by produceState(false, number) {
-        value = runCatching {
-            spamMarksRepo.get(PhoneFormatter.toE164(number)) != null
-        }.getOrDefault(false)
+    val isDangerTagged by key(number) {
+        produceState(false, number) {
+            value = runCatching {
+                spamMarksRepo.get(PhoneFormatter.toE164(number)) != null
+            }.getOrDefault(false)
+        }
     }
 
     /*

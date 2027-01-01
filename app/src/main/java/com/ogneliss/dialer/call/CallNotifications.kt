@@ -144,12 +144,13 @@ object CallNotifications {
         val name = card?.name ?: notice.name
         return runCatching {
             when {
-                notice.incoming && notice.quiet -> quietIncoming(context, name, notice.number, card, plain)
-                notice.incoming -> incoming(context, name, notice.number, notice.alert, card = card, plain = plain, endsCurrent = notice.endsCurrent)
+                notice.incoming && notice.quiet -> quietIncoming(context, name, notice.number, card, plain, notice.callId)
+                notice.incoming -> incoming(context, name, notice.number, notice.alert, card = card, plain = plain,
+                    endsCurrent = notice.endsCurrent, callId = notice.callId)
                 else -> ongoing(
                     context, name, notice.number,
                     notice.connectedAt.takeIf { it > 0L } ?: System.currentTimeMillis(),
-                    card, plain
+                    card, plain, notice.callId
                 )
             }
         }.getOrElse {
@@ -195,7 +196,9 @@ object CallNotifications {
         /** Фото и тип номера из книги (2.1.0, CallerCard); null — ещё не загружены или нет. */
         card: CallerCard.Info? = null,
         plain: Boolean = false,
-        endsCurrent: Boolean = false
+        endsCurrent: Boolean = false,
+        /** Вызов, к которому относятся кнопки (2.12.4): CallManager.idOf. */
+        callId: Long = CallManager.NO_CALL
     ): Notification {
         /*
          * ОТВЕТ, КОТОРЫЙ ОБОРВЁТ РАЗГОВОР (2.12.4). Подпись «Ответить» у CallStyle ставит
@@ -205,7 +208,7 @@ object CallNotifications {
          * уведомления открывать экран запрещено.
          */
         val answer = if (endsCurrent) pending(context, InCallActivity::class.java, REQ_CHOICE)
-        else actionIntent(context, CallControlReceiver.ACTION_ANSWER)
+        else actionIntent(context, CallControlReceiver.ACTION_ANSWER, callId)
         val consequence = context.getString(R.string.incall_waiting_no_hold).takeIf { endsCurrent }
         val open = pending(context, InCallActivity::class.java, 0)
         /*
@@ -250,12 +253,12 @@ object CallNotifications {
             builder.setStyle(
                 NotificationCompat.CallStyle.forIncomingCall(
                     person,
-                    actionIntent(context, CallControlReceiver.ACTION_REJECT),
+                    actionIntent(context, CallControlReceiver.ACTION_REJECT, callId),
                     answer
                 )
             )
         } else {
-            builder.addAction(0, context.getString(R.string.incall_decline), actionIntent(context, CallControlReceiver.ACTION_REJECT))
+            builder.addAction(0, context.getString(R.string.incall_decline), actionIntent(context, CallControlReceiver.ACTION_REJECT, callId))
             builder.addAction(0, context.getString(R.string.incall_answer), answer)
         }
         return builder.build()
@@ -275,10 +278,11 @@ object CallNotifications {
         callerName: String,
         number: String?,
         card: CallerCard.Info? = null,
-        plain: Boolean = false
+        plain: Boolean = false,
+        callId: Long = CallManager.NO_CALL
     ): Notification = incoming(
         context, callerName, number, alert = false,
-        text = context.getString(R.string.quiet_call_notification), card = card, plain = plain
+        text = context.getString(R.string.quiet_call_notification), card = card, plain = plain, callId = callId
     )
 
     /** CallStyle — с Android 12 и только у передней службы: обычному уведомлению система его не разрешает. */
@@ -310,7 +314,8 @@ object CallNotifications {
         number: String?,
         startedAt: Long,
         card: CallerCard.Info? = null,
-        plain: Boolean = false
+        plain: Boolean = false,
+        callId: Long = CallManager.NO_CALL
     ): Notification {
         val person = caller(callerName, number, card)
         val builder = NotificationCompat.Builder(context, CHANNEL_ONGOING)
@@ -333,7 +338,7 @@ object CallNotifications {
             .setSilent(true)
             .setContentIntent(pending(context, InCallActivity::class.java, 1))
             .addPerson(person)
-        val hangup = actionIntent(context, CallControlReceiver.ACTION_HANGUP)
+        val hangup = actionIntent(context, CallControlReceiver.ACTION_HANGUP, callId)
         /*
          * «ДИНАМИК» И «МИКРОФОН» В ШТОРКЕ (2.1.0).
          *
@@ -362,6 +367,9 @@ object CallNotifications {
     /** Код запроса «Ответить» с выбором: 0 и 1 — касание плашки входящего и разговора. */
     private const val REQ_CHOICE = 2
 
+    /** Схема адреса, которым различаются кнопки разных вызовов; наружу не уходит. */
+    private const val CALL_SCHEME = "ogneliss-call"
+
     private fun pending(context: Context, cls: Class<*>, req: Int): PendingIntent =
         PendingIntent.getActivity(
             context, req,
@@ -369,10 +377,17 @@ object CallNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-    private fun actionIntent(context: Context, action: String): PendingIntent =
+    /*
+     * Кнопка вызова [callId] (2.12.4, ревью 06). Вызов — ещё и в адресе (data): намерения, что
+     * различаются одними extras, система считает одним, и FLAG_UPDATE_CURRENT переписал бы
+     * кнопку прежнего уведомления на новый вызов. Звук и микрофон — без вызова: они общие.
+     */
+    private fun actionIntent(context: Context, action: String, callId: Long = CallManager.NO_CALL): PendingIntent =
         PendingIntent.getBroadcast(
             context, action.hashCode(),
-            Intent(context, CallControlReceiver::class.java).setAction(action),
+            Intent(context, CallControlReceiver::class.java).setAction(action)
+                .setData(android.net.Uri.fromParts(CALL_SCHEME, callId.toString(), null))
+                .putExtra(CallControlReceiver.EXTRA_CALL, callId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 }

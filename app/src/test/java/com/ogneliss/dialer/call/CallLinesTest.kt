@@ -193,10 +193,73 @@ class CallLinesTest {
     }
 
     @Test
-    fun `объединить — сеть ничего не сказала, кнопки нет, но попытка conference`() {
+    fun `объединить — сеть ничего не сказала, ни кнопки, ни попытки`() {
         val lines = listOf(active("мама"), held("работа"))
         assertFalse(CallLines.canMerge(lines))
-        assertEquals(CallLines.Merge.Conference("мама", "работа"), CallLines.merge(lines))
+        assertNull(CallLines.merge(lines))
+    }
+
+    @Test
+    fun `объединить — разрешила только удержанная, просим её (ревью 05)`() {
+        val lines = listOf(active("мама"), Line("работа", Call.STATE_HOLDING, conferenceable = setOf("мама")))
+        assertTrue(CallLines.canMerge(lines))
+        assertEquals(CallLines.Merge.Conference("работа", "мама"), CallLines.merge(lines))
+    }
+
+    @Test
+    fun `одна конференция с вызовами внутри — переключает и объединяет сама (ревью 05)`() {
+        val lines = listOf(
+            Line("конференция", Call.STATE_ACTIVE, capabilities = swapConf or mergeConf, conference = true),
+            Line("мама", Call.STATE_ACTIVE, hasParent = true),
+            Line("работа", Call.STATE_HOLDING, hasParent = true)
+        )
+        assertNull(CallLines.secondary(lines))
+        assertEquals(CallLines.Swap.Conference("конференция"), CallLines.swap(lines))
+        assertTrue(CallLines.canMerge(lines))
+        assertEquals(CallLines.Merge.MergeConference("конференция"), CallLines.merge(lines))
+    }
+
+    // ── Вторая линия не на удержании (ревью 07) ─────────────────────────────
+
+    @Test
+    fun `говорим, а второй номер ещё набирается — он виден, третий не набрать`() {
+        val lines = listOf(active("мама"), dialing("работа"))
+        assertEquals("мама", CallLines.primary(lines)?.key)
+        assertEquals("работа", CallLines.secondary(lines)?.key)
+        assertFalse(CallLines.canAddCall(lines, telecomAllows = true))
+        // Переключать и объединять не с кем: ещё не соединились
+        assertNull(CallLines.swap(lines))
+        assertNull(CallLines.merge(listOf(active("мама", with = setOf("работа")), dialing("работа"))))
+    }
+
+    @Test
+    fun `обе линии говорят разом — видна и вторая, удержанная важнее`() {
+        assertEquals("работа", CallLines.secondary(listOf(active("мама"), active("работа")))?.key)
+        assertNull(CallLines.swap(listOf(active("мама"), active("работа"))))
+        assertEquals("банк", CallLines.secondary(listOf(active("мама"), active("работа"), held("банк")))?.key)
+    }
+
+    // ── Кнопка — для своего вызова (ревью 06) ───────────────────────────────
+
+    @Test
+    fun `звонивший сбросил, звонит другой — кнопки прежнего к нему не относятся`() {
+        val lines = listOf(active("мама"), ringing("Анна"))
+        assertEquals("Анна", CallLines.ringing(lines, "Анна")?.key)
+        assertNull(CallLines.ringing(lines, "Борис"))
+        assertNull(CallLines.ringing(lines, null))
+        assertNull("разговор — не звонящий", CallLines.ringing(lines, "мама"))
+        assertEquals(CallLines.NoticeAnswer.NOTHING, CallLines.noticeAnswer(lines, "Борис"))
+    }
+
+    @Test
+    fun `«Завершить» — для живого верхнего вызова, не для участника конференции`() {
+        val lines = listOf(
+            Line("конференция", Call.STATE_ACTIVE, conference = true),
+            Line("мама", Call.STATE_ACTIVE, hasParent = true), held("работа")
+        )
+        assertEquals("работа", CallLines.endable(lines, "работа")?.key)
+        assertNull(CallLines.endable(lines, "мама"))
+        assertNull(CallLines.endable(lines, "ушедший"))
     }
 
     @Test
@@ -251,7 +314,7 @@ class CallLinesTest {
 
     @Test
     fun `«Ответить» в уведомлении — разговор без спроса не обрывает`() {
-        val answer = { lines: List<Line<String>> -> CallLines.noticeAnswer(lines) }
+        val answer = { lines: List<Line<String>> -> CallLines.noticeAnswer(lines, "работа") }
         assertEquals(CallLines.NoticeAnswer.ANSWER, answer(listOf(ringing("работа"))))
         assertEquals(CallLines.NoticeAnswer.HOLD_AND_ANSWER, answer(listOf(active("мама"), ringing("работа"))))
         // Удержать нельзя, текущий набирается, идёт конференция без удержания — выбор на экране

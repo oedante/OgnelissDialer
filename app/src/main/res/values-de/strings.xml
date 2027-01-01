@@ -14,6 +14,7 @@
 -->
 <resources>
     <string name="a11y_backspace">Letzte Ziffer löschen</string>
+    <string name="a11y_dtmf_erase">Nur Anzeige löschen, Ton bereits gesendet</string>
     <string name="a11y_call_with_sim">%2$s mit %1$s anrufen</string>
     <string name="a11y_call_with_sim_only">Mit %1$s anrufen</string>
     <string name="a11y_contact_photo">Foto von %1$s</string>
@@ -116,6 +117,7 @@
     <string name="incall_ongoing">Laufender Anruf</string>
     <string name="incall_return">Zurück zum Anruf</string>
     <string name="incall_secondary">Gehalten: %1$s</string>
+    <string name="incall_second_line">Zweite Leitung: %1$s</string>
     <string name="incall_speaker">Lautsprecher</string>
     <string name="incall_swap">Wechseln</string>
     <string name="info_international">international</string>
@@ -623,8 +625,8 @@
     <string name="incall_waiting_end_answer">Aktuellen beenden und annehmen</string>
     <string name="incall_waiting_no_hold">Halten nicht möglich: Annehmen beendet den aktuellen Anruf</string>
     <string name="incall_conference_title">Konferenz: %1$d Teilnehmer</string>
-    <string name="incall_conference_split">Separat sprechen</string>
-    <string name="incall_conference_drop">Trennen</string>
+    <string name="incall_conference_split">Separat sprechen: %1$s</string>
+    <string name="incall_conference_drop">Trennen: %1$s</string>
     <string name="incall_hidden_number">Unterdrückte Nummer</string>
     <!-- Вид журнала: разбор в JournalStyle -->
     <string name="action_mark_spam">Als Spam markieren</string>

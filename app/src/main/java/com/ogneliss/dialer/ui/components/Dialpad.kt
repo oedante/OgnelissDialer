@@ -115,6 +115,12 @@ fun Dialpad(
      * вызова — то и делится на четыре ряда, до точки.
      */
     fillHeight: Boolean = false,
+    /**
+     * Клавиша нажата и отпущена (2.12.4) — для тонов во время разговора: тон длится, пока её
+     * держат. Задано — нажатие с TalkBack или кнопкой приходит сюда же, «нажата» и сразу «отпущена».
+     */
+    onKeyDown: ((Char) -> Unit)? = null,
+    onKeyUp: ((Char) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val appearance = LocalAppearance.current
@@ -212,6 +218,14 @@ fun Dialpad(
                      * Стало: оттенок появляется сразу и плавно гаснет ([PressTint]).
                      */
                     val keyInteraction = remember { MutableInteractionSource() }
+                    val hold = remember { KeyHold() }
+                    // Пальцем — уже сообщено касанием (KeyHold), остальные нажатия — здесь
+                    val pressWithoutTouch = {
+                        if (!hold.byTouch) {
+                            onKeyDown?.invoke(key.digit)
+                            onKeyUp?.invoke(key.digit)
+                        }
+                    }
                     val pressTint = rememberPressTint(keyInteraction)
                     val pressColor = MaterialTheme.colorScheme.primaryContainer
                     Box(
@@ -245,6 +259,7 @@ fun Dialpad(
                                         view, key.digit,
                                         appearance.haptic, appearance.keyTones
                                     )
+                                    pressWithoutTouch()
                                     onDigit(key.digit)
                                 },
                                 /*
@@ -262,8 +277,13 @@ fun Dialpad(
                                         view, key.digit,
                                         appearance.haptic, appearance.keyTones
                                     )
+                                    pressWithoutTouch()
                                     onLongDigit(key.digit)
                                 }
+                            )
+                            .then(
+                                if (onKeyDown == null) Modifier
+                                else Modifier.reportHold(hold, key.digit, onKeyDown, onKeyUp ?: {})
                             )
                             /*
                              * ЗАЗОР МЕЖДУ КЛАВИШАМИ — ТОЛЬКО У ПОДСВЕТКИ (2.11.14). Было: отступ

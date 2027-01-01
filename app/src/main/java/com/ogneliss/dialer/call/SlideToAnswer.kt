@@ -66,6 +66,7 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -109,6 +110,11 @@ import kotlin.math.roundToInt
 internal fun SlideToAnswer(
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
+    /**
+     * Чей это жест (2.12.4, CallManager.idOf). Сменился вызов — начатый жест отменён, ручка
+     * посередине: сдвиг, начатый для Бориса, не ответит Анне.
+     */
+    callId: Long = 0L,
     modifier: Modifier = Modifier,
     /**
      * «Ответить» слева (2.1.1, Prefs.swapAnswer): ответ — сдвигом к другому
@@ -123,9 +129,9 @@ internal fun SlideToAnswer(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // Сторона ответа на экране: «справа налево» и «ответ слева» гасят друг друга
     val mirrored = rtl != swapped
-    val drag = remember { Animatable(0f) }
-    var armed by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(false) }
+    val drag = remember(callId) { Animatable(0f) }
+    var armed by remember(callId) { mutableStateOf(false) }
+    var done by remember(callId) { mutableStateOf(false) }
 
     val answerLabel = stringResource(R.string.incall_answer)
     val declineLabel = stringResource(R.string.incall_decline)
@@ -244,7 +250,7 @@ internal fun SlideToAnswer(
                         CustomAccessibilityAction(declineLabel) { done = true; onDecline(); true }
                     )
                 }
-                .pointerInput(maxTravel, mirrored) {
+                .pointerInput(maxTravel, mirrored, callId) {
                     // Положение ручки считаем здесь, а не по drag.value:
                     // snapTo выполнится позже, и несколько событий одного
                     // кадра сложились бы с устаревшим значением
@@ -254,21 +260,23 @@ internal fun SlideToAnswer(
                         onDragEnd = end@{
                             if (done) return@end
                             val p = current / maxTravel
+                            armed = false
+                            if (abs(p) < TRIGGER) {
+                                scope.launch { drag.animateTo(0f, spring()) }
+                                return@end
+                            }
+                            /*
+                             * Команда — сразу, движение ручки — следом (2.12.4). Было наоборот:
+                             * за 150 мс движения линия могла смениться.
+                             */
+                            done = true
+                            if (p > 0f) onAnswer() else onDecline()
                             scope.launch {
-                                when {
-                                    p >= TRIGGER -> {
-                                        done = true
-                                        drag.animateTo(maxTravel, tween(Q_MS))
-                                        onAnswer()
-                                    }
-                                    p <= -TRIGGER -> {
-                                        done = true
-                                        drag.animateTo(-maxTravel, tween(Q_MS))
-                                        onDecline()
-                                    }
-                                    else -> drag.animateTo(0f, spring())
-                                }
-                                armed = false
+                                drag.animateTo(if (p > 0f) maxTravel else -maxTravel, tween(Q_MS))
+                                // Вызов всё ещё звонит — система команду не приняла: дать повторить
+                                delay(RETRY_MS)
+                                done = false
+                                drag.animateTo(0f, spring())
                             }
                         },
                         onDragCancel = {
@@ -315,14 +323,16 @@ internal fun SlideToAnswer(
 internal fun VerticalSwipeToAnswer(
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
+    /** Чей это жест — как у [SlideToAnswer] (2.12.4). */
+    callId: Long = 0L,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val drag = remember { Animatable(0f) }
+    val drag = remember(callId) { Animatable(0f) }
     // 1 — у порога ответа, -1 — у порога сброса, 0 — между
-    var armed by remember { mutableStateOf(0) }
-    var done by remember { mutableStateOf(false) }
+    var armed by remember(callId) { mutableStateOf(0) }
+    var done by remember(callId) { mutableStateOf(false) }
     val rangePx = with(LocalDensity.current) { V_RANGE.toPx() }
 
     val answerLabel = stringResource(R.string.incall_answer)
@@ -367,26 +377,38 @@ internal fun VerticalSwipeToAnswer(
                     .size(V_KNOB)
                     .clip(CircleShape)
                     .background(knobColor)
-                    .pointerInput(rangePx) {
+                    .pointerInput(rangePx, callId) {
+                        // Положение — здесь, а не по drag.value (2.12.4): snapTo выполнится позже,
+                        // и от быстрого взмаха терялась часть пути — как было у сдвига вбок
+                        var current = 0f
                         detectVerticalDragGestures(
-                            onDragEnd = {
-                                val p = drag.value / rangePx
-                                when {
-                                    done -> Unit
-                                    p <= -TRIGGER -> { done = true; onAnswer() }
-                                    p >= TRIGGER -> { done = true; onDecline() }
-                                    else -> scope.launch { drag.animateTo(0f, spring()) }
-                                }
+                            onDragStart = { current = drag.value },
+                            onDragEnd = end@{
                                 armed = 0
+                                if (done) return@end
+                                val p = current / rangePx
+                                if (abs(p) < TRIGGER) {
+                                    scope.launch { drag.animateTo(0f, spring()) }
+                                    return@end
+                                }
+                                done = true
+                                if (p < 0f) onAnswer() else onDecline()
+                                scope.launch {
+                                    // Вызов всё ещё звонит — дать повторить
+                                    delay(RETRY_MS)
+                                    done = false
+                                    drag.animateTo(0f, spring())
+                                }
                             },
                             onDragCancel = {
                                 armed = 0
-                                scope.launch { drag.animateTo(0f, spring()) }
+                                if (!done) scope.launch { drag.animateTo(0f, spring()) }
                             },
                             onVerticalDrag = { change, dy ->
                                 change.consume()
                                 if (done) return@detectVerticalDragGestures
-                                val next = (drag.value + dy).coerceIn(-rangePx, rangePx)
+                                current = (current + dy).coerceIn(-rangePx, rangePx)
+                                val next = current
                                 scope.launch { drag.snapTo(next) }
                                 val p = next / rangePx
                                 val now = when {
@@ -460,3 +482,5 @@ private val KNOB_INSET = 6.dp
 private const val TRIGGER = 0.7f
 private const val FILL_ALPHA = 0.35f
 private const val Q_MS = 150
+/** Сколько ждать ответа системы на команду, прежде чем вернуть ручку (2.12.4). */
+internal const val RETRY_MS = 3_000L

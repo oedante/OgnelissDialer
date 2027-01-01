@@ -69,6 +69,8 @@ internal data class CallScreenStart(
     val avatarScope: AvatarScope = AvatarScope.EVERYWHERE,
     val answerMode: AnswerMode = AnswerMode.TAP,
     val swapAnswer: Boolean = false,
+    /** Отбой сдвигом (2.12.4): было — первый кадр с кнопкой, и касание по ней завершало вызов. */
+    val slideToHangup: Boolean = false,
     val nameFormat: ContactNameFormat = ContactNameFormat.GIVEN_FIRST,
     val carrierInfo: CarrierInfoMode = CarrierInfoMode.UNKNOWN_ONLY,
     val scamMemo: Boolean = true,
@@ -135,6 +137,7 @@ internal data class CallScreenStart(
             avatarScope = prefs.avatarScope.first(),
             answerMode = prefs.answerMode.first(),
             swapAnswer = prefs.flow(SwitchSetting.SWAP_ANSWER).first(),
+            slideToHangup = prefs.flow(SwitchSetting.SLIDE_TO_HANGUP).first(),
             nameFormat = prefs.contactNameFormat.first(),
             carrierInfo = prefs.carrierInfo.first(),
             scamMemo = prefs.flow(SwitchSetting.SCAM_MEMO).first()

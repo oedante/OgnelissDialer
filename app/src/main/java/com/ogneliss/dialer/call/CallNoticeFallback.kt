@@ -19,7 +19,9 @@ internal data class CallNotice(
     /** Начало разговора; 0 — «сейчас». */
     val connectedAt: Long = 0L,
     /** Ответ завершит текущий разговор (2.12.4): «Ответить» ведёт на экран выбора. */
-    val endsCurrent: Boolean = false
+    val endsCurrent: Boolean = false,
+    /** Вызов, к которому относятся кнопки (2.12.4): CallManager.idOf. */
+    val callId: Long = CallManager.NO_CALL
 ) {
     val kind: CallNoticeGuard.Kind
         get() = if (incoming) CallNoticeGuard.Kind.INCOMING else CallNoticeGuard.Kind.ONGOING

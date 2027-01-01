@@ -50,16 +50,17 @@ internal fun ControlsRow(
     onDialpad: () -> Unit,
     onSwap: () -> Unit,
     onMerge: () -> Unit,
-    hasSecondary: Boolean,
+    /** Вторая линия ждёт на удержании: вернуться к ней — «Переключить». */
+    secondHeld: Boolean,
     isHolding: Boolean,
     /** Сеть позволяет удержание: разбор в CallManager.canHold. */
     canHold: Boolean = true,
     /** Две линии можно объединить: разбор в CallManager.canMerge. */
-    canMerge: Boolean = true,
+    canMerge: Boolean = false,
     /** Можно набрать ещё номер, не прерывая разговор. */
     canAddCall: Boolean = false,
     /** Обе линии соединены — «Переключить» (2.4.3, CallLines.swap). */
-    canSwap: Boolean = true,
+    canSwap: Boolean = false,
     onAddCall: () -> Unit = {}
 ) {
     val muted = audioState?.isMuted == true
@@ -112,7 +113,7 @@ internal fun ControlsRow(
          * Было: обе плитки; «Удержать» ставило на удержание обе линии,
          * и какая станет главной, было не угадать.
          */
-        if (canHold && !hasSecondary) {
+        if (canHold && !secondHeld) {
             add { m -> ToggleTile(isHolding, OgnelissIcons.Pause, stringResource(R.string.incall_hold), m, onClick = onHold) }
         }
         /*
@@ -125,11 +126,13 @@ internal fun ControlsRow(
         if (canAddCall) {
             add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, onClick = onAddCall) }
         }
-        if (hasSecondary) {
-            // Пока второй номер набирается — без «Переключить» (2.4.3)
-            if (canSwap) add { m -> ToggleTile(false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), m, toggle = false, onClick = onSwap) }
-            if (canMerge) add { m -> ToggleTile(false, OgnelissIcons.MergeType, stringResource(R.string.incall_merge), m, toggle = false, onClick = onMerge) }
-        }
+        /*
+         * По возможности, а не по числу линий (2.12.4, ревью 05): у конференции с вызовами
+         * внутри (CDMA) второй линии нет, а переключить и объединить она умеет сама. Было:
+         * обе кнопки — только при второй линии. Пока номер набирается, CallLines их не даёт.
+         */
+        if (canSwap) add { m -> ToggleTile(false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), m, toggle = false, onClick = onSwap) }
+        if (canMerge) add { m -> ToggleTile(false, OgnelissIcons.MergeType, stringResource(R.string.incall_merge), m, toggle = false, onClick = onMerge) }
     }
     ControlsGrid(controlsPerRow(tiles.size), tiles)
 }

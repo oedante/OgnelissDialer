@@ -232,8 +232,8 @@ class InCallActivity : ComponentActivity() {
                 .collectAsStateWithLifecycle(initialValue = start.answerMode)
             // «Ответить» слева (2.1.1): разбор в Prefs.swapAnswer
             val swapAnswer by prefs.flow(SwitchSetting.SWAP_ANSWER).collectAsStateWithLifecycle(initialValue = start.swapAnswer)
-            // Отбой сдвигом (2.11.13, SlideToHangup): первый кадр — кнопка, флаг приходит сразу следом
-            val slideToHangup by prefs.flow(SwitchSetting.SLIDE_TO_HANGUP).collectAsStateWithLifecycle(initialValue = false)
+            // Отбой сдвигом (2.11.13, SlideToHangup)
+            val slideToHangup by prefs.flow(SwitchSetting.SLIDE_TO_HANGUP).collectAsStateWithLifecycle(initialValue = start.slideToHangup)
             // Имя «Фамилия Имя» (1.6.2): разбор в data/ContactNames.kt
             val nameFormat by prefs.contactNameFormat
                 .collectAsStateWithLifecycle(initialValue = start.nameFormat)

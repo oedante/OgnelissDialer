@@ -206,9 +206,12 @@ internal fun PortraitControlsPanel(
     showDialpad: Boolean,
     showNote: Boolean,
     onToggleNote: () -> Unit,
-    onQuickReply: () -> Unit,
+    /** «Отклонить с сообщением» — вызов, на который отвечаем (CallManager.idOf). */
+    onQuickReply: (Long) -> Unit,
     dtmfBlock: @Composable () -> Unit,
     controlsBlock: @Composable () -> Unit,
+    /** Вызов, который на экране (2.12.4): главные кнопки — для него, CallManager.idOf. */
+    callId: Long,
     memo: ScamMemoState,
     revision: Int,
     call: Call?,
@@ -298,11 +301,11 @@ internal fun PortraitControlsPanel(
             // Ответ сдвигом (1.5.8): от случайного касания, когда
             // телефон достают из кармана. Разбор — в SlideToAnswer
             if (verticalAnswer && !landscape) VerticalSwipeToAnswer(
-                onAnswer = { CallManager.answer() },
-                onDecline = { CallManager.reject() }
+                onAnswer = { CallManager.answer(callId) },
+                onDecline = { CallManager.reject(callId) }, callId = callId
             ) else SlideToAnswer(
-                onAnswer = { CallManager.answer() },
-                onDecline = { CallManager.reject() },
+                onAnswer = { CallManager.answer(callId) },
+                onDecline = { CallManager.reject(callId) }, callId = callId,
                 modifier = Modifier.padding(horizontal = Space.s),
                 swapped = swapAnswer
             )
@@ -321,7 +324,7 @@ internal fun PortraitControlsPanel(
                         OgnelissIcons.CallEnd,
                         modifier = Modifier.weight(1f),
                         shareRow = true
-                    ) { CallManager.reject() }
+                    ) { CallManager.reject(callId) }
                 }
 
                 /*
@@ -370,20 +373,20 @@ internal fun PortraitControlsPanel(
                             OgnelissIcons.Call,
                             modifier = Modifier.fillMaxWidth(),
                             shareRow = true
-                        ) { CallManager.answer() }
+                        ) { CallManager.answer(callId) }
                     }
                 }
                 // «Ответить» слева (2.1.1, Prefs.swapAnswer)
                 if (swapAnswer) { answer(); decline() } else { decline(); answer() }
             } else if (useSlideToAnswer(LocalSlideToHangup.current)) {
                 // Отбой сдвигом (2.11.13): с TalkBack — кнопка, как у ответа
-                SlideToHangup(onHangup = { CallManager.hangup() })
+                SlideToHangup(onHangup = { CallManager.hangup(callId) }, callId = callId)
             } else {
                 BigButton(
                     stringResource(R.string.incall_hangup),
                     DeclineRed,
                     OgnelissIcons.CallEnd
-                ) { CallManager.hangup() }
+                ) { CallManager.hangup(callId) }
             }
         }
         Spacer(Modifier.height(Space.xl))
@@ -415,7 +418,8 @@ internal fun ColumnScope.CallMiddleBlock(
     showDialpad: Boolean,
     showNote: Boolean,
     onToggleNote: () -> Unit,
-    onQuickReply: () -> Unit,
+    /** «Отклонить с сообщением» — вызов, на который отвечаем (CallManager.idOf). */
+    onQuickReply: (Long) -> Unit,
     controlsBlock: @Composable () -> Unit,
     noteState: InCallNoteState
 ) {
@@ -429,7 +433,7 @@ internal fun ColumnScope.CallMiddleBlock(
         WaitingCallBanner(
             incoming, contactsRepo, holdPossible,
             onEndAndAnswer = { CallManager.answerWaitingEndCurrent(call, incoming) },
-            onReplyWithText = onQuickReply
+            onReplyWithText = { onQuickReply(CallManager.idOf(incoming)) }
         )
         Spacer(Modifier.height(Space.m))
     }
@@ -560,7 +564,8 @@ internal fun ColumnScope.CallMiddleBlock(
     // Отклонить с сообщением. Кнопка появляется только если
     // оператор и прошивка это поддерживают: объяснять
     // пользователю особенности его оператора бессмысленно
-    if (state == Call.STATE_RINGING && QuickReply.isAvailable()) {
+    val shownId = CallManager.idOf(call)
+    if (state == Call.STATE_RINGING && QuickReply.isAvailable(shownId)) {
         /*
          * Крупнее обычной текстовой кнопки.
          *
@@ -580,7 +585,7 @@ internal fun ColumnScope.CallMiddleBlock(
         val replyLabel = stringResource(R.string.quick_reply_action)
         if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
             TextButton(
-                onClick = onQuickReply,
+                onClick = { onQuickReply(shownId) },
                 modifier = Modifier.heightIn(min = 56.dp)
             ) {
                 // Стиль темы вместо числа: кегль подписи кнопки
@@ -589,7 +594,7 @@ internal fun ColumnScope.CallMiddleBlock(
             }
         } else {
             FilledTonalIconButton(
-                onClick = onQuickReply,
+                onClick = { onQuickReply(shownId) },
                 modifier = Modifier.size(56.dp)
             ) {
                 Icon(
@@ -606,22 +611,29 @@ internal fun ColumnScope.CallMiddleBlock(
  * Вторая линия на удержании — плашкой; касание переключает на неё (2.3.0). С 2.9.30 (этап 7,
  * обзор окон Б6) — и лёжа (CompactCaller): там её не было, и забытый на удержании собеседник
  * ждал, пока телефон не повернут.
+ *
+ * 2.12.4 (ревью 07): вторая линия бывает и не удержанной — набирается или тоже говорит.
+ * Тогда подпись «Вторая линия», а не «На удержании»: собеседник вас слышит.
  */
 @Composable
 internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
     val it = secondary
+    val held = remember(revision, CallManager.idOf(it)) { CallDetailsCompat.state(it) == Call.STATE_HOLDING }
     Spacer(Modifier.height(Space.s))
     androidx.compose.material3.AssistChip(
         onClick = { CallManager.swapCalls() },
         // Пока второй номер набирается — не нажимается (2.4.3, CallLines.swap)
         enabled = remember(revision, call, it) { CallManager.canSwap },
         leadingIcon = {
-            Icon(OgnelissIcons.Pause, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
+            Icon(
+                if (held) OgnelissIcons.Pause else OgnelissIcons.Call,
+                contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline)
+            )
         },
         label = {
             Text(
                 stringResource(
-                    R.string.incall_secondary,
+                    if (held) R.string.incall_secondary else R.string.incall_second_line,
                     // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
                     if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
                     else CallDetailsCompat.contactDisplayName(it.details)

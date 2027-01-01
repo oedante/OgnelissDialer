@@ -189,6 +189,19 @@ class InCallScreenGalleryTest {
             ),
             audio = earpiece
         )
+        // 2.12.4 (ревью 05): вызовы внутри конференции, второй линии нет — кнопки всё равно есть
+        shot(
+            "conference_single",
+            TestCalls.call(
+                "conf1", null, Call.STATE_ACTIVE, props = Call.Details.PROPERTY_CONFERENCE,
+                caps = Call.Details.CAPABILITY_MERGE_CONFERENCE or Call.Details.CAPABILITY_SWAP_CONFERENCE
+            ),
+            audio = earpiece
+        ) {
+            rule.onNodeWithText(context.getString(R.string.incall_swap), useUnmergedTree = true).assertExists()
+            rule.onNodeWithText(context.getString(R.string.incall_merge), useUnmergedTree = true).assertExists()
+        }
+        shot("second_dialing", active(), TestCalls.call("out2", "+79002220002", Call.STATE_DIALING), audio = earpiece)
         shot("ended", TestCalls.call("end", "+79001110001", Call.STATE_DISCONNECTED))
         shot("hidden_number", ringing("hid", null))
     }
@@ -231,6 +244,17 @@ internal object TestCalls {
         long, String::class.java, int, int, Uri::class.java
     ).apply { isAccessible = true }
 
+    /** Адаптер Telecom, который вместо связи с системой записывает, что и какому вызову велели (2.12.4). */
+    private fun adapter(log: MutableList<String>): Any {
+        val remote = Class.forName("com.android.internal.telecom.IInCallAdapter")
+        val recorder = java.lang.reflect.Proxy.newProxyInstance(remote.classLoader, arrayOf(remote)) { _, method, args ->
+            log += "${method.name} ${args?.firstOrNull()}"
+            null
+        }
+        return Class.forName("android.telecom.InCallAdapter").getDeclaredConstructor(remote)
+            .apply { isAccessible = true }.newInstance(recorder)
+    }
+
     /** Время соединения в будущем: таймер показывает 00:00 (CallScreenRules.timer). */
     private val future = System.currentTimeMillis() + 86_400_000L
 
@@ -241,9 +265,11 @@ internal object TestCalls {
         incoming: Boolean = false,
         caps: Int = 0,
         props: Int = 0,
-        children: List<Call> = emptyList()
+        children: List<Call> = emptyList(),
+        /** Куда записать команды вызова («answerCall in»); null — нажимать нельзя. */
+        log: MutableList<String>? = null
     ): Call {
-        val call = callCtor.newInstance(null, id, null, "com.ogneliss.dialer", 35)
+        val call = callCtor.newInstance(null, id, log?.let(::adapter), "com.ogneliss.dialer", 35)
         val details = detailsCtor.newInstance(
             state, id,
             number?.let { Uri.fromParts("tel", it, null) },

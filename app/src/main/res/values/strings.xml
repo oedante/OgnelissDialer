@@ -25,6 +25,7 @@
         автоперевод понимал как глагол «отметить».
     -->
     <string name="a11y_backspace">Delete last digit</string>
+    <string name="a11y_dtmf_erase">Erase from screen, tone already sent</string>
     <string name="a11y_call_with_sim">Call %2$s with %1$s</string>
     <string name="a11y_call_with_sim_only">Call with %1$s</string>
     <string name="a11y_contact_photo">Photo of %1$s</string>
@@ -134,6 +135,7 @@
     <string name="incall_ongoing">Ongoing call</string>
     <string name="incall_return">Return to call</string>
     <string name="incall_secondary">On hold: %1$s</string>
+    <string name="incall_second_line">Second line: %1$s</string>
     <string name="incall_speaker">Speaker</string>
     <string name="incall_swap">Swap</string>
     <string name="info_international">international</string>
@@ -652,8 +654,8 @@
     <string name="incall_waiting_end_answer">End current and answer</string>
     <string name="incall_waiting_no_hold">Hold unavailable: answering ends the current call</string>
     <string name="incall_conference_title">Conference: %1$d participants</string>
-    <string name="incall_conference_split">Talk separately</string>
-    <string name="incall_conference_drop">Disconnect</string>
+    <string name="incall_conference_split">Talk separately: %1$s</string>
+    <string name="incall_conference_drop">Disconnect: %1$s</string>
     <string name="incall_hidden_number">Private number</string>
     <!-- Вид журнала: разбор в JournalStyle -->
     <string name="action_mark_spam">Mark as spam</string>

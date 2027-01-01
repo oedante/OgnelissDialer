@@ -209,6 +209,28 @@ object CallManager {
     /** Когда вызов пришёл в приложение (uptimeMillis); null — не через [add]. */
     fun addedAt(call: Call?): Long? = call?.let { addedAt[it] }
 
+    /*
+     * НОМЕР ВЫЗОВА (2.12.4, ревью 06) — чтобы кнопка уведомления, шторка «Отклонить с сообщением»
+     * и ввод на экране относились к своему вызову, а не к тому, кто оказался текущим. Телефонный
+     * номер не годится: с одного номера звонят и дважды подряд. Отсчёт — от часов: после
+     * перезапуска процесса старое уведомление не укажет на чужой вызов.
+     */
+    private val ids: MutableMap<Call, Long> = java.util.WeakHashMap()
+    private var lastId = System.currentTimeMillis()
+
+    /** Номер вызова; 0 — вызова нет. */
+    fun idOf(call: Call?): Long = if (call == null) NO_CALL else synchronized(ids) { ids.getOrPut(call) { ++lastId } }
+
+    private fun byId(id: Long): Call? = if (id == NO_CALL) null else _calls.value.firstOrNull { idOf(it) == id }
+
+    const val NO_CALL = 0L
+
+    /** Кнопка относилась к вызову, которого уже нет: экран — перечитать. */
+    private fun stale(what: String) {
+        Logger.i("Call", "$what: того вызова уже нет — ничего не делаю")
+        _revision.value++
+    }
+
     private fun rememberDirection(call: Call) {
         val incoming = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             when (call.details.callDirection) {
@@ -273,6 +295,7 @@ object CallManager {
     internal fun remove(call: Call) {
         answerAfterRelease(call)
         call.unregisterCallback(callback)
+        dtmf.drop(call)
         // Вызов ушёл, не дождавшись «Отправить», — кнопку снимаем (2.1.0)
         if (_postDialWait.value?.call == call) _postDialWait.value = null
         _calls.value = _calls.value - call
@@ -335,24 +358,42 @@ object CallManager {
     val hasIncoming: Boolean
         get() = CallLines.hasIncoming(lines)
 
-    fun answer() = primary?.answer(VideoProfile.STATE_AUDIO_ONLY)
+    /** Ответить на вызов [id], если он ещё звонит (CallLines.ringing). */
+    fun answer(id: Long) {
+        val call = CallLines.ringing(lines, byId(id))?.key ?: return stale("answer")
+        call.answer(VideoProfile.STATE_AUDIO_ONLY)
+    }
     /*
      * Отклонение и завершение по команде ПРИЛОЖЕНИЯ — в журнал (1.2.4):
      * кнопка на экране вызова или в уведомлении. Если вызов завершён,
      * а этой строки перед ним нет, — его завершило не приложение:
      * собеседник, сеть или кнопка гарнитуры (ею управляет система).
      */
-    fun reject() {
+    fun reject(id: Long) {
+        val call = CallLines.ringing(lines, byId(id))?.key ?: return stale("reject")
         Logger.i("Call", "Отклонён из приложения")
-        primary?.reject(false, null)
+        call.reject(false, null)
     }
-    fun hangup() {
-        Logger.i("Call", "Завершён из приложения")
-        val current = primary
-        if (current != null) {
-            current.disconnect()
+
+    /** Отклонить с сообщением: true — ушло; false — звонящий ещё есть, но текст не принят. */
+    fun rejectWithText(id: Long, message: String): Boolean {
+        val call = CallLines.ringing(lines, byId(id))?.key ?: return true.also { stale("rejectWithText") }
+        if (!canReplyWithText(id)) return false
+        return runCatching { call.reject(true, message) }.isSuccess
+    }
+
+    /** Звонит ли ещё вызов [id] и разрешила ли сеть ответить на него сообщением. */
+    fun canReplyWithText(id: Long): Boolean =
+        CallLines.ringing(lines, byId(id))?.can(Call.Details.CAPABILITY_RESPOND_VIA_TEXT) == true
+
+    fun hangup(id: Long) {
+        val call = CallLines.endable(lines, byId(id))?.key
+        if (call != null) {
+            Logger.i("Call", "Завершён из приложения")
+            call.disconnect()
             return
         }
+        if (primary != null) return stale("hangup")
         /*
          * Живого вызова нет, а экран вызова открыт (2.10.3): в списке остались
          * завершённые — Telecom их не снял (watchRemoval). Было: «Завершить»
@@ -405,12 +446,12 @@ object CallManager {
      * 2.4.3 здесь же и завершала текущий, если удержать его нельзя: человек нажимал
      * обычное «Ответить» и терял собеседника. С 2.12.4 — false: нужен выбор на экране вызова.
      */
-    fun answerFromNotice(): Boolean {
-        when (CallLines.noticeAnswer(lines)) {
-            CallLines.NoticeAnswer.ANSWER -> answer()
-            CallLines.NoticeAnswer.HOLD_AND_ANSWER -> waiting?.answer(VideoProfile.STATE_AUDIO_ONLY)
+    fun answerFromNotice(id: Long): Boolean {
+        when (CallLines.noticeAnswer(lines, byId(id))) {
+            // Удержит текущий Telecom сам (разбор у answerWaitingHoldCurrent)
+            CallLines.NoticeAnswer.ANSWER, CallLines.NoticeAnswer.HOLD_AND_ANSWER -> answer(id)
             CallLines.NoticeAnswer.ASK -> return false
-            CallLines.NoticeAnswer.NOTHING -> Logger.i("Call", "«Ответить» в уведомлении: звонящего уже нет")
+            CallLines.NoticeAnswer.NOTHING -> stale("answer")
         }
         return true
     }
@@ -468,10 +509,6 @@ object CallManager {
             runCatching { pending.second.answer(VideoProfile.STATE_AUDIO_ONLY) }
                 .onFailure { Logger.w("Call", "Ответ после завершения не выполнен", it) }
         }
-    }
-
-    fun rejectWaiting() {
-        waiting?.reject(false, null)
     }
 
     // ── Удержание ───────────────────────────────────────────────────────────
@@ -600,7 +637,13 @@ object CallManager {
     fun canDropParticipant(child: Call): Boolean =
         child.details.can(Call.Details.CAPABILITY_DISCONNECT_FROM_CONFERENCE)
 
+    /*
+     * Оба действия — только с участником конференции, что на экране (2.12.4, ревью 06): он мог
+     * уже выйти из неё сам или уйти «поговорить отдельно», а disconnect() тогда оборвал бы
+     * обычный разговор.
+     */
     fun dropParticipant(child: Call) {
+        if (child !in conferenceParticipants) return stale("dropParticipant")
         if (canDropParticipant(child)) child.disconnect()
     }
 
@@ -609,13 +652,26 @@ object CallManager {
         child.details.can(Call.Details.CAPABILITY_SEPARATE_FROM_CONFERENCE)
 
     fun splitParticipant(child: Call) {
+        if (child !in conferenceParticipants) return stale("splitParticipant")
         if (canSplitParticipant(child)) child.splitFromConference()
     }
 
-    fun playDtmf(c: Char) {
-        primary?.playDtmfTone(c)
-        primary?.stopDtmfTone()
+    /** Тоны клавиш: длятся, пока клавиша нажата, и принадлежат одной линии (DtmfTone). */
+    private val dtmf = DtmfTone<Call>(
+        start = { call, c -> runCatching { call.playDtmfTone(c) }.onFailure { Logger.w("Call", "Тон не отправлен", it) } },
+        stop = { call -> runCatching { call.stopDtmfTone() } },
+        now = { android.os.SystemClock.uptimeMillis() },
+        later = { ms, action -> main.postDelayed(action, ms) }
+    )
+
+    /** Клавиша нажата; false — линии [id] уже нет, тон не ушёл. */
+    fun pressDtmf(id: Long, c: Char): Boolean {
+        val call = CallLines.endable(lines, byId(id))?.key ?: return false
+        dtmf.press(call, c)
+        return true
     }
+
+    fun releaseDtmf(c: Char) = dtmf.release(c)
 
     fun setMuted(muted: Boolean) { service?.setMuted(muted) }
 

@@ -183,23 +183,30 @@ internal object IncomingScreen {
         logChannelSound(context)
         val endsCurrent = CallManager.answerEndsCurrent
         noticeEndsCurrent = endsCurrent
+        noticeCall = CallManager.idOf(call)
         CallForegroundService.start(
             context, label(context, call), CallDetailsCompat.number(call.details),
-            incoming = true, alert = alert, endsCurrent = endsCurrent
+            incoming = true, alert = alert, endsCurrent = endsCurrent,
+            callId = noticeCall
         )
     }
 
     /** Что обещает «Ответить» в показанном уведомлении; null — входящего уведомления нет. */
     @Volatile private var noticeEndsCurrent: Boolean? = null
 
+    /** О каком вызове показанное уведомление (CallManager.idOf). */
+    @Volatile private var noticeCall = CallManager.NO_CALL
+
     /**
      * Сеть сменила возможности текущего вызова, пока звонит второй (2.12.4): «Ответить»
-     * теперь оборвёт разговор или, наоборот, уже нет — уведомление пересобирается.
+     * теперь оборвёт разговор или, наоборот, уже нет — уведомление пересобирается. И когда
+     * вместо одного звонящего звонит другой: кнопки прежнего к нему не относятся.
      */
     fun followAnswer(context: Context) {
         val shown = noticeEndsCurrent ?: return
         val call = ringing() ?: return
-        if (call in quietCalls || shown == CallManager.answerEndsCurrent) return
+        if (call in quietCalls) return
+        if (shown == CallManager.answerEndsCurrent && noticeCall == CallManager.idOf(call)) return
         notify(context, call, alerting)
     }
 

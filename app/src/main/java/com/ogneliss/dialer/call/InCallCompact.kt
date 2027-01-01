@@ -143,7 +143,7 @@ internal fun InCallControlsBlock(
             onDialpad = onToggleDialpad,
             onSwap = { CallManager.swapCalls() },
             onMerge = { CallManager.merge() },
-            hasSecondary = secondary != null,
+            secondHeld = secondary?.let { CallDetailsCompat.state(it) } == Call.STATE_HOLDING,
             isHolding = state == Call.STATE_HOLDING,
             canHold = canHold,
             canMerge = canMerge,
@@ -161,6 +161,8 @@ internal fun InCallControlsBlock(
  */
 @Composable
 internal fun CompactCallButtons(
+    /** Вызов, который на экране (2.12.4): кнопки — для него, CallManager.idOf. */
+    callId: Long,
     memo: ScamMemoState,
     redialSession: AutoRedial.Session?,
     state: Int,
@@ -179,11 +181,11 @@ internal fun CompactCallButtons(
       } else if (state == Call.STATE_RINGING && slideAnswer) {
           // Ответ сдвигом (1.5.8): от случайного касания
           if (verticalAnswer && !landscape) VerticalSwipeToAnswer(
-              onAnswer = { CallManager.answer() },
-              onDecline = { CallManager.reject() }
+              onAnswer = { CallManager.answer(callId) },
+              onDecline = { CallManager.reject(callId) }, callId = callId
           ) else SlideToAnswer(
-              onAnswer = { CallManager.answer() },
-              onDecline = { CallManager.reject() },
+              onAnswer = { CallManager.answer(callId) },
+              onDecline = { CallManager.reject(callId) }, callId = callId,
               swapped = swapAnswer
           )
       } else
@@ -200,7 +202,7 @@ internal fun CompactCallButtons(
                       modifier = Modifier.weight(1f),
                       shareRow = true
                   ) {
-                      CallManager.reject()
+                      CallManager.reject(callId)
                   }
               }
               val answer: @Composable RowScope.() -> Unit = {
@@ -211,21 +213,21 @@ internal fun CompactCallButtons(
                       modifier = Modifier.weight(1f),
                       shareRow = true
                   ) {
-                      CallManager.answer()
+                      CallManager.answer(callId)
                   }
               }
               // «Ответить» слева (2.1.1, Prefs.swapAnswer)
               if (swapAnswer) { answer(); decline() } else { decline(); answer() }
           } else if (useSlideToAnswer(LocalSlideToHangup.current)) {
               // Отбой сдвигом (2.11.13, SlideToHangup)
-              SlideToHangup(onHangup = { CallManager.hangup() })
+              SlideToHangup(onHangup = { CallManager.hangup(callId) }, callId = callId)
           } else {
               BigButton(
                   stringResource(R.string.incall_hangup),
                   DeclineRed,
                   OgnelissIcons.CallEnd
               ) {
-                  CallManager.hangup()
+                  CallManager.hangup(callId)
               }
           }
       }
@@ -239,7 +241,8 @@ internal fun CompactCallButtons(
 @Composable
 internal fun TabletopCallLayout(
     hinge: Hinge,
-    identityBlock: @Composable () -> Unit,
+    /** Над сгибом: кто на линии или тоновый набор (2.12.4). */
+    upperBlock: @Composable () -> Unit,
     /** Второй входящий, кнопки разговора, заметка (2.9.30, Б6: «ноутбуком» их не было). */
     middleBlock: @Composable ColumnScope.() -> Unit,
     mainButtons: @Composable () -> Unit
@@ -261,8 +264,12 @@ internal fun TabletopCallLayout(
                 .padding(FlowUi.contentPadding),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                identityBlock()
+            // Прокрутка — на случай низкой половины: четыре ряда клавиш выше имени (2.12.4)
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                upperBlock()
             }
         }
 

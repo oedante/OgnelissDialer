@@ -2,6 +2,7 @@
 <!-- Русская локаль. Базовая — values/strings.xml. -->
 <resources>
     <string name="a11y_backspace">Удалить последнюю цифру</string>
+    <string name="a11y_dtmf_erase">Стереть с экрана, тон уже отправлен</string>
     <string name="a11y_call_with_sim">Позвонить на %2$s с %1$s</string>
     <string name="a11y_call_with_sim_only">Позвонить с %1$s</string>
     <string name="a11y_contact_photo">Фото контакта %1$s</string>
@@ -104,6 +105,7 @@
     <string name="incall_ongoing">Текущий вызов</string>
     <string name="incall_return">Вернуться к вызову</string>
     <string name="incall_secondary">На удержании: %1$s</string>
+    <string name="incall_second_line">Вторая линия: %1$s</string>
     <string name="incall_speaker">Динамик</string>
     <string name="incall_swap">Переключить</string>
     <string name="info_international">зарубежный</string>
@@ -624,8 +626,8 @@
     <string name="incall_waiting_end_answer">Завершить текущий и ответить</string>
     <string name="incall_waiting_no_hold">Удержание недоступно: ответ завершит текущий вызов</string>
     <string name="incall_conference_title">Конференция: участников %1$d</string>
-    <string name="incall_conference_split">Поговорить отдельно</string>
-    <string name="incall_conference_drop">Отключить</string>
+    <string name="incall_conference_split">Поговорить отдельно: %1$s</string>
+    <string name="incall_conference_drop">Отключить: %1$s</string>
     <string name="incall_hidden_number">Номер скрыт</string>
     <!-- Вид журнала: разбор в JournalStyle -->
     <string name="action_mark_spam">Отметить как спам</string>

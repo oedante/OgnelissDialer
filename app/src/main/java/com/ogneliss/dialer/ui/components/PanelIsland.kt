@@ -113,6 +113,8 @@ internal fun PanelIsland(
             .fillMaxWidth()
             .navigationBarsPadding()
             .imePadding()
+            // Навигация скрыта, а углы экрана круглые — чуть выше, чтобы не зайти за дугу (2.12.4)
+            .clearOfDisplayCorners(side = ISLAND_INSET, bottom = ISLAND_GAP, rounding = shape.bottomStart, cellInset = Space.s)
             .padding(start = ISLAND_INSET, end = ISLAND_INSET, top = ISLAND_GAP, bottom = ISLAND_GAP)
     ) {
         // Цвет текста и значков — как у Surface цвета панели (onSurface)

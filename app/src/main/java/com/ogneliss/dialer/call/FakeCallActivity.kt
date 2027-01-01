@@ -635,7 +635,8 @@ internal fun FakeCallScreen(
                     androidx.compose.animation.AnimatedVisibility(answered && showDialpad) {
                         DtmfPanel(
                             entered = dtmf,
-                            onDigit = { dtmf += it },
+                            onPress = { dtmf += it },
+                            onRelease = {},
                             onBackspace = { dtmf = dtmf.dropLast(1) },
                             onClose = { showDialpad = false },
                             keyHeight = fittedDtmfKeyHeight(

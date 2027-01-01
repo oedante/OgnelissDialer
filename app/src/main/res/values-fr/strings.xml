@@ -12,6 +12,7 @@
 -->
 <resources>
     <string name="a11y_backspace">Supprimer le dernier chiffre</string>
+    <string name="a11y_dtmf_erase">Effacer de l’écran, tonalité déjà envoyée</string>
     <string name="a11y_call_with_sim">Appeler %2$s avec %1$s</string>
     <string name="a11y_call_with_sim_only">Appeler avec %1$s</string>
     <string name="a11y_contact_photo">Photo de %1$s</string>
@@ -114,6 +115,7 @@
     <string name="incall_ongoing">Appel en cours</string>
     <string name="incall_return">Revenir à l’appel</string>
     <string name="incall_secondary">En attente : %1$s</string>
+    <string name="incall_second_line">Deuxième ligne : %1$s</string>
     <string name="incall_speaker">Haut-parleur</string>
     <string name="incall_swap">Basculer</string>
     <string name="info_international">international</string>
@@ -621,8 +623,8 @@
     <string name="incall_waiting_end_answer">Raccrocher et répondre</string>
     <string name="incall_waiting_no_hold">Mise en attente impossible : répondre met fin à l’appel en cours</string>
     <string name="incall_conference_title">Conférence : %1$d participants</string>
-    <string name="incall_conference_split">Parler séparément</string>
-    <string name="incall_conference_drop">Déconnecter</string>
+    <string name="incall_conference_split">Parler séparément : %1$s</string>
+    <string name="incall_conference_drop">Déconnecter : %1$s</string>
     <string name="incall_hidden_number">Numéro masqué</string>
     <!-- Вид журнала: разбор в JournalStyle -->
     <string name="action_mark_spam">Marquer comme spam</string>
