@@ -103,8 +103,11 @@ fun FitText(
                     /*
                      * 2.12.0: в две строки слово, не вставшее и при [minScale], ужимается дальше —
                      * до WORD_FLOOR. Мельче, но целиком: «Написат / ь» читается хуже.
+                     * 2.12.4: при крупном шрифте — и дальше, до размера при шрифте 100 %, но не мельче:
+                     * на 320 dp и 200 % «Переключить» рвалось на «ь», хотя было ещё крупнее обычного.
                      */
-                    val floor = if (maxLines > 1) minOf(minScale, WORD_FLOOR) else minScale
+                    val usual = with(density) { merged.fontSize.value / merged.fontSize.toDp().value }
+                    val floor = if (maxLines > 1) minOf(minScale, WORD_FLOOR, usual) else minScale
                     val scale = (target / widest).coerceAtLeast(floor)
                     /*
                      * Ужимаем РАЗМЕР НА ЭКРАНЕ, а не число sp (2.12.0). При крупном шрифте Android

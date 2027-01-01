@@ -83,7 +83,7 @@ class ContactCache @Inject constructor(
          * перед distinctBy — то есть весь список переупорядочивался
          * ради выбора победителя среди дублей.
          *
-         * Запрос в ContactCacheDao отдаёт контакты по алфавиту, а после
+         * Запрос в ContactCacheDao отдаёт контакты в порядке книги, а после
          * такой сортировки они шли иначе: сначала все с фотографиями,
          * потом все без. Экран контактов группирует по первой букве,
          * но ВНУТРИ буквы показывает список как есть — и первые секунды
@@ -137,6 +137,11 @@ class ContactCache @Inject constructor(
      * Вызывается всегда, когда книга прочитана успешно — даже если она
      * не изменилась: сравнивать дороже, чем перезаписать сотню строк.
      */
+    /** Доступ отозван или книга очищена: прежних имён и номеров на диске быть не должно (2.12.4). */
+    suspend fun clear() {
+        suspendRunCatching { dao.clear() }.onFailure { Logger.w(TAG, "Не удалось очистить кэш контактов", it) }
+    }
+
     suspend fun save(contacts: List<Contact>) {
         if (contacts.isEmpty()) return
 
@@ -151,10 +156,10 @@ class ContactCache @Inject constructor(
                  *
                  * Признак тот же: одно имя и один номер.
                  */
-                contacts
-                    .sortedByDescending { it.photoUri != null }
-                    .distinctBy { it.displayName to it.numbers.firstOrNull()?.e164 }
-                    .map { contact ->
+                contacts.withIndex()
+                    .sortedByDescending { it.value.photoUri != null }
+                    .distinctBy { (_, it) -> it.displayName to it.numbers.firstOrNull()?.e164 }
+                    .map { (position, contact) ->
                     ContactCacheEntity(
                         id = contact.id,
                         displayName = contact.displayName,
@@ -162,7 +167,8 @@ class ContactCache @Inject constructor(
                         starred = contact.starred,
                         numbers = contact.numbers.joinToString("\n") { it.value },
                         e164 = contact.numbers.joinToString("\n") { it.e164 },
-                        nameAlt = contact.nameAlt
+                        nameAlt = contact.nameAlt,
+                        position = position
                     )
                 }
             )

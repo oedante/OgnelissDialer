@@ -494,6 +494,8 @@ fun ConversationScreen(
         }
     }
 
+    state.askSim?.let { SmsSimDialog(it, onPick = vm::answerSim, onDismiss = vm::dismissSim) }
+
     if (scheduling) {
         com.ogneliss.dialer.ui.components.ReminderTimeDialog(
             displayName = shownTitle,
@@ -2091,7 +2093,9 @@ internal fun ComposeSendButton(
      * за две. Было — строкой «2 · 35» под полем; автор, 27.12.2026: «сколько осталось СМС
      * поднимает всё, может, уберём эту строку?» — остров подрастал посреди набора.
      */
-    parts: Int = 1
+    parts: Int = 1,
+    /** Кому и с какой карты (2.12.4, группа) — для TalkBack: сама кнопка этого не показывает. */
+    target: String? = null
 ) {
     // 2.1.0: отправить нельзя (нет SIM, режим полёта) — кнопка серая
     val canSms = com.ogneliss.dialer.util.LocalCallAvailability.current.canSms
@@ -2122,7 +2126,7 @@ internal fun ComposeSendButton(
         contentAlignment = Alignment.Center
     ) {
         val label = stringResource(R.string.sms_send)
-        Icon(OgnelissIcons.Send, contentDescription = if (parts > 1) "$label, $parts SMS" else label, tint = content)
+        Icon(OgnelissIcons.Send, contentDescription = listOfNotNull(label, target, "$parts SMS".takeIf { parts > 1 || target != null }).joinToString(), tint = content)
         if (parts > 1) Text(
             "×$parts",
             style = MaterialTheme.typography.labelSmall.cappedAt(PARTS_MAX),

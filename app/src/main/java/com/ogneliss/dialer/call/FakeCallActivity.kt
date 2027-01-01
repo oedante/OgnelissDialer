@@ -5,8 +5,6 @@ import androidx.compose.foundation.rememberScrollState
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.settings.ContactNameFormat
 import com.ogneliss.dialer.data.ContactNames
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.ui.graphics.graphicsLayer
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
@@ -42,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.ContactsRepository
 import com.ogneliss.dialer.settings.Prefs
-import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
@@ -635,7 +632,8 @@ internal fun FakeCallScreen(
                     androidx.compose.animation.AnimatedVisibility(answered && showDialpad) {
                         DtmfPanel(
                             entered = dtmf,
-                            onDigit = { dtmf += it },
+                            onPress = { dtmf += it },
+                            onRelease = {},
                             onBackspace = { dtmf = dtmf.dropLast(1) },
                             onClose = { showDialpad = false },
                             keyHeight = fittedDtmfKeyHeight(
@@ -666,70 +664,12 @@ internal fun FakeCallScreen(
                     }
                 }
 
-                if (!answered && slideAnswer) {
-                    // Сдвиг вместо кнопок — как у настоящего вызова (1.5.8)
-                    if (verticalAnswer && !com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.isShort) VerticalSwipeToAnswer(
-                        onAnswer = { answered = true; onAnswer() },
-                        onDecline = onHangUp
-                    ) else SlideToAnswer(
-                        onAnswer = { answered = true; onAnswer() },
-                        onDecline = onHangUp,
-                        modifier = Modifier.padding(horizontal = Space.s),
-                        swapped = swapAnswer
-                    )
-                } else {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = Space.s),
-                        horizontalArrangement = Arrangement.spacedBy(Space.l, Alignment.CenterHorizontally)
-                    ) {
-                        if (!answered) {
-                            val decline: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                                BigButton(
-                                    stringResource(R.string.incall_decline),
-                                    DeclineRed,
-                                    OgnelissIcons.CallEnd,
-                                    modifier = Modifier.weight(1f),
-                                    shareRow = true,
-                                    onClick = onHangUp
-                                )
-                            }
-                            // Та же «дышащая» кнопка ответа, что у настоящего входящего
-                            val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "fakeAnswer")
-                            val scale by pulse.animateFloat(
-                                initialValue = 1f,
-                                targetValue = 1.04f,
-                                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                                    androidx.compose.animation.core.tween(
-                                        1100, easing = androidx.compose.animation.core.FastOutSlowInEasing
-                                    ),
-                                    androidx.compose.animation.core.RepeatMode.Reverse
-                                ),
-                                label = "fakeAnswerScale"
-                            )
-                            val answer: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                                Box(
-                                    Modifier.weight(1f).graphicsLayer { scaleX = scale; scaleY = scale }
-                                ) {
-                                    BigButton(
-                                        stringResource(R.string.incall_answer),
-                                        CallGreen,
-                                        OgnelissIcons.Call,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shareRow = true
-                                    ) { answered = true; onAnswer() }
-                                }
-                            }
-                            if (swapAnswer) { answer(); decline() } else { decline(); answer() }
-                        } else {
-                            BigButton(
-                                stringResource(R.string.incall_hangup),
-                                DeclineRed,
-                                OgnelissIcons.CallEnd,
-                                onClick = onHangUp
-                            )
-                        }
-                    }
-                }
+                if (!answered) AnswerControls(
+                    onAnswer = { answered = true; onAnswer() }, onDecline = onHangUp, callId = 0L,
+                    slide = slideAnswer, swapped = swapAnswer,
+                    vertical = verticalAnswer && !com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.isShort,
+                    modifier = Modifier.padding(horizontal = Space.s)
+                ) else BigButton(stringResource(R.string.incall_hangup), DeclineRed, OgnelissIcons.CallEnd, onClick = onHangUp)
                 Spacer(Modifier.height(Space.xl))
             }
             } // LocalControlsOnAmbient
@@ -762,17 +702,14 @@ private fun FakeControlsRow(
         contentAlignment = Alignment.Center
     ) {
         // Та же сетка, что у настоящего вызова (2.9.30, Б5): ячейки равной ширины, нажимается вся
-        val mute = stringResource(R.string.incall_mute)
         val speakerLabel = stringResource(R.string.incall_speaker)
         val keypad = stringResource(R.string.incall_keypad)
-        val hold = stringResource(R.string.incall_hold)
         ControlsGrid(
-            controlsPerRow(4),
             listOf(
-                { m -> ToggleTile(muted, OgnelissIcons.MicOff, mute, m, onClick = onMute) },
+                { m -> MicTile(muted, m, onMute) },
                 { m -> ToggleTile(speaker, OgnelissIcons.VolumeUp, speakerLabel, m, onClick = onSpeaker) },
                 { m -> ToggleTile(false, OgnelissIcons.Dialpad, keypad, m, toggle = false, onClick = onDialpad) },
-                { m -> ToggleTile(holding, OgnelissIcons.Pause, hold, m, onClick = onHold) }
+                { m -> HoldTile(holding, m, onHold) }
             )
         )
     }

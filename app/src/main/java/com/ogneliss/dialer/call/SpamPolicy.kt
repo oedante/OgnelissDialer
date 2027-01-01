@@ -74,7 +74,12 @@ object SpamPolicy {
          * Номер из своего региона (2.11.13, RegionMatch): true — свой, false — чужой,
          * null — не понять (нет своего номера, номер не российский или без региона).
          */
-        val sameRegion: Boolean? = null
+        val sameRegion: Boolean? = null,
+        /**
+         * Книга или списки не прочитались: нет доступа, сбой, не успели (2.12.4). «Не в контактах»
+         * тогда значит «неизвестно» — правила для незнакомых не действуют.
+         */
+        val unsure: Boolean = false
     )
 
     /** Снимок настроек фильтрации. */
@@ -164,6 +169,9 @@ object SpamPolicy {
 
         /** Тихие часы, но номер перезвонил за 15 минут — звонит. */
         QUIET_REPEAT,
+
+        /** Книга или списки не прочитались — правила для незнакомых не применяем (2.12.4). */
+        UNSURE,
         NO_RULE_MATCHED
     }
 
@@ -202,6 +210,9 @@ object SpamPolicy {
 
         // 6. Знакомый номер пропускаем всегда
         if (input.isInContacts) return allow(masked, Reason.IN_CONTACTS)
+
+        // 6а. Незнакомый ли — неизвестно: звонит
+        if (input.unsure) return allow(masked, Reason.UNSURE)
 
         // 7. Блокировка всех незнакомых
         if (s.blockNotInContacts) return deny(masked, Reason.NOT_IN_CONTACTS)

@@ -14,6 +14,7 @@
 -->
 <resources>
     <string name="a11y_backspace">Letzte Ziffer löschen</string>
+    <string name="a11y_dtmf_erase">Nur Anzeige löschen, Ton bereits gesendet</string>
     <string name="a11y_call_with_sim">%2$s mit %1$s anrufen</string>
     <string name="a11y_call_with_sim_only">Mit %1$s anrufen</string>
     <string name="a11y_contact_photo">Foto von %1$s</string>
@@ -107,15 +108,35 @@
     <string name="incall_decline">Ablehnen</string>
     <string name="incall_ended">Anruf beendet</string>
     <string name="incall_hangup">Auflegen</string>
+    <string name="incall_ending">Wird beendet…</string>
+    <string name="incall_hangup_who">Auflegen: %1$s</string>
+    <string name="incall_hangup_conference">Konferenz beenden</string>
+    <string name="incall_end_answer_title">Aktuellen Anruf beenden?</string>
+    <string name="incall_end_answer_text">Wird beendet: %1$s\nWird angenommen: %2$s</string>
+    <string name="incall_end_answer_confirm">Beenden und annehmen</string>
     <string name="incall_hold">Halten</string>
     <string name="incall_incoming">Eingehender Anruf</string>
     <string name="incall_keypad">Tasten</string>
     <string name="incall_merge">Zusammenführen</string>
-    <string name="incall_mute">Stumm</string>
+    <string name="incall_slide_idle">Regler zur gewünschten Aktion schieben</string>
+    <string name="incall_release_answer">Loslassen zum Annehmen</string>
+    <string name="incall_release_decline">Loslassen zum Ablehnen</string>
+    <string name="incall_release_hangup">Loslassen zum Beenden</string>
+    <string name="incall_release_cancel">Loslassen zum Abbrechen</string>
+    <string name="incall_show_buttons">Tasten anzeigen</string>
+    <string name="incall_show_button">Taste anzeigen</string>
+    <string name="incall_cancel_call">Anruf abbrechen</string>
+    <string name="incall_slide_cancel_hint">Zum Abbrechen schieben</string>
+    <string name="incall_mic">Mikrofon</string>
+    <string name="incall_mic_off">Mikrofon aus</string>
+    <string name="incall_mic_turn_on">Mikrofon einschalten</string>
+    <string name="incall_mic_turn_off">Mikrofon ausschalten</string>
+    <string name="incall_unhold">Zurück zum Gespräch</string>
     <string name="incall_on_hold">Gehalten</string>
     <string name="incall_ongoing">Laufender Anruf</string>
     <string name="incall_return">Zurück zum Anruf</string>
     <string name="incall_secondary">Gehalten: %1$s</string>
+    <string name="incall_second_line">Zweite Leitung: %1$s</string>
     <string name="incall_speaker">Lautsprecher</string>
     <string name="incall_swap">Wechseln</string>
     <string name="info_international">international</string>
@@ -172,12 +193,30 @@
     <string name="rule_number_or_mask">Nummer oder Muster</string>
     <string name="rule_preview_mask">Gilt für alle Nummern, die mit %1$s beginnen</string>
     <string name="rule_preview_number">Gilt für %1$s</string>
-    <string name="rule_remove">Entfernen</string>
+    <string name="a11y_rule_remove">Entfernen: %1$s</string>
+    <string name="rule_replace">Ersetzen</string>
+    <string name="rule_replaces">Ersetzt diese Regel: %1$s</string>
+    <string name="rule_check_title">Nummer prüfen</string>
+    <string name="rule_check_text">Was passiert, wenn sie jetzt anruft</string>
+    <string name="rule_check_number">Nummer</string>
+    <string name="rule_check_action">Prüfen</string>
+    <string name="rule_check_now">Bei einem Anruf jetzt: %1$s</string>
+    <string name="rule_check_pass">Klingelt</string>
+    <string name="rule_check_allow_list">in Ihrer Freigabeliste</string>
+    <string name="rule_check_in_contacts">in Kontakten</string>
     <string name="settings_allow_list">Freigabeliste</string>
     <string name="settings_backup_export">Notizen und Listen exportieren</string>
-    <string name="settings_backup_export_text">Notizen, Markierungen, Listen und Kurzwahl in eine Datei</string>
+    <string name="settings_backup_export_text">Notizen, Tags, Listen und Kurzwahl in eine offene Datei ohne Passwort</string>
     <string name="settings_backup_import">Aus Datei importieren</string>
     <string name="settings_backup_import_text">Fügt Daten aus einer Sicherung hinzu, vorhandene Einträge bleiben</string>
+    <string name="import_confirm">Importieren</string>
+    <string name="import_ok">OK</string>
+    <string name="import_not_backup">Das ist keine Sicherung von Ogneliss Dialer</string>
+    <string name="import_nothing">Die Datei enthält nichts zum Importieren</string>
+    <string name="import_added">Neue Einträge: %1$d</string>
+    <string name="import_replaced">Ersetzen vorhandene: %1$d</string>
+    <string name="import_skipped">Unlesbar, übersprungen: %1$d</string>
+    <string name="msg_import_failed">Import fehlgeschlagen</string>
     <string name="settings_contacts_import">Kontakte aus Datei importieren</string>
     <string name="settings_contacts_import_text">Kontakte aus einer .vcf-Datei ins Adressbuch des Telefons übernehmen</string>
     <string name="keywords_contacts_import">vcf vcard import wiederherstellen sicherung kontakte adressbuch datei visitenkarte</string>
@@ -500,6 +539,9 @@
     <string name="reminder_custom">Zeit wählen…</string>
     <string name="reminder_tomorrow">Morgen früh</string>
     <string name="sim_chooser_title">Mit welcher SIM anrufen?</string>
+    <string name="sim_chooser_missing">Die für den Anruf gewählte SIM fehlt gerade</string>
+    <string name="sim_chooser_empty">Das Telefon meldet keine SIM. Abbrechen und erneut anrufen.</string>
+    <string name="msg_call_not_started">Der Anruf wurde nicht gestartet</string>
     <string name="action_block_short">Sperren</string>
     <string name="action_remind_short">Erinnern</string>
     <string name="quick_reply_title">Senden und ablehnen</string>
@@ -623,8 +665,8 @@
     <string name="incall_waiting_end_answer">Aktuellen beenden und annehmen</string>
     <string name="incall_waiting_no_hold">Halten nicht möglich: Annehmen beendet den aktuellen Anruf</string>
     <string name="incall_conference_title">Konferenz: %1$d Teilnehmer</string>
-    <string name="incall_conference_split">Separat sprechen</string>
-    <string name="incall_conference_drop">Trennen</string>
+    <string name="incall_conference_split">Separat sprechen: %1$s</string>
+    <string name="incall_conference_drop">Trennen: %1$s</string>
     <string name="incall_hidden_number">Unterdrückte Nummer</string>
     <!-- Вид журнала: разбор в JournalStyle -->
     <string name="action_mark_spam">Als Spam markieren</string>
@@ -706,6 +748,8 @@
         <item quantity="other">Nach oben, %1$d neue Anrufe</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
+    <string name="settings_call_control">Anrufsteuerung</string>
+    <string name="settings_call_control_try">Hier ausprobieren: es wird nicht angerufen</string>
     <string name="settings_answer_mode">Anrufe annehmen</string>
     <string name="settings_answer_mode_text">Annehmen per Tippen oder Schieben</string>
     <string name="answer_mode_tap">Tippen</string>
@@ -761,7 +805,7 @@
     <string name="faq_q_spam">Wie sperre ich Spam und unerwünschte Nummern?</string>
     <string name="faq_a_spam">Eintrag lange drücken → „Nummer sperren“: Die Nummer kommt auf die Sperrliste und kommt nicht mehr durch. Am selben Ort, unter „Mehr“, gibt es die Markierung „Spam“: Auch solche Nummern kommen nicht durch, und die Markierung ist in der Anrufliste und auf dem Anrufbildschirm zu sehen. Nummernmasken, unterdrückte und unbekannte Nummern sowie eine Freigabeliste für Ausnahmen finden Sie unter %1$s. Das Sperren unbekannter Nummern hält auch Kurierdienste, Arztpraxen und Schulen ab — tragen Sie sie zuerst in die Freigabeliste ein. Mit zwei SIMs können die Regeln für jede eigene sein: „Regeln gelten für“ → „Eigene für jede SIM“, dann „Regeln für SIM 2“ — z. B. auf der privaten Unbekannte sperren, auf der dienstlichen nur Spam. Jede Regel der weißen oder schwarzen Liste hat ihre eigene SIM (beide, nur SIM 1 oder nur SIM 2) und Zeit: immer oder nach Uhrzeit, z. B. von 7:00 bis 18:00 — zum Ändern auf die Regel tippen.</string>
     <string name="faq_q_slide">Wie nehme ich Anrufe durch Schieben an — oder bekomme die Tasten zurück?</string>
-    <string name="faq_a_slide">%1$s. „Tippen“ zeigt zwei gewöhnliche Tasten. Bei „Schieben“ verschieben Sie die Taste: nach rechts annehmen, nach links ablehnen — so wird kein Anruf versehentlich angenommen oder abgelehnt, wenn Sie das Telefon aus der Tasche ziehen. Mit TalkBack werden Anrufe immer mit Tasten angenommen. Auch das Auflegen geht durch Schieben: Einstellungen → Erweiterte Einstellungen → Anrufe → Auflegen durch Schieben.</string>
+    <string name="faq_a_slide">%1$s. „Tippen“ zeigt zwei gewöhnliche Tasten. Bei „Schieben“ verschieben Sie die Taste: nach rechts annehmen, nach links ablehnen — so wird kein Anruf versehentlich angenommen oder abgelehnt, wenn Sie das Telefon aus der Tasche ziehen. Mit TalkBack werden Anrufe immer mit Tasten angenommen. Fällt das Schieben schwer, tippen Sie unter der Leiste auf „Tasten anzeigen“. Dort in den Einstellungen finden Sie auch „Auflegen durch Schieben“ und ein Beispiel zum Üben.</string>
     <string name="faq_q_sim">Wie wähle ich die SIM-Karte für einen Anruf?</string>
     <string name="faq_a_sim">Halten Sie eine Anruf- oder SMS-Taste gedrückt — in der Anrufliste, den Kontakten, einer Kontaktkarte — und wählen Sie die Karte für diese Aktion. Die für eine Nummer gewählte Karte merkt sich die App und schlägt sie beim nächsten Mal wieder vor (%1$s). Damit Sie die Karten nicht verwechseln, benennen Sie sie: %2$s. Um ohne Nachfrage anzurufen, legen Sie Regeln fest (%3$s): nach Nummernanfang (+7 495 → SIM 1; * steht für eine Ziffer), nach Region oder Betreiber aus dem Nummernplan (Краснодар* — Stadt und Region; Regionen auf Russisch, wie im Plan; Beeline, MTS). Eine von Hand gewählte oder für die Nummer gemerkte Karte geht vor; von den Regeln die genauere. Region und Betreiber sind die, an die die Nummer vergeben wurde: Eine portierte Nummer folgt dem alten Betreiber.</string>
     <string name="faq_q_missed">Verpasste Anrufe erscheinen erst, wenn ich die App öffne. Was tun?</string>
@@ -857,6 +901,7 @@
     <string name="contact_edit_keep_editing">Weiter bearbeiten</string>
     <string name="contacts_pick_attach_title">Zu welchem Kontakt die Nummer hinzufügen?</string>
     <string name="sim_chooser_title_sms">Mit welcher SIM schreiben?</string>
+    <string name="sim_chooser_missing_sms">Die SIM dieser Unterhaltung fehlt gerade</string>
     <string name="a11y_choose_sim">SIM wählen</string>
     <string name="a11y_choose_sim_sms">SMS von anderer SIM</string>
     <string name="a11y_choose_number">Nummer wählen</string>
@@ -1029,6 +1074,12 @@
     <string name="sms_group_to">An: %1$s</string>
     <string name="sms_group_reply_to">Antwort an %1$s</string>
     <string name="sms_group_pick">Senden an</string>
+    <string name="sms_group_private">Einzelne SMS: %1$s</string>
+    <string name="sms_group_only">Nur an: %1$s</string>
+    <string name="sms_group_has_draft">Entwurf</string>
+    <string name="sms_group_move_title">Was soll mit dem Text geschehen?</string>
+    <string name="sms_group_move_keep">Als Entwurf behalten</string>
+    <string name="sms_group_move_carry">Text übernehmen</string>
     <string name="sms_group_edit">Gruppe bearbeiten</string>
     <string name="sms_group_name">Gruppenname</string>
     <string name="sms_group_color">Farbe</string>
@@ -1050,6 +1101,14 @@
     <string name="settings_section_messages_summary">SMS-App, Hinweise, Senden, Ordner</string>
     <string name="settings_home_group_protection">Schutz</string>
     <string name="action_delete_thread">Löschen</string>
+    <string name="card_target_pick">Nummer auswählen</string>
+    <string name="card_target_pick_sim">SIM auswählen</string>
+    <string name="card_target_change">Nummer und SIM auswählen</string>
+    <string name="card_number_select">Diese Nummer auswählen</string>
+    <string name="card_number_selected">Ausgewählt</string>
+    <string name="card_number_call">Anrufen: %1$s</string>
+    <string name="history_numbers_all">Alle Nummern</string>
+    <string name="history_number_selected">Ausgewählte</string>
     <string name="history_filter_all">Alle</string>
     <string name="history_filter_calls">Anrufe</string>
     <string name="history_sms_in">Eingehende SMS</string>
@@ -1278,6 +1337,9 @@
     <string name="panel_slot_swap">Tauschen die Plätze</string>
     <string name="panel_slot_journal_stays">„Anrufliste“ bleibt immer in der Leiste – Sie können sie mit einem anderen Bereich tauschen</string>
     <string name="panel_slots_reset">Standard wiederherstellen</string>
+    <string name="panel_set_main">Standard</string>
+    <string name="panel_set_extended">Erweitert</string>
+    <string name="panel_set_own">Meine Anordnung</string>
     <string name="panel_slot_cd">Platz %1$d: %2$s</string>
     <string name="keywords_panel_slots">untere Leiste, Schaltflächen, Bereiche, Reihenfolge, Menü, Navigation, Notizen, Erinnerungen, Spalte, rechts, Tablet, Querformat, Faltgerät</string>
     <string name="menu_tools_title">Menü-Werkzeuge</string>
@@ -1344,6 +1406,9 @@
     <string name="keywords_spam_sim2">spam sperren zweite sim karte regeln getrennt eigene</string>
     <string name="settings_sms_text_mode">SMS-Text in Benachrichtigungen</string>
     <string name="settings_sms_text_mode_text">Text und Codes vor fremden Blicken verbergen</string>
+    <string name="settings_sms_locked_actions">Antworten und Löschen ohne Entsperren</string>
+    <string name="settings_sms_locked_actions_text">Tasten der SMS-Benachrichtigungen auf dem Sperrbildschirm</string>
+    <string name="sms_reply_from">Antwort von „%1$s“</string>
     <string name="sms_text_show">Anzeigen</string>
     <string name="sms_text_until_expanded">Bis zum Aufklappen verbergen</string>
     <string name="sms_text_hide">Immer verbergen</string>

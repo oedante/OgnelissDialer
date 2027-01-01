@@ -181,7 +181,9 @@ internal fun fittedDtmfKeyHeight(windowHeightDp: Int, reservedDp: Int): Dp =
 @Composable
 internal fun DtmfPanel(
     entered: String,
-    onDigit: (Char) -> Unit,
+    /** Клавиша нажата и отпущена (2.12.4): тон идёт, пока её держат (DtmfTone). */
+    onPress: (Char) -> Unit,
+    onRelease: (Char) -> Unit,
     onBackspace: () -> Unit,
     onClose: () -> Unit,
     /** Высота клавиш по месту на экране (1.8.1); null — обычная. */
@@ -224,7 +226,8 @@ internal fun DtmfPanel(
                     IconButton(onClick = onBackspace) {
                         Icon(
                             OgnelissIcons.Backspace,
-                            contentDescription = stringResource(R.string.a11y_backspace)
+                            // Тон уже ушёл в линию: стираем только строку на экране (2.12.4)
+                            contentDescription = stringResource(R.string.a11y_dtmf_erase)
                         )
                     }
                 }
@@ -244,9 +247,8 @@ internal fun DtmfPanel(
 
             // Та же клавиатура, что на главном экране: одинаковые размеры
             // и одинаковый отклик — переучиваться не приходится
-            // Удержание — та же цифра (2.10.9): у тонального набора нет
-            // особых действий, а пустое удержание глотало нажатие
-            Dialpad(onDigit = onDigit, onLongDigit = onDigit, keyHeight = keyHeight)
+            // Цифра уходит по нажатию, а не по отпусканию (2.12.4): удержание — тот же, но долгий тон
+            Dialpad(onDigit = {}, onLongDigit = {}, keyHeight = keyHeight, onKeyDown = onPress, onKeyUp = onRelease)
         }
     }
 }

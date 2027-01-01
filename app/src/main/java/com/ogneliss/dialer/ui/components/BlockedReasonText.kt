@@ -43,6 +43,31 @@ object BlockedReasonText {
     }
 
     /**
+     * «Проверить номер» (2.12.4): что будет, если номер позвонит сейчас, — «Пройдёт — есть
+     * в контактах», «Заблокирован — тихие часы». [bySim] — решение для каждой SIM по порядку;
+     * у карт оно разное — «SIM 1: … SIM 2: …».
+     */
+    fun checked(context: Context, bySim: List<SpamPolicy.Decision>): String {
+        val lines = bySim.map { decision ->
+            val outcome = context.getString(
+                when (decision.action) {
+                    SpamPolicy.Action.BLOCK -> R.string.blocked_prefix
+                    SpamPolicy.Action.SILENCE -> R.string.silenced_prefix
+                    SpamPolicy.Action.ALLOW -> R.string.rule_check_pass
+                }
+            )
+            val reason = when (decision.reason) {
+                SpamPolicy.Reason.ALLOW_LIST -> R.string.rule_check_allow_list
+                SpamPolicy.Reason.IN_CONTACTS -> R.string.rule_check_in_contacts
+                else -> reasonRes(decision.reason)
+            }
+            if (reason == null) outcome else outcome + "\u00A0— " + context.getString(reason)
+        }
+        return if (lines.distinct().size == 1) lines.first()
+        else lines.mapIndexed { i, line -> "SIM ${i + 1}: $line" }.joinToString(". ")
+    }
+
+    /**
      * Причины, о которых есть что сказать.
      *
      * Разрешающие решения (ALLOW_LIST, IN_CONTACTS) сюда не попадают:
@@ -61,6 +86,7 @@ object BlockedReasonText {
         SpamPolicy.Reason.ALLOW_LIST,
         SpamPolicy.Reason.HIDDEN_ALLOWED,
         SpamPolicy.Reason.QUIET_REPEAT,
+        SpamPolicy.Reason.UNSURE,
         SpamPolicy.Reason.IN_CONTACTS,
         SpamPolicy.Reason.NO_RULE_MATCHED -> null
     }

@@ -109,6 +109,16 @@ interface RulesSource {
 
     suspend fun remove(pattern: String)
 
+    /** Правка правила [oldPattern]: старое уходит вместе с появлением нового (2.12.4). */
+    suspend fun replace(
+        oldPattern: String,
+        pattern: String,
+        kind: RuleKind,
+        comment: String?,
+        sim: RuleSim,
+        time: RuleTime?
+    )
+
     /**
      * Решение по номеру.
      *

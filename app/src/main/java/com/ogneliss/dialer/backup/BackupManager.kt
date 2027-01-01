@@ -4,13 +4,13 @@ import com.ogneliss.dialer.concurrency.suspendRunCatching
 
 import android.content.Context
 import android.net.Uri
+import androidx.room.withTransaction
 import com.ogneliss.dialer.BuildConfig
 import com.ogneliss.dialer.data.NotesRepository
-import com.ogneliss.dialer.data.SpamMark
-import com.ogneliss.dialer.data.SpamMarkType
 import com.ogneliss.dialer.data.SpamMarksRepository
 import com.ogneliss.dialer.data.RuleKind
 import com.ogneliss.dialer.data.RulesRepository
+import com.ogneliss.dialer.data.db.AppDatabase
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.settings.SpeedDialStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -55,13 +55,12 @@ class BackupManager @Inject constructor(
     private val notes: NotesRepository,
     private val spamMarks: SpamMarksRepository,
     private val rules: RulesRepository,
-    private val speedDial: SpeedDialStore
+    private val speedDial: SpeedDialStore,
+    private val db: AppDatabase
 ) {
 
     private companion object {
         const val TAG = "Backup"
-        /** Версия формата. Увеличивать при несовместимых изменениях. */
-        const val SCHEMA_VERSION = 1
         const val FILE_NAME_PREFIX = "ogneliss-backup"
     }
 
@@ -90,36 +89,60 @@ class BackupManager @Inject constructor(
         }
     }
 
-    /**
-     * Читает резервную копию и ДОБАВЛЯЕТ данные к текущим.
-     *
-     * Импорт намеренно НЕ очищает существующие данные: пользователь,
-     * восстанавливающий копию на устройстве, где уже что-то настроено,
-     * не должен внезапно потерять это. Совпадающие ключи перезаписываются.
-     */
-    suspend fun import(source: Uri): Boolean = withContext(Dispatchers.IO) {
+    /** Прочитать и проверить файл, ничего не меняя; null — это не копия приложения (2.12.4). */
+    suspend fun read(source: Uri): ImportPlan? = withContext(Dispatchers.IO) {
         suspendRunCatching {
-            val text = context.contentResolver.openInputStream(source)?.use {
-                it.readBytes().decodeToString()
-            } ?: error("Не удалось открыть файл для чтения")
-
-            val root = JSONObject(text)
-            val version = root.optInt("schemaVersion", 0)
-            if (version > SCHEMA_VERSION) {
-                error("Файл создан более новой версией приложения (схема $version)")
+            val bytes = context.contentResolver.openInputStream(source)?.use { readLimited(it) }
+            val content = bytes?.decodeToString()?.let { BackupFile.parse(it) }
+            if (content == null) {
+                Logger.w(TAG, "Выбранный файл — не резервная копия приложения")
+                return@suspendRunCatching null
             }
+            val noted = notes.all.first().keys
+            val marked = spamMarks.snapshot().mapTo(HashSet()) { it.e164 }
+            val ruled = rules.all.first().mapTo(HashSet()) { it.pattern }
+            val digits = speedDial.entries.first().mapTo(HashSet()) { it.digit }
+            val replaced = content.notes.count { it.e164 in noted } + content.marks.count { it.e164 in marked } +
+                content.rules.count { it.pattern in ruled } + content.speedDial.count { it.digit in digits }
+            ImportPlan(content, added = content.size - replaced, replaced = replaced)
+        }.getOrElse {
+            Logger.e(TAG, "Не удалось прочитать файл копии", it)
+            null
+        }
+    }
 
-            restoreNotes(root.optJSONArray("notes"))
-            restoreSpamMarks(root.optJSONArray("spamMarks"))
-            restoreRules(root.optJSONArray("rules"))
-            restoreSpeedDial(root.optJSONArray("speedDial"))
+    private fun readLimited(input: java.io.InputStream): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) return out.toByteArray()
+            out.write(buffer, 0, n)
+            if (out.size() > BackupFile.MAX_BYTES) return null
+        }
+    }
 
-            Logger.i(TAG, "Резервная копия восстановлена (схема $version)")
+    /**
+     * ДОБАВИТЬ прочитанное к текущим данным. Того, чего в файле нет, не трогает; совпавшее
+     * перезаписывает. Заметки, отметки и правила — одной транзакцией: сбой посередине не оставит
+     * половину (2.12.4). Быстрый набор — в другом хранилище, одной записью после них.
+     */
+    suspend fun apply(plan: ImportPlan): Boolean = withContext(Dispatchers.IO) {
+        suspendRunCatching {
+            val content = plan.content
+            db.withTransaction {
+                content.notes.forEach { notes.save(it.e164, it.note, it.tags, it.customLabel) }
+                // Дата отметки — из копии, а не сегодняшняя: разбор в restore()
+                content.marks.forEach { spamMarks.restore(it) }
+                content.rules.forEach { r ->
+                    rules.add(r.pattern, if (r.isAllow) RuleKind.ALLOW else RuleKind.BLOCK, r.comment, r.sim, r.time)
+                }
+            }
+            speedDial.assignAll(content.speedDial)
+            Logger.i(TAG, "Резервная копия восстановлена: ${content.size}, пропущено ${content.skipped}")
             true
         }.getOrElse {
-            // Выбран не тот файл (архив, APK) — не сбой приложения: одной строкой, без разбора (2.2.3)
-            if (it is org.json.JSONException) Logger.w(TAG, "Выбранный файл — не резервная копия приложения")
-            else Logger.e(TAG, "Ошибка при восстановлении резервной копии", it)
+            Logger.e(TAG, "Ошибка при восстановлении резервной копии", it)
             false
         }
     }
@@ -128,7 +151,7 @@ class BackupManager @Inject constructor(
 
     private suspend fun buildJson(): JSONObject {
         val root = JSONObject()
-        root.put("schemaVersion", SCHEMA_VERSION)
+        root.put("schemaVersion", BackupFile.SCHEMA_VERSION)
         root.put("appVersion", BuildConfig.VERSION_NAME)
         root.put("createdAt", System.currentTimeMillis())
 
@@ -194,93 +217,5 @@ class BackupManager @Inject constructor(
         root.put("speedDial", speedArray)
 
         return root
-    }
-
-    // ── Восстановление ─────────────────────────────────────────────────────
-
-    private suspend fun restoreNotes(array: JSONArray?) {
-        if (array == null) return
-        for (i in 0 until array.length()) {
-            val o = array.optJSONObject(i) ?: continue
-            val tagsJson = o.optJSONArray("tags")
-            val tags = buildList {
-                if (tagsJson != null) for (j in 0 until tagsJson.length()) add(tagsJson.getString(j))
-            }
-            val e164 = o.optString("e164")
-
-            /*
-             * СТАРАЯ КОПИЯ: ОТМЕТКИ ВНУТРИ ЗАМЕТОК.
-             *
-             * Копии до 1.1.1 хранят «spam» и «fraud» в метках заметки.
-             * Восстановить их туда же — значит вернуть сцепление,
-             * которое мы только что разорвали: отметка оказалась бы
-             * в заметке, и ни журнал, ни фильтр вызовов её бы не увидели.
-             *
-             * Поэтому при восстановлении они уходят в отметки, а в
-             * заметке остаются только прочие метки. Это та же логика,
-             * что у миграции базы 5 → 6.
-             */
-            val legacyMark = when {
-                "fraud" in tags -> SpamMarkType.FRAUD
-                "spam" in tags -> SpamMarkType.SPAM
-                else -> null
-            }
-            legacyMark?.let { spamMarks.mark(e164, it) }
-
-            val note = o.optString("note")
-            val restTags = tags.filter { it != "spam" && it != "fraud" }
-            val label = o.optString("label").takeIf { it.isNotBlank() && it != "null" }
-
-            // Заметка, которая существовала только ради метки, не нужна
-            if (note.isBlank() && restTags.isEmpty() && label == null) continue
-
-            notes.save(e164 = e164, note = note, tags = restTags, label = label)
-        }
-    }
-
-    /** Отметки из копии 1.1.1 и новее; в старых копиях массива нет. */
-    private suspend fun restoreSpamMarks(array: JSONArray?) {
-        if (array == null) return
-        for (i in 0 until array.length()) {
-            val o = array.optJSONObject(i) ?: continue
-            val type = SpamMarkType.fromKey(o.optString("type")) ?: continue
-            val e164 = o.optString("e164").takeIf { it.isNotBlank() } ?: continue
-
-            // Дата отметки — из копии, а не сегодняшняя: разбор в restore()
-            spamMarks.restore(
-                SpamMark(e164 = e164, type = type, markedAt = o.optLong("markedAt"))
-            )
-        }
-    }
-
-    private suspend fun restoreRules(array: JSONArray?) {
-        if (array == null) return
-        for (i in 0 until array.length()) {
-            val o = array.optJSONObject(i) ?: continue
-            val kind = if (o.optString("kind") == RuleKind.ALLOW.key)
-                RuleKind.ALLOW else RuleKind.BLOCK
-            rules.add(
-                pattern = o.optString("pattern"),
-                kind = kind,
-                comment = o.optString("comment").takeIf { it.isNotBlank() && it != "null" },
-                sim = com.ogneliss.dialer.data.RuleSim.from(o.optString("sim").takeIf { it.isNotBlank() }),
-                time = com.ogneliss.dialer.data.RuleTime.of(
-                    o.optInt("from", -1).takeIf { o.has("from") },
-                    o.optInt("to", -1).takeIf { o.has("to") }
-                )
-            )
-        }
-    }
-
-    private suspend fun restoreSpeedDial(array: JSONArray?) {
-        if (array == null) return
-        for (i in 0 until array.length()) {
-            val o = array.optJSONObject(i) ?: continue
-            speedDial.assign(
-                digit = o.optInt("digit"),
-                number = o.optString("number"),
-                name = o.optString("name").takeIf { it.isNotBlank() && it != "null" }
-            )
-        }
     }
 }

@@ -14,8 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
-import com.ogneliss.dialer.ui.theme.CallGreen
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -26,13 +24,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -160,22 +151,32 @@ internal fun ColumnScope.PortraitCaller(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }
         ) {
-        CallerIdentity(
-            display = callerDisplay,
-            number = number,
-            carrierLine = carrierLine,
-            simSlot = simSlot,
-            simName = simName,
-            numberLine = numberLine,
-            danger = isDangerTagged,
-            titleSize = FlowUi.callNameSize,
-            operatorLine = operatorLine,
-            titleModifier = trackName
-        )
-        Spacer(Modifier.height(Space.m))
-        if (redialSession != null) RedialStatus(redialSession) else {
-            CallStatusLine(state, call)
-            redialAttempt?.let { RedialAttemptLine(it) }
+        /*
+         * ТЕСНО — СНАЧАЛА СОСТОЯНИЕ ВЫЗОВА (2.12.4, ревью 18). Экран 320 dp, шрифт 200 %, отбой
+         * сдвигом: имя и «оператор · область» занимали всё место, и таймер обрезался целиком.
+         * Теперь он над именем: обрежется последнее — оператор. Входящий — как был, имя первым.
+         */
+        val statusFirst = isTightCallScreen() && state != Call.STATE_RINGING && redialSession == null
+        repeat(2) { place ->
+            if ((place == 0) == statusFirst) {
+                if (redialSession != null) RedialStatus(redialSession) else {
+                    CallStatusLine(state, call)
+                    redialAttempt?.let { RedialAttemptLine(it) }
+                }
+            } else CallerIdentity(
+                display = callerDisplay,
+                number = number,
+                // Две линии и тесно: кто ждёт на удержании — важнее, чем откуда номер
+                carrierLine = carrierLine.takeUnless { statusFirst && secondary != null },
+                simSlot = simSlot,
+                simName = simName,
+                numberLine = numberLine,
+                danger = isDangerTagged,
+                titleSize = FlowUi.callNameSize,
+                operatorLine = operatorLine,
+                titleModifier = trackName
+            )
+            if (place == 0) Spacer(Modifier.height(if (statusFirst) Space.xs else Space.m))
         }
         /*
          * ВТОРАЯ ЛИНИЯ НА УДЕРЖАНИИ — ПЛАШКОЙ (2.3.0, как в системном
@@ -206,9 +207,14 @@ internal fun PortraitControlsPanel(
     showDialpad: Boolean,
     showNote: Boolean,
     onToggleNote: () -> Unit,
-    onQuickReply: () -> Unit,
+    /** «Отклонить с сообщением» — вызов, на который отвечаем (CallManager.idOf). */
+    onQuickReply: (Long) -> Unit,
     dtmfBlock: @Composable () -> Unit,
     controlsBlock: @Composable () -> Unit,
+    /** Вызов, который на экране (2.12.4): главные кнопки — для него, CallManager.idOf. */
+    callId: Long,
+    hangupTarget: HangupTarget,
+    currentName: String,
     memo: ScamMemoState,
     revision: Int,
     call: Call?,
@@ -285,7 +291,7 @@ internal fun PortraitControlsPanel(
              */
             CallMiddleBlock(
                 revision = revision, call = call, contactsRepo = contactsRepo, state = state,
-                redialSession = redialSession, number = number, showDialpad = showDialpad,
+                redialSession = redialSession, number = number, currentName = currentName, showDialpad = showDialpad,
                 showNote = showNote, onToggleNote = onToggleNote, onQuickReply = onQuickReply,
                 controlsBlock = controlsBlock, noteState = noteState
             )
@@ -294,99 +300,21 @@ internal fun PortraitControlsPanel(
         if (redialSession != null) {
             // Автодозвон (1.8.0): на месте «Завершить» — его кнопки
             RedialButtons(redialSession, Modifier.padding(horizontal = Space.s))
-        } else if (state == Call.STATE_RINGING && slideAnswer) {
-            // Ответ сдвигом (1.5.8): от случайного касания, когда
-            // телефон достают из кармана. Разбор — в SlideToAnswer
-            if (verticalAnswer && !landscape) VerticalSwipeToAnswer(
-                onAnswer = { CallManager.answer() },
-                onDecline = { CallManager.reject() }
-            ) else SlideToAnswer(
-                onAnswer = { CallManager.answer() },
-                onDecline = { CallManager.reject() },
-                modifier = Modifier.padding(horizontal = Space.s),
-                swapped = swapAnswer
-            )
-        } else
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = Space.s),
-            // По центру: при одной кнопке («Завершить») ряд не должен
-            // прижимать её к левому краю
-            horizontalArrangement = Arrangement.spacedBy(Space.l, Alignment.CenterHorizontally)
-        ) {
-            if (state == Call.STATE_RINGING) {
-                val decline: @Composable RowScope.() -> Unit = {
-                    BigButton(
-                        stringResource(R.string.incall_decline),
-                        DeclineRed,
-                        OgnelissIcons.CallEnd,
-                        modifier = Modifier.weight(1f),
-                        shareRow = true
-                    ) { CallManager.reject() }
-                }
-
-                /*
-                 * ПУЛЬСАЦИЯ КНОПКИ ОТВЕТА.
-                 *
-                 * ══════════════════════════════════════════════════
-                 * ЗАЧЕМ АНИМАЦИЯ ИМЕННО ЗДЕСЬ
-                 * ══════════════════════════════════════════════════
-                 * Экран входящего вызова человек видит доли секунды
-                 * и в неудобных условиях: телефон достают из кармана,
-                 * смотрят искоса. Двигающийся объект глаз находит
-                 * раньше неподвижного — это единственное место
-                 * в приложении, где движение экономит время,
-                 * а не украшает.
-                 *
-                 * ── Насколько заметная ─────────────────────────────
-                 * Размах 4%: кнопка «дышит», а не прыгает. Больше —
-                 * и она начинает мешать целиться, а промах здесь
-                 * означает сброшенный звонок.
-                 *
-                 * Период 1.1 секунды: примерно вдвое медленнее
-                 * пульса, спокойный ритм. Быстрее — тревожно,
-                 * медленнее — не замечается.
-                 *
-                 * ── Только у ответа ────────────────────────────────
-                 * У «Отклонить» пульсации нет намеренно: анимация
-                 * притягивает палец, и притягивать его к отказу
-                 * от звонка не нужно.
-                 */
-                val pulse = rememberInfiniteTransition(label = "answer")
-                val scale by pulse.animateFloat(
-                    initialValue = 1f,
-                    targetValue = 1.04f,
-                    animationSpec = infiniteRepeatable(
-                        tween(1100, easing = FastOutSlowInEasing),
-                        RepeatMode.Reverse
-                    ),
-                    label = "answerScale"
-                )
-
-                val answer: @Composable RowScope.() -> Unit = {
-                    Box(Modifier.weight(1f).graphicsLayer { scaleX = scale; scaleY = scale }) {
-                        BigButton(
-                            stringResource(R.string.incall_answer),
-                            CallGreen,
-                            OgnelissIcons.Call,
-                            modifier = Modifier.fillMaxWidth(),
-                            shareRow = true
-                        ) { CallManager.answer() }
-                    }
-                }
-                // «Ответить» слева (2.1.1, Prefs.swapAnswer)
-                if (swapAnswer) { answer(); decline() } else { decline(); answer() }
-            } else if (useSlideToAnswer(LocalSlideToHangup.current)) {
-                // Отбой сдвигом (2.11.13): с TalkBack — кнопка, как у ответа
-                SlideToHangup(onHangup = { CallManager.hangup() })
-            } else {
-                BigButton(
-                    stringResource(R.string.incall_hangup),
-                    DeclineRed,
-                    OgnelissIcons.CallEnd
-                ) { CallManager.hangup() }
-            }
-        }
-        Spacer(Modifier.height(Space.xl))
+        } else if (state == Call.STATE_RINGING) AnswerControls(
+            onAnswer = { CallManager.answer(callId) }, onDecline = { CallManager.reject(callId) }, callId = callId,
+            slide = slideAnswer, vertical = verticalAnswer && !landscape, swapped = swapAnswer,
+            modifier = Modifier.padding(horizontal = Space.s)
+        ) else HangupControl(callId, hangupTarget, state)
+        /*
+         * НИЖНИЙ БЛОК — ВЫШЕ (2.12.4, форум: «управление слишком близко к низу»). На высоком
+         * экране под кнопками 48 dp вместо 24: до них достаёт большой палец той же руки. Под
+         * дорожкой сдвига уже стоит «Показать кнопки» — она и поднимает ручку. Экран низкий или
+         * шрифт крупный — место нужнее содержимому, там по-прежнему 24.
+         */
+        val roomy = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_WINDOW_DP &&
+            androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.3f
+        val slider = if (state == Call.STATE_RINGING) slideAnswer else useSlideToAnswer(LocalSlideToHangup.current)
+        Spacer(Modifier.height(if (roomy && !slider) Space.xl * 2 else Space.xl))
     }
     } // LocalControlsOnAmbient
     } // панель управления
@@ -412,10 +340,13 @@ internal fun ColumnScope.CallMiddleBlock(
     state: Int,
     redialSession: AutoRedial.Session?,
     number: String,
+    /** Кто на экране — словами (2.12.4): имя, номер или «Конференция». */
+    currentName: String,
     showDialpad: Boolean,
     showNote: Boolean,
     onToggleNote: () -> Unit,
-    onQuickReply: () -> Unit,
+    /** «Отклонить с сообщением» — вызов, на который отвечаем (CallManager.idOf). */
+    onQuickReply: (Long) -> Unit,
     controlsBlock: @Composable () -> Unit,
     noteState: InCallNoteState
 ) {
@@ -427,9 +358,9 @@ internal fun ColumnScope.CallMiddleBlock(
     }
     waitingCall?.let { incoming ->
         WaitingCallBanner(
-            incoming, contactsRepo, holdPossible,
+            incoming, CallManager.idOf(call), currentName, contactsRepo, holdPossible,
             onEndAndAnswer = { CallManager.answerWaitingEndCurrent(call, incoming) },
-            onReplyWithText = onQuickReply
+            onReplyWithText = { onQuickReply(CallManager.idOf(incoming)) }
         )
         Spacer(Modifier.height(Space.m))
     }
@@ -560,7 +491,8 @@ internal fun ColumnScope.CallMiddleBlock(
     // Отклонить с сообщением. Кнопка появляется только если
     // оператор и прошивка это поддерживают: объяснять
     // пользователю особенности его оператора бессмысленно
-    if (state == Call.STATE_RINGING && QuickReply.isAvailable()) {
+    val shownId = CallManager.idOf(call)
+    if (state == Call.STATE_RINGING && QuickReply.isAvailable(shownId)) {
         /*
          * Крупнее обычной текстовой кнопки.
          *
@@ -580,7 +512,7 @@ internal fun ColumnScope.CallMiddleBlock(
         val replyLabel = stringResource(R.string.quick_reply_action)
         if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
             TextButton(
-                onClick = onQuickReply,
+                onClick = { onQuickReply(shownId) },
                 modifier = Modifier.heightIn(min = 56.dp)
             ) {
                 // Стиль темы вместо числа: кегль подписи кнопки
@@ -589,7 +521,7 @@ internal fun ColumnScope.CallMiddleBlock(
             }
         } else {
             FilledTonalIconButton(
-                onClick = onQuickReply,
+                onClick = { onQuickReply(shownId) },
                 modifier = Modifier.size(56.dp)
             ) {
                 Icon(
@@ -606,32 +538,38 @@ internal fun ColumnScope.CallMiddleBlock(
  * Вторая линия на удержании — плашкой; касание переключает на неё (2.3.0). С 2.9.30 (этап 7,
  * обзор окон Б6) — и лёжа (CompactCaller): там её не было, и забытый на удержании собеседник
  * ждал, пока телефон не повернут.
+ *
+ * 2.12.4 (ревью 07): вторая линия бывает и не удержанной — набирается или тоже говорит.
+ * Тогда подпись «Вторая линия», а не «На удержании»: собеседник вас слышит.
  */
 @Composable
 internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
     val it = secondary
-    Spacer(Modifier.height(Space.s))
+    val held = remember(revision, CallManager.idOf(it)) { CallDetailsCompat.state(it) == Call.STATE_HOLDING }
+    // Тесно (2.12.4) — одно имя или номер, без «На удержании:»: о нём говорит знак паузы
+    val tight = isTightCallScreen()
+    Spacer(Modifier.height(if (tight) Space.xxs else Space.s))
     androidx.compose.material3.AssistChip(
         onClick = { CallManager.swapCalls() },
         // Пока второй номер набирается — не нажимается (2.4.3, CallLines.swap)
         enabled = remember(revision, call, it) { CallManager.canSwap },
         leadingIcon = {
-            Icon(OgnelissIcons.Pause, contentDescription = null, modifier = Modifier.size(FlowUi.iconSizeInline))
+            Icon(
+                if (held) OgnelissIcons.Pause else OgnelissIcons.Call,
+                contentDescription = if (tight && held) stringResource(R.string.incall_on_hold) else null,
+                modifier = Modifier.size(FlowUi.iconSizeInline)
+            )
         },
         label = {
-            Text(
-                stringResource(
-                    R.string.incall_secondary,
-                    // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
-                    if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
-                    else CallDetailsCompat.contactDisplayName(it.details)
-                        ?: PhoneFormatter.format(
-                            CallDetailsCompat.number(it.details).orEmpty()
-                        )
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
+            val who = if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
+            else CallDetailsCompat.contactDisplayName(it.details)
+                ?: PhoneFormatter.format(CallDetailsCompat.number(it.details).orEmpty())
+            val line = if (tight) who else listOfNotNull(
+                stringResource(if (held) R.string.incall_secondary else R.string.incall_second_line, who),
+                rememberLineSim(CallManager.idOf(it))
+            ).joinToString(" · ")
+            Text(line, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     )
 

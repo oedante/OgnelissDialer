@@ -112,8 +112,16 @@ internal fun SettingsCategoryHost(
     ) { uri ->
         if (uri != null) scope.launch { if (!vm.exportBackup(uri)) vm.discardExport(uri) }
     }
+    var importing by remember { mutableStateOf<ImportAsk?>(null) }
     val backupImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch { vm.importBackup(uri) }
+        if (uri != null) scope.launch { importing = ImportAsk(vm.readBackup(uri)) }
+    }
+    importing?.let { ask ->
+        com.ogneliss.dialer.ui.components.ImportBackupDialog(
+            plan = ask.plan,
+            onImport = { ask.plan?.let(vm::importBackup); importing = null },
+            onDismiss = { importing = null }
+        )
     }
     // Импорт контактов из .vcf (2.11.11): выбранный файл — на экран импорта
     val contactsImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -150,6 +158,10 @@ internal fun SettingsCategoryHost(
 }
 
 
+
+/** Файл выбран и проверен (2.12.4); [plan] null — это не копия приложения. */
+@androidx.compose.runtime.Immutable
+private class ImportAsk(val plan: com.ogneliss.dialer.backup.ImportPlan?)
 
 /**
  * ДЕЙСТВИЕ ПУНКТА НАСТРОЕК — ОДНО НА РАЗДЕЛЫ НАСТРОЕК И «ВОПРОСЫ И ОТВЕТЫ».

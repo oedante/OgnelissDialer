@@ -41,12 +41,9 @@ import com.ogneliss.dialer.util.PermissionGuard
  *   переписку в приложении SMS по умолчанию ([companionTarget]), без окон
  *   SEND_SMS и без плашек «сделайте по умолчанию».
  *
- * ── Когда роль просится сама ───────────────────────────────────────────────
- * Сразу после роли телефона (MainActivity) — только если сейчас
- * по умолчанию не приложение с чатами RCS ([autoOfferAllowed]): взяв
- * роль, диалер молча выключил бы человеку RCS (сторонним приложениям
- * RCS недоступен). Там роль — только по явной просьбе («Вести SMS
- * в Ogneliss» в разделе SMS, настройки, «Разрешения»).
+ * ── Роль сама не просится (2.12.4) ─────────────────────────────────────────
+ * До 2.12.4 её окно шло сразу за ролью телефона. Теперь — только по явной
+ * просьбе: «Вести SMS в Ogneliss» в разделе SMS, настройки, «Разрешения».
  */
 object SmsRole {
 
@@ -55,7 +52,7 @@ object SmsRole {
     /*
      * Коды запроса REQUEST_CODE (4202) и AUTO_REQUEST_CODE (4204) убраны в 2.10.0: окна роли
      * открываются через Activity Result API — у каждого свой приёмник (MainActivity,
-     * rememberSmsRoleRequest), запрос «без просьбы человека» отличается приёмником.
+     * rememberSmsRoleRequest).
      */
 
     /**
@@ -65,9 +62,8 @@ object SmsRole {
      * На телефоне с Google Сообщениями или Samsung Messages это молча
      * выключало чаты RCS: они работают только в своём приложении и только
      * пока оно — приложение SMS по умолчанию.
-     * Стало: при таком приложении по умолчанию роль сама не просится.
-     * Без сервисов Google (AOSP «Сообщения», LineageOS, GrapheneOS, /e/OS,
-     * Huawei и другие) RCS нет — там всё как раньше.
+     * Стало: раздел SMS предупреждает, что чаты отключатся (companionApp, messages_rcs_note);
+     * сама роль с 2.12.4 не просится ни у кого.
      *
      * Список — по известным приложениям с RCS; появится новое — дописать.
      */
@@ -100,24 +96,6 @@ object SmsRole {
     /** Пакет приложения SMS по умолчанию по ответу телефонии; null — нет такого. */
     fun defaultSmsPackage(context: Context): String? =
         runCatching { Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()?.takeIf { it.isNotBlank() }
-
-    /**
-     * Можно ли попросить роль SMS без просьбы человека (2.1.0): по умолчанию
-     * сейчас не приложение с RCS ([RCS_APPS]). Приложения SMS нет вовсе
-     * (планшет) — тоже можно: тогда и окна роли не будет (request → null).
-     */
-    fun autoOfferAllowed(context: Context): Boolean {
-        val current = defaultSmsPackage(context)
-        val allowed = current == null || current !in RCS_APPS
-        // В журнал — раз за запуск: вызывается при каждом возвращении в приложение
-        if (!allowed && !autoSkipLogged) {
-            autoSkipLogged = true
-            Logger.i(TAG, "Роль SMS сама не просится: по умолчанию $current (RCS)")
-        }
-        return allowed
-    }
-
-    @Volatile private var autoSkipLogged = false
 
     /**
      * Для журнала: роль и ответ телефонии расходятся — так видно в логе,
@@ -289,6 +267,11 @@ object SmsSettings {
     /** «Отключить уведомления SMS» (2.8.6): новые входящие — без уведомления. */
     const val KEY_NOTIFICATIONS_OFF = "sms_notifications_off"
 
+    /** «Ответ и удаление без разблокировки» (2.12.4). */
+    const val KEY_LOCKED_ACTIONS = "sms_locked_actions"
+
+    fun lockedActions(context: Context): Boolean = prefs(context).getBoolean(KEY_LOCKED_ACTIONS, true)
+
     fun notificationsOff(context: Context): Boolean = prefs(context).getBoolean(KEY_NOTIFICATIONS_OFF, false)
 
     /**
@@ -327,13 +310,6 @@ object SmsSettings {
      */
     private const val KEY_AUTOSTART_HINT = "sms_autostart_hint_done"
 
-    /** Окно роли SMS после роли телефона — один раз (MainActivity.requestSmsRoleOnce). */
-    private const val KEY_ROLE_PROMPT = "sms_role_prompt_done"
-
-    fun rolePromptDone(context: Context): Boolean = prefs(context).getBoolean(KEY_ROLE_PROMPT, false)
-
-    fun markRolePromptDone(context: Context) = put(context, KEY_ROLE_PROMPT, true)
-
     fun autostartHintDone(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTOSTART_HINT, false)
 
     /*
@@ -350,12 +326,11 @@ object SmsSettings {
     fun markAutostartHintDone(context: Context) = put(context, KEY_AUTOSTART_HINT, true)
 
     /**
-     * Перенос на новый телефон (2.7.1, DeviceTransfer): окно роли SMS
-     * и полоса автозапуска — про этот телефон, а не про человека. Роль
-     * на новом не выдана, автозапуск у другой прошивки свой — спросить снова.
+     * Перенос на новый телефон (2.7.1, DeviceTransfer): полоса автозапуска —
+     * про этот телефон, а не про человека: у другой прошивки автозапуск свой — спросить снова.
      */
     fun forgetDevicePrompts(context: Context) {
-        prefs(context).edit().remove(KEY_ROLE_PROMPT).remove(KEY_AUTOSTART_HINT).apply()
+        prefs(context).edit().remove(KEY_AUTOSTART_HINT).apply()
     }
 
     fun put(context: Context, key: String, value: Boolean) {

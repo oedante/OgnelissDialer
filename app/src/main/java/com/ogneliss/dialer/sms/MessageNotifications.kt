@@ -274,12 +274,26 @@ object MessageNotifications {
             context, id + ID_RANGE, actionIntent(ACTION_READ),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val remote = RemoteInput.Builder(KEY_REPLY).setLabel(context.getString(R.string.sms_reply_hint)).build()
-        val reply = NotificationCompat.Action.Builder(0, context.getString(R.string.sms_reply), replyPending)
-            .addRemoteInput(remote)
-            .setAllowGeneratedReplies(true)
-            .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
+        // Карта, с которой уйдёт ответ, — рядом с полем, когда карт две (2.12.4)
+        val line = SmsSender.lineName(context, subId)
+        val remote = RemoteInput.Builder(KEY_REPLY)
+            .setLabel(line?.let { context.getString(R.string.sms_reply_from, it) } ?: context.getString(R.string.sms_reply_hint))
             .build()
+        /*
+         * «Ответ и удаление без разблокировки» выключены (2.12.4): с Android 12 кнопки просят
+         * разблокировку сами; раньше система так не умеет — «Ответить» открывает переписку,
+         * «Удалить» в уведомлении нет.
+         */
+        val lockedActions = SmsSettings.lockedActions(context)
+        val canAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val reply = if (lockedActions || canAsk) {
+            NotificationCompat.Action.Builder(0, context.getString(R.string.sms_reply), replyPending)
+                .addRemoteInput(remote)
+                .setAllowGeneratedReplies(true)
+                .setAuthenticationRequired(!lockedActions)
+                .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
+                .build()
+        } else NotificationCompat.Action.Builder(0, context.getString(R.string.sms_reply), open).build()
         val read = NotificationCompat.Action.Builder(0, context.getString(R.string.sms_mark_read), readPending)
             .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ)
             .setShowsUserInterface(false)
@@ -311,6 +325,7 @@ object MessageNotifications {
         )
         val delete = NotificationCompat.Action.Builder(0, context.getString(R.string.sms_delete), deletePending)
             .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_DELETE)
+            .setAuthenticationRequired(!lockedActions)
             .setShowsUserInterface(false)
             .build()
         val code = unread.lastOrNull()?.body?.let(OtpDetector::code)
@@ -334,7 +349,7 @@ object MessageNotifications {
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_message)
             // 2.9.10: в шапке — «Ogneliss • SMS» (автор: «писать на локальном языке звонок или SMS»)
-            .setSubText(context.getString(R.string.notif_source_sms))
+            .setSubText(listOfNotNull(context.getString(R.string.notif_source_sms), line).joinToString(" • "))
             .setStyle(style)
             .setContentTitle(name)
             .setContentText(if (hideText) hiddenText else textOf(context, unread.last()))
@@ -374,7 +389,7 @@ object MessageNotifications {
              * отметить прочитанным из шторки было нечем.
              */
             .apply {
-                buttonsFor(hasCode = copy != null, canReply = dialable).forEach { button ->
+                buttonsFor(copy != null, canReply = dialable, canDelete = lockedActions || canAsk).forEach { button ->
                     when (button) {
                         Button.COPY -> copy?.let { addAction(it) }
                         Button.REPLY -> addAction(reply)
@@ -395,11 +410,11 @@ object MessageNotifications {
      * не больше трёх, «Удалить» последней, «Прочитано» — всегда, когда
      * ответить нельзя.
      */
-    internal fun buttonsFor(hasCode: Boolean, canReply: Boolean): List<Button> = buildList {
+    internal fun buttonsFor(hasCode: Boolean, canReply: Boolean, canDelete: Boolean = true): List<Button> = buildList {
         if (hasCode) add(Button.COPY)
         if (canReply) add(Button.REPLY)
         if (!hasCode || !canReply) add(Button.READ)
-        add(Button.DELETE)
+        if (canDelete) add(Button.DELETE)
     }
 
     /**
@@ -704,7 +719,7 @@ object MessageNotifications {
                     return
                 }
                 ACTION_REPLY -> if (!text.isNullOrBlank() && !SmsSender.send(context, address, text, subId)) {
-                    sendFailed(context, address)
+                    if (!SmsQueue.keepUnsent(context, address, text)) sendFailed(context, address)
                 }
             }
             // Уведомление — до записи в хранилище: шторка отзывается на кнопку сразу
@@ -750,6 +765,7 @@ class RespondViaMessageService : Service() {
         val subId = SmsDeliverReceiver.subscriptionOf(intent)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             val sent = SmsSender.send(applicationContext, number, text, subId)
+            if (!sent) SmsQueue.keepUnsent(applicationContext, number, text)
             Logger.i("SmsRespond", if (sent) "Ответ на вызов отправлен" else "Ответ на вызов не отправлен")
             stopSelf(startId)
         }

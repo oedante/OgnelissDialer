@@ -95,6 +95,14 @@ class DialerViewModelJournalTest : DialerViewModelTestBase() {
         assertNull(vm.simSlotForAccount(null))
     }
 
+    @Test
+    fun `доступ к контактам отозван — прежняя книга с экрана уходит`() {
+        await("первая загрузка") { !vm.state.value.loading }
+        setState { it.copy(contacts = listOf(anna)) }
+        vm.refresh(force = true)
+        await("контактов нет") { vm.state.value.contacts.isEmpty() }
+    }
+
     // ── Поиск и фильтры ────────────────────────────────────────────────────
 
     @Test

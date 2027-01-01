@@ -128,10 +128,18 @@ fun SimChoiceOverlay(
             ) {
                 ActionBadge(actionIcon, accent)
                 Spacer(Modifier.width(Space.m))
-                Text(
-                    stringResource(if (isCall) R.string.sim_chooser_title else R.string.sim_chooser_title_sms),
-                    style = MaterialTheme.typography.titleSmall
-                )
+                Column {
+                    Text(
+                        stringResource(if (isCall) R.string.sim_chooser_title else R.string.sim_chooser_title_sms),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    // Без этой строки непонятно, почему сегодня спрашивают, а вчера звонили сразу
+                    if (request.missing) Text(
+                        stringResource(R.string.sim_chooser_missing),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 

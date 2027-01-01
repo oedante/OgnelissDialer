@@ -1,57 +1,29 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import android.telecom.Call
+import android.os.SystemClock
 import com.ogneliss.dialer.ui.theme.danger
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.DeclineRed
-import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
-import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
-import com.ogneliss.dialer.ui.theme.PanelColors
-import com.ogneliss.dialer.ui.theme.Space
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * ОТБОЙ СДВИГОМ (2.11.13, переписка владельца с пользователем).
@@ -67,111 +39,117 @@ import kotlin.math.roundToInt
  * через параметры.
  *
  * ── Как устроено ───────────────────────────────────────────────────────────
- * Как сдвиг ответа (SlideToAnswer): дорожка во всю ширину высотой с кнопку, красная
- * ручка с трубкой у начала, посередине — «Сдвиньте, чтобы завершить». Дорожка краснеет
- * по мере сдвига, на 70 % пути — короткий отклик вибрацией, отпустили дальше —
- * разговор завершён; не дотянули — ручка пружиной возвращается.
- * Справа налево — зеркально: offset сам зеркалит сдвиг, знак жеста меняется.
+ * Дорожка и жест — [SlideTrack], общие с ответом: короткая, по центру, красная ручка у начала,
+ * подпись — над ней.
  *
  * С TalkBack — обычная кнопка (useSlideToAnswer): у него случайных касаний нет. Для
  * Switch Access и голоса у ручки действие «Завершить».
  */
 @Composable
-internal fun SlideToHangup(onHangup: () -> Unit, modifier: Modifier = Modifier) {
-    val haptic = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
+internal fun SlideToHangup(
+    onHangup: () -> Unit,
+    /** Кого завершит, когда линий две или это конференция (2.12.4) — второй строкой; null — одна линия. */
+    target: String? = null,
+    /** Чей это жест — как у [SlideToAnswer] (2.12.4). */
+    callId: Long = 0L,
+    modifier: Modifier = Modifier,
+    /** Ещё не соединились: «отменить», а не «завершить» (2.12.4). */
+    dialing: Boolean = false
+) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val drag = remember { Animatable(0f) }
-    var armed by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.incall_hangup)
-    val hint = stringResource(R.string.incall_slide_hangup_hint)
-
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .height(TRACK_HEIGHT)
-            .ambientEdge(LocalControlsOnAmbient.current, OgnelissShapeTokens.callScreenButton, MaterialTheme.colorScheme.outlineVariant)
-            .clip(OgnelissShapeTokens.callScreenButton)
-            .background(PanelColors.key())
-    ) {
-        val knob = TRACK_HEIGHT - KNOB_INSET * 2
-        val maxTravel = with(LocalDensity.current) { (maxWidth - knob - KNOB_INSET * 2).toPx() }.coerceAtLeast(1f)
-        val progress = (drag.value / maxTravel).coerceIn(0f, 1f)
-
-        Box(Modifier.matchParentSize().background(DeclineRed.copy(alpha = FILL_ALPHA * progress)))
-        Text(
-            hint,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.danger,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(start = knob + Space.l, end = Space.l)
-                .graphicsLayer { alpha = 1f - progress }
+    val hint = stringResource(if (dialing) R.string.incall_slide_cancel_hint else R.string.incall_slide_hangup_hint)
+    SlideTrack(
+        end = SlideEnd(
+            stringResource(if (dialing) R.string.incall_cancel_call else R.string.incall_hangup),
+            OgnelissIcons.KeyboardArrowRight, MaterialTheme.colorScheme.danger, DeclineRed, OgnelissIcons.CallEnd
+        ),
+        start = null, maxTrack = HANGUP_TRACK, callId = callId,
+        description = if (target == null) hint else "$hint, $target",
+        mirrored = rtl, swapped = false, onFire = { onHangup() }, modifier = modifier
+    ) { armed ->
+        // Тесно — слова только под пальцем, «отпустите…»: место нужнее таймеру (2.12.4). Чей это
+        // вызов, там видно вверху: имя и таймер; второй абонент — отдельно, со знаком паузы
+        if (target != null && !isTightCallScreen()) com.ogneliss.dialer.ui.components.FitText(
+            // Ужимается, а не обрывается: у номера различают последние цифры
+            target, style = MaterialTheme.typography.titleMedium.copy(shadow = callTextShadow()),
+            textAlign = TextAlign.Center, minScale = 0.6f, modifier = Modifier.clearAndSetSemantics {}
         )
-        Box(
-            Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = KNOB_INSET)
-                .offset { IntOffset(drag.value.roundToInt(), 0) }
-                .size(knob)
-                .clip(OgnelissShapeTokens.callScreenButton)
-                .background(DeclineRed)
-                .semantics {
-                    contentDescription = hint
-                    customActions = listOf(CustomAccessibilityAction(label) { done = true; onHangup(); true })
-                }
-                .pointerInput(maxTravel, rtl) {
-                    // Положение — здесь, а не по drag.value: snapTo выполнится позже (как в SlideToAnswer)
-                    var current = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { current = drag.value },
-                        onDragEnd = end@{
-                            if (done) return@end
-                            scope.launch {
-                                if (current / maxTravel >= TRIGGER) {
-                                    done = true
-                                    drag.animateTo(maxTravel, tween(Q_MS))
-                                    onHangup()
-                                } else {
-                                    drag.animateTo(0f, spring())
-                                }
-                                armed = false
-                            }
-                        },
-                        onDragCancel = {
-                            if (!done) scope.launch { drag.animateTo(0f, spring()) }
-                            armed = false
-                        },
-                        onHorizontalDrag = move@{ change, delta ->
-                            if (done) return@move
-                            change.consume()
-                            current = (current + if (rtl) -delta else delta).coerceIn(0f, maxTravel)
-                            val target = current
-                            scope.launch { drag.snapTo(target) }
-                            val nowArmed = target >= TRIGGER * maxTravel
-                            if (nowArmed && !armed) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            armed = nowArmed
-                        }
-                    )
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
-        }
+        if (armed != 0 || !isTightCallScreen()) SlideHint(
+            when {
+                armed != 0 && dialing -> R.string.incall_release_cancel
+                armed != 0 -> R.string.incall_release_hangup
+                dialing -> R.string.incall_slide_cancel_hint
+                else -> R.string.incall_slide_hangup_hint
+            }
+        )
     }
 }
 
+/**
+ * КОГО ЗАВЕРШИТ КНОПКА (2.12.4, ревью 07). Одна линия — и так понятно. Линий две — имя того,
+ * кто на экране; конференция — слово «конференция»: отбой кладёт трубку всем.
+ */
+@androidx.compose.runtime.Immutable
+internal data class HangupTarget(val name: String? = null, val conference: Boolean = false)
+
+/**
+ * «Завершить» — кнопкой или сдвигом (с TalkBack — всегда кнопка), одна на все раскладки.
+ * Ещё не соединились — «Отменить вызов»: завершать нечего. Сеть уже кладёт трубку — кнопка
+ * гаснет, второе нажатие ничего не добавит. Сдвигом трудно — «Показать кнопку», на этот вызов.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun HangupControl(callId: Long, target: HangupTarget, state: Int) {
+    val ending = state == Call.STATE_DISCONNECTING
+    val dialing = state == Call.STATE_DIALING || state == Call.STATE_CONNECTING || state == Call.STATE_SELECT_PHONE_ACCOUNT
+    var asButton by rememberShownButtons(callId)
+    /*
+     * ВТОРОЕ КАСАНИЕ «ОТВЕТИТЬ» — НЕ «ЗАВЕРШИТЬ» (2.12.4). Ответили — на том же месте сразу
+     * встаёт «Завершить»: двойное касание клало трубку, едва сняв.
+     */
+    val shownAt = remember(callId) { SystemClock.uptimeMillis() }
+    val hangup = { if (SystemClock.uptimeMillis() - shownAt >= DOUBLE_TAP_MS) CallManager.hangup(callId) }
+
+    if (!ending && !asButton && useSlideToAnswer(LocalSlideToHangup.current)) {
+        // Лёжа — рядом: под дорожкой «Показать кнопку» вытесняла «Записать заметку»
+        FlowRow(
+            horizontalArrangement = Arrangement.Center,
+            maxItemsInEachRow = if (LocalWindowLayout.current.isShort) 2 else 1
+        ) {
+            SlideToHangup(
+                onHangup = { CallManager.hangup(callId) }, target = target.name, callId = callId,
+                modifier = Modifier.align(Alignment.Bottom), dialing = dialing
+            )
+            ShowButtons(R.string.incall_show_button, Modifier.align(Alignment.Bottom)) { asButton = true }
+        }
+    } else BigButton(
+        text = when {
+            target.conference -> stringResource(R.string.incall_hangup_conference)
+            target.name != null -> stringResource(R.string.incall_hangup_who).format(target.name)
+            dialing -> stringResource(R.string.incall_cancel_call)
+            else -> stringResource(R.string.incall_hangup)
+        },
+        color = DeclineRed,
+        icon = OgnelissIcons.CallEnd,
+        enabled = !ending,
+        onClick = hangup
+    )
+}
+
+/**
+ * Телефон стоя, шрифт очень крупный: подписям над панелью остаётся меньше двух строк имени.
+ * Лёжа — нет: подписи там в своей колонке, кнопкам они не мешают.
+ */
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun isTightCallScreen(): Boolean = !LocalWindowLayout.current.isShort &&
+    LocalWindowLayout.current.heightDp / androidx.compose.ui.platform.LocalDensity.current.fontScale < TIGHT_CALL_DP
+
+/** 640 dp при шрифте 160 %. */
+private const val TIGHT_CALL_DP = 400
+
+/** Дольше двойного касания, короче, чем успевает решить человек. */
+private const val DOUBLE_TAP_MS = 500L
+
 /** Отбой сдвигом выбран (2.11.13): задаёт InCallActivity из SwitchSetting.SLIDE_TO_HANGUP. */
 internal val LocalSlideToHangup = staticCompositionLocalOf { false }
-
-/** Высота дорожки — как у дорожки ответа. */
-private val TRACK_HEIGHT = FlowUi.primaryActionHeight + 16.dp
-private val KNOB_INSET = 6.dp
-/** Доля пути, после которой отпускание срабатывает. */
-private const val TRIGGER = 0.7f
-private const val FILL_ALPHA = 0.35f
-private const val Q_MS = 150

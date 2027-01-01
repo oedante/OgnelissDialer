@@ -2,6 +2,7 @@
 <!-- Русская локаль. Базовая — values/strings.xml. -->
 <resources>
     <string name="a11y_backspace">Удалить последнюю цифру</string>
+    <string name="a11y_dtmf_erase">Стереть с экрана, тон уже отправлен</string>
     <string name="a11y_call_with_sim">Позвонить на %2$s с %1$s</string>
     <string name="a11y_call_with_sim_only">Позвонить с %1$s</string>
     <string name="a11y_contact_photo">Фото контакта %1$s</string>
@@ -95,15 +96,35 @@
     <string name="incall_decline">Отклонить</string>
     <string name="incall_ended">Вызов завершён</string>
     <string name="incall_hangup">Завершить</string>
+    <string name="incall_ending">Завершение…</string>
+    <string name="incall_hangup_who">Завершить: %1$s</string>
+    <string name="incall_hangup_conference">Завершить конференцию</string>
+    <string name="incall_end_answer_title">Завершить текущий вызов?</string>
+    <string name="incall_end_answer_text">Завершится: %1$s\nОтветите: %2$s</string>
+    <string name="incall_end_answer_confirm">Завершить и ответить</string>
     <string name="incall_hold">Удержать</string>
     <string name="incall_incoming">Входящий вызов</string>
     <string name="incall_keypad">Клавиши</string>
     <string name="incall_merge">Объединить</string>
-    <string name="incall_mute">Без звука</string>
+    <string name="incall_slide_idle">Сдвиньте ручку в сторону действия</string>
+    <string name="incall_release_answer">Отпустите, чтобы ответить</string>
+    <string name="incall_release_decline">Отпустите, чтобы отклонить</string>
+    <string name="incall_release_hangup">Отпустите, чтобы завершить</string>
+    <string name="incall_release_cancel">Отпустите, чтобы отменить</string>
+    <string name="incall_show_buttons">Показать кнопки</string>
+    <string name="incall_show_button">Показать кнопку</string>
+    <string name="incall_cancel_call">Отменить вызов</string>
+    <string name="incall_slide_cancel_hint">Сдвиньте, чтобы отменить</string>
+    <string name="incall_mic">Микрофон</string>
+    <string name="incall_mic_off">Микрофон выключен</string>
+    <string name="incall_mic_turn_on">Включить микрофон</string>
+    <string name="incall_mic_turn_off">Выключить микрофон</string>
+    <string name="incall_unhold">Вернуться к разговору</string>
     <string name="incall_on_hold">На удержании</string>
     <string name="incall_ongoing">Текущий вызов</string>
     <string name="incall_return">Вернуться к вызову</string>
     <string name="incall_secondary">На удержании: %1$s</string>
+    <string name="incall_second_line">Вторая линия: %1$s</string>
     <string name="incall_speaker">Динамик</string>
     <string name="incall_swap">Переключить</string>
     <string name="info_international">зарубежный</string>
@@ -160,12 +181,30 @@
     <string name="rule_number_or_mask">Номер или шаблон</string>
     <string name="rule_preview_mask">Применится ко всем номерам, начинающимся с %1$s</string>
     <string name="rule_preview_number">Применится к %1$s</string>
-    <string name="rule_remove">Удалить</string>
+    <string name="a11y_rule_remove">Удалить: %1$s</string>
+    <string name="rule_replace">Заменить</string>
+    <string name="rule_replaces">Встанет на место правила: %1$s</string>
+    <string name="rule_check_title">Проверить номер</string>
+    <string name="rule_check_text">Что будет, если он позвонит сейчас</string>
+    <string name="rule_check_number">Номер</string>
+    <string name="rule_check_action">Проверить</string>
+    <string name="rule_check_now">Если позвонит сейчас: %1$s</string>
+    <string name="rule_check_pass">Пройдёт</string>
+    <string name="rule_check_allow_list">в белом списке</string>
+    <string name="rule_check_in_contacts">есть в контактах</string>
     <string name="settings_allow_list">Белый список</string>
     <string name="settings_backup_export">Экспорт заметок и списков</string>
-    <string name="settings_backup_export_text">Заметки, метки, списки и быстрый набор — в файл</string>
+    <string name="settings_backup_export_text">Заметки, метки, списки и быстрый набор — в обычный файл без пароля</string>
     <string name="settings_backup_import">Импорт из файла</string>
     <string name="settings_backup_import_text">Добавляет данные из копии, существующие записи сохраняются</string>
+    <string name="import_confirm">Импортировать</string>
+    <string name="import_ok">Понятно</string>
+    <string name="import_not_backup">Это не копия Ogneliss Dialer</string>
+    <string name="import_nothing">В файле нет записей, которые можно добавить</string>
+    <string name="import_added">Новых записей: %1$d</string>
+    <string name="import_replaced">Заменят имеющиеся: %1$d</string>
+    <string name="import_skipped">Не прочитать, пропущены: %1$d</string>
+    <string name="msg_import_failed">Импорт не удался</string>
     <string name="settings_contacts_import">Импорт контактов из файла</string>
     <string name="settings_contacts_import_text">Контакты из файла .vcf — в адресную книгу телефона</string>
     <string name="keywords_contacts_import">vcf vcard импорт восстановить копия резервная контакты адресная книга файл визитка</string>
@@ -495,6 +534,9 @@
     <string name="reminder_custom">Задать время…</string>
     <string name="reminder_tomorrow">Завтра утром</string>
     <string name="sim_chooser_title">С какой SIM звонить?</string>
+    <string name="sim_chooser_missing">Карты, выбранной для звонка, сейчас нет</string>
+    <string name="sim_chooser_empty">Телефон не сообщил о картах. Отмените и позвоните снова.</string>
+    <string name="msg_call_not_started">Звонок не начался</string>
     <string name="action_block_short">Блок</string>
     <string name="action_remind_short">Напомнить</string>
     <string name="quick_reply_title">Отправить и отклонить</string>
@@ -624,8 +666,8 @@
     <string name="incall_waiting_end_answer">Завершить текущий и ответить</string>
     <string name="incall_waiting_no_hold">Удержание недоступно: ответ завершит текущий вызов</string>
     <string name="incall_conference_title">Конференция: участников %1$d</string>
-    <string name="incall_conference_split">Поговорить отдельно</string>
-    <string name="incall_conference_drop">Отключить</string>
+    <string name="incall_conference_split">Поговорить отдельно: %1$s</string>
+    <string name="incall_conference_drop">Отключить: %1$s</string>
     <string name="incall_hidden_number">Номер скрыт</string>
     <!-- Вид журнала: разбор в JournalStyle -->
     <string name="action_mark_spam">Отметить как спам</string>
@@ -713,6 +755,8 @@
         <item quantity="other">Наверх, %1$d новых вызова</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
+    <string name="settings_call_control">Управление вызовом</string>
+    <string name="settings_call_control_try">Попробуйте здесь: звонка не будет</string>
     <string name="settings_answer_mode">Ответ на вызов</string>
     <string name="settings_answer_mode_text">Касанием кнопок или сдвигом</string>
     <string name="answer_mode_tap">Касанием</string>
@@ -770,7 +814,7 @@
     <string name="faq_q_spam">Как заблокировать спам и нежелательные номера?</string>
     <string name="faq_a_spam">Долгое нажатие на запись → «Заблокировать номер»: номер попадёт в чёрный список и больше не дозвонится. Там же, в «Ещё», — метка «Спам»: такие номера тоже не дозваниваются, а метка видна в журнале и на экране вызова. Маски номеров, скрытые и незнакомые номера, белый список исключений — в разделе %1$s. Блокировка незнакомых номеров не пропустит и курьеров, поликлиники, школы — сначала добавьте их в белый список. С двумя SIM правила можно сделать своими для каждой: «Правила — для карты» → «Свои для каждой SIM», затем «Правила для SIM 2» — например, на личной блокировать незнакомых, на рабочей только спам. У каждого правила белого и чёрного списка — своя SIM (обе, только SIM 1 или только SIM 2) и время: всегда или по времени суток, например с 7:00 до 18:00, — коснитесь правила, чтобы поменять.</string>
     <string name="faq_q_slide">Как отвечать на вызов сдвигом — или вернуть кнопки?</string>
-    <string name="faq_a_slide">%1$s. «Касанием» — две обычные кнопки. «Сдвигом» — кнопку нужно сдвинуть: вправо — ответить, влево — отклонить; так вызов не принять и не сбросить случайно, доставая телефон из кармана. С TalkBack вызов всегда принимается кнопками. Завершать разговор тоже можно сдвигом: «Настройки → Расширенные настройки → Вызовы → Отбой сдвигом».</string>
+    <string name="faq_a_slide">%1$s. «Касанием» — две обычные кнопки. «Сдвигом» — ручку нужно сдвинуть: вправо — ответить, влево — отклонить; так вызов не принять и не сбросить случайно, доставая телефон из кармана. С TalkBack вызов всегда принимается кнопками. Не получается сдвинуть — «Показать кнопки» под дорожкой. Там же в настройках — «Отбой сдвигом» и пример, на котором можно потренироваться.</string>
     <string name="faq_q_sim">Как выбрать SIM-карту для звонка?</string>
     <string name="faq_a_sim">Долгое нажатие на любую кнопку звонка или SMS — в журнале, контактах, карточке — открывает выбор карты для этого действия. Выбранную для номера карту приложение запоминает и в следующий раз предложит её же (%1$s). Чтобы не путать карты, подпишите их: %2$s. Чтобы звонить без вопроса, задайте правила (%3$s): по началу номера (+7 495 → SIM 1; * — любая цифра), по региону или оператору из плана нумерации («Краснодар*» — и город, и край; «Билайн», «МТС»). Карта, выбранная вручную или запомненная для номера, главнее правил; из правил главнее точное. Регион и оператор — те, кому номер выдан: номер, перешедший к другому оператору, пойдёт по старому.</string>
     <string name="faq_q_missed">Пропущенные появляются, только когда открываешь приложение. Что делать?</string>
@@ -866,6 +910,7 @@
     <string name="contact_edit_keep_editing">Продолжить</string>
     <string name="contacts_pick_attach_title">К какому контакту добавить номер?</string>
     <string name="sim_chooser_title_sms">С какой SIM написать?</string>
+    <string name="sim_chooser_missing_sms">Карты этой переписки сейчас нет</string>
     <string name="a11y_choose_sim">Выбрать SIM</string>
     <string name="a11y_choose_sim_sms">SMS с другой SIM</string>
     <string name="a11y_choose_number">Выбрать номер</string>
@@ -1038,6 +1083,12 @@
     <string name="sms_group_to">Кому: %1$s</string>
     <string name="sms_group_reply_to">Ответ: %1$s</string>
     <string name="sms_group_pick">Кому отправить</string>
+    <string name="sms_group_private">Личные SMS: %1$s</string>
+    <string name="sms_group_only">Только для: %1$s</string>
+    <string name="sms_group_has_draft">Черновик</string>
+    <string name="sms_group_move_title">Что сделать с текстом?</string>
+    <string name="sms_group_move_keep">Оставить черновик</string>
+    <string name="sms_group_move_carry">Перенести текст</string>
     <string name="sms_group_edit">Изменить группу</string>
     <string name="sms_group_name">Название группы</string>
     <string name="sms_group_color">Цвет</string>
@@ -1059,6 +1110,14 @@
     <string name="settings_section_messages_summary">Приложение SMS, уведомления, отправка, папки</string>
     <string name="settings_home_group_protection">Защита</string>
     <string name="action_delete_thread">Удалить</string>
+    <string name="card_target_pick">Выберите номер</string>
+    <string name="card_target_pick_sim">Выбрать SIM</string>
+    <string name="card_target_change">Выбрать номер и SIM</string>
+    <string name="card_number_select">Выбрать этот номер</string>
+    <string name="card_number_selected">Выбран</string>
+    <string name="card_number_call">Позвонить: %1$s</string>
+    <string name="history_numbers_all">Все номера</string>
+    <string name="history_number_selected">Выбранный</string>
     <string name="history_filter_all">Все</string>
     <string name="history_filter_calls">Звонки</string>
     <string name="history_sms_in">Входящее SMS</string>
@@ -1287,6 +1346,9 @@
     <string name="panel_slot_swap">Поменяются местами</string>
     <string name="panel_slot_journal_stays">«Журнал» всегда на панели — его можно поменять местами с другим разделом</string>
     <string name="panel_slots_reset">Как по умолчанию</string>
+    <string name="panel_set_main">Основной</string>
+    <string name="panel_set_extended">Расширенный</string>
+    <string name="panel_set_own">Моя раскладка</string>
     <string name="panel_slot_cd">Место %1$d: %2$s</string>
     <string name="keywords_panel_slots">нижняя панель, кнопки, разделы, порядок, меню, навигация, заметки, напоминания, колонка, справа, планшет, лёжа, раскладушка</string>
     <string name="menu_tools_title">Инструменты меню</string>
@@ -1353,6 +1415,9 @@
     <string name="keywords_spam_sim2">спам блокировка вторая сим карта правила отдельно свои</string>
     <string name="settings_sms_text_mode">Текст SMS в уведомлениях</string>
     <string name="settings_sms_text_mode_text">Скрыть текст и коды от чужих глаз</string>
+    <string name="settings_sms_locked_actions">Ответ и удаление без разблокировки</string>
+    <string name="settings_sms_locked_actions_text">Кнопки уведомлений SMS на экране блокировки</string>
+    <string name="sms_reply_from">Ответ с «%1$s»</string>
     <string name="sms_text_show">Показывать</string>
     <string name="sms_text_until_expanded">Скрывать до раскрытия</string>
     <string name="sms_text_hide">Скрывать всегда</string>

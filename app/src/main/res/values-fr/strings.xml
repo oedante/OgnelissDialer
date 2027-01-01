@@ -12,6 +12,7 @@
 -->
 <resources>
     <string name="a11y_backspace">Supprimer le dernier chiffre</string>
+    <string name="a11y_dtmf_erase">Effacer de l’écran, tonalité déjà envoyée</string>
     <string name="a11y_call_with_sim">Appeler %2$s avec %1$s</string>
     <string name="a11y_call_with_sim_only">Appeler avec %1$s</string>
     <string name="a11y_contact_photo">Photo de %1$s</string>
@@ -105,15 +106,35 @@
     <string name="incall_decline">Refuser</string>
     <string name="incall_ended">Appel terminé</string>
     <string name="incall_hangup">Raccrocher</string>
+    <string name="incall_ending">Fin de l’appel…</string>
+    <string name="incall_hangup_who">Raccrocher : %1$s</string>
+    <string name="incall_hangup_conference">Terminer la conférence</string>
+    <string name="incall_end_answer_title">Mettre fin à l’appel en cours ?</string>
+    <string name="incall_end_answer_text">Se termine : %1$s\nVous répondez : %2$s</string>
+    <string name="incall_end_answer_confirm">Terminer et répondre</string>
     <string name="incall_hold">En attente</string>
     <string name="incall_incoming">Appel entrant</string>
     <string name="incall_keypad">Clavier</string>
     <string name="incall_merge">Fusionner</string>
-    <string name="incall_mute">Muet</string>
+    <string name="incall_slide_idle">Glissez le curseur vers une action</string>
+    <string name="incall_release_answer">Relâchez pour répondre</string>
+    <string name="incall_release_decline">Relâchez pour refuser</string>
+    <string name="incall_release_hangup">Relâchez pour raccrocher</string>
+    <string name="incall_release_cancel">Relâchez pour annuler</string>
+    <string name="incall_show_buttons">Afficher les boutons</string>
+    <string name="incall_show_button">Afficher le bouton</string>
+    <string name="incall_cancel_call">Annuler l’appel</string>
+    <string name="incall_slide_cancel_hint">Glissez pour annuler</string>
+    <string name="incall_mic">Micro</string>
+    <string name="incall_mic_off">Micro coupé</string>
+    <string name="incall_mic_turn_on">Activer le micro</string>
+    <string name="incall_mic_turn_off">Couper le micro</string>
+    <string name="incall_unhold">Reprendre l’appel</string>
     <string name="incall_on_hold">En attente</string>
     <string name="incall_ongoing">Appel en cours</string>
     <string name="incall_return">Revenir à l’appel</string>
     <string name="incall_secondary">En attente : %1$s</string>
+    <string name="incall_second_line">Deuxième ligne : %1$s</string>
     <string name="incall_speaker">Haut-parleur</string>
     <string name="incall_swap">Basculer</string>
     <string name="info_international">international</string>
@@ -170,12 +191,30 @@
     <string name="rule_number_or_mask">Numéro ou modèle</string>
     <string name="rule_preview_mask">S’applique à tout numéro commençant par %1$s</string>
     <string name="rule_preview_number">S’applique à %1$s</string>
-    <string name="rule_remove">Supprimer</string>
+    <string name="a11y_rule_remove">Supprimer : %1$s</string>
+    <string name="rule_replace">Remplacer</string>
+    <string name="rule_replaces">Remplace cette règle : %1$s</string>
+    <string name="rule_check_title">Vérifier un numéro</string>
+    <string name="rule_check_text">Ce qui se passe s’il appelle maintenant</string>
+    <string name="rule_check_number">Numéro</string>
+    <string name="rule_check_action">Vérifier</string>
+    <string name="rule_check_now">S’il appelle maintenant : %1$s</string>
+    <string name="rule_check_pass">Sonne</string>
+    <string name="rule_check_allow_list">dans votre liste d’exceptions</string>
+    <string name="rule_check_in_contacts">dans les contacts</string>
     <string name="settings_allow_list">Liste d’exceptions</string>
     <string name="settings_backup_export">Exporter les notes et les listes</string>
-    <string name="settings_backup_export_text">Notes, étiquettes, listes et numéros abrégés dans un fichier</string>
+    <string name="settings_backup_export_text">Notes, étiquettes, listes et numéros rapides, en fichier sans mot de passe</string>
     <string name="settings_backup_import">Importer depuis un fichier</string>
     <string name="settings_backup_import_text">Ajoute les données d’une sauvegarde, l’existant est conservé</string>
+    <string name="import_confirm">Importer</string>
+    <string name="import_ok">OK</string>
+    <string name="import_not_backup">Ce fichier n’est pas une sauvegarde d’Ogneliss Dialer</string>
+    <string name="import_nothing">Ce fichier ne contient rien à importer</string>
+    <string name="import_added">Nouvelles entrées : %1$d</string>
+    <string name="import_replaced">Remplacent les existantes : %1$d</string>
+    <string name="import_skipped">Illisibles, ignorées : %1$d</string>
+    <string name="msg_import_failed">Échec de l’importation</string>
     <string name="settings_contacts_import">Importer des contacts depuis un fichier</string>
     <string name="settings_contacts_import_text">Les contacts d’un fichier .vcf vont dans le carnet d’adresses</string>
     <string name="keywords_contacts_import">vcf vcard importer restaurer sauvegarde contacts carnet d’adresses fichier carte de visite</string>
@@ -498,6 +537,9 @@
     <string name="reminder_custom">Choisir une heure…</string>
     <string name="reminder_tomorrow">Demain matin</string>
     <string name="sim_chooser_title">Depuis quelle SIM appeler ?</string>
+    <string name="sim_chooser_missing">La SIM choisie pour cet appel est absente</string>
+    <string name="sim_chooser_empty">Le téléphone ne signale aucune SIM. Annulez et rappelez.</string>
+    <string name="msg_call_not_started">L’appel n’a pas démarré</string>
     <string name="action_block_short">Bloquer</string>
     <string name="action_remind_short">Rappel</string>
     <string name="quick_reply_title">Envoyer et refuser</string>
@@ -621,8 +663,8 @@
     <string name="incall_waiting_end_answer">Raccrocher et répondre</string>
     <string name="incall_waiting_no_hold">Mise en attente impossible : répondre met fin à l’appel en cours</string>
     <string name="incall_conference_title">Conférence : %1$d participants</string>
-    <string name="incall_conference_split">Parler séparément</string>
-    <string name="incall_conference_drop">Déconnecter</string>
+    <string name="incall_conference_split">Parler séparément : %1$s</string>
+    <string name="incall_conference_drop">Déconnecter : %1$s</string>
     <string name="incall_hidden_number">Numéro masqué</string>
     <!-- Вид журнала: разбор в JournalStyle -->
     <string name="action_mark_spam">Marquer comme spam</string>
@@ -705,6 +747,8 @@
         <item quantity="other">Haut de page, %1$d nouveaux appels</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
+    <string name="settings_call_control">Commandes d’appel</string>
+    <string name="settings_call_control_try">Essayez ici : aucun appel ne sera passé</string>
     <string name="settings_answer_mode">Réponse aux appels</string>
     <string name="settings_answer_mode_text">Répondre en touchant ou en faisant glisser</string>
     <string name="answer_mode_tap">Toucher</string>
@@ -760,7 +804,7 @@
     <string name="faq_q_spam">Comment bloquer le spam et les numéros indésirables ?</string>
     <string name="faq_a_spam">Appui long sur une entrée → « Bloquer le numéro » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
     <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
-    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. On peut aussi raccrocher en glissant : Réglages → Paramètres avancés → Appels → Raccrocher en glissant.</string>
+    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. Si le geste est difficile, touchez « Afficher les boutons » sous la piste. Le même réglage propose « Raccrocher en glissant » et un exemple pour s’entraîner.</string>
     <string name="faq_q_sim">Comment choisir la carte SIM pour un appel ?</string>
     <string name="faq_a_sim">Appuyez longuement sur n’importe quel bouton d’appel ou de SMS — dans le journal, les contacts, une fiche — et choisissez la carte pour cette action. L’application retient la carte choisie pour un numéro et la propose de nouveau la fois suivante (%1$s). Pour ne pas confondre les cartes, nommez-les : %2$s. Pour appeler sans question, définissez des règles (%3$s) : selon le début du numéro (+7 495 → SIM 1 ; * remplace un chiffre), selon la région ou l’opérateur du plan de numérotation (Краснодар* — la ville et la région ; régions en russe, comme dans le plan ; Beeline, MTS). Une carte choisie à la main ou retenue pour le numéro passe avant les règles ; parmi les règles, la plus précise. La région et l’opérateur sont ceux d’attribution : un numéro porté chez un autre opérateur suit l’ancien.</string>
     <string name="faq_q_missed">Les appels manqués n’apparaissent qu’à l’ouverture de l’application. Que faire ?</string>
@@ -856,6 +900,7 @@
     <string name="contact_edit_keep_editing">Continuer</string>
     <string name="contacts_pick_attach_title">À quel contact ajouter le numéro ?</string>
     <string name="sim_chooser_title_sms">Depuis quelle SIM écrire ?</string>
+    <string name="sim_chooser_missing_sms">La SIM de cette conversation est absente</string>
     <string name="a11y_choose_sim">Choisir la SIM</string>
     <string name="a11y_choose_sim_sms">SMS depuis une autre SIM</string>
     <string name="a11y_choose_number">Choisir le numéro</string>
@@ -1028,6 +1073,12 @@
     <string name="sms_group_to">À : %1$s</string>
     <string name="sms_group_reply_to">Réponse à %1$s</string>
     <string name="sms_group_pick">Envoyer à</string>
+    <string name="sms_group_private">SMS individuels : %1$s</string>
+    <string name="sms_group_only">Seulement à : %1$s</string>
+    <string name="sms_group_has_draft">Brouillon</string>
+    <string name="sms_group_move_title">Que faire du texte ?</string>
+    <string name="sms_group_move_keep">Garder en brouillon</string>
+    <string name="sms_group_move_carry">Transférer le texte</string>
     <string name="sms_group_edit">Modifier le groupe</string>
     <string name="sms_group_name">Nom du groupe</string>
     <string name="sms_group_color">Couleur</string>
@@ -1049,6 +1100,14 @@
     <string name="settings_section_messages_summary">App SMS, notifications, envoi, dossiers</string>
     <string name="settings_home_group_protection">Protection</string>
     <string name="action_delete_thread">Supprimer</string>
+    <string name="card_target_pick">Choisissez un numéro</string>
+    <string name="card_target_pick_sim">Choisir la SIM</string>
+    <string name="card_target_change">Choisir le numéro et la SIM</string>
+    <string name="card_number_select">Choisir ce numéro</string>
+    <string name="card_number_selected">Choisi</string>
+    <string name="card_number_call">Appeler : %1$s</string>
+    <string name="history_numbers_all">Tous les numéros</string>
+    <string name="history_number_selected">Choisi</string>
     <string name="history_filter_all">Tout</string>
     <string name="history_filter_calls">Appels</string>
     <string name="history_sms_in">SMS reçu</string>
@@ -1277,6 +1336,9 @@
     <string name="panel_slot_swap">Échangeront leurs places</string>
     <string name="panel_slot_journal_stays">Le « Journal » reste toujours dans la barre ; vous pouvez l’échanger avec une autre section</string>
     <string name="panel_slots_reset">Rétablir par défaut</string>
+    <string name="panel_set_main">Principal</string>
+    <string name="panel_set_extended">Étendu</string>
+    <string name="panel_set_own">Ma disposition</string>
     <string name="panel_slot_cd">Emplacement %1$d : %2$s</string>
     <string name="keywords_panel_slots">barre du bas, boutons, sections, ordre, menu, navigation, notes, rappels, colonne, droite, tablette, paysage, pliable</string>
     <string name="menu_tools_title">Outils du menu</string>
@@ -1343,6 +1405,9 @@
     <string name="keywords_spam_sim2">spam blocage deuxième sim carte règles séparées propres</string>
     <string name="settings_sms_text_mode">Texte des SMS dans les notifications</string>
     <string name="settings_sms_text_mode_text">Cacher le texte et les codes aux regards</string>
+    <string name="settings_sms_locked_actions">Répondre et supprimer sans déverrouiller</string>
+    <string name="settings_sms_locked_actions_text">Boutons des notifications SMS sur l’écran verrouillé</string>
+    <string name="sms_reply_from">Réponse depuis « %1$s »</string>
     <string name="sms_text_show">Afficher</string>
     <string name="sms_text_until_expanded">Cacher jusqu\'à l\'ouverture</string>
     <string name="sms_text_hide">Toujours cacher</string>

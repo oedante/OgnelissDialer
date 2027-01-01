@@ -86,6 +86,15 @@ class BlockingController @Inject constructor(
         Logger.i(TAG, "Разрешён ${Logger.mask(e164)}")
     }
 
+    /** Правка правила — одной записью в базе (2.12.4). */
+    suspend fun editRule(
+        oldPattern: String, pattern: String, kind: RuleKind, comment: String?, sim: RuleSim, time: RuleTime?
+    ) {
+        if (pattern.isBlank()) return
+        rules.replace(oldPattern, pattern, kind, comment, sim, time)
+        Logger.i(TAG, "Правило изменено: ${Logger.mask(pattern)}")
+    }
+
     suspend fun removeRule(pattern: String) = rules.remove(pattern)
 
     suspend fun removeRules(patterns: Collection<String>) {

@@ -36,11 +36,16 @@ class RulesRepository @Inject constructor(private val dao: NumberRuleDao) : Rule
         dao.observeAll().map { list -> list.filter { it.kind == RuleKind.ALLOW.key } }
 
     override suspend fun add(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim, time: RuleTime?) =
-        dao.upsert(
-            NumberRuleEntity(
-                pattern.trim(), kind.key, comment, sim = sim.key,
-                fromMinute = time?.fromMinute, toMinute = time?.toMinute
-            )
+        dao.upsert(entity(pattern, kind, comment, sim, time))
+
+    override suspend fun replace(
+        oldPattern: String, pattern: String, kind: RuleKind, comment: String?, sim: RuleSim, time: RuleTime?
+    ) = dao.replace(oldPattern, entity(pattern, kind, comment, sim, time))
+
+    private fun entity(pattern: String, kind: RuleKind, comment: String?, sim: RuleSim, time: RuleTime?) =
+        NumberRuleEntity(
+            pattern.trim(), kind.key, comment, sim = sim.key,
+            fromMinute = time?.fromMinute, toMinute = time?.toMinute
         )
 
     override suspend fun remove(pattern: String) = dao.delete(pattern)

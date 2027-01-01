@@ -31,15 +31,11 @@ import javax.inject.Singleton
  *  2. Написать Migration и добавить в MIGRATIONS.
  *  3. Схемы экспортируются в app/schemas — их нужно коммитить в репозиторий,
  *     Room по ним проверяет корректность миграций в тестах.
- *
- * Исключение — T9-индекс: это КЭШ, его можно и нужно пересобирать заново
- * при любой миграции, данных пользователя там нет.
  */
 @Database(
     entities = [
         NumberNoteEntity::class,
         NumberRuleEntity::class,
-        T9IndexEntity::class,
         SimPreferenceEntity::class,
         BlockedCallEntity::class,
         ContactCacheEntity::class,
@@ -50,13 +46,12 @@ import javax.inject.Singleton
         ScheduledSmsEntity::class,
         StarredSmsEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun notes(): NumberNoteDao
     abstract fun rules(): NumberRuleDao
-    abstract fun t9(): T9IndexDao
 
     abstract fun blockedCalls(): BlockedCallDao
 
@@ -77,8 +72,24 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATIONS: Array<Migration>
             get() = arrayOf(
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
-                MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10
+                MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10,
+                MIGRATION_10_11
             )
+
+        /**
+         * ВЕРСИЯ 10 → 11: БЕЗ ЛИШНЕЙ КОПИИ КНИГИ (2.12.4, ревью 16 и 17).
+         *
+         * Таблица t9_index хранила все имена и номера книги и переписывалась после каждого
+         * звонка и раз в 12 часов, а поиск её не читал: он идёт по книге в памяти (ContactSearch).
+         * Именам от оператора — индекс по времени; кэшу контактов — место в книге.
+         */
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `t9_index`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_network_names_seenAt` ON `network_names` (`seenAt`)")
+                db.execSQL("ALTER TABLE `contact_cache` ADD COLUMN `position` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
 
         /**
          * ВЕРСИЯ 9 → 10: SIM И ВРЕМЯ У ПРАВИЛА СПИСКА (2.9.22, RuleSim, RuleTime).
@@ -417,7 +428,6 @@ object DatabaseModule {
 
     @Provides fun provideNoteDao(db: AppDatabase) = db.notes()
     @Provides fun provideRuleDao(db: AppDatabase) = db.rules()
-    @Provides fun provideT9Dao(db: AppDatabase) = db.t9()
     @Provides fun provideBlockedCallDao(db: AppDatabase) = db.blockedCalls()
     @Provides fun provideReminderDao(db: AppDatabase) = db.reminders()
     @Provides fun provideSpamMarkDao(db: AppDatabase) = db.spamMarks()

@@ -80,6 +80,8 @@ internal fun RowScope.CardQuickActions(
     writeSheetOpenState: MutableState<Boolean>,
     callPickerOpenState: MutableState<Boolean>,
     callNumberOptions: List<com.ogneliss.dialer.ui.components.NumberOption>,
+    /** Номер понятен: выбран, из журнала или основной (2.12.4) — звоним без вопроса. */
+    targetClear: Boolean,
     shareCard: () -> Unit,
     moreOpenState: MutableState<Boolean>,
     multiSim: Boolean,
@@ -114,12 +116,13 @@ internal fun RowScope.CardQuickActions(
         R.string.action_write,
         container = actionKey, rim = actionRim, labelPeers = quickLabels,
         enabled = !hiddenNumber,
-        onLongClick = if (multiSim) { { vm.chooseSim(group.number, DialerViewModel.SimAction.SMS, title) } } else null,
+        onLongClick = if (multiSim && targetClear) { { vm.chooseSim(group.number, DialerViewModel.SimAction.SMS, title) } } else null,
         onLongClickLabel = stringResource(R.string.a11y_choose_sim_sms)
     ) {
         // Выбор — если есть что-то кроме SMS: мессенджер из книги или,
         // с настройкой «для любого номера», установленный (1.3.5)
-        if (messengerLinks.isEmpty() && byNumberMessengers.isEmpty()) vm.openSms(group.number)
+        if (!targetClear) callPickerOpen = true
+        else if (messengerLinks.isEmpty() && byNumberMessengers.isEmpty()) vm.openSms(group.number)
         else writeSheetOpen = true
     }
     /*
@@ -161,7 +164,7 @@ internal fun RowScope.CardQuickActions(
         R.string.action_call,
         container = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
         tint = Color.White,
-        onLongClick = if (multiSim) { { vm.chooseSim(group.number, DialerViewModel.SimAction.CALL, title) } } else null,
+        onLongClick = if (multiSim && targetClear) { { vm.chooseSim(group.number, DialerViewModel.SimAction.CALL, title) } } else null,
         onLongClickLabel = stringResource(R.string.a11y_choose_sim),
         prominent = true,
         labelPeers = quickLabels,
@@ -174,7 +177,8 @@ internal fun RowScope.CardQuickActions(
          * в «Номерах» (автор: «всё должно относиться ко всем номерам
          * карточки»).
          */
-        if (callNumberOptions.size > 1) callPickerOpen = true
+        // 2.12.4: номер выбран — на него и звоним, он написан над кнопками
+        if (callNumberOptions.size > 1 && !targetClear) callPickerOpen = true
         else vm.call(group.number)
     }
 
@@ -257,6 +261,9 @@ internal fun CardHeader(
     twoColumns: Boolean,
     flatPhoto: Boolean,
     quickActions: @Composable RowScope.() -> Unit,
+    /** «Офис · +7 … · SIM 2» над кнопками (2.12.4, CallTargetLine); null — выбирать нечего. */
+    targetText: String?,
+    onTarget: () -> Unit,
     coverSheetOnly: Boolean,
     /** Модификатор шапки — экран меряет её высоту для света фона (2.10.6). */
     modifier: Modifier = Modifier
@@ -886,6 +893,7 @@ internal fun CardHeader(
             // Стоя ряд — в нижней панели (quickActions); здесь — только когда
             // шапка отдельной колонкой слева: там он и так под рукой (1.3.4)
             if (twoColumns) {
+                if (targetText != null) CallTargetLine(targetText, onTarget)
                 Row(
                     Modifier.fillMaxWidth(),
                     // По высоте кнопки равняет QuickAction — по низу кругов

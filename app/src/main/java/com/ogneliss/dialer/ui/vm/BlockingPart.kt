@@ -23,6 +23,8 @@ interface BlockingActions {
     fun blockGroups(groups: Collection<CallLogGroup>): Job
     fun removeRules(patterns: Collection<String>): Job
     fun deleteRules(patterns: Collection<String>): Job
+    /** «Проверить номер» (2.12.4): что будет, если он позвонит сейчас, — строкой внизу экрана. */
+    fun checkNumber(number: String): Job
     val rules: StateFlow<List<NumberRule>>
     /** [sim] — для какой карты правило, [time] — в какое время суток (2.9.22, RuleSim, RuleTime). */
     fun addRule(
@@ -54,6 +56,8 @@ class BlockingPart @Inject constructor(
     private val blocking: BlockingController,
     /** Пометки «заблокирован» в журнале: снимаются вместе с правилом. */
     private val blockedCallLog: BlockedCallLog,
+    private val app: android.app.Application,
+    private val spamInput: com.ogneliss.dialer.call.SpamInputCollector,
     ctx: VmContext
 ) : VmPart(ctx), BlockingActions {
     /** Правила блокировки (2.8.5): папка «Заблокированные» в SMS — SmsFolders.isBlocked. */
@@ -151,6 +155,33 @@ class BlockingPart @Inject constructor(
      * Пометки в журнале снимаются, когда сообщение погасло: по «Отменить» правило
      * возвращается целиком, и снятую пометку было бы уже не восстановить.
      */
+    /*
+     * То же решение, что у настоящего вызова (SpamInputCollector, SpamPolicy), а не своя копия
+     * правил: иначе ответ однажды разошёлся бы с делом. Без роли определителя «без звука»
+     * невозможно — такой вызов прозвонит (OgnelissCallScreeningService.responseFor).
+     */
+    override fun checkNumber(number: String) = viewModelScope.launch {
+        val typed = number.trim()
+        if (typed.isEmpty()) return@launch
+        val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(typed)
+        Logger.i("RuleCheck", "Проверка номера из правил — не вызов")
+        // Ни телефон, ни определитель по умолчанию — вызовы до правил не доходят
+        val screens = com.ogneliss.dialer.call.ScreeningRoleInfo.state(app).let { it.weAreDialer || it.weAreScreener }
+        val decisions = (0 until state.value.sims.size.coerceAtLeast(1)).map { slot ->
+            val simSlot = slot.takeIf { state.value.sims.size > 1 }
+            val decision = com.ogneliss.dialer.call.SpamPolicy.evaluate(spamInput.collect(typed, e164, simSlot))
+            val quiet = decision.action == com.ogneliss.dialer.call.SpamPolicy.Action.SILENCE
+            // Системный список держит сам телефон — он действует и без наших ролей
+            val ours = decision.reason != com.ogneliss.dialer.call.SpamPolicy.Reason.SYSTEM_BLOCK_LIST
+            val rings = (ours && !screens) || (quiet && !com.ogneliss.dialer.call.ScreeningRoleInfo.canSilenceCalls(app))
+            if (!rings) decision else com.ogneliss.dialer.call.SpamPolicy.Decision(
+                com.ogneliss.dialer.call.SpamPolicy.Action.ALLOW,
+                com.ogneliss.dialer.call.SpamPolicy.Reason.NO_RULE_MATCHED
+            )
+        }
+        notify(R.string.rule_check_now, com.ogneliss.dialer.ui.components.BlockedReasonText.checked(app, decisions))
+    }
+
     override fun deleteRules(patterns: Collection<String>) = viewModelScope.launch {
         // Копия: выбор на экране очищается сразу после вызова
         val gone = patterns.toSet()
@@ -205,11 +236,7 @@ class BlockingPart @Inject constructor(
         time: RuleTime?
     ) =
         viewModelScope.launch {
-            if (oldPattern != pattern) blocking.removeRule(oldPattern)
-            when (kind) {
-                RuleKind.BLOCK -> blocking.block(pattern, comment, sim, time)
-                RuleKind.ALLOW -> blocking.allow(pattern, comment, sim, time)
-            }
+            blocking.editRule(oldPattern, pattern, kind, comment, sim, time)
             refresh()
         }
 

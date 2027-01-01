@@ -41,7 +41,7 @@ class DeviceTransferDbTest {
     }
 
     @Test
-    fun `отложенные SMS, кэш контактов и T9-индекс убираются, черновики остаются`() {
+    fun `отложенные SMS, кэш контактов убираются, черновики остаются`() {
         val w = db.openHelper.writableDatabase
         w.execSQL(
             "INSERT INTO sms_scheduled (address, addressKey, body, subId, atMillis, scheduled) " +
@@ -52,6 +52,5 @@ class DeviceTransferDbTest {
         assertEquals(0L, count("SELECT COUNT(*) FROM sms_scheduled"))
         assertEquals(1L, count("SELECT COUNT(*) FROM sms_drafts"))
         assertEquals(0L, count("SELECT COUNT(*) FROM contact_cache"))
-        assertEquals(0L, count("SELECT COUNT(*) FROM t9_index"))
     }
 }

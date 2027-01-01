@@ -5,6 +5,9 @@ package com.ogneliss.dialer.call
  * кнопки «Ответить» / «Завершить» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalDensity
+import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,16 +53,17 @@ internal fun ControlsRow(
     onDialpad: () -> Unit,
     onSwap: () -> Unit,
     onMerge: () -> Unit,
-    hasSecondary: Boolean,
+    /** Вторая линия ждёт на удержании: вернуться к ней — «Переключить». */
+    secondHeld: Boolean,
     isHolding: Boolean,
     /** Сеть позволяет удержание: разбор в CallManager.canHold. */
     canHold: Boolean = true,
     /** Две линии можно объединить: разбор в CallManager.canMerge. */
-    canMerge: Boolean = true,
+    canMerge: Boolean = false,
     /** Можно набрать ещё номер, не прерывая разговор. */
     canAddCall: Boolean = false,
     /** Обе линии соединены — «Переключить» (2.4.3, CallLines.swap). */
-    canSwap: Boolean = true,
+    canSwap: Boolean = false,
     onAddCall: () -> Unit = {}
 ) {
     val muted = audioState?.isMuted == true
@@ -78,14 +82,15 @@ internal fun ControlsRow(
 
     /*
      * СЕТКА КНОПОК (1.5.7 → 2.9.30, Б5).
-     * Число в строке — по controlsPerRow: четыре — одной строкой, семь-восемь — по четыре,
-     * пять и шесть — по три. С 2.9.30 строки — из ячеек равной ширины: колонки совпадают
+     * 2.12.4: всегда по три, и первые три — микрофон, звук, клавиши: появилась «Удержать» —
+     * они на месте. Было: четыре — одной строкой, и на третьей секунде разговора «Динамик»
+     * уезжал из-под пальца.
      * во всех рядах, в неполном ряду — пустая ячейка (было: FlowRow с зазорами по ширине
      * подписей, второй ряд из двух вставал не под колонками первого). Нажимается вся ячейка —
      * круг и подпись (ToggleTile).
      */
     val tiles = buildList<@Composable (Modifier) -> Unit> {
-        add { m -> ToggleTile(muted, OgnelissIcons.MicOff, stringResource(R.string.incall_mute), m) { CallManager.setMuted(!muted) } }
+        add { m -> MicTile(muted, m) { CallManager.setMuted(!muted) } }
         if (routeMenu) {
             add { m -> AudioRouteTile(audioState, onManualAudioChange, m) }
         } else {
@@ -112,8 +117,8 @@ internal fun ControlsRow(
          * Было: обе плитки; «Удержать» ставило на удержание обе линии,
          * и какая станет главной, было не угадать.
          */
-        if (canHold && !hasSecondary) {
-            add { m -> ToggleTile(isHolding, OgnelissIcons.Pause, stringResource(R.string.incall_hold), m, onClick = onHold) }
+        if (canHold && !secondHeld) {
+            add { m -> HoldTile(isHolding, m, onHold) }
         }
         /*
          * «Добавить вызов» — набрать ещё номер, не кладя трубку.
@@ -125,13 +130,15 @@ internal fun ControlsRow(
         if (canAddCall) {
             add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, onClick = onAddCall) }
         }
-        if (hasSecondary) {
-            // Пока второй номер набирается — без «Переключить» (2.4.3)
-            if (canSwap) add { m -> ToggleTile(false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), m, toggle = false, onClick = onSwap) }
-            if (canMerge) add { m -> ToggleTile(false, OgnelissIcons.MergeType, stringResource(R.string.incall_merge), m, toggle = false, onClick = onMerge) }
-        }
+        /*
+         * По возможности, а не по числу линий (2.12.4, ревью 05): у конференции с вызовами
+         * внутри (CDMA) второй линии нет, а переключить и объединить она умеет сама. Было:
+         * обе кнопки — только при второй линии. Пока номер набирается, CallLines их не даёт.
+         */
+        if (canSwap) add { m -> ToggleTile(false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), m, toggle = false, onClick = onSwap) }
+        if (canMerge) add { m -> ToggleTile(false, OgnelissIcons.MergeType, stringResource(R.string.incall_merge), m, toggle = false, onClick = onMerge) }
     }
-    ControlsGrid(controlsPerRow(tiles.size), tiles)
+    ControlsGrid(tiles)
 }
 
 /**
@@ -139,12 +146,14 @@ internal fun ControlsRow(
  * и псевдозвонка. В неполном ряду — пустые ячейки, чтобы колонки совпадали.
  */
 @Composable
-internal fun ControlsGrid(perRow: Int, tiles: List<@Composable (Modifier) -> Unit>) {
+internal fun ControlsGrid(tiles: List<@Composable (Modifier) -> Unit>) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-        tiles.chunked(perRow).forEach { row ->
+        tiles.chunked(TILES_PER_ROW).forEach { row ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                // Одна в ряду — под средней колонкой, а не у левого края
+                if (row.size == 1) Spacer(Modifier.weight(1f))
                 row.forEach { tile -> tile(Modifier.weight(1f)) }
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+                if (row.size < TILES_PER_ROW) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -232,14 +241,29 @@ private fun AudioRouteTile(
     }
 }
 
-/**
- * Сколько кнопок разговора ставить в строку (1.5.7).
- *
- * Четыре — одной строкой, а не 3 + 1 с одинокой кнопкой во втором ряду;
- * семь-восемь — по четыре; остальное — по три, как раньше.
- */
-internal fun controlsPerRow(count: Int): Int = if (count == 4 || count >= 7) 4 else 3
+private const val TILES_PER_ROW = 3
 
+/**
+ * МИКРОФОН (2.12.4). Было «Без звука» с перечёркнутым значком и до, и после касания: читалось
+ * как «отключить динамик». Стало: значок и подпись — то, что сейчас; касание — наоборот.
+ */
+@Composable
+internal fun MicTile(muted: Boolean, modifier: Modifier, onClick: () -> Unit) = ToggleTile(
+    active = muted,
+    icon = if (muted) OgnelissIcons.MicOff else OgnelissIcons.Mic,
+    label = stringResource(if (muted) R.string.incall_mic_off else R.string.incall_mic),
+    modifier = modifier, toggle = false,
+    clickLabel = stringResource(if (muted) R.string.incall_mic_turn_on else R.string.incall_mic_turn_off),
+    onClick = onClick
+)
+
+/** «Удержать», а на удержании — «Вернуться к разговору» (2.12.4): что сделает касание. */
+@Composable
+internal fun HoldTile(holding: Boolean, modifier: Modifier, onClick: () -> Unit) = ToggleTile(
+    active = holding, icon = if (holding) OgnelissIcons.Call else OgnelissIcons.Pause,
+    label = stringResource(if (holding) R.string.incall_unhold else R.string.incall_hold),
+    modifier = modifier, toggle = false, onClick = onClick
+)
 
 @Composable
 internal fun ToggleTile(
@@ -267,7 +291,7 @@ internal fun ToggleTile(
      * клавиша панели с нейтральным значком, включённая — залита синим:
      * цвет означает «включено», а не «кнопка».
      */
-    val tall = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_FOR_LARGE_TILE
+    val tall = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_WINDOW_DP
     val circle = if (tall) LARGE_TILE else FlowUi.quickActionSize + 16.dp
     val labels = com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels
     val container = if (active) MaterialTheme.colorScheme.primary else PanelColors.key()
@@ -316,8 +340,8 @@ internal fun ToggleTile(
     }
 }
 
-/** Высота окна, с которой кнопки разговора крупные (72 dp): телефоны 19,5 : 9 и выше. */
-private const val TALL_FOR_LARGE_TILE = 760
+/** Высокое окно — телефоны 19,5 : 9 и выше: кнопки разговора крупные (72 dp), нижний блок поднят. */
+internal const val TALL_WINDOW_DP = 760
 private val LARGE_TILE = 72.dp
 
 /**
@@ -377,9 +401,14 @@ internal fun BigButton(
     shareRow: Boolean = false,
     /** Цвет подписи и значка (1.8.0): белый на цветной кнопке, тёмный — на серой «Закрыть». */
     contentColor: Color = Color.White,
+    /** false — команда уже дана, ждём сеть (2.12.4): видна, но не нажимается. */
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    // Погашенная кнопка серая: белая подпись на ней не читалась бы
+    val ink = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
     Button(
+        enabled = enabled,
         shape = OgnelissShapeTokens.callScreenButton,
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = color),
@@ -402,26 +431,42 @@ internal fun BigButton(
             // попасть; две в ряду — сколько даст ряд
             .then(if (shareRow) Modifier else Modifier.widthIn(min = FlowUi.callActionMinWidth))
     ) {
-        Icon(icon, contentDescription = null, tint = contentColor)
-        Spacer(Modifier.width(Space.s))
         /*
-         * FitText (1.8.0): длинное слово уменьшается, а не рвётся посреди.
-         * У автодозвона подписи длиннее прежних — «Дозваниваться» на узком
-         * телефоне в половину ряда не помещалось и ломалось на «Дозванивать /
-         * ся». Короткие подписи («Ответить», «Завершить») не меняются:
-         * пока слово влезает, размер прежний.
+         * УЗКО И ШРИФТ КРУПНЫЙ — ЗНАК НАД СЛОВОМ (2.12.4). Было: рядом со знаком слову
+         * оставалось 64 dp, и «Отклонить» рвалось на «Отклон / ить».
          */
-        FitText(
-            text,
-            style = androidx.compose.ui.text.TextStyle(
-                fontSize = FlowUi.callNumberSize,
-                fontWeight = FontWeight.Medium
-            ),
-            color = contentColor,
-            // Две строки и по центру: при крупном шрифте системы подпись
-            // переносится целым словом, а не обрезается
-            maxLines = 2,
-            textAlign = TextAlign.Center
-        )
+        val cramped = shareRow &&
+            LocalWindowLayout.current.widthDp / LocalDensity.current.fontScale < ROOMY_ROW_DP
+        if (cramped) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = null, tint = ink)
+            BigButtonLabel(text, ink)
+        } else {
+            Icon(icon, contentDescription = null, tint = ink)
+            Spacer(Modifier.width(Space.s))
+            BigButtonLabel(text, ink)
+        }
     }
 }
+
+@Composable
+private fun BigButtonLabel(text: String, ink: Color) {
+    /*
+     * FitText (1.8.0): длинное слово уменьшается, а не рвётся посреди.
+     * У автодозвона подписи длиннее прежних — «Дозваниваться» на узком
+     * телефоне в половину ряда не помещалось и ломалось на «Дозванивать /
+     * ся». Короткие подписи («Ответить», «Завершить») не меняются:
+     * пока слово влезает, размер прежний.
+     */
+    FitText(
+        text,
+        style = androidx.compose.ui.text.TextStyle(fontSize = FlowUi.callNumberSize, fontWeight = FontWeight.Medium),
+        color = ink,
+        // Две строки и по центру: при крупном шрифте системы подпись
+        // переносится целым словом, а не обрезается
+        maxLines = 2,
+        textAlign = TextAlign.Center
+    )
+}
+
+/** Ширина окна в единицах шрифта, с которой знак и слово встают рядом в половине ряда. */
+private const val ROOMY_ROW_DP = 300

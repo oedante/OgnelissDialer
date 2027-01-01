@@ -70,6 +70,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "sms_delivery_reports" -> OgnelissIcons.MarkChatRead
     "sms_notifications_off" -> OgnelissIcons.NotificationsOff
     "sms_text_mode" -> OgnelissIcons.Lock
+    "sms_locked_actions" -> OgnelissIcons.Lock
     "sms_undo_send" -> OgnelissIcons.Restore
     "sms_calls_in_thread" -> OgnelissIcons.Call
     "sms_otp_cleanup" -> OgnelissIcons.DeleteSweep
@@ -88,7 +89,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     // Вызовы
     "incoming_banner" -> OgnelissIcons.Notifications
     "call_bubble" -> OgnelissIcons.Call
-    "answer_mode" -> OgnelissIcons.TouchApp
+    "answer_mode", "call_control" -> OgnelissIcons.TouchApp
     "swap_answer" -> OgnelissIcons.SwapCalls
     "dialpad_latin" -> OgnelissIcons.Dialpad
     // 2.11.13: отбой сдвигом

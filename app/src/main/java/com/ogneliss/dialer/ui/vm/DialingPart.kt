@@ -13,7 +13,9 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import com.ogneliss.dialer.call.CallActions
 import com.ogneliss.dialer.call.ExternalApps
+import com.ogneliss.dialer.call.SimRouter
 import com.ogneliss.dialer.data.SimCallPlan
 import com.ogneliss.dialer.settings.SettingsCommands
 import com.ogneliss.dialer.ui.components.NumberOption
@@ -45,6 +47,8 @@ interface DialingActions {
         onAction: ((SwipeAction) -> Unit)? = null
     ): List<RevealAction>
     fun call(number: String, slotIndex: Int = -1): Job
+    /** С какой карты уйдёт звонок на [number], если карту не выбирать (2.12.4, карточка). */
+    suspend fun callRoute(number: String): SimRouter.Route
     fun callFromDialpad(query: String, slotIndex: Int)
     suspend fun numberOptionsFor(group: CallLogGroup): List<com.ogneliss.dialer.ui.components.NumberOption>
     fun handleSwipe(action: SwipeAction, group: CallLogGroup): Job
@@ -73,7 +77,7 @@ class DialingPart @Inject constructor(
     private val prefs: Prefs,
     private val simRepo: SimRepository,
     private val simPrefs: SimPreferenceRepository,
-    private val simRouter: com.ogneliss.dialer.call.SimRouter,
+    private val simRouter: SimRouter,
     private val numberInfoRepo: NumberInfoRepository,
     private val blocking: BlockingController,
     private val blockedCallLog: BlockedCallLog,
@@ -189,40 +193,53 @@ class DialingPart @Inject constructor(
     /**
      * ВЫЗОВ С ВЫБОРОМ SIM.
      *
-     * Приоритет:
-     *  1. Явно указанный слот (пользователь нажал кнопку конкретной SIM)
-     *     — используем и ЗАПОМИНАЕМ для этого номера.
-     *  2. Запомненное предпочтение для номера.
-     *  3. Глобальная SIM по умолчанию из настроек.
-     *  4. Ничего — отдаём выбор системе.
+     * С какой карты — решает SimRouter: порядок там. Слот указан — выбор сделан сейчас. Выбранной
+     * карты нет в телефоне — окно «С какой SIM», а не звонок с другой (2.12.4).
      *
      * Автоматически SIM по истории НЕ угадываем: молчаливая смена карты
      * означает звонок с другого номера, а это вопрос денег и того,
      * какой номер увидит собеседник.
      */
-    override fun call(number: String, slotIndex: Int) = viewModelScope.launch {
-        val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(number)
-        /*
-         * «Карта для звонков и SMS» (2.9.1): выбрана и вставлена — она главнее
-         * запомненной для номера. Человек сказал «звонить только с этой», и
-         * прежний выбор для отдельного номера не должен увести звонок на вторую.
-         */
-        val outgoing = prefs.defaultSim.first().takeIf { slot ->
-            slot >= 0 && state.value.sims.any { it.slotIndex == slot }
-        }
+    override suspend fun callRoute(number: String): SimRouter.Route = simRouter.route(number)
 
-        val slot = when {
-            slotIndex >= 0 -> {
-                if (prefs.flow(SwitchSetting.REMEMBER_SIM).first()) simPrefs.remember(e164, slotIndex)
-                slotIndex
+    override fun call(number: String, slotIndex: Int): Job {
+        // Второе касание, пока решается карта, — не второй звонок (2.12.4)
+        calling?.takeIf { it.isActive }?.let { return it }
+        return viewModelScope.launch {
+            when (val route = simRouter.route(number, slotIndex)) {
+                is SimRouter.Route.Card -> {
+                    if (slotIndex >= 0) rememberChoice(number, slotIndex)
+                    place(number, route.slot)
+                }
+                is SimRouter.Route.Ask -> askSim(number, SimAction.CALL, route.sims, missing = true)
+                SimRouter.Route.System, SimRouter.Route.Emergency -> place(number, -1)
             }
-            outgoing != null -> outgoing
-            else -> simPrefs.slotFor(e164)
-                ?: prefs.defaultSim.first().takeIf { it >= 0 }
-                ?: -1
+        }.also { calling = it }
+    }
+
+    private var calling: Job? = null
+
+    private fun place(number: String, slot: Int) = actions.placeCall(number, slot) { placed ->
+        when (placed) {
+            CallActions.Placed.SENT -> clearDialedQuery()
+            // Карту вынули, пока решали
+            CallActions.Placed.NO_CARD -> viewModelScope.launch {
+                askSim(number, SimAction.CALL, simRepo.callableSlots(), missing = true)
+            }
+            // Набранное остаётся на месте: можно повторить
+            CallActions.Placed.FAILED -> notify(R.string.msg_call_not_started)
+            CallActions.Placed.DENIED -> Unit
         }
-        actions.placeCall(number, slot)
-        clearDialedQuery()
+    }
+
+    /**
+     * Явный выбор запоминается по настройке — и всегда, когда прежней запомненной карты нет:
+     * иначе вопрос о ней повторялся бы каждый звонок.
+     */
+    private suspend fun rememberChoice(number: String, slot: Int) {
+        val e164 = PhoneFormatter.toE164(number)
+        val stale = simPrefs.slotFor(e164)?.let { old -> simRepo.callableSlots().none { it.slotIndex == old } } == true
+        if (stale || prefs.flow(SwitchSetting.REMEMBER_SIM).first()) simPrefs.remember(e164, slot)
     }
 
     /*
@@ -251,23 +268,12 @@ class DialingPart @Inject constructor(
             search.onQueryChange("")
             return
         }
-        call(query, slotIndex)
-
         /*
-         * ПОЛЕ ОЧИЩАЕТСЯ ПОСЛЕ НАБОРА.
-         *
-         * ══════════════════════════════════════════════════════════════════
-         * ПОЧЕМУ
-         * ══════════════════════════════════════════════════════════════════
-         * Номер набран, звонок ушёл — держать его в поле незачем.
-         * Хуже того: пока он там, журнал отфильтрован по нему, и после
-         * возврата с экрана вызова человек видит список из одной-двух
-         * записей вместо своей истории.
-         *
-         * Именно так выглядит беда со снимка: поле пустое (клавиатура
-         * успела свернуться), а список остался коротким.
+         * Поле очистит сам звонок, когда уйдёт (clearDialedQuery): иначе журнал остался бы
+         * отфильтрован по набранному. Было (до 2.12.4): поле очищалось сразу — и при отказе,
+         * и при вопросе о карте номер приходилось набирать заново.
          */
-        search.onQueryChange("")
+        call(query, slotIndex)
     }
 
     /**
@@ -330,21 +336,13 @@ class DialingPart @Inject constructor(
     override fun handleSwipe(action: SwipeAction, group: CallLogGroup) = viewModelScope.launch {
         when (action) {
             // 2.11.7: основной номер контакта, если включено (journalCallNumber)
-            SwipeAction.CALL -> {
-                actions.placeCall(journalCallNumber(group))
-                clearDialedQuery()
-            }
+            SwipeAction.CALL -> call(journalCallNumber(group))
             /*
              * «Позвонить с SIM N» (2.9.8, форум, Bublikov34): карта — в самом действии,
-             * без вопроса. Слот пуст (одна карта, вторую вынули) — звонок по общим
-             * правилам, как обычный «Позвонить»; строка в журнале.
+             * без вопроса. Карты в слоте нет — спросить (2.12.4): было — звонок с другой.
              */
-            SwipeAction.CALL_SIM1, SwipeAction.CALL_SIM2 -> {
-                val slot = SwipeAction.simSlotOf(action) ?: -1
-                val present = state.value.sims.any { it.slotIndex == slot }
-                if (!present) Logger.i(TAG, "Свайп «с SIM ${slot + 1}»: карты в слоте нет — звонок по общим правилам")
-                call(journalCallNumber(group), if (present) slot else -1)
-            }
+            SwipeAction.CALL_SIM1, SwipeAction.CALL_SIM2 ->
+                call(journalCallNumber(group), SwipeAction.simSlotOf(action) ?: -1)
             SwipeAction.SMS -> actions.openSms(group.number)
             /*
              * Мессенджеры — через телефонную книгу (1.2.5): открывается чат
@@ -537,6 +535,17 @@ class DialingPart @Inject constructor(
             }
             return
         }
+        askSim(number, action, sims, displayName)
+    }
+
+    /** Показать окно выбора. [missing] — выбранной карты нет: окно говорит об этом (2.12.4). */
+    private fun askSim(
+        number: String,
+        action: SimAction,
+        sims: List<SimSlot>,
+        displayName: String? = null,
+        missing: Boolean = false
+    ) {
         val e164 = PhoneFormatter.toE164(number)
         val contact = state.value.contacts.firstOrNull { c -> c.numbers.any { it.e164 == e164 } }
         // Оператор номера — тот же разбор, что у строки журнала; из кэша, если он там есть
@@ -554,6 +563,7 @@ class DialingPart @Inject constructor(
                 contactName = contact?.displayName,
                 numberOperator = info.operatorHint,
                 remembers = remembers,
+                missing = missing,
                 onChosen = { slot ->
                     when (action) {
                         SimAction.CALL -> call(number, slot)
@@ -599,34 +609,32 @@ class DialingPart @Inject constructor(
             Logger.d(TAG, "Свайп ${action.key} по вызову без номера — пропущен")
             return
         }
-        val needsSim = action == SwipeAction.CALL
-        // 2.9.1: выбрана «Карта для звонков и SMS» — карта одна, без вопроса
-        val sims = SimCallPlan.outgoing(state.value.sims, settings.settingsState.value.outgoingSim.slot)
-
-        if (!needsSim || sims.size <= 1) {
+        if (action != SwipeAction.CALL) {
             handleSwipe(action, group)
             return
         }
-
         /*
-         * «Карта по номеру» (2.9.11): есть правило для номера — звоним без окна выбора.
-         * Через call(): запомненная для номера карта главнее правила (разбор у
-         * SimRouter), иначе CallActions.placeCall спросит SimRouter. Выбрать другую
-         * карту — долгим нажатием на трубку, как раньше.
+         * Карта известна (общая, запомненная или по правилу) — звоним без окна (2.12.4: одинаково
+         * с кнопкой набора; до этого запомненную карту свайп не учитывал). Другая карта —
+         * долгим нажатием на трубку, как раньше.
          */
         // 2.11.7: звонок — на основной номер контакта, если включено (journalCallNumber)
         val number = journalCallNumber(group)
-        if (simRouter.ruleSlot(number) != null) {
-            call(number)
-            return
+        viewModelScope.launch {
+            when (val route = simRouter.route(number)) {
+                is SimRouter.Route.Ask -> {
+                    // Сначала возвращаем строку, потом показываем выбор
+                    onBeforeDialog()
+                    askSim(number, SimAction.CALL, route.sims, group.displayName, missing = true)
+                }
+                SimRouter.Route.System -> if (state.value.sims.size > 1) {
+                    onBeforeDialog()
+                    chooseSim(number, SimAction.CALL, group.displayName)
+                } else call(number)
+                is SimRouter.Route.Card, SimRouter.Route.Emergency -> call(number)
+            }
         }
-        // Сначала возвращаем строку, потом показываем выбор
-        onBeforeDialog()
-        chooseSim(number, SimAction.CALL, group.displayName)
     }
-
-
-
 
     /**
      * Написать на адрес из карточки.

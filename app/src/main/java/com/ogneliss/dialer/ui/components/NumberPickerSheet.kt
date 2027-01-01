@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.layout.heightIn
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
@@ -73,6 +74,8 @@ fun NumberPickerSheet(
     emails: List<String> = emptyList(),
     /** Долгое нажатие на SMS при двух картах — выбор SIM (1.8.0); null — нет. */
     onChooseSmsSim: ((String) -> Unit)? = null,
+    /** Касание самого номера — выбрать его без звонка (2.12.4, карточка); null — не нажимается. */
+    onPick: ((String) -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     CardsOverlay(anchorY = LocalTouchAnchor.current?.screenY, onDismiss = onDismiss) { close ->
@@ -96,7 +99,8 @@ fun NumberPickerSheet(
                         onCall = { number, slot -> onCall(number, slot); close() },
                         onSms = { number -> onSms(number); close() },
                         onMessenger = { number -> onMessenger(number); close() },
-                        onChooseSmsSim = onChooseSmsSim?.let { choose -> { number -> choose(number); close() } }
+                        onChooseSmsSim = onChooseSmsSim?.let { choose -> { number -> choose(number); close() } },
+                        onPick = onPick?.let { pick -> { number -> pick(number); close() } }
                     )
                 }
             }
@@ -133,12 +137,18 @@ private fun NumberRow(
     onCall: (String, Int) -> Unit,
     onSms: (String) -> Unit,
     onMessenger: (String) -> Unit,
-    onChooseSmsSim: ((String) -> Unit)? = null
+    onChooseSmsSim: ((String) -> Unit)? = null,
+    onPick: ((String) -> Unit)? = null
 ) {
     // Поля — внутри панели: её собственный отступ от края уже есть
     Column(Modifier.padding(horizontal = Space.l, vertical = Space.s)) {
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val pickLabel = stringResource(R.string.card_number_select)
+        Row(
+            if (onPick == null) Modifier
+            else Modifier.heightIn(min = Dimens.MIN_TOUCH_TARGET).clickable(onClickLabel = pickLabel) { onPick(option.number) },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     PhoneFormatter.format(option.number),

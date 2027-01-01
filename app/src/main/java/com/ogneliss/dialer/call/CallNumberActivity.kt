@@ -7,11 +7,20 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.ogneliss.dialer.MainActivity
+import com.ogneliss.dialer.data.SimRepository
 import com.ogneliss.dialer.log.Logger
+import com.ogneliss.dialer.util.EmergencyNumbers
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * «ПОЗВОНИТЬ» ИЗ УВЕДОМЛЕНИЙ И ЯРЛЫКОВ — СВОИМ ПРИЛОЖЕНИЕМ (2.1.1).
@@ -36,6 +45,7 @@ class CallNumberActivity : Activity() {
     companion object {
         private const val TAG = "CallNumber"
         private const val EXTRA_NUMBER = "number"
+        private const val ROUTE_BUDGET_MS = 1_000L
         private const val EXTRA_NOTIFICATION = "notification_id"
 
         /** Действие ярлыков: у намерения ярлыка оно обязано быть. */
@@ -74,21 +84,52 @@ class CallNumberActivity : Activity() {
         if (notificationId != 0) {
             runCatching { NotificationManagerCompat.from(this).cancel(notificationId) }
         }
-        if (!number.isNullOrBlank() && !placeCall(number)) {
+        if (!number.isNullOrBlank()) {
+            val emergency = EmergencyNumbers.isEmergency(this, number)
+            val placed = if (emergency) placeCall(number, null) else call(number)
             // Экстренный — сразу в набор прошивки (2.12.4): наш только что получил отказ
-            val emergency = com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(this, number)
-            if (!emergency || !SystemEmergencyDialer.open(this, number)) openDialpad(number)
+            if (!placed && (!emergency || !SystemEmergencyDialer.open(this, number))) openDialpad(number)
         }
         finish()
     }
 
+    /**
+     * Карта — та же, что у звонка из приложения (2.12.4, SimRouter). Было: вызов уходил без карты,
+     * и запомненная для номера не учитывалась. Выбранной нет или ответа нет за секунду — false:
+     * откроется набор с номером, и карту выберет человек.
+     */
+    private fun call(number: String): Boolean {
+        val entry = EntryPointAccessors.fromApplication(applicationContext, CallEntryPoint::class.java)
+        val route = runCatching { runBlocking { withTimeoutOrNull(ROUTE_BUDGET_MS) { entry.simRouter().route(number) } } }
+            .onFailure { Logger.w(TAG, "Карта для звонка не определена", it) }
+            .getOrNull()
+        return when (route) {
+            is SimRouter.Route.Card -> when (val account = entry.simRepository().accountFor(route.slot)) {
+                is SimRepository.CardAccount.Found -> placeCall(number, account.handle)
+                SimRepository.CardAccount.Unknown -> placeCall(number, null)
+                SimRepository.CardAccount.Gone -> false
+            }
+            SimRouter.Route.System, SimRouter.Route.Emergency -> placeCall(number, null)
+            is SimRouter.Route.Ask, null -> false
+        }
+    }
+
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface CallEntryPoint {
+        fun simRouter(): SimRouter
+        fun simRepository(): SimRepository
+    }
+
     /** Вызов через Telecom; false — нельзя (нет разрешения) или система отказала. */
-    private fun placeCall(number: String): Boolean {
+    private fun placeCall(number: String, account: PhoneAccountHandle?): Boolean {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
             != PackageManager.PERMISSION_GRANTED
         ) return false
         val tm = getSystemService(TelecomManager::class.java) ?: return false
-        return runCatching { tm.placeCall(Uri.fromParts("tel", number, null), Bundle()); true }
+        val extras = Bundle()
+        account?.let { extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) }
+        return runCatching { tm.placeCall(Uri.fromParts("tel", number, null), extras); true }
             .onFailure { Logger.w(TAG, "Вызов не передан системе — открываю набор", it) }
             .getOrDefault(false)
     }

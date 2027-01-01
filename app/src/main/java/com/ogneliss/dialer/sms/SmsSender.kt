@@ -55,37 +55,55 @@ object SmsSender {
         }
     }
 
-    /**
-     * КАРТА ДЛЯ ОТПРАВКИ.
-     *
-     * Карта выбрана — она. Нет — карта SMS по умолчанию из настроек
-     * Android. При двух SIM и «Спрашивать каждый раз» карты по умолчанию
-     * нет, и часть прошивок без неё SMS не отправляет вовсе (ошибка
-     * без объяснения) — тогда первая активная карта. Переписка показывает
-     * выбранную карту явно, её можно сменить до отправки.
-     */
+    /** С какой карты отправлять; разбор — у [SmsCard]. Список карт — свежий. */
+    internal fun pick(context: Context, subId: Int?): SmsCard.Pick = SmsCard.pick(subId, activeSubIds(context), systemSubId())
+
+    /** Карта SMS, когда её не выбирали; null — спросить или не известна. */
+    fun defaultSubId(context: Context): Int? = (pick(context, null) as? SmsCard.Pick.Use)?.subId
+
+    // 2.8.9: без модуля связи (телефония в манифесте необязательна) — не падать
+    private fun systemSubId(): Int? = runCatching { SubscriptionManager.getDefaultSmsSubscriptionId() }.getOrNull()
+        ?.takeIf { it != SubscriptionManager.INVALID_SUBSCRIPTION_ID }
+
     @android.annotation.SuppressLint("MissingPermission")
-    fun resolveSubId(context: Context, subId: Int?): Int? {
-        if (subId != null && subId >= 0) return subId
-        // 2.8.9: без модуля связи (телефония в манифесте необязательна) — не падать
-        val default = runCatching { SubscriptionManager.getDefaultSmsSubscriptionId() }
-            .getOrDefault(SubscriptionManager.INVALID_SUBSCRIPTION_ID)
-        if (default != SubscriptionManager.INVALID_SUBSCRIPTION_ID) return default
-        return runCatching {
-            context.getSystemService(SubscriptionManager::class.java)
-                ?.activeSubscriptionInfoList?.firstOrNull()?.subscriptionId
-        }.getOrNull()
-    }
+    private fun activeSubIds(context: Context): List<Int> = runCatching {
+        context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList.orEmpty().map { it.subscriptionId }
+    }.getOrDefault(emptyList())
+
+    /** Имя карты [subId] — для «Ответ с «…»»; null — карта одна или неизвестна: уточнять нечего. */
+    @android.annotation.SuppressLint("MissingPermission")
+    internal fun lineName(context: Context, subId: Int?): String? = runCatching {
+        val cards = context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList.orEmpty()
+        val card = cards.takeIf { it.size > 1 }?.firstOrNull { it.subscriptionId == subId } ?: return null
+        val system = card.displayName?.toString()
+        runCatching { SmsQueue.entry(context).simRepository().labelForSlot(card.simSlotIndex, system) }
+            .getOrDefault(system)
+    }.getOrNull()
+
+    /**
+     * Карта для SmsManager. Отправка сюда приходит с уже решённой картой ([pick]); первая
+     * активная — только для служебного: скачать MMS, прочитать настройки оператора.
+     */
+    private fun resolveSubId(context: Context, subId: Int?): Int? =
+        subId?.takeIf { it >= 0 } ?: systemSubId() ?: activeSubIds(context).firstOrNull()
 
     /**
      * Отправить [text] на [address]. Возвращает, ушло ли сообщение в сеть
-     * (доставку подтверждает [StatusReceiver]).
+     * (доставку подтверждает [StatusReceiver]). Карту надо спросить — false: выбранной нет,
+     * или карт две, а выбора не было.
      */
-    fun send(context: Context, address: String, text: String, subId: Int?): Boolean {
+    fun send(context: Context, address: String, text: String, wantedSubId: Int?): Boolean {
         if (address.isBlank() || text.isBlank()) return false
         if (!SmsRole.canSend(context)) {
             Logger.w(TAG, "Нет разрешения на отправку SMS")
             return false
+        }
+        val subId = when (val card = pick(context, wantedSubId)) {
+            is SmsCard.Pick.Use -> card.subId
+            SmsCard.Pick.Ask -> {
+                Logger.w(TAG, "SMS не отправлено: карта не выбрана или её нет")
+                return false
+            }
         }
         return runCatching {
             val manager = managerFor(context, subId)

@@ -10,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.compose.runtime.Immutable
 import com.ogneliss.dialer.call.SimRouter
 import com.ogneliss.dialer.data.CallLogSource
-import com.ogneliss.dialer.data.SimPreferenceRepository
 import com.ogneliss.dialer.data.CallType
 import com.ogneliss.dialer.data.SimRepository
 import com.ogneliss.dialer.data.SimSlot
@@ -22,6 +21,7 @@ import com.ogneliss.dialer.di.ApplicationScope
 import com.ogneliss.dialer.di.IoDispatcher
 import com.ogneliss.dialer.settings.Prefs
 import com.ogneliss.dialer.settings.SwitchSetting
+import com.ogneliss.dialer.sms.SmsCard
 import com.ogneliss.dialer.sms.SmsQueue
 import com.ogneliss.dialer.sms.SmsSettings
 import com.ogneliss.dialer.sms.smsPinKey
@@ -108,9 +108,7 @@ class ConversationViewModel @Inject constructor(
     private val queue: SmsQueue,
     @ApplicationScope private val appScope: CoroutineScope,
     /** Карта по номеру и «Карта для звонков и SMS» (2.11.0): какую SIM показать до выбора. */
-    private val simRouter: SimRouter,
-    /** Запомненная для номера карта (2.11.0). */
-    private val simPrefs: SimPreferenceRepository
+    private val simRouter: SimRouter
 ) : ViewModel() {
 
     private companion object {
@@ -209,7 +207,9 @@ class ConversationViewModel @Inject constructor(
         /** Очередь отправки этой переписки (2.2.0). */
         val queued: List<Queued> = emptyList(),
         /** Ключи избранных сообщений (2.2.0). */
-        val starred: Set<String> = emptySet()
+        val starred: Set<String> = emptySet(),
+        /** Вопрос «С какой SIM написать?» (2.12.4); null — спрашивать нечего. */
+        val askSim: SimAsk? = null
     )
 
     private val dialableAddress = address.any { it.isDigit() } && address.none { it.isLetter() }
@@ -263,8 +263,8 @@ class ConversationViewModel @Inject constructor(
 
     /** Ключи номеров человека — для очереди отправки (2.11.0: SMS на любой его номер). */
     private val numberKeys = MutableStateFlow(setOf(draftKey))
-    /** Подписка «Карты для звонков и SMS» (2.9.1); null — не выбрана или карты нет. */
-    @Volatile private var outgoingSubId: Int? = null
+    /** Карта из настроек — [predictedSub]; null — не выбрана. */
+    @Volatile private var predictedSubId: Int? = null
 
     init {
         // Текст из намерения («Поделиться», sms:…?body=) — один раз, не поверх черновика
@@ -283,16 +283,16 @@ class ConversationViewModel @Inject constructor(
         viewModelScope.launch {
             val slots = runCatching { sims.slotsAsync() }.getOrDefault(emptyList())
             val requested = requestedSubId
-            // 2.9.1: «Карта для звонков и SMS» — с неё, а не с карты последнего сообщения
-            outgoingSubId = runCatching { prefs.defaultSim.first() }.getOrDefault(-1)
-                .let { slot -> slots.firstOrNull { it.slotIndex == slot }?.subscriptionId }
-            // 2.11.0: карта номера — запомненная или по правилу, как у звонка из журнала
             _state.update { it.copy(sims = slots) }
-            val predicted = if (dialableAddress) predictedSub(address) else null
+            // «Карта для звонков и SMS» (2.9.1), запомненная или по правилу — как у звонка из журнала
+            val predicted = predictedSub(address)
+            predictedSubId = predicted
             _state.update {
                 // Переписка ещё читается — карту последнего сообщения выберет refresh()
-                val fallback = if (!it.loading && slots.size > 1) SmsSender.resolveSubId(app, null) else null
-                it.copy(subId = requested ?: outgoingSubId ?: predicted ?: it.subId ?: fallback)
+                val fallback = if (!it.loading && slots.size > 1) SmsSender.defaultSubId(app) else null
+                // Выбрали на панели, пока читали настройки, — выбор главнее
+                if (it.simChosen && it.subId != null) it else it.copy(subId = requested ?: predicted
+                    ?: SmsCard.ofLast(it.subId, slots.map { s -> s.subscriptionId }) ?: fallback)
             }
         }
         // Черновик из базы (2.2.0) — если экран открыт заново, а не повёрнут, и текста из намерения нет
@@ -370,8 +370,9 @@ class ConversationViewModel @Inject constructor(
                 mmsEnabled = mms,
                 // Карта по умолчанию — карта последнего сообщения переписки, иначе
                 // карта SMS из настроек Android (при двух SIM — видно в строке ввода)
-                subId = s.subId ?: outgoingSubId ?: messages.lastOrNull { it.subId != null }?.subId
-                    ?: if (s.sims.size > 1) SmsSender.resolveSubId(app, null) else null
+                subId = s.subId ?: predictedSubId
+                    ?: SmsCard.ofLast(messages.lastOrNull { it.subId != null }?.subId, s.sims.map { it.subscriptionId })
+                    ?: if (s.sims.size > 1) SmsSender.defaultSubId(app) else null
             )
         }
     }
@@ -440,7 +441,7 @@ class ConversationViewModel @Inject constructor(
      */
     fun handOff(): Boolean {
         val s = _state.value
-        return SmsRole.handOff(app, s.target.ifBlank { address }, s.draft.takeIf { it.isNotBlank() }, s.subId)
+        return SmsRole.handOff(app, s.target.ifBlank { address }, s.draft.takeIf { it.isNotBlank() }, s.subId?.takeIf { it >= 0 })
     }
 
     fun selectSim(subId: Int) {
@@ -473,6 +474,14 @@ class ConversationViewModel @Inject constructor(
             Logger.w(TAG, "Отправка без роли SMS пропущена")
             return
         }
+        withCard(s.subId, ::sendNow)
+    }
+
+    private fun sendNow(subId: Int?) {
+        // Поле — заново: пока спрашивали о карте, текст могли поправить или уже отправить
+        val s = _state.value
+        val text = s.draft.trim()
+        if (s.sending || (text.isEmpty() && s.images.isEmpty())) return
         /*
          * ОТМЕНА ОТПРАВКИ (2.2.0): текст — в очередь на несколько секунд,
          * поле сразу пустое, под пузырём «Отменить». MMS — сразу: картинки
@@ -482,7 +491,7 @@ class ConversationViewModel @Inject constructor(
         if (s.images.isEmpty() && undo > 0) {
             clearDraft()
             viewModelScope.launch {
-                queue.enqueue(s.target.ifBlank { address }, text, s.subId, System.currentTimeMillis() + undo * 1000L, scheduled = false)
+                queue.enqueue(s.target.ifBlank { address }, text, subId, System.currentTimeMillis() + undo * 1000L, scheduled = false)
             }
             return
         }
@@ -492,9 +501,9 @@ class ConversationViewModel @Inject constructor(
                 // 2.11.0: на выбранный номер человека
                 val to = s.target.ifBlank { address }
                 if (s.images.isNotEmpty() && s.mmsEnabled) {
-                    MmsTransport.send(app, to, text, s.images, s.subId)
+                    MmsTransport.send(app, to, text, s.images, subId)
                 } else {
-                    SmsSender.send(app, to, text, s.subId)
+                    SmsSender.send(app, to, text, subId)
                 }
             }
             Logger.i(TAG, if (ok) "Сообщение отправляется" else "Сообщение не отправлено — черновик оставлен")
@@ -515,8 +524,42 @@ class ConversationViewModel @Inject constructor(
         val s = _state.value
         val text = s.draft.trim()
         if (text.isEmpty() || s.images.isNotEmpty() || !SmsRole.isDefault(app)) return
-        clearDraft()
-        viewModelScope.launch { queue.enqueue(s.target.ifBlank { address }, text, s.subId, atMillis, scheduled = true) }
+        withCard(s.subId) { subId ->
+            clearDraft()
+            viewModelScope.launch { queue.enqueue(s.target.ifBlank { address }, text, subId, atMillis, scheduled = true) }
+        }
+    }
+
+    /** Что сделать, когда карту выберут: отправить, отложить, повторить. */
+    private var afterSim: ((Int?) -> Unit)? = null
+
+    /**
+     * Карта — до отправки (2.12.4, SmsCard): известна и на месте — [then] сразу, иначе вопрос.
+     * Текст до ответа остаётся в поле.
+     */
+    private fun withCard(wanted: Int?, then: (Int?) -> Unit) {
+        viewModelScope.launch {
+            when (val card = withContext(io) { SmsSender.pick(app, wanted) }) {
+                is SmsCard.Pick.Use -> then(card.subId)
+                SmsCard.Pick.Ask -> {
+                    val slots = runCatching { sims.freshSlots() }.getOrDefault(emptyList())
+                    afterSim = then
+                    _state.update { it.copy(sims = slots, askSim = SimAsk(slots, missing = wanted != null && wanted != -1)) }
+                }
+            }
+        }
+    }
+
+    fun answerSim(subId: Int) {
+        val then = afterSim
+        dismissSim()
+        selectSim(subId)
+        then?.invoke(subId)
+    }
+
+    fun dismissSim() {
+        afterSim = null
+        _state.update { it.copy(askSim = null) }
     }
 
     /** «Отменить»: убрать из очереди, текст — обратно в поле (к уже набранному). */
@@ -607,17 +650,14 @@ class ConversationViewModel @Inject constructor(
      * Какую карту показать, пока её не выбрали (2.11.0) — так же, как звонок из журнала:
      * «Карта для звонков и SMS», запомненная для номера, правило «Карты по номеру».
      * null — решать нечему: для SMS — карта последнего сообщения, для звонка — вопрос.
+     * [SmsCard.GONE] — карта выбрана, но её нет.
      */
     private suspend fun predictedSub(number: String): Int? {
-        val slots = _state.value.sims
-        if (slots.size < 2) return null
-        fun subOf(slot: Int?): Int? = slot?.let { sl -> slots.firstOrNull { it.slotIndex == sl }?.subscriptionId }
-        val outgoing = runCatching { prefs.defaultSim.first() }.getOrDefault(-1)
-        subOf(outgoing.takeIf { it >= 0 })?.let { return it }
-        val remembered = withContext(io) { simPrefs.slotFor(PhoneFormatter.toE164(number)) }
-        subOf(remembered)?.let { return it }
-        return withContext(kotlinx.coroutines.Dispatchers.Default) {
-            subOf(runCatching { simRouter.ruleSlot(number) }.getOrNull())
+        if (number.isBlank()) return null
+        return when (val route = runCatching { simRouter.route(number, voice = false) }.getOrNull()) {
+            is SimRouter.Route.Card -> _state.value.sims.firstOrNull { it.slotIndex == route.slot }?.subscriptionId
+            is SimRouter.Route.Ask -> SmsCard.GONE
+            else -> null
         }
     }
 
@@ -636,14 +676,16 @@ class ConversationViewModel @Inject constructor(
     /** Повторить неотправленное: старое удаляется, уходит новое. */
     fun retry(message: Message) {
         if (message.isMms || message.body.isBlank()) return
-        viewModelScope.launch {
-            val ok = withContext(io) {
-                SmsSender.send(app, message.address.ifBlank { address }, message.body, message.subId ?: _state.value.subId).also { sent ->
-                    if (sent && message.id > 0) MessageStore.delete(app, listOf(message.key))
+        withCard(message.subId ?: _state.value.subId) { subId ->
+            viewModelScope.launch {
+                val ok = withContext(io) {
+                    SmsSender.send(app, message.address.ifBlank { address }, message.body, subId).also { sent ->
+                        if (sent && message.id > 0) MessageStore.delete(app, listOf(message.key))
+                    }
                 }
+                if (!ok) Logger.w(TAG, "Повтор не ушёл")
+                refresh()
             }
-            if (!ok) Logger.w(TAG, "Повтор не ушёл")
-            refresh()
         }
     }
 

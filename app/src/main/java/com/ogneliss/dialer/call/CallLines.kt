@@ -37,6 +37,9 @@ data class Line<K>(
     val conference: Boolean = false
 ) {
     fun can(capability: Int): Boolean = capabilities and capability == capability
+
+    /** Разговор уже состоялся: идёт или на удержании. */
+    val connected: Boolean get() = state == Call.STATE_ACTIVE || state == Call.STATE_HOLDING
 }
 
 object CallLines {
@@ -95,10 +98,26 @@ object CallLines {
             ?: live.firstOrNull()
     }
 
-    /** Вторая линия — вызов на удержании, пока говорим по первой. */
+    /**
+     * Вызов, у которого сеть ещё кладёт трубку, — когда живых больше нет (2.12.4, ревью 07).
+     * Было: экран в эти доли секунды уже писал «Вызов завершён», а «Завершить» оставалась
+     * нажимаемой и ничего не делала. Кнопки по-прежнему считают только живых ([topLevel]).
+     */
+    fun <K> ending(lines: List<Line<K>>): Line<K>? =
+        if (topLevel(lines).isNotEmpty()) null
+        else lines.firstOrNull { !it.hasParent && it.state == Call.STATE_DISCONNECTING }
+
+    /**
+     * Вторая линия: удержанный вызов, а нет его — любой другой живой, кроме звонящего.
+     *
+     * 2.12.4 (ревью 07): было — только удержанный. Пока новый номер набирается, а первый ещё
+     * идёт, или на телефоне, где обе SIM говорят разом, второй вызов на экране не было видно
+     * вовсе, и можно было начать третий. Плашка подписана по состоянию (HoldingLineChip).
+     */
     fun <K> secondary(lines: List<Line<K>>): Line<K>? {
         val main = primary(lines)
-        return topLevel(lines).firstOrNull { it.key != main?.key && it.state == Call.STATE_HOLDING }
+        val others = topLevel(lines).filter { it.key != main?.key && it.state != Call.STATE_RINGING }
+        return others.firstOrNull { it.state == Call.STATE_HOLDING } ?: others.firstOrNull()
     }
 
     /** Второй входящий во время разговора: звонит, но текущий — другой. */
@@ -156,36 +175,35 @@ object CallLines {
          */
         if (current != null && current.state != Call.STATE_ACTIVE && current.state != Call.STATE_HOLDING) return null
         if (current != null && current.can(Call.Details.CAPABILITY_SWAP_CONFERENCE)) return Swap.Conference(current.key)
-        val held = secondary(lines) ?: return null
+        val held = secondary(lines)?.takeIf { it.state == Call.STATE_HOLDING } ?: return null
         return Swap.Unhold(held.key)
     }
 
     /** Можно ли переключить линии сейчас (плитка «Переключить», плашка удержанной). */
     fun <K> canSwap(lines: List<Line<K>>): Boolean = swap(lines) != null
 
-    /** Можно ли объединить: сеть указала их друг другу или вызов сам собирает конференцию. */
-    fun <K> canMerge(lines: List<Line<K>>): Boolean {
-        val a = primary(lines) ?: return false
-        val b = secondary(lines) ?: return false
-        return b.key in a.conferenceable ||
-            a.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) ||
-            b.can(Call.Details.CAPABILITY_MERGE_CONFERENCE)
-    }
+    /** Можно ли объединить — есть ли что сделать по кнопке ([merge]): одно решение на показ и нажатие. */
+    fun <K> canMerge(lines: List<Line<K>>): Boolean = merge(lines) != null
 
     /**
-     * Объединить — по документации Telecom: указаны друг у друга —
-     * conference() (большинство сетей GSM); вызов сам собирает конференцию —
-     * mergeConference() (CDMA, часть IMS); иначе всё равно conference():
-     * часть прошивок не заполняет список, но объединение принимает.
+     * Объединить — по документации Telecom: указаны друг у друга — conference() (большинство
+     * сетей GSM); вызов сам собирает конференцию — mergeConference() (CDMA, часть IMS).
+     *
+     * 2.12.4 (ревью 05). Было: показ и нажатие решались порознь. Сеть указала первую линию
+     * только у второй — кнопки не было; не указала никого — «попытка conference» оставалась
+     * в коде, до которого не добраться. А конференция с вызовами внутри (CDMA: верхний вызов
+     * один, второй линии нет) кнопок «Объединить» и «Переключить» не получала вовсе. Стало:
+     * просим ту сторону, которой сеть разрешила; одиночной конференции вторая линия не нужна.
      */
     fun <K> merge(lines: List<Line<K>>): Merge<K>? {
-        val a = primary(lines) ?: return null
-        val b = secondary(lines) ?: return null
+        val a = primary(lines)?.takeIf { it.connected } ?: return null
+        val b = secondary(lines)?.takeIf { it.connected }
         return when {
-            b.key in a.conferenceable -> Merge.Conference(a.key, b.key)
+            b != null && b.key in a.conferenceable -> Merge.Conference(a.key, b.key)
+            b != null && a.key in b.conferenceable -> Merge.Conference(b.key, a.key)
             a.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) -> Merge.MergeConference(a.key)
-            b.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) -> Merge.MergeConference(b.key)
-            else -> Merge.Conference(a.key, b.key)
+            b != null && b.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) -> Merge.MergeConference(b.key)
+            else -> null
         }
     }
 
@@ -225,13 +243,32 @@ object CallLines {
      * «ОТВЕТИТЬ» В УВЕДОМЛЕНИИ (2.12.4). Подпись кнопки у системы одна, и она не говорит,
      * что текущий разговор оборвётся. Поэтому из шторки отвечаем, только когда никто
      * не теряется; ответ ценой разговора — [NoticeAnswer.ASK]: экран вызова, где это
-     * написано на кнопке. Звонящего уже нет — ничего: «Ответить» относилось не к разговору.
+     * написано на кнопке. [target] — вызов, о котором уведомление: он больше не звонит —
+     * ничего, даже если звонит уже другой («Ответить» относилось не к нему).
      */
-    fun <K> noticeAnswer(lines: List<Line<K>>): NoticeAnswer = when (waitingAnswer(lines)) {
-        WaitingAnswer.HOLD_CURRENT -> NoticeAnswer.HOLD_AND_ANSWER
-        WaitingAnswer.END_CURRENT -> NoticeAnswer.ASK
-        null -> if (primary(lines)?.state == Call.STATE_RINGING) NoticeAnswer.ANSWER else NoticeAnswer.NOTHING
+    fun <K> noticeAnswer(lines: List<Line<K>>, target: K?): NoticeAnswer {
+        ringing(lines, target) ?: return NoticeAnswer.NOTHING
+        val current = primary(lines)
+        return when {
+            current == null || current.key == target -> NoticeAnswer.ANSWER
+            current.can(Call.Details.CAPABILITY_HOLD) -> NoticeAnswer.HOLD_AND_ANSWER
+            else -> NoticeAnswer.ASK
+        }
     }
+
+    /*
+     * КНОПКА — ДЛЯ СВОЕГО ВЫЗОВА (2.12.4, ревью 06). Было: «Ответить», «Отклонить» и «Завершить»
+     * искали вызов в момент нажатия. Борис сбросил, тут же позвонила Анна — палец, летевший
+     * отклонить Бориса, отклонял её. Стало: кнопка помнит вызов, который был на ней; его уже
+     * нет или он в другом состоянии — не делает ничего, экран показывает новое положение дел.
+     */
+
+    /** Вызов [target], если он всё ещё звонит: ответить, отклонить, отклонить с сообщением. */
+    fun <K> ringing(lines: List<Line<K>>, target: K?): Line<K>? =
+        topLevel(lines).firstOrNull { it.key == target && it.state == Call.STATE_RINGING }
+
+    /** Вызов [target], если его ещё можно завершить. Ушёл в конференцию — нет: оборвались бы все. */
+    fun <K> endable(lines: List<Line<K>>, target: K?): Line<K>? = topLevel(lines).firstOrNull { it.key == target }
 
     enum class NoticeAnswer { ANSWER, HOLD_AND_ANSWER, ASK, NOTHING }
 

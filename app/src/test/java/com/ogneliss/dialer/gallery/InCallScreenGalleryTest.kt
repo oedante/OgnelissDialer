@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.gallery
 
+import org.robolectric.RuntimeEnvironment
+import com.ogneliss.dialer.settings.SwitchSetting
+import com.ogneliss.dialer.settings.Prefs
+import com.ogneliss.dialer.settings.AnswerMode
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -10,6 +14,7 @@ import android.telecom.GatewayInfo
 import android.telecom.PhoneAccountHandle
 import android.telecom.StatusHints
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.isDialog
@@ -177,6 +182,12 @@ class InCallScreenGalleryTest {
             TestCalls.call("act", "+79001110001", Call.STATE_ACTIVE, caps = Call.Details.CAPABILITY_MUTE),
             ringing("wait", "+79002220002"), audio = earpiece
         )
+        // 2.12.4: перед разрывом — вопрос, кто отключится и кому ответим
+        shot(
+            "waiting_end_confirm",
+            TestCalls.call("act", "+79001110001", Call.STATE_ACTIVE, caps = Call.Details.CAPABILITY_MUTE),
+            ringing("wait", "+79002220002"), audio = earpiece
+        ) { click(R.string.incall_waiting_end_answer) }
         shot("two_lines", active(), held(), audio = earpiece)
         shot(
             "conference",
@@ -189,7 +200,21 @@ class InCallScreenGalleryTest {
             ),
             audio = earpiece
         )
+        // 2.12.4 (ревью 05): вызовы внутри конференции, второй линии нет — кнопки всё равно есть
+        shot(
+            "conference_single",
+            TestCalls.call(
+                "conf1", null, Call.STATE_ACTIVE, props = Call.Details.PROPERTY_CONFERENCE,
+                caps = Call.Details.CAPABILITY_MERGE_CONFERENCE or Call.Details.CAPABILITY_SWAP_CONFERENCE
+            ),
+            audio = earpiece
+        ) {
+            rule.onNodeWithText(context.getString(R.string.incall_swap), useUnmergedTree = true).assertExists()
+            rule.onNodeWithText(context.getString(R.string.incall_merge), useUnmergedTree = true).assertExists()
+        }
+        shot("second_dialing", active(), TestCalls.call("out2", "+79002220002", Call.STATE_DIALING), audio = earpiece)
         shot("ended", TestCalls.call("end", "+79001110001", Call.STATE_DISCONNECTED))
+        shot("ending", TestCalls.call("bye", "+79001110001", Call.STATE_DISCONNECTING))
         shot("hidden_number", ringing("hid", null))
     }
 
@@ -199,6 +224,53 @@ class InCallScreenGalleryTest {
         shot("land_incoming", ringing())
         shot("land_active", active(), audio = earpiece)
         shot("land_active_keypad", active(), audio = earpiece) { tile(R.string.incall_keypad) }
+    }
+
+    /** Настройки «Управления вызовом» на время [block] (2.12.4). */
+    private fun withControls(mode: AnswerMode, hangup: Boolean = false, block: () -> Unit) {
+        val prefs = Prefs(context)
+        kotlinx.coroutines.runBlocking { prefs.setAnswerMode(mode); prefs.set(SwitchSetting.SLIDE_TO_HANGUP, hangup) }
+        try {
+            block()
+        } finally {
+            kotlinx.coroutines.runBlocking { prefs.setAnswerMode(AnswerMode.TAP); prefs.set(SwitchSetting.SLIDE_TO_HANGUP, false) }
+        }
+    }
+
+    @Test
+    fun `экран вызова — сдвигом`() {
+        withControls(AnswerMode.SLIDE, hangup = true) {
+            shot("slide_incoming", ringing())
+            shot("slide_active", active(), audio = earpiece)
+            shot("slide_outgoing", TestCalls.call("out", "+74950000000", Call.STATE_DIALING))
+        }
+        withControls(AnswerMode.SWIPE_VERTICAL) { shot("swipe_incoming", ringing()) }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w320dp-h640dp-xhdpi")
+    fun `экран вызова — узкий и шрифт 200 процентов`() {
+        RuntimeEnvironment.setFontScale(2f)
+        shot("narrow_incoming", ringing())
+        shot("narrow_active", active(), audio = earpiece)
+        withControls(AnswerMode.SLIDE, hangup = true) {
+            shot("narrow_slide_incoming", ringing())
+            // Таймер обрезался целиком (2.12.4): он должен быть на виду и с одной линией, и с двумя
+            val timer = { rule.onNodeWithText("00:0", substring = true, useUnmergedTree = true).assertIsDisplayed(); Unit }
+            shot("narrow_slide_active", active(), audio = earpiece, action = timer)
+            shot("narrow_slide_two_lines", active(), held(), audio = earpiece) {
+                timer()
+                // Кто ждёт на удержании — тоже на виду
+                rule.onNodeWithText("+7 900 222-00-02", useUnmergedTree = true).assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w873dp-h393dp-land-xxhdpi")
+    fun `экран вызова — боком и сдвигом`() = withControls(AnswerMode.SLIDE, hangup = true) {
+        shot("land_slide_incoming", ringing())
+        shot("land_slide_active", active(), audio = earpiece)
     }
 
     @Test
@@ -231,6 +303,17 @@ internal object TestCalls {
         long, String::class.java, int, int, Uri::class.java
     ).apply { isAccessible = true }
 
+    /** Адаптер Telecom, который вместо связи с системой записывает, что и какому вызову велели (2.12.4). */
+    private fun adapter(log: MutableList<String>): Any {
+        val remote = Class.forName("com.android.internal.telecom.IInCallAdapter")
+        val recorder = java.lang.reflect.Proxy.newProxyInstance(remote.classLoader, arrayOf(remote)) { _, method, args ->
+            log += "${method.name} ${args?.firstOrNull()}"
+            null
+        }
+        return Class.forName("android.telecom.InCallAdapter").getDeclaredConstructor(remote)
+            .apply { isAccessible = true }.newInstance(recorder)
+    }
+
     /** Время соединения в будущем: таймер показывает 00:00 (CallScreenRules.timer). */
     private val future = System.currentTimeMillis() + 86_400_000L
 
@@ -241,9 +324,11 @@ internal object TestCalls {
         incoming: Boolean = false,
         caps: Int = 0,
         props: Int = 0,
-        children: List<Call> = emptyList()
+        children: List<Call> = emptyList(),
+        /** Куда записать команды вызова («answerCall in»); null — нажимать нельзя. */
+        log: MutableList<String>? = null
     ): Call {
-        val call = callCtor.newInstance(null, id, null, "com.ogneliss.dialer", 35)
+        val call = callCtor.newInstance(null, id, log?.let(::adapter), "com.ogneliss.dialer", 35)
         val details = detailsCtor.newInstance(
             state, id,
             number?.let { Uri.fromParts("tel", it, null) },

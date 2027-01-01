@@ -107,7 +107,9 @@ class SwitchSettingTest {
             // 2.11.13: латиница на клавишах — как было
             "dialpad_latin" to true,
             // 27.12.2026: режим для слабого зрения — включает человек
-            "vision_mode" to false
+            "vision_mode" to false,
+            // 2.12.4: кнопки SMS на экране блокировки — как было, без разблокировки
+            "sms_locked_actions" to true
         )
         added.forEach { (key, default) -> assertEquals(key, default, SwitchSetting.of(key)?.default) }
         // Убранные после 2.9.13 — ни на что не влиявшие (merge_calls, 2.9.15);

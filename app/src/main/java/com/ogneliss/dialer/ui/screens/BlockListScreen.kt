@@ -82,6 +82,7 @@ fun BlockListScreen(
     // Правило, которое правим касанием (2.9.22); null — окно не открыто
     var editing by remember { mutableStateOf<com.ogneliss.dialer.data.NumberRule?>(null) }
     var adding by remember { mutableStateOf<RuleKind?>(null) }
+    var checking by remember { mutableStateOf(false) }
 
     // Выбор нескольких правил: чистить список по одному никто не станет,
     // и он превращается в свалку из старых блокировок
@@ -258,6 +259,13 @@ fun BlockListScreen(
                             leading = { Icon(OgnelissIcons.Block, null) },
                             onClick = { vm.openSystemBlockList() }
                         )
+                        // 2.12.4 (ревью 18): списки, время, SIM и защита от спама вместе — что выйдет
+                        com.ogneliss.dialer.ui.components.SettingsActionRow(
+                            title = stringResource(R.string.rule_check_title),
+                            summary = stringResource(R.string.rule_check_text),
+                            icon = OgnelissIcons.Search,
+                            onClick = { checking = true }
+                        )
                     }
                     Spacer(Modifier.height(Space.xxl))
                 }
@@ -266,12 +274,22 @@ fun BlockListScreen(
         }
     }
 
+    if (checking) com.ogneliss.dialer.ui.components.OwnNumberDialog(
+        current = "",
+        onDetect = null,
+        onSave = { vm.checkNumber(it) },
+        onDismiss = { checking = false },
+        title = R.string.rule_check_title,
+        action = R.string.rule_check_action
+    )
+
     adding?.let { kind ->
         AddRuleDialog(
             kind = kind,
             onAdd = { pattern, comment, sim, time -> vm.addRule(pattern, kind, comment, sim, time) },
             onDismiss = { adding = null },
-            simCount = simCount
+            simCount = simCount,
+            existing = { pattern -> rules.firstOrNull { it.pattern == pattern } }
         )
     }
     editing?.let { rule ->
@@ -281,7 +299,8 @@ fun BlockListScreen(
             onAdd = { pattern, comment, sim, time -> vm.editRule(rule.pattern, pattern, kind, comment, sim, time) },
             onDismiss = { editing = null },
             editing = rule,
-            simCount = simCount
+            simCount = simCount,
+            existing = { pattern -> rules.firstOrNull { it.pattern == pattern } }
         )
     }
     editingSim?.let { index ->
@@ -384,7 +403,7 @@ private fun RuleRow(
         },
         trailingContent = {
             IconButton(onClick = onDelete) {
-                Icon(OgnelissIcons.Delete, contentDescription = stringResource(R.string.rule_remove))
+                Icon(OgnelissIcons.Delete, contentDescription = stringResource(R.string.a11y_rule_remove).format(RulePattern.describe(pattern)))
             }
         },
         modifier = Modifier

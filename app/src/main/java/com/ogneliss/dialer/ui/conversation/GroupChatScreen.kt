@@ -183,9 +183,14 @@ fun GroupChatScreen(
     }
 
     // Участники под названием — именами из книги, через запятую, как в шапке чата мессенджера
-    val memberLine = remember(group.members, state.addresses, byNumber) {
+    // «Личные SMS» (2.12.4, ревью 19): лента общая, а пишет каждый только вам — не группе
+    val members0 = remember(group.members, state.addresses, byNumber) {
         group.members.joinToString(", ") { k -> nameOf(state.addresses[k] ?: k) }
     }
+    val memberLine = stringResource(R.string.sms_group_private).format(members0)
+    // Карта, с которой уйдёт SMS: её видно у поля и слышно у «Отправить»
+    val simLabel = state.sims.takeIf { it.size > 1 }?.firstOrNull { it.subscriptionId == state.subId }?.label
+    val recipient = state.to?.let { to -> listOfNotNull(nameOf(to), simLabel).joinToString(" · ") }
 
     // Лента уходит под остров, как в переписке (2.12.0)
     val panelBackdrop = com.ogneliss.dialer.ui.components.rememberPanelBackdrop(
@@ -225,7 +230,8 @@ fun GroupChatScreen(
             com.ogneliss.dialer.ui.components.WithPanelBackdrop(panelBackdrop) { GroupComposeBar(
                 state = state,
                 // Получателя нет (2.12.4, GroupRecipient) — просьба выбрать, а не пустое «Кому»
-                toLabel = state.to?.let { stringResource(R.string.sms_group_to, nameOf(it)) } ?: stringResource(R.string.sms_group_pick),
+                toLabel = recipient?.let { stringResource(R.string.sms_group_only).format(it) } ?: stringResource(R.string.sms_group_pick),
+                sendTarget = recipient,
                 replyName = state.replyTo?.let { nameOf(it.address) },
                 actions = { modifier ->
                     val to = state.to.orEmpty()
@@ -288,6 +294,26 @@ fun GroupChatScreen(
         }
     }
 
+    state.askMove?.let { move ->
+        ChoiceSheet(title = stringResource(R.string.sms_group_move_title), onDismiss = groupVm::dismissMove) {
+            SheetGroup {
+                com.ogneliss.dialer.ui.components.SheetRow(
+                    OgnelissIcons.Edit, stringResource(R.string.sms_group_move_keep),
+                    onClick = { groupVm.answerMove(carry = false) },
+                    supporting = stringResource(R.string.sms_group_to).format(nameOf(move.from))
+                )
+                SheetDivider()
+                com.ogneliss.dialer.ui.components.SheetRow(
+                    OgnelissIcons.Person, stringResource(R.string.sms_group_move_carry),
+                    onClick = { groupVm.answerMove(carry = true) },
+                    supporting = stringResource(R.string.sms_group_to).format(nameOf(move.to))
+                )
+            }
+        }
+    }
+
+    state.askSim?.let { SmsSimDialog(it, onPick = groupVm::answerSim, onDismiss = groupVm::dismissSim) }
+
     if (actionsOpen) {
         GroupActionsSheet(
             group = group,
@@ -314,7 +340,10 @@ fun GroupChatScreen(
                         selected = state.to?.let(::smsPinKey) == key,
                         label = nameOf(address),
                         // Номер — второй строкой, когда первая — имя из книги
-                        supporting = if (contact != null) PhoneFormatter.format(address) else null,
+                        supporting = listOfNotNull(
+                            if (contact != null) PhoneFormatter.format(address) else null,
+                            if (key in state.withDraft) stringResource(R.string.sms_group_has_draft) else null
+                        ).joinToString(" · ").ifEmpty { null },
                         swatch = { RowAvatar(contact?.photoUri, size = PICK_AVATAR, name = contact?.displayName) },
                         onClick = {
                             groupVm.chooseRecipient(address)
@@ -584,8 +613,10 @@ private fun SwipeToReply(
 @Composable
 private fun GroupComposeBar(
     state: GroupChatViewModel.UiState,
-    /** «Кому: Имя» или просьба выбрать. */
+    /** «Только для: Имя · SIM» или просьба выбрать. */
     toLabel: String,
+    /** Имя и карта — для TalkBack у «Отправить» (2.12.4). */
+    sendTarget: String?,
     replyName: String?,
     /** Ряд действий под полем (ChatActions). */
     actions: @Composable (Modifier) -> Unit,
@@ -641,7 +672,7 @@ private fun GroupComposeBar(
                     trailing = {
                         val slot = state.sims.firstOrNull { it.subscriptionId == state.subId }?.slotIndex
                         ComposeSendButton(
-                            enabled = canSend, onSend = onSend, onSendLater = null, parts = state.parts,
+                            enabled = canSend, onSend = onSend, onSendLater = null, parts = state.parts, target = sendTarget,
                             fill = slot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
                         )
                     }

@@ -93,11 +93,13 @@ object CallLogRowMapper {
         bookNames: Map<String, String> = emptyMap(),
         /** Имена от оператора по номеру (1.8.0): разбор у networkNameOf. */
         networkNames: Map<String, String> = emptyMap(),
+        /** «Рабочий · …42» у контактов с несколькими номерами (2.12.4): [numberLines]. */
+        numberLines: Map<String, String> = emptyMap(),
         days: Days = Days()
     ): List<CallLogRowState> {
         val inputs = Inputs(
             numberInfo, knownNumbers, simSlots, contactPhotos, blockedLabels, notes,
-            carrierInfo, remindedNumbers, contactNames, bookNames, networkNames, days
+            carrierInfo, remindedNumbers, contactNames, bookNames, networkNames, numberLines, days
         )
         // Форматтеры — только если хоть одна строка собирается заново
         val render = lazy(LazyThreadSafetyMode.NONE) { Render(dateFormat, labels, days) }
@@ -117,6 +119,26 @@ object CallLogRowMapper {
             if (cached != null && cached.signature == signature) cached
             else mapOne(group, inputs, render.value, signature)
         }
+    }
+
+    /**
+     * КАКОЙ ИЗ НОМЕРОВ КОНТАКТА (2.12.4, ревью 18): «Рабочий · …42», ключ — E.164.
+     *
+     * Только у контактов с двумя и больше номерами: у одного номера подпись ничего не говорит.
+     * Вид номера и две цифры у двух номеров совпали — цифр четыре. Номер у двух контактов —
+     * подпись первого из [contacts]: в том же порядке берутся имя и фото.
+     */
+    fun numberLines(contacts: List<Contact>): Map<String, String> {
+        val out = HashMap<String, String>()
+        contacts.forEach { contact ->
+            val numbers = contact.numbers.filter { it.e164.isNotBlank() }.distinctBy { it.e164 }
+            if (numbers.size < 2) return@forEach
+            fun line(n: PhoneNumber, digits: Int) =
+                listOf(n.label.trim(), "…" + n.e164.takeLast(digits)).filter { it.isNotEmpty() }.joinToString(" · ")
+            val digits = if (numbers.distinctBy { line(it, 2) }.size == numbers.size) 2 else 4
+            numbers.forEach { out.putIfAbsent(it.e164, line(it, digits)) }
+        }
+        return out
     }
 
     /** Полная сборка — без готовых строк. */
@@ -148,11 +170,13 @@ object CallLogRowMapper {
         bookNames: Map<String, String> = emptyMap(),
         /** Имена от оператора по номеру (1.8.0): разбор у networkNameOf. */
         networkNames: Map<String, String> = emptyMap(),
+        /** «Рабочий · …42» у контактов с несколькими номерами (2.12.4): [numberLines]. */
+        numberLines: Map<String, String> = emptyMap(),
         days: Days = Days()
     ): List<CallLogRowState> = mapIncremental(
         groups, emptyList(), numberInfo, knownNumbers, simSlots, contactPhotos,
         blockedLabels, notes, dateFormat, labels, carrierInfo, remindedNumbers,
-        contactNames, bookNames, networkNames, days
+        contactNames, bookNames, networkNames, numberLines, days
     )
 
     /**
@@ -206,6 +230,7 @@ object CallLogRowMapper {
         val contactNames: Map<Pair<String, String>, String>,
         val bookNames: Map<String, String>,
         val networkNames: Map<String, String>,
+        val numberLines: Map<String, String>,
         val days: Days
     ) {
 
@@ -256,6 +281,7 @@ object CallLogRowMapper {
             result = 31 * result + (if (group.e164 in remindedNumbers) 1 else 0)
             result = 31 * result + (nameOf(group, contactNames, bookNames)?.hashCode() ?: 0)
             result = 31 * result + (networkNames[group.e164]?.hashCode() ?: 0)
+            result = 31 * result + (numberLines[group.e164]?.hashCode() ?: 0)
             result = 31 * result + days.of(group.lastDate).ordinal
             return result
         }
@@ -476,9 +502,11 @@ object CallLogRowMapper {
             CarrierInfoMode.ALL -> labels.infoSummary(info)
             CarrierInfoMode.UNKNOWN_ONLY -> if (isKnown) null else labels.infoSummary(info)
         }
+        val numberLine = inputs.numberLines[group.e164]
         // Чьё имя в заголовке — видно по подписи (1.8.0): «по данным оператора»
         val infoLabel = when {
-            networkName == null -> carrierLabel
+            // Номеров у контакта несколько — на какой из них перезвонит трубка (2.12.4, ревью 18)
+            networkName == null -> listOfNotNull(numberLine, carrierLabel).joinToString(" · ").ifEmpty { null }
             hasNote -> labels.networkNamed(networkName)
             else -> labels.networkSource(carrierLabel)
         }
@@ -554,7 +582,9 @@ object CallLogRowMapper {
             numbersCount = group.numbers.size,
             accessibilityLabel = labels.accessibility(
                 display.title, group.lastType, dateLabel
-            ),
+                // Карта — только когда их две: при одной simSlots пуст (2.12.4, ревью 18)
+            ) + numberLine?.let { ", $it" }.orEmpty() +
+                inputs.simSlots[group.subscriptionId]?.let { ", SIM ${it + 1}" }.orEmpty(),
             signature = signature,
             group = group
         )

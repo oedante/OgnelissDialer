@@ -176,7 +176,9 @@ class ScreenGalleryTest {
             contact(5, "Дарья Новикова", "+79001110005"),
             contact(6, "Евгений Фёдоров", "+79001110006"),
             contact(7, "Жанна Морозова", "+79001110007"),
-            contact(8, "Иван Петров", "+79001110008", "Газпромбанк", "менеджер")
+            contact(8, "Иван Петров", "+79001110008", "Газпромбанк", "менеджер"),
+            // 2.12.4: два номера, основного нет
+            contact(9, "Кирилл Орлов", "+79001110009").let { it.copy(numbers = it.numbers + PhoneNumber("+74951234715", "Офис", "+74951234715")) }
         )
     }
 
@@ -526,6 +528,9 @@ class ScreenGalleryTest {
         },
         Shot("card_photo") { vm -> SubscriberScreen(groupKey = "contact:2", vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_plain") { vm -> SubscriberScreen(groupKey = "contact:8", vm = vm, onOpenBlockLists = {}, onBack = {}) },
+        // 2.12.4: два номера — из контактов (номер не выбран) и по номеру (выбран офис)
+        Shot("card_two_numbers") { vm -> SubscriberScreen(groupKey = "contact:9", vm = vm, onOpenBlockLists = {}, onBack = {}) },
+        Shot("card_two_numbers_picked") { vm -> SubscriberScreen(groupKey = "number:+74951234715", vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_unknown") { vm -> SubscriberScreen(groupKey = log[2].key, vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_hidden") { vm -> SubscriberScreen(groupKey = log[0].key, vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("settings_home") { _ -> SettingsHomeScreen(onBack = {}, onOpenCategory = {}, onOpenEntry = {}) },
@@ -609,6 +614,26 @@ class ScreenGalleryTest {
             }
         },
         // 2.9.36: «Меню» SMS — без «Папок»: «Фильтры» у поиска (открыта папка), «Архив» в «Инструментах»
+        // 2.12.4: строка «Встанет на место правила» — само окно правила под Robolectric не снимается
+        Shot("rule_replaced") { _ ->
+            com.ogneliss.dialer.ui.screens.RuleReplaced(
+                com.ogneliss.dialer.data.NumberRule(
+                    "+79001112233", "allow", sim = com.ogneliss.dialer.data.RuleSim.SIM1,
+                    time = com.ogneliss.dialer.data.RuleTime(9 * 60, 18 * 60)
+                )
+            )
+        },
+        // 2.12.4: что добавит файл копии — до записи
+        Shot("import_backup", dialog = true) { _ ->
+            val plan = androidx.compose.runtime.remember {
+                com.ogneliss.dialer.backup.ImportPlan(
+                    com.ogneliss.dialer.backup.BackupFile.parse(
+                        """{"schemaVersion":1,"notes":[{"e164":"+79001112233","note":"Курьер"},{"note":"без номера"}]}"""
+                    )!!, added = 12, replaced = 3
+                )
+            }
+            com.ogneliss.dialer.ui.components.ImportBackupDialog(plan, onImport = {}, onDismiss = {})
+        },
         Shot("menu_sms", dialog = true) { vm ->
             val settings = vm.settingsState.collectAsState().value
             com.ogneliss.dialer.ui.screens.OverflowMenu(
@@ -658,6 +683,7 @@ class ScreenGalleryTest {
         },
         // 2.12.0: сводные пункты настроек — несколько похожих в одной шторке
         Shot("settings_group_vibration", dialog = true) { vm -> GroupSheet("vibration", vm) },
+        Shot("settings_group_control", dialog = true) { vm -> GroupSheet("call_control", vm) },
         Shot("settings_group_redial", dialog = true) { vm -> GroupSheet("redial", vm) },
         Shot("settings_group_live", dialog = true) { vm -> GroupSheet("call_live_background", vm) },
         Shot("settings_group_avatars", dialog = true) { vm -> GroupSheet("avatars", vm) },
@@ -692,11 +718,11 @@ class ScreenGalleryTest {
         },
         Shot("swipe_tuning") { vm -> com.ogneliss.dialer.ui.screens.SwipeTuningScreen(vm = vm, onBack = {}) },
         Shot("sms_folders") { _ -> com.ogneliss.dialer.ui.conversation.SmsFoldersScreen(onBack = {}) },
-        // 2.9.2: конструктор нижней панели (порядок «только звонки», меняли — есть «Как по умолчанию»)
+        // 2.9.2: конструктор нижней панели (порядок «только звонки», 2.12.4: готовые наборы)
         Shot("panel_slots") { _ ->
             com.ogneliss.dialer.ui.settings.PanelSlotsScreen(
                 slots = com.ogneliss.dialer.settings.PanelSlots.defaults(smsDefault = false),
-                customized = true, onPlace = { _, _ -> }, onReset = {}, onBack = {}
+                smsDefault = false, onPlace = { _, _ -> }, onReset = {}, onApply = {}, onBack = {}
             )
         },
         // 2.9.2: журнал при порядке «только звонки»: Журнал · Контакты · [Набор] · Заметки · Меню
@@ -1008,6 +1034,18 @@ class ScreenGalleryTest {
                 it.copy(draft = "Хорошо, жду к четырём", to = "+79001110002", replyTo = it.messages.last { m -> m.address == "+79001110002" })
             }
             settle(400)
+        }) { vm ->
+            com.ogneliss.dialer.ui.conversation.GroupChatScreen(
+                vm = vm, onBack = {}, onOpenConversation = {}, onCall = { _, _ -> }, onEdit = {}
+            )
+        },
+        // 2.12.4: сменили получателя при набранном тексте
+        Shot("group_move", prepare = { grantSmsRole() }, act = { _ ->
+            showGroup()
+            mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) {
+                it.copy(draft = "Хорошо, жду", askMove = com.ogneliss.dialer.ui.conversation.GroupChatViewModel.Move("+79001110001", "+79001110002"))
+            }
+            settle(600)
         }) { vm ->
             com.ogneliss.dialer.ui.conversation.GroupChatScreen(
                 vm = vm, onBack = {}, onOpenConversation = {}, onCall = { _, _ -> }, onEdit = {}

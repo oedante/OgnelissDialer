@@ -130,6 +130,16 @@ object Logger {
             .joinToString(" ") { "${it.first().uppercaseChar()}." }
     }
 
+    /**
+     * Номера в тексте исключений (2.12.4): сообщение об ошибке пишет Android, и в нём бывает адрес
+     * запроса с номером. Строки «at …» не трогаем — в них только место в коде.
+     */
+    internal fun scrub(trace: String): String = trace.lineSequence().joinToString("\n") { line ->
+        if (line.trimStart().startsWith("at ")) line else NUMBER_IN_TEXT.replace(line) { mask(it.value.replace("%2B", "+")) }
+    }
+
+    private val NUMBER_IN_TEXT = Regex("""(?:\+|%2B)\d{5,}|\d{10,}""")
+
     private fun log(level: Level, tag: String, message: String, error: Throwable?) {
         // 1. Всегда в logcat — бесплатно и удобно при отладке через Android Studio
         val fullTag = "Ogneliss/$tag"
@@ -151,7 +161,7 @@ object Logger {
             append(" [").append(tag).append("] ")
             append(message)
             if (error != null) {
-                append('\n').append(Log.getStackTraceString(error))
+                append('\n').append(scrub(Log.getStackTraceString(error)))
             }
         }
         queue.offer(line)

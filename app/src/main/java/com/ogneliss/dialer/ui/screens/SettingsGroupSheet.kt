@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ogneliss.dialer.settings.SettingsCommands
+import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.SettingsState
 import com.ogneliss.dialer.ui.components.ChoiceSheet
@@ -76,6 +77,11 @@ internal fun SettingsGroupSheet(entry: SettingEntry, vm: DialerViewModel, onDism
             }
         }
 
+        // Попробовать, не дожидаясь звонка (2.12.4)
+        if (entry.id == "call_control") com.ogneliss.dialer.call.CallControlPreview(
+            state.answerMode, state[SwitchSetting.SWAP_ANSWER], state[SwitchSetting.SLIDE_TO_HANGUP]
+        )
+
         // Порядок — как в реестре: главный переключатель сверху, дополнительный — под выбором
         val switchesFirst = group.parts.first().kind is SettingKind.Switch
         if (switchesFirst) Switches()
@@ -103,6 +109,6 @@ internal fun SettingsGroupSheet(entry: SettingEntry, vm: DialerViewModel, onDism
         }
         if (!switchesFirst) Switches()
         // Вид экрана вызова — посмотреть, не закрывая шторку (2.9.12)
-        if (entry.category == SettingsCategory.CALL_SCREEN) CallPreviewButton()
+        if (entry.category == SettingsCategory.CALL_SCREEN || entry.id == "call_control") CallPreviewButton()
     }
 }

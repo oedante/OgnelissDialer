@@ -516,4 +516,17 @@ class ContactSearchTest {
         assertTrue(ContactSearch.matchesListQuery(ivan, "ив пе"))
         assertTrue(!ContactSearch.matchesListQuery(ivan, "иван сидоров"))
     }
+
+    /** По anyContact и anyLog решается, догружать ли журнал (2.12.4, ревью 16). */
+    @Test
+    fun `проверка перед догрузкой отвечает то же, что поиск`() {
+        val contacts = listOf(contact(1, "Андрей Клинов"), contact(2, "Вера"))
+        val log = listOf(group("+79005550101"), group("+79005550202", "Сантехник"))
+        val notes = mapOf("+79005550101" to NumberNote(e164 = "+79005550101", note = "доставка", tags = emptyList()))
+        for (q in listOf("5546", "клин", "доставка", "34275", "0202", "сантех", "ёж", "99999")) {
+            val found = ContactSearch.search(contacts, log, q, SortOrder.RELEVANCE, notes, now)
+            assertEquals(q, found.contacts.isNotEmpty(), ContactSearch.anyContact(contacts, q, notes))
+            assertEquals(q, found.callLog.isNotEmpty(), ContactSearch.anyLog(log, q, notes))
+        }
+    }
 }

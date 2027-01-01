@@ -65,11 +65,23 @@ object EmergencyNumbers {
     }
 
     /**
+     * Звоним на экстренный: запомнить время — и больше ничего (2.12.4). Было: окно для обратного
+     * звонка службы держалось на системном журнале — без доступа к нему или записи в нём не работало.
+     */
+    fun noteCall(context: Context, now: Long = System.currentTimeMillis()) =
+        store(context).edit().putLong(KEY_LAST, now).apply()
+
+    private fun store(context: Context) = context.getSharedPreferences("emergency", Context.MODE_PRIVATE)
+    private const val KEY_LAST = "last_call"
+
+    /**
      * Был ли исходящий на экстренный номер за последние два часа.
      * Читает только исходящие за это время — запрос короткий.
-     * Нет доступа к журналу — false: решать будет обычный фильтр.
+     * Свою отметку ([noteCall]) — сначала: журнал нужен звонкам, начатым до неё или не нами.
      */
     fun recentlyCalled(context: Context, now: Long = System.currentTimeMillis()): Boolean {
+        val noted = now - store(context).getLong(KEY_LAST, 0L)
+        if (noted in 0..CALLBACK_WINDOW_MS) return true
         if (!PermissionGuard.canReadCallLog(context)) return false
         return runCatching {
             context.contentResolver.query(

@@ -73,30 +73,7 @@ object ContactSearch {
         // то есть поиск не сэкономил ни одного нажатия
         val ranked = rank(matchedContacts, callLog, digits, order, nowMillis)
 
-        val matchedLog = callLog.filter { group ->
-            val nameMatches = nameMatchesT9(group.displayName, digits)
-
-            /*
-             * ПОИСК ПО ЗАМЕТКАМ.
-             *
-             * Тот же T9-механизм, что для имён: заметка — обычный текст,
-             * и набор «34275» находит «доставка» так же, как нашёл бы
-             * фамилию.
-             *
-             * Это делает заметки полноценной заменой контактам: человек
-             * помнит «я записывал что-то про доставку», набирает несколько
-             * цифр и находит номер, не заводя контакт в книге.
-             */
-            val noteMatches = notes[group.e164]?.note
-                ?.let { T9Engine.matchIndex(digits, it) >= 0 } ?: false
-
-            /*
-             * Сравнение через DialDigits: «8961…» и «+7961…» — один
-             * и тот же номер, и поиск обязан так считать. Разбор —
-             * в самом DialDigits.
-             */
-            nameMatches || noteMatches || DialDigits.matches(group.number, digits)
-        }
+        val matchedLog = callLog.filter { logMatchesT9(it, digits, notes) }
 
         // 2.8.5: записи журнала — по качеству совпадения и выбранному порядку (rankLog)
         return Result(ranked, rankLog(matchedLog, order) { group -> t9Tier(group, digits, notes) })
@@ -328,15 +305,8 @@ object ContactSearch {
     ): Result {
         if (query.isEmpty()) return Result.EMPTY
 
-        val matched = contacts.filter { contact ->
-            nameMatchesText(contact.displayName, query) ||
-                contact.numbers.any { TextFold.contains(notes[it.e164]?.note, query) } ||
-                orgMatchesText(contact, query)
-        }
-        val matchedLog = callLog.filter { group ->
-            nameMatchesText(group.displayName, query) ||
-                TextFold.contains(notes[group.e164]?.note, query)
-        }
+        val matched = contacts.filter { contactMatchesText(it, query, notes) }
+        val matchedLog = callLog.filter { logMatchesText(it, query, notes) }
         return Result(
             rankText(matched, callLog, query, order, nowMillis),
             rankLog(matchedLog, order) { group -> textTier(group, query) }
@@ -423,5 +393,56 @@ object ContactSearch {
         if (TextFold.isTextQuery(q)) return false
         val digits = q.filter { it.isDigit() }
         return digits.isNotEmpty() && contact.numbers.any { DialDigits.matches(it.value, digits) }
+    }
+
+    /*
+     * НАШЛОСЬ ЛИ ЧТО-НИБУДЬ — до ранжирования (2.12.4, ревью 16): по ответу решается, догружать
+     * ли журнал. Условия — те же, что у самого поиска. Было: своя копия условий, без заметок:
+     * найденное по заметке журнал всё равно догружало до конца.
+     */
+    fun anyContact(contacts: List<Contact>, query: String, notes: Map<String, NumberNote>): Boolean {
+        if (TextFold.isTextQuery(query)) return query.trim().let { q -> contacts.any { contactMatchesText(it, q, notes) } }
+        val digits = query.filter { it.isDigit() }
+        // Без цифр искать нечего — и догружать тоже
+        return digits.isEmpty() || contacts.any { matches(it, digits, notes) }
+    }
+
+    fun anyLog(callLog: List<CallLogGroup>, query: String, notes: Map<String, NumberNote>): Boolean {
+        if (TextFold.isTextQuery(query)) return query.trim().let { q -> callLog.any { logMatchesText(it, q, notes) } }
+        val digits = query.filter { it.isDigit() }
+        return digits.isEmpty() || callLog.any { logMatchesT9(it, digits, notes) }
+    }
+
+    private fun contactMatchesText(contact: Contact, query: String, notes: Map<String, NumberNote>): Boolean =
+        nameMatchesText(contact.displayName, query) ||
+            contact.numbers.any { TextFold.contains(notes[it.e164]?.note, query) } ||
+            orgMatchesText(contact, query)
+
+    private fun logMatchesText(group: CallLogGroup, query: String, notes: Map<String, NumberNote>): Boolean =
+        nameMatchesText(group.displayName, query) || TextFold.contains(notes[group.e164]?.note, query)
+
+    private fun logMatchesT9(group: CallLogGroup, digits: String, notes: Map<String, NumberNote>): Boolean {
+        val nameMatches = nameMatchesT9(group.displayName, digits)
+
+        /*
+         * ПОИСК ПО ЗАМЕТКАМ.
+         *
+         * Тот же T9-механизм, что для имён: заметка — обычный текст,
+         * и набор «34275» находит «доставка» так же, как нашёл бы
+         * фамилию.
+         *
+         * Это делает заметки полноценной заменой контактам: человек
+         * помнит «я записывал что-то про доставку», набирает несколько
+         * цифр и находит номер, не заводя контакт в книге.
+         */
+        val noteMatches = notes[group.e164]?.note
+            ?.let { T9Engine.matchIndex(digits, it) >= 0 } ?: false
+
+        /*
+         * Сравнение через DialDigits: «8961…» и «+7961…» — один
+         * и тот же номер, и поиск обязан так считать. Разбор —
+         * в самом DialDigits.
+         */
+        return nameMatches || noteMatches || DialDigits.matches(group.number, digits)
     }
 }

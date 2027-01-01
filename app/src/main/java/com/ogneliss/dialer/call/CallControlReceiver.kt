@@ -20,32 +20,32 @@ class CallControlReceiver : BroadcastReceiver() {
         /** Уведомление о пропущенных смахнули (2.1.0): сбросить счётчик на значке. */
         const val ACTION_CLEAR_MISSED = "com.ogneliss.dialer.CLEAR_MISSED"
 
+        /** Вызов, о котором уведомление (2.12.4): CallManager.idOf. */
+        const val EXTRA_CALL = "call"
+
         // Для журнала
         private const val MISSED_TAG = "Missed"
         private const val CLEAR_MISSED_WHAT = "Сброс смахнутых пропущенных"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        val call = intent.getLongExtra(EXTRA_CALL, CallManager.NO_CALL)
         when (intent.action) {
             /*
-             * Ответ и отклонение из уведомления — сначала второй входящий.
+             * Ответ, отклонение и отбой — ровно для вызова из уведомления (2.12.4, ревью 06).
              *
-             * Уведомление о входящем показывается и тогда, когда разговор
-             * уже идёт, а человек вышел из экрана вызова. «Ответить» при
-             * этом должно отвечать на ЗВОНЯЩИЙ вызов. Раньше оно отвечало
-             * на текущий, то есть на уже идущий разговор, — и ничего
-             * не происходило, а второй звонок продолжал звонить.
+             * Было: вызов выбирался заново при нажатии — второй входящий, а нет его, текущий.
+             * Борис сбросил, позвонила Анна, а в шторке ещё его уведомление — «Отклонить»
+             * доставалось ей.
              */
             // 2.12.4: ответ оборвал бы разговор — выбор на экране вызова (CallLines.noticeAnswer).
             // Обычно туда ведёт уже сама кнопка; сюда — если возможности линии сменились только что
-            ACTION_ANSWER -> if (!CallManager.answerFromNotice()) {
+            ACTION_ANSWER -> if (!CallManager.answerFromNotice(call)) {
                 IncomingScreen.followAnswer(context)
                 IncomingScreen.openChoice(context)
             }
-            ACTION_REJECT ->
-                if (CallManager.waiting != null) CallManager.rejectWaiting()
-                else CallManager.reject()
-            ACTION_HANGUP -> CallManager.hangup()
+            ACTION_REJECT -> CallManager.reject(call)
+            ACTION_HANGUP -> CallManager.hangup(call)
             // «Выключить динамик» — гарнитура, если вставлена, иначе трубка (2.1.0)
             ACTION_SPEAKER -> CallManager.setAudioRoute(
                 if (CallManager.isSpeakerOn) android.telecom.CallAudioState.ROUTE_WIRED_OR_EARPIECE

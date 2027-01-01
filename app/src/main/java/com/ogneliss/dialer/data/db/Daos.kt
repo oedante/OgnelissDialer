@@ -65,6 +65,13 @@ interface NumberRuleDao {
 
     @Query("DELETE FROM number_rules WHERE pattern = :pattern")
     suspend fun delete(pattern: String)
+
+    /** Правка правила со сменой шаблона — разом: оборвись она на полпути, не осталось бы ни одного (2.12.4). */
+    @Transaction
+    suspend fun replace(oldPattern: String, entity: NumberRuleEntity) {
+        if (oldPattern != entity.pattern) delete(oldPattern)
+        upsert(entity)
+    }
 }
 
 /** Запомненный выбор SIM для конкретных номеров. */
@@ -81,37 +88,6 @@ interface SimPreferenceDao {
 
     @Query("DELETE FROM sim_preferences WHERE e164 = :e164")
     suspend fun delete(e164: String)
-}
-
-/**
- * Индекс T9-поиска.
- *
- * Это КЭШ, а не источник правды: пересобирается из контактов фоновой
- * задачей. Поэтому здесь есть clear() — при пересборке индекс
- * очищается целиком, а не обновляется по записям.
- *
- * Сортировка в запросе выводит наверх совпадения с начала строки:
- * набирая «526», человек имеет в виду «Клинов», а не «Александр Клин».
- */
-@Dao
-interface T9IndexDao {
-    @Query("""
-        SELECT * FROM t9_index
-        WHERE digits LIKE :q || '%' OR digits LIKE '%' || :q || '%'
-           OR numberDigits LIKE '%' || :q || '%'
-        ORDER BY CASE WHEN digits LIKE :q || '%' THEN 0 ELSE 1 END
-        LIMIT :limit
-    """)
-    suspend fun search(q: String, limit: Int = 50): List<T9IndexEntity>
-
-    @Query("DELETE FROM t9_index")
-    suspend fun clear()
-
-    @Insert
-    suspend fun insertAll(items: List<T9IndexEntity>)
-
-    @Query("SELECT COUNT(*) FROM t9_index")
-    suspend fun count(): Int
 }
 
 @Dao
@@ -152,7 +128,7 @@ interface BlockedCallDao {
 @Dao
 interface ContactCacheDao {
 
-    @Query("SELECT * FROM contact_cache ORDER BY displayName COLLATE NOCASE")
+    @Query("SELECT * FROM contact_cache ORDER BY position, displayName COLLATE NOCASE")
     suspend fun all(): List<ContactCacheEntity>
 
     /**

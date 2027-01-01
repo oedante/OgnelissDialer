@@ -247,6 +247,14 @@ enum class SwitchSetting(
         mirror = { c, v -> SmsSettings.put(c, SmsSettings.KEY_NOTIFICATIONS_OFF, v) }
     ),
     /**
+     * «Ответить» и «Удалить» в уведомлении SMS — и на заблокированном телефоне (2.12.4, ревью 11).
+     * Включено: так решено в 2.10.9. Выключить — кнопки попросят разблокировку.
+     */
+    SMS_LOCKED_ACTIONS(
+        "sms_locked_actions", { true },
+        mirror = { c, v -> SmsSettings.put(c, SmsSettings.KEY_LOCKED_ACTIONS, v) }
+    ),
+    /**
      * Звонки в ленте переписки (2.2.0). 2.11.0 убрал (в беседе звонки — всегда), 2.11.2
      * вернул для классической переписки: беседа стала настройкой (CONVERSATION_JOURNAL).
      */

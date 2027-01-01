@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.settings
 
+import com.ogneliss.dialer.settings.PanelSlots
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,8 +61,8 @@ import com.ogneliss.dialer.ui.theme.Space
  * (её не выбирают: она всегда посередине — клавиатура, «Написать», «Создать»).
  * Касание места — шторка «Раздел на этом месте»: раздел, который уже на панели,
  * меняется местами («Поменяются местами»); «Журнал» с панели не убрать — его
- * место можно только отдать другому разделу панели. Под макетом — «Как по
- * умолчанию», если порядок меняли, «Инструменты меню» (2.9.3: что показывать
+ * место можно только отдать другому разделу панели. Под макетом — готовые
+ * наборы (2.12.4), «Инструменты меню» (2.9.3: что показывать
  * в «Меню», MenuTool) и «Колонка справа» (порядок разделов колонки лёжа и на
  * планшете). Выбора «Разделы справа» для телефона стоя больше нет (2.11.0, автор:
  * «уберём вариант оформления с боковым расположением панели»): стоя — всегда
@@ -73,10 +74,12 @@ import com.ogneliss.dialer.ui.theme.Space
 @Composable
 internal fun PanelSlotsScreen(
     slots: List<PanelSlot>,
-    /** Порядок меняли (есть сохранённый) — показать «Как по умолчанию». */
-    customized: Boolean,
+    /** Наше ли приложение SMS: от этого зависят готовые наборы (PanelSlots.defaults, extended). */
+    smsDefault: Boolean,
     onPlace: (index: Int, item: PanelSlot) -> Unit,
     onReset: () -> Unit,
+    /** Готовый набор или своя раскладка целиком (2.12.4). */
+    onApply: (List<PanelSlot>) -> Unit,
     onBack: () -> Unit,
     /** «Инструменты меню» (2.9.3) — порядок и показ строк «Меню»; null — пункта нет. */
     onOpenMenuTools: (() -> Unit)? = null,
@@ -130,6 +133,30 @@ internal fun PanelSlotsScreen(
                     modifier = Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, bottom = Space.m)
                 )
             }
+            /*
+             * ГОТОВЫЕ НАБОРЫ (2.12.4, ревью 18): «Основной» — порядок по умолчанию (и дальше следует за
+             * ролью SMS), «Расширенный» — с напоминаниями. Касание сразу меняет макет сверху. Своя
+             * раскладка не пропадает: пока экран открыт, к ней можно вернуться. Было: «Как по умолчанию».
+             */
+            val main = PanelSlots.defaults(smsDefault)
+            val extended = PanelSlots.extended(smsDefault)
+            var own by remember { mutableStateOf<String?>(null) }
+            if (slots != main && slots != extended) own = PanelSlots.encode(slots)
+            Spacer(Modifier.height(Space.m))
+            OgnelissCard {
+                listOfNotNull(
+                    R.string.panel_set_main to main,
+                    R.string.panel_set_extended to extended,
+                    PanelSlots.parse(own)?.let { R.string.panel_set_own to it }
+                ).forEach { (title, set) ->
+                    SheetChoiceRow(
+                        selected = slots == set,
+                        label = stringResource(title),
+                        supporting = setSummary(PanelSlots.encode(set)),
+                        onClick = { if (set == main) onReset() else onApply(set) }
+                    )
+                }
+            }
             if (!wide) RailItemsRow(onOpenRailItems)
             // Что показывать в «Меню» — тот же экран, что у значка «настроить» в самом меню
             if (onOpenMenuTools != null) {
@@ -141,18 +168,6 @@ internal fun PanelSlotsScreen(
                         icon = OgnelissIcons.Tune,
                         opensScreen = true,
                         onClick = onOpenMenuTools
-                    )
-                }
-            }
-            // «Как по умолчанию» — только когда есть что возвращать (как «barReset» почты)
-            if (customized) {
-                Spacer(Modifier.height(Space.m))
-                OgnelissCard {
-                    SettingsActionRow(
-                        title = stringResource(R.string.panel_slots_reset),
-                        summary = null,
-                        icon = OgnelissIcons.RestartAlt,
-                        onClick = onReset
                     )
                 }
             }
@@ -218,6 +233,13 @@ private fun RailItemsRow(onOpen: (() -> Unit)?) {
         )
     }
     Spacer(Modifier.height(Space.m))
+}
+
+/** «Журнал · Контакты · Набор · Заметки · Меню» — что будет на панели. */
+@Composable
+private fun setSummary(set: String): String {
+    val names = PanelSlots.parse(set).orEmpty().map { stringResource(it.slotLabelRes()) }
+    return (names.take(2) + stringResource(R.string.bar_center_dial) + names.drop(2)).joinToString(" · ")
 }
 
 /** Место макета: значок на подложке и подпись, как кнопка панели. */

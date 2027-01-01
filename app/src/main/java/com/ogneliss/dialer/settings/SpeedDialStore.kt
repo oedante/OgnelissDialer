@@ -32,6 +32,12 @@ class SpeedDialStore @Inject constructor(@ApplicationContext private val context
         context.speedDialStore.edit { it[key(digit)] = "$number|${name.orEmpty()}" }
     }
 
+    /** Несколько цифр одной записью — из копии (2.12.4). */
+    suspend fun assignAll(items: List<SpeedDialEntry>) {
+        if (items.isEmpty()) return
+        context.speedDialStore.edit { p -> items.forEach { p[key(it.digit)] = "${it.number}|${it.name.orEmpty()}" } }
+    }
+
     suspend fun clear(digit: Int) {
         context.speedDialStore.edit { it.remove(key(digit)) }
     }

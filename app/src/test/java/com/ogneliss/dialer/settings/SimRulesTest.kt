@@ -1,6 +1,5 @@
 package com.ogneliss.dialer.settings
 
-import com.ogneliss.dialer.call.SimRouter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -166,11 +165,5 @@ class SimRulesTest {
     }
 
     @Test
-    fun `карта для звонков и SMS главнее правил`() {
-        val rules = listOf(SimRule("+7 495", 1))
-        assertEquals(0, SimRouter.decide("+7 495 123-45-67", outgoingSlot = 0, rules = rules))
-        assertEquals(1, SimRouter.decide("+7 495 123-45-67", outgoingSlot = -1, rules = rules))
-        assertNull(SimRouter.decide("+7 918 123-45-67", outgoingSlot = -1, rules = rules))
-        assertTrue(SimRules.match("", rules) == null)
-    }
+    fun `пустому номеру правило не подходит`() = assertNull(SimRules.match("", listOf(SimRule("+7 495", 1))))
 }

@@ -180,6 +180,12 @@ class InCallActivity : ComponentActivity() {
             incoming = CallManager.primary?.let { CallManager.isIncomingCall(it) }
         )
 
+        val lineSim: suspend (Long) -> String? = { id ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { simRepo.slotForAccountId(CallManager.byId(id)?.details?.accountHandle?.id)?.let { simRepo.labelForSlot(it) } }.getOrNull()
+            }
+        }
+
         setContent {
             /*
              * Тема читается из настроек, как и на остальных экранах.
@@ -232,8 +238,8 @@ class InCallActivity : ComponentActivity() {
                 .collectAsStateWithLifecycle(initialValue = start.answerMode)
             // «Ответить» слева (2.1.1): разбор в Prefs.swapAnswer
             val swapAnswer by prefs.flow(SwitchSetting.SWAP_ANSWER).collectAsStateWithLifecycle(initialValue = start.swapAnswer)
-            // Отбой сдвигом (2.11.13, SlideToHangup): первый кадр — кнопка, флаг приходит сразу следом
-            val slideToHangup by prefs.flow(SwitchSetting.SLIDE_TO_HANGUP).collectAsStateWithLifecycle(initialValue = false)
+            // Отбой сдвигом (2.11.13, SlideToHangup)
+            val slideToHangup by prefs.flow(SwitchSetting.SLIDE_TO_HANGUP).collectAsStateWithLifecycle(initialValue = start.slideToHangup)
             // Имя «Фамилия Имя» (1.6.2): разбор в data/ContactNames.kt
             val nameFormat by prefs.contactNameFormat
                 .collectAsStateWithLifecycle(initialValue = start.nameFormat)
@@ -258,7 +264,8 @@ class InCallActivity : ComponentActivity() {
                     LocalAmbientStyle provides ambientStyle,
                     // 2.9.7: подписи состояния по настройке и свой фон, готовый к первому кадру
                     LocalCallStatusLabels provides statusLabels,
-                    LocalStartBackground provides start.background
+                    LocalStartBackground provides start.background,
+                    LocalLineSim provides lineSim
                 ) {
                 val calls by CallManager.calls.collectAsStateWithLifecycle()
                 val revision by CallManager.revision.collectAsStateWithLifecycle()
@@ -342,7 +349,7 @@ class InCallActivity : ComponentActivity() {
                  * подписи нет (slotForAccountId вернёт null). Читается вне
                  * главного потока: список карт — запрос к системе.
                  */
-                val primaryCall = CallManager.primary
+                val primaryCall = CallManager.onScreen
                 val callSim by androidx.compose.runtime.produceState<Pair<Int, String>?>(null, primaryCall, revision) {
                     value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching {
@@ -357,7 +364,7 @@ class InCallActivity : ComponentActivity() {
                     carrierInfo = carrierInfo,
                     simSlot = callSim?.first,
                     simName = callSim?.second,
-                    call = CallManager.primary,
+                    call = CallManager.onScreen,
                     secondary = CallManager.secondary,
                     revision = revision,
                     audioState = audio,
@@ -392,7 +399,8 @@ class InCallActivity : ComponentActivity() {
                 val awaitingAccount = remember(revision, calls) { CallManager.awaitingAccount }
                 awaitingAccount?.let { SimSelectDialog(it, simRepo) }
                 val postDial by CallManager.postDialWait.collectAsStateWithLifecycle()
-                postDial?.let { PostDialDialog(it) }
+                // Вопрос — только о линии на экране (2.12.4, T33): переключились — он подождёт её возврата
+                postDial?.takeIf { it.call == primaryCall }?.let { PostDialDialog(it) }
             }
             }
                 }

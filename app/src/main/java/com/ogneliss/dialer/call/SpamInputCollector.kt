@@ -1,16 +1,17 @@
 package com.ogneliss.dialer.call
 
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
+import com.ogneliss.dialer.concurrency.Deadline
 import com.ogneliss.dialer.settings.SwitchSetting
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.di.IoDispatcher
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.settings.Prefs
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -61,20 +62,6 @@ class SpamInputCollector @Inject constructor(
     @IoDispatcher private val io: CoroutineDispatcher
 ) {
 
-    /**
-     * Метки источников данных для сообщений в логе.
-     * Не интерфейсные строки: попадают только в файл журнала,
-     * который читает разработчик при разборе проблемы.
-     */
-    private object Source {
-        const val CONTACT = "контакт"
-        const val RULES = "правила"
-        const val SYSTEM_BLOCK = "системный блок-лист"
-        const val TAGS = "метки"
-        const val NUMBER_INFO = "определитель"
-        const val QUIET_REPEAT_INFO = "повторный звонок"
-    }
-
     private companion object {
         const val TAG = "SpamInput"
 
@@ -90,105 +77,64 @@ class SpamInputCollector @Inject constructor(
         e164: String,
         /** Слот SIM вызова (2.9.8, SpamSimScope); null — неизвестно. */
         simSlot: Int? = null
-    ): SpamPolicy.SpamInput =
-        withContext(io) {
-            val started = System.currentTimeMillis()
-            val input = try {
-                withTimeout(BUDGET_MS) { collectParallel(number, e164, simSlot).copy(simSlot = simSlot) }
-            } catch (t: TimeoutCancellationException) {
-                // Не уложились — решаем по минимуму. Практически это означает
-                // «пропустить», если номер не в явных списках
-                Logger.w(TAG, "Сбор данных не уложился в $BUDGET_MS мс, решаю по минимуму")
-                SpamPolicy.SpamInput(number = number, e164 = e164, isInContacts = false, simSlot = simSlot)
-            }
-            Logger.d(TAG, "Данные собраны за ${System.currentTimeMillis() - started} мс")
-            input
-        }
-
-    /**
-     * Все независимые проверки запускаются одновременно.
-     * Время сбора равно самой медленной из них, а не их сумме.
-     */
-    private suspend fun collectParallel(
-        number: String?,
-        e164: String,
-        /** Слот карты вызова — правилам списков (2.9.22, RuleSim); null — неизвестен. */
-        simSlot: Int?
-    ): SpamPolicy.SpamInput = coroutineScope {
-
-        val settingsDeferred = async { collectSettings() }
-        val contactDeferred = async {
-            safe(Source.CONTACT, false) { number != null && contacts.isKnownNumber(number) }
-        }
+    ): SpamPolicy.SpamInput {
+        val started = System.currentTimeMillis()
+        // Все чтения сразу: время сбора — самое медленное из них, а не сумма. Не успело одно —
+        // остальные в деле (2.12.4): было — решали совсем без списков
+        val reads = Deadline(scope, BUDGET_MS)
         // 2.9.22: правило списка — только своей карты (RuleSim) и своего времени (RuleTime).
         // Минута одна на весь сбор: правилам и тихим часам — одно и то же «сейчас»
         val minuteOfDay = minuteOfDayNow()
-        val ruleDeferred = async {
-            safe<RuleKind?>(Source.RULES, null) { rules.decide(e164, simSlot, minuteOfDay) }
-        }
-        val systemBlockDeferred = async {
-            safe(Source.SYSTEM_BLOCK, false) {
-                number != null && systemBlock.isBlocked(number)
-            }
-        }
+
+        val settings = reads.ask("settings", SpamPolicy.Settings()) { collectSettings() }
+        // null — не узнать: «не в книге» и «книга не ответила» — разное
+        val known = reads.ask<Boolean?>("contact", null) { if (number == null) false else contacts.isKnownNumber(number) }
+        val rule = reads.ask<RuleAnswer?>("rules", null) { RuleAnswer(rules.decide(e164, simSlot, minuteOfDay)) }
+        val system = reads.ask("system block", false) { number != null && systemBlock.isBlocked(number) }
         // Повтор нужен только тихим часам; запрос по ключу — дешёвый
-        val repeatDeferred = async {
-            safe(Source.QUIET_REPEAT_INFO, false) {
-                e164.isNotBlank() && blockedCalls.silencedQuietlySince(
-                    e164, System.currentTimeMillis() - QuietHours.REPEAT_WINDOW_MS
-                )
-            }
+        val repeat = reads.ask("repeat", false) {
+            e164.isNotBlank() && blockedCalls.silencedQuietlySince(e164, started - QuietHours.REPEAT_WINDOW_MS)
         }
-        val tagsDeferred = async {
-            // Отметка переводится в прежний вид — список ключей: SpamPolicy
-            // проверяет «tags содержит spam или fraud», и менять правило
-            // решения ради смены хранилища незачем
-            safe(Source.TAGS, emptyList<String>()) {
-                listOfNotNull(marks.get(e164)?.type?.key)
-            }
-        }
-
+        // Отметка переводится в прежний вид — список ключей: SpamPolicy
+        // проверяет «tags содержит spam или fraud», и менять правило
+        // решения ради смены хранилища незачем
+        val tags = reads.ask("marks", emptyList<String>()) { listOfNotNull(marks.get(e164)?.type?.key) }
         // Свой регион (2.11.13): реестр в памяти — поиск быстрый; своего номера нет — null
-        val regionDeferred = async {
-            safe<Boolean?>("sameRegion", null) {
-                val own = prefs.ownNumber.first()
-                if (own.isBlank()) null
-                else numberInfo.sameRegion(e164, com.ogneliss.dialer.util.PhoneFormatter.toE164(own))
-            }
+        val region = reads.ask<Boolean?>("region", null) {
+            val own = prefs.ownNumber.first()
+            if (own.isBlank()) null
+            else numberInfo.sameRegion(e164, com.ogneliss.dialer.util.PhoneFormatter.toE164(own))
         }
 
-        val settings = settingsDeferred.await()
-        val isInContacts = contactDeferred.await()
-
-        // Оценку риска считаем ТОЛЬКО если автоблокировка включена.
-        // Разбор номера через libphonenumber — заметная вычислительная
-        // работа, и делать её впустую на каждом звонке незачем.
-        /*
-         * Определитель больше не запрашивается.
-         *
-         * Он был нужен только ради оценки риска — она убрана. Категория
-         * номера (платный, короткий, международный) в решении о блокировке
-         * тоже больше не участвует: платные номера опасны при ИСХОДЯЩЕМ
-         * звонке, и предупреждение перед набором осталось на месте.
-         */
-
-        val ruleDecision = ruleDeferred.await()
-
-        SpamPolicy.SpamInput(
+        val inBook = known.answer()
+        val decided = rule.answer()
+        val input = SpamPolicy.SpamInput(
             number = number,
             e164 = e164,
-            isInContacts = isInContacts,
-            inAllowList = ruleDecision == RuleKind.ALLOW,
-            inBlockList = ruleDecision == RuleKind.BLOCK,
-            inSystemBlockList = systemBlockDeferred.await(),
-            tags = tagsDeferred.await(),
+            isInContacts = inBook == true,
+            inAllowList = decided?.kind == RuleKind.ALLOW,
+            inBlockList = decided?.kind == RuleKind.BLOCK,
+            inSystemBlockList = system.answer(),
+            tags = tags.answer(),
+            // Категория номера в решении не участвует: платные опасны при исходящем,
+            // и предупреждение перед набором — там
             category = NumberCategory.UNKNOWN,
-            settings = settings,
+            settings = settings.answer(),
             minuteOfDay = minuteOfDay,
-            repeatCall = repeatDeferred.await(),
-            sameRegion = regionDeferred.await()
+            repeatCall = repeat.answer(),
+            simSlot = simSlot,
+            sameRegion = region.answer(),
+            unsure = inBook == null || decided == null
         )
+        Logger.d(TAG, "Данные собраны за ${System.currentTimeMillis() - started} мс")
+        return input
     }
+
+    /** Ответ списков: [kind] null — правила нет; сам ответ null — списки не прочитались. */
+    private class RuleAnswer(val kind: RuleKind?)
+
+    /** Чтения живут здесь, а не в ждущей их корутине, — разбор у [Deadline]. */
+    private val scope = CoroutineScope(SupervisorJob() + io)
 
     /** Минута суток по часам телефона — в его часовом поясе (2.9.22: общий расчёт в RuleTime). */
     private fun minuteOfDayNow(): Int = com.ogneliss.dialer.data.RuleTime.minuteOf(System.currentTimeMillis())

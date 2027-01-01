@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.gallery
 
+import androidx.compose.ui.test.onNodeWithText
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -255,7 +256,31 @@ class SubscriberScreenGalleryTest {
     @Test fun `контакт с фото — Ещё`() = one("photo_more", { withPhoto }) { click(str(R.string.action_more)) }
     @Test fun `контакт с фото — сводка`() = one("photo_stats", { withPhoto }) { click(str(R.string.action_more)); click(str(R.string.subscriber_summary)) }
     @Test fun `контакт с фото — QR`() = one("photo_qr", { withPhoto }) { click(str(R.string.action_more)); click(str(R.string.subscriber_qr)) }
-    @Test fun `контакт с фото — выбор номера`() = one("photo_call_picker", { withPhoto }) { click(str(R.string.action_call)) }
+    @Test fun `контакт с фото — выбор номера`() = one("photo_call_picker", { withPhoto }) { click("Мобильный · +7", substring = true) }
+    /*
+     * 2.12.4 (ревью, «Карточка абонента»): номеров два — касание строки только выбирает, «Позвонить»
+     * звонит на выбранный, трубка строки — на номер строки. И всё это без вопросов.
+     */
+    @Test fun `контакт с двумя номерами — выбор строкой и звонок на выбранный`() {
+        val app = org.robolectric.Shadows.shadowOf(rule.activity.application)
+        app.grantPermissions(android.Manifest.permission.CALL_PHONE, android.Manifest.permission.READ_PHONE_STATE)
+        val telecom = org.robolectric.Shadows.shadowOf(rule.activity.getSystemService(android.telecom.TelecomManager::class.java))
+        fun called(): List<String> {
+            settle(400)
+            val started = generateSequence { app.nextStartedActivity }.mapNotNull { it.data?.schemeSpecificPart }.toList()
+            return telecom.allOutgoingCalls.map { it.address.schemeSpecificPart } + started
+        }
+        one("photo_office_picked", { withPhoto }) {
+            assertTrue("до выбора: ${called()}", called().isEmpty())
+            click("+7 495 123-45-67")
+            assertTrue("касание строки позвонило: ${called()}", called().isEmpty())
+            rule.onNodeWithText("Рабочий · +7 495 123-45-67", substring = true, useUnmergedTree = true).assertExists()
+            click(str(R.string.action_call))
+            val calls = called()
+            assertTrue("позвонили не туда: $calls", calls.isNotEmpty() && calls.all { it.contains("4951234567") })
+        }
+    }
+
     @Test fun `контакт с фото — Написать`() = one("photo_write", { withPhoto }) { click(str(R.string.action_write)) }
     @Test fun `контакт с фото — удаление`() = one("photo_delete", { withPhoto }) { click(str(R.string.action_more)); click(str(R.string.action_delete_contact)) }
     @Test fun `контакт с фото — тёмная тема`() = one("photo_dark", { withPhoto }, ThemeMode.DARK)

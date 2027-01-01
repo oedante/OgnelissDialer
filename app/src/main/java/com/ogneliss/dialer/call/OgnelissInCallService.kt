@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import com.ogneliss.dialer.util.EmergencyNumbers
 import com.ogneliss.dialer.util.PhoneFormatter
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -204,14 +205,16 @@ class OgnelissInCallService : InCallService() {
     private fun postOngoing(call: Call) {
         val label = ongoingLabel(call)
         val connectedAt = call.details?.connectTimeMillis ?: 0L
-        val signature = "$label|$connectedAt"
+        // И сам вызов (2.12.4): «Завершить» в уведомлении — для него, а не для похожего
+        val signature = "$label|$connectedAt|${CallManager.idOf(call)}"
         if (signature == shownOngoing) return
         shownOngoing = signature
         CallForegroundService.start(
             this, label,
             if (CallManager.isConference(call)) null else CallDetailsCompat.number(call.details),
             incoming = false,
-            connectedAt = connectedAt
+            connectedAt = connectedAt,
+            callId = CallManager.idOf(call)
         )
     }
 
@@ -268,11 +271,13 @@ class OgnelissInCallService : InCallService() {
         val number = CallDetailsCompat.number(call.details)
         if (number.isNullOrBlank()) return
         // Экстренному карту выбирает система (2.12.4), как и в CallActions.placeCall
-        if (com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(this, number)) return
+        if (EmergencyNumbers.isEmergency(this, number)) return
         CallManager.holdAccountChoice(call)
         serviceScope.launch {
             try {
-                val slot = runCatching { simRouter.slotFor(number) }.getOrNull() ?: return@launch
+                // Выбранной карты нет (Route.Ask) — вопрос остаётся человеку
+                val slot = (runCatching { simRouter.route(number) }.getOrNull() as? SimRouter.Route.Card)?.slot
+                    ?: return@launch
                 val handle = simRepository.accountForSlot(slot) ?: return@launch
                 val offered = CallManager.suggestedAccounts(call)
                 if (offered.isNotEmpty() && handle !in offered) return@launch
@@ -315,9 +320,12 @@ class OgnelissInCallService : InCallService() {
             CallScreenRules.outgoingOnAdd(CallDetailsCompat.state(call))
         }
         if (outgoing) {
+            if (EmergencyNumbers.isEmergency(this, CallDetailsCompat.number(call.details))) EmergencyNumbers.noteCall(this)
             MissedCallsNotifier.clear(this)
             outgoingCalls += call
         }
+        // Вид экрана и свой фон читаем, пока система открывает экран: он подождёт только остаток
+        if (!IncomingScreen.visible) CallScreenStart.prepare(applicationContext, prefs, incoming = !outgoing, appScope)
         if (CallDetailsCompat.state(call) == Call.STATE_SELECT_PHONE_ACCOUNT) pickAccountByRule(call)
         // Автодозвон: своя попытка идёт, чужой вызов — сеанс окончен
         AutoRedial.onCallAdded(CallDetailsCompat.number(call.details), outgoing)
@@ -427,7 +435,7 @@ class OgnelissInCallService : InCallService() {
         if (quiet) {
             Logger.i(TAG, "Тихий входящий: экран не открываем, звонок глушим")
             IncomingScreen.markQuiet(call)
-            CallForegroundService.start(this, name, number, incoming = true, quiet = true)
+            CallForegroundService.start(this, name, number, incoming = true, quiet = true, callId = CallManager.idOf(call))
             silenceRinger()
             return
         }
@@ -467,7 +475,7 @@ class OgnelissInCallService : InCallService() {
          * не запустилась она — экран вызова всё равно открывается.
          */
         if (!ringing) {
-            CallForegroundService.start(this, name, number, incoming = false)
+            CallForegroundService.start(this, name, number, incoming = false, callId = CallManager.idOf(call))
             openCallScreen()
             return
         }
@@ -690,6 +698,7 @@ class OgnelissInCallService : InCallService() {
             CallManager.remove(call)
             // Звонков больше нет — подсветку и отметки входящего снимаем (1.8.1)
             IncomingScreen.forget(call)
+            if (CallManager.calls.value.isEmpty()) CallScreenStart.forget()
         }
         outgoingCalls.remove(call)
 
@@ -705,7 +714,9 @@ class OgnelissInCallService : InCallService() {
             if (CallManager.service === this) CallManager.service = null
             CallForegroundService.stop(this)
         } else {
-            refreshNotificationFor(CallManager.primary)
+            // Сначала — кто ещё звонит (2.12.4): было — текущий разговор, и второй из двух
+            // звонящих оставался без «Ответить» в шторке
+            refreshNotificationFor(CallManager.waiting ?: CallManager.primary)
         }
     }
 
@@ -783,12 +794,6 @@ class OgnelissInCallService : InCallService() {
                 )
             }
         }
-
-        // Постобработка уходит в WorkManager: сервис живёт ровно до конца
-        // вызова, и система вправе убить процесс сразу после
-        com.ogneliss.dialer.background.CallEndWorker.enqueue(
-            this, call.details?.handle?.schemeSpecificPart
-        )
 
         /*
          * Автодозвон (1.8.0) — до удаления из списка: экран вызова

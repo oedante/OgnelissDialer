@@ -48,37 +48,26 @@ object QuickReply {
         context.getString(R.string.quick_reply_driving)
     )
 
-    /**
-     * Отклонить вызов с текстом.
+    /*
+     * КОМУ ОТВЕЧАЕМ (2.1.0 → 2.12.4, ревью 06).
      *
-     * @return false, если возможность недоступна — тогда вызывающий код
-     *         должен отклонить звонок обычным способом
+     * Было: адресат искался в момент отправки — второй входящий, а нет его, текущий. Шторка
+     * с шаблонами открыта, Борис сбросил, звонит Анна — сообщение для Бориса ушло бы ей.
+     * Стало: шторка помнит вызов, для которого открыта ([id] — CallManager.idOf), и закрывается,
+     * когда он перестал звонить.
      */
-    fun rejectWith(message: String): Boolean {
-        val call = target() ?: return false
-        return runCatching {
-            call.reject(true, message)
-            true
-        }.getOrDefault(false)
+
+    /**
+     * Отклонить вызов [id] с текстом. Сеть текст не приняла — отклоняем без него: этого
+     * человек и хотел. Вызов уже не звонит — ничего.
+     */
+    fun rejectWith(id: Long, message: String) {
+        if (!CallManager.rejectWithText(id, message)) CallManager.reject(id)
     }
 
     /**
-     * Доступно ли отклонение с сообщением для текущего вызова.
+     * Доступно ли отклонение с сообщением для вызова [id].
      * Проверяется по возможностям вызова, а не предполагается.
      */
-    fun isAvailable(): Boolean {
-        val call = target() ?: return false
-        val capabilities = call.details?.callCapabilities ?: return false
-        return capabilities and android.telecom.Call.Details.CAPABILITY_RESPOND_VIA_TEXT != 0
-    }
-
-    /*
-     * КОМУ ОТВЕЧАЕМ (2.1.0).
-     *
-     * Было: всегда CallManager.primary. Во время разговора primary — идущий
-     * вызов, а звонит второй (waiting): отклонение с текстом ушло бы
-     * собеседнику, с которым говорим, а не тому, кто звонит. Стало: сначала
-     * второй входящий, и только если его нет — текущий.
-     */
-    private fun target(): android.telecom.Call? = CallManager.waiting ?: CallManager.primary
+    fun isAvailable(id: Long): Boolean = CallManager.canReplyWithText(id)
 }

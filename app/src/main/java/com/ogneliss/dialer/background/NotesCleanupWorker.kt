@@ -77,6 +77,12 @@ class NotesCleanupWorker @AssistedInject constructor(
             val scope = prefs.notesRetentionScope.first()
             val allNotes = notes.all.first()
 
+            /*
+             * Нет доступа к книге — кто знакомый, не узнать (2.12.4). Было: книга читалась пустой,
+             * и «удалять заметки о незнакомых» стирало заметки обо всех.
+             */
+            if (scope == NotesRetention.Scope.UNKNOWN_ONLY && !contacts.allowed) return Result.success()
+
             // Номера из книги нужны, чтобы отличить разовые заметки
             // от заметок о людях, с которыми есть живая связь
             val knownNumbers = contacts.loadAll()

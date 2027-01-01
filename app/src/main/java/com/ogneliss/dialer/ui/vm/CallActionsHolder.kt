@@ -3,7 +3,6 @@ package com.ogneliss.dialer.ui.vm
 import android.app.Application
 import androidx.compose.runtime.Stable
 import com.ogneliss.dialer.call.CallActions
-import com.ogneliss.dialer.call.SimRouter
 import com.ogneliss.dialer.data.SimRepository
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
@@ -21,8 +20,7 @@ import javax.inject.Inject
 @ViewModelScoped
 class CallActionsHolder @Inject constructor(
     app: Application,
-    simRepo: SimRepository,
-    simRouter: SimRouter
+    simRepo: SimRepository
 ) {
-    val actions = CallActions(app, simRepo, simRouter::cachedSlot)
+    val actions = CallActions(app, simRepo)
 }

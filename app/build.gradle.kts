@@ -633,6 +633,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("org.robolectric:robolectric:4.14")
+    // WorkManager без фоновых потоков — TestOgnelissApp (2.12.4)
+    testImplementation(libs.work.testing)
     /*
      * СНИМКИ ЭКРАНОВ НА JVM (2.7.0, согласие автора 15.11.2026): та же
      * библиотека, что уже стоит ниже для тестов на устройстве (Google,

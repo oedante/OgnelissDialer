@@ -12,7 +12,6 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import com.ogneliss.dialer.background.T9IndexWorker
 import com.ogneliss.dialer.log.Stage
 import com.ogneliss.dialer.concurrency.debounceContentChanges
 import com.ogneliss.dialer.util.PermissionGuard
@@ -93,6 +92,8 @@ class JournalPart @Inject constructor(
          * кэшем нельзя.
          */
         viewModelScope.launch {
+            // Доступ отозвали — прошлую книгу не показываем и не храним (2.12.4)
+            if (!contactsRepo.allowed) return@launch contactCache.clear()
             val cached = contactCache.load()
             if (cached.isNotEmpty() && state.value.contacts.isEmpty()) {
                 Logger.d(TAG, "Контакты из кэша: ${cached.size}")
@@ -192,7 +193,6 @@ class JournalPart @Inject constructor(
         viewModelScope.launch {
             spamMarksRepo.all.collect { m -> _state.update { it.copy(spamMarks = m) } }
         }
-        T9IndexWorker.enqueue(app)
         // ── Реакция на изменения системных данных ──────────────────────────
         //
         // Журнал и контакты обрабатываются РАЗДЕЛЬНО: это операции разной
@@ -253,10 +253,8 @@ class JournalPart @Inject constructor(
             return
         }
 
-        Logger.i("Contacts", "Книга изменилась, перечитываю и пересобираю T9-индекс")
+        Logger.i("Contacts", "Книга изменилась, перечитываю")
         refresh(force = true)
-        // Индекс поиска устарел: имена могли измениться, контакты добавиться
-        T9IndexWorker.enqueue(app)
     }
 
     /**
@@ -837,7 +835,10 @@ class JournalPart @Inject constructor(
          */
         val previousContacts = state.value.contacts
         val providerAnsweredEmpty = freshContacts != null && freshContacts.isEmpty()
+        // Отзыв доступа — не сбой: прежние контакты не держим (2.12.4)
+        val denied = !contactsRepo.allowed
         val contacts = when {
+            denied -> emptyList()
             freshContacts == null -> previousContacts
             providerAnsweredEmpty && previousContacts.isNotEmpty() -> previousContacts
             // freshContacts здесь уже не null — это проверила первая ветка.
@@ -906,7 +907,12 @@ class JournalPart @Inject constructor(
          * тем же содержимым — работа впустую, а при частых обновлениях
          * ещё и лишние обращения к диску.
          */
-        if (!freshContacts.isNullOrEmpty()) {
+        if (denied) {
+            contactsReadStamp = null
+            if (previousContacts.isNotEmpty()) {
+                contactCache.clear()
+            }
+        } else if (!freshContacts.isNullOrEmpty()) {
             appScope.launch { contactCache.save(freshContacts) }
         }
 
@@ -984,15 +990,18 @@ class JournalPart @Inject constructor(
          */
         // Перечитываем и когда показывать нечего, и когда книга ответила
         // пустотой, а показаны прежние контакты: их надо освежить
-        if ((contacts.isEmpty() || providerAnsweredEmpty) && contactsRetries < MAX_CONTACTS_RETRIES) {
+        if (!denied && (contacts.isEmpty() || providerAnsweredEmpty) && contactsRetries < MAX_CONTACTS_RETRIES) {
             viewModelScope.launch {
                 var delayMs = CONTACTS_RETRY_DELAY_MS
+                // Сбой последней попытки пустоту не подтверждает (2.12.4)
+                var confirmedEmpty = providerAnsweredEmpty
 
                 while (contactsRetries < MAX_CONTACTS_RETRIES) {
                     contactsRetries++
                     delay(delayMs)
 
                     val loaded = suspendRunCatching { contactsRepo.loadAll() }.getOrNull()
+                    confirmedEmpty = confirmedEmpty && loaded != null && contactsRepo.allowed
                     if (!loaded.isNullOrEmpty()) {
                         Logger.i(TAG, "Контакты с попытки $contactsRetries: ${loaded.size}")
                         _state.update { it.copy(contacts = loaded) }
@@ -1009,8 +1018,10 @@ class JournalPart @Inject constructor(
                  * не занятый провайдер, а правда: книгу очистили.
                  * Показываем пустоту, чтобы не держать удалённые контакты.
                  */
-                if (providerAnsweredEmpty) {
+                if (confirmedEmpty) {
                     _state.update { it.copy(contacts = emptyList()) }
+                    // И на диске (2.12.4): было — удалённые контакты возвращались с каждым запуском
+                    contactCache.clear()
                 }
             }
         }
