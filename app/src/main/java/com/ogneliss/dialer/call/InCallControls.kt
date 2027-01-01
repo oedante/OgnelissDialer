@@ -19,6 +19,7 @@ import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
@@ -258,17 +259,27 @@ private const val TILES_PER_ROW = 3
 /**
  * МИКРОФОН (2.12.4). Было «Без звука» с перечёркнутым значком и до, и после касания: читалось
  * как «отключить динамик». Стало: значок и подпись — то, что сейчас; касание — наоборот.
+ *
+ * Телефон узкий и шрифт очень крупный — подпись короткая и до, и после: вторая строка «Микрофон
+ * выключен» выталкивала за край того, кто ждёт на удержании. Состояние видно по кругу и значку,
+ * TalkBack называет его отдельно.
  */
 @Composable
-internal fun MicTile(muted: Boolean, modifier: Modifier, onClick: () -> Unit) = ToggleTile(
-    active = muted,
-    icon = if (muted) OgnelissIcons.MicOff else OgnelissIcons.Mic,
-    label = stringResource(if (muted) R.string.incall_mic_off else R.string.incall_mic),
-    otherLabel = stringResource(if (muted) R.string.incall_mic else R.string.incall_mic_off),
-    modifier = modifier, toggle = false,
-    clickLabel = stringResource(if (muted) R.string.incall_mic_turn_on else R.string.incall_mic_turn_off),
-    onClick = onClick
-)
+internal fun MicTile(muted: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val tight = isTightCallScreen()
+    val on = stringResource(R.string.incall_mic)
+    val off = stringResource(R.string.incall_mic_off)
+    ToggleTile(
+        active = muted,
+        icon = if (muted) OgnelissIcons.MicOff else OgnelissIcons.Mic,
+        label = if (muted && !tight) off else on,
+        otherLabel = if (tight) null else if (muted) on else off,
+        modifier = if (muted && tight) modifier.semantics { stateDescription = off } else modifier,
+        toggle = false,
+        clickLabel = stringResource(if (muted) R.string.incall_mic_turn_on else R.string.incall_mic_turn_off),
+        onClick = onClick
+    )
+}
 
 /** «Удержать», а на удержании — «Вернуться к разговору» (2.12.4): что сделает касание. */
 @Composable

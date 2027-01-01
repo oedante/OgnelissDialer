@@ -263,10 +263,12 @@ class InCallScreenGalleryTest {
             // Таймер обрезался целиком (2.12.4): он должен быть на виду и с одной линией, и с двумя
             val timer = { rule.onNodeWithText("00:0", substring = true, useUnmergedTree = true).assertIsDisplayed(); Unit }
             shot("narrow_slide_active", active(), audio = earpiece, action = timer)
-            shot("narrow_slide_two_lines", active(), held(), audio = earpiece) {
-                timer()
-                // Кто ждёт на удержании — тоже на виду
-                rule.onNodeWithText("+7 900 222-00-02", useUnmergedTree = true).assertIsDisplayed()
+            // Кто ждёт на удержании — тоже на виду, и с включённым микрофоном, и с выключенным
+            listOf("narrow_slide_two_lines" to earpiece, "narrow_slide_two_lines_muted" to earpiece.copy(isMuted = true)).forEach { (name, audio) ->
+                shot(name, active(), held(), audio = audio) {
+                    timer()
+                    rule.onNodeWithText("+7 900 222-00-02", useUnmergedTree = true).assertIsDisplayed()
+                }
             }
         }
     }
