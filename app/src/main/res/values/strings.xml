@@ -214,6 +214,14 @@
     <string name="a11y_rule_remove">Remove: %1$s</string>
     <string name="rule_replace">Replace</string>
     <string name="rule_replaces">Replaces this rule: %1$s</string>
+    <string name="rule_check_title">Check a number</string>
+    <string name="rule_check_text">What happens if it calls right now</string>
+    <string name="rule_check_number">Number</string>
+    <string name="rule_check_action">Check</string>
+    <string name="rule_check_now">If it calls now: %1$s</string>
+    <string name="rule_check_pass">Rings</string>
+    <string name="rule_check_allow_list">in your allow list</string>
+    <string name="rule_check_in_contacts">in contacts</string>
     <string name="settings_allow_list">Allow list</string>
     <string name="settings_backup_export">Export notes and lists</string>
     <string name="settings_backup_export_text">Notes, tags, lists and speed dial to a plain file without a password</string>

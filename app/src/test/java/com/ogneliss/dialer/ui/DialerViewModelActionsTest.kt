@@ -203,6 +203,51 @@ class DialerViewModelActionsTest : DialerViewModelTestBase() {
         rules.cancel()
     }
 
+    /** 2.12.4 (ревью 18): «Проверить номер» отвечает тем же, что решил бы настоящий вызов. */
+    @Test
+    fun `проверка номера называет итог и причину`() {
+        val app = rule.activity.application
+        val rules = keep(vm.rules)
+        val number = "+79006660077"
+        vm.addRule(number, com.ogneliss.dialer.data.RuleKind.BLOCK, null)
+        await("правило есть") { vm.rules.value.isNotEmpty() }
+        fun check(): String {
+            messages.clear()
+            vm.checkNumber("+7 900 666-00-77")
+            return lastMessage().formatArg.orEmpty()
+        }
+        // Диалер не телефон по умолчанию — вызовы до правил не доходят
+        assertEquals(app.getString(com.ogneliss.dialer.R.string.rule_check_pass), check())
+        org.robolectric.Shadows.shadowOf(app.getSystemService(android.telecom.TelecomManager::class.java))
+            .setDefaultDialerPackage(app.packageName)
+        val blocked = app.getString(com.ogneliss.dialer.R.string.blocked_prefix)
+        assertTrue(check().startsWith(blocked))
+        vm.removeRules(listOf(vm.rules.value.single().pattern))
+        await("правила нет") { vm.rules.value.isEmpty() }
+        assertEquals(app.getString(com.ogneliss.dialer.R.string.rule_check_pass), check())
+        rules.cancel()
+    }
+
+    /** У карт решение разное — названы обе; одинаковое — одной строкой. */
+    @Test
+    fun `итог проверки по двум SIM`() {
+        val block = com.ogneliss.dialer.call.SpamPolicy.Decision(
+            com.ogneliss.dialer.call.SpamPolicy.Action.BLOCK, com.ogneliss.dialer.call.SpamPolicy.Reason.APP_BLOCK_LIST
+        )
+        val text = com.ogneliss.dialer.ui.components.BlockedReasonText
+        val ru = ru(rule.activity.application)
+        assertEquals("SIM 1: Пройдёт. SIM 2: Заблокирован\u00A0— в вашем чёрном списке", text.checked(ru, listOf(pass, block)))
+        assertEquals("Заблокирован\u00A0— в вашем чёрном списке", text.checked(ru, listOf(block, block)))
+    }
+
+    private val pass = com.ogneliss.dialer.call.SpamPolicy.Decision(
+        com.ogneliss.dialer.call.SpamPolicy.Action.ALLOW, com.ogneliss.dialer.call.SpamPolicy.Reason.NO_RULE_MATCHED
+    )
+
+    private fun ru(context: android.content.Context): android.content.Context = context.createConfigurationContext(
+        android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("ru")) }
+    )
+
     // ── Напоминания ────────────────────────────────────────────────────────
 
     @Test

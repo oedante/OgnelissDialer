@@ -196,6 +196,14 @@
     <string name="a11y_rule_remove">Entfernen: %1$s</string>
     <string name="rule_replace">Ersetzen</string>
     <string name="rule_replaces">Ersetzt diese Regel: %1$s</string>
+    <string name="rule_check_title">Nummer prüfen</string>
+    <string name="rule_check_text">Was passiert, wenn sie jetzt anruft</string>
+    <string name="rule_check_number">Nummer</string>
+    <string name="rule_check_action">Prüfen</string>
+    <string name="rule_check_now">Bei einem Anruf jetzt: %1$s</string>
+    <string name="rule_check_pass">Klingelt</string>
+    <string name="rule_check_allow_list">in Ihrer Freigabeliste</string>
+    <string name="rule_check_in_contacts">in Kontakten</string>
     <string name="settings_allow_list">Freigabeliste</string>
     <string name="settings_backup_export">Notizen und Listen exportieren</string>
     <string name="settings_backup_export_text">Notizen, Tags, Listen und Kurzwahl in eine offene Datei ohne Passwort</string>

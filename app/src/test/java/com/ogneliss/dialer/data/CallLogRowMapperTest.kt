@@ -71,6 +71,7 @@ class CallLogRowMapperTest {
         known: Set<String> = emptySet(),
         blocked: Map<String, String> = emptyMap(),
         simSlots: Map<String, Int> = emptyMap(),
+        numberLines: Map<String, String> = emptyMap(),
         now: Long = at(2026, 10, 26, 12, 0)
     ) = CallLogRowMapper.mapIncremental(
         groups = groups,
@@ -83,6 +84,7 @@ class CallLogRowMapperTest {
         notes = notes,
         dateFormat = dateFormat,
         labels = labels,
+        numberLines = numberLines,
         days = CallLogRowMapper.Days(now)
     )
 
@@ -94,6 +96,26 @@ class CallLogRowMapperTest {
     private val today by lazy { group(1, "+70000000201", at(2026, 10, 26, 9, 15)) }
     private val yesterday by lazy { group(2, "+70000000202", at(2026, 10, 25, 21, 47)) }
     private val older by lazy { group(3, "+70000000203", at(2026, 10, 19, 18, 2)) }
+
+    /** 2.12.4 (ревью 18): у контакта два номера — видно, на какой перезвонит трубка. */
+    @Test
+    fun `у контакта с двумя номерами строка называет номер`() {
+        fun contact(id: Long, vararg numbers: PhoneNumber) =
+            Contact(id = id, lookupKey = "", displayName = "К$id", photoUri = null, starred = false, numbers = numbers.toList())
+        val mobile = PhoneNumber("201", "Мобильный", "+70000000201")
+        val work = PhoneNumber("202", "Рабочий", "+70000000202")
+        val lines = CallLogRowMapper.numberLines(
+            listOf(contact(1, mobile, work), contact(2, PhoneNumber("203", "Мобильный", "+70000000203")))
+        )
+        assertEquals(mapOf("+70000000201" to "Мобильный · …01", "+70000000202" to "Рабочий · …02"), lines)
+        val plain = build(listOf(yesterday))
+        val row = build(listOf(yesterday), previous = plain, numberLines = lines).single()
+        assertEquals("Рабочий · …02", row.infoLabel)
+        assertTrue("Рабочий" in row.accessibilityLabel)
+        // Вид и две последние цифры совпали — цифр четыре
+        val twins = contact(3, PhoneNumber("a", "", "+70000001142"), PhoneNumber("b", "", "+70000002242"))
+        assertEquals(setOf("…1142", "…2242"), CallLogRowMapper.numberLines(listOf(twins)).values.toSet())
+    }
 
     /** 2.12.4 (ревью 18): значок SIM в строке мелкий, а вслух карта не называлась вовсе. */
     @Test

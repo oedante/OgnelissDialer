@@ -855,7 +855,7 @@ MessageNotifications, OtpDetector), `ui/conversation/`, `ui/RootScreen.kt` (ма
   «Ещё → Удалить переписку»;
 - окно после звонка: поговорить → на рабочий стол → «Позвонить» из браузера — должен открыться
   набор с номером, а не заметка прошлого звонка;
-- роль SMS сразу после роли телефона, затем уведомления; входящее SMS — ответ из шторки,
+- роль SMS — кнопкой в разделе SMS (с 2.12.4 сама не просится), затем уведомления; входящее SMS — ответ из шторки,
   «Копировать код»; MMS с картинкой; две SIM — карта в строке ввода;
 - «Мой контакт» — все номера и почта, портрет;
 - фото контакта на весь экран — приближение вокруг пальцев (2.0.2);
@@ -894,7 +894,7 @@ MessageNotifications, OtpDetector), `ui/conversation/`, `ui/RootScreen.kt` (ма
   (`threadAsGroup`), карточки по долгому нажатию (`CardsOrigin.MESSAGES`). Переписка —
   `ConversationScreen`, маршрут `ConversationRequest.ROUTE`, все «Написать» идут намерением SENDTO
   себе (`ExternalApps.smsIntent`). Роль SMS — `SmsRole.isDefault` через RoleManager (на nubia
-  Android 15 `getDefaultSmsPackage` врал); запрос сразу после роли телефона (`MainActivity`);
+  Android 15 `getDefaultSmsPackage` врал); запрос — только по кнопке (до 2.12.4 — сразу после роли телефона);
   отказ разбирает `util/RoleAccess.kt` + `RoleHelpDialog` («ограниченные настройки» Android 15
   для установленных из файла). Коды — `OtpDetector` (на устройстве, тесты), буфер — `SmsClipboard`
   (EXTRA_IS_SENSITIVE). Автовставку кода в чужие поля не делаем. Play — `PLAY_COMPLIANCE.md` §1а/§1б,

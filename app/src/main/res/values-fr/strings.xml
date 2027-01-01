@@ -194,6 +194,14 @@
     <string name="a11y_rule_remove">Supprimer : %1$s</string>
     <string name="rule_replace">Remplacer</string>
     <string name="rule_replaces">Remplace cette règle : %1$s</string>
+    <string name="rule_check_title">Vérifier un numéro</string>
+    <string name="rule_check_text">Ce qui se passe s’il appelle maintenant</string>
+    <string name="rule_check_number">Numéro</string>
+    <string name="rule_check_action">Vérifier</string>
+    <string name="rule_check_now">S’il appelle maintenant : %1$s</string>
+    <string name="rule_check_pass">Sonne</string>
+    <string name="rule_check_allow_list">dans votre liste d’exceptions</string>
+    <string name="rule_check_in_contacts">dans les contacts</string>
     <string name="settings_allow_list">Liste d’exceptions</string>
     <string name="settings_backup_export">Exporter les notes et les listes</string>
     <string name="settings_backup_export_text">Notes, étiquettes, listes et numéros rapides, en fichier sans mot de passe</string>

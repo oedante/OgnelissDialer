@@ -41,9 +41,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun OwnNumberDialog(
     current: String,
-    onDetect: suspend () -> Boolean,
+    /** Узнать номер у телефона; null — кнопки нет (2.12.4: «Проверить номер» в правилах). */
+    onDetect: (suspend () -> Boolean)?,
     onSave: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    title: Int = R.string.my_number_title,
+    action: Int = R.string.action_save
 ) {
     var value by remember(current) { mutableStateOf(PhoneFormatter.format(current)) }
     val scope = rememberCoroutineScope()
@@ -59,32 +62,34 @@ fun OwnNumberDialog(
 
     OgnelissDialog(
         onDismissRequest = onDismiss,
-        title = stringResource(R.string.my_number_title),
+        title = stringResource(title),
         content = {
                 OgnelissTextField(
                     value = value,
                     onValueChange = { value = it },
-                    label = stringResource(R.string.my_number_title),
+                    label = stringResource(if (onDetect != null) title else R.string.rule_check_number),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus)
                 )
 
-                Spacer(Modifier.height(Space.s))
+                if (onDetect != null) {
+                    Spacer(Modifier.height(Space.s))
 
-                // Попытка определения — рядом с полем, а не вместо него:
-                // она может не сработать, и тогда поле уже под рукой
-                TextButton(
-                    onClick = {
-                        scope.launch {
-                            if (!onDetect()) {
-                                // Не определился — в поле, вводить руками (разбор выше)
-                                suspendRunCatching { fieldFocus.requestFocus() }
-                                keyboard?.show()
+                    // Попытка определения — рядом с полем, а не вместо него:
+                    // она может не сработать, и тогда поле уже под рукой
+                    TextButton(
+                        onClick = {
+                            scope.launch {
+                                if (!onDetect()) {
+                                    // Не определился — в поле, вводить руками (разбор выше)
+                                    suspendRunCatching { fieldFocus.requestFocus() }
+                                    keyboard?.show()
+                                }
                             }
                         }
+                    ) {
+                        Text(stringResource(R.string.my_number_detect))
                     }
-                ) {
-                    Text(stringResource(R.string.my_number_detect))
                 }
         },
         confirmButton = {
@@ -112,7 +117,7 @@ fun OwnNumberDialog(
              * лишний раз записать, чем показать неработающую кнопку.
              */
             DialogConfirmButton(
-                stringResource(R.string.action_save),
+                stringResource(action),
                 onClick = {
                     onSave(value)
                     onDismiss()

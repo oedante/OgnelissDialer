@@ -184,6 +184,14 @@
     <string name="a11y_rule_remove">Удалить: %1$s</string>
     <string name="rule_replace">Заменить</string>
     <string name="rule_replaces">Встанет на место правила: %1$s</string>
+    <string name="rule_check_title">Проверить номер</string>
+    <string name="rule_check_text">Что будет, если он позвонит сейчас</string>
+    <string name="rule_check_number">Номер</string>
+    <string name="rule_check_action">Проверить</string>
+    <string name="rule_check_now">Если позвонит сейчас: %1$s</string>
+    <string name="rule_check_pass">Пройдёт</string>
+    <string name="rule_check_allow_list">в белом списке</string>
+    <string name="rule_check_in_contacts">есть в контактах</string>
     <string name="settings_allow_list">Белый список</string>
     <string name="settings_backup_export">Экспорт заметок и списков</string>
     <string name="settings_backup_export_text">Заметки, метки, списки и быстрый набор — в обычный файл без пароля</string>

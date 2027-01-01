@@ -328,12 +328,6 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
                     val obs = LifecycleEventObserver { _, event ->
                         if (event == Lifecycle.Event.ON_RESUME) {
                             isDefault = DefaultDialer.isDefault(this@MainActivity)
-                            // Обновившимся до 2.0.0: телефон уже наш — один раз предложить SMS
-                            if (isDefault && consentVersion > 0 &&
-                                AppPermissions.missing(this@MainActivity).none { it.required }
-                            ) {
-                                requestSmsRoleOnce()
-                            }
                             val wasOk = permsOk
                             permsOk = AppPermissions.missing(this@MainActivity)
                                 .none { it.required }
@@ -613,7 +607,7 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
      * окна свой зарегистрированный приёмник, разбор ответа — один на всех (onRoleResult).
      * Приёмники — полями: регистрировать можно только до показа окна.
      */
-    private enum class RoleRequest { DIALER, SMS, SMS_AUTO }
+    private enum class RoleRequest { DIALER, SMS }
 
     private val dialerRoleLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -623,11 +617,6 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             onRoleResult(RoleRequest.SMS, it.resultCode)
         }
-    private val smsAutoRoleLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            onRoleResult(RoleRequest.SMS_AUTO, it.resultCode)
-        }
-
     /** Уведомления после выдачи роли SMS (2.0.0): ответ не разбирается — тихий интерфейс. */
     private val notificationsLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -645,16 +634,11 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
             com.ogneliss.dialer.log.Logger.i("SmsRole", com.ogneliss.dialer.sms.SmsRole.diagnostics(this))
         }
         when {
-            // Сразу за ролью телефона — роль SMS (решение автора, 2.0.0; 2.1.0 — не при RCS)
-            granted && kind == RoleRequest.DIALER -> requestSmsRoleOnce()
             /*
-             * 2.1.0: отказ в роли, которую человек не просил (окно после роли
-             * телефона), — не объясняется окном: человек сам отказался или
-             * система не показала — пропустить и записать (правило автора:
-             * не показывать объяснений). Объяснение — только когда просил он сам.
+             * 2.12.4 (ревью 18): за ролью телефона окно роли SMS больше не идёт. Было (2.0.0): два
+             * системных окна подряд, второе — без объяснения. Стало: роль SMS предлагает раздел SMS —
+             * с пояснением и кнопкой; без неё «Написать» открывает прежнее приложение SMS.
              */
-            !granted && kind == RoleRequest.SMS_AUTO ->
-                com.ogneliss.dialer.log.Logger.i("SmsRole", "Роль SMS без просьбы человека не выдана — пропущено")
             !granted -> roleHelp = com.ogneliss.dialer.util.RoleAccess.helpAfterDenied(this)
             smsRequest -> {
                 // Канал «Сообщения» — сразу, до первого SMS (SmsHealth), если роль действительно наша
@@ -665,37 +649,6 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
                 }
             }
         }
-    }
-
-    /**
-     * РОЛЬ SMS СРАЗУ ПОСЛЕ РОЛИ ТЕЛЕФОНА (2.0.0).
-     *
-     * Решение автора: человек, сделавший диалер телефоном, тут же видит
-     * системное окно «сделать приложением SMS». Отказ уважается: окно
-     * показывается один раз (SmsSettings.rolePromptDone), дальше роль —
-     * в «Разрешениях», настройках сообщений и в переписке.
-     *
-     * Тот же вызов — при первом запуске 2.0.0 у тех, кто стал телефоном
-     * по умолчанию ещё в прежних версиях.
-     *
-     * 2.1.0: только если приложение SMS по умолчанию сейчас — не с чатами RCS
-     * (SmsRole.autoOfferAllowed): взяв роль у Google Сообщений или Samsung
-     * Messages, диалер молча выключил бы человеку RCS. Там окно не
-     * показывается и не отмечается показанным — сменит человек приложение
-     * SMS на другое, предложим тогда. Роль по просьбе — «Вести SMS
-     * в Ogneliss» в разделе SMS. Приёмник свой (smsAutoRoleLauncher):
-     * отказ здесь не объясняется окном.
-     */
-    private fun requestSmsRoleOnce() {
-        if (com.ogneliss.dialer.sms.SmsRole.isDefault(this)) return
-        if (com.ogneliss.dialer.sms.SmsSettings.rolePromptDone(this)) return
-        if (!com.ogneliss.dialer.sms.SmsRole.autoOfferAllowed(this)) return
-        val request = com.ogneliss.dialer.sms.SmsRole.request(this) ?: return
-        com.ogneliss.dialer.sms.SmsSettings.markRolePromptDone(this)
-        runCatching {
-            com.ogneliss.dialer.util.RoleAccess.markRequested()
-            smsAutoRoleLauncher.launch(request)
-        }.onFailure { com.ogneliss.dialer.log.Logger.w("SmsRole", "Окно роли SMS не открылось — пропущено", it) }
     }
 
     private fun numberFromIntent(intent: Intent?): String? =

@@ -284,7 +284,8 @@ class RowsPart @Inject constructor(
                     // Тот же порядок, что у фото: первый по алфавиту
                     bookNames = book.names,
                     // Имена от оператора (1.8.0): у номеров не из книги
-                    networkNames = operatorNames
+                    networkNames = operatorNames,
+                    numberLines = book.numberLines
                 )
             }
             _rows.value = prepared
@@ -309,6 +310,7 @@ class RowsPart @Inject constructor(
         val known: Set<String>,
         val photos: Map<String, String>,
         val names: Map<String, String>,
+        val numberLines: Map<String, String>,
         val journalNames: Map<Pair<String, String>, String>
     )
 
@@ -349,6 +351,7 @@ class RowsPart @Inject constructor(
             known = contacts.flatMapTo(HashSet()) { c -> c.numbers.map { it.e164 } },
             photos = photos,
             names = names,
+            numberLines = CallLogRowMapper.numberLines(sorted.map { it.second }),
             journalNames = ContactNames.journalNames(contacts, nameFormat)
         ).also { bookMaps = it }
     }
