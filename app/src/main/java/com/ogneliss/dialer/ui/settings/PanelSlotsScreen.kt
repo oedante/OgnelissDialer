@@ -81,6 +81,8 @@ internal fun PanelSlotsScreen(
     /** Готовый набор или своя раскладка целиком (2.12.4). */
     onApply: (List<PanelSlot>) -> Unit,
     onBack: () -> Unit,
+    /** Своя раскладка, с которой ушли на готовый набор (2.12.4, Prefs.panelSlotsOwn). */
+    savedOwn: String? = null,
     /** «Инструменты меню» (2.9.3) — порядок и показ строк «Меню»; null — пункта нет. */
     onOpenMenuTools: (() -> Unit)? = null,
     /** «Колонка справа» — порядок и показ (2.9.9, RailItem): колонка лёжа и на планшете. */
@@ -135,19 +137,18 @@ internal fun PanelSlotsScreen(
             }
             /*
              * ГОТОВЫЕ НАБОРЫ (2.12.4, ревью 18): «Основной» — порядок по умолчанию (и дальше следует за
-             * ролью SMS), «Расширенный» — с напоминаниями. Касание сразу меняет макет сверху. Своя
-             * раскладка не пропадает: пока экран открыт, к ней можно вернуться. Было: «Как по умолчанию».
+             * ролью SMS), «С напоминаниями» — они вместо того, что уходит в «Меню». Касание сразу меняет макет сверху. Своя
+             * раскладка не пропадает: к ней можно вернуться и в другой день. Было: «Как по умолчанию».
              */
             val main = PanelSlots.defaults(smsDefault)
             val extended = PanelSlots.extended(smsDefault)
-            var own by remember { mutableStateOf<String?>(null) }
-            if (slots != main && slots != extended) own = PanelSlots.encode(slots)
+            val own = if (slots != main && slots != extended) PanelSlots.encode(slots) else savedOwn
             Spacer(Modifier.height(Space.m))
             OgnelissCard {
                 listOfNotNull(
                     R.string.panel_set_main to main,
                     R.string.panel_set_extended to extended,
-                    PanelSlots.parse(own)?.let { R.string.panel_set_own to it }
+                    PanelSlots.parse(own)?.takeIf { it != main && it != extended }?.let { R.string.panel_set_own to it }
                 ).forEach { (title, set) ->
                     SheetChoiceRow(
                         selected = slots == set,
@@ -239,7 +240,10 @@ private fun RailItemsRow(onOpen: (() -> Unit)?) {
 @Composable
 private fun setSummary(set: String): String {
     val names = PanelSlots.parse(set).orEmpty().map { stringResource(it.slotLabelRes()) }
-    return (names.take(2) + stringResource(R.string.bar_center_dial) + names.drop(2)).joinToString(" · ")
+    val bar = (names.take(2) + stringResource(R.string.bar_center_dial) + names.drop(2)).joinToString(" · ")
+    // Что с панели ушло — не пропало (2.12.4): видно до касания
+    val off = PanelSlots.offPanel(PanelSlots.parse(set).orEmpty()).filter { it != PanelSlot.MENU }.map { stringResource(it.slotLabelRes()) }
+    return if (off.isEmpty()) bar else bar + "\n" + stringResource(R.string.panel_set_menu, off.joinToString())
 }
 
 /** Место макета: значок на подложке и подпись, как кнопка панели. */

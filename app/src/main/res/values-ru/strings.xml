@@ -106,7 +106,7 @@
     <string name="incall_incoming">Входящий вызов</string>
     <string name="incall_keypad">Клавиши</string>
     <string name="incall_merge">Объединить</string>
-    <string name="incall_slide_idle">Сдвиньте ручку в сторону действия</string>
+    <string name="incall_slide_idle">Потяните трубку из круга</string>
     <string name="incall_release_answer">Отпустите, чтобы ответить</string>
     <string name="incall_release_decline">Отпустите, чтобы отклонить</string>
     <string name="incall_release_hangup">Отпустите, чтобы завершить</string>
@@ -114,7 +114,8 @@
     <string name="incall_show_buttons">Показать кнопки</string>
     <string name="incall_show_button">Показать кнопку</string>
     <string name="incall_cancel_call">Отменить вызов</string>
-    <string name="incall_slide_cancel_hint">Сдвиньте, чтобы отменить</string>
+    <string name="incall_cancel_who">Отменить вызов: %1$s</string>
+    <string name="incall_slide_cancel_hint">Потяните, чтобы отменить</string>
     <string name="incall_mic">Микрофон</string>
     <string name="incall_mic_off">Микрофон выключен</string>
     <string name="incall_mic_turn_on">Включить микрофон</string>
@@ -332,6 +333,14 @@
     <string name="list_density_comfortable">Просторная</string>
     <string name="list_density_compact_hint">Больше строк на экране, фото мельче</string>
     <string name="list_density_comfortable_hint">Больше воздуха между строками, фото крупнее</string>
+    <string name="settings_animation_speed">Скорость анимаций</string>
+    <string name="settings_animation_speed_text">Переходы, нажатия, экран вызова</string>
+    <string name="animation_speed_off">Без анимаций</string>
+    <string name="animation_speed_fast">Быстро</string>
+    <string name="animation_speed_normal">Стандартно</string>
+    <string name="animation_speed_slow">Медленно</string>
+    <string name="animation_speed_off_hint">Всё появляется сразу</string>
+    <string name="keywords_animation_speed">анимация, скорость, переходы, движение, плавность, быстро, медленно, отключить, убрать</string>
     <string name="settings_ui_font">Шрифт</string>
     <string name="settings_ui_font_text">Системный, любой шрифт телефона или свой файл .ttf, .otf</string>
     <string name="ui_font_system">Системный</string>
@@ -662,9 +671,10 @@
     <!-- Вторая линия и конференция на экране вызова -->
     <string name="incall_add_call">Добавить вызов</string>
     <string name="incall_waiting_title">Второй входящий вызов</string>
+    <string name="incall_waiting_current">Сейчас на линии: %1$s</string>
     <string name="incall_waiting_hold_answer">Удержать текущий и ответить</string>
     <string name="incall_waiting_end_answer">Завершить текущий и ответить</string>
-    <string name="incall_waiting_no_hold">Удержание недоступно: ответ завершит текущий вызов</string>
+    <string name="incall_waiting_no_hold">Удержание недоступно: ответ завершит этот разговор</string>
     <string name="incall_conference_title">Конференция: участников %1$d</string>
     <string name="incall_conference_split">Поговорить отдельно: %1$s</string>
     <string name="incall_conference_drop">Отключить: %1$s</string>
@@ -757,11 +767,13 @@
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Управление вызовом</string>
     <string name="settings_call_control_try">Попробуйте здесь: звонка не будет</string>
+    <string name="call_preview_incoming">Входящий</string>
+    <string name="call_preview_outgoing">Исходящий</string>
+    <string name="call_preview_talk">Разговор</string>
     <string name="settings_answer_mode">Ответ на вызов</string>
-    <string name="settings_answer_mode_text">Касанием кнопок или сдвигом</string>
+    <string name="settings_answer_mode_text">Кнопками, трубкой из круга или свайпом</string>
     <string name="answer_mode_tap">Касанием</string>
-    <string name="answer_mode_slide">Сдвигом</string>
-    <string name="incall_slide_hint">Сдвиньте вправо — ответить, влево — отклонить</string>
+    <string name="answer_mode_slide">Потянуть трубку</string>
     <!-- 1.5.8: настройки — «Дополнительно», отметка изменённых, «Вернуть как было» -->
     <string name="settings_reset_section">Вернуть как было</string>
     <string name="settings_reset_section_text">Изменено: %1$d — вернуть значения по умолчанию</string>
@@ -772,8 +784,6 @@
     <string name="a11y_collapsed">свёрнуто</string>
     <!-- 1.5.8: подпись долгого нажатия для TalkBack -->
     <string name="a11y_record_actions">Действия</string>
-    <!-- 1.5.8: ответ сдвигом в раскладке справа налево — ответ влево -->
-    <string name="incall_slide_hint_rtl">Сдвиньте влево — ответить, вправо — отклонить</string>
     <!-- 1.6.0: журнал и контакты соседями — переключатель, поиск в панели, напоминания на сегодня -->
     <string name="nav_search">Поиск</string>
     <string name="journal_search_hint">Имя, номер или заметка</string>
@@ -813,8 +823,8 @@
     <string name="faq_a_undo">Да, если сразу. После удаления внизу на несколько секунд появляется «Удалено из журнала» с кнопкой «Отменить» — нажмите её, пока сообщение на экране. Потом записи удаляются и из системного журнала телефона, и вернуть их уже нельзя. Очистку всего журнала из меню отменить нельзя — поэтому перед ней приложение переспрашивает.</string>
     <string name="faq_q_spam">Как заблокировать спам и нежелательные номера?</string>
     <string name="faq_a_spam">Долгое нажатие на запись → «Заблокировать номер»: номер попадёт в чёрный список и больше не дозвонится. Там же, в «Ещё», — метка «Спам»: такие номера тоже не дозваниваются, а метка видна в журнале и на экране вызова. Маски номеров, скрытые и незнакомые номера, белый список исключений — в разделе %1$s. Блокировка незнакомых номеров не пропустит и курьеров, поликлиники, школы — сначала добавьте их в белый список. С двумя SIM правила можно сделать своими для каждой: «Правила — для карты» → «Свои для каждой SIM», затем «Правила для SIM 2» — например, на личной блокировать незнакомых, на рабочей только спам. У каждого правила белого и чёрного списка — своя SIM (обе, только SIM 1 или только SIM 2) и время: всегда или по времени суток, например с 7:00 до 18:00, — коснитесь правила, чтобы поменять.</string>
-    <string name="faq_q_slide">Как отвечать на вызов сдвигом — или вернуть кнопки?</string>
-    <string name="faq_a_slide">%1$s. «Касанием» — две обычные кнопки. «Сдвигом» — ручку нужно сдвинуть: вправо — ответить, влево — отклонить; так вызов не принять и не сбросить случайно, доставая телефон из кармана. С TalkBack вызов всегда принимается кнопками. Не получается сдвинуть — «Показать кнопки» под дорожкой. Там же в настройках — «Отбой сдвигом» и пример, на котором можно потренироваться.</string>
+    <string name="faq_q_slide">Как отвечать, потянув трубку, — или вернуть кнопки?</string>
+    <string name="faq_a_slide">%1$s. «Касанием» — две обычные кнопки. «Потянуть трубку» — трубку вытягивают из круга в любую сторону и отпускают: зелёный — ответить, красный — отклонить; так вызов не принять и не сбросить случайно, доставая телефон из кармана. С TalkBack вызов всегда принимается кнопками. Тянуть трудно — коснитесь круга, и появится «Показать кнопки». Там же в настройках — «Отбой: потянуть трубку» и пример, на котором можно потренироваться.</string>
     <string name="faq_q_sim">Как выбрать SIM-карту для звонка?</string>
     <string name="faq_a_sim">Долгое нажатие на любую кнопку звонка или SMS — в журнале, контактах, карточке — открывает выбор карты для этого действия. Выбранную для номера карту приложение запоминает и в следующий раз предложит её же (%1$s). Чтобы не путать карты, подпишите их: %2$s. Чтобы звонить без вопроса, задайте правила (%3$s): по началу номера (+7 495 → SIM 1; * — любая цифра), по региону или оператору из плана нумерации («Краснодар*» — и город, и край; «Билайн», «МТС»). Карта, выбранная вручную или запомненная для номера, главнее правил; из правил главнее точное. Регион и оператор — те, кому номер выдан: номер, перешедший к другому оператору, пойдёт по старому.</string>
     <string name="faq_q_missed">Пропущенные появляются, только когда открываешь приложение. Что делать?</string>
@@ -1112,10 +1122,16 @@
     <string name="action_delete_thread">Удалить</string>
     <string name="card_target_pick">Выберите номер</string>
     <string name="card_target_pick_sim">Выбрать SIM</string>
-    <string name="card_target_change">Выбрать номер и SIM</string>
+    <string name="card_target_change">Выбрать номер</string>
     <string name="card_number_select">Выбрать этот номер</string>
-    <string name="card_number_selected">Выбран</string>
     <string name="card_number_call">Позвонить: %1$s</string>
+    <string name="card_target_ask_sim">SIM — спросим перед звонком</string>
+    <string name="card_target_fixed_sim">Исходящие с %1$s</string>
+    <string name="card_sim_pick_hint">Звонок начнётся по кнопке «Позвонить»</string>
+    <string name="card_sms_to">SMS на %1$s</string>
+    <string name="card_other_number">Другой номер</string>
+    <string name="number_primary_short">Основной</string>
+    <string name="a11y_call_other_sim">Позвонить с другой SIM</string>
     <string name="history_numbers_all">Все номера</string>
     <string name="history_number_selected">Выбранный</string>
     <string name="history_filter_all">Все</string>
@@ -1150,10 +1166,10 @@
     <string name="selection_short_unarchive">Вернуть</string>
     <string name="settings_swap_answer">«Ответить» слева</string>
     <string name="settings_swap_answer_text">«Ответить» и «Отклонить» меняются местами</string>
-    <string name="settings_slide_to_hangup">Отбой сдвигом</string>
-    <string name="settings_slide_to_hangup_text">Ползунок вместо кнопки «Завершить»: щека не сбросит разговор</string>
-    <string name="keywords_slide_to_hangup">отбой, завершить, сбросить, ползунок, слайдер, случайно</string>
-    <string name="incall_slide_hangup_hint">Сдвиньте, чтобы завершить</string>
+    <string name="settings_slide_to_hangup">Отбой: потянуть трубку</string>
+    <string name="settings_slide_to_hangup_text">Круг вместо кнопки «Завершить»: щека не сбросит разговор</string>
+    <string name="keywords_slide_to_hangup">отбой, завершить, сбросить, сдвиг, ползунок, слайдер, случайно</string>
+    <string name="incall_slide_hangup_hint">Потяните, чтобы завершить</string>
     <string name="keywords_swap_answer">поменять местами ответить отклонить кнопки слева справа порядок входящий</string>
     <string name="messages_new_to_number">Написать на %1$s</string>
     <string name="messages_new_recent">Недавние</string>
@@ -1347,8 +1363,9 @@
     <string name="panel_slot_journal_stays">«Журнал» всегда на панели — его можно поменять местами с другим разделом</string>
     <string name="panel_slots_reset">Как по умолчанию</string>
     <string name="panel_set_main">Основной</string>
-    <string name="panel_set_extended">Расширенный</string>
+    <string name="panel_set_extended">С напоминаниями</string>
     <string name="panel_set_own">Моя раскладка</string>
+    <string name="panel_set_menu">В «Меню»: %1$s</string>
     <string name="panel_slot_cd">Место %1$d: %2$s</string>
     <string name="keywords_panel_slots">нижняя панель, кнопки, разделы, порядок, меню, навигация, заметки, напоминания, колонка, справа, планшет, лёжа, раскладушка</string>
     <string name="menu_tools_title">Инструменты меню</string>

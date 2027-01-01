@@ -5,6 +5,11 @@ package com.ogneliss.dialer.call
  * «Добавить вызов» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.animateContentSize
+import com.ogneliss.dialer.ui.components.Motion
+import com.ogneliss.dialer.ui.components.appearOn
 import com.ogneliss.dialer.ui.theme.danger
 import androidx.compose.ui.semantics.contentDescription
 import com.ogneliss.dialer.ui.theme.PanelColors
@@ -59,10 +64,11 @@ private fun rememberCallerLabel(
     val fallback = if (raw.isBlank()) stringResource(R.string.incall_hidden_number)
     else PhoneFormatter.format(raw)
 
-    val name by produceState<String?>(null, raw) {
+    // key (2.12.4): у нового номера прежнее имя не висит, пока ищется своё
+    val name by key(raw) { produceState<String?>(null, raw) {
         value = if (raw.isBlank()) null
         else suspendRunCatching { contactsRepo.lookupByNumber(raw) }.getOrNull()
-    }
+    } }
     return name?.takeIf { it.isNotBlank() } ?: fallback
 }
 
@@ -73,7 +79,7 @@ internal val LocalLineSim = staticCompositionLocalOf<suspend (Long) -> String?> 
 @Composable
 internal fun rememberLineSim(callId: Long): String? {
     val read = LocalLineSim.current
-    return produceState<String?>(null, callId) { value = read(callId) }.value
+    return key(callId) { produceState<String?>(null, callId) { value = read(callId) } }.value
 }
 
 /**
@@ -101,7 +107,10 @@ internal fun WaitingCallBanner(
     onEndAndAnswer: () -> Unit,
     onReplyWithText: () -> Unit
 ) {
-    val label = rememberCallerLabel(call, contactsRepo)
+    val found = rememberCallerLabel(call, contactsRepo)
+    // Тёзки (2.12.4): «Анна» звонит, пока говоришь с «Анной», — различают последние цифры
+    val tail = call.details?.handle?.schemeSpecificPart.orEmpty().filter { it.isDigit() }.takeLast(2)
+    val label = if (found == currentName && tail.length == 2) "$found · …$tail" else found
     val sim = rememberLineSim(CallManager.idOf(call))
     /*
      * ПЕРЕД РАЗРЫВОМ — ВОПРОС (2.12.4, ревью 03). Удержать нельзя — ответ стоит текущего
@@ -129,7 +138,9 @@ internal fun WaitingCallBanner(
         // синим заголовком: событие видно и без цветной заливки
         color = PanelColors.key(),
         // Над живым фоном — тень и ободок (1.6.0)
+        // Проявляется сразу рабочей (2.12.4): кнопки под ней при этом стоят
         modifier = Modifier
+            .appearOn(CallManager.idOf(call), scaleFrom = 0.96f)
             .fillMaxWidth()
             .ambientEdge(
                 LocalControlsOnAmbient.current,
@@ -147,6 +158,15 @@ internal fun WaitingCallBanner(
                 label,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // Кого удержит или завершит ответ (2.12.4): портрет текущего бывает выше и скрыт
+            Text(
+                stringResource(R.string.incall_waiting_current, currentName),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -234,7 +254,8 @@ internal fun ConferencePanel(
                 MaterialTheme.colorScheme.outlineVariant
             )
     ) {
-        Column(Modifier.padding(vertical = Space.s)) {
+        // Кто-то вышел — строки смыкаются (2.12.4)
+        Column(Modifier.animateContentSize(Motion.move(IntSize.VisibilityThreshold)).padding(vertical = Space.s)) {
             Text(
                 stringResource(R.string.incall_conference_title, participants.size),
                 style = MaterialTheme.typography.labelLarge,

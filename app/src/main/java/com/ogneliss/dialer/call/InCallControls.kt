@@ -5,6 +5,12 @@ package com.ogneliss.dialer.call
  * кнопки «Ответить» / «Завершить» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import com.ogneliss.dialer.ui.components.pressScale
+import com.ogneliss.dialer.ui.components.Motion
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.LocalDensity
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
@@ -294,16 +300,19 @@ internal fun ToggleTile(
     val tall = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_WINDOW_DP
     val circle = if (tall) LARGE_TILE else FlowUi.quickActionSize + 16.dp
     val labels = com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels
-    val container = if (active) MaterialTheme.colorScheme.primary else PanelColors.key()
-    val content = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val press = remember { MutableInteractionSource() }
+    // Включили — круг наливается, а не подменяется (2.12.4, Motion)
+    val container by animateColorAsState(if (active) MaterialTheme.colorScheme.primary else PanelColors.key(), Motion.fade(), label = "tile")
+    val content by animateColorAsState(if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, Motion.fade(), label = "tileIcon")
     val clickable = if (toggle) {
         Modifier.toggleable(
             value = active,
+            interactionSource = press,
             role = androidx.compose.ui.semantics.Role.Switch,
             onValueChange = { onClick() }
         )
     } else {
-        Modifier.clickable(onClickLabel = clickLabel, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        Modifier.clickable(onClickLabel = clickLabel, role = androidx.compose.ui.semantics.Role.Button, interactionSource = press, onClick = onClick)
     }
     Column(
         modifier
@@ -317,6 +326,7 @@ internal fun ToggleTile(
         // Над живым фоном — тень и ободок (1.6.0): белая кнопка на светлом фоне иначе не видна
         Box(
             Modifier
+                .pressScale(press)
                 .ambientEdge(LocalControlsOnAmbient.current, CircleShape, MaterialTheme.colorScheme.outlineVariant)
                 .size(circle)
                 .clip(CircleShape)
@@ -407,8 +417,10 @@ internal fun BigButton(
 ) {
     // Погашенная кнопка серая: белая подпись на ней не читалась бы
     val ink = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
+    val press = remember { MutableInteractionSource() }
     Button(
         enabled = enabled,
+        interactionSource = press,
         shape = OgnelissShapeTokens.callScreenButton,
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = color),
@@ -425,6 +437,7 @@ internal fun BigButton(
          * телефон достают из кармана на ходу.
          */
         modifier = modifier
+            .pressScale(press)
             // Не ниже (2.11.14): при шрифте 200 % подпись в две строки выше кнопки
             .heightIn(min = FlowUi.primaryActionHeight + 16.dp)
             // Одна кнопка («Завершить») — не уже 152 dp, чтобы в неё легко

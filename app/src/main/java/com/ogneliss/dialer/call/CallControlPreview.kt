@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.settings.AnswerMode
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
+import com.ogneliss.dialer.ui.components.SegmentedChoice
 import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.PanelColors
@@ -35,22 +36,30 @@ import com.ogneliss.dialer.ui.theme.Space
  */
 @Composable
 internal fun CallControlPreview(mode: AnswerMode, swapped: Boolean, slideToHangup: Boolean) {
-    var fired by remember { mutableStateOf<Int?>(null) }
+    var shown by remember { mutableStateOf(PreviewCall.INCOMING) }
+    // Сменили способ, сторону или вызов — пример начинается заново
+    val example = listOf(mode, swapped, slideToHangup, shown).hashCode().toLong()
+    var fired by remember(example) { mutableStateOf<Int?>(null) }
     val landscape = LocalWindowLayout.current.isShort
     Surface(color = PanelColors.panel(), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l)) {
         Column(
             Modifier.padding(Space.l),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.m)
         ) {
-            AnswerControls(
+            SegmentedChoice(PreviewCall.entries, shown, { shown = it }, { stringResource(it.labelRes) })
+            if (shown == PreviewCall.INCOMING) AnswerControls(
                 onAnswer = { fired = R.string.incall_answer }, onDecline = { fired = R.string.incall_decline },
-                // Сменили настройку — пример начинается заново: «Показать кнопки» в нём не запоминается
-                callId = mode.ordinal.toLong(),
+                // «Показать кнопки» запоминается на один вызов — и на один пример
+                callId = example,
                 slide = useSlideToAnswer(mode != AnswerMode.TAP), vertical = mode == AnswerMode.SWIPE_VERTICAL && !landscape,
                 swapped = swapped
-            )
-            if (useSlideToAnswer(slideToHangup)) SlideToHangup(onHangup = { fired = R.string.incall_hangup })
-            else BigButton(stringResource(R.string.incall_hangup), DeclineRed, OgnelissIcons.CallEnd) { fired = R.string.incall_hangup }
+            ) else {
+                val dialing = shown == PreviewCall.OUTGOING
+                val label = hangupLabel(HangupTarget(), dialing)
+                val end = { fired = if (dialing) R.string.incall_cancel_call else R.string.incall_hangup }
+                if (useSlideToAnswer(slideToHangup)) PullToHangup(end, label, example, rememberPullState(example), dialing = dialing)
+                else BigButton(label, DeclineRed, OgnelissIcons.CallEnd, onClick = end)
+            }
             Text(
                 fired?.let { stringResource(R.string.swipe_tuning_fired).format(stringResource(it)) }
                     ?: stringResource(R.string.settings_call_control_try),
@@ -60,4 +69,9 @@ internal fun CallControlPreview(mode: AnswerMode, swapped: Boolean, slideToHangu
             )
         }
     }
+}
+
+/** Что показать в примере (2.12.4): у каждого вызова свои кнопки и слова. */
+private enum class PreviewCall(val labelRes: Int) {
+    INCOMING(R.string.call_preview_incoming), OUTGOING(R.string.call_preview_outgoing), TALK(R.string.call_preview_talk)
 }

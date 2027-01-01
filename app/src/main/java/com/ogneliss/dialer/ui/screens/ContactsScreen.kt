@@ -393,7 +393,7 @@ fun ContactsScreen(
      */
     val reminders by vm.activeReminders.collectAsStateWithLifecycle()
     val reminderNumbers = remember(reminders) {
-        reminders.mapTo(HashSet()) { it.e164 }
+        reminders.mapTo(HashSet()) { it.subscriber }
     }
     val blockedNumbers = remember(rules, state.contacts) {
         val blocking = rules.filter { it.isBlock }

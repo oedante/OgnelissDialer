@@ -171,7 +171,7 @@ private fun FaqQuestion(
                     stateDescription = stateText
                 }
         )
-        AnimatedVisibility(visible = open) {
+        AnimatedVisibility(visible = open, enter = com.ogneliss.dialer.ui.components.Motion.unfold(), exit = com.ogneliss.dialer.ui.components.Motion.fold()) {
             Column(
                 Modifier.padding(start = Space.l, end = Space.l, bottom = Space.l),
                 verticalArrangement = Arrangement.spacedBy(Space.m)

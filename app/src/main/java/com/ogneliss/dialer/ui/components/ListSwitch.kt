@@ -3,9 +3,6 @@ package com.ogneliss.dialer.ui.components
 import com.ogneliss.dialer.ui.theme.ScaledWindow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -213,8 +210,7 @@ private fun SectionsPopup(
             val appear = remember { MutableTransitionState(false) }.apply { targetState = true }
             AnimatedVisibility(
                 visibleState = appear,
-                enter = fadeIn(tween(Motion.QUICK_MS)) +
-                    expandVertically(tween(Motion.QUICK_MS), expandFrom = Alignment.Bottom)
+                enter = Motion.unfold(Alignment.Bottom)
             ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(Space.s),

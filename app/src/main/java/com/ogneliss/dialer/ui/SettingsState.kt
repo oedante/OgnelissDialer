@@ -63,6 +63,7 @@ data class SettingsState(
     // 1.9.0: оформление как в Ogneliss Mail
     val accentColor: Int? = null,
     val cornerSize: com.ogneliss.dialer.settings.CornerSize = com.ogneliss.dialer.settings.CornerSize.MEDIUM,
+    val animationSpeed: com.ogneliss.dialer.settings.AnimationSpeed = com.ogneliss.dialer.settings.AnimationSpeed.NORMAL,
     val listDensity: com.ogneliss.dialer.settings.ListDensity = com.ogneliss.dialer.settings.ListDensity.NORMAL,
     val uiFont: com.ogneliss.dialer.settings.UiFont = com.ogneliss.dialer.settings.UiFont.SYSTEM,
     /** Файл шрифта телефона или свой (2.11.13); подпись под вариантом в шторке. */

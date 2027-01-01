@@ -1,5 +1,11 @@
 package com.ogneliss.dialer.ui.conversation
 
+import com.ogneliss.dialer.ui.components.holdScale
+import com.ogneliss.dialer.ui.components.pressScale
+import com.ogneliss.dialer.ui.components.Motion
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.ogneliss.dialer.ui.theme.PageTone
 import com.ogneliss.dialer.ui.components.SheetRow
 import com.ogneliss.dialer.ui.components.SheetGroup
@@ -775,7 +781,9 @@ private fun MessageList(
     ) {
         // Очередь — ниже всего: позже последнего сообщения (в перевёрнутом списке — первой)
         state.queued.asReversed().forEach { queued ->
-            item(key = "queued:" + queued.id) { QueuedBubble(queued, onCancelQueued, onSendQueuedNow) }
+            item(key = "queued:" + queued.id) {
+                Box(Modifier.feedItem(this)) { QueuedBubble(queued, onCancelQueued, onSendQueuedNow) }
+            }
         }
         // «Доставлено» — только под последним своим (Б12, 2.9.33); у прочих — по касанию пузыря
         val lastOwnKey = newestFirst.firstOrNull { it is Message && it.outgoing }?.let { (it as Message).key }
@@ -797,7 +805,7 @@ private fun MessageList(
                 val joinsOlder = olderMsg != null && olderMsg.outgoing == entry.outgoing &&
                     entry.date - olderMsg.date <= TIME_GROUP_MS && sameDay(olderMsg.date, entry.date)
                 item(key = entry.key) {
-                    SelectableRow(selection, entry.key, highlighted = entry.key == highlighted) {
+                    SelectableRow(selection, entry.key, Modifier.feedItem(this), highlighted = entry.key == highlighted) {
                         Bubble(
                             message = entry,
                             incomingColor = incomingColor,
@@ -849,6 +857,17 @@ private fun MessageList(
 }
 
 /**
+ * ОТПРАВКА (2.12.4, Motion): новое сообщение проявляется на своём месте, остальные сдвигаются к
+ * нему пружиной. Открыли переписку — лента стоит: первые строки список не проигрывает.
+ */
+private fun Modifier.feedItem(scope: androidx.compose.foundation.lazy.LazyItemScope): Modifier = with(scope) {
+    animateItem(
+        fadeInSpec = Motion.fadeSlow(), placementSpec = Motion.move(androidx.compose.ui.unit.IntOffset.VisibilityThreshold),
+        fadeOutSpec = Motion.fadeFast()
+    )
+}
+
+/**
  * Строка ленты в режиме выбора (2.2.0): кружок слева, отмеченное — подсветкой.
  * Вне режима — только содержимое, без отступа под кружок.
  */
@@ -856,13 +875,14 @@ private fun MessageList(
 private fun SelectableRow(
     selection: SelectionState<String>,
     key: String,
+    modifier: Modifier,
     highlighted: Boolean = false,
     content: @Composable () -> Unit
 ) {
     if (!selection.isActive) {
         // Найденное (2.2.0) — на пару секунд подсвечено: глаз сразу находит его в ленте
         Box(
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
                 .background(if (highlighted) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
@@ -871,7 +891,7 @@ private fun SelectableRow(
     }
     val on = selection.isSelected(key)
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent)
@@ -1382,6 +1402,7 @@ internal fun Bubble(
     val mine = message.outgoing
     val spokenAuthor = if (mine) stringResource(R.string.sms_me) else author
     val failed = message.status == Message.Status.FAILED
+    val hold = remember { MutableInteractionSource() }
     val notDownloaded = message.status == Message.Status.NOT_DOWNLOADED
     // Код ищется только во входящих: в своём сообщении он человеку не нужен
     val code = remember(message.key, message.body) {
@@ -1459,9 +1480,11 @@ internal fun Bubble(
                 contentColor = onContainer,
                 shape = bubbleShape,
                 modifier = Modifier
+                    .holdScale(hold)
                     .widthIn(max = 320.dp)
                     .clip(bubbleShape)
                     .combinedClickable(
+                        interactionSource = hold,
                         // Касание: не отправлено — повтор; MMS не загружено — скачать (2.1.0)
                         onClick = {
                             when {
@@ -2109,14 +2132,18 @@ internal fun ComposeSendButton(
         canSms -> if (fill != null) Color.White else MaterialTheme.colorScheme.onPrimary
         else -> MaterialTheme.colorScheme.outline
     }
+    val press = remember { MutableInteractionSource() }
+    val fillShown by animateColorAsState(container, Motion.fade(), label = "sendFill")
     Box(
         Modifier
             // Зазор до края поля одинаков со всех сторон
             .padding(end = (COMPOSE_ROW - SEND_BUTTON) / 2)
+            .pressScale(press)
             .size(SEND_BUTTON)
             .clip(MaterialTheme.shapes.medium)
-            .background(container)
+            .background(fillShown)
             .combinedClickable(
+                interactionSource = press,
                 enabled = enabled,
                 role = androidx.compose.ui.semantics.Role.Button,
                 onClick = onSend,

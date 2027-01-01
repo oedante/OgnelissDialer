@@ -68,6 +68,7 @@ internal fun CompactCaller(
     // Отступ только вместе с портретом: без фотографии
     // экран начинается с имени, и зазор сверху был бы
     // отступом от пустоты
+    val shownState = if (redialSession != null) Call.STATE_DIALING else state
     if (showPortrait) {
         // Лёжа — по высоте окна (1.5.6): 30 % высоты,
         // от 72 до 140 dp; было 88 dp на любом экране
@@ -79,7 +80,7 @@ internal fun CompactCaller(
                     if (largePortrait) LANDSCAPE_PORTRAIT_MAX_LARGE else LANDSCAPE_PORTRAIT_MAX
                 ),
             square = squarePortrait,
-            modifier = trackPortrait
+            modifier = trackPortrait.callPortraitStage(shownState)
         )
         Spacer(Modifier.height(Space.m))
     }
@@ -94,7 +95,7 @@ internal fun CompactCaller(
         danger = isDangerTagged,
         titleSize = FlowUi.callNameSizeLandscape,
         operatorLine = operatorLine,
-        titleModifier = trackName
+        titleModifier = trackName.callNameStage(shownState)
     )
 
     Spacer(Modifier.height(Space.s))
@@ -169,7 +170,7 @@ internal fun CompactCallButtons(
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       // Памятка о мошенниках (1.8.0) — над кнопками
-      AnimatedVisibility(memo.visible) {
+      AnimatedVisibility(memo.visible, enter = com.ogneliss.dialer.ui.components.Motion.unfold(), exit = com.ogneliss.dialer.ui.components.Motion.fold()) {
           ScamMemoCard(onDismiss = memo::dismiss, modifier = Modifier.padding(bottom = Space.m))
       }
       if (redialSession != null) {

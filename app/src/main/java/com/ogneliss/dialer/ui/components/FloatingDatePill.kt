@@ -1,9 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
@@ -102,8 +99,8 @@ fun FloatingDatePill(
     AnimatedVisibility(
         visible = shown && label != null,
         modifier = modifier,
-        enter = fadeIn(tween(FADE_MS)),
-        exit = fadeOut(tween(FADE_MS))
+        enter = Motion.appear,
+        exit = Motion.disappear
     ) {
         DateChip(label ?: last[0])
     }
@@ -144,4 +141,3 @@ private val NEAR_TOP = 16.dp
 /** Сколько плашка держится после остановки списка. */
 private const val HIDE_AFTER_MS = 1_200L
 
-private const val FADE_MS = 180

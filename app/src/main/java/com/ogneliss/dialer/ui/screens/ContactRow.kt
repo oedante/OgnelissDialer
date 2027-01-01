@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.screens
 
+import com.ogneliss.dialer.ui.components.holdScale
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.ogneliss.dialer.ui.components.listCard
 import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
 import com.ogneliss.dialer.ui.components.ActionIconButton
@@ -159,8 +162,10 @@ internal fun ContactRow(
             directStartAction = startHint,
             directEndAction = endHint
         ) {
+            val hold = remember { MutableInteractionSource() }
             Row(
                 Modifier
+                    .holdScale(hold)
                     .fillMaxWidth()
                     .background(
                         // Открыт справа от списка (2.12.0, планшет)
@@ -171,6 +176,7 @@ internal fun ContactRow(
                     // «В избранное» в карточках долгого нажатия, и о нём
                     // нужно сказать словами
                     .combinedClickable(
+                        interactionSource = hold,
                         // В режиме выбора оба нажатия выбирают — подпись общая
                         onClickLabel = if (pickMode) null else stringResource(R.string.a11y_cards_open),
                         onLongClickLabel = if (pickMode) null else stringResource(R.string.a11y_record_actions),

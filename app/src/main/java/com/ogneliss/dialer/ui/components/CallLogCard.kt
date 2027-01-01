@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import com.ogneliss.dialer.ui.components.swipe.swipeA11yActions
@@ -12,10 +13,6 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
 import com.ogneliss.dialer.ui.theme.NoteTeal
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -209,8 +206,10 @@ fun CallLogCard(
             onDirectStart = onDirectStart,
             onDirectEnd = onDirectEnd
         ) {
+            val hold = remember { MutableInteractionSource() }
             Row(
                 Modifier
+                    .holdScale(hold)
                     .fillMaxWidth()
                     // Фон задаётся здесь: содержимое SwipeRevealRow
                     // перекрывает цвет карточки, и отметка выбора
@@ -225,6 +224,7 @@ fun CallLogCard(
                     // в режиме выбора нажатие выбирает — подпись общая
                     .then(
                         if (onDoubleClick != null && !selectionActive) Modifier.combinedClickable(
+                            interactionSource = hold,
                             // Журнал-беседа: касание открывает переписку, а не карточку
                             onClickLabel = stringResource(R.string.a11y_open_conversation),
                             onLongClickLabel = stringResource(R.string.a11y_record_actions),
@@ -234,7 +234,8 @@ fun CallLogCard(
                         ) else Modifier.combinedClickableCompat(
                             onClick, onLongClick,
                             onClickLabel = if (selectionActive) null else stringResource(R.string.a11y_cards_open),
-                            onLongClickLabel = if (selectionActive) null else stringResource(R.string.a11y_record_actions)
+                            onLongClickLabel = if (selectionActive) null else stringResource(R.string.a11y_record_actions),
+                            source = hold
                         )
                     )
                     /*
@@ -479,8 +480,8 @@ fun CallLogCard(
                      */
                     AnimatedVisibility(
                         visible = row.blockedLabel != null,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut()
+                        enter = Motion.unfold(),
+                        exit = Motion.fold()
                     ) {
                         val label = row.blockedLabel.orEmpty()
                         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -32,13 +32,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.*
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -1100,10 +1093,8 @@ fun MainDialerScreen(
                 AnimatedVisibility(
                     // Лёжа панель справа — внизу её нет вовсе; при выборе — панель выбора
                     visible = !sideDialpad && !landscapeRail && !selection.isActive,
-                    enter = expandVertically(tween(Motion.NORMAL_MS), expandFrom = Alignment.Top) +
-                        fadeIn(tween(Motion.NORMAL_MS)),
-                    exit = shrinkVertically(tween(Motion.NORMAL_MS), shrinkTowards = Alignment.Top) +
-                        fadeOut(tween(Motion.QUICK_MS))
+                    enter = Motion.unfold(),
+                    exit = Motion.fold()
                 ) {
                     controlPanel(Modifier, false, null, false)
                 }
@@ -1528,16 +1519,14 @@ fun MainDialerScreen(
              * журнал плавно уступает ей место, а нижняя панель в это же
              * время уезжает вниз. При закрытии — всё обратно.
              *
-             * Скорости — общие для приложения (Motion): выезд 300 мс,
-             * исчезновение быстрее, 200, — уходящее не должно задерживать
-             * взгляд.
+             * Скорости — общие для приложения (Motion): уходящее
+             * гаснет быстрее, чем приходящее проявляется, — оно не должно
+             * задерживать взгляд.
              */
             AnimatedVisibility(
                 visible = sideDialpad,
-                enter = expandHorizontally(tween(Motion.NORMAL_MS), expandFrom = Alignment.Start) +
-                    fadeIn(tween(Motion.NORMAL_MS)),
-                exit = shrinkHorizontally(tween(Motion.NORMAL_MS), shrinkTowards = Alignment.Start) +
-                    fadeOut(tween(Motion.QUICK_MS))
+                enter = Motion.unfoldAcross(),
+                exit = Motion.foldAcross()
             ) {
                     Box(
                         Modifier

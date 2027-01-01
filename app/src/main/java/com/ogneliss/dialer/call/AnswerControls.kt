@@ -22,17 +22,19 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import androidx.compose.foundation.layout.Box
+import com.ogneliss.dialer.ui.components.appearOn
 import com.ogneliss.dialer.ui.theme.Space
 
 /**
  * ОТВЕТИТЬ И ОТКЛОНИТЬ — ОДНИ НА ВСЕ РАСКЛАДКИ, ПСЕВДОЗВОНОК И ПРИМЕР В НАСТРОЙКАХ (2.12.4).
  * Было три копии: стоя, лёжа и в псевдозвонке.
  *
- * «Ответить» больше не увеличивается и не уменьшается без остановки: в покое экран стоит,
- * и кнопка не уходит из-под пальца.
+ * «Ответить» больше не увеличивается и не уменьшается без остановки: кнопка не уходит из-под
+ * пальца. Зовёт волна вокруг неё ([callWave]).
  *
- * Сдвигом ([slide]) — под дорожкой «Показать кнопки»: тянуть трудно или не выходит — на этот
- * вызов будут кнопки. Касание меняет только способ, сам вызов оно не трогает.
+ * Кругами ([slide], PullToAnswer) — коснулись и не потянули, под ними встаёт «Показать кнопки»:
+ * на этот вызов будут кнопки. Касание меняет только способ, сам вызов оно не трогает.
  */
 @Composable
 internal fun AnswerControls(
@@ -48,10 +50,11 @@ internal fun AnswerControls(
 ) {
     var asButtons by rememberShownButtons(callId)
     if (slide && !asButtons) {
+        val pull = rememberPullState(callId)
         Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            if (vertical) VerticalSwipeToAnswer(onAnswer, onDecline, callId)
-            else SlideToAnswer(onAnswer, onDecline, callId, swapped = swapped)
-            ShowButtons(R.string.incall_show_buttons) { asButtons = true }
+            if (vertical) VerticalSwipeToAnswer(onAnswer, onDecline, callId, onTap = { pull.tapped = true })
+            else PullToAnswer(onAnswer, onDecline, callId, pull, swapped = swapped)
+            ShowButtons(R.string.incall_show_buttons, pull) { asButtons = true }
         }
         return
     }
@@ -65,7 +68,7 @@ internal fun AnswerControls(
         val answer: @Composable RowScope.() -> Unit = {
             BigButton(
                 stringResource(R.string.incall_answer), CallGreen, OgnelissIcons.Call,
-                modifier = Modifier.weight(1f), shareRow = true, onClick = onAnswer
+                modifier = Modifier.weight(1f).callWave(rememberCallWave(callId), CallGreen), shareRow = true, onClick = onAnswer
             )
         }
         if (swapped) { answer(); decline() } else { decline(); answer() }
@@ -76,8 +79,15 @@ internal fun AnswerControls(
 @Composable
 internal fun rememberShownButtons(callId: Long): MutableState<Boolean> = rememberSaveable(callId) { mutableStateOf(false) }
 
-/** «Показать кнопки» под дорожкой сдвига. */
+/**
+ * «Показать кнопки» — когда коснулись и не потянули (2.12.4): человек ждал кнопку. Место занято
+ * всегда, иначе круги уехали бы из-под пальца; пока не нужна, её нет и для TalkBack.
+ */
 @Composable
-internal fun ShowButtons(textRes: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) { Text(stringResource(textRes)) }
+internal fun ShowButtons(textRes: Int, state: PullState, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+        if (state.tapped) TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).appearOn(Unit)) {
+            Text(stringResource(textRes))
+        }
+    }
 }

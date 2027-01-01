@@ -4,7 +4,6 @@ import android.app.Application
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.concurrency.suspendRunCatching
 import com.ogneliss.dialer.data.*
-import com.ogneliss.dialer.util.PhoneFormatter
 import com.ogneliss.dialer.log.Logger
 import androidx.compose.runtime.Stable
 import dagger.hilt.android.scopes.ViewModelScoped
@@ -61,7 +60,7 @@ class RemindersPart @Inject constructor(
 
     /** Напоминание номера сейчас: к нему возвращает «Отменить». */
     private suspend fun current(number: String): RemindersRepository.Reminder? =
-        suspendRunCatching { reminders.forNumber(PhoneFormatter.toE164(number)).first() }.getOrNull()
+        suspendRunCatching { reminders.forNumber(number).first() }.getOrNull()
 
     /** Вернуть [before]; не было или срок уже прошёл — просто без напоминания. */
     private fun restore(number: String, before: RemindersRepository.Reminder?) {

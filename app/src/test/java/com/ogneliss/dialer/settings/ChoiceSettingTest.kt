@@ -79,6 +79,7 @@ class ChoiceSettingTest {
         assertEquals(
             mapOf(
                 "list_density" to listOf("COMPACT", "COMFORTABLE"),
+                "animation_speed" to listOf("OFF"),
                 // 2.11.13: шрифт телефона и свой файл — с пояснением, что это
                 "ui_font" to listOf("SYSTEM", "ROBOTO", "PHONE", "FILE"),
                 "sms_text_mode" to listOf("UNTIL_EXPANDED", "HIDE")

@@ -302,6 +302,18 @@ enum class CornerSize(val factor: Float) {
     }
 }
 
+/**
+ * СКОРОСТЬ АНИМАЦИЙ (2.12.4, просьба владельца). [scale] — во сколько раз дольше обычного;
+ * ноль — всё появляется сразу. Действует на всё движение приложения — ui/components/Motion.
+ */
+enum class AnimationSpeed(val scale: Float) {
+    OFF(0f), FAST(0.6f), NORMAL(1f), SLOW(1.7f);
+
+    companion object {
+        fun from(name: String?): AnimationSpeed = entries.firstOrNull { it.name == name } ?: NORMAL
+    }
+}
+
 /** Плотность журнала и контактов: поле строки и размер аватара (DensitySpec почты). */
 enum class ListDensity {
     COMPACT, NORMAL, COMFORTABLE;

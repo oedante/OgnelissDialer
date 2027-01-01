@@ -89,7 +89,8 @@ fun SimChoiceOverlay(
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val green = if (dark) Green80 else CallGreen
     val accent = if (isCall) green else if (dark) Blue80 else MessageBlue
-    val actionIcon = if (isCall) OgnelissIcons.Call else OgnelissIcons.Message
+    // Только выбор — без трубки: она обещала бы звонок (2.12.4)
+    val actionIcon = if (request.pickOnly) OgnelissIcons.SimCard else if (isCall) OgnelissIcons.Call else OgnelissIcons.Message
     val formatted = remember(request.number) { PhoneFormatter.format(request.number) }
     // Метка — только у карт, чей оператор совпал с оператором номера
     val sameOperator = remember(request) {
@@ -133,6 +134,11 @@ fun SimChoiceOverlay(
                         stringResource(if (isCall) R.string.sim_chooser_title else R.string.sim_chooser_title_sms),
                         style = MaterialTheme.typography.titleSmall
                     )
+                    if (request.pickOnly) Text(
+                        stringResource(R.string.card_sim_pick_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     // Без этой строки непонятно, почему сегодня спрашивают, а вчера звонили сразу
                     if (request.missing) Text(
                         stringResource(R.string.sim_chooser_missing),
@@ -152,7 +158,7 @@ fun SimChoiceOverlay(
                         actionIcon = actionIcon,
                         accent = accent,
                         green = green,
-                        actionLabel = stringResource(if (isCall) R.string.action_call else R.string.action_sms)
+                        actionLabel = stringResource(if (request.pickOnly) R.string.card_target_pick_sim else if (isCall) R.string.action_call else R.string.action_sms)
                     ) {
                         // Действие — сразу, карточки гаснут после: звонок не ждёт анимации
                         request.onChosen(sim.slotIndex)

@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.ogneliss.dialer.ui.theme.Space
 
 import androidx.compose.foundation.clickable
@@ -86,6 +88,7 @@ fun RowScope.QuickAction(
     onClick: () -> Unit
 ) {
     val label = stringResource(labelRes)
+    val press = remember { MutableInteractionSource() }
     val circle = if (prominent) PROMINENT_CIRCLE else FlowUi.actionCircleSize
     /*
      * НИЗ КРУГА — ОБЩАЯ ЛИНИЯ РЯДА (27.12.2026, снимок пользователя: «кнопка
@@ -129,10 +132,11 @@ fun RowScope.QuickAction(
                     Modifier.combinedClickableCompat(
                         onClick = onClick,
                         onLongClick = onLongClick,
-                        onLongClickLabel = onLongClickLabel
+                        onLongClickLabel = onLongClickLabel,
+                        source = press
                     )
                 } else {
-                    Modifier.clickable(onClick = onClick)
+                    Modifier.clickable(interactionSource = press, onClick = onClick)
                 }
             )
             .padding(vertical = Space.s, horizontal = Space.xxs)
@@ -141,7 +145,7 @@ fun RowScope.QuickAction(
             shape = CircleShape,
             color = container ?: MaterialTheme.colorScheme.surfaceContainerHighest,
             border = rim?.let { androidx.compose.foundation.BorderStroke(1.dp, it) },
-            modifier = Modifier.size(circle)
+            modifier = Modifier.pressScale(press).size(circle)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 val labelsShown = LocalAppearance.current.buttonLabels

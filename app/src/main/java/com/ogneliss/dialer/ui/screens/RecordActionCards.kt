@@ -253,7 +253,7 @@ fun RecordActionCards(
 
     // Номера контакта — для «Все номера» в карточке номеров и для «В группу SMS»
     val bookNumbers = remember(contact) {
-        contact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
+        contact?.numbers?.distinctBy { com.ogneliss.dialer.util.DialTarget.key(it.value) }.orEmpty()
     }
     if (groupSheetOpen) {
         val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()

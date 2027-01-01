@@ -10,6 +10,10 @@ import com.ogneliss.dialer.ui.components.DialogTextButton
 import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.call.ExternalApps
 import com.ogneliss.dialer.ui.theme.Space
+import com.ogneliss.dialer.ui.theme.OgnelissIcons
+import com.ogneliss.dialer.ui.components.SheetDivider
+import com.ogneliss.dialer.ui.components.SheetGroup
+import com.ogneliss.dialer.ui.components.SheetRow
 import com.ogneliss.dialer.ui.components.QrCodeDialog
 import com.ogneliss.dialer.ui.components.ReminderDialog
 import androidx.compose.foundation.layout.*
@@ -148,27 +152,75 @@ internal fun CardExportProgress(
     }
 }
 
-/** Выбор номера для звонка, когда номеров несколько. (2.9.20: вынесено из SubscriberScreen.) */
+/**
+ * «Какой номер?» (2.12.4). Для звонка — с трубкой и конвертом у каждого, как по удержанию; для
+ * «Написать» и «Напомнить» — просто список: трубка в нём звонила бы вместо того, что нажали.
+ */
 @Composable
-internal fun CardCallPicker(
+internal fun CardNumberPick(
     vm: DialerViewModel,
     group: CallLogGroup,
-    callPickerOpenState: MutableState<Boolean>,
-    callNumberOptions: List<com.ogneliss.dialer.ui.components.CardNumber>,
-    pickedNumberState: MutableState<String?>
+    pickForState: MutableState<PickFor?>,
+    options: List<com.ogneliss.dialer.ui.components.CardNumber>,
+    choices: CardChoices,
+    /** Номер выбран для «Написать». */
+    onWrite: (String) -> Unit
 ) {
-    var callPickerOpen by callPickerOpenState
-    if (callPickerOpen) {
+    val done = { pickForState.value = null }
+    val why = pickForState.value ?: return
+    val title = group.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(group.number)
+    if (why == PickFor.CALL) {
         com.ogneliss.dialer.ui.components.NumberPickerSheet(
-            title = group.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(group.number),
-            numbers = callNumberOptions,
+            title = title,
+            numbers = options,
             sims = vm.outgoingSims(),
-            onCall = { number, sim -> callPickerOpen = false; vm.call(number, sim?.slotIndex ?: -1) },
-            onSms = { number, sim -> callPickerOpen = false; if (sim != null) vm.openSmsFromSim(number, sim) else vm.openSms(number) },
-            onPick = { number -> callPickerOpen = false; pickedNumberState.value = number },
-            onDismiss = { callPickerOpen = false }
+            onCall = { number, sim -> done(); vm.call(number, sim?.slotIndex ?: -1) },
+            onSms = { number, sim -> done(); if (sim != null) vm.openSmsFromSim(number, sim) else vm.openSms(number) },
+            onPick = { number -> done(); choices.pick(number) },
+            onDismiss = done
         )
+        return
     }
+    com.ogneliss.dialer.ui.components.ChoiceSheet(title = stringResource(R.string.number_picker_hint), onDismiss = done, scrollable = true) {
+        SheetGroup {
+            options.forEachIndexed { index, number ->
+                SheetRow(
+                    if (why == PickFor.WRITE) OgnelissIcons.Message else OgnelissIcons.Alarm,
+                    PhoneFormatter.format(number.value),
+                    supporting = number.label,
+                    onClick = {
+                        done()
+                        choices.pick(number.value)
+                        if (why == PickFor.WRITE) onWrite(number.value) else vm.requestReminder(group.forNumber(number.value))
+                    }
+                )
+                if (index < options.lastIndex) SheetDivider()
+            }
+        }
+    }
+}
+
+/** «С какой SIM» для кнопки «Позвонить»: только выбирает (2.12.4, P0·1). */
+@Composable
+internal fun CardSimPick(vm: DialerViewModel, group: CallLogGroup, openState: MutableState<Boolean>, choices: CardChoices) {
+    if (!openState.value) return
+    val name = group.displayName?.takeIf { it.isNotBlank() }
+    com.ogneliss.dialer.ui.components.SimChoiceOverlay(
+        request = DialerViewModel.SimRequest(
+            displayName = name ?: PhoneFormatter.format(group.number), number = group.number, sims = vm.outgoingSims(),
+            photoUri = group.photoUri, contactName = name, pickOnly = true,
+            onChosen = { choices.sim.intValue = it }
+        ),
+        anchorY = null,
+        onDismiss = { openState.value = false }
+    )
+}
+
+/** «Анна · Рабочий · …82»: кому и на какой номер (2.12.4); номер один — одно имя. */
+private fun reminderTarget(group: CallLogGroup, label: String?, several: Boolean): String {
+    val name = group.displayName?.takeIf { it.isNotBlank() } ?: return PhoneFormatter.format(group.number)
+    if (!several) return name
+    return listOfNotNull(name, label, "…" + com.ogneliss.dialer.util.DialTarget.key(group.number).takeLast(2)).joinToString(" · ")
 }
 
 /** «Написать»: SMS и мессенджеры. (2.9.20: вынесено из SubscriberScreen.) */
@@ -176,9 +228,8 @@ internal fun CardCallPicker(
 internal fun CardWriteSheet(
     vm: DialerViewModel,
     state: UiState,
-    ownContact: com.ogneliss.dialer.data.Contact?,
     group: CallLogGroup,
-    knownContactId: Long?,
+    options: List<com.ogneliss.dialer.ui.components.CardNumber>,
     messengerLinksState: State<List<ContactMessengers.Link>>,
     byNumberMessengersState: State<List<SwipeAction>>,
     writeSheetOpenState: MutableState<Boolean>
@@ -190,11 +241,8 @@ internal fun CardWriteSheet(
     val byNumberMessengers by byNumberMessengersState
     if (writeSheetOpen) {
         WriteSheet(
-            numbers = remember(state.contacts, knownContactId, group.number, ownContact) {
-                (ownContact ?: state.contacts.firstOrNull { it.id == knownContactId })
-                    ?.numbers?.map { it.value }?.distinct()
-                    ?.ifEmpty { null } ?: listOf(group.number)
-            },
+            // Выбранный — первым: «SMS на …» именно ему (2.12.4)
+            numbers = remember(options, group.number) { options.sortedBy { !sameCardNumber(it.value, group.number) } },
             links = messengerLinks,
             onSms = { number -> writeSheetOpen = false; vm.openSms(number) },
             onSmsChooseSim = if (state.sims.size > 1) {
@@ -221,13 +269,14 @@ internal fun CardWriteSheet(
 internal fun CardReminderPicker(
     vm: DialerViewModel,
     reminderFor: CallLogGroup?,
+    targetLabel: String?,
+    several: Boolean,
     pendingReminderAtState: MutableState<Long?>
 ) {
     var pendingReminderAt by pendingReminderAtState
     reminderFor?.let { target ->
         ReminderDialog(
-            // У номера не из книги имя в группе — пустая строка, а не null
-            displayName = target.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(target.number),
+            displayName = reminderTarget(target, targetLabel, several),
             onPick = { at -> vm.remindAt(target.number, target.displayName, at) },
             onCustom = { at ->
                 vm.dismissReminderRequest()
@@ -243,13 +292,14 @@ internal fun CardReminderPicker(
 internal fun CardReminderConfirm(
     vm: DialerViewModel,
     group: CallLogGroup,
+    targetLabel: String?,
+    several: Boolean,
     pendingReminderAtState: MutableState<Long?>
 ) {
     var pendingReminderAt by pendingReminderAtState
     pendingReminderAt?.let { at ->
         ReminderTimeDialog(
-            displayName = group.displayName?.takeIf { it.isNotBlank() }
-                ?: PhoneFormatter.format(group.number),
+            displayName = reminderTarget(group, targetLabel, several),
             initialMillis = at,
             onSave = { chosen ->
                 vm.scheduleReminderAt(group.number, group.displayName, chosen)

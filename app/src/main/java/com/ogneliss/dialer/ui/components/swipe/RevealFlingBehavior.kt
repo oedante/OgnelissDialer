@@ -1,7 +1,6 @@
 package com.ogneliss.dialer.ui.components.swipe
 
 import androidx.compose.animation.core.exponentialDecay
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
@@ -38,7 +37,7 @@ internal fun <T> revealFlingBehavior(
 ): TargetedFlingBehavior = snapFlingBehavior(
     snapLayoutInfoProvider = RevealSnapLayoutInfo(state, positionalThreshold, velocityThreshold),
     decayAnimationSpec = exponentialDecay(),
-    snapAnimationSpec = spring()
+    snapAnimationSpec = com.ogneliss.dialer.ui.components.Motion.move()
 )
 
 private class RevealSnapLayoutInfo<T>(

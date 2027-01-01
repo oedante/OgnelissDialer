@@ -8,11 +8,6 @@ import com.ogneliss.dialer.ui.theme.ScaledWindow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -201,8 +196,8 @@ fun ActionCardsOverlay(
 
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+            enter = Motion.unfold(),
+            exit = Motion.fold()
         ) {
             ActionCard {
                 Column(Modifier.padding(vertical = Space.s)) {
@@ -257,7 +252,7 @@ internal fun CardsOverlay(
         if (!closing) {
             closing = true
             scope.launch {
-                appear.animateTo(0f, tween(Motion.QUICK_MS))
+                appear.animateTo(0f, Motion.fadeFast())
                 onDismiss()
             }
         }
@@ -307,7 +302,7 @@ internal fun CardsOverlay(
                 Modifier
                     .fillMaxSize()
                     .onGloballyPositioned { rootScreenTop = it.positionOnScreen().y }
-                    .background(Color.Black.copy(alpha = SCRIM_ALPHA * appear.value))
+                    .background(Color.Black.copy(alpha = SCRIM_ALPHA * appear.value.coerceIn(0f, 1f)))
                     .pointerInput(Unit) { detectTapGestures { close() } }
             ) {
                 val screenH = constraints.maxHeight
@@ -334,11 +329,11 @@ internal fun CardsOverlay(
                         top.snapTo(targetTop.toFloat())
                         placed = true
                     } else {
-                        top.animateTo(targetTop.toFloat(), tween(Motion.NORMAL_MS))
+                        top.animateTo(targetTop.toFloat(), Motion.move())
                     }
                 }
                 LaunchedEffect(placed) {
-                    if (placed && !closing) appear.animateTo(1f, tween(Motion.QUICK_MS))
+                    if (placed && !closing) appear.animateTo(1f, Motion.moveFast())
                 }
 
                 Column(
@@ -356,11 +351,16 @@ internal fun CardsOverlay(
                             // До первой расстановки стопка невидима: иначе на кадр
                             // мелькнула бы у верхнего края
                             val shown = if (placed) appear.value else 0f
-                            alpha = shown
+                            // Пружина чуть перелетает единицу — размеру можно, прозрачности нет
+                            alpha = shown.coerceIn(0f, 1f)
                             val scale = 0.94f + 0.06f * shown
                             scaleX = scale
                             scaleY = scale
-                            transformOrigin = TransformOrigin(0.5f, 0f)
+                            // Растут из-под пальца (2.12.4): видно, к какой строке карточки относятся
+                            val finger = if (anchorY != null && origin != null && size.height > 0f) {
+                                ((anchorY - origin - top.value) / size.height).coerceIn(0f, 1f)
+                            } else 0f
+                            transformOrigin = TransformOrigin(0.5f, finger)
                         }
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = CARD_INSET),
@@ -409,7 +409,7 @@ val LocalCardsBlur = staticCompositionLocalOf<CardsBlurState?> { null }
 fun Modifier.blurBehindCards(open: Boolean): Modifier {
     val radius by animateDpAsState(
         if (open) BLUR_RADIUS else 0.dp,
-        tween(Motion.QUICK_MS),
+        Motion.fade(),
         label = "cardsBlur"
     )
     return if (radius > 0.dp) this.blur(radius) else this

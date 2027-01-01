@@ -21,7 +21,7 @@ object ContactShareText {
     /** Имя и номера строками; без номеров — null (отправлять нечего). Повторы убираются. */
     fun format(name: String?, numbers: List<String>): String? {
         val distinct = numbers.map { it.trim() }.filter { it.isNotEmpty() }
-            .distinctBy { PhoneFormatter.toE164(it).ifBlank { it } }
+            .distinctBy { com.ogneliss.dialer.util.DialTarget.key(it) }
         if (distinct.isEmpty()) return null
         val lines = buildList {
             name?.trim()?.takeIf { it.isNotEmpty() }?.let(::add)

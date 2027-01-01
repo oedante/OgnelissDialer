@@ -164,6 +164,11 @@ open class OgnelissApp : Application(), Configuration.Provider, ImageLoaderFacto
         }
 
         // Настройка чтения асинхронна, до её загрузки пишем в файл по умолчанию
+        // Скорость анимаций — одна на все экраны, включая вызов поверх блокировки (2.12.4, MotionScale)
+        com.ogneliss.dialer.ui.components.MotionScale.installed = true
+        appScope.launch {
+            suspendRunCatching { prefs.animationSpeed.collect { com.ogneliss.dialer.ui.components.Motion.speed = it } }
+        }
         appScope.launch {
             suspendRunCatching { Logger.setFileLogging(prefs.flow(SwitchSetting.FILE_LOGGING).first()) }
                 .onFailure { Logger.e("App", "Не удалось прочитать настройку логирования", it) }

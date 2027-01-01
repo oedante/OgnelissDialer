@@ -182,6 +182,8 @@ class DialerViewModel @Inject constructor(
         val remembers: Boolean = false,
         /** Выбранной для звонка карты нет в телефоне (2.12.4): окно об этом говорит. */
         val missing: Boolean = false,
+        /** Только запомнить для кнопки «Позвонить», самому не звонить (2.12.4, карточка). */
+        val pickOnly: Boolean = false,
         /** Только действие; окно закрывает себя само, с затуханием. */
         val onChosen: (slotIndex: Int) -> Unit
     )

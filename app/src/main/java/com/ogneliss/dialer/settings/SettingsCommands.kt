@@ -393,6 +393,13 @@ class SettingsCommands @Inject constructor(
             CornerSize.LARGE -> R.string.corner_size_large
         }
 
+        fun animationSpeedLabelRes(v: AnimationSpeed): Int = when (v) {
+            AnimationSpeed.OFF -> R.string.animation_speed_off
+            AnimationSpeed.FAST -> R.string.animation_speed_fast
+            AnimationSpeed.NORMAL -> R.string.animation_speed_normal
+            AnimationSpeed.SLOW -> R.string.animation_speed_slow
+        }
+
         fun listDensityLabelRes(v: ListDensity): Int = when (v) {
             ListDensity.COMPACT -> R.string.list_density_compact
             ListDensity.NORMAL -> R.string.list_density_normal

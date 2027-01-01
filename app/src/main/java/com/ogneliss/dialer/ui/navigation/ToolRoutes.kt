@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.navigation
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -59,6 +60,7 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
         val slotsScope = rememberCoroutineScope()
         com.ogneliss.dialer.ui.settings.PanelSlotsScreen(
             slots = panelSlots,
+            savedOwn = vm.prefs.panelSlotsOwn.collectAsStateWithLifecycle(null).value,
             smsDefault = com.ogneliss.dialer.sms.SmsRole.isDefault(androidx.compose.ui.platform.LocalContext.current),
             onPlace = { index, item ->
                 val next = com.ogneliss.dialer.settings.PanelSlots.place(panelSlots, index, item)

@@ -6,6 +6,8 @@ package com.ogneliss.dialer.call
  * и состояние панелей. Лёжа и на раскладушке — InCallCompact.kt.
  */
 
+import com.ogneliss.dialer.ui.components.appearOn
+import com.ogneliss.dialer.ui.components.Motion
 import androidx.compose.ui.semantics.contentDescription
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
@@ -20,10 +22,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.ui.text.style.TextOverflow
 import android.telecom.Call
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -74,6 +72,8 @@ internal fun ColumnScope.PortraitCaller(
     onIdentitySize: (Int) -> Unit
 ) {
     val photoUri = caller.photoUri
+    // Между попытками автодозвона вызова нет, но звонок не окончен
+    val shownState = if (redialSession != null) Call.STATE_DIALING else state
     val callerDisplay = caller.callerDisplay
     val number = caller.number
     val carrierLine = caller.carrierLine
@@ -135,7 +135,8 @@ internal fun ColumnScope.PortraitCaller(
                         photoUri = photoUri,
                         size = FlowUi.callPortraitMaxFor(largePortrait),
                         square = squarePortrait,
-                        modifier = trackPortrait
+                        // Слежение снаружи: волнам фона нужно место портрета, а не его размер в движении
+                        modifier = trackPortrait.callPortraitStage(shownState)
                     )
                 }
             } else {
@@ -174,7 +175,7 @@ internal fun ColumnScope.PortraitCaller(
                 danger = isDangerTagged,
                 titleSize = FlowUi.callNameSize,
                 operatorLine = operatorLine,
-                titleModifier = trackName
+                titleModifier = trackName.callNameStage(shownState)
             )
             if (place == 0) Spacer(Modifier.height(if (statusFirst) Space.xs else Space.m))
         }
@@ -265,7 +266,7 @@ internal fun PortraitControlsPanel(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AnimatedVisibility(showDialpad && redialSession == null) {
+            AnimatedVisibility(showDialpad && redialSession == null, enter = Motion.unfold(), exit = Motion.fold()) {
                 dtmfBlock()
             }
 
@@ -280,7 +281,7 @@ internal fun PortraitControlsPanel(
              * ответить и завершить первый.
              */
             // Памятка о мошенниках (1.8.0) — над управлением, у глаз
-            AnimatedVisibility(memo.visible) {
+            AnimatedVisibility(memo.visible, enter = Motion.unfold(), exit = Motion.fold()) {
                 ScamMemoCard(onDismiss = memo::dismiss, modifier = Modifier.padding(bottom = Space.m))
             }
 
@@ -398,8 +399,8 @@ internal fun ColumnScope.CallMiddleBlock(
         // (1.8.1): вместе они не помещались на экран 16 : 9
         visible = state != Call.STATE_RINGING && redialSession == null &&
             !showDialpad && !showNote,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
+        enter = Motion.unfold(),
+        exit = Motion.fold()
     ) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         /*
@@ -470,7 +471,7 @@ internal fun ColumnScope.CallMiddleBlock(
         }
     }
 
-    AnimatedVisibility(showNote && redialSession == null && number.isNotBlank()) {
+    AnimatedVisibility(showNote && redialSession == null && number.isNotBlank(), enter = Motion.unfold(), exit = Motion.fold()) {
         InCallNoteField(
             text = noteState.text,
             onTextChange = { noteState.onTextChange(it) },
@@ -551,6 +552,8 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
     Spacer(Modifier.height(if (tight) Space.xxs else Space.s))
     androidx.compose.material3.AssistChip(
         onClick = { CallManager.swapCalls() },
+        // Линии поменялись (2.12.4) — плашка проявляется заново: теперь ждёт другой
+        modifier = Modifier.appearOn(CallManager.idOf(it)),
         // Пока второй номер набирается — не нажимается (2.4.3, CallLines.swap)
         enabled = remember(revision, call, it) { CallManager.canSwap },
         leadingIcon = {

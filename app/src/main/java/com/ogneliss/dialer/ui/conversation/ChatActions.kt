@@ -170,7 +170,7 @@ private fun SimPlace(
             labelPeers = labels,
             modifier = Modifier.fillMaxWidth(),
             pill = {
-                Crossfade(targetState = current?.slotIndex, label = "sim") { slot ->
+                Crossfade(targetState = current?.slotIndex, animationSpec = com.ogneliss.dialer.ui.components.Motion.fade(), label = "sim") { slot ->
                     if (slot == null) Icon(OgnelissIcons.SimCard, contentDescription = null)
                     else Row(verticalAlignment = Alignment.CenterVertically) {
                         SimIcon(slot, Modifier.size(PLACE_ICON))

@@ -716,7 +716,7 @@ internal fun rememberJournalRows(
                 (if (rule.isMask) RulePattern.matches(rule.pattern, row.e164) else rule.pattern == row.e164)
         }
 
-        val hasReminder = reminders.any { it.e164 == row.e164 }
+        val hasReminder = reminders.any { it.subscriber == row.e164 }
 
         /*
          * ══════════════════════════════════════════════════════════════════

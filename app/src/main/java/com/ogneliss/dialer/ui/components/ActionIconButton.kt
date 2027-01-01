@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -39,8 +41,10 @@ fun ActionIconButton(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null
 ) {
+    val press = remember { MutableInteractionSource() }
     Box(
         modifier
+            .pressScale(press)
             .size(Dimens.MIN_TOUCH_TARGET)
             .clip(CircleShape)
             .then(
@@ -48,10 +52,11 @@ fun ActionIconButton(
                     Modifier.combinedClickableCompat(
                         onClick = onClick,
                         onLongClick = onLongClick,
-                        onLongClickLabel = onLongClickLabel
+                        onLongClickLabel = onLongClickLabel,
+                        source = press
                     )
                 } else {
-                    Modifier.clickable(onClick = onClick)
+                    Modifier.clickable(interactionSource = press, onClick = onClick)
                 }
             )
             .semantics {

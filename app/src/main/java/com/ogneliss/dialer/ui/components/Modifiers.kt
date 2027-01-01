@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import kotlin.math.abs
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
@@ -34,8 +35,11 @@ fun Modifier.combinedClickableCompat(
      * null — общая подпись, как раньше.
      */
     onClickLabel: String? = null,
-    onLongClickLabel: String? = null
+    onLongClickLabel: String? = null,
+    /** Свой источник — когда нажатие видно ещё чем-то, кроме волны (pressScale, holdScale). */
+    source: MutableInteractionSource? = null
 ): Modifier = this.combinedClickable(
+    interactionSource = source,
     onClickLabel = onClickLabel,
     onLongClickLabel = onLongClickLabel,
     onLongClick = onLongClick,

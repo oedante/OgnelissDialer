@@ -1,12 +1,13 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import com.ogneliss.dialer.ui.components.FitText
 import com.ogneliss.dialer.ui.theme.callAccent
 import com.ogneliss.dialer.ui.theme.danger
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -39,7 +39,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,7 +46,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import android.view.accessibility.AccessibilityManager
 import com.ogneliss.dialer.R
@@ -55,6 +53,7 @@ import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.PanelColors
+import com.ogneliss.dialer.ui.components.Motion
 import com.ogneliss.dialer.ui.theme.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -62,130 +61,99 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * ОТВЕТ НА ВЫЗОВ СДВИГОМ (1.5.8, обзор интерфейса, У6).
+ * ОТВЕТ НА ВЫЗОВ: ТРУБКУ ТЯНУТ ИЗ КРУГА (1.5.8, обзор интерфейса, У6; с 2.12.4 — круги).
  *
- * ══════════════════════════════════════════════════════════════════════════
- * ЗАЧЕМ
- * ══════════════════════════════════════════════════════════════════════════
- * Телефон звонит в кармане, его достают — и ладонь касается экрана.
- * С кнопками «Ответить» и «Отклонить» такое касание отвечает на вызов
- * или сбрасывает его. Сдвиг случайно не получается: нужно провести
- * пальцем почти до края.
+ * ── Зачем ──────────────────────────────────────────────────────────────────
+ * Телефон звонит в кармане, его достают — и ладонь касается экрана. С кнопками «Ответить»
+ * и «Отклонить» такое касание отвечает на вызов или сбрасывает его. Вытянуть трубку из круга
+ * случайно не получается.
  *
- * Включается настройкой «Ответ на вызов» (AnswerMode); по умолчанию —
- * кнопки, как было.
- *
- * ── Как устроено ───────────────────────────────────────────────────────────
- * Дорожка и жест — [SlideTrack], общие с отбоем. Здесь — что написано над ней: подсказка
- * и названия сторон. Дотянули до порога — подсказка говорит, что сработает: «Отпустите,
- * чтобы ответить», вторая сторона бледнеет.
- *
- * ── Справа налево ───────────────────────────────────────────────────────────
- * В раскладке справа налево (арабский, иврит в системе) дорожка
- * зеркальна: «Ответить» слева, и ответ —
- * сдвигом влево, как любой ползунок в такой раскладке. Ручку двигает
- * offset — он сам зеркалит сдвиг, а жест приходит в экранных
- * координатах; поэтому знак жеста в RTL меняется (toward).
+ * Включается настройкой «Ответ на вызов» (AnswerMode); по умолчанию — кнопки, как было.
+ * Жест и вид — [PullCircle].
  *
  * ── Доступность ────────────────────────────────────────────────────────────
- * С TalkBack экран вызова показывает обычные кнопки (useSlideToAnswer):
- * у него случайных касаний и так нет — нажатие требует двойного касания.
- * Для остальных способов управления (Switch Access, голос) у ручки два
- * действия — «Ответить» и «Отклонить» — и описание жеста.
+ * С TalkBack экран вызова показывает обычные кнопки (useSlideToAnswer): у него случайных
+ * касаний и так нет — нажатие требует двойного касания. Для Switch Access и голоса у каждого
+ * круга — своё действие.
  */
 @Composable
-internal fun SlideToAnswer(
+internal fun PullToAnswer(
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
-    /**
-     * Чей это жест (2.12.4, CallManager.idOf). Сменился вызов — начатый жест отменён, ручка
-     * посередине: сдвиг, начатый для Бориса, не ответит Анне.
-     */
-    callId: Long = 0L,
+    /** Чей это жест (2.12.4, CallManager.idOf): сменился вызов — начатый жест отменён. */
+    callId: Long,
+    state: PullState,
     modifier: Modifier = Modifier,
-    /**
-     * «Ответить» слева (2.1.1, Prefs.swapAnswer): ответ — сдвигом к другому
-     * краю, подписи и цвета по краям — зеркально. Как справа налево, только
-     * при обычной раскладке.
-     */
+    /** «Ответить» слева (2.1.1, Prefs.swapAnswer). */
     swapped: Boolean = false
 ) {
-    // Сдвиг «к ответу» — вправо, а справа налево — влево (разбор выше). Сторона ответа
-    // на экране: «справа налево» и «ответ слева» гасят друг друга
-    val mirrored = (LocalLayoutDirection.current == LayoutDirection.Rtl) != swapped
-    val answerLabel = stringResource(R.string.incall_answer)
-    val declineLabel = stringResource(R.string.incall_decline)
-
-    SlideTrack(
-        end = SlideEnd(answerLabel, OgnelissIcons.Call, MaterialTheme.colorScheme.callAccent, CallGreen, OgnelissIcons.Call),
-        start = SlideEnd(declineLabel, OgnelissIcons.CallEnd, MaterialTheme.colorScheme.danger, DeclineRed, OgnelissIcons.CallEnd),
-        maxTrack = ANSWER_TRACK, callId = callId,
-        // Подсказка называет стороны — в зеркальной раскладке они другие
-        description = stringResource(if (mirrored) R.string.incall_slide_hint_rtl else R.string.incall_slide_hint),
-        mirrored = mirrored, swapped = swapped,
-        onFire = { side -> if (side > 0) onAnswer() else onDecline() },
-        modifier = modifier
-    ) { armed ->
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         SlideHint(
-            when (armed) {
-                1 -> R.string.incall_release_answer
-                -1 -> R.string.incall_release_decline
-                else -> R.string.incall_slide_idle
+            when {
+                !state.armed -> R.string.incall_slide_idle
+                state.held == ANSWER -> R.string.incall_release_answer
+                else -> R.string.incall_release_decline
             }
         )
-        Row(
-            Modifier.fillMaxWidth().padding(start = Space.s, end = Space.s, bottom = Space.s),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            val answerDim = if (armed < 0) DIMMED else 1f
-            val declineDim = if (armed > 0) DIMMED else 1f
-            SlideSideLabel(if (swapped) answerLabel else declineLabel, if (swapped) answerDim else declineDim, Modifier.weight(1f, fill = false))
-            SlideSideLabel(if (swapped) declineLabel else answerLabel, if (swapped) declineDim else answerDim, Modifier.weight(1f, fill = false))
+        Spacer(Modifier.height(Space.m))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            val decline: @Composable () -> Unit = {
+                PullCircle(
+                    state, DECLINE, stringResource(R.string.incall_decline), OgnelissIcons.CallEnd, DeclineRed, callId, onDecline,
+                    Modifier.weight(1f)
+                )
+            }
+            val answer: @Composable () -> Unit = {
+                PullCircle(
+                    state, ANSWER, stringResource(R.string.incall_answer), OgnelissIcons.Call, CallGreen, callId, onAnswer,
+                    Modifier.weight(1f), calls = true
+                )
+            }
+            if (swapped) { answer(); decline() } else { decline(); answer() }
         }
     }
 }
 
-/** Строка над дорожкой: что делать, а у порога — что случится (2.12.4). Цвет — по фону под ней. */
+private const val ANSWER = 1
+private const val DECLINE = 2
+
+/** Строка над кругом: что делать, а у порога — что случится (2.12.4). Цвет — по фону под ней. */
 @Composable
-internal fun SlideHint(textRes: Int) = FitText(
+internal fun SlideHint(textRes: Int) = Box(
+    // Высота строки — постоянная (2.12.4): «Потяните…» → «Отпустите…» ужимаются по-разному,
+    // и круг сдвигался бы под пальцем
+    Modifier.height(with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() } + Space.s),
+    contentAlignment = Alignment.TopCenter
+) { FitText(
     stringResource(textRes),
     style = MaterialTheme.typography.bodyMedium.copy(shadow = callTextShadow()),
     // TalkBack прочтёт жест и стороны у самой ручки
-    modifier = Modifier.padding(bottom = Space.s).clearAndSetSemantics {},
+    modifier = Modifier.clearAndSetSemantics {},
     // Одной строкой: при шрифте 200 % вторая вытесняла состояние вызова
     minScale = HINT_MIN_SCALE
-)
-
-@Composable
-private fun SlideSideLabel(text: String, alpha: Float, modifier: Modifier) = FitText(
-    text,
-    style = MaterialTheme.typography.titleMedium.copy(shadow = callTextShadow()),
-    modifier = modifier.graphicsLayer { this.alpha = alpha }.clearAndSetSemantics {},
-    minScale = HINT_MIN_SCALE
-)
+) }
 
 /** При шрифте 200 % — это обычный размер. */
-private const val HINT_MIN_SCALE = 0.5f
-
-/** Сторона, от которой ушли. */
-private const val DIMMED = 0.4f
+internal const val HINT_MIN_SCALE = 0.5f
 
 /**
  * ОТВЕТ И СБРОС СВАЙПОМ ВВЕРХ И ВНИЗ (2.8.5, форум: «пользователи просят ответ
  * и сброс вертикальным свайпом»). Круглая ручка посередине: вверх — ответить,
  * вниз — отклонить. Как у сдвига вбок: срабатывает, только если отпустить
  * дальше 70 % пути, на пороге — короткая вибрация, не дотянули — ручка
- * возвращается. Цвет ручки — к зелёному или красному по мере сдвига.
+ * возвращается. Дорожки под ней нет (2.12.4): куда тянуть, говорят стрелки сверху и снизу. Цвет ручки — к зелёному или красному по мере сдвига.
  * С TalkBack — обычные кнопки (useSlideToAnswer); для Switch Access и голоса —
- * два действия, как у SlideToAnswer.
+ * два действия у ручки.
  */
 @Composable
 internal fun VerticalSwipeToAnswer(
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
-    /** Чей это жест — как у [SlideToAnswer] (2.12.4). */
+    /** Чей это жест — CallManager.idOf (2.12.4). */
     callId: Long = 0L,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Коснулись и не потянули. */
+    onTap: () -> Unit = {}
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -206,9 +174,10 @@ internal fun VerticalSwipeToAnswer(
         progress > 0f -> lerp(neutral, DeclineRed, progress)
         else -> neutral
     }
-    val knobContent = if (abs(progress) > 0.35f) Color.White else MaterialTheme.colorScheme.onSurface
+    // По нынешней заливке, а не по ходу (2.12.4): на полпути белый знак на бледно-зелёном пропадал
+    val knobContent = inkOn(knobColor)
 
-    androidx.compose.foundation.layout.Column(
+    Column(
         modifier
             .fillMaxWidth()
             .semantics {
@@ -226,20 +195,13 @@ internal fun VerticalSwipeToAnswer(
         )
         Spacer(Modifier.height(Space.s))
         Box(Modifier.height(V_RANGE * 2 + V_KNOB), contentAlignment = Alignment.Center) {
-            // Дорожка — куда тянуть
-            Box(
-                Modifier
-                    .width(V_KNOB + 12.dp)
-                    .height(V_RANGE * 2 + V_KNOB)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-            )
             Box(
                 Modifier
                     .offset { IntOffset(0, drag.value.roundToInt()) }
                     .size(V_KNOB)
                     .clip(CircleShape)
                     .background(knobColor)
+                    .pointerInput(callId) { detectTapGestures { onTap() } }
                     .pointerInput(rangePx, callId) {
                         // Положение — здесь, а не по drag.value (2.12.4): snapTo выполнится позже,
                         // и от быстрого взмаха терялась часть пути — как было у сдвига вбок
@@ -251,7 +213,7 @@ internal fun VerticalSwipeToAnswer(
                                 if (done) return@end
                                 val p = current / rangePx
                                 if (abs(p) < TRIGGER) {
-                                    scope.launch { drag.animateTo(0f, spring()) }
+                                    scope.launch { drag.animateTo(0f, Motion.settle()) }
                                     return@end
                                 }
                                 done = true
@@ -260,12 +222,12 @@ internal fun VerticalSwipeToAnswer(
                                     // Вызов всё ещё звонит — дать повторить
                                     delay(RETRY_MS)
                                     done = false
-                                    drag.animateTo(0f, spring())
+                                    drag.animateTo(0f, Motion.settle())
                                 }
                             },
                             onDragCancel = {
                                 armed = 0
-                                if (!done) scope.launch { drag.animateTo(0f, spring()) }
+                                if (!done) scope.launch { drag.animateTo(0f, Motion.settle()) }
                             },
                             onVerticalDrag = { change, dy ->
                                 change.consume()
@@ -312,6 +274,8 @@ private fun SwipeEdgeLabel(icon: androidx.compose.ui.graphics.vector.ImageVector
     }
 }
 
+/** Доля пути, после которой отпускание срабатывает. */
+private const val TRIGGER = 0.7f
 /** Путь ручки от середины до порога-края, вверх и вниз. */
 private val V_RANGE = 64.dp
 /** Ручка вертикального свайпа — как круг кнопки вызова. */
@@ -319,7 +283,7 @@ private val V_KNOB = 64.dp
 
 /**
  * Показывать ли сдвиг вместо кнопок: выбран в настройках и не включён
- * TalkBack (разбор — у SlideToAnswer).
+ * TalkBack (разбор — у PullToAnswer).
  */
 @Composable
 internal fun useSlideToAnswer(slideChosen: Boolean): Boolean {

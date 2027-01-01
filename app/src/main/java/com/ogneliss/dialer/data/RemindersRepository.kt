@@ -44,6 +44,9 @@ class RemindersRepository @Inject constructor(
         val displayName: String?,
         val atMillis: Long
     ) {
+        /** Абонент — без добавочного: по нему значок в журнале и контактах (2.12.4). */
+        val subscriber: String get() = com.ogneliss.dialer.util.PhoneFormatter.toE164(e164)
+
         /** Сколько осталось. Отрицательное значит «уже должно было сработать». */
         val remainingMillis: Long get() = atMillis - System.currentTimeMillis()
     }
@@ -63,10 +66,10 @@ class RemindersRepository @Inject constructor(
 
     /** Напоминание для конкретного номера или null. */
     fun forNumber(e164: String): Flow<Reminder?> =
-        active.map { list -> list.firstOrNull { it.e164 == e164 } }
+        active.map { list -> list.firstOrNull { it.e164 == com.ogneliss.dialer.util.DialTarget.key(e164) } }
 
     suspend fun schedule(number: String, displayName: String?, atMillis: Long) {
-        val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(number)
+        val e164 = com.ogneliss.dialer.util.DialTarget.key(number)
         if (e164.isBlank()) return
 
         dao.upsert(
@@ -81,7 +84,7 @@ class RemindersRepository @Inject constructor(
     }
 
     suspend fun cancel(number: String) {
-        val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(number)
+        val e164 = com.ogneliss.dialer.util.DialTarget.key(number)
         // Будильник снимается первым: запись без будильника безобидна,
         // будильник без записи — нет
         CallbackReminder.cancel(context, e164)

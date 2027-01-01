@@ -20,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
@@ -384,7 +383,7 @@ fun RootScreen(
             navBarStrip.tinted > 0 -> com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
             else -> MaterialTheme.colorScheme.background
         },
-        animationSpec = tween(Motion.NORMAL_MS),
+        animationSpec = Motion.fade(),
         label = "navBarStrip"
     )
     /*
@@ -586,8 +585,8 @@ fun RootScreen(
             // Колонка разделов справа (2.9.3, проба): появляется и уходит сдвигом от края
             androidx.compose.animation.AnimatedVisibility(
                 visible = sideRailShown,
-                enter = androidx.compose.animation.expandHorizontally(expandFrom = Alignment.Start),
-                exit = androidx.compose.animation.shrinkHorizontally(shrinkTowards = Alignment.Start)
+                enter = Motion.unfoldAcross(),
+                exit = Motion.foldAcross()
             ) {
                 com.ogneliss.dialer.ui.components.SideSectionRail(
                     state = sideRailState,

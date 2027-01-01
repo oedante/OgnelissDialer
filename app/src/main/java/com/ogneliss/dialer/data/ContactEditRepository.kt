@@ -378,7 +378,8 @@ class ContactEditRepository @Inject constructor(
                     Logger.i(TAG, "Основной номер: у контакта нет записей для правки")
                     return@runCatching false
                 }
-                val wanted = PhoneFormatter.toE164(number).ifBlank { number }
+                // С добавочным (2.12.4): иначе основным становился тот же номер без него
+                val wanted = com.ogneliss.dialer.util.DialTarget.key(number)
                 // Строки номеров изменяемых записей: id и совпадает ли с выбранным
                 val rows = ArrayList<Pair<Long, Boolean>>()
                 resolver.query(
@@ -391,7 +392,7 @@ class ContactEditRepository @Inject constructor(
                     while (c.moveToNext()) {
                         val value = c.getString(1).orEmpty()
                         if (value.isBlank()) continue
-                        rows += c.getLong(0) to (PhoneFormatter.toE164(value).ifBlank { value } == wanted)
+                        rows += c.getLong(0) to (com.ogneliss.dialer.util.DialTarget.key(value) == wanted)
                     }
                 }
                 val ops = ArrayList<ContentProviderOperation>()

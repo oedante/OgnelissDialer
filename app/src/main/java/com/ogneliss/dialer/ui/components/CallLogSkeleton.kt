@@ -10,11 +10,8 @@ import com.ogneliss.dialer.ui.theme.LocalAppearance
 import androidx.compose.foundation.shape.CircleShape
 import com.ogneliss.dialer.ui.theme.Space
 
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -66,11 +63,9 @@ fun CallLogSkeleton(
     val transition = rememberInfiniteTransition(label = "skeleton")
     val alpha by transition.animateFloat(
         initialValue = 0.35f,
-        targetValue = 0.65f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(Motion.SLOW_MS),
-            repeatMode = RepeatMode.Reverse
-        ),
+        // Анимация в телефоне выключена — стоит на месте (2.12.4): с нулевой длительностью мигала бы
+        targetValue = if (Motion.allowed) 0.65f else 0.35f,
+        animationSpec = Motion.breathe(),
         label = "alpha"
     )
 

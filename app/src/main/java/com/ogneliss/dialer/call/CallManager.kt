@@ -367,8 +367,23 @@ object CallManager {
     /** Ответить на вызов [id], если он ещё звонит (CallLines.ringing). */
     fun answer(id: Long) {
         val call = CallLines.ringing(lines, byId(id))?.key ?: return stale("answer")
+        answered(call)
         call.answer(VideoProfile.STATE_AUDIO_ONLY)
     }
+
+    /** Кому и когда ответили здесь — отбой чуть позже (2.12.4, HangupControl). */
+    private var answeredId = NO_CALL
+    private var answeredAt = 0L
+
+    private fun answered(call: Call) {
+        answeredId = idOf(call)
+        answeredAt = android.os.SystemClock.uptimeMillis()
+    }
+
+    /** На этот вызов ответили только что: второе касание «Ответить» трубку не кладёт. */
+    fun justAnswered(id: Long): Boolean =
+        CallScreenRules.isDoubleTap(answeredId == id, android.os.SystemClock.uptimeMillis() - answeredAt)
+
     /*
      * Отклонение и завершение по команде ПРИЛОЖЕНИЯ — в журнал (1.2.4):
      * кнопка на экране вызова или в уведомлении. Если вызов завершён,
@@ -443,6 +458,7 @@ object CallManager {
             _revision.value++
             return
         }
+        answered(incoming)
         incoming.answer(VideoProfile.STATE_AUDIO_ONLY)
     }
 
@@ -495,7 +511,10 @@ object CallManager {
         }
         when (val decision = CallLines.endAndAnswer(lines)) {
             null -> return
-            is CallLines.EndAndAnswer.AnswerNow -> decision.incoming.answer(VideoProfile.STATE_AUDIO_ONLY)
+            is CallLines.EndAndAnswer.AnswerNow -> {
+                answered(decision.incoming)
+                decision.incoming.answer(VideoProfile.STATE_AUDIO_ONLY)
+            }
             is CallLines.EndAndAnswer.ReleaseFirst -> {
                 Logger.i("Call", "Завершить и ответить: жду завершения текущего")
                 releaseThenAnswer = decision.current to incoming
@@ -508,6 +527,7 @@ object CallManager {
                         // сам или быть принят гарнитурой
                         if (CallDetailsCompat.state(incoming) != Call.STATE_RINGING) return@postDelayed
                         Logger.w("Call", "Текущий не завершился вовремя — отвечаю на второй")
+                        answered(incoming)
                         runCatching { incoming.answer(VideoProfile.STATE_AUDIO_ONLY) }
                     }
                 }, RELEASE_ANSWER_TIMEOUT_MS)
@@ -520,6 +540,7 @@ object CallManager {
         if (pending.first != released) return
         releaseThenAnswer = null
         if (CallLines.answerAfterRelease(pending, released, CallDetailsCompat.state(pending.second))) {
+            answered(pending.second)
             runCatching { pending.second.answer(VideoProfile.STATE_AUDIO_ONLY) }
                 .onFailure { Logger.w("Call", "Ответ после завершения не выполнен", it) }
         }

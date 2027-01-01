@@ -285,7 +285,7 @@ class SearchPart @Inject constructor(
                     // Заметки и напоминания уже загружены для строк
                     // журнала: отдельного чтения фильтр не требует
                     notedNumbers = uiState.notes.keys,
-                    remindedNumbers = reminders.activeReminders.value.mapTo(HashSet()) { it.e164 }
+                    remindedNumbers = reminders.activeReminders.value.mapTo(HashSet()) { it.subscriber }
                 )
             }
         }

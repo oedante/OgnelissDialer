@@ -1,7 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -187,9 +186,9 @@ internal fun rememberCardLights(photoUri: String?, page: Color): CardLights {
             )
         }
     }
-    val a = animateColorAsState(target.a, tween(Motion.SLOW_MS), label = "cardLightA")
-    val b = animateColorAsState(target.b, tween(Motion.SLOW_MS), label = "cardLightB")
-    val c = animateColorAsState(target.c, tween(Motion.SLOW_MS), label = "cardLightC")
+    val a = animateColorAsState(target.a, Motion.light(), label = "cardLightA")
+    val b = animateColorAsState(target.b, Motion.light(), label = "cardLightB")
+    val c = animateColorAsState(target.c, Motion.light(), label = "cardLightC")
     return remember(a, b, c, target.glow) { CardLights(a, b, c, target.glow) }
 }
 

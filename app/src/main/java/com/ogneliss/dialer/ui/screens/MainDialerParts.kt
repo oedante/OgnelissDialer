@@ -349,7 +349,7 @@ internal fun OverflowMenu(
                         onSearch = {
                             if (!fold.isRunning) menuScope.launch {
                                 // Анимации выключены в телефоне — складывается сразу
-                                fold.animateTo(1f, androidx.compose.animation.core.tween(MENU_FOLD_MS))
+                                fold.animateTo(1f, com.ogneliss.dialer.ui.components.Motion.move())
                                 onSearch()
                             }
                         },
@@ -576,7 +576,6 @@ private fun Modifier.foldAway(fold: androidx.compose.animation.core.Animatable<F
         layout(placeable.width, (placeable.height * (1f - fold.value)).roundToInt()) { placeable.place(0, 0) }
     }
 
-private const val MENU_FOLD_MS = 240
 
 /*
  * ПЛИТКИ МЕНЮ (2.2.1–2.4.1, `tile_grid.dart` почты) убраны в 2.5.0: белые
