@@ -59,12 +59,13 @@ internal fun NavGraphBuilder.toolRoutes(r: RootRoutes): Unit = with(r) {
         val slotsScope = rememberCoroutineScope()
         com.ogneliss.dialer.ui.settings.PanelSlotsScreen(
             slots = panelSlots,
-            customized = com.ogneliss.dialer.settings.PanelSlots.parse(settings.panelSlots) != null,
+            smsDefault = com.ogneliss.dialer.sms.SmsRole.isDefault(androidx.compose.ui.platform.LocalContext.current),
             onPlace = { index, item ->
                 val next = com.ogneliss.dialer.settings.PanelSlots.place(panelSlots, index, item)
                 slotsScope.launch { vm.prefs.setPanelSlots(next) }
             },
             onReset = { slotsScope.launch { vm.prefs.resetPanelSlots() } },
+            onApply = { set -> slotsScope.launch { vm.prefs.setPanelSlots(set) } },
             onBack = { nav.popBackStack() },
             // 2.9.3: «Инструменты меню»
             onOpenMenuTools = { nav.navigate("menu_tools") },

@@ -38,6 +38,14 @@ object PanelSlots {
         else listOf(PanelSlot.JOURNAL, PanelSlot.CONTACTS, PanelSlot.NOTES, PanelSlot.MENU)
 
     /**
+     * «Расширенный» набор (2.12.4, ревью 18): напоминания — на панели. С SMS уступают место
+     * «Контакты», без неё — «Заметки»; и то и другое остаётся в «Меню».
+     */
+    fun extended(smsDefault: Boolean): List<PanelSlot> =
+        if (smsDefault) listOf(PanelSlot.JOURNAL, PanelSlot.MESSAGES, PanelSlot.REMINDERS, PanelSlot.MENU)
+        else listOf(PanelSlot.JOURNAL, PanelSlot.CONTACTS, PanelSlot.REMINDERS, PanelSlot.MENU)
+
+    /**
      * Сохранённый порядок: четыре разных места, среди них «Журнал».
      * Пусто, битое или старое — null (тогда [defaults]).
      */

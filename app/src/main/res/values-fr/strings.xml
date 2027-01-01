@@ -191,7 +191,7 @@
     <string name="rule_number_or_mask">Numéro ou modèle</string>
     <string name="rule_preview_mask">S’applique à tout numéro commençant par %1$s</string>
     <string name="rule_preview_number">S’applique à %1$s</string>
-    <string name="rule_remove">Supprimer</string>
+    <string name="a11y_rule_remove">Supprimer : %1$s</string>
     <string name="rule_replace">Remplacer</string>
     <string name="rule_replaces">Remplace cette règle : %1$s</string>
     <string name="settings_allow_list">Liste d’exceptions</string>
@@ -1328,6 +1328,9 @@
     <string name="panel_slot_swap">Échangeront leurs places</string>
     <string name="panel_slot_journal_stays">Le « Journal » reste toujours dans la barre ; vous pouvez l’échanger avec une autre section</string>
     <string name="panel_slots_reset">Rétablir par défaut</string>
+    <string name="panel_set_main">Principal</string>
+    <string name="panel_set_extended">Étendu</string>
+    <string name="panel_set_own">Ma disposition</string>
     <string name="panel_slot_cd">Emplacement %1$d : %2$s</string>
     <string name="keywords_panel_slots">barre du bas, boutons, sections, ordre, menu, navigation, notes, rappels, colonne, droite, tablette, paysage, pliable</string>
     <string name="menu_tools_title">Outils du menu</string>

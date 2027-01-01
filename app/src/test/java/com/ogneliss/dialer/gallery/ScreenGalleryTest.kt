@@ -718,11 +718,11 @@ class ScreenGalleryTest {
         },
         Shot("swipe_tuning") { vm -> com.ogneliss.dialer.ui.screens.SwipeTuningScreen(vm = vm, onBack = {}) },
         Shot("sms_folders") { _ -> com.ogneliss.dialer.ui.conversation.SmsFoldersScreen(onBack = {}) },
-        // 2.9.2: конструктор нижней панели (порядок «только звонки», меняли — есть «Как по умолчанию»)
+        // 2.9.2: конструктор нижней панели (порядок «только звонки», 2.12.4: готовые наборы)
         Shot("panel_slots") { _ ->
             com.ogneliss.dialer.ui.settings.PanelSlotsScreen(
                 slots = com.ogneliss.dialer.settings.PanelSlots.defaults(smsDefault = false),
-                customized = true, onPlace = { _, _ -> }, onReset = {}, onBack = {}
+                smsDefault = false, onPlace = { _, _ -> }, onReset = {}, onApply = {}, onBack = {}
             )
         },
         // 2.9.2: журнал при порядке «только звонки»: Журнал · Контакты · [Набор] · Заметки · Меню

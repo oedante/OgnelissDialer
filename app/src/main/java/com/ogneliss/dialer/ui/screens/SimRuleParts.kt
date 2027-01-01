@@ -97,7 +97,7 @@ internal fun LazyListScope.outgoingSimRules(
                     IconButton(onClick = { onDelete(index) }) {
                         Icon(
                             OgnelissIcons.Delete,
-                            contentDescription = stringResource(R.string.action_delete),
+                            contentDescription = stringResource(R.string.a11y_rule_remove).format(rule.mask),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

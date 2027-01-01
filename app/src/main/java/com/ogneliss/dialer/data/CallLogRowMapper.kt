@@ -554,7 +554,8 @@ object CallLogRowMapper {
             numbersCount = group.numbers.size,
             accessibilityLabel = labels.accessibility(
                 display.title, group.lastType, dateLabel
-            ),
+                // Карта — только когда их две: при одной simSlots пуст (2.12.4, ревью 18)
+            ) + inputs.simSlots[group.subscriptionId]?.let { ", SIM ${it + 1}" }.orEmpty(),
             signature = signature,
             group = group
         )

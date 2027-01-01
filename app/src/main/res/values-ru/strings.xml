@@ -181,7 +181,7 @@
     <string name="rule_number_or_mask">Номер или шаблон</string>
     <string name="rule_preview_mask">Применится ко всем номерам, начинающимся с %1$s</string>
     <string name="rule_preview_number">Применится к %1$s</string>
-    <string name="rule_remove">Удалить</string>
+    <string name="a11y_rule_remove">Удалить: %1$s</string>
     <string name="rule_replace">Заменить</string>
     <string name="rule_replaces">Встанет на место правила: %1$s</string>
     <string name="settings_allow_list">Белый список</string>
@@ -1338,6 +1338,9 @@
     <string name="panel_slot_swap">Поменяются местами</string>
     <string name="panel_slot_journal_stays">«Журнал» всегда на панели — его можно поменять местами с другим разделом</string>
     <string name="panel_slots_reset">Как по умолчанию</string>
+    <string name="panel_set_main">Основной</string>
+    <string name="panel_set_extended">Расширенный</string>
+    <string name="panel_set_own">Моя раскладка</string>
     <string name="panel_slot_cd">Место %1$d: %2$s</string>
     <string name="keywords_panel_slots">нижняя панель, кнопки, разделы, порядок, меню, навигация, заметки, напоминания, колонка, справа, планшет, лёжа, раскладушка</string>
     <string name="menu_tools_title">Инструменты меню</string>

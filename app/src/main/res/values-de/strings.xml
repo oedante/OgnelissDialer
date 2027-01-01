@@ -193,7 +193,7 @@
     <string name="rule_number_or_mask">Nummer oder Muster</string>
     <string name="rule_preview_mask">Gilt für alle Nummern, die mit %1$s beginnen</string>
     <string name="rule_preview_number">Gilt für %1$s</string>
-    <string name="rule_remove">Entfernen</string>
+    <string name="a11y_rule_remove">Entfernen: %1$s</string>
     <string name="rule_replace">Ersetzen</string>
     <string name="rule_replaces">Ersetzt diese Regel: %1$s</string>
     <string name="settings_allow_list">Freigabeliste</string>
@@ -1329,6 +1329,9 @@
     <string name="panel_slot_swap">Tauschen die Plätze</string>
     <string name="panel_slot_journal_stays">„Anrufliste“ bleibt immer in der Leiste – Sie können sie mit einem anderen Bereich tauschen</string>
     <string name="panel_slots_reset">Standard wiederherstellen</string>
+    <string name="panel_set_main">Standard</string>
+    <string name="panel_set_extended">Erweitert</string>
+    <string name="panel_set_own">Meine Anordnung</string>
     <string name="panel_slot_cd">Platz %1$d: %2$s</string>
     <string name="keywords_panel_slots">untere Leiste, Schaltflächen, Bereiche, Reihenfolge, Menü, Navigation, Notizen, Erinnerungen, Spalte, rechts, Tablet, Querformat, Faltgerät</string>
     <string name="menu_tools_title">Menü-Werkzeuge</string>

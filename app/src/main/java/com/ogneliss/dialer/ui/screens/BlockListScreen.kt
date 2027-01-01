@@ -386,7 +386,7 @@ private fun RuleRow(
         },
         trailingContent = {
             IconButton(onClick = onDelete) {
-                Icon(OgnelissIcons.Delete, contentDescription = stringResource(R.string.rule_remove))
+                Icon(OgnelissIcons.Delete, contentDescription = stringResource(R.string.a11y_rule_remove).format(RulePattern.describe(pattern)))
             }
         },
         modifier = Modifier

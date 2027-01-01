@@ -9,6 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -69,13 +70,14 @@ class CallLogRowMapperTest {
         notes: Map<String, NumberNote> = emptyMap(),
         known: Set<String> = emptySet(),
         blocked: Map<String, String> = emptyMap(),
+        simSlots: Map<String, Int> = emptyMap(),
         now: Long = at(2026, 10, 26, 12, 0)
     ) = CallLogRowMapper.mapIncremental(
         groups = groups,
         previous = previous,
         numberInfo = emptyMap(),
         knownNumbers = known,
-        simSlots = emptyMap(),
+        simSlots = simSlots,
         contactPhotos = emptyMap(),
         blockedLabels = blocked,
         notes = notes,
@@ -92,6 +94,14 @@ class CallLogRowMapperTest {
     private val today by lazy { group(1, "+70000000201", at(2026, 10, 26, 9, 15)) }
     private val yesterday by lazy { group(2, "+70000000202", at(2026, 10, 25, 21, 47)) }
     private val older by lazy { group(3, "+70000000203", at(2026, 10, 19, 18, 2)) }
+
+    /** 2.12.4 (ревью 18): значок SIM в строке мелкий, а вслух карта не называлась вовсе. */
+    @Test
+    fun `карта звучит в озвучке строки, только когда карт две`() {
+        val onSecond = today.copy(subscriptionId = "work")
+        assertTrue(build(listOf(onSecond), simSlots = mapOf("home" to 0, "work" to 1)).single().accessibilityLabel.endsWith(", SIM 2"))
+        assertFalse("SIM" in build(listOf(onSecond)).single().accessibilityLabel)
+    }
 
     @Test
     fun `неизменившиеся строки берутся готовыми`() {

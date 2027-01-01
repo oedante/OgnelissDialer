@@ -211,7 +211,7 @@
     <string name="rule_number_or_mask">Number or pattern</string>
     <string name="rule_preview_mask">Applies to every number starting with %1$s</string>
     <string name="rule_preview_number">Applies to %1$s</string>
-    <string name="rule_remove">Remove</string>
+    <string name="a11y_rule_remove">Remove: %1$s</string>
     <string name="rule_replace">Replace</string>
     <string name="rule_replaces">Replaces this rule: %1$s</string>
     <string name="settings_allow_list">Allow list</string>
@@ -1359,6 +1359,9 @@
     <string name="panel_slot_swap">Will swap places</string>
     <string name="panel_slot_journal_stays">Call log is always on the bar — you can swap it with another section</string>
     <string name="panel_slots_reset">Reset to default</string>
+    <string name="panel_set_main">Main</string>
+    <string name="panel_set_extended">Extended</string>
+    <string name="panel_set_own">My layout</string>
     <string name="panel_slot_cd">Place %1$d: %2$s</string>
     <string name="keywords_panel_slots">bottom bar, panel, buttons, sections, order, menu, navigation, notes, reminders, column, right, tablet, landscape, foldable</string>
     <string name="menu_tools_title">Menu tools</string>

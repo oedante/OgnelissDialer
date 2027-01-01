@@ -1,6 +1,7 @@
 package com.ogneliss.dialer.settings
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -50,5 +51,16 @@ class PanelSlotsTest {
     fun `журнал не убирается — только переставляется`() {
         assertEquals(listOf(j, s, c, m), PanelSlots.place(listOf(j, s, c, m), 0, n))
         assertEquals(listOf(s, j, c, m), PanelSlots.place(listOf(j, s, c, m), 0, s))
+    }
+
+    /** 2.12.4: готовый набор — обычная раскладка: сохраняется, «Журнал» и «Меню» на месте. */
+    @Test
+    fun `расширенный набор годится как раскладка и отличается от основного`() {
+        listOf(true, false).forEach { sms ->
+            val set = PanelSlots.extended(sms)
+            assertEquals(set, PanelSlots.parse(PanelSlots.encode(set)))
+            assertTrue(PanelSlot.MENU in set && PanelSlot.REMINDERS in set)
+            assertTrue(set != PanelSlots.defaults(sms))
+        }
     }
 }
