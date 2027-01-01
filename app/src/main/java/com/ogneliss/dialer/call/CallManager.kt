@@ -376,24 +376,43 @@ object CallManager {
      * это умеет. Ручной hold() перед answer() на части сетей гонялся бы
      * с системным и оставлял оба вызова на удержании.
      */
-    fun answerWaitingHoldCurrent() {
-        waiting?.answer(VideoProfile.STATE_AUDIO_ONLY)
+    /*
+     * СОГЛАСИЕ — НА ТО, ЧТО БЫЛО НА КНОПКЕ (2.12.4). [incoming] и [current] — вызовы, которые
+     * человек видел, нажимая. Пока палец летел, звонящий мог смениться, а сеть — отозвать
+     * удержание: тогда Telecom, отвечая, завершил бы текущий. Не совпало — не отвечаем,
+     * экран перерисуется с новым выбором.
+     */
+    fun answerWaitingHoldCurrent(incoming: Call) {
+        if (waiting != incoming || waitingAnswer != CallLines.WaitingAnswer.HOLD_CURRENT) {
+            Logger.w("Call", "«Удержать и ответить»: линии уже другие — не отвечаю")
+            _revision.value++
+            return
+        }
+        incoming.answer(VideoProfile.STATE_AUDIO_ONLY)
     }
 
     /** Как отвечать на второй входящий — удержать или завершить текущий (разбор у CallLines.waitingAnswer). */
     val waitingAnswer: CallLines.WaitingAnswer?
         get() = CallLines.waitingAnswer(lines)
 
+    /** Ответ на звонящий завершит текущий разговор (2.12.4) — об этом надо спросить. */
+    val answerEndsCurrent: Boolean
+        get() = waitingAnswer == CallLines.WaitingAnswer.END_CURRENT
+
     /**
-     * Ответить на второй входящий так, как позволяет сеть (2.4.3): кнопка
-     * «Ответить» уведомления. Удержать текущий нельзя — завершить и ответить.
+     * «Ответить» в уведомлении (разбор у CallLines.noticeAnswer).
+     *
+     * 2.4.3 здесь же и завершала текущий, если удержать его нельзя: человек нажимал
+     * обычное «Ответить» и терял собеседника. С 2.12.4 — false: нужен выбор на экране вызова.
      */
-    fun answerWaiting() {
-        when (waitingAnswer) {
-            CallLines.WaitingAnswer.END_CURRENT -> answerWaitingEndCurrent()
-            CallLines.WaitingAnswer.HOLD_CURRENT -> answerWaitingHoldCurrent()
-            null -> Unit
+    fun answerFromNotice(): Boolean {
+        when (CallLines.noticeAnswer(lines)) {
+            CallLines.NoticeAnswer.ANSWER -> answer()
+            CallLines.NoticeAnswer.HOLD_AND_ANSWER -> waiting?.answer(VideoProfile.STATE_AUDIO_ONLY)
+            CallLines.NoticeAnswer.ASK -> return false
+            CallLines.NoticeAnswer.NOTHING -> Logger.i("Call", "«Ответить» в уведомлении: звонящего уже нет")
         }
+        return true
     }
 
     /** Ответить на второй вызов, первый — завершить. */
@@ -412,20 +431,28 @@ object CallManager {
     @Volatile private var releaseThenAnswer: Pair<Call, Call>? = null
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
-    fun answerWaitingEndCurrent() {
+    /** [current] и [incoming] — те, что были на экране: разбор у [answerWaitingHoldCurrent]. */
+    fun answerWaitingEndCurrent(current: Call?, incoming: Call) {
+        if (primary != current || waiting != incoming) {
+            Logger.w("Call", "«Завершить и ответить»: линии уже другие — ничего не делаю")
+            _revision.value++
+            return
+        }
         when (val decision = CallLines.endAndAnswer(lines)) {
             null -> return
             is CallLines.EndAndAnswer.AnswerNow -> decision.incoming.answer(VideoProfile.STATE_AUDIO_ONLY)
             is CallLines.EndAndAnswer.ReleaseFirst -> {
-                val incoming = decision.incoming
                 Logger.i("Call", "Завершить и ответить: жду завершения текущего")
                 releaseThenAnswer = decision.current to incoming
                 decision.current.disconnect()
                 main.postDelayed({
                     val pending = releaseThenAnswer ?: return@postDelayed
                     if (pending.second == incoming) {
-                        Logger.w("Call", "Текущий не завершился вовремя — отвечаю на второй")
                         releaseThenAnswer = null
+                        // Та же проверка, что в answerAfterRelease (2.12.4): второй мог сбросить
+                        // сам или быть принят гарнитурой
+                        if (CallDetailsCompat.state(incoming) != Call.STATE_RINGING) return@postDelayed
+                        Logger.w("Call", "Текущий не завершился вовремя — отвечаю на второй")
                         runCatching { incoming.answer(VideoProfile.STATE_AUDIO_ONLY) }
                     }
                 }, RELEASE_ANSWER_TIMEOUT_MS)

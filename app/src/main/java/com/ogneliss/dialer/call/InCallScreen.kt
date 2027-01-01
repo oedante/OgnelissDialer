@@ -133,6 +133,8 @@ internal fun InCallScreen(
      * метки и заметка — rememberInCallCaller (2.9.19, техдолг, этап 5: вынесено
      * отсюда, InCallCallerState.kt). Имена переменных ниже — прежние.
      */
+    // Заметка и добавочный — только на отпертом телефоне (2.12.4, CallPrivacy)
+    val locked = rememberCallLocked()
     val caller = rememberInCallCaller(
         call = call,
         revision = revision,
@@ -143,7 +145,8 @@ internal fun InCallScreen(
         spamMarksRepo = spamMarksRepo,
         appScope = appScope,
         hideContactNumber = hideContactNumber,
-        familyFirst = familyFirst
+        familyFirst = familyFirst,
+        locked = locked
     )
     val number = caller.number
     val name = caller.name
@@ -154,6 +157,16 @@ internal fun InCallScreen(
     val isDangerTagged = caller.isDangerTagged
     val operatorLine = caller.operatorLine
     val noteState = caller.noteState
+
+    /*
+     * Заметка на запертом телефоне (2.12.4): поле не видно, но кнопка остаётся — вызов часто
+     * принимают, не отпирая телефон. Касание просит отпереть, и поле открывается само.
+     * Заперли при открытом поле — оно прячется, введённое сохранено.
+     */
+    val noteOpen = showNote && !locked
+    val toggleNote: () -> Unit = {
+        if (locked) CallPrivacy.unlockThen(context) { showNote = true } else showNote = !showNote
+    }
 
     // Памятка о мошенниках (1.8.0): незнакомый номер, разговор дольше двух минут
     val memo = rememberScamMemo(
@@ -351,7 +364,7 @@ internal fun InCallScreen(
             CallMiddleBlock(
                 revision = revision, call = call, contactsRepo = contactsRepo, state = state,
                 redialSession = redialSession, number = number, showDialpad = dialpadOpen,
-                showNote = showNote, onToggleNote = { showNote = !showNote },
+                showNote = noteOpen, onToggleNote = toggleNote,
                 onQuickReply = { showQuickReply = true }, controlsBlock = controlsBlock, noteState = noteState
             )
         }
@@ -461,8 +474,8 @@ internal fun InCallScreen(
             // --- Низ: управление — в нижней панели, как в журнале (1.3.4) ---
             PortraitControlsPanel(
                 bare = bare, onPhoto = controlsOnPhoto, customControls = customControls,
-                showDialpad = showDialpad, showNote = showNote,
-                onToggleNote = { showNote = !showNote }, onQuickReply = { showQuickReply = true },
+                showDialpad = showDialpad, showNote = noteOpen,
+                onToggleNote = toggleNote, onQuickReply = { showQuickReply = true },
                 dtmfBlock = dtmfBlock, controlsBlock = controlsBlock, memo = memo, revision = revision,
                 call = call, contactsRepo = contactsRepo, state = state, redialSession = redialSession,
                 number = number, noteState = noteState, slideAnswer = slideAnswer,

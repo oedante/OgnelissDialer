@@ -17,7 +17,9 @@ internal data class CallNotice(
     /** Тихий входящий (тихие часы). */
     val quiet: Boolean = false,
     /** Начало разговора; 0 — «сейчас». */
-    val connectedAt: Long = 0L
+    val connectedAt: Long = 0L,
+    /** Ответ завершит текущий разговор (2.12.4): «Ответить» ведёт на экран выбора. */
+    val endsCurrent: Boolean = false
 ) {
     val kind: CallNoticeGuard.Kind
         get() = if (incoming) CallNoticeGuard.Kind.INCOMING else CallNoticeGuard.Kind.ONGOING

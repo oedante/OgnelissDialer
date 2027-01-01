@@ -12,6 +12,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * ЗАМЕТКА ВО ВРЕМЯ РАЗГОВОРА.
@@ -63,7 +65,33 @@ class InCallNoteState(
          * до завершения вызова.
          */
         const val SAVE_DELAY_MS = 1500L
+
+        /**
+         * Чтение и запись заметок — по очереди, один замок на все экземпляры (2.12.4):
+         * линии переключили A → B → A, и новое чтение A ждёт, пока допишется прежний ввод A.
+         */
+        val io = Mutex()
     }
+
+    /*
+     * ЗАПИСЬ — ТОЛЬКО ПОСЛЕ ВВОДА (2.12.4).
+     *
+     * Было: выход с экрана вызова сохранял поле всегда. Поле ещё пустое (заметка не
+     * дочитана, чтение не удалось) или заметка — из одних меток и подписи: «пустой текст»
+     * удалял всю запись, хотя человек ничего не вводил. А у обычной заметки каждый звонок
+     * сдвигал updatedAt и с ним срок автоочистки. Стало: [edited] — человек менял текст;
+     * без этого ни записи, ни удаления нет.
+     */
+    private var edited = false
+
+    /** Текст из базы дочитан. До этого писать нельзя: неизвестно, что затрём. */
+    private var loaded = false
+
+    /** Отметку уже нажали: запоздавшее чтение её не меняет. */
+    private var tagTouched = false
+
+    /** Поля выше и [text] меняют и главный поток (ввод), и корутины [scope]. */
+    private val lock = Any()
 
     private var saveJob: Job? = null
     private var currentNumber: String? = null
@@ -126,6 +154,7 @@ class InCallNoteState(
          */
         val type = SpamMarkType.fromKey(key) ?: return
         val selected = key in tags
+        tagTouched = true
         tags = if (selected) emptySet() else setOf(key)
 
         scope.launch {
@@ -146,18 +175,34 @@ class InCallNoteState(
     fun load(number: String) {
         currentNumber = number
         scope.launch {
+            val e164 = PhoneFormatter.toE164(number)
+            runCatching { io.withLock { readStored(e164) } }
+                .onFailure { Logger.w(TAG, "Не удалось прочитать заметку", it) }
+            // Отметка — из своего хранилища: человек мог поставить
+            // её раньше, и фишка должна быть видна выбранной
             runCatching {
-                val e164 = PhoneFormatter.toE164(number)
+                val mark = marks.get(e164)?.type?.key
+                synchronized(lock) { if (!tagTouched) tags = setOfNotNull(mark) }
+            }.onFailure { Logger.w(TAG, "Не удалось прочитать отметку", it) }
+        }
+    }
 
-                // Одно чтение на оба поля: заметка и метки лежат
-                // в одной записи, и второй запрос был бы лишним
-                val loaded = notes.get(e164)
-                text = loaded?.note.orEmpty()
-
-                // Отметка — из своего хранилища: человек мог поставить
-                // её раньше, и фишка должна быть видна выбранной
-                tags = setOfNotNull(marks.get(e164)?.type?.key)
-            }.onFailure { Logger.w(TAG, "Не удалось прочитать заметку", it) }
+    /**
+     * Дочитать заметку один раз; вызывается под [io].
+     *
+     * Ввод мог начаться раньше, чем база ответила: набранное остаётся, прежняя запись —
+     * строкой ниже. Ниже, а не выше: курсор стоит в набранном и не прыгает.
+     */
+    private suspend fun readStored(e164: String) {
+        if (synchronized(lock) { loaded }) return
+        val stored = notes.get(e164)?.note.orEmpty()
+        synchronized(lock) {
+            text = when {
+                !edited || text.isBlank() -> stored
+                stored.isBlank() -> text
+                else -> text.trimEnd() + "\n" + stored
+            }
+            loaded = true
         }
     }
 
@@ -169,7 +214,10 @@ class InCallNoteState(
      * после окончания ввода, а не на каждую букву.
      */
     fun onTextChange(value: String) {
-        text = value
+        synchronized(lock) {
+            text = value
+            edited = true
+        }
 
         saveJob?.cancel()
         saveJob = scope.launch {
@@ -182,10 +230,11 @@ class InCallNoteState(
      * Немедленное сохранение.
      *
      * Вызывается при завершении вызова: экран вот-вот исчезнет,
-     * и ждать паузу больше нельзя.
+     * и ждать паузу больше нельзя. Человек ничего не менял — ничего и не делает.
      */
     fun saveNow() {
         saveJob?.cancel()
+        if (!synchronized(lock) { edited }) return
         scope.launch { save() }
     }
 
@@ -194,20 +243,13 @@ class InCallNoteState(
         val e164 = PhoneFormatter.toE164(number)
 
         runCatching {
-            val trimmed = text.trim()
-            if (trimmed.isEmpty()) {
-                // Пустой текст удаляет заметку, а не сохраняет пустоту:
-                // иначе стёртая заметка продолжала бы занимать место
-                // и попадать в поиск
-                notes.delete(e164)
-            } else {
-                // Метки сохраняем прежние: во время разговора их
-                // не меняют, а затирать чужую работу нельзя
-                val existing = notes.get(e164)
-                // Метки заметки берутся из неё самой, а не из фишек:
-                // фишки на этом экране — отметка о спаме, и в заметку
-                // она попадать не должна
-                notes.save(e164, trimmed, existing?.tags.orEmpty(), existing?.customLabel)
+            io.withLock {
+                // Чтение не удалось и сейчас — исключение: прежняя запись остаётся как была
+                readStored(e164)
+                val typed = synchronized(lock) { text.takeIf { edited } } ?: return
+                // Метки и подпись заметки остаются прежними, даже когда текст стёрт
+                notes.updateText(e164, typed)
+                synchronized(lock) { if (text == typed) edited = false }
             }
             Logger.d(TAG, "Заметка сохранена для ${Logger.mask(e164)}")
         }.onFailure { Logger.w(TAG, "Не удалось сохранить заметку", it) }

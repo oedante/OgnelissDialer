@@ -171,6 +171,12 @@ class InCallScreenGalleryTest {
         }
         shot("holding", held("hold", "+79001110001"))
         shot("waiting", active(), ringing("wait", "+79002220002"), audio = earpiece)
+        // 2.12.4: текущий удержать нельзя — зелёной кнопки нет, причина словами
+        shot(
+            "waiting_no_hold",
+            TestCalls.call("act", "+79001110001", Call.STATE_ACTIVE, caps = Call.Details.CAPABILITY_MUTE),
+            ringing("wait", "+79002220002"), audio = earpiece
+        )
         shot("two_lines", active(), held(), audio = earpiece)
         shot(
             "conference",

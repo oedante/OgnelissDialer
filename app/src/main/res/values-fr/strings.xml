@@ -619,6 +619,7 @@
     <string name="incall_waiting_title">Deuxième appel entrant</string>
     <string name="incall_waiting_hold_answer">Mettre en attente et répondre</string>
     <string name="incall_waiting_end_answer">Raccrocher et répondre</string>
+    <string name="incall_waiting_no_hold">Mise en attente impossible : répondre met fin à l’appel en cours</string>
     <string name="incall_conference_title">Conférence : %1$d participants</string>
     <string name="incall_conference_split">Parler séparément</string>
     <string name="incall_conference_drop">Déconnecter</string>
@@ -1055,6 +1056,7 @@
     <string name="sms_open_conversation">Ouvrir la conversation</string>
     <string name="incall_postdial_title">Envoyer la suite du numéro ?</string>
     <string name="incall_postdial_send">Envoyer %1$s</string>
+    <string name="incall_postdial_send_locked">Envoyer le poste</string>
     <string name="missed_call_back">Rappeler</string>
     <string name="incall_notif_mic">Micro</string>
     <!-- 2.1.0: архив и выбор по портрету в журнале и SMS -->

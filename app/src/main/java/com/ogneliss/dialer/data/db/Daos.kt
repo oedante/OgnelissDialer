@@ -31,6 +31,22 @@ interface NumberNoteDao {
     @Query("DELETE FROM number_notes WHERE e164 = :e164")
     suspend fun delete(e164: String)
 
+    /**
+     * Сменить только текст (2.12.4): метки и подпись остаются, какие есть в базе сейчас.
+     * Чтение и запись — одной транзакцией: между ними заметку могла поправить карточка.
+     * Текст тот же — записи нет: иначе сдвинулся бы [NumberNoteEntity.updatedAt], а с ним
+     * и срок автоочистки. Пустой текст удаляет строку, только если в ней больше ничего нет.
+     */
+    @Transaction
+    suspend fun updateText(e164: String, note: String) {
+        val stored = get(e164)
+        if (stored?.note.orEmpty() == note) return
+        val entity = stored?.copy(note = note, updatedAt = System.currentTimeMillis())
+            ?: NumberNoteEntity(e164 = e164, note = note)
+        if (note.isEmpty() && entity.tags.isBlank() && entity.customLabel.isNullOrBlank()) delete(e164)
+        else upsert(entity)
+    }
+
     @Query("SELECT * FROM number_notes WHERE note LIKE '%' || :q || '%' OR tags LIKE '%' || :q || '%'")
     suspend fun search(q: String): List<NumberNoteEntity>
 }

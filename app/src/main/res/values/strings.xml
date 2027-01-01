@@ -650,6 +650,7 @@
     <string name="incall_waiting_title">Second incoming call</string>
     <string name="incall_waiting_hold_answer">Hold current and answer</string>
     <string name="incall_waiting_end_answer">End current and answer</string>
+    <string name="incall_waiting_no_hold">Hold unavailable: answering ends the current call</string>
     <string name="incall_conference_title">Conference: %1$d participants</string>
     <string name="incall_conference_split">Talk separately</string>
     <string name="incall_conference_drop">Disconnect</string>
@@ -1086,6 +1087,7 @@
     <string name="sms_open_conversation">Open conversation</string>
     <string name="incall_postdial_title">Send the rest of the number?</string>
     <string name="incall_postdial_send">Send %1$s</string>
+    <string name="incall_postdial_send_locked">Send extension</string>
     <string name="missed_call_back">Call back</string>
     <string name="incall_notif_mic">Microphone</string>
     <!-- 2.1.0: архив и выбор по портрету в журнале и SMS -->

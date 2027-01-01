@@ -36,10 +36,12 @@ class CallControlReceiver : BroadcastReceiver() {
              * на текущий, то есть на уже идущий разговор, — и ничего
              * не происходило, а второй звонок продолжал звонить.
              */
-            // 2.4.3: текущий нельзя удержать — завершить и ответить (CallLines.waitingAnswer)
-            ACTION_ANSWER ->
-                if (CallManager.waiting != null) CallManager.answerWaiting()
-                else CallManager.answer()
+            // 2.12.4: ответ оборвал бы разговор — выбор на экране вызова (CallLines.noticeAnswer).
+            // Обычно туда ведёт уже сама кнопка; сюда — если возможности линии сменились только что
+            ACTION_ANSWER -> if (!CallManager.answerFromNotice()) {
+                IncomingScreen.followAnswer(context)
+                IncomingScreen.openChoice(context)
+            }
             ACTION_REJECT ->
                 if (CallManager.waiting != null) CallManager.rejectWaiting()
                 else CallManager.reject()

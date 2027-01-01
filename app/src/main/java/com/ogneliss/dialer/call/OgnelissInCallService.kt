@@ -180,6 +180,8 @@ class OgnelissInCallService : InCallService() {
         if (calls.isEmpty()) return
         if (calls.any { CallDetailsCompat.state(it) == Call.STATE_RINGING }) {
             shownOngoing = null
+            // Оборвёт ли «Ответить» текущий разговор — могло измениться (2.12.4)
+            IncomingScreen.followAnswer(this)
             return
         }
         val primary = CallManager.primary ?: return
@@ -265,6 +267,8 @@ class OgnelissInCallService : InCallService() {
     private fun pickAccountByRule(call: Call) {
         val number = CallDetailsCompat.number(call.details)
         if (number.isNullOrBlank()) return
+        // Экстренному карту выбирает система (2.12.4), как и в CallActions.placeCall
+        if (com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(this, number)) return
         CallManager.holdAccountChoice(call)
         serviceScope.launch {
             try {

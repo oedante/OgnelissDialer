@@ -53,7 +53,7 @@ private fun canAskAgain(context: Context, permission: String): Boolean {
 }
 
 /** Activity под контекстом Compose (обычно им и является, но бывает обёрнут). */
-private tailrec fun Context.findActivity(): Activity? = when (this) {
+internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null

@@ -224,18 +224,19 @@ fun GroupChatScreen(
         bottomBar = {
             com.ogneliss.dialer.ui.components.WithPanelBackdrop(panelBackdrop) { GroupComposeBar(
                 state = state,
-                toName = state.to?.let(nameOf),
+                // Получателя нет (2.12.4, GroupRecipient) — просьба выбрать, а не пустое «Кому»
+                toLabel = state.to?.let { stringResource(R.string.sms_group_to, nameOf(it)) } ?: stringResource(R.string.sms_group_pick),
                 replyName = state.replyTo?.let { nameOf(it.address) },
                 actions = { modifier ->
                     val to = state.to.orEmpty()
                     val contact = contactOf(to)
-                    val label = recipientLabel(contact, to)
+                    val label = if (to.isEmpty()) stringResource(R.string.sms_group_pick) else recipientLabel(contact, to)
                     ChatActions(
                         sims = state.sims,
                         subId = state.subId,
                         onSelectSim = groupVm::selectSim,
                         targetLabel = label,
-                        target = { cell, labels -> RecipientPlace(contact, nameOf(to), label, { pickOpen = true }, cell, labels) },
+                        target = { cell, labels -> RecipientPlace(contact, if (to.isEmpty()) label else nameOf(to), label, { pickOpen = true }, cell, labels) },
                         // Банк или магазин буквами в группе — писать и звонить ему некуда
                         canDial = to.any { it.isDigit() } && to.none { it.isLetter() },
                         onCall = { onCall(to, groupVm.callSlot()) },
@@ -583,7 +584,8 @@ private fun SwipeToReply(
 @Composable
 private fun GroupComposeBar(
     state: GroupChatViewModel.UiState,
-    toName: String?,
+    /** «Кому: Имя» или просьба выбрать. */
+    toLabel: String,
     replyName: String?,
     /** Ряд действий под полем (ChatActions). */
     actions: @Composable (Modifier) -> Unit,
@@ -635,7 +637,7 @@ private fun GroupComposeBar(
             Row(verticalAlignment = Alignment.Bottom) {
                 SmsComposeField(
                     state.draft, onDraft, Modifier.weight(1f),
-                    label = toName?.let { stringResource(R.string.sms_group_to, it) },
+                    label = toLabel,
                     trailing = {
                         val slot = state.sims.firstOrNull { it.subscriptionId == state.subId }?.slotIndex
                         ComposeSendButton(
