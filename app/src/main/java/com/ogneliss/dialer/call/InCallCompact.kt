@@ -68,7 +68,10 @@ internal fun CompactCaller(
     // Отступ только вместе с портретом: без фотографии
     // экран начинается с имени, и зазор сверху был бы
     // отступом от пустоты
+    val shownState = if (redialSession != null) Call.STATE_DIALING else state
     if (showPortrait) {
+        // Ореол портрета шире его самого: без отступа край прокрутки срезал его сверху (2.12.4)
+        Spacer(Modifier.height(Space.m))
         // Лёжа — по высоте окна (1.5.6): 30 % высоты,
         // от 72 до 140 dp; было 88 dp на любом экране
         CallerAvatar(
@@ -79,29 +82,35 @@ internal fun CompactCaller(
                     if (largePortrait) LANDSCAPE_PORTRAIT_MAX_LARGE else LANDSCAPE_PORTRAIT_MAX
                 ),
             square = squarePortrait,
-            modifier = trackPortrait
+            modifier = trackPortrait.callPortraitStage(shownState)
         )
         Spacer(Modifier.height(Space.m))
     }
 
-    CallerIdentity(
-        display = callerDisplay,
-        number = number,
-        carrierLine = carrierLine,
-        simSlot = simSlot,
-        simName = simName,
-        numberLine = numberLine,
-        danger = isDangerTagged,
-        titleSize = FlowUi.callNameSizeLandscape,
-        operatorLine = operatorLine,
-        titleModifier = trackName
-    )
+    // На своём снимке — на плашке (callTextPlate); поле — чтобы её край не срезала прокрутка
+    Column(
+        Modifier.padding(horizontal = Space.l, vertical = Space.s).callTextPlate(LocalCallControlsText.current != null),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        CallerIdentity(
+            display = callerDisplay,
+            number = number,
+            carrierLine = carrierLine,
+            simSlot = simSlot,
+            simName = simName,
+            numberLine = numberLine,
+            danger = isDangerTagged,
+            titleSize = FlowUi.callNameSizeLandscape,
+            operatorLine = operatorLine,
+            titleModifier = trackName.callNameStage(shownState)
+        )
 
-    Spacer(Modifier.height(Space.s))
-    if (redialSession != null) RedialStatus(redialSession) else {
-        CallStatusLine(state, call)
-        redialAttempt?.let { RedialAttemptLine(it) }
-        secondary?.let { HoldingLineChip(it, revision, call) }
+        Spacer(Modifier.height(Space.s))
+        if (redialSession != null) RedialStatus(redialSession) else {
+            CallStatusLine(state, CallManager.idOf(call), call?.details?.connectTimeMillis)
+            redialAttempt?.let { RedialAttemptLine(it) }
+            secondary?.let { HoldingLineChip(it, revision, CallManager.idOf(call)) }
+        }
     }
 }
 
@@ -141,6 +150,7 @@ internal fun InCallControlsBlock(
             secondHeld = secondary?.let { CallDetailsCompat.state(it) } == Call.STATE_HOLDING,
             isHolding = state == Call.STATE_HOLDING,
             canHold = canHold,
+            connecting = state == Call.STATE_DIALING || state == Call.STATE_CONNECTING,
             canMerge = canMerge,
             canAddCall = canAddCall,
             canSwap = canSwap,
@@ -169,7 +179,7 @@ internal fun CompactCallButtons(
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       // Памятка о мошенниках (1.8.0) — над кнопками
-      AnimatedVisibility(memo.visible) {
+      AnimatedVisibility(memo.visible, enter = com.ogneliss.dialer.ui.components.Motion.unfold(), exit = com.ogneliss.dialer.ui.components.Motion.fold()) {
           ScamMemoCard(onDismiss = memo::dismiss, modifier = Modifier.padding(bottom = Space.m))
       }
       if (redialSession != null) {

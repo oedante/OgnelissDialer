@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.Text
@@ -128,6 +130,7 @@ fun LabeledIconButton(
 ) {
     val label = labelText ?: stringResource(labelRes)
     val description = contentDescription ?: label
+    val press = remember { MutableInteractionSource() }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -136,9 +139,9 @@ fun LabeledIconButton(
             .clip(MaterialTheme.shapes.medium)
             .then(
                 if (onLongClick != null) {
-                    Modifier.combinedClickableCompat(onClick, onLongClick, onClickLabel, onLongClickLabel)
+                    Modifier.combinedClickableCompat(onClick, onLongClick, onClickLabel, onLongClickLabel, press)
                 } else {
-                    Modifier.clickable(enabled = enabled, onClickLabel = onClickLabel, onClick = onClick)
+                    Modifier.clickable(enabled = enabled, onClickLabel = onClickLabel, interactionSource = press, onClick = onClick)
                 }
             )
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
@@ -182,6 +185,7 @@ fun LabeledIconButton(
          */
         Box(
             Modifier
+                .pressScale(press)
                 .size(width = PILL_WIDTH, height = PILL_HEIGHT)
                 .clip(if (filled) MaterialTheme.shapes.medium else CircleShape)
                 .then(if (filled) Modifier.background(fill ?: MaterialTheme.colorScheme.primary) else Modifier),

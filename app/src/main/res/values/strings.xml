@@ -136,7 +136,7 @@
     <string name="incall_incoming">Incoming call</string>
     <string name="incall_keypad">Keypad</string>
     <string name="incall_merge">Merge</string>
-    <string name="incall_slide_idle">Slide the handle towards an action</string>
+    <string name="incall_slide_idle">Pull the handset out of the circle</string>
     <string name="incall_release_answer">Release to answer</string>
     <string name="incall_release_decline">Release to decline</string>
     <string name="incall_release_hangup">Release to end</string>
@@ -144,7 +144,8 @@
     <string name="incall_show_buttons">Show buttons</string>
     <string name="incall_show_button">Show button</string>
     <string name="incall_cancel_call">Cancel call</string>
-    <string name="incall_slide_cancel_hint">Slide to cancel</string>
+    <string name="incall_cancel_who">Cancel call: %1$s</string>
+    <string name="incall_slide_cancel_hint">Pull out to cancel</string>
     <string name="incall_mic">Microphone</string>
     <string name="incall_mic_off">Microphone off</string>
     <string name="incall_mic_turn_on">Turn microphone on</string>
@@ -362,6 +363,14 @@
     <string name="list_density_comfortable">Comfortable</string>
     <string name="list_density_compact_hint">More rows on screen, smaller photos</string>
     <string name="list_density_comfortable_hint">More space between rows, larger photos</string>
+    <string name="settings_animation_speed">Animation speed</string>
+    <string name="settings_animation_speed_text">Transitions, button presses, the call screen</string>
+    <string name="animation_speed_off">No animations</string>
+    <string name="animation_speed_fast">Fast</string>
+    <string name="animation_speed_normal">Standard</string>
+    <string name="animation_speed_slow">Slow</string>
+    <string name="animation_speed_off_hint">Everything appears at once</string>
+    <string name="keywords_animation_speed">animation, speed, transitions, motion, slow, fast, turn off</string>
     <string name="settings_ui_font">Font</string>
     <string name="settings_ui_font_text">Interface font: the system one, any font on the phone or your own file</string>
     <string name="ui_font_system">System</string>
@@ -690,9 +699,10 @@
     <!-- Вторая линия и конференция на экране вызова -->
     <string name="incall_add_call">Add call</string>
     <string name="incall_waiting_title">Second incoming call</string>
+    <string name="incall_waiting_current">On the line now: %1$s</string>
     <string name="incall_waiting_hold_answer">Hold current and answer</string>
     <string name="incall_waiting_end_answer">End current and answer</string>
-    <string name="incall_waiting_no_hold">Hold unavailable: answering ends the current call</string>
+    <string name="incall_waiting_no_hold">Hold is unavailable: answering ends this call</string>
     <string name="incall_conference_title">Conference: %1$d participants</string>
     <string name="incall_conference_split">Talk separately: %1$s</string>
     <string name="incall_conference_drop">Disconnect: %1$s</string>
@@ -780,11 +790,13 @@
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Call controls</string>
     <string name="settings_call_control_try">Try it here: nobody gets called</string>
+    <string name="call_preview_incoming">Incoming</string>
+    <string name="call_preview_outgoing">Outgoing</string>
+    <string name="call_preview_talk">In a call</string>
     <string name="settings_answer_mode">Answering calls</string>
-    <string name="settings_answer_mode_text">Answer by tapping buttons or by sliding</string>
+    <string name="settings_answer_mode_text">With buttons, by pulling the handset, or by swiping</string>
     <string name="answer_mode_tap">Tap</string>
-    <string name="answer_mode_slide">Slide</string>
-    <string name="incall_slide_hint">Slide right to answer, left to decline</string>
+    <string name="answer_mode_slide">Pull the handset out</string>
     <!-- 1.5.8: настройки — «Дополнительно», отметка изменённых, «Вернуть как было» -->
     <string name="settings_reset_section">Restore defaults</string>
     <string name="settings_reset_section_text">Changed: %1$d — back to the default values</string>
@@ -795,8 +807,6 @@
     <string name="a11y_collapsed">collapsed</string>
     <!-- 1.5.8: подпись долгого нажатия для TalkBack -->
     <string name="a11y_record_actions">Actions</string>
-    <!-- 1.5.8: ответ сдвигом в раскладке справа налево — ответ влево -->
-    <string name="incall_slide_hint_rtl">Slide left to answer, right to decline</string>
     <!-- 1.6.0: журнал и контакты соседями — переключатель, поиск в панели, напоминания на сегодня -->
     <string name="nav_search">Search</string>
     <string name="journal_search_hint">Name, number or note</string>
@@ -834,8 +844,8 @@
     <string name="faq_a_undo">Yes, if you act right away. After deleting, “Removed from the call list” with an “Undo” button appears at the bottom for a few seconds — tap it while the message is shown. After that the entries are removed from the phone’s system call log too and cannot be restored. Clearing the whole call log from the menu cannot be undone, which is why the app asks first.</string>
     <string name="faq_q_spam">How do I block spam and unwanted numbers?</string>
     <string name="faq_a_spam">Long-press an entry → “Block number”: the number goes to the block list and can no longer get through. In the same place, under “More”, there is the “Spam” tag: such numbers can’t get through either, and the tag is shown in the call log and on the call screen. Number masks, hidden and unknown numbers and an allow list of exceptions are in %1$s. Blocking numbers not in contacts also stops couriers, clinics and schools: add them to the allow list first. With two SIMs, the rules can be your own for each: “Rules apply to” → “Own rules for each SIM”, then “Rules for SIM 2” — e.g. block unknown numbers on a personal SIM and only spam on a work one. Each white- or black-list rule has its own SIM (both, only SIM 1 or only SIM 2) and time: always or by time of day, e.g. from 7:00 to 18:00 — tap the rule to change it.</string>
-    <string name="faq_q_slide">How do I answer calls by sliding — or get the buttons back?</string>
-    <string name="faq_a_slide">%1$s. “Tap” gives two ordinary buttons. With “Slide” you move the button: right to answer, left to decline — so a call is not answered or rejected by accident while you take the phone out of your pocket. With TalkBack, calls are always answered with buttons. If sliding is hard, tap “Show buttons” under the track. The same settings item has “Slide to end a call” and an example to practise on.</string>
+    <string name="faq_q_slide">How do I answer by pulling the handset — or get the buttons back?</string>
+    <string name="faq_a_slide">%1$s. “Tap” gives two ordinary buttons. With “Pull the handset out” you drag the handset out of its circle in any direction and let go: green answers, red declines — so a call is not answered or rejected by accident while you take the phone out of your pocket. With TalkBack, calls are always answered with buttons. If pulling is hard, touch the circle and “Show buttons” appears. The same settings item has “Pull to end a call” and an example to practise on.</string>
     <string name="faq_q_sim">How do I choose the SIM card for a call?</string>
     <string name="faq_a_sim">Long-press any call or SMS button — in the call log, contacts, a contact card — and choose the card for that action. The app remembers the card chosen for a number and offers it again next time (%1$s). To tell the cards apart, name them: %2$s. To call without being asked, set rules (%3$s): by how the number starts (+7 495 → SIM 1; * is any digit), by region or operator from the numbering plan (Краснодар* — both the city and the region; region names are in Russian, as in the plan; Beeline, MTS). A card chosen by hand or remembered for the number wins over rules; the more precise rule wins. Region and operator are those the number was issued to: a number moved to another operator follows the old one.</string>
     <string name="faq_q_missed">Missed calls only appear when I open the app. What can I do?</string>
@@ -1133,10 +1143,16 @@
     <string name="action_delete_thread">Delete</string>
     <string name="card_target_pick">Choose a number</string>
     <string name="card_target_pick_sim">Choose a SIM</string>
-    <string name="card_target_change">Choose number and SIM</string>
+    <string name="card_target_change">Choose number</string>
     <string name="card_number_select">Select this number</string>
-    <string name="card_number_selected">Selected</string>
     <string name="card_number_call">Call: %1$s</string>
+    <string name="card_target_ask_sim">SIM: ask before calling</string>
+    <string name="card_target_fixed_sim">Outgoing calls: %1$s</string>
+    <string name="card_sim_pick_hint">The call starts when you press Call</string>
+    <string name="card_sms_to">SMS to %1$s</string>
+    <string name="card_other_number">Another number</string>
+    <string name="number_primary_short">Main</string>
+    <string name="a11y_call_other_sim">Call with another SIM</string>
     <string name="history_numbers_all">All numbers</string>
     <string name="history_number_selected">Selected</string>
     <string name="history_filter_all">All</string>
@@ -1171,10 +1187,10 @@
     <string name="selection_short_unarchive">Restore</string>
     <string name="settings_swap_answer">Answer on the left</string>
     <string name="settings_swap_answer_text">Answer and Decline swap places</string>
-    <string name="settings_slide_to_hangup">Slide to end a call</string>
-    <string name="settings_slide_to_hangup_text">A slider instead of the End button, so a cheek can’t end the call</string>
-    <string name="keywords_slide_to_hangup">end call, hang up, slider, slide, accidental</string>
-    <string name="incall_slide_hangup_hint">Slide to end</string>
+    <string name="settings_slide_to_hangup">Pull to end a call</string>
+    <string name="settings_slide_to_hangup_text">A circle instead of the End button, so a cheek can’t end the call</string>
+    <string name="keywords_slide_to_hangup">end call, hang up, slider, slide, pull, accidental</string>
+    <string name="incall_slide_hangup_hint">Pull out to end</string>
     <string name="keywords_swap_answer">swap answer decline buttons left right order incoming</string>
     <string name="messages_new_to_number">Write to %1$s</string>
     <string name="messages_new_recent">Recent</string>
@@ -1368,8 +1384,9 @@
     <string name="panel_slot_journal_stays">Call log is always on the bar — you can swap it with another section</string>
     <string name="panel_slots_reset">Reset to default</string>
     <string name="panel_set_main">Main</string>
-    <string name="panel_set_extended">Extended</string>
+    <string name="panel_set_extended">With reminders</string>
     <string name="panel_set_own">My layout</string>
+    <string name="panel_set_menu">In Menu: %1$s</string>
     <string name="panel_slot_cd">Place %1$d: %2$s</string>
     <string name="keywords_panel_slots">bottom bar, panel, buttons, sections, order, menu, navigation, notes, reminders, column, right, tablet, landscape, foldable</string>
     <string name="menu_tools_title">Menu tools</string>

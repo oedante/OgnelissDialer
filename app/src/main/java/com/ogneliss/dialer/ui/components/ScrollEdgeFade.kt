@@ -2,7 +2,6 @@ package com.ogneliss.dialer.ui.components
 
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.derivedStateOf
@@ -45,8 +44,8 @@ fun Modifier.scrollEdgeFade(state: ScrollableState, reverse: Boolean = false, bo
     val after by remember(state, reverse) {
         derivedStateOf { if (reverse) state.canScrollBackward else state.canScrollForward }
     }
-    val topAlpha by animateFloatAsState(if (before) 1f else 0f, tween(FADE_MS), label = "edgeTop")
-    val bottomAlpha by animateFloatAsState(if (after) 1f else 0f, tween(FADE_MS), label = "edgeBottom")
+    val topAlpha by animateFloatAsState(if (before) 1f else 0f, Motion.fade(), label = "edgeTop")
+    val bottomAlpha by animateFloatAsState(if (after) 1f else 0f, Motion.fade(), label = "edgeBottom")
     drawWithContent {
         drawContent()
         if (size.height < MIN_HEIGHT.toPx()) return@drawWithContent
@@ -81,7 +80,7 @@ fun Modifier.scrollEdgeFade(state: ScrollableState, reverse: Boolean = false, bo
  */
 fun Modifier.shadowBelow(visible: Boolean): Modifier = composed {
     val shade = edgeShade()
-    val alpha by animateFloatAsState(if (visible) 1f else 0f, tween(FADE_MS), label = "edgeBelow")
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, Motion.fade(), label = "edgeBelow")
     drawWithContent {
         drawContent()
         if (alpha <= 0f) return@drawWithContent
@@ -104,4 +103,3 @@ private fun edgeShade(): Color {
 
 private val EDGE = 8.dp
 private val MIN_HEIGHT = 120.dp
-private const val FADE_MS = 150

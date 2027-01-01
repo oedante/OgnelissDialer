@@ -61,9 +61,9 @@ internal fun LazyListScope.cardNumbersSection(
     numberCardsAnchorState: MutableState<Float?>,
     multiSim: Boolean,
     title: String,
-    targetClear: Boolean,
+    call: CardCall,
     /** Номер, выбранный касанием строки (2.12.4, CardTarget.kt). */
-    pickedNumberState: MutableState<String?>
+    choices: CardChoices
 ) {
     var numberCards by numberCardsState
     var numberCardsAnchor by numberCardsAnchorState
@@ -167,7 +167,7 @@ internal fun LazyListScope.cardNumbersSection(
              * читают цифры, а тип — уточнение.
              */
             val bookNumber = cardContact?.numbers
-                ?.firstOrNull { it.value == number || it.e164 == number }
+                ?.firstOrNull { sameCardNumber(it.value, number) }
             val label = bookNumber?.label?.takeIf { it.isNotBlank() }
             /*
              * ОСНОВНОЙ НОМЕР (2.11.7, разбор у PrimaryNumber): галочка у номера
@@ -191,9 +191,9 @@ internal fun LazyListScope.cardNumbersSection(
                 number = number,
                 label = label,
                 primary = primary,
-                selected = if (numbers.size < 2) null else targetClear && sameCardNumber(number, group.number),
-                onSelect = { pickedNumberState.value = number },
-                onCall = { vm.call(number) },
+                selected = if (numbers.size < 2) null else call.clear && sameCardNumber(number, group.number),
+                onSelect = { choices.pick(number) },
+                onCall = { vm.call(number, if (sameCardNumber(number, group.number)) call.slot else -1) },
                 onSms = { vm.openSms(number) },
                 onLongPress = {
                     numberCardsAnchor = touchAnchor.screenY

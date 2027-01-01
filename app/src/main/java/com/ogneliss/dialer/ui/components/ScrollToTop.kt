@@ -1,8 +1,8 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
@@ -103,8 +103,8 @@ fun ScrollToTopPill(
     AnimatedVisibility(
         visible = show || (newCount > 0 && awayFromTop),
         modifier = modifier,
-        enter = fadeIn() + slideInVertically { -it },
-        exit = fadeOut() + slideOutVertically { -it }
+        enter = Motion.appear + slideInVertically(Motion.move(IntOffset.VisibilityThreshold)) { -it },
+        exit = Motion.disappear + slideOutVertically(Motion.move(IntOffset.VisibilityThreshold)) { -it }
     ) {
         Surface(
             onClick = {

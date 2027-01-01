@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+import com.ogneliss.dialer.ui.components.setMotionContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -249,7 +249,7 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
             firstFrameReady = true
         }
 
-        setContent {
+        setMotionContent {
             val vm: DialerViewModel = hiltViewModel()
             val theme by vm.prefs.theme.collectAsStateWithLifecycle(ThemeMode.SYSTEM)
             val dynamic by vm.prefs.flow(SwitchSetting.DYNAMIC_COLOR).collectAsStateWithLifecycle(false)

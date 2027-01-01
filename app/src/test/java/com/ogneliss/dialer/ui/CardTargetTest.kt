@@ -39,4 +39,21 @@ class CardTargetTest {
         assertNull(routeSimLabel(SimRouter.Route.System, sims, emptyMap()))
         assertNull(routeSimLabel(SimRouter.Route.Ask(sims), sims, emptyMap()))
     }
+
+    /** Карта выбрана для номера: сменили номер — снова как обычно; поворот экрана выбор не теряет. */
+    @Test
+    fun `выбранная карта — до смены номера и через поворот`() {
+        val choices = com.ogneliss.dialer.ui.screens.CardChoices("contact:1")
+        choices.pick("+74951234567")
+        choices.sim.intValue = 1
+        choices.pick("8 495 123-45-67")
+        assertEquals("тот же номер, записан иначе", 1, choices.sim.intValue)
+        val scope = androidx.compose.runtime.saveable.SaverScope { true }
+        val saved = with(com.ogneliss.dialer.ui.screens.CardChoices.Saver) { scope.save(choices) }!!
+        val back = com.ogneliss.dialer.ui.screens.CardChoices.Saver.restore(saved)!!
+        assertEquals(1, back.sim.intValue)
+        assertEquals("8 495 123-45-67", back.number.value)
+        back.pick("+74951234567,12")
+        assertEquals(-1, back.sim.intValue)
+    }
 }

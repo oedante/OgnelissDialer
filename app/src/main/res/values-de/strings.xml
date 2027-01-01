@@ -118,7 +118,7 @@
     <string name="incall_incoming">Eingehender Anruf</string>
     <string name="incall_keypad">Tasten</string>
     <string name="incall_merge">Zusammenführen</string>
-    <string name="incall_slide_idle">Regler zur gewünschten Aktion schieben</string>
+    <string name="incall_slide_idle">Hörer aus dem Kreis ziehen</string>
     <string name="incall_release_answer">Loslassen zum Annehmen</string>
     <string name="incall_release_decline">Loslassen zum Ablehnen</string>
     <string name="incall_release_hangup">Loslassen zum Beenden</string>
@@ -126,7 +126,8 @@
     <string name="incall_show_buttons">Tasten anzeigen</string>
     <string name="incall_show_button">Taste anzeigen</string>
     <string name="incall_cancel_call">Anruf abbrechen</string>
-    <string name="incall_slide_cancel_hint">Zum Abbrechen schieben</string>
+    <string name="incall_cancel_who">Anruf abbrechen: %1$s</string>
+    <string name="incall_slide_cancel_hint">Zum Abbrechen ziehen</string>
     <string name="incall_mic">Mikrofon</string>
     <string name="incall_mic_off">Mikrofon aus</string>
     <string name="incall_mic_turn_on">Mikrofon einschalten</string>
@@ -344,6 +345,14 @@
     <string name="list_density_comfortable">Großzügig</string>
     <string name="list_density_compact_hint">Mehr Zeilen auf dem Bildschirm, kleinere Fotos</string>
     <string name="list_density_comfortable_hint">Mehr Abstand zwischen den Zeilen, größere Fotos</string>
+    <string name="settings_animation_speed">Animationsgeschwindigkeit</string>
+    <string name="settings_animation_speed_text">Übergänge, Tastendruck, Anrufbildschirm</string>
+    <string name="animation_speed_off">Keine Animationen</string>
+    <string name="animation_speed_fast">Schnell</string>
+    <string name="animation_speed_normal">Standard</string>
+    <string name="animation_speed_slow">Langsam</string>
+    <string name="animation_speed_off_hint">Alles erscheint sofort</string>
+    <string name="keywords_animation_speed">Animation, Geschwindigkeit, Übergänge, Bewegung, schnell, langsam, ausschalten</string>
     <string name="settings_ui_font">Schriftart</string>
     <string name="settings_ui_font_text">Systemschrift, jede Schrift des Telefons oder eigene Datei</string>
     <string name="ui_font_system">System</string>
@@ -661,9 +670,10 @@
     <!-- Вторая линия и конференция на экране вызова -->
     <string name="incall_add_call">Anruf hinzufügen</string>
     <string name="incall_waiting_title">Zweiter eingehender Anruf</string>
+    <string name="incall_waiting_current">Jetzt in der Leitung: %1$s</string>
     <string name="incall_waiting_hold_answer">Aktuellen halten und annehmen</string>
     <string name="incall_waiting_end_answer">Aktuellen beenden und annehmen</string>
-    <string name="incall_waiting_no_hold">Halten nicht möglich: Annehmen beendet den aktuellen Anruf</string>
+    <string name="incall_waiting_no_hold">Halten nicht möglich: Annehmen beendet dieses Gespräch</string>
     <string name="incall_conference_title">Konferenz: %1$d Teilnehmer</string>
     <string name="incall_conference_split">Separat sprechen: %1$s</string>
     <string name="incall_conference_drop">Trennen: %1$s</string>
@@ -750,11 +760,13 @@
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Anrufsteuerung</string>
     <string name="settings_call_control_try">Hier ausprobieren: es wird nicht angerufen</string>
+    <string name="call_preview_incoming">Eingehend</string>
+    <string name="call_preview_outgoing">Ausgehend</string>
+    <string name="call_preview_talk">Gespräch</string>
     <string name="settings_answer_mode">Anrufe annehmen</string>
-    <string name="settings_answer_mode_text">Annehmen per Tippen oder Schieben</string>
+    <string name="settings_answer_mode_text">Mit Tasten, durch Ziehen des Hörers oder Wischen</string>
     <string name="answer_mode_tap">Tippen</string>
-    <string name="answer_mode_slide">Schieben</string>
-    <string name="incall_slide_hint">Nach rechts schieben zum Annehmen, nach links zum Ablehnen</string>
+    <string name="answer_mode_slide">Hörer ziehen</string>
     <!-- 1.5.8: настройки — «Дополнительно», отметка изменённых, «Вернуть как было» -->
     <string name="settings_reset_section">Standard wiederherstellen</string>
     <string name="settings_reset_section_text">Geändert: %1$d — zurück zu den Standardwerten</string>
@@ -765,8 +777,6 @@
     <string name="a11y_collapsed">zugeklappt</string>
     <!-- 1.5.8: подпись долгого нажатия для TalkBack -->
     <string name="a11y_record_actions">Aktionen</string>
-    <!-- 1.5.8: ответ сдвигом в раскладке справа налево — ответ влево -->
-    <string name="incall_slide_hint_rtl">Nach links schieben zum Annehmen, nach rechts zum Ablehnen</string>
     <!-- 1.6.0: журнал и контакты соседями — переключатель, поиск в панели, напоминания на сегодня -->
     <string name="nav_search">Suche</string>
     <string name="journal_search_hint">Name, Nummer oder Notiz</string>
@@ -804,8 +814,8 @@
     <string name="faq_a_undo">Ja, wenn Sie gleich handeln. Nach dem Löschen erscheint unten einige Sekunden lang „Aus der Anrufliste entfernt“ mit der Taste „Rückgängig“ — tippen Sie darauf, solange die Meldung zu sehen ist. Danach werden die Einträge auch aus der Systemanrufliste gelöscht und lassen sich nicht wiederherstellen. Das Leeren der ganzen Anrufliste über das Menü lässt sich nicht rückgängig machen — deshalb fragt die App vorher nach.</string>
     <string name="faq_q_spam">Wie sperre ich Spam und unerwünschte Nummern?</string>
     <string name="faq_a_spam">Eintrag lange drücken → „Nummer sperren“: Die Nummer kommt auf die Sperrliste und kommt nicht mehr durch. Am selben Ort, unter „Mehr“, gibt es die Markierung „Spam“: Auch solche Nummern kommen nicht durch, und die Markierung ist in der Anrufliste und auf dem Anrufbildschirm zu sehen. Nummernmasken, unterdrückte und unbekannte Nummern sowie eine Freigabeliste für Ausnahmen finden Sie unter %1$s. Das Sperren unbekannter Nummern hält auch Kurierdienste, Arztpraxen und Schulen ab — tragen Sie sie zuerst in die Freigabeliste ein. Mit zwei SIMs können die Regeln für jede eigene sein: „Regeln gelten für“ → „Eigene für jede SIM“, dann „Regeln für SIM 2“ — z. B. auf der privaten Unbekannte sperren, auf der dienstlichen nur Spam. Jede Regel der weißen oder schwarzen Liste hat ihre eigene SIM (beide, nur SIM 1 oder nur SIM 2) und Zeit: immer oder nach Uhrzeit, z. B. von 7:00 bis 18:00 — zum Ändern auf die Regel tippen.</string>
-    <string name="faq_q_slide">Wie nehme ich Anrufe durch Schieben an — oder bekomme die Tasten zurück?</string>
-    <string name="faq_a_slide">%1$s. „Tippen“ zeigt zwei gewöhnliche Tasten. Bei „Schieben“ verschieben Sie die Taste: nach rechts annehmen, nach links ablehnen — so wird kein Anruf versehentlich angenommen oder abgelehnt, wenn Sie das Telefon aus der Tasche ziehen. Mit TalkBack werden Anrufe immer mit Tasten angenommen. Fällt das Schieben schwer, tippen Sie unter der Leiste auf „Tasten anzeigen“. Dort in den Einstellungen finden Sie auch „Auflegen durch Schieben“ und ein Beispiel zum Üben.</string>
+    <string name="faq_q_slide">Wie nehme ich Anrufe durch Ziehen des Hörers an — oder bekomme die Tasten zurück?</string>
+    <string name="faq_a_slide">%1$s. „Tippen“ zeigt zwei gewöhnliche Tasten. Bei „Hörer ziehen“ ziehen Sie den Hörer in beliebiger Richtung aus dem Kreis und lassen los: Grün nimmt an, Rot lehnt ab — so wird kein Anruf versehentlich angenommen oder abgelehnt, wenn Sie das Telefon aus der Tasche ziehen. Mit TalkBack werden Anrufe immer mit Tasten angenommen. Fällt das Ziehen schwer, berühren Sie den Kreis: „Tasten anzeigen“ erscheint. Dort in den Einstellungen finden Sie auch „Auflegen durch Ziehen“ und ein Beispiel zum Üben.</string>
     <string name="faq_q_sim">Wie wähle ich die SIM-Karte für einen Anruf?</string>
     <string name="faq_a_sim">Halten Sie eine Anruf- oder SMS-Taste gedrückt — in der Anrufliste, den Kontakten, einer Kontaktkarte — und wählen Sie die Karte für diese Aktion. Die für eine Nummer gewählte Karte merkt sich die App und schlägt sie beim nächsten Mal wieder vor (%1$s). Damit Sie die Karten nicht verwechseln, benennen Sie sie: %2$s. Um ohne Nachfrage anzurufen, legen Sie Regeln fest (%3$s): nach Nummernanfang (+7 495 → SIM 1; * steht für eine Ziffer), nach Region oder Betreiber aus dem Nummernplan (Краснодар* — Stadt und Region; Regionen auf Russisch, wie im Plan; Beeline, MTS). Eine von Hand gewählte oder für die Nummer gemerkte Karte geht vor; von den Regeln die genauere. Region und Betreiber sind die, an die die Nummer vergeben wurde: Eine portierte Nummer folgt dem alten Betreiber.</string>
     <string name="faq_q_missed">Verpasste Anrufe erscheinen erst, wenn ich die App öffne. Was tun?</string>
@@ -1103,10 +1113,16 @@
     <string name="action_delete_thread">Löschen</string>
     <string name="card_target_pick">Nummer auswählen</string>
     <string name="card_target_pick_sim">SIM auswählen</string>
-    <string name="card_target_change">Nummer und SIM auswählen</string>
+    <string name="card_target_change">Nummer auswählen</string>
     <string name="card_number_select">Diese Nummer auswählen</string>
-    <string name="card_number_selected">Ausgewählt</string>
     <string name="card_number_call">Anrufen: %1$s</string>
+    <string name="card_target_ask_sim">SIM: vor dem Anruf fragen</string>
+    <string name="card_target_fixed_sim">Ausgehend mit %1$s</string>
+    <string name="card_sim_pick_hint">Der Anruf beginnt mit „Anrufen“</string>
+    <string name="card_sms_to">SMS an %1$s</string>
+    <string name="card_other_number">Andere Nummer</string>
+    <string name="number_primary_short">Hauptnummer</string>
+    <string name="a11y_call_other_sim">Mit anderer SIM anrufen</string>
     <string name="history_numbers_all">Alle Nummern</string>
     <string name="history_number_selected">Ausgewählte</string>
     <string name="history_filter_all">Alle</string>
@@ -1141,10 +1157,10 @@
     <string name="selection_short_unarchive">Zurückholen</string>
     <string name="settings_swap_answer">„Annehmen“ links</string>
     <string name="settings_swap_answer_text">„Annehmen“ und „Ablehnen“ tauschen die Plätze</string>
-    <string name="settings_slide_to_hangup">Auflegen durch Schieben</string>
-    <string name="settings_slide_to_hangup_text">Schieberegler statt „Beenden“: die Wange legt nicht versehentlich auf</string>
-    <string name="keywords_slide_to_hangup">auflegen, beenden, Schieberegler, versehentlich</string>
-    <string name="incall_slide_hangup_hint">Zum Beenden schieben</string>
+    <string name="settings_slide_to_hangup">Auflegen durch Ziehen</string>
+    <string name="settings_slide_to_hangup_text">Kreis statt „Auflegen“: die Wange legt nicht versehentlich auf</string>
+    <string name="keywords_slide_to_hangup">auflegen, beenden, Schieberegler, schieben, ziehen, versehentlich</string>
+    <string name="incall_slide_hangup_hint">Zum Beenden ziehen</string>
     <string name="keywords_swap_answer">tauschen annehmen ablehnen tasten links rechts reihenfolge eingehend</string>
     <string name="messages_new_to_number">An %1$s schreiben</string>
     <string name="messages_new_recent">Zuletzt</string>
@@ -1338,8 +1354,9 @@
     <string name="panel_slot_journal_stays">„Anrufliste“ bleibt immer in der Leiste – Sie können sie mit einem anderen Bereich tauschen</string>
     <string name="panel_slots_reset">Standard wiederherstellen</string>
     <string name="panel_set_main">Standard</string>
-    <string name="panel_set_extended">Erweitert</string>
+    <string name="panel_set_extended">Mit Erinnerungen</string>
     <string name="panel_set_own">Meine Anordnung</string>
+    <string name="panel_set_menu">Im Menü: %1$s</string>
     <string name="panel_slot_cd">Platz %1$d: %2$s</string>
     <string name="keywords_panel_slots">untere Leiste, Schaltflächen, Bereiche, Reihenfolge, Menü, Navigation, Notizen, Erinnerungen, Spalte, rechts, Tablet, Querformat, Faltgerät</string>
     <string name="menu_tools_title">Menü-Werkzeuge</string>

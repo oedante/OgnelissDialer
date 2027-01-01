@@ -2,7 +2,6 @@ package com.ogneliss.dialer.ui.components
 
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -75,7 +74,7 @@ fun PredictiveBackEffect(progress: PredictiveBackProgress, enabled: Boolean, onB
             currentOnBack()
         } catch (cancelled: CancellationException) {
             // Передумали — панель возвращается на место (корутина жеста уже отменена)
-            scope.launch { anim.animateTo(0f, tween(Motion.QUICK_MS)) }
+            scope.launch { anim.animateTo(0f, Motion.move()) }
             throw cancelled
         }
     }

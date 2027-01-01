@@ -21,7 +21,7 @@
     <string name="a11y_setting_off">Désactivé</string>
     <string name="a11y_setting_on">Activé</string>
     <string name="about_no_internet">Ogneliss n’a pas l’autorisation d’accès à Internet. Vous pouvez le vérifier vous-même dans les détails de l’application installée — votre journal d’appels, vos contacts et vos notes restent sur cet appareil.</string>
-    <string name="action_add_contact">Ajouter aux contacts</string>
+    <string name="action_add_contact">Nouveau contact</string>
     <string name="action_block">Bloquer le numéro</string>
     <string name="action_unblock">Débloquer le numéro</string>
     <string name="blocked_notice_channel">Appels bloqués</string>
@@ -116,7 +116,7 @@
     <string name="incall_incoming">Appel entrant</string>
     <string name="incall_keypad">Clavier</string>
     <string name="incall_merge">Fusionner</string>
-    <string name="incall_slide_idle">Glissez le curseur vers une action</string>
+    <string name="incall_slide_idle">Tirez le combiné hors du cercle</string>
     <string name="incall_release_answer">Relâchez pour répondre</string>
     <string name="incall_release_decline">Relâchez pour refuser</string>
     <string name="incall_release_hangup">Relâchez pour raccrocher</string>
@@ -124,7 +124,8 @@
     <string name="incall_show_buttons">Afficher les boutons</string>
     <string name="incall_show_button">Afficher le bouton</string>
     <string name="incall_cancel_call">Annuler l’appel</string>
-    <string name="incall_slide_cancel_hint">Glissez pour annuler</string>
+    <string name="incall_cancel_who">Annuler l’appel : %1$s</string>
+    <string name="incall_slide_cancel_hint">Tirez pour annuler</string>
     <string name="incall_mic">Micro</string>
     <string name="incall_mic_off">Micro coupé</string>
     <string name="incall_mic_turn_on">Activer le micro</string>
@@ -342,6 +343,14 @@
     <string name="list_density_comfortable">Aérée</string>
     <string name="list_density_compact_hint">Plus de lignes à l’écran, photos plus petites</string>
     <string name="list_density_comfortable_hint">Plus d’espace entre les lignes, photos plus grandes</string>
+    <string name="settings_animation_speed">Vitesse des animations</string>
+    <string name="settings_animation_speed_text">Transitions, appuis, écran d’appel</string>
+    <string name="animation_speed_off">Sans animations</string>
+    <string name="animation_speed_fast">Rapide</string>
+    <string name="animation_speed_normal">Standard</string>
+    <string name="animation_speed_slow">Lente</string>
+    <string name="animation_speed_off_hint">Tout apparaît immédiatement</string>
+    <string name="keywords_animation_speed">animation, vitesse, transitions, mouvement, rapide, lente, désactiver</string>
     <string name="settings_ui_font">Police</string>
     <string name="settings_ui_font_text">Police du système, du téléphone ou votre propre fichier</string>
     <string name="ui_font_system">Système</string>
@@ -419,7 +428,7 @@
     <string name="stats_total_time">Temps passé à parler</string>
     <string name="subscriber_history">Historique</string>
     <string name="subscriber_numbers">Numéros</string>
-    <string name="subscriber_details">Informations</string>
+    <string name="subscriber_details">Infos</string>
     <string name="subscriber_summary">Résumé des appels</string>
     <string name="subscriber_total_time">%1$s de conversation au total</string>
     <string name="stat_incoming">Entrants</string>
@@ -659,9 +668,10 @@
     <!-- Вторая линия и конференция на экране вызова -->
     <string name="incall_add_call">Ajouter un appel</string>
     <string name="incall_waiting_title">Deuxième appel entrant</string>
+    <string name="incall_waiting_current">En ligne : %1$s</string>
     <string name="incall_waiting_hold_answer">Mettre en attente et répondre</string>
     <string name="incall_waiting_end_answer">Raccrocher et répondre</string>
-    <string name="incall_waiting_no_hold">Mise en attente impossible : répondre met fin à l’appel en cours</string>
+    <string name="incall_waiting_no_hold">Mise en attente impossible : répondre met fin à cet appel</string>
     <string name="incall_conference_title">Conférence : %1$d participants</string>
     <string name="incall_conference_split">Parler séparément : %1$s</string>
     <string name="incall_conference_drop">Déconnecter : %1$s</string>
@@ -749,11 +759,13 @@
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Commandes d’appel</string>
     <string name="settings_call_control_try">Essayez ici : aucun appel ne sera passé</string>
+    <string name="call_preview_incoming">Entrant</string>
+    <string name="call_preview_outgoing">Sortant</string>
+    <string name="call_preview_talk">En appel</string>
     <string name="settings_answer_mode">Réponse aux appels</string>
-    <string name="settings_answer_mode_text">Répondre en touchant ou en faisant glisser</string>
+    <string name="settings_answer_mode_text">Avec des boutons, en tirant le combiné ou en glissant</string>
     <string name="answer_mode_tap">Toucher</string>
-    <string name="answer_mode_slide">Glisser</string>
-    <string name="incall_slide_hint">Glissez à droite pour répondre, à gauche pour refuser</string>
+    <string name="answer_mode_slide">Tirer le combiné</string>
     <!-- 1.5.8: настройки — «Дополнительно», отметка изменённых, «Вернуть как было» -->
     <string name="settings_reset_section">Rétablir les valeurs par défaut</string>
     <string name="settings_reset_section_text">Modifiés : %1$d — revenir aux valeurs par défaut</string>
@@ -764,8 +776,6 @@
     <string name="a11y_collapsed">réduit</string>
     <!-- 1.5.8: подпись долгого нажатия для TalkBack -->
     <string name="a11y_record_actions">Actions</string>
-    <!-- 1.5.8: ответ сдвигом в раскладке справа налево — ответ влево -->
-    <string name="incall_slide_hint_rtl">Glissez à gauche pour répondre, à droite pour refuser</string>
     <!-- 1.6.0: журнал и контакты соседями — переключатель, поиск в панели, напоминания на сегодня -->
     <string name="nav_search">Recherche</string>
     <string name="journal_search_hint">Nom, numéro ou note</string>
@@ -803,8 +813,8 @@
     <string name="faq_a_undo">Oui, si vous réagissez tout de suite. Après la suppression, « Supprimé de la liste des appels » s’affiche en bas pendant quelques secondes avec le bouton « Annuler » — appuyez dessus tant que le message est visible. Ensuite, les entrées sont aussi supprimées du journal système du téléphone et ne peuvent plus être restaurées. Effacer tout le journal depuis le menu est définitif : c’est pourquoi l’application demande d’abord confirmation.</string>
     <string name="faq_q_spam">Comment bloquer le spam et les numéros indésirables ?</string>
     <string name="faq_a_spam">Appui long sur une entrée → « Bloquer le numéro » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
-    <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
-    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. Si le geste est difficile, touchez « Afficher les boutons » sous la piste. Le même réglage propose « Raccrocher en glissant » et un exemple pour s’entraîner.</string>
+    <string name="faq_q_slide">Comment répondre en tirant le combiné — ou retrouver les boutons ?</string>
+    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Tirer le combiné », on tire le combiné hors du cercle dans n’importe quelle direction, puis on relâche : vert pour répondre, rouge pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. Si le geste est difficile, touchez le cercle : « Afficher les boutons » apparaît. Le même réglage propose « Raccrocher en tirant » et un exemple pour s’entraîner.</string>
     <string name="faq_q_sim">Comment choisir la carte SIM pour un appel ?</string>
     <string name="faq_a_sim">Appuyez longuement sur n’importe quel bouton d’appel ou de SMS — dans le journal, les contacts, une fiche — et choisissez la carte pour cette action. L’application retient la carte choisie pour un numéro et la propose de nouveau la fois suivante (%1$s). Pour ne pas confondre les cartes, nommez-les : %2$s. Pour appeler sans question, définissez des règles (%3$s) : selon le début du numéro (+7 495 → SIM 1 ; * remplace un chiffre), selon la région ou l’opérateur du plan de numérotation (Краснодар* — la ville et la région ; régions en russe, comme dans le plan ; Beeline, MTS). Une carte choisie à la main ou retenue pour le numéro passe avant les règles ; parmi les règles, la plus précise. La région et l’opérateur sont ceux d’attribution : un numéro porté chez un autre opérateur suit l’ancien.</string>
     <string name="faq_q_missed">Les appels manqués n’apparaissent qu’à l’ouverture de l’application. Que faire ?</string>
@@ -1102,10 +1112,16 @@
     <string name="action_delete_thread">Supprimer</string>
     <string name="card_target_pick">Choisissez un numéro</string>
     <string name="card_target_pick_sim">Choisir la SIM</string>
-    <string name="card_target_change">Choisir le numéro et la SIM</string>
+    <string name="card_target_change">Choisir le numéro</string>
     <string name="card_number_select">Choisir ce numéro</string>
-    <string name="card_number_selected">Choisi</string>
     <string name="card_number_call">Appeler : %1$s</string>
+    <string name="card_target_ask_sim">SIM : demander avant l’appel</string>
+    <string name="card_target_fixed_sim">Appels sortants : %1$s</string>
+    <string name="card_sim_pick_hint">L’appel part avec « Appeler »</string>
+    <string name="card_sms_to">SMS au %1$s</string>
+    <string name="card_other_number">Autre numéro</string>
+    <string name="number_primary_short">Principal</string>
+    <string name="a11y_call_other_sim">Appeler avec une autre SIM</string>
     <string name="history_numbers_all">Tous les numéros</string>
     <string name="history_number_selected">Choisi</string>
     <string name="history_filter_all">Tout</string>
@@ -1140,10 +1156,10 @@
     <string name="selection_short_unarchive">Restaurer</string>
     <string name="settings_swap_answer">« Répondre » à gauche</string>
     <string name="settings_swap_answer_text">« Répondre » et « Refuser » changent de côté</string>
-    <string name="settings_slide_to_hangup">Raccrocher en glissant</string>
-    <string name="settings_slide_to_hangup_text">Un curseur au lieu de Raccrocher : la joue ne coupe pas l’appel</string>
-    <string name="keywords_slide_to_hangup">raccrocher, terminer, curseur, glisser, par erreur</string>
-    <string name="incall_slide_hangup_hint">Glissez pour raccrocher</string>
+    <string name="settings_slide_to_hangup">Raccrocher en tirant</string>
+    <string name="settings_slide_to_hangup_text">Un cercle au lieu de Raccrocher : la joue ne coupe pas l’appel</string>
+    <string name="keywords_slide_to_hangup">raccrocher, terminer, curseur, glisser, tirer, par erreur</string>
+    <string name="incall_slide_hangup_hint">Tirez pour raccrocher</string>
     <string name="keywords_swap_answer">inverser répondre refuser boutons gauche droite ordre entrant</string>
     <string name="messages_new_to_number">Écrire au %1$s</string>
     <string name="messages_new_recent">Récents</string>
@@ -1337,8 +1353,9 @@
     <string name="panel_slot_journal_stays">Le « Journal » reste toujours dans la barre ; vous pouvez l’échanger avec une autre section</string>
     <string name="panel_slots_reset">Rétablir par défaut</string>
     <string name="panel_set_main">Principal</string>
-    <string name="panel_set_extended">Étendu</string>
+    <string name="panel_set_extended">Avec les rappels</string>
     <string name="panel_set_own">Ma disposition</string>
+    <string name="panel_set_menu">Dans Menu : %1$s</string>
     <string name="panel_slot_cd">Emplacement %1$d : %2$s</string>
     <string name="keywords_panel_slots">barre du bas, boutons, sections, ordre, menu, navigation, notes, rappels, colonne, droite, tablette, paysage, pliable</string>
     <string name="menu_tools_title">Outils du menu</string>

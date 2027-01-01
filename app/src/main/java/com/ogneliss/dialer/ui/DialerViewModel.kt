@@ -182,8 +182,20 @@ class DialerViewModel @Inject constructor(
         val remembers: Boolean = false,
         /** Выбранной для звонка карты нет в телефоне (2.12.4): окно об этом говорит. */
         val missing: Boolean = false,
+        /** Только запомнить для кнопки «Позвонить», самому не звонить (2.12.4, карточка). */
+        val pickOnly: Boolean = false,
         /** Только действие; окно закрывает себя само, с затуханием. */
         val onChosen: (slotIndex: Int) -> Unit
+    )
+
+    /** «На какой номер» — у контакта их несколько, основного нет (2.12.4, DialingPart.askNumber). */
+    @androidx.compose.runtime.Immutable
+    data class NumberRequest(
+        val title: String,
+        val numbers: List<com.ogneliss.dialer.ui.components.CardNumber>,
+        val sims: List<SimSlot>,
+        /** Карта, выбранная действием; −1 — со строки окна или обычным путём. */
+        val slot: Int = -1
     )
 
     // ── Сообщения пользователю ─────────────────────────────────────────────

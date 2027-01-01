@@ -530,7 +530,7 @@ internal fun NumberAction(
 internal fun NumberRow(
     number: String,
     label: String?,
-    /** Основной номер контакта (2.11.7, разбор у PrimaryNumber) — галочка после номера. */
+    /** Основной номер контакта (2.11.7, разбор у PrimaryNumber) — словом во второй строке. */
     primary: Boolean = false,
     /**
      * Номеров несколько (2.12.4): касание строки выбирает номер, а звонит трубка слева — своей
@@ -570,39 +570,31 @@ internal fun NumberRow(
         // Отступ и вторая строка — как у строк настроек (2.4.0)
         Spacer(Modifier.width(if (selected == null) Space.l else Space.xs))
         Column(Modifier.weight(1f)) {
-            if (primary) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(formatted, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
                 /*
-                 * Галочка — сразу за номером, а не справа у края: справа кнопки
-                 * действий, и отметка читалась бы как ещё одна кнопка. Цвет —
-                 * основной цвет темы, как выбранное в списках выбора.
+                 * Галочка — у выбранного сейчас номера, сразу за ним: справа кнопки действий, и она
+                 * читалась бы как ещё одна. Основной — словом (2.12.4): галочек было две, и «основной»
+                 * выглядел выбранным, когда звонок шёл на другой. TalkBack слышит выбор у самой строки.
                  */
-                val primaryDescription = stringResource(R.string.number_primary)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(formatted, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+                if (selected == true) {
                     Spacer(Modifier.width(Space.xs))
                     Icon(
-                        OgnelissIcons.CheckCircle,
-                        contentDescription = primaryDescription,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(PRIMARY_MARK)
+                        OgnelissIcons.CheckCircle, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(PRIMARY_MARK)
                     )
                 }
-            } else {
-                Text(formatted, style = MaterialTheme.typography.bodyLarge)
             }
-            val chosen = stringResource(R.string.card_number_selected).takeIf { selected == true }
-            listOfNotNull(label, chosen).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (selected == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            val main = if (primary) stringResource(R.string.number_primary_short) else null
+            listOfNotNull(label, main).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         // Конверт с долгим нажатием — выбор SIM для SMS (1.7.0; общая кнопка — 1.8.0)
         ActionIconButton(
             icon = OgnelissIcons.Message,
-            contentDescription = stringResource(R.string.action_sms),
+            // Номеров несколько — у каждого конверта свой номер в описании (2.12.4)
+            contentDescription = if (selected == null) stringResource(R.string.action_sms) else stringResource(R.string.card_sms_to, formatted),
             // 2.1.0: писать нельзя (нет SIM, режим полёта) — бледнее
             tint = com.ogneliss.dialer.util.LocalCallAvailability.current.smsTint(MaterialTheme.colorScheme.onSurfaceVariant),
             onClick = onSms,
@@ -877,7 +869,8 @@ internal val BARE_NUMBER = Regex("""^\+?\d{3,}$""")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WriteSheet(
-    numbers: List<String>,
+    /** Первый — выбранный в карточке: «SMS на …», остальные — под «Другой номер» (2.12.4). */
+    numbers: List<com.ogneliss.dialer.ui.components.CardNumber>,
     links: List<ContactMessengers.Link>,
     onSms: (String) -> Unit,
     onMessenger: (ContactMessengers.Link) -> Unit,
@@ -902,20 +895,16 @@ internal fun WriteSheet(
         ScaledSheetContent {
             val smsLabel = stringResource(R.string.action_sms)
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = FlowUi.sheetBottomPadding)) {
-                SheetGroup {
-                    numbers.forEachIndexed { index, number ->
-                        SheetRow(
-                            OgnelissIcons.Message,
-                            smsLabel,
-                            // Номер — вторая строка, только если номеров несколько
-                            supporting = PhoneFormatter.format(number).takeIf { numbers.size > 1 },
-                            onClick = { onSms(number) },
-                            onLongClick = onSmsChooseSim?.let { choose -> { choose(number) } },
-                            onLongClickLabel = stringResource(R.string.a11y_choose_sim_sms)
-                        )
-                        if (index < numbers.lastIndex) SheetDivider()
-                    }
-                }
+                @Composable
+                fun sms(number: com.ogneliss.dialer.ui.components.CardNumber) = SheetRow(
+                    OgnelissIcons.Message,
+                    if (numbers.size > 1) stringResource(R.string.card_sms_to, PhoneFormatter.format(number.value)) else smsLabel,
+                    supporting = number.label.takeIf { numbers.size > 1 },
+                    onClick = { onSms(number.value) },
+                    onLongClick = onSmsChooseSim?.let { choose -> { choose(number.value) } },
+                    onLongClickLabel = stringResource(R.string.a11y_choose_sim_sms)
+                )
+                SheetGroup { numbers.firstOrNull()?.let { sms(it) } }
                 SheetGroup {
                     links.forEachIndexed { index, link ->
                         val visual = RevealActionFactory.iconOf(link.kind)
@@ -942,6 +931,20 @@ internal fun WriteSheet(
                             onClick = { onMessengerByNumber(kind) }
                         )
                         if (index < byNumber.lastIndex) SheetDivider()
+                    }
+                }
+                if (numbers.size > 1) {
+                    Text(
+                        stringResource(R.string.card_other_number),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = FlowUi.screenPadding, vertical = Space.xs)
+                    )
+                    SheetGroup {
+                        for (index in 1..numbers.lastIndex) {
+                            sms(numbers[index])
+                            if (index < numbers.lastIndex) SheetDivider()
+                        }
                     }
                 }
             }

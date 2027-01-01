@@ -393,7 +393,7 @@ fun ContactsScreen(
      */
     val reminders by vm.activeReminders.collectAsStateWithLifecycle()
     val reminderNumbers = remember(reminders) {
-        reminders.mapTo(HashSet()) { it.e164 }
+        reminders.mapTo(HashSet()) { it.subscriber }
     }
     val blockedNumbers = remember(rules, state.contacts) {
         val blocking = rules.filter { it.isBlock }
@@ -459,18 +459,18 @@ fun ContactsScreen(
     }
 
     val swipeActionsFor: (Contact) -> List<RevealAction> =
-        remember(settings.swipeRight, rightExtra, state.sims) {
+        remember(settings.swipeRight, rightExtra, "$search ${state.sims.hashCode()}") {
             { contact ->
                 vm.revealActionsFor(
-                    settings.swipeRight, rightExtra, contactAsGroup(contact), state.sims
+                    settings.swipeRight, rightExtra, contactAsGroup(contact, search), state.sims
                 )
             }
         }
     val swipeEndActionsFor: (Contact) -> List<RevealAction> =
-        remember(settings.swipeLeft, leftExtra, state.sims) {
+        remember(settings.swipeLeft, leftExtra, "$search ${state.sims.hashCode()}") {
             { contact ->
                 vm.revealActionsFor(
-                    settings.swipeLeft, leftExtra, contactAsGroup(contact), state.sims
+                    settings.swipeLeft, leftExtra, contactAsGroup(contact, search), state.sims
                 )
             }
         }
@@ -991,8 +991,9 @@ fun LetterHeader(letter: String) {
  * а здесь у нас контакт без истории вызовов. Переписывать фабрику
  * ради этого не стоит — набор действий и их поведение одинаковы.
  */
-internal fun contactAsGroup(contact: Contact): CallLogGroup {
-    val primary = contact.numbers.firstOrNull()
+internal fun contactAsGroup(contact: Contact, query: String = ""): CallLogGroup {
+    val numbers = com.ogneliss.dialer.data.ContactSearch.numbersFor(contact, query)
+    val primary = numbers.firstOrNull()
     return CallLogGroup(
         key = "contact:${contact.id}",
         lastCallId = -1,
@@ -1005,7 +1006,7 @@ internal fun contactAsGroup(contact: Contact): CallLogGroup {
         lastDate = 0, durationSec = 0, count = 0,
         incomingCount = 0, outgoingCount = 0, missedCount = 0, rejectedCount = 0,
         totalDurationSec = 0,
-        numbers = contact.numbers.map { it.value },
+        numbers = numbers.map { it.value },
         subscriptionLabel = null, subscriptionId = null
     )
 }

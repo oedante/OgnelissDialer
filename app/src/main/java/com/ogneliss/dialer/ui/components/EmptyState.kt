@@ -10,7 +10,6 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -176,7 +175,7 @@ internal fun EmptyStateLayout(
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         if (delayMs > 0) delay(delayMs)
-        appear.animateTo(1f, tween(Motion.QUICK_MS))
+        appear.animateTo(1f, Motion.fade())
     }
 
     Column(

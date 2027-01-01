@@ -1,5 +1,15 @@
 package com.ogneliss.dialer.gallery
 
+import org.junit.Assert.assertEquals
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -758,11 +768,11 @@ class ScreenGalleryTest {
         // 27.12.2026: своя картинка фоном, фото у контакта нет — имя вверху (callNameOnTop)
         Shot("call_own_picture") { _ ->
             val picture = androidx.compose.runtime.remember(photo) { android.graphics.BitmapFactory.decodeFile(photo.removePrefix("file://")) }
-            val bands = androidx.compose.runtime.remember(picture) { kotlinx.coroutines.runBlocking { com.ogneliss.dialer.call.CallBackgrounds.textBandLuminance(picture) } }
+            val sample = androidx.compose.runtime.remember(picture) { kotlinx.coroutines.runBlocking { com.ogneliss.dialer.call.CallBackgrounds.luminanceSample(picture) } }
             androidx.compose.runtime.CompositionLocalProvider(
                 com.ogneliss.dialer.call.LocalStartBackground provides com.ogneliss.dialer.call.StartBackground(
                     com.ogneliss.dialer.call.CallBackgrounds.Kind.INCOMING, 1L,
-                    com.ogneliss.dialer.call.CustomCallBackground(picture.asImageBitmap(), bands)
+                    com.ogneliss.dialer.call.CustomCallBackground(picture.asImageBitmap(), sample)
                 )
             ) {
                 com.ogneliss.dialer.call.FakeCallScreen(
@@ -920,6 +930,28 @@ class ScreenGalleryTest {
                     contactName = "Анна Смирнова", numberOperator = "Beeline", onChosen = {}
                 ),
                 anchorY = null, onDismiss = {}
+            )
+        },
+        // 2.12.4: контакт с двумя номерами без основного — номер и карта одним окном
+        Shot("cards_pick_number", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.NumberPickerSheet(
+                title = "Кирилл Орлов",
+                numbers = listOf(
+                    com.ogneliss.dialer.ui.components.CardNumber("+79001110009", "Мобильный", "МТС"),
+                    com.ogneliss.dialer.ui.components.CardNumber("+74951234715", "Рабочий", null)
+                ),
+                sims = sims, onCall = { _, _ -> }, onSms = { _, _ -> }, onDismiss = {}
+            )
+        },
+        // «Только SIM 1»: строка — сам номер
+        Shot("cards_pick_number_one_sim", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.NumberPickerSheet(
+                title = "Кирилл Орлов",
+                numbers = listOf(
+                    com.ogneliss.dialer.ui.components.CardNumber("+79001110009", "Мобильный", "МТС"),
+                    com.ogneliss.dialer.ui.components.CardNumber("+74951234715", "Рабочий", null)
+                ),
+                sims = sims.take(1), onCall = { _, _ -> }, onSms = { _, _ -> }, onDismiss = {}
             )
         },
         Shot("cards_sim_sms", dialog = true) { _ ->
@@ -1131,8 +1163,11 @@ class ScreenGalleryTest {
     )
     private val shots: List<Shot> by lazy { if (System.getenv("GALLERY_EXP") != null) expShots else baseShots + settingsShots + screenShots + windowShots + smsShots }
 
-    private fun render(suffix: String, mode: ThemeMode, uiScale: UiScale = UiScale.DEFAULT, fontScale: Float = 1f, only: Set<String>? = null) {
+    private fun render(suffix: String, mode: ThemeMode, uiScale: UiScale = UiScale.DEFAULT, fontScale: Float = 1f, only: Set<String>? = null, fit: Boolean = false) {
         val vm = viewModel()
+        // Проверка подписей (TextFit): без снимков, они здесь не нужны
+        val texts = if (fit) TextFit(rule.activity) else null
+        val misfits = mutableListOf<String>()
         val failed = mutableListOf<String>()
         // GALLERY_ONLY=journal,menu — только эти снимки (быстрая проверка одной правки)
         val envOnly = System.getenv("GALLERY_ONLY")?.split(',')?.map { it.trim() }?.toSet()
@@ -1147,6 +1182,10 @@ class ScreenGalleryTest {
                 }
                 settle()
                 shot.act(vm)
+                if (texts != null) {
+                    texts.problems(rule).forEach { misfits += "${shot.name}: $it" }
+                    if (System.getenv("GALLERY_ONLY") == null) return@runCatching
+                }
                 val node = when {
                     shot.dialog -> rule.onNode(isDialog())
                     shot.popup -> rule.onNode(isPopup())
@@ -1173,6 +1212,8 @@ class ScreenGalleryTest {
             }
         }
         assertTrue("Экраны не собрались ($suffix):\n" + failed.joinToString("\n"), failed.isEmpty())
+        if (fit) File(out, "fit_$suffix.txt").writeText(misfits.joinToString("\n"))
+        assertTrue("Подписи не поместились ($suffix):\n" + misfits.joinToString("\n"), misfits.isEmpty())
     }
 
     @Test
@@ -1239,6 +1280,108 @@ class ScreenGalleryTest {
     @Test
     @Config(sdk = [35], qualifiers = "ru-w873dp-h393dp-land-xxhdpi")
     fun `телефон боком — главные экраны собираются`() = render("land", ThemeMode.LIGHT, only = formFactorShots)
+
+    private val BAR_DP = 52f
+
+    /**
+     * ПАНЕЛЬ «СВЕДЕНИЯ» НЕ ДЁРГАЕТСЯ (2.12.4, владелец: «если информацию о контакте потянуть наверх, она
+     * начинает дёргаться»): её высота одна и та же, пока панель выезжает, пока её тянут вверх и после,
+     * а до строки состояния она не доходит.
+     */
+    @Test
+    fun `сведения о контакте не дёргаются, когда их тянут вверх`() {
+        val vm = viewModel()
+        applyBase(vm)
+        grantSmsRole()
+        var top = 0
+        rule.activity.runOnUiThread {
+            rule.activity.setContent {
+                top = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(androidx.compose.ui.platform.LocalDensity.current)
+                OgnelissDialerTheme(themeMode = ThemeMode.LIGHT) {
+                    com.ogneliss.dialer.ui.conversation.ConversationScreen(
+                        onBack = {}, onOpenCard = {}, onCall = { _, _ -> }, openInfoAtStart = true,
+                        infoPanel = { _ ->
+                            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().testTag("info")) {
+                                items(14) { Text("Строка $it", Modifier.padding(16.dp)) }
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        // Отступов системы у Robolectric нет — подаём сами: окну приложения и окну шторки
+        val bar = (BAR_DP * rule.activity.resources.displayMetrics.density).toInt()
+        fun insets(view: android.view.View) = rule.activity.runOnUiThread {
+            view.dispatchApplyWindowInsets(
+                android.view.WindowInsets.Builder()
+                    .setInsets(android.view.WindowInsets.Type.statusBars(), android.graphics.Insets.of(0, bar, 0, 0))
+                    .setInsets(android.view.WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, bar / 2))
+                    .build()
+            )
+        }
+        val seen = mutableListOf<androidx.compose.ui.geometry.Rect>()
+        fun frame() {
+            rule.mainClock.advanceTimeByFrame()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            rule.onAllNodes(hasTestTag("info")).fetchSemanticsNodes().firstOrNull()?.let { seen += it.boundsInWindow }
+        }
+        settle(300)
+        insets(rule.activity.window.decorView)
+        insets(org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView)
+        settle(1500)
+        fun pull(from: Float, step: Float): List<androidx.compose.ui.geometry.Rect> {
+            seen.clear()
+            rule.onNode(hasTestTag("info")).performTouchInput { down(Offset(centerX, height * from)) }
+            repeat(9) {
+                rule.onNode(hasTestTag("info")).performTouchInput { moveBy(Offset(0f, height * step), delayMillis = 16) }
+                frame()
+            }
+            rule.onNode(hasTestTag("info")).performTouchInput { up() }
+            repeat(60) { frame() }
+            return seen.toList()
+        }
+        assertEquals("строки состояния нет — проверять нечего", bar, top)
+        // По списку — медленно и рывком: панель стоит
+        listOf(-0.02f, -0.08f).forEach { step ->
+            val places = pull(from = 0.9f, step = step).map { it.top.toInt() to it.height.toInt() }.toSet()
+            assertEquals("панель двигалась: $places", 1, places.size)
+        }
+        // За ручку рывком: может подняться, но высота та же, и она возвращается и стоит
+        val byHandle = pull(from = -0.02f, step = -0.08f)
+        assertTrue("высота менялась: $byHandle", byHandle.maxOf { it.height } - byHandle.minOf { it.height } <= 1f)
+        assertEquals("панель не остановилась: $byHandle", 1, byHandle.takeLast(20).map { it.top.toInt() }.toSet().size)
+        assertTrue("панель зашла под строку состояния: ${byHandle.last()}", byHandle.last().top > top)
+    }
+
+    /*
+     * ЯЗЫКИ (2.12.4, TextFit): на телефоне 360 dp — самом частом узком — ни одна подпись приложения
+     * не оборвана и ни одно слово не разорвано; при шрифте 130 % — на главных экранах.
+     */
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w360dp-h800dp-xhdpi")
+    fun `подписи помещаются — русский`() = render("ru", ThemeMode.LIGHT, fit = true)
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-xhdpi")
+    fun `подписи помещаются — английский`() = render("en", ThemeMode.LIGHT, fit = true)
+
+    @Test
+    @Config(sdk = [35], qualifiers = "de-w360dp-h800dp-xhdpi")
+    fun `подписи помещаются — немецкий`() = render("de", ThemeMode.LIGHT, fit = true)
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h800dp-xhdpi")
+    fun `подписи помещаются — французский`() = render("fr", ThemeMode.LIGHT, fit = true)
+
+    @Test
+    @Config(sdk = [35], qualifiers = "de-w360dp-h800dp-xhdpi")
+    fun `подписи помещаются — немецкий, шрифт 130 процентов`() =
+        render("de130", ThemeMode.LIGHT, fontScale = 1.3f, only = hugeShots, fit = true)
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h800dp-xhdpi")
+    fun `подписи помещаются — французский, шрифт 130 процентов`() =
+        render("fr130", ThemeMode.LIGHT, fontScale = 1.3f, only = hugeShots, fit = true)
 
     /*
      * Справа налево: Google Play переводит приложение и на арабский, иврит, фарси, урду

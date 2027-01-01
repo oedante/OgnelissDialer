@@ -5,6 +5,9 @@ package com.ogneliss.dialer.call
  * (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -17,7 +20,6 @@ import com.ogneliss.dialer.ui.components.Motion
 import com.ogneliss.dialer.ui.theme.CallGreen
 import android.telecom.Call
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -47,13 +49,19 @@ import kotlinx.coroutines.delay
  * соединились, когда ещё нет.
  */
 @Composable
-internal fun CallStatusLine(state: Int, call: Call?) {
+internal fun CallStatusLine(
+    state: Int,
+    /** CallManager.idOf: у нового вызова отсчёт свой. */
+    callId: Long,
+    /** Время соединения от сети; null — сеть не сказала. */
+    connectTimeMillis: Long?
+) {
     val active = state == Call.STATE_ACTIVE
 
     val text = if (active) {
         // Нет времени от сети — от момента, когда экран увидел разговор (2.4.3, CallScreenRules.connectedSince)
-        val seenActiveAt = remember(call, active) { System.currentTimeMillis() }
-        val connectTime = CallScreenRules.connectedSince(call?.details?.connectTimeMillis, seenActiveAt)
+        val seenActiveAt = remember(callId, active) { System.currentTimeMillis() }
+        val connectTime = CallScreenRules.connectedSince(connectTimeMillis, seenActiveAt)
         var elapsed by remember { mutableLongStateOf(0L) }
         LaunchedEffect(connectTime) {
             while (true) {
@@ -86,7 +94,11 @@ internal fun CallStatusLine(state: Int, call: Call?) {
     if (text.isBlank()) return
 
     // Подписи «Входящий вызов» и «Соединение…» — по настройке (2.9.7, CallStatusLabels)
-    CallStatusPill(active, text, shown = CallStatusLabels.shown(state, LocalCallStatusLabels.current))
+    CallStatusPill(
+        active, text, shown = CallStatusLabels.shown(state, LocalCallStatusLabels.current),
+        paused = state == Call.STATE_HOLDING,
+        calling = state == Call.STATE_DIALING || state == Call.STATE_CONNECTING
+    )
 }
 
 /**
@@ -104,7 +116,11 @@ internal fun CallStatusPill(
      */
     spoken: String? = null,
     /** false — подпись скрыта настройкой «Подписи состояния вызова» (2.9.7). */
-    shown: Boolean = true
+    shown: Boolean = true,
+    /** На удержании — знак паузы (2.12.4). */
+    paused: Boolean = false,
+    /** Звоним: многоточие бежит (2.12.4, callingDots). */
+    calling: Boolean = false
 ) {
     /*
      * ЦВЕТ ПЛАШКИ МЕНЯЕТСЯ ПЛАВНО.
@@ -118,12 +134,12 @@ internal fun CallStatusPill(
      */
     val background by animateColorAsState(
         if (active) CallGreen else MaterialTheme.colorScheme.surfaceContainerHighest,
-        animationSpec = tween(Motion.NORMAL_MS),
+        animationSpec = Motion.fade(),
         label = "statusBackground"
     )
     val foreground by animateColorAsState(
         if (active) Color.White else MaterialTheme.colorScheme.onSurface,
-        animationSpec = tween(Motion.NORMAL_MS),
+        animationSpec = Motion.fade(),
         label = "statusForeground"
     )
 
@@ -152,14 +168,15 @@ internal fun CallStatusPill(
         }
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s),
+            // «Соединение…» → «00:00»: плашка сжимается, а не перескакивает (2.12.4)
+            modifier = Modifier.animateContentSize(Motion.move(IntSize.VisibilityThreshold)).padding(horizontal = Space.l, vertical = Space.s),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Значок — только у идущего разговора, рядом с его временем (2.11.14). Часы стояли
             // и у «Входящий», и у «Завершён» — время там ни при чём
-            if (active) {
+            if (active || paused) {
                 Icon(
-                    OgnelissIcons.Call,
+                    if (paused) OgnelissIcons.Pause else OgnelissIcons.Call,
                     contentDescription = null,
                     // 20 dp вместо 18: значок рядом с titleMedium,
                     // и размер по сетке смотрится ровнее с текстом
@@ -167,7 +184,16 @@ internal fun CallStatusPill(
                 )
                 Spacer(Modifier.width(Space.s))
             }
-            Text(text, style = MaterialTheme.typography.titleMedium)
+            // Цифры одной ширины (2.12.4): иначе плашка вздрагивала каждую секунду
+            val style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+            val run = if (calling) rememberCallCycle(DOTS_MS) else null
+            if (run == null) Text(text, style = style) else {
+                var baseline by remember { mutableFloatStateOf(0f) }
+                Text(
+                    text.trimEnd('…'), style = style, onTextLayout = { baseline = it.firstBaseline },
+                    modifier = Modifier.callingDots(run, foreground) { baseline }.padding(end = DOTS_WIDTH)
+                )
+            }
         }
     }
 }

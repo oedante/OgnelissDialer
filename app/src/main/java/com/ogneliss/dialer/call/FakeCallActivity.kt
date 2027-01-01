@@ -26,7 +26,7 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+import com.ogneliss.dialer.ui.components.setMotionContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -154,7 +154,7 @@ class FakeCallActivity : ComponentActivity() {
         // пробный вызов — входящий
         val start = CallScreenStart.read(this, prefs, incoming = true)
 
-        setContent {
+        setMotionContent {
             val theme by prefs.theme.collectAsStateWithLifecycle(start.theme)
             // Гасить экран у уха — та же настройка, что у настоящего вызова
             val proximityOn by prefs.flow(SwitchSetting.PROXIMITY_SCREEN_OFF).collectAsStateWithLifecycle(true)
@@ -548,7 +548,7 @@ internal fun FakeCallScreen(
                                 photoUri = photoUri,
                                 size = FlowUi.callPortraitMaxFor(largePortrait),
                                 square = squarePortrait,
-                                modifier = trackPortrait
+                                modifier = trackPortrait.callPortraitStage(if (holding) android.telecom.Call.STATE_HOLDING else android.telecom.Call.STATE_ACTIVE)
                             )
                         }
                     } else {
@@ -563,7 +563,7 @@ internal fun FakeCallScreen(
                 ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.onSizeChanged { identityPx = it.height }
+                    modifier = Modifier.onSizeChanged { identityPx = it.height }.callTextPlate(showPortrait && customText != null)
                 ) {
                 // Как у настоящего вызова (2.6.0): слово не рвётся, имя ужимается
                 com.ogneliss.dialer.ui.components.FitText(
@@ -591,6 +591,7 @@ internal fun FakeCallScreen(
                 Spacer(Modifier.height(Space.m))
                 CallStatusPill(
                     active = answered && !holding,
+                    paused = holding,
                     text = when {
                         !answered -> stringResource(R.string.incall_incoming)
                         holding -> stringResource(R.string.incall_on_hold)
@@ -615,7 +616,7 @@ internal fun FakeCallScreen(
                 contentColor = customControls ?: MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth()
             ) {
-            CompositionLocalProvider(LocalControlsOnAmbient provides (bare && !controlsOnPhoto)) {
+            CompositionLocalProvider(LocalControlsOnAmbient provides (bare && !controlsOnPhoto), LocalCallControlsText provides customControls) {
             Column(
                 Modifier.fillMaxWidth().padding(top = Space.l, start = FlowUi.contentPadding, end = FlowUi.contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -629,7 +630,7 @@ internal fun FakeCallScreen(
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    androidx.compose.animation.AnimatedVisibility(answered && showDialpad) {
+                    androidx.compose.animation.AnimatedVisibility(answered && showDialpad, enter = com.ogneliss.dialer.ui.components.Motion.unfold(), exit = com.ogneliss.dialer.ui.components.Motion.fold()) {
                         DtmfPanel(
                             entered = dtmf,
                             onPress = { dtmf += it },
@@ -646,8 +647,8 @@ internal fun FakeCallScreen(
                         // Клавиши открыты — кнопки разговора убраны, как у настоящего
                         // вызова (1.8.1): вместе не помещались на экран 16 : 9
                         visible = answered && !showDialpad,
-                        enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
-                        exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+                        enter = com.ogneliss.dialer.ui.components.Motion.unfold(),
+                        exit = com.ogneliss.dialer.ui.components.Motion.fold()
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             FakeControlsRow(
@@ -709,7 +710,7 @@ private fun FakeControlsRow(
                 { m -> MicTile(muted, m, onMute) },
                 { m -> ToggleTile(speaker, OgnelissIcons.VolumeUp, speakerLabel, m, onClick = onSpeaker) },
                 { m -> ToggleTile(false, OgnelissIcons.Dialpad, keypad, m, toggle = false, onClick = onDialpad) },
-                { m -> HoldTile(holding, m, onHold) }
+                { m -> HoldTile(holding, m, onClick = onHold) }
             )
         )
     }

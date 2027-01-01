@@ -28,6 +28,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "ui_font" -> OgnelissIcons.Article
     "corner_size" -> OgnelissIcons.RadioButtonUnchecked
     "list_density" -> OgnelissIcons.List
+    "animation_speed" -> OgnelissIcons.Bolt
     "vision_mode" -> OgnelissIcons.Visibility
     "sys_accessibility" -> OgnelissIcons.OpenInNew
     "favourite_photo_scale" -> OgnelissIcons.PersonFilled

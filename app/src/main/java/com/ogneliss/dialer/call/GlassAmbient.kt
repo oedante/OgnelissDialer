@@ -13,10 +13,8 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Build
 import android.os.SystemClock
-import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -147,15 +145,15 @@ internal fun GlassAmbientBackground(
         GlassColors.of(wallpaper, accent, dark, intArrayOf(textMain, textMuted), mood)
     }
     // State, а не значения: читаются в кадре — смена цвета не пересобирает экран
-    val page = animateColorAsState(Color(tones.page), tween(Motion.SLOW_MS), label = "glassPage")
-    val lightA = animateColorAsState(Color(tones.lights[0]), tween(Motion.SLOW_MS), label = "glassA")
-    val lightB = animateColorAsState(Color(tones.lights[1]), tween(Motion.SLOW_MS), label = "glassB")
-    val lightC = animateColorAsState(Color(tones.lights[2]), tween(Motion.SLOW_MS), label = "glassC")
-    val glow = animateColorAsState(Color(tones.glow), tween(Motion.SLOW_MS), label = "glassGlow")
+    val page = animateColorAsState(Color(tones.page), Motion.light(), label = "glassPage")
+    val lightA = animateColorAsState(Color(tones.lights[0]), Motion.light(), label = "glassA")
+    val lightB = animateColorAsState(Color(tones.lights[1]), Motion.light(), label = "glassB")
+    val lightC = animateColorAsState(Color(tones.lights[2]), Motion.light(), label = "glassC")
+    val glow = animateColorAsState(Color(tones.glow), Motion.light(), label = "glassGlow")
     // Завершён — свет и стекло гаснут
     val presence = animateFloatAsState(
         if (mood == AmbientMood.ENDED) 0f else 1f,
-        tween(Motion.NORMAL_MS),
+        Motion.fadeSlow(),
         label = "glassPresence"
     )
     // Ореол: на удержании — едва
@@ -165,7 +163,7 @@ internal fun GlassAmbientBackground(
             AmbientMood.ENDED -> 0f
             else -> 1f
         },
-        tween(Motion.NORMAL_MS),
+        Motion.fadeSlow(),
         label = "glassGlowStrength"
     )
 
@@ -190,9 +188,7 @@ internal fun GlassAmbientBackground(
     val beat = remember(mood) { GlassBeat.of(mood) }
 
     val context = LocalContext.current
-    val animationsOff = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
+    val animationsOff = !Motion.allowed
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val powerSave = rememberPowerSaveMode()
     val running = !animationsOff && !powerSave && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)

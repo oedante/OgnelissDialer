@@ -1,7 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
@@ -25,11 +24,9 @@ internal fun rememberPressTint(source: InteractionSource): State<Float> {
             when (interaction) {
                 is PressInteraction.Press -> tint.snapTo(1f)
                 is PressInteraction.Release, is PressInteraction.Cancel ->
-                    tint.animateTo(0f, tween(PRESS_FADE_MS))
+                    tint.animateTo(0f, Motion.fade())
             }
         }
     }
     return tint.asState()
 }
-
-private const val PRESS_FADE_MS = 220

@@ -227,15 +227,16 @@ object RevealActionFactory {
         numbers.forEachIndexed { i, number ->
             val chipLabel = chip(number, labels.getOrNull(i), allLabels)
             if (sims.size > 1) {
-                sims.forEachIndexed { slot, sim ->
+                // Слот карты, а не место в списке: вторая и третья карты — слоты 1 и 2 (2.12.4)
+                sims.forEach { sim ->
                     add(
                         RevealAction(
                             label = chipLabel,
                             description = strings.callWithSim(number, sim.label),
                             color = CallGreen,
                             icon = OgnelissIcons.Call,
-                            simBadge = slot + 1,
-                            onClick = { onCall(number, slot) }
+                            simBadge = sim.slotIndex + 1,
+                            onClick = { onCall(number, sim.slotIndex) }
                         )
                     )
                 }

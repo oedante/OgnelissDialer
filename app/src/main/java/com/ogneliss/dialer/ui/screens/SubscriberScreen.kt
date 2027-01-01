@@ -184,7 +184,7 @@ private fun groupFromContact(contact: com.ogneliss.dialer.data.Contact): CallLog
  *
  * Стало: номера контакта в порядке книги, за ними номера группы, которых в контакте нет
  * (номер убрали из контакта, а вызовы с него остались в журнале). Повтор — тот же номер
- * в E.164 (или те же последние десять цифр) с тем же добавочным: разные добавочные одного
+ * целиком, с кодом страны и добавочным (DialTarget, 2.12.4): разные добавочные одного
  * номера — разные строки, как в группе журнала (2.9.34).
  */
 internal fun cardNumbersOf(
@@ -192,12 +192,7 @@ internal fun cardNumbersOf(
     groupNumbers: List<String>
 ): List<String> =
     (contact?.numbers?.map { it.value }.orEmpty() + groupNumbers)
-        .filter { it.isNotBlank() }
-        .distinctBy { number ->
-            val e164 = PhoneFormatter.toE164(number)
-            (com.ogneliss.dialer.data.CallLogGrouper.tailKey(e164) ?: e164.ifBlank { number }) +
-                com.ogneliss.dialer.util.DialString.postDialSequence(number)
-        }
+        .let(com.ogneliss.dialer.util.DialTarget::distinct)
 
 // Одна аннотация на оба API: повторять @OptIn нельзя
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -276,8 +271,7 @@ fun SubscriberScreen(
     val choices = androidx.compose.runtime.saveable.rememberSaveable(saver = CardChoices.Saver) { CardChoices(groupKey) }
     // Панель «Сведения» и широкий экран меняют карточку на месте — чужой выбор не переносим
     if (choices.cardKey != groupKey) choices.startOver(groupKey)
-    val pickedNumberState = choices.number
-    val pickedNumber by pickedNumberState
+    val pickedNumber by choices.number
     val found = remember(groupKey, state.callLog, state.contacts, ownContact, pickedNumber) {
         val card = ownContact?.let { groupFromContact(it) }
             ?: state.callLog.firstOrNull { it.key == groupKey }
@@ -571,16 +565,6 @@ fun SubscriberScreen(
     val byNumberMessengers by byNumberMessengersState
     val writeSheetOpenState = remember { mutableStateOf(false) }
     var writeSheetOpen by writeSheetOpenState
-    val callPickerOpenState = remember { mutableStateOf(false) }
-    var callPickerOpen by callPickerOpenState
-    val callNumberOptions = remember(historyNumbers, state.contacts, ownContact, knownContactId) {
-        val labels = (ownContact ?: state.contacts.firstOrNull { it.id == knownContactId })
-            ?.numbers.orEmpty().associate { it.value to it.label }
-        historyNumbers.map { com.ogneliss.dialer.ui.components.NumberOption(it, labels[it]?.takeIf { l -> l.isNotBlank() }) }
-    }
-    CardCallPicker(vm = vm, state = state, group = group, writeSheetOpenState = writeSheetOpenState, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions, pickedNumberState = pickedNumberState)
-    CardWriteSheet(vm = vm, state = state, ownContact = ownContact, group = group, knownContactId = knownContactId, messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState)
-
     /** Контакт карточки: из него берутся почта и даты. */
     val cardContact = remember(state.contacts, knownContactId, ownContact) {
         // «Мой контакт» — собранный из всех источников (почта, даты — тоже)
@@ -588,11 +572,44 @@ fun SubscriberScreen(
     }
     /** Номера карточки: все номера контакта и номера строки журнала (разбор у cardNumbersOf). */
     val cardNumbers = remember(cardContact, group.numbers) { cardNumbersOf(cardContact, group.numbers) }
+    // Контакт правили, а выбранного номера в нём больше нет — выбор снимается, а не звонит на старый
+    val pickedGone = cardContact != null && pickedNumber?.let { chosen -> cardNumbers.none { sameCardNumber(it, chosen) } } == true
+    LaunchedEffect(pickedGone) { if (pickedGone) choices.unpick() }
     val targetClear = isTargetClear(
         picked = pickedNumber != null, numbers = cardNumbers.size,
         // Карточка контакта без записи журнала; «number:…» уже выбрал номер ключом
         fromContacts = cardGroup.lastCallId < 0 && groupKey.startsWith("contact:"),
         hasPrimary = cardContact?.numbers.orEmpty().any { it.primary }
+    )
+    /*
+     * ОДИН СПИСОК НОМЕРОВ НА КАРТОЧКУ (2.12.4, P0·2): строки, выбор и «Позвонить». Было: у выбора
+     * свой список, по последним цифрам без добавочного, — номеров в нём бывало меньше, чем строк,
+     * и «Позвонить» при невыбранном номере звонило на первый.
+     */
+    val cardNumberOptions = remember(cardContact, group.numbers) {
+        val labels = cardContact?.numbers.orEmpty().associate { com.ogneliss.dialer.util.DialTarget.key(it.value) to it.label }
+        cardNumbers.map {
+            com.ogneliss.dialer.ui.components.CardNumber(
+                it, labels[com.ogneliss.dialer.util.DialTarget.key(it)]?.takeIf { l -> l.isNotBlank() }, operator = null
+            )
+        }
+    }
+    /** Вид выбранного номера — «Рабочий»; null — номер один или вида нет. */
+    val targetLabel = cardNumberOptions.takeIf { it.size > 1 }?.firstOrNull { sameCardNumber(it.value, group.number) }?.label
+    // Карту вынули или «Только SIM N» — прежний выбор не действует
+    val cardCall = CardCall(targetClear, choices.sim.intValue.takeIf { slot -> vm.outgoingSims().any { it.slotIndex == slot } } ?: -1)
+    val pickForState = remember { mutableStateOf<PickFor?>(null) }
+    CardNumberPick(
+        vm = vm, group = group, pickForState = pickForState, options = cardNumberOptions, choices = choices,
+        onWrite = { number ->
+            if (messengerLinks.isEmpty() && byNumberMessengers.isEmpty()) vm.openSms(number) else writeSheetOpen = true
+        }
+    )
+    val simPickState = remember { mutableStateOf(false) }
+    CardSimPick(vm = vm, group = group, openState = simPickState, choices = choices)
+    CardWriteSheet(
+        vm = vm, state = state, group = group, options = cardNumberOptions,
+        messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState
     )
 
     /*
@@ -605,7 +622,7 @@ fun SubscriberScreen(
     if (smsGroupSheet) {
         val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()
         val bookNumbers = remember(cardContact) {
-            cardContact?.numbers?.distinctBy { it.e164.ifEmpty { it.value } }.orEmpty()
+            cardContact?.numbers?.distinctBy { com.ogneliss.dialer.util.DialTarget.key(it.value) }.orEmpty()
         }
         com.ogneliss.dialer.ui.conversation.AddToGroupSheet(
             title = stringResource(R.string.sms_group_add_to),
@@ -660,9 +677,8 @@ fun SubscriberScreen(
 
     /** Напоминание для этого номера, если назначено. */
     val reminders by vm.activeReminders.collectAsStateWithLifecycle()
-    val reminder = remember(reminders, group.e164) {
-        reminders.firstOrNull { it.e164 == group.e164 }
-    }
+    val reminderKey = remember(group.number) { com.ogneliss.dialer.util.DialTarget.key(group.number) }
+    val reminder = reminders.firstOrNull { it.e164 == reminderKey }
 
     val reminderDateFormat = remember {
         java.text.DateFormat.getDateTimeInstance(
@@ -671,9 +687,9 @@ fun SubscriberScreen(
         )
     }
 
-    CardReminderPicker(vm = vm, reminderFor = reminderFor, pendingReminderAtState = pendingReminderAtState)
+    CardReminderPicker(vm = vm, reminderFor = reminderFor, targetLabel = targetLabel, several = cardNumbers.size > 1, pendingReminderAtState = pendingReminderAtState)
 
-    CardReminderConfirm(vm = vm, group = group, pendingReminderAtState = pendingReminderAtState)
+    CardReminderConfirm(vm = vm, group = group, targetLabel = targetLabel, several = cardNumbers.size > 1, pendingReminderAtState = pendingReminderAtState)
 
     /*
      * ДРУГИЕ КОНТАКТЫ С ЭТИМ ЖЕ НОМЕРОМ.
@@ -726,7 +742,8 @@ fun SubscriberScreen(
      * запомненная для номера карта или общая по умолчанию. Одна карта —
      * долгого нажатия нет.
      */
-    val multiSim = state.sims.size > 1
+    // 2.12.4: «Только SIM 1» — выбирать не из чего. Было: касание «SIM 1 ▾» («сменить») сразу звонило
+    val multiSim = com.ogneliss.dialer.data.SimCallPlan.outgoing(state.sims, settingsNow.outgoingSim.slot).size > 1
     // Слот SIM по аккаунту записи журнала — считается один раз на аккаунт (2.1.3)
     val callSlots = remember(state.sims) { HashMap<String?, Int?>() }
     // В меню места много — полные подписи, а не «Блок» / «Разблок.»
@@ -956,7 +973,12 @@ fun SubscriberScreen(
             // Строка заголовка — и строка состояния над ней, если фото под ней
             val barPx = with(density) { 64.dp.toPx() } + statusBarPx
             val travel = (coverHeightPx - barPx).coerceAtLeast(1f)
-            (cardListState.firstVisibleItemScrollOffset / travel).coerceIn(0f, 1f)
+            /*
+             * Подложка — только на последних 120 dp пути (2.12.4). Было: с первого пикселя, и поверх
+             * фото, пока его видно почти целиком, лежала полупрозрачная полоса с резким краем.
+             */
+            val fade = with(density) { COVER_BAR_FADE.toPx() }.coerceAtMost(travel)
+            ((cardListState.firstVisibleItemScrollOffset - (travel - fade)) / fade).coerceIn(0f, 1f)
         }
     }
     val nameHidden by remember {
@@ -1128,8 +1150,8 @@ fun SubscriberScreen(
                          */
                         androidx.compose.animation.AnimatedVisibility(
                             visible = showBarTitle,
-                            enter = androidx.compose.animation.fadeIn(),
-                            exit = androidx.compose.animation.fadeOut()
+                            enter = com.ogneliss.dialer.ui.components.Motion.appear,
+                            exit = com.ogneliss.dialer.ui.components.Motion.disappear
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 photoUri?.takeIf { it.isNotBlank() }?.let { uri ->
@@ -1300,30 +1322,38 @@ fun SubscriberScreen(
              * Сами действия не менялись — ряд перенесён целиком.
              */
             /*
-             * НА КАКОЙ НОМЕР И С КАКОЙ КАРТЫ — НАД КНОПКАМИ (2.12.4, CardTarget.kt). Номеров
-             * несколько — касание открывает их выбор; номер один, а карт две — выбор карты.
+             * НА КАКОЙ НОМЕР И С КАКОЙ КАРТЫ — НАД КНОПКАМИ (2.12.4, CardTarget.kt). Номер и карта —
+             * каждый своей кнопкой; обе только выбирают. Карта приходит вместе со своим номером:
+             * сменили номер — прежняя карта рядом с новым номером не стоит ни кадра.
              */
-            val route by produceState<com.ogneliss.dialer.call.SimRouter.Route?>(
+            val routed by produceState<Pair<String, com.ogneliss.dialer.call.SimRouter.Route>?>(
                 // Новый звонок или смена карт — решение могло измениться
                 null, group.number, settingsNow, "${cardGroup.lastDate} ${state.sims.joinToString { it.subscriptionId.toString() }}"
-            ) { value = if (multiSim && !hiddenNumber) vm.callRoute(group.number) else null }
-            val targetText = when {
-                hiddenNumber || (cardNumbers.size < 2 && !multiSim) -> null
+            ) { value = if (state.sims.size > 1 && !hiddenNumber) group.number to vm.callRoute(group.number) else null }
+            val several = cardNumbers.size > 1
+            val simText = if (hiddenNumber || !targetClear || state.sims.size < 2) null else {
+                val route = if (cardCall.slot >= 0) com.ogneliss.dialer.call.SimRouter.Route.Card(cardCall.slot)
+                else routed?.takeIf { it.first == group.number }?.second
+                val label = routeSimLabel(route, state.sims, settingsNow.simLabels)
+                when {
+                    route == null || route is com.ogneliss.dialer.call.SimRouter.Route.Emergency -> null
+                    label == null -> stringResource(R.string.card_target_ask_sim)
+                    multiSim || several -> label
+                    else -> stringResource(R.string.card_target_fixed_sim, label)
+                }
+            }
+            val numberText = when {
+                hiddenNumber || !several -> null
                 !targetClear -> stringResource(R.string.card_target_pick)
-                else -> listOfNotNull(
-                    callNumberOptions.firstOrNull { it.number == group.number }?.label.takeIf { cardNumbers.size > 1 },
-                    PhoneFormatter.format(group.number).takeIf { cardNumbers.size > 1 },
-                    routeSimLabel(route, state.sims, settingsNow.simLabels)
-                        ?: stringResource(R.string.card_target_pick_sim).takeIf { cardNumbers.size < 2 }
-                ).joinToString(" · ")
+                else -> listOfNotNull(targetLabel, PhoneFormatter.format(group.number)).joinToString(" · ")
             }
-            val onTarget = {
-                if (cardNumbers.size > 1) callPickerOpenState.value = true
-                else vm.chooseSim(group.number, DialerViewModel.SimAction.CALL, title)
-            }
+            val targetLine = if (numberText == null && simText == null) null else TargetLine(
+                number = numberText, onNumber = { pickForState.value = PickFor.CALL },
+                sim = simText, onSim = if (multiSim) { { simPickState.value = true } } else null
+            )
             val quickActions: @Composable RowScope.() -> Unit = {
                 CardQuickActions(
-                    vm = vm, group = group, hiddenNumber = hiddenNumber, knownContactId = knownContactId, messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions, targetClear = targetClear, shareCard = shareCard, moreOpenState = moreOpenState, multiSim = multiSim, title = title
+                    vm = vm, group = group, hiddenNumber = hiddenNumber, knownContactId = knownContactId, messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState, pickForState = pickForState, call = cardCall, shareCard = shareCard, moreOpenState = moreOpenState, multiSim = multiSim, title = title
                 )
             }
 
@@ -1332,7 +1362,7 @@ fun SubscriberScreen(
             val coverSheetOnly = !photoUri.isNullOrBlank() && !twoColumns
             val header: @Composable (Modifier) -> Unit = { headerModifier ->
                 CardHeader(
-                    knownContactId = knownContactId, photoUri = photoUri, title = title, headerInfoLine = headerInfoLine, organizationLine = organizationLine, cardListState = cardListState, photoViewerState = photoViewerState, coverHeightPxState = coverHeightPxState, nameBottomInRootState = nameBottomInRootState, twoColumns = twoColumns, flatPhoto = flatPhoto, quickActions = quickActions, targetText = targetText, onTarget = onTarget, coverSheetOnly = coverSheetOnly,
+                    knownContactId = knownContactId, photoUri = photoUri, title = title, headerInfoLine = headerInfoLine, organizationLine = organizationLine, cardListState = cardListState, photoViewerState = photoViewerState, coverHeightPxState = coverHeightPxState, nameBottomInRootState = nameBottomInRootState, twoColumns = twoColumns, flatPhoto = flatPhoto, quickActions = quickActions, targetLine = targetLine, coverSheetOnly = coverSheetOnly,
                     modifier = headerModifier
                 )
             }
@@ -1424,7 +1454,7 @@ fun SubscriberScreen(
 
                 cardNumbersSection(
                     vm = vm, group = group, hiddenNumber = hiddenNumber, cardContact = cardContact, numbers = cardNumbers, touchAnchor = touchAnchor, numberCardsState = numberCardsState, numberCardsAnchorState = numberCardsAnchorState, multiSim = multiSim, title = title,
-                    targetClear = targetClear, pickedNumberState = pickedNumberState
+                    call = cardCall, choices = choices
                 )
 
                 cardNoteSection(
@@ -1478,7 +1508,7 @@ fun SubscriberScreen(
                 ) {
                     WithPanelBackdrop(islandBackdrop) {
                         PanelIsland {
-                            if (targetText != null) CallTargetLine(targetText, onTarget)
+                            targetLine?.let { CallTargetLine(it) }
                             Row(
                                 Modifier
                                     .fillMaxWidth()
@@ -1529,6 +1559,9 @@ const val OWN_CARD_KEY = "own"
 
 /** Строка заголовка над стеклом без фото (2.10.6) проявляется за первые 48 dp прокрутки. */
 private val GLASS_BAR_FADE = 48.dp
+
+/** Строка заголовка над фото проявляется, когда от него под ней осталось 120 dp. */
+private val COVER_BAR_FADE = 120.dp
 
 /** Свет фона в две колонки — по верху экрана на такую высоту (шапка — в своей колонке). */
 private val GLASS_TWO_COLUMNS_HEADER = 340.dp

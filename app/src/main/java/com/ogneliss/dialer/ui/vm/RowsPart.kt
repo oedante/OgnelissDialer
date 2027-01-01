@@ -276,7 +276,7 @@ class RowsPart @Inject constructor(
                     // у незнакомых или не показывать
                     carrierInfo = settings.settingsState.value.carrierInfo,
                     // Значок напоминания в строке
-                    remindedNumbers = reminders.activeReminders.value.mapTo(HashSet()) { it.e164 },
+                    remindedNumbers = reminders.activeReminders.value.mapTo(HashSet()) { it.subscriber },
                     // «Фамилия Имя» (1.6.2): имя из журнала переставляется,
                     // только если это имя того же контакта — ContactNames
                     contactNames = book.journalNames,

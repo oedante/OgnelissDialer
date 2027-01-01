@@ -171,7 +171,8 @@ internal fun CallerIdentity(
             it,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.outline,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.wholeOrNone()
         )
     }
 
@@ -262,7 +263,8 @@ internal fun CallerAvatar(
                 PORTRAIT_HALO
             )
     ) {
-        AsyncImage(
+        // Другой человек — прежнее лицо убирается сразу, не дожидаясь нового (2.12.4)
+        androidx.compose.runtime.key(uri) { AsyncImage(
             model = uri,
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -274,7 +276,7 @@ internal fun CallerAvatar(
                     PORTRAIT_FEATHER,
                     placeholder = MaterialTheme.colorScheme.surfaceContainerHighest
                 )
-        )
+        ) }
     }
 }
 

@@ -138,27 +138,38 @@ object CallBackgrounds {
     }
 
     /**
-     * Яркость снимка под именем и номером (2.7.6, CallBackgroundLayer.bandLuminance) —
-     * по копии 24×48: сотни точек достаточно для среднего. Не вышло — 0 (тёмный
-     * снимок → белый текст, как было).
+     * Копия снимка 24×48 для яркости под текстом (2.7.6): сотни точек достаточно для среднего.
+     * Не вышло — пусто: яркость 0 (тёмный снимок → белый текст, как было).
      */
-    suspend fun textBandLuminance(bitmap: Bitmap): Bands = withContext(Dispatchers.Default) {
+    suspend fun luminanceSample(bitmap: Bitmap): IntArray = withContext(Dispatchers.Default) {
         runCatching {
             val small = Bitmap.createScaledBitmap(bitmap, BAND_W, BAND_H, true)
             val px = IntArray(BAND_W * BAND_H)
             small.getPixels(px, 0, BAND_W, 0, 0, BAND_W, BAND_H)
             if (small !== bitmap) small.recycle()
-            fun band(from: Float, to: Float) = CallBackgroundLayer.bandLuminance(px, BAND_W, BAND_H, from, to)
-            Bands(
-                top = band(CallBackgroundLayer.TOP_BAND_FROM, CallBackgroundLayer.TOP_BAND_TO),
-                middle = band(CallBackgroundLayer.TEXT_BAND_FROM, CallBackgroundLayer.TEXT_BAND_TO),
-                controls = band(CallBackgroundLayer.CONTROLS_BAND_FROM, CallBackgroundLayer.CONTROLS_BAND_TO)
-            )
+            px
         }.onFailure { Logger.w(TAG, "Яркость снимка не посчитана", it) }
-            .getOrDefault(Bands(0.0, 0.0, 0.0))
+            .getOrDefault(IntArray(0))
     }
 
-    /** Яркость полос снимка: имя вверху, имя под портретом, кнопки разговора (2.8.1). */
+    /**
+     * Яркость полос снимка: имя вверху, имя под портретом, кнопки разговора (2.8.1). С 2.12.4 — той
+     * части, что видна на этом экране: было — всего снимка, и у обрезанного цвет текста выбирался
+     * по тому, чего на экране нет. Лёжа имя — в левой половине, кнопки — в правой.
+     */
+    fun bands(sample: IntArray, seen: CallBackgroundLayer.Companion.Visible, landscape: Boolean): Bands {
+        fun at(from: Float, to: Float, left: Float = 0.1f, right: Float = 0.9f) = CallBackgroundLayer.bandLuminance(
+            sample, BAND_W, BAND_H, seen.top + seen.height * from, seen.top + seen.height * to,
+            seen.left + seen.width * left, seen.left + seen.width * right
+        )
+        return if (landscape) Bands(at(0.1f, 0.9f, 0f, 0.5f), at(0.1f, 0.9f, 0f, 0.5f), at(0f, 1f, 0.5f, 1f))
+        else Bands(
+            top = at(CallBackgroundLayer.TOP_BAND_FROM, CallBackgroundLayer.TOP_BAND_TO),
+            middle = at(CallBackgroundLayer.TEXT_BAND_FROM, CallBackgroundLayer.TEXT_BAND_TO),
+            controls = at(CallBackgroundLayer.CONTROLS_BAND_FROM, CallBackgroundLayer.CONTROLS_BAND_TO)
+        )
+    }
+
     data class Bands(val top: Double, val middle: Double, val controls: Double)
 
     private const val BAND_W = 24

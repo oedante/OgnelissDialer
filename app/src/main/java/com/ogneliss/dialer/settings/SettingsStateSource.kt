@@ -81,6 +81,7 @@ class SettingsStateSource @Inject constructor(
         .combine(prefs.accentColor) { a, v -> a.copy(accentColor = v) }
         .combine(prefs.cornerSize) { a, v -> a.copy(cornerSize = v) }
         .combine(prefs.listDensity) { a, v -> a.copy(listDensity = v) }
+        .combine(prefs.animationSpeed) { a, v -> a.copy(animationSpeed = v) }
         .combine(prefs.uiFont) { a, v -> a.copy(uiFont = v) }
         .combine(prefs.uiFontFile) { a, v -> a.copy(uiFontFile = v) }
         .combine(prefs.callPhotoSize) { a, v -> a.copy(callPhotoSize = v) }
@@ -186,6 +187,7 @@ class SettingsStateSource @Inject constructor(
             accentColor = a.accentColor,
             cornerSize = a.cornerSize,
             listDensity = a.listDensity,
+            animationSpeed = a.animationSpeed,
             uiFont = a.uiFont,
             uiFontFile = a.uiFontFile,
             callPhotoSize = a.callPhotoSize,
@@ -250,6 +252,7 @@ class SettingsStateSource @Inject constructor(
         val accentColor: Int? = null,
         val cornerSize: CornerSize = CornerSize.MEDIUM,
         val listDensity: ListDensity = ListDensity.NORMAL,
+        val animationSpeed: AnimationSpeed = AnimationSpeed.NORMAL,
         val uiFont: UiFont = UiFont.SYSTEM,
         val uiFontFile: String? = null,
         val callPhotoSize: CallPhotoSize = CallPhotoSize.LARGE,

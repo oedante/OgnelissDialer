@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.animation.togetherWith
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -146,7 +147,7 @@ fun PermissionWizardScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    AnimatedContent(targetState = page, label = "step") { current ->
+                    AnimatedContent(targetState = page, transitionSpec = { com.ogneliss.dialer.ui.components.Motion.appear togetherWith com.ogneliss.dialer.ui.components.Motion.disappear }, label = "step") { current ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             PageIcon(current.icon)
                             Spacer(Modifier.height(Space.xl))

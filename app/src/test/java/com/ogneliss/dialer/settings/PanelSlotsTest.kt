@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.settings
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
@@ -62,5 +63,14 @@ class PanelSlotsTest {
             assertTrue(PanelSlot.MENU in set && PanelSlot.REMINDERS in set)
             assertTrue(set != PanelSlots.defaults(sms))
         }
+    }
+
+    @Test
+    fun `своя раскладка — всё, кроме готовых наборов`() {
+        listOf(true, false).forEach {
+            assertTrue(PanelSlots.isPreset(PanelSlots.defaults(it)))
+            assertTrue(PanelSlots.isPreset(PanelSlots.extended(it)))
+        }
+        assertFalse(PanelSlots.isPreset(listOf(PanelSlot.MENU, PanelSlot.JOURNAL, PanelSlot.NOTES, PanelSlot.CONTACTS)))
     }
 }

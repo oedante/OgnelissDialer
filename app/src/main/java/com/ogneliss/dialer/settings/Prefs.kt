@@ -309,6 +309,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     val accentColor: Flow<Int?> = data.map { it[PrefsKeys.ACCENT_COLOR] }
     val cornerSize: Flow<CornerSize> = data.map { CornerSize.from(it[PrefsKeys.CORNER_SIZE]) }
     val listDensity: Flow<ListDensity> = data.map { ListDensity.from(it[PrefsKeys.LIST_DENSITY]) }
+    /** Скорость анимаций (2.12.4): в Motion её кладёт OgnelissApp. */
+    val animationSpeed: Flow<AnimationSpeed> = data.map { AnimationSpeed.from(it[PrefsKeys.ANIMATION_SPEED]) }
     val uiFont: Flow<UiFont> = data.map { UiFont.from(it[PrefsKeys.UI_FONT]) }
     /** Файл шрифта (2.11.13, UiFont.PHONE и FILE); null — не выбирали. */
     val uiFontFile: Flow<String?> = data.map { it[PrefsKeys.UI_FONT_FILE] }
@@ -548,10 +550,22 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     val panelSlots: Flow<String?> = data.map { it[PrefsKeys.PANEL_SLOTS] }
 
     suspend fun setPanelSlots(v: List<PanelSlot>) = edit("panel_slots", PanelSlots.encode(v)) {
+        keepOwnPanelSlots(it)
         it[PrefsKeys.PANEL_SLOTS] = PanelSlots.encode(v)
     }
 
-    suspend fun resetPanelSlots() = edit("panel_slots", "по умолчанию") { it.remove(PrefsKeys.PANEL_SLOTS) }
+    suspend fun resetPanelSlots() = edit("panel_slots", "по умолчанию") {
+        keepOwnPanelSlots(it)
+        it.remove(PrefsKeys.PANEL_SLOTS)
+    }
+
+    /** «Моя раскладка» (2.12.4): последняя своя — и после закрытия приложения. */
+    val panelSlotsOwn: Flow<String?> = data.map { it[PrefsKeys.PANEL_SLOTS_OWN] }
+
+    private fun keepOwnPanelSlots(p: androidx.datastore.preferences.core.MutablePreferences) {
+        val current = PanelSlots.parse(p[PrefsKeys.PANEL_SLOTS]) ?: return
+        if (!PanelSlots.isPreset(current)) p[PrefsKeys.PANEL_SLOTS_OWN] = PanelSlots.encode(current)
+    }
 
     /**
      * «Инструменты» меню (2.9.3, автор: «давай сделаем их настраиваемыми, как сейчас
@@ -735,6 +749,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         }
     }
     suspend fun setCornerSize(v: CornerSize) = edit("corner_size", v.name) { it[PrefsKeys.CORNER_SIZE] = v.name }
+    suspend fun setAnimationSpeed(v: AnimationSpeed) = edit("animation_speed", v.name) { it[PrefsKeys.ANIMATION_SPEED] = v.name }
     suspend fun setListDensity(v: ListDensity) = edit("list_density", v.name) { it[PrefsKeys.LIST_DENSITY] = v.name }
     suspend fun setUiFont(v: UiFont) = edit("ui_font", v.name) { it[PrefsKeys.UI_FONT] = v.name }
 

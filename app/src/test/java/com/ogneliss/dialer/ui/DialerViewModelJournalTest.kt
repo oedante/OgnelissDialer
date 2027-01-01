@@ -261,15 +261,82 @@ class DialerViewModelJournalTest : DialerViewModelTestBase() {
 
         assertEquals(SwipeAction.CALL, vm.handsetAction())
 
-        val options = call { vm.numberOptionsFor(g) }
-        assertEquals(listOf("+79008880001", "+79008880002"), options.map { it.number })
-        assertTrue(call { vm.numberOptionsFor(group("+79008880003", 32)) }.isEmpty())
+        // Запись журнала — на её номер, даже если номеров несколько
+        assertNull(vm.numberRequest.value)
 
         assertNull(vm.directActionAppearance(SwipeAction.NONE))
         assertNotNull(vm.directActionAppearance(SwipeAction.CALL))
         assertTrue(vm.revealActionsFor(SwipeAction.NONE, listOf(SwipeAction.SMS), g, twoSims).isEmpty())
         assertEquals(2, vm.revealActionsFor(SwipeAction.CALL, listOf(SwipeAction.SMS), g, twoSims).size)
         assertTrue(vm.revealActions(SwipeAction.CALL, g, twoSims).isNotEmpty())
+    }
+
+    /*
+     * 2.12.4: контакт с двумя номерами без основного. Было: трубка, свайп и найденный контакт
+     * молча звонили на первый, а окно выбора номера не открывалось ниоткуда.
+     */
+    @Test
+    fun `контакт с несколькими номерами — сначала номер, потом карта`() {
+        await("первая загрузка") { !vm.state.value.loading }
+        fun person(primary: Boolean) = com.ogneliss.dialer.data.Contact(
+            7, "k7", "Борис", null, false,
+            listOf(
+                com.ogneliss.dialer.data.PhoneNumber("+79008880001", "Мобильный", "+79008880001"),
+                com.ogneliss.dialer.data.PhoneNumber("+74951234567", "Рабочий", "+74951234567", primary = primary)
+            )
+        )
+        fun row(query: String = "") = com.ogneliss.dialer.ui.screens.contactAsGroup(person(false), query)
+        setState { it.copy(sims = twoSims, contacts = listOf(person(false))) }
+
+        for (action in listOf(SwipeAction.CALL, SwipeAction.SMS, SwipeAction.CALL_SIM2)) {
+            var returned = false
+            vm.performSwipe(action, row()) { returned = true }
+            val asked = vm.numberRequest.value
+            assertEquals("$action", listOf("Мобильный", "Рабочий"), asked?.numbers?.map { it.label })
+            // «Позвонить с SIM 2» карту уже выбрало
+            assertEquals("$action", if (action == SwipeAction.CALL_SIM2) listOf(1) else listOf(0, 1), asked?.sims?.map { it.slotIndex })
+            assertEquals("$action", if (action == SwipeAction.CALL_SIM2) 1 else -1, asked?.slot)
+            assertTrue("строка вернулась до окна", returned)
+            vm.dismissNumberRequest()
+        }
+
+        // Набрали цифры рабочего — он и нужен: остаётся выбрать карту
+        vm.performSwipe(SwipeAction.CALL, row("4951"))
+        await("карта для найденного номера") { vm.simRequest.value != null }
+        assertEquals("+74951234567", vm.simRequest.value!!.number)
+        assertNull(vm.numberRequest.value)
+        vm.dismissSimRequest()
+
+        // Есть основной — вопроса о номере нет; удержание трубки всё равно даёт выбрать
+        setState { it.copy(contacts = listOf(person(true))) }
+        vm.performSwipe(SwipeAction.CALL, row())
+        await("карта при основном номере") { vm.simRequest.value != null }
+        assertNull(vm.numberRequest.value)
+        vm.dismissSimRequest()
+        vm.chooseCall(row(), "Борис")
+        assertEquals(2, vm.numberRequest.value?.numbers?.size)
+        vm.dismissNumberRequest()
+    }
+
+    /** 2.12.4: касание в карточке, заметках и напоминаниях спрашивает карту так же, как свайп. */
+    @Test
+    fun `карта не выбрана — вопрос и у простого касания`() {
+        await("первая загрузка") { !vm.state.value.loading }
+        setState { it.copy(sims = twoSims) }
+        vm.call("+79008880001")
+        await("выбор карты") { vm.simRequest.value != null }
+        assertEquals(DialerViewModel.SimAction.CALL, vm.simRequest.value!!.action)
+        assertFalse("карта на месте — окно не говорит, что её нет", vm.simRequest.value!!.missing)
+        vm.dismissSimRequest()
+
+        // «Только SIM 1» — выбирать не из чего
+        val settings = keep(vm.settingsState)
+        call { vm.prefs.setDefaultSim(0) }
+        await("настройка дошла") { vm.outgoingSims().size == 1 }
+        vm.chooseSim("+79008880001", DialerViewModel.SimAction.CALL)
+        settle()
+        assertNull(vm.simRequest.value)
+        settings.cancel()
     }
 
     @Test

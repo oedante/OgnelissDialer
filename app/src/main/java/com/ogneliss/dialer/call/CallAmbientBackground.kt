@@ -7,11 +7,9 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import android.provider.Settings
 import android.telecom.Call
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -242,15 +240,15 @@ fun CallAmbientBackground(
         } else PhotoPalette.haloTone(tones[0], dark, intArrayOf(textMain, textMuted))
     }
     // State, а не значения: читаются в кадре — смена цвета не пересобирает экран
-    val toneA = animateColorAsState(Color(tones[0]), tween(Motion.SLOW_MS), label = "ambientA")
-    val toneB = animateColorAsState(Color(tones[1]), tween(Motion.SLOW_MS), label = "ambientB")
-    val toneC = animateColorAsState(Color(tones[2]), tween(Motion.SLOW_MS), label = "ambientC")
-    val ringColor = animateColorAsState(Color(ringTarget), tween(Motion.SLOW_MS), label = "ambientRing")
-    val haloColor = animateColorAsState(Color(haloTarget), tween(Motion.SLOW_MS), label = "ambientHalo")
+    val toneA = animateColorAsState(Color(tones[0]), Motion.light(), label = "ambientA")
+    val toneB = animateColorAsState(Color(tones[1]), Motion.light(), label = "ambientB")
+    val toneC = animateColorAsState(Color(tones[2]), Motion.light(), label = "ambientC")
+    val ringColor = animateColorAsState(Color(ringTarget), Motion.light(), label = "ambientRing")
+    val haloColor = animateColorAsState(Color(haloTarget), Motion.light(), label = "ambientHalo")
     // Завершён — поля гаснут
     val fieldStrength = animateFloatAsState(
         if (mood == AmbientMood.ENDED) 0f else 1f,
-        tween(Motion.NORMAL_MS),
+        Motion.fadeSlow(),
         label = "ambientFields"
     )
 
@@ -278,7 +276,7 @@ fun CallAmbientBackground(
             AmbientMood.ACTIVE -> if (dark) 0.18f else 0.15f
             else -> 0f
         },
-        tween(Motion.NORMAL_MS),
+        Motion.fadeSlow(),
         label = "ambientRings"
     )
     val ringPeriod by rememberUpdatedState(
@@ -310,7 +308,7 @@ fun CallAmbientBackground(
             AmbientMood.HOLDING -> 0.45f
             else -> 1f
         },
-        tween(Motion.NORMAL_MS),
+        Motion.fadeSlow(),
         label = "ambientEmblem"
     )
 
@@ -330,11 +328,8 @@ fun CallAmbientBackground(
     )
 
     val context = LocalContext.current
-    val animationsOff = remember {
-        Settings.Global.getFloat(
-            context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f
-        ) == 0f
-    }
+    // Каждый раз заново (2.12.4): выключили анимацию, вернулись на экран — фон уже стоит
+    val animationsOff = !Motion.allowed
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     /*
      * БЕРЕЖНЕЕ К БАТАРЕЕ (2.9.10, автор: «делаем 4»; опасение — «сильно нагрузит

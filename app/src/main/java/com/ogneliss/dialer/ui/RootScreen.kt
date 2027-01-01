@@ -20,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
@@ -384,7 +383,7 @@ fun RootScreen(
             navBarStrip.tinted > 0 -> com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
             else -> MaterialTheme.colorScheme.background
         },
-        animationSpec = tween(Motion.NORMAL_MS),
+        animationSpec = Motion.fade(),
         label = "navBarStrip"
     )
     /*
@@ -398,6 +397,7 @@ fun RootScreen(
      * размывается, как под действиями по долгому нажатию.
      */
     val simRequest by vm.simRequest.collectAsStateWithLifecycle()
+    val numberRequest by vm.numberRequest.collectAsStateWithLifecycle()
     val rootAnchor = rememberTouchAnchor()
     // Любое окно карточек (действия, SIM, номер, напоминание, заметка) размывает весь экран
     val cardsBlur = remember { CardsBlurState() }
@@ -416,6 +416,16 @@ fun RootScreen(
             .trackTouch(rootAnchor)
             .blurBehindCards(cardsBlur.open > 0)
     ) {
+    numberRequest?.let { request ->
+        com.ogneliss.dialer.ui.components.NumberPickerSheet(
+            title = request.title,
+            numbers = request.numbers,
+            sims = request.sims,
+            onCall = { number, sim -> vm.call(number, sim?.slotIndex ?: request.slot) },
+            onSms = { number, sim -> if (sim != null) vm.openSmsFromSim(number, sim) else vm.openSms(number) },
+            onDismiss = { vm.dismissNumberRequest() }
+        )
+    }
     simRequest?.let { request ->
         SimChoiceOverlay(
             request = request,
@@ -575,8 +585,8 @@ fun RootScreen(
             // Колонка разделов справа (2.9.3, проба): появляется и уходит сдвигом от края
             androidx.compose.animation.AnimatedVisibility(
                 visible = sideRailShown,
-                enter = androidx.compose.animation.expandHorizontally(expandFrom = Alignment.Start),
-                exit = androidx.compose.animation.shrinkHorizontally(shrinkTowards = Alignment.Start)
+                enter = Motion.unfoldAcross(),
+                exit = Motion.foldAcross()
             ) {
                 com.ogneliss.dialer.ui.components.SideSectionRail(
                     state = sideRailState,

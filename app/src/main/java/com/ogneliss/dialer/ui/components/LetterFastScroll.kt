@@ -1,9 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -112,8 +109,8 @@ fun LetterFastScroll(
     AnimatedVisibility(
         visible = shown && long,
         modifier = modifier.fillMaxHeight(),
-        enter = fadeIn(tween(FADE_MS)),
-        exit = fadeOut(tween(FADE_MS))
+        enter = Motion.appear,
+        exit = Motion.disappear
     ) {
         BoxWithConstraints(Modifier.fillMaxHeight().clearAndSetSemantics { }) {
             val density = LocalDensity.current
@@ -193,7 +190,6 @@ private const val MIN_SCREENS = 3
 /** Сколько бегунок виден после остановки списка — как плавающая буква (1,2 с) с запасом. */
 private const val HIDE_AFTER_MS = 1500L
 
-private const val FADE_MS = 180
 
 /** Место касания: крупнее видимой части — целиться не нужно. */
 private val TOUCH_WIDTH = 40.dp

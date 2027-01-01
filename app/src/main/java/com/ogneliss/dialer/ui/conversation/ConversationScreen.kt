@@ -1,5 +1,16 @@
 package com.ogneliss.dialer.ui.conversation
 
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.ogneliss.dialer.ui.components.holdScale
+import com.ogneliss.dialer.ui.components.pressScale
+import com.ogneliss.dialer.ui.components.Motion
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.ogneliss.dialer.ui.theme.PageTone
 import com.ogneliss.dialer.ui.components.SheetRow
 import com.ogneliss.dialer.ui.components.SheetGroup
@@ -28,7 +39,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -43,6 +53,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -80,6 +91,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -528,7 +540,7 @@ fun ConversationScreen(
 
     /*
      * ПАНЕЛЬ «СВЕДЕНИЯ» (2.11.0, автор: «расширенную информацию контакта можно выводить
-     * отдельно панелью»): шторка снизу на 94 % высоты — беседа видна над ней; внутри —
+     * отдельно панелью»): шторка снизу почти во всю высоту — беседа видна над ней; внутри —
      * карточка абонента без ленты истории (она здесь). Смахнуть вниз — назад к беседе.
      * Сразу во всю высоту: у карточки внизу остров действий, на половине он был бы
      * за краем экрана.
@@ -539,14 +551,31 @@ fun ConversationScreen(
         val close: () -> Unit = {
             sheetScope.launch { sheetState.hide() }.invokeOnCompletion { infoOpen = false }
         }
+        /*
+         * ВЫСОТА И ОТСТУПЫ НЕ ЗАВИСЯТ ОТ ПОЛОЖЕНИЯ (2.12.4, владелец: «если информацию о контакте
+         * потянуть наверх, она начинает дёргаться»). Было: высота — доля места за вычетом отступа
+         * под строку состояния, а его шторка Material добавляет, только когда касается её. Отступ
+         * менял высоту, высота — положение, положение — отступ, и так каждый кадр. Стало: место
+         * считается один раз от окна, шторка никогда не доходит до строки состояния.
+         */
+        val panelHeight = with(LocalDensity.current) {
+            val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+            window - WindowInsets.statusBars.getTop(this) - INFO_PANEL_ABOVE.roundToPx()
+        }
+        val navigation = WindowInsets.navigationBars.getBottom(LocalDensity.current)
         ModalBottomSheet(
             onDismissRequest = { infoOpen = false },
             sheetState = sheetState,
+            contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
             containerColor = com.ogneliss.dialer.ui.theme.OgnelissTheme.pageColor(com.ogneliss.dialer.ui.theme.PageTone.TINTED)
         ) {
             // Шторка — своё окно: масштаб приложения — как у остальных шторок
             ScaledSheetContent {
-                Box(Modifier.fillMaxWidth().fillMaxHeight(INFO_PANEL_HEIGHT)) { infoPanel(close) }
+                val height = with(LocalDensity.current) { panelHeight.toDp() }
+                val bottom = with(LocalDensity.current) { navigation.toDp() }
+                Box(
+                    Modifier.fillMaxWidth().height(height).padding(bottom = bottom).nestedScroll(StayDown)
+                ) { infoPanel(close) }
             }
         }
     }
@@ -775,7 +804,9 @@ private fun MessageList(
     ) {
         // Очередь — ниже всего: позже последнего сообщения (в перевёрнутом списке — первой)
         state.queued.asReversed().forEach { queued ->
-            item(key = "queued:" + queued.id) { QueuedBubble(queued, onCancelQueued, onSendQueuedNow) }
+            item(key = "queued:" + queued.id) {
+                Box(Modifier.feedItem(this)) { QueuedBubble(queued, onCancelQueued, onSendQueuedNow) }
+            }
         }
         // «Доставлено» — только под последним своим (Б12, 2.9.33); у прочих — по касанию пузыря
         val lastOwnKey = newestFirst.firstOrNull { it is Message && it.outgoing }?.let { (it as Message).key }
@@ -797,7 +828,7 @@ private fun MessageList(
                 val joinsOlder = olderMsg != null && olderMsg.outgoing == entry.outgoing &&
                     entry.date - olderMsg.date <= TIME_GROUP_MS && sameDay(olderMsg.date, entry.date)
                 item(key = entry.key) {
-                    SelectableRow(selection, entry.key, highlighted = entry.key == highlighted) {
+                    SelectableRow(selection, entry.key, Modifier.feedItem(this), highlighted = entry.key == highlighted) {
                         Bubble(
                             message = entry,
                             incomingColor = incomingColor,
@@ -849,6 +880,17 @@ private fun MessageList(
 }
 
 /**
+ * ОТПРАВКА (2.12.4, Motion): новое сообщение проявляется на своём месте, остальные сдвигаются к
+ * нему пружиной. Открыли переписку — лента стоит: первые строки список не проигрывает.
+ */
+private fun Modifier.feedItem(scope: androidx.compose.foundation.lazy.LazyItemScope): Modifier = with(scope) {
+    animateItem(
+        fadeInSpec = Motion.fadeSlow(), placementSpec = Motion.move(androidx.compose.ui.unit.IntOffset.VisibilityThreshold),
+        fadeOutSpec = Motion.fadeFast()
+    )
+}
+
+/**
  * Строка ленты в режиме выбора (2.2.0): кружок слева, отмеченное — подсветкой.
  * Вне режима — только содержимое, без отступа под кружок.
  */
@@ -856,13 +898,14 @@ private fun MessageList(
 private fun SelectableRow(
     selection: SelectionState<String>,
     key: String,
+    modifier: Modifier,
     highlighted: Boolean = false,
     content: @Composable () -> Unit
 ) {
     if (!selection.isActive) {
         // Найденное (2.2.0) — на пару секунд подсвечено: глаз сразу находит его в ленте
         Box(
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
                 .background(if (highlighted) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
@@ -871,7 +914,7 @@ private fun SelectableRow(
     }
     val on = selection.isSelected(key)
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent)
@@ -1382,6 +1425,7 @@ internal fun Bubble(
     val mine = message.outgoing
     val spokenAuthor = if (mine) stringResource(R.string.sms_me) else author
     val failed = message.status == Message.Status.FAILED
+    val hold = remember { MutableInteractionSource() }
     val notDownloaded = message.status == Message.Status.NOT_DOWNLOADED
     // Код ищется только во входящих: в своём сообщении он человеку не нужен
     val code = remember(message.key, message.body) {
@@ -1459,9 +1503,11 @@ internal fun Bubble(
                 contentColor = onContainer,
                 shape = bubbleShape,
                 modifier = Modifier
+                    .holdScale(hold)
                     .widthIn(max = 320.dp)
                     .clip(bubbleShape)
                     .combinedClickable(
+                        interactionSource = hold,
                         // Касание: не отправлено — повтор; MMS не загружено — скачать (2.1.0)
                         onClick = {
                             when {
@@ -1664,8 +1710,20 @@ private val CALL_BUBBLE_ICON = 20.dp
 /** Стрелка своего звонка — приглушённым цветом пузыря (2.11.0; время и карта с 2.11.6 — под пузырём). */
 private const val META_ALPHA = 0.72f
 
-/** Панель «Сведения» — доля высоты экрана: над ней видна шапка беседы (2.11.0). */
-private const val INFO_PANEL_HEIGHT = 0.94f
+/**
+ * Список кончился, а палец ещё идёт вверх (2.12.4): остаток движения шторке не отдаётся — она уже
+ * раскрыта, и рывок только подбрасывал её. Вниз — по-прежнему: смахнуть и закрыть.
+ */
+private object StayDown : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        if (available.y < 0f) available else Offset.Zero
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+        if (available.y < 0f) available else Velocity.Zero
+}
+
+/** Над содержимым панели «Сведения»: её ручка (48 dp) и полоска беседы под строкой состояния. */
+private val INFO_PANEL_ABOVE = 64.dp
 
 /** Высота одной строки поля сообщения (TextField): по её середине стоят кнопки ряда (2.8.9). */
 internal val COMPOSE_ROW = 56.dp
@@ -2109,14 +2167,18 @@ internal fun ComposeSendButton(
         canSms -> if (fill != null) Color.White else MaterialTheme.colorScheme.onPrimary
         else -> MaterialTheme.colorScheme.outline
     }
+    val press = remember { MutableInteractionSource() }
+    val fillShown by animateColorAsState(container, Motion.fade(), label = "sendFill")
     Box(
         Modifier
             // Зазор до края поля одинаков со всех сторон
             .padding(end = (COMPOSE_ROW - SEND_BUTTON) / 2)
+            .pressScale(press)
             .size(SEND_BUTTON)
             .clip(MaterialTheme.shapes.medium)
-            .background(container)
+            .background(fillShown)
             .combinedClickable(
+                interactionSource = press,
                 enabled = enabled,
                 role = androidx.compose.ui.semantics.Role.Button,
                 onClick = onSend,

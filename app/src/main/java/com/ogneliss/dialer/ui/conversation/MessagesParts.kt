@@ -164,7 +164,8 @@ internal fun Strip(
             Column {
             Text(
                 text,
-                style = MaterialTheme.typography.bodyMedium,
+                // Узкая колонка и длинное слово — перенос по слогам, а не где придётся (2.12.4)
+                style = MaterialTheme.typography.bodyMedium.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto),
                 // Без предела строк (2.7.0). Было: maxLines = 2 с многоточием —
                 // подсказка свайпов обрывалась на «…Доведите до …», а при шрифте
                 // 160 % оставалось «Проведите по строке вправо …». Полоса

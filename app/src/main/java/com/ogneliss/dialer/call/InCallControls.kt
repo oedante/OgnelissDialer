@@ -5,12 +5,21 @@ package com.ogneliss.dialer.call
  * кнопки «Ответить» / «Завершить» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
+import com.ogneliss.dialer.ui.components.pressScale
+import com.ogneliss.dialer.ui.components.Motion
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.LocalDensity
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
@@ -58,6 +67,8 @@ internal fun ControlsRow(
     isHolding: Boolean,
     /** Сеть позволяет удержание: разбор в CallManager.canHold. */
     canHold: Boolean = true,
+    /** Ещё не соединились (2.12.4): «Удержать» видна, но погашена — ответят, и ряды не подпрыгнут. */
+    connecting: Boolean = false,
     /** Две линии можно объединить: разбор в CallManager.canMerge. */
     canMerge: Boolean = false,
     /** Можно набрать ещё номер, не прерывая разговор. */
@@ -117,8 +128,8 @@ internal fun ControlsRow(
          * Было: обе плитки; «Удержать» ставило на удержание обе линии,
          * и какая станет главной, было не угадать.
          */
-        if (canHold && !secondHeld) {
-            add { m -> HoldTile(isHolding, m, onHold) }
+        if ((canHold || connecting) && !secondHeld) {
+            add { m -> HoldTile(isHolding, m, enabled = canHold, onClick = onHold) }
         }
         /*
          * «Добавить вызов» — набрать ещё номер, не кладя трубку.
@@ -127,8 +138,10 @@ internal fun ControlsRow(
          * звонил сам. Позвонить третьему можно было, только выйдя
          * из экрана вызова в журнал, — и догадаться об этом нельзя.
          */
-        if (canAddCall) {
-            add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, onClick = onAddCall) }
+        // Линия одна — плитка есть всегда (2.12.4): на гудках и удержании погашена. Было: пропадала,
+        // и «Удержать» переезжала из-под пальца в среднюю колонку
+        if (canAddCall || !secondHeld && !canSwap && !canMerge) {
+            add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, enabled = canAddCall, onClick = onAddCall) }
         }
         /*
          * По возможности, а не по числу линий (2.12.4, ревью 05): у конференции с вызовами
@@ -246,23 +259,35 @@ private const val TILES_PER_ROW = 3
 /**
  * МИКРОФОН (2.12.4). Было «Без звука» с перечёркнутым значком и до, и после касания: читалось
  * как «отключить динамик». Стало: значок и подпись — то, что сейчас; касание — наоборот.
+ *
+ * Телефон узкий и шрифт очень крупный — подпись короткая и до, и после: вторая строка «Микрофон
+ * выключен» выталкивала за край того, кто ждёт на удержании. Состояние видно по кругу и значку,
+ * TalkBack называет его отдельно.
  */
 @Composable
-internal fun MicTile(muted: Boolean, modifier: Modifier, onClick: () -> Unit) = ToggleTile(
-    active = muted,
-    icon = if (muted) OgnelissIcons.MicOff else OgnelissIcons.Mic,
-    label = stringResource(if (muted) R.string.incall_mic_off else R.string.incall_mic),
-    modifier = modifier, toggle = false,
-    clickLabel = stringResource(if (muted) R.string.incall_mic_turn_on else R.string.incall_mic_turn_off),
-    onClick = onClick
-)
+internal fun MicTile(muted: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val tight = isTightCallScreen()
+    val on = stringResource(R.string.incall_mic)
+    val off = stringResource(R.string.incall_mic_off)
+    ToggleTile(
+        active = muted,
+        icon = if (muted) OgnelissIcons.MicOff else OgnelissIcons.Mic,
+        label = if (muted && !tight) off else on,
+        otherLabel = if (tight) null else if (muted) on else off,
+        modifier = if (muted && tight) modifier.semantics { stateDescription = off } else modifier,
+        toggle = false,
+        clickLabel = stringResource(if (muted) R.string.incall_mic_turn_on else R.string.incall_mic_turn_off),
+        onClick = onClick
+    )
+}
 
 /** «Удержать», а на удержании — «Вернуться к разговору» (2.12.4): что сделает касание. */
 @Composable
-internal fun HoldTile(holding: Boolean, modifier: Modifier, onClick: () -> Unit) = ToggleTile(
+internal fun HoldTile(holding: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) = ToggleTile(
     active = holding, icon = if (holding) OgnelissIcons.Call else OgnelissIcons.Pause,
     label = stringResource(if (holding) R.string.incall_unhold else R.string.incall_hold),
-    modifier = modifier, toggle = false, onClick = onClick
+    otherLabel = stringResource(if (holding) R.string.incall_hold else R.string.incall_unhold),
+    modifier = modifier, toggle = false, enabled = enabled, onClick = onClick
 )
 
 @Composable
@@ -275,6 +300,12 @@ internal fun ToggleTile(
     toggle: Boolean = true,
     /** Что сделает касание — для TalkBack у кнопки-меню («Выбрать, куда идёт звук»). */
     clickLabel: String? = null,
+    /**
+     * Подпись в другом состоянии (2.12.4, проверка на четырёх языках). Место — под более высокую
+     * из двух: «Микрофон» становился «Микрофон выключен» в две строки, и весь ряд подпрыгивал.
+     */
+    otherLabel: String? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     /*
@@ -294,16 +325,20 @@ internal fun ToggleTile(
     val tall = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_WINDOW_DP
     val circle = if (tall) LARGE_TILE else FlowUi.quickActionSize + 16.dp
     val labels = com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels
-    val container = if (active) MaterialTheme.colorScheme.primary else PanelColors.key()
-    val content = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val press = remember { MutableInteractionSource() }
+    // Включили — круг наливается, а не подменяется (2.12.4, Motion)
+    val container by animateColorAsState(if (active) MaterialTheme.colorScheme.primary else PanelColors.key(), Motion.fade(), label = "tile")
+    val content by animateColorAsState(if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, Motion.fade(), label = "tileIcon")
     val clickable = if (toggle) {
         Modifier.toggleable(
             value = active,
+            enabled = enabled,
+            interactionSource = press,
             role = androidx.compose.ui.semantics.Role.Switch,
             onValueChange = { onClick() }
         )
     } else {
-        Modifier.clickable(onClickLabel = clickLabel, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        Modifier.clickable(enabled = enabled, onClickLabel = clickLabel, role = androidx.compose.ui.semantics.Role.Button, interactionSource = press, onClick = onClick)
     }
     Column(
         modifier
@@ -311,12 +346,14 @@ internal fun ToggleTile(
             .then(clickable)
             // Подписи нет (выключена в оформлении) — название читается TalkBack из описания
             .then(if (labels) Modifier else Modifier.semantics { contentDescription = label })
+            .then(if (enabled) Modifier else Modifier.alpha(DISABLED_TILE))
             .padding(vertical = Space.xs),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Над живым фоном — тень и ободок (1.6.0): белая кнопка на светлом фоне иначе не видна
         Box(
             Modifier
+                .pressScale(press)
                 .ambientEdge(LocalControlsOnAmbient.current, CircleShape, MaterialTheme.colorScheme.outlineVariant)
                 .size(circle)
                 .clip(CircleShape)
@@ -331,11 +368,14 @@ internal fun ToggleTile(
             // Длинное имя гарнитуры (2.10.0) — многоточием на второй строке, а не обрезкой
             // На фото на весь экран — с тенью, как имя и номер (2.10.3, callTextShadow)
             // FitText (2.11.14): при крупном шрифте «Удержать» рвалось посреди слова
-            FitText(
-                label, style = MaterialTheme.typography.labelMedium.copy(shadow = callTextShadow()),
-                textAlign = TextAlign.Center,
-                maxLines = 2, hyphenate = true
-            )
+            val style = MaterialTheme.typography.labelMedium.copy(shadow = callTextShadow())
+            Box(contentAlignment = Alignment.TopCenter) {
+                if (otherLabel != null) FitText(
+                    otherLabel, style = style, textAlign = TextAlign.Center, maxLines = 2, hyphenate = true,
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics {}
+                )
+                FitText(label, style = style, textAlign = TextAlign.Center, maxLines = 2, hyphenate = true)
+            }
         }
     }
 }
@@ -343,6 +383,9 @@ internal fun ToggleTile(
 /** Высокое окно — телефоны 19,5 : 9 и выше: кнопки разговора крупные (72 dp), нижний блок поднят. */
 internal const val TALL_WINDOW_DP = 760
 private val LARGE_TILE = 72.dp
+
+/** Прозрачность погашенной плитки — 38 %, как у выключенных элементов Material. */
+private const val DISABLED_TILE = 0.38f
 
 /**
  * КНОПКА ОТВЕТА И ОТКЛОНЕНИЯ.
@@ -407,8 +450,10 @@ internal fun BigButton(
 ) {
     // Погашенная кнопка серая: белая подпись на ней не читалась бы
     val ink = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
+    val press = remember { MutableInteractionSource() }
     Button(
         enabled = enabled,
+        interactionSource = press,
         shape = OgnelissShapeTokens.callScreenButton,
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = color),
@@ -425,6 +470,7 @@ internal fun BigButton(
          * телефон достают из кармана на ходу.
          */
         modifier = modifier
+            .pressScale(press)
             // Не ниже (2.11.14): при шрифте 200 % подпись в две строки выше кнопки
             .heightIn(min = FlowUi.primaryActionHeight + 16.dp)
             // Одна кнопка («Завершить») — не уже 152 dp, чтобы в неё легко

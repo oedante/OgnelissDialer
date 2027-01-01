@@ -349,7 +349,7 @@ internal fun OverflowMenu(
                         onSearch = {
                             if (!fold.isRunning) menuScope.launch {
                                 // Анимации выключены в телефоне — складывается сразу
-                                fold.animateTo(1f, androidx.compose.animation.core.tween(MENU_FOLD_MS))
+                                fold.animateTo(1f, com.ogneliss.dialer.ui.components.Motion.move())
                                 onSearch()
                             }
                         },
@@ -576,7 +576,6 @@ private fun Modifier.foldAway(fold: androidx.compose.animation.core.Animatable<F
         layout(placeable.width, (placeable.height * (1f - fold.value)).roundToInt()) { placeable.place(0, 0) }
     }
 
-private const val MENU_FOLD_MS = 240
 
 /*
  * ПЛИТКИ МЕНЮ (2.2.1–2.4.1, `tile_grid.dart` почты) убраны в 2.5.0: белые
@@ -697,7 +696,6 @@ internal fun CallLogRow(
     swipeKeyPrefix: String = "",
     onOpenSubscriber: (String) -> Unit,
     onLongPress: (CallLogGroup) -> Unit,
-    onNeedNumberPicker: (CallLogGroup, List<NumberOption>) -> Unit,
     groupPosition: GroupPosition = GroupPosition.SINGLE,
     /**
      * Долгое нажатие на портрет включает выбор (2.1.0). Нет — у найденных
@@ -720,10 +718,8 @@ internal fun CallLogRow(
          * Звонок из строки: касание времени последнего вызова справа
          * (07.12.2026; до этого — зелёная трубка на том же месте).
          *
-         * Тот же путь, что у свайпа: через onNeedNumberPicker, если
-         * у абонента несколько номеров. Иначе кнопка звонила бы
-         * на последний использованный, а свайп спрашивал — и человек
-         * получал разное от двух способов сделать одно.
+         * Тот же путь, что у свайпа. Запись журнала — на её номер; найденный
+         * контакт с несколькими номерами — вопрос (DialingPart.askNumber).
          */
         onCall = {
             /*
@@ -742,7 +738,7 @@ internal fun CallLogRow(
         // Долгое нажатие на время (трубку) — выбор SIM для этого номера (1.8.0);
         // 2.11.7: номер — тот же, что у касания (основной, если включено)
         onCallLongPress = if (state.sims.size > 1) {
-            { r -> vm.chooseSim(vm.journalCallNumber(group), DialerViewModel.SimAction.CALL, r.title) }
+            { r -> vm.chooseCall(group, r.title) }
         } else null,
         searchQuery = state.query,
         selected = selection.isSelected(row.key),

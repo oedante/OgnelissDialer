@@ -183,7 +183,9 @@ internal fun rememberJournalRows(
      */
     val contactRows = remember(state.filteredContacts, contactPhotos, state.query) {
         state.filteredContacts.mapNotNull { contact ->
-            val primary = contact.numbers.firstOrNull() ?: return@mapNotNull null
+            // 2.12.4: набрали цифры второго номера — в строке и в звонке он, а не первый
+            val numbers = com.ogneliss.dialer.data.ContactSearch.numbersFor(contact, state.query)
+            val primary = numbers.firstOrNull() ?: return@mapNotNull null
             CallLogRowState(
                 key = "contact:${contact.id}",
                 number = primary.value,
@@ -226,7 +228,7 @@ internal fun rememberJournalRows(
                     missedCount = 0,
                     rejectedCount = 0,
                     totalDurationSec = 0,
-                    numbers = contact.numbers.map { it.value },
+                    numbers = numbers.map { it.value },
                     subscriptionLabel = null,
                     subscriptionId = null
                 )
@@ -714,7 +716,7 @@ internal fun rememberJournalRows(
                 (if (rule.isMask) RulePattern.matches(rule.pattern, row.e164) else rule.pattern == row.e164)
         }
 
-        val hasReminder = reminders.any { it.e164 == row.e164 }
+        val hasReminder = reminders.any { it.subscriber == row.e164 }
 
         /*
          * ══════════════════════════════════════════════════════════════════

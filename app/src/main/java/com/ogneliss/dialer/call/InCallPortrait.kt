@@ -6,6 +6,8 @@ package com.ogneliss.dialer.call
  * и состояние панелей. Лёжа и на раскладушке — InCallCompact.kt.
  */
 
+import com.ogneliss.dialer.ui.components.appearOn
+import com.ogneliss.dialer.ui.components.Motion
 import androidx.compose.ui.semantics.contentDescription
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
@@ -20,10 +22,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.ui.text.style.TextOverflow
 import android.telecom.Call
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -74,6 +72,8 @@ internal fun ColumnScope.PortraitCaller(
     onIdentitySize: (Int) -> Unit
 ) {
     val photoUri = caller.photoUri
+    // Между попытками автодозвона вызова нет, но звонок не окончен
+    val shownState = if (redialSession != null) Call.STATE_DIALING else state
     val callerDisplay = caller.callerDisplay
     val number = caller.number
     val carrierLine = caller.carrierLine
@@ -81,6 +81,8 @@ internal fun ColumnScope.PortraitCaller(
     val isDangerTagged = caller.isDangerTagged
     val operatorLine = caller.operatorLine
 
+    // Разбор — у statusFirst ниже
+    val tight = isTightCallScreen() && state != Call.STATE_RINGING && redialSession == null
     OnPhotoColors(photoBackground || customText != null, customText ?: Color.White) {
     Column(
         Modifier
@@ -94,10 +96,10 @@ internal fun ColumnScope.PortraitCaller(
             // а не ложатся на кнопки под ними (1.8.1)
             .clipToBounds()
             .padding(
-                top = Space.xl,
+                top = if (tight) Space.s else Space.xl,
                 start = FlowUi.contentPadding,
                 end = FlowUi.contentPadding,
-                bottom = Space.m
+                bottom = if (tight) Space.xs else Space.m
             ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -135,7 +137,8 @@ internal fun ColumnScope.PortraitCaller(
                         photoUri = photoUri,
                         size = FlowUi.callPortraitMaxFor(largePortrait),
                         square = squarePortrait,
-                        modifier = trackPortrait
+                        // Слежение снаружи: волнам фона нужно место портрета, а не его размер в движении
+                        modifier = trackPortrait.callPortraitStage(shownState)
                     )
                 }
             } else {
@@ -145,22 +148,23 @@ internal fun ColumnScope.PortraitCaller(
             maxSize = FlowUi.callPortraitMaxFor(largePortrait),
             widthFraction = FlowUi.callPortraitFractionFor(largePortrait),
             // Портрет — ближе к середине, имя на картинке — вверху
-            verticalBias = callIdentityBias(photoTop, nameOnTop)
+            verticalBias = callIdentityBias(photoTop, nameOnTop),
+            tight = tight
         ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }
+            modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }.callTextPlate(showPortrait && customText != null)
         ) {
         /*
          * ТЕСНО — СНАЧАЛА СОСТОЯНИЕ ВЫЗОВА (2.12.4, ревью 18). Экран 320 dp, шрифт 200 %, отбой
          * сдвигом: имя и «оператор · область» занимали всё место, и таймер обрезался целиком.
          * Теперь он над именем: обрежется последнее — оператор. Входящий — как был, имя первым.
          */
-        val statusFirst = isTightCallScreen() && state != Call.STATE_RINGING && redialSession == null
+        val statusFirst = tight
         repeat(2) { place ->
             if ((place == 0) == statusFirst) {
                 if (redialSession != null) RedialStatus(redialSession) else {
-                    CallStatusLine(state, call)
+                    CallStatusLine(state, CallManager.idOf(call), call?.details?.connectTimeMillis)
                     redialAttempt?.let { RedialAttemptLine(it) }
                 }
             } else CallerIdentity(
@@ -174,7 +178,7 @@ internal fun ColumnScope.PortraitCaller(
                 danger = isDangerTagged,
                 titleSize = FlowUi.callNameSize,
                 operatorLine = operatorLine,
-                titleModifier = trackName
+                titleModifier = trackName.callNameStage(shownState)
             )
             if (place == 0) Spacer(Modifier.height(if (statusFirst) Space.xs else Space.m))
         }
@@ -184,7 +188,7 @@ internal fun ColumnScope.PortraitCaller(
          * строка «На удержании: …», которую легко не заметить, —
          * а забытый на удержании собеседник ждёт.
          */
-        secondary?.let { HoldingLineChip(it, revision, call) }
+        secondary?.let { HoldingLineChip(it, revision, CallManager.idOf(call)) }
         }
         }
         // Набранное показывает сама панель: дублировать
@@ -265,7 +269,7 @@ internal fun PortraitControlsPanel(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AnimatedVisibility(showDialpad && redialSession == null) {
+            AnimatedVisibility(showDialpad && redialSession == null, enter = Motion.unfold(), exit = Motion.fold()) {
                 dtmfBlock()
             }
 
@@ -280,7 +284,7 @@ internal fun PortraitControlsPanel(
              * ответить и завершить первый.
              */
             // Памятка о мошенниках (1.8.0) — над управлением, у глаз
-            AnimatedVisibility(memo.visible) {
+            AnimatedVisibility(memo.visible, enter = Motion.unfold(), exit = Motion.fold()) {
                 ScamMemoCard(onDismiss = memo::dismiss, modifier = Modifier.padding(bottom = Space.m))
             }
 
@@ -314,7 +318,8 @@ internal fun PortraitControlsPanel(
         val roomy = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_WINDOW_DP &&
             androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.3f
         val slider = if (state == Call.STATE_RINGING) slideAnswer else useSlideToAnswer(LocalSlideToHangup.current)
-        Spacer(Modifier.height(if (roomy && !slider) Space.xl * 2 else Space.xl))
+        // Тесно и круг — под ним уже есть 48 dp для «Показать кнопку»: остальное нужнее имени
+        Spacer(Modifier.height(if (roomy && !slider) Space.xl * 2 else if (slider && isTightCallScreen()) Space.xs else Space.xl))
     }
     } // LocalControlsOnAmbient
     } // панель управления
@@ -398,8 +403,8 @@ internal fun ColumnScope.CallMiddleBlock(
         // (1.8.1): вместе они не помещались на экран 16 : 9
         visible = state != Call.STATE_RINGING && redialSession == null &&
             !showDialpad && !showNote,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
+        enter = Motion.unfold(),
+        exit = Motion.fold()
     ) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         /*
@@ -445,11 +450,11 @@ internal fun ColumnScope.CallMiddleBlock(
      * может длиться двадцать минут, и к концу начало
      * уже забыто.
      *
-     * Показывается только на активном вызове: во время
-     * гудков записывать нечего.
+     * С 2.12.4 — и на гудках, и на удержании: строка пропадала с «Удержать», и кнопка уезжала
+     * из-под пальца. Звонит второй — строки нет: решают, отвечать ли, и место нужнее плашке.
      */
     // У конференции номера нет — и заметки к ней тоже (2.4.3)
-    if (state == Call.STATE_ACTIVE && number.isNotBlank()) {
+    if (isNotePossible(state) && number.isNotBlank() && (waitingCall == null || showNote)) {
         // Подпись — по настройке «Подписи под кнопками»
         // (1.3.2, отзыв в Google Play); без подписи значок
         // описан для TalkBack
@@ -458,7 +463,7 @@ internal fun ColumnScope.CallMiddleBlock(
             else R.string.incall_note_add
         )
         if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
-            TextButton(onClick = onToggleNote) {
+            TextButton(onClick = onToggleNote, colors = callTextButtonColors()) {
                 Icon(OgnelissIcons.EditNote, contentDescription = null)
                 Spacer(Modifier.width(Space.s))
                 Text(noteLabel)
@@ -470,7 +475,7 @@ internal fun ColumnScope.CallMiddleBlock(
         }
     }
 
-    AnimatedVisibility(showNote && redialSession == null && number.isNotBlank()) {
+    AnimatedVisibility(showNote && redialSession == null && number.isNotBlank(), enter = Motion.unfold(), exit = Motion.fold()) {
         InCallNoteField(
             text = noteState.text,
             onTextChange = { noteState.onTextChange(it) },
@@ -513,6 +518,7 @@ internal fun ColumnScope.CallMiddleBlock(
         if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
             TextButton(
                 onClick = { onQuickReply(shownId) },
+                colors = callTextButtonColors(),
                 modifier = Modifier.heightIn(min = 56.dp)
             ) {
                 // Стиль темы вместо числа: кегль подписи кнопки
@@ -543,7 +549,7 @@ internal fun ColumnScope.CallMiddleBlock(
  * Тогда подпись «Вторая линия», а не «На удержании»: собеседник вас слышит.
  */
 @Composable
-internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
+internal fun HoldingLineChip(secondary: Call, revision: Int, callId: Long) {
     val it = secondary
     val held = remember(revision, CallManager.idOf(it)) { CallDetailsCompat.state(it) == Call.STATE_HOLDING }
     // Тесно (2.12.4) — одно имя или номер, без «На удержании:»: о нём говорит знак паузы
@@ -551,8 +557,10 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
     Spacer(Modifier.height(if (tight) Space.xxs else Space.s))
     androidx.compose.material3.AssistChip(
         onClick = { CallManager.swapCalls() },
+        // Линии поменялись (2.12.4) — плашка проявляется заново: теперь ждёт другой
+        modifier = Modifier.appearOn(CallManager.idOf(it)),
         // Пока второй номер набирается — не нажимается (2.4.3, CallLines.swap)
-        enabled = remember(revision, call, it) { CallManager.canSwap },
+        enabled = remember(revision, callId, CallManager.idOf(it)) { CallManager.canSwap },
         leadingIcon = {
             Icon(
                 if (held) OgnelissIcons.Pause else OgnelissIcons.Call,
@@ -573,4 +581,9 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
         }
     )
 
+}
+
+private fun isNotePossible(state: Int) = when (state) {
+    Call.STATE_ACTIVE, Call.STATE_HOLDING, Call.STATE_DIALING, Call.STATE_CONNECTING -> true
+    else -> false
 }

@@ -276,7 +276,10 @@ class SubscriberScreenGalleryTest {
             assertTrue("касание строки позвонило: ${called()}", called().isEmpty())
             rule.onNodeWithText("Рабочий · +7 495 123-45-67", substring = true, useUnmergedTree = true).assertExists()
             click(str(R.string.action_call))
-            val calls = called()
+            // Карт две, ни одна не выбрана: о карте спрашивает окно (2.12.4), номер — уже тот
+            val calls = called() + listOfNotNull(
+                androidx.lifecycle.ViewModelProvider(rule.activity)[DialerViewModel::class.java].simRequest.value?.number
+            )
             assertTrue("позвонили не туда: $calls", calls.isNotEmpty() && calls.all { it.contains("4951234567") })
         }
     }

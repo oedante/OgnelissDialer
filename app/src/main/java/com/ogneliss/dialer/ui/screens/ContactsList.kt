@@ -21,7 +21,6 @@ import com.ogneliss.dialer.ui.theme.LocalAppearance
 import com.ogneliss.dialer.ui.components.RowAvatar
 import com.ogneliss.dialer.ui.components.combinedClickableCompat
 import com.ogneliss.dialer.ui.theme.Space
-import com.ogneliss.dialer.settings.SwipeAction
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.res.stringResource
@@ -328,19 +327,14 @@ internal fun LazyListScope.letterSections(env: ContactListEnv) {
                 /*
                  * Кнопка вызова идёт тем же путём, что свайп.
                  *
-                 * Прямой вызов звонил на ПЕРВЫЙ номер, а свайп
-                 * спрашивает, на какой, если их несколько.
-                 * Два способа сделать одно давали разное:
-                 * человек не мог предсказать, куда попадёт
-                 * звонок.
-                 *
                  * performSwipe сам решает, нужен ли выбор
-                 * номера и SIM.
+                 * номера и SIM (2.12.4: номера — на деле; до этого
+                 * оба способа молча звонили на первый).
                  */
                 onCall = {
                     // 2.9.11: карта — как у свайпа вызова (handsetAction)
                     vm.performSwipe(
-                        vm.handsetAction(), contactAsGroup(contact)
+                        vm.handsetAction(), contactAsGroup(contact, env.search)
                     ) { swipeController.close() }
                 },
                 /*
@@ -350,16 +344,7 @@ internal fun LazyListScope.letterSections(env: ContactListEnv) {
                  * кнопки карт.
                  */
                 onCallLongPress = if (state.sims.size > 1) {
-                    {
-                        val numbers = contact.numbers
-                        if (numbers.size > 1) {
-                            vm.performSwipe(SwipeAction.CALL, contactAsGroup(contact)) { swipeController.close() }
-                        } else {
-                            numbers.firstOrNull()?.let {
-                                vm.chooseSim(it.value, DialerViewModel.SimAction.CALL, contact.displayName)
-                            }
-                        }
-                    }
+                    { vm.chooseCall(contactAsGroup(contact, env.search), contact.displayName) }
                 } else null,
                 /*
                  * Через performSwipe: он сам решает, нужен ли
@@ -367,12 +352,12 @@ internal fun LazyListScope.letterSections(env: ContactListEnv) {
                  */
                 onSwipeCall = {
                     vm.performSwipe(
-                        settings.swipeRight, contactAsGroup(contact)
+                        settings.swipeRight, contactAsGroup(contact, env.search)
                     ) { swipeController.close() }
                 },
                 onSwipeSms = {
                     vm.performSwipe(
-                        settings.swipeLeft, contactAsGroup(contact)
+                        settings.swipeLeft, contactAsGroup(contact, env.search)
                     ) { swipeController.close() }
                 },
                 startHint = startHint,

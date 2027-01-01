@@ -9,7 +9,6 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import com.ogneliss.dialer.util.DialDigits
 import com.ogneliss.dialer.util.VoiceInput
 import com.ogneliss.dialer.util.VoiceQueryParser
 
@@ -286,7 +285,7 @@ class SearchPart @Inject constructor(
                     // Заметки и напоминания уже загружены для строк
                     // журнала: отдельного чтения фильтр не требует
                     notedNumbers = uiState.notes.keys,
-                    remindedNumbers = reminders.activeReminders.value.mapTo(HashSet()) { it.e164 }
+                    remindedNumbers = reminders.activeReminders.value.mapTo(HashSet()) { it.subscriber }
                 )
             }
         }

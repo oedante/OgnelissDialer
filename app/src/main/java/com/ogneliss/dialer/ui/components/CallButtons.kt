@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.ui.graphics.Color
 import com.ogneliss.dialer.ui.theme.Space
@@ -163,13 +165,16 @@ private fun CallButton(
 ) {
     val container = if (enabled) colors.containerColor else colors.disabledContainerColor
     val content = if (enabled) colors.contentColor else colors.disabledContentColor
+    val press = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = press,
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
         color = container,
         contentColor = content,
         modifier = modifier
+            .pressScale(press)
             // Не ниже: при шрифте 200 % две строки выше кнопки, и имя карты обрезалось (2.11.14)
             .heightIn(min = callButtonHeight())
             .semantics { contentDescription = description }

@@ -46,6 +46,7 @@ internal object PrefsKeys {
     val ACCENT_COLOR = intPreferencesKey("accent_color")
     val CORNER_SIZE = stringPreferencesKey("corner_size")
     val LIST_DENSITY = stringPreferencesKey("list_density")
+    val ANIMATION_SPEED = stringPreferencesKey("animation_speed")
     val UI_FONT = stringPreferencesKey("ui_font")
     /** Файл шрифта телефона или свой (2.11.13, UiFont.PHONE и FILE). */
     val UI_FONT_FILE = stringPreferencesKey("ui_font_file")
@@ -179,6 +180,8 @@ internal object PrefsKeys {
     val SMS_TEXT_MODE = stringPreferencesKey("sms_text_mode")
     // 2.9.2: конструктор нижней панели — разбор в PanelSlots
     val PANEL_SLOTS = stringPreferencesKey("panel_slots")
+    /** 2.12.4: своя раскладка, с которой ушли на готовый набор, — к ней можно вернуться. */
+    val PANEL_SLOTS_OWN = stringPreferencesKey("panel_slots_own")
     // 2.9.3: порядок и показ «Инструментов» меню (FolderOrder). «Разделы справа» (panel_side) —
     // убраны в 2.11.0: значение в файле настроек осталось, его больше никто не читает
     val MENU_TOOLS = stringPreferencesKey("menu_tools")

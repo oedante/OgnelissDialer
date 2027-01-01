@@ -331,7 +331,7 @@ class ContactsRepository @Inject constructor(
                 displayName = name,
                 photoUri = photo,
                 starred = false,
-                numbers = numbers.distinctBy { it.e164 },
+                numbers = numbers.distinctBy { com.ogneliss.dialer.util.DialTarget.key(it.value) },
                 emails = emails.distinct()
             )
         }.getOrElse {

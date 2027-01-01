@@ -383,6 +383,14 @@ object SettingsRegistry {
             keywordsRes = R.string.keywords_theme,
             advanced = true
         ),
+        // 2.12.4: скорость всего движения приложения (Motion)
+        SettingEntry(
+            "animation_speed", SettingsCategory.APPEARANCE,
+            R.string.settings_animation_speed, R.string.settings_animation_speed_text,
+            SettingKind.Choice("animation_speed"),
+            keywordsRes = R.string.keywords_animation_speed,
+            advanced = true
+        ),
         // 2.11.13: переписка владельца с пользователем — «только буквы одного языка на клавиатуре»
         SettingEntry(
             "dialpad_latin", SettingsCategory.APPEARANCE,

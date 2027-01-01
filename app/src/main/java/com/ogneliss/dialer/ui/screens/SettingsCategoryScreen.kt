@@ -13,7 +13,6 @@ import com.ogneliss.dialer.ui.theme.Space
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.draw.drawBehind
 import kotlinx.coroutines.launch
@@ -172,7 +171,7 @@ fun SettingsCategoryScreen(
             highlightedId = id
             highlight.snapTo(1f)
             kotlinx.coroutines.delay(REVEAL_HOLD_MS)
-            highlight.animateTo(0f, tween(REVEAL_FADE_MS))
+            highlight.animateTo(0f, com.ogneliss.dialer.ui.components.Motion.light())
             highlightedId = null
         }
     }
@@ -469,6 +468,7 @@ fun SettingsCategoryScreen(
                     SettingsActionRow(
                         title = stringResource(R.string.settings_reset_section),
                         summary = stringResource(R.string.settings_reset_section_text, changedEntries.size),
+                        icon = com.ogneliss.dialer.ui.theme.OgnelissIcons.Restore,
                         onClick = { confirmReset = true }
                     )
                 }
@@ -617,7 +617,6 @@ class SettingReveal(val entryId: String)
  * на белой карточке и на тёмной, текст читается.
  */
 private const val REVEAL_HOLD_MS = 600L
-private const val REVEAL_FADE_MS = 900
 private const val REVEAL_HIGHLIGHT_ALPHA = 0.16f
 
 /**

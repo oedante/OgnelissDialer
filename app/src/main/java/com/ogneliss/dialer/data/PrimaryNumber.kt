@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.data
 
+import com.ogneliss.dialer.util.DialTarget
+
 /**
  * ОСНОВНОЙ НОМЕР КОНТАКТА (2.11.7).
  *
@@ -38,7 +40,7 @@ package com.ogneliss.dialer.data
 object PrimaryNumber {
 
     /**
-     * Номера контакта из книги: без повторов (по e164), основной — первым,
+     * Номера контакта из книги: без повторов (DialTarget.key: добавочный — другой номер, 2.12.4), основной — первым,
      * остальные — в порядке книги.
      *
      * Повтор бывает, когда контакт собран из нескольких записей (Google
@@ -51,9 +53,9 @@ object PrimaryNumber {
      */
     fun merge(numbers: List<PhoneNumber>): List<PhoneNumber> {
         if (numbers.isEmpty()) return numbers
-        val primaryKeys = numbers.filter { it.primary }.mapTo(HashSet()) { it.e164 }
-        val distinct = numbers.distinctBy { it.e164 }
-            .map { n -> if (!n.primary && n.e164 in primaryKeys) n.copy(primary = true) else n }
+        val primaryKeys = numbers.filter { it.primary }.mapTo(HashSet()) { DialTarget.key(it.value) }
+        val distinct = numbers.distinctBy { DialTarget.key(it.value) }
+            .map { n -> if (!n.primary && DialTarget.key(n.value) in primaryKeys) n.copy(primary = true) else n }
         val first = distinct.indexOfFirst { it.primary }
         if (first < 0) return distinct
         val out = ArrayList<PhoneNumber>(distinct.size)

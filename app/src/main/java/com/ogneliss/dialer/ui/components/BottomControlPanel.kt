@@ -10,12 +10,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import com.ogneliss.dialer.ui.theme.NoteTeal
 import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.PanelColors
@@ -314,8 +310,8 @@ fun BottomControlPanel(
                     // Снизу — к нижнему краю, сбоку — к правому
                     if (side) TransformOrigin(1f, 0.5f) else TransformOrigin(0.5f, 1f)
                 ),
-                enter = expandVertically(),
-                exit = shrinkVertically()
+                enter = Motion.unfold(Alignment.Bottom),
+                exit = Motion.fold(Alignment.Bottom)
             ) {
                 /*
                  * СКРЫТИЕ СВАЙПОМ ВНИЗ ПО ПОЛОСЕ НОМЕРА.
@@ -395,8 +391,8 @@ fun BottomControlPanel(
                      */
                     AnimatedVisibility(
                         visible = !noteHint.isNullOrBlank(),
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut()
+                        enter = Motion.unfold(),
+                        exit = Motion.fold()
                     ) {
                         val hint = noteHint.orEmpty()
                         Row(
@@ -492,6 +488,7 @@ fun BottomControlPanel(
                         ) {
                             androidx.compose.animation.Crossfade(
                                 targetState = expanded,
+                                animationSpec = Motion.fade(),
                                 label = "dialpadToggleIcon"
                             ) { open ->
                                 Icon(
@@ -563,8 +560,8 @@ fun BottomControlPanel(
                 )
             } else if (sideRail == null) AnimatedVisibility(
                 visible = !expanded,
-                enter = expandVertically(),
-                exit = shrinkVertically()
+                enter = Motion.unfold(Alignment.Bottom),
+                exit = Motion.fold(Alignment.Bottom)
             ) {
             ActionRow(
                 section = MainSection.JOURNAL,

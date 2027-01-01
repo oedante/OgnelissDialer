@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.drawBehind
 import com.ogneliss.dialer.ui.theme.PanelColors
 import androidx.compose.foundation.border
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -63,6 +65,7 @@ internal fun CallPhotoBackground(photoUri: String) {
             model = photoUri,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            alignment = PICTURE_CROP,
             modifier = Modifier.fillMaxSize()
         )
         Box(
@@ -320,6 +323,40 @@ private const val CONTROLS_SCRIM_ALPHA = 0.55f
  */
 internal val LocalCallTextOnImage = staticCompositionLocalOf<Color?> { null }
 
+/** Снимок во весь экран: сверху срезается меньше, чем снизу (CallBackgroundLayer.CROP_TOP_SHARE). */
+private val PICTURE_CROP = androidx.compose.ui.BiasAlignment(0f, CallBackgroundLayer.CROP_TOP_SHARE * 2f - 1f)
+
+/**
+ * ИМЯ НА СВОЁМ СНИМКЕ ВМЕСТЕ С ПОРТРЕТОМ (2.12.4). Вверх имя не поднять — там портрет, и под ним
+ * приходилась середина снимка: номер лежал на чужом лице, оператор не читался. Под имя и состояние
+ * ложится полупрозрачная плашка; места она не занимает.
+ */
+@Composable
+internal fun Modifier.callTextPlate(shown: Boolean): Modifier {
+    val text = LocalCallTextOnImage.current
+    if (!shown || text == null) return this
+    val veil = (if (text.luminance() < 0.5f) Color.White else Color.Black).copy(alpha = PLATE_ALPHA)
+    return drawBehind {
+        val x = Space.l.toPx()
+        val y = Space.s.toPx()
+        drawRoundRect(
+            veil, topLeft = androidx.compose.ui.geometry.Offset(-x, -y),
+            size = androidx.compose.ui.geometry.Size(size.width + 2 * x, size.height + 2 * y),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(Space.xl.toPx())
+        )
+    }
+}
+
+private const val PLATE_ALPHA = 0.5f
+
+/** Кнопки-надписи над своим снимком (2.12.4) — цветом его подписей: синий на снимке терялся. */
+internal val LocalCallControlsText = staticCompositionLocalOf<Color?> { null }
+
+@Composable
+internal fun callTextButtonColors(): androidx.compose.material3.ButtonColors =
+    LocalCallControlsText.current?.let { androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = it) }
+        ?: androidx.compose.material3.ButtonDefaults.textButtonColors()
+
 /** Тень под текстом поверх снимка: тёмная под белым, светлая под тёмным; без снимка — нет. */
 @Composable
 internal fun callTextShadow(): androidx.compose.ui.graphics.Shadow? = LocalCallTextOnImage.current?.let { text ->
@@ -363,8 +400,9 @@ internal fun CallNumberText(text: String) {
 internal fun customCallTextColor(bg: CustomCallBackground?, nameOnTop: Boolean): Color? {
     bg ?: return null
     val page = MaterialTheme.colorScheme.surface.luminance().toDouble()
-    val dark = if (nameOnTop) CallBackgroundLayer.darkTextOver(bg.bands.top, page, CallBackgroundLayer.TOP_BAND_SCRIM)
-    else CallBackgroundLayer.darkTextOver(bg.bands.middle, page)
+    val bands = bg.seenBands()
+    val dark = if (nameOnTop) CallBackgroundLayer.darkTextOver(bands.top, page, CallBackgroundLayer.TOP_BAND_SCRIM)
+    else CallBackgroundLayer.darkTextOver(bands.middle, page)
     return if (dark) FlowUi.callTextDark else Color.White
 }
 
@@ -377,7 +415,7 @@ internal fun customCallTextColor(bg: CustomCallBackground?, nameOnTop: Boolean):
 internal fun customCallControlsColor(bg: CustomCallBackground?): Color? {
     bg ?: return null
     val page = MaterialTheme.colorScheme.surface.luminance().toDouble()
-    return if (CallBackgroundLayer.darkTextOver(bg.bands.controls, page, CallBackgroundLayer.CONTROLS_BAND_SCRIM)) {
+    return if (CallBackgroundLayer.darkTextOver(bg.seenBands().controls, page, CallBackgroundLayer.CONTROLS_BAND_SCRIM)) {
         FlowUi.callTextDark
     } else Color.White
 }
@@ -488,6 +526,7 @@ internal fun BoxScope.CallCustomBackground(image: androidx.compose.ui.graphics.I
         bitmap = image,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        alignment = PICTURE_CROP,
         modifier = Modifier.matchParentSize()
     )
     Box(
@@ -531,14 +570,27 @@ internal suspend fun loadCustomCallBackground(
     context: android.content.Context,
     kind: CallBackgrounds.Kind
 ): CustomCallBackground? = CallBackgrounds.load(context, kind)?.let { bitmap ->
-    CustomCallBackground(bitmap.asImageBitmap(), CallBackgrounds.textBandLuminance(bitmap))
+    CustomCallBackground(bitmap.asImageBitmap(), CallBackgrounds.luminanceSample(bitmap))
 }
 
-/** Свой снимок и яркость его полос — под именем и под кнопками (2.7.6). */
+/** Свой снимок и яркость его полос — под именем и под кнопками (2.7.6). После создания не меняется. */
+@androidx.compose.runtime.Immutable
 internal class CustomCallBackground(
     val image: androidx.compose.ui.graphics.ImageBitmap,
-    val bands: CallBackgrounds.Bands
-)
+    private val sample: IntArray
+) {
+    /** Яркость полос той части снимка, что видна на этом экране (2.12.4). */
+    @Composable
+    fun seenBands(): CallBackgrounds.Bands {
+        val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+        return remember(this, window) {
+            CallBackgrounds.bands(
+                sample, CallBackgroundLayer.visible(image.width, image.height, window.width, window.height),
+                landscape = window.width > window.height
+            )
+        }
+    }
+}
 
 /**
  * Полоса цвета нижней панели под системной навигацией (1.3.5, 05.10.2026,
@@ -585,6 +637,12 @@ internal fun callNameOnTop(photoFullScreen: Boolean, customPicture: Boolean, por
 internal fun callIdentityBias(photoTop: Boolean, nameOnTop: Boolean): Float =
     if (photoTop || nameOnTop) 0f else CALL_IDENTITY_BIAS
 
+/** Строка целиком или никак (2.12.4): верхние половинки букв под именем — хуже, чем без строки. */
+internal fun Modifier.wholeOrNone(): Modifier = layout { measurable, constraints ->
+    val line = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    if (line.height > constraints.maxHeight) layout(0, 0) {} else layout(line.width, line.height) { line.placeRelative(0, 0) }
+}
+
 /**
  * ПОРТРЕТ И ПОДПИСИ ПОД НИМ — РАЗМЕР ПОРТРЕТА ПО МЕСТУ (1.5.6).
  *
@@ -610,6 +668,8 @@ internal fun AdaptivePortraitColumn(
      * 0 — вверху (как было), 0,5 — посередине. Разбор — CALL_IDENTITY_BIAS.
      */
     verticalBias: Float = 0f,
+    /** Подписям — ровно то место, что есть (2.12.4): не вошедшее прячется целиком (wholeOrNone). */
+    tight: Boolean = false,
     text: @Composable () -> Unit
 ) {
     val portraitContent: @Composable () -> Unit = portrait ?: {}
@@ -618,7 +678,7 @@ internal fun AdaptivePortraitColumn(
         modifier = modifier
     ) { (portraitMeasurables, textMeasurables), constraints ->
         val textPlaceables = textMeasurables.map {
-            it.measure(Constraints(maxWidth = constraints.maxWidth))
+            it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = if (tight) constraints.maxHeight else Constraints.Infinity))
         }
         val textHeight = textPlaceables.sumOf { it.height }
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth

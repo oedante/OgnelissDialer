@@ -89,7 +89,8 @@ fun SimChoiceOverlay(
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val green = if (dark) Green80 else CallGreen
     val accent = if (isCall) green else if (dark) Blue80 else MessageBlue
-    val actionIcon = if (isCall) OgnelissIcons.Call else OgnelissIcons.Message
+    // Только выбор — без трубки: она обещала бы звонок (2.12.4)
+    val actionIcon = if (request.pickOnly) OgnelissIcons.SimCard else if (isCall) OgnelissIcons.Call else OgnelissIcons.Message
     val formatted = remember(request.number) { PhoneFormatter.format(request.number) }
     // Метка — только у карт, чей оператор совпал с оператором номера
     val sameOperator = remember(request) {
@@ -133,6 +134,11 @@ fun SimChoiceOverlay(
                         stringResource(if (isCall) R.string.sim_chooser_title else R.string.sim_chooser_title_sms),
                         style = MaterialTheme.typography.titleSmall
                     )
+                    if (request.pickOnly) Text(
+                        stringResource(R.string.card_sim_pick_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     // Без этой строки непонятно, почему сегодня спрашивают, а вчера звонили сразу
                     if (request.missing) Text(
                         stringResource(R.string.sim_chooser_missing),
@@ -152,7 +158,7 @@ fun SimChoiceOverlay(
                         actionIcon = actionIcon,
                         accent = accent,
                         green = green,
-                        actionLabel = stringResource(if (isCall) R.string.action_call else R.string.action_sms)
+                        actionLabel = stringResource(if (request.pickOnly) R.string.card_target_pick_sim else if (isCall) R.string.action_call else R.string.action_sms)
                     ) {
                         // Действие — сразу, карточки гаснут после: звонок не ждёт анимации
                         request.onChosen(sim.slotIndex)
@@ -224,7 +230,9 @@ fun NumbersActionsCard(
     onCall: (number: String, sim: SimSlot?) -> Unit,
     onSms: (number: String, sim: SimSlot?) -> Unit,
     /** Долгое нажатие на строку номера — выбор SIM; null — карта в телефоне одна. */
-    onChooseSim: ((number: String, action: DialerViewModel.SimAction) -> Unit)?
+    onChooseSim: ((number: String, action: DialerViewModel.SimAction) -> Unit)?,
+    /** Касание подписи номера — выбрать его, не звоня (2.12.4); null — подпись не нажимается. */
+    onPick: ((number: String) -> Unit)? = null
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val green = if (dark) Green80 else CallGreen
@@ -238,8 +246,8 @@ fun NumbersActionsCard(
                 val bold = several && number.current
                 val choose = onChooseSim
                 when {
-                    sims.size > 1 -> {
-                        if (showNumbers) NumberCaption(formatted, number.label, bold)
+                    sims.size > 1 || (onPick != null && sims.isNotEmpty()) -> {
+                        if (showNumbers) NumberCaption(formatted, number.label, bold, onPick?.let { pick -> { pick(number.value) } })
                         sims.forEach { sim ->
                             SimActionRow(
                                 sim = sim,
@@ -287,10 +295,15 @@ fun NumbersActionsCard(
 
 /** Подпись номера над строками его карт: номер и тип; для TalkBack — заголовок. */
 @Composable
-private fun NumberCaption(formatted: String, label: String?, bold: Boolean) {
+private fun NumberCaption(formatted: String, label: String?, bold: Boolean, onPick: (() -> Unit)?) {
+    val pickLabel = stringResource(R.string.card_number_select)
     Row(
         Modifier
             .fillMaxWidth()
+            .then(
+                if (onPick == null) Modifier
+                else Modifier.clickable(onClickLabel = pickLabel, role = Role.Button, onClick = onPick).heightIn(min = TOUCH)
+            )
             .padding(start = Space.l, end = Space.l, top = Space.xs, bottom = Space.xxs)
             .semantics(mergeDescendants = true) { heading() },
         verticalAlignment = Alignment.CenterVertically

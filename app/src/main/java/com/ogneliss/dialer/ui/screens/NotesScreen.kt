@@ -397,12 +397,12 @@ private fun NoteListRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
+                // Ужимается (2.12.4): при 200 % от номера оставалось «+7 918 082-78-…»
+                com.ogneliss.dialer.ui.components.FitText(
                     row.title,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    minScale = 0.6f
                 )
                 if (row.tags.isNotEmpty()) {
                     Text(

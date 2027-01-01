@@ -110,6 +110,12 @@ object Choices {
         labelRes = SettingsCommands::cornerSizeLabelRes, current = { it.cornerSize },
         parse = CornerSize::from, write = { p, v -> p.setCornerSize(v) }
     )
+    val ANIMATION_SPEED = ChoiceSetting(
+        "animation_speed", R.string.settings_animation_speed, AnimationSpeed.entries,
+        labelRes = SettingsCommands::animationSpeedLabelRes, current = { it.animationSpeed },
+        parse = AnimationSpeed::from, write = { p, v -> p.setAnimationSpeed(v) },
+        hintRes = { if (it == AnimationSpeed.OFF) R.string.animation_speed_off_hint else null }
+    )
     val LIST_DENSITY = ChoiceSetting(
         "list_density", R.string.settings_list_density, ListDensity.entries,
         labelRes = SettingsCommands::listDensityLabelRes, current = { it.listDensity },
@@ -331,7 +337,7 @@ object Choices {
 
     /** Все описания. */
     val ALL: List<ChoiceSetting<*>> = listOf(
-        THEME, CORNER_SIZE, LIST_DENSITY, UI_FONT, UI_SCALE, CONTACT_NAME_FORMAT, CONTACT_SORT,
+        THEME, CORNER_SIZE, LIST_DENSITY, ANIMATION_SPEED, UI_FONT, UI_SCALE, CONTACT_NAME_FORMAT, CONTACT_SORT,
         WIDGET_SHAPE, START_SECTION, GROUPING, SORT_ORDER, CARRIER_INFO, NOTES_RETENTION,
         NOTES_RETENTION_SCOPE, OUTGOING_SIM, AUTO_REDIAL, AUTO_REDIAL_PACE, CALL_PHOTO_STYLE,
         CALL_PHOTO_SIZE, CALL_AMBIENT_STYLE, ANSWER_MODE, AVATAR_SCOPE, SPAM_SIM_SCOPE, QUIET_HOURS,

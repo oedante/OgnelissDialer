@@ -2,7 +2,6 @@ package com.ogneliss.dialer.ui.components
 
 import com.ogneliss.dialer.ui.theme.ScaledWindow
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -71,7 +70,7 @@ internal fun PhotoViewerDialog(
         ScaledWindow {
             // Системное «Убрать анимацию» Compose учитывает сам: появление — сразу
             val appear = remember { Animatable(0f) }
-            LaunchedEffect(Unit) { appear.animateTo(1f, tween(Motion.QUICK_MS)) }
+            LaunchedEffect(Unit) { appear.animateTo(1f, Motion.fade()) }
             // Приближение и сдвиг — состояние окна: закрыли и открыли снова —
             // снимок опять целиком
             var scale by remember { mutableFloatStateOf(1f) }

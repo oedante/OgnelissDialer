@@ -38,6 +38,7 @@ jobs:
           python3 scripts/import_check.py
           python3 scripts/ui_roles_check.py
           python3 scripts/design_tokens_check.py
+          python3 scripts/motion_check.py
 
       # -Pcompose.metrics=true — у ВСЕХ вызовов Gradle ниже (2.9.13): флаг меняет
       # параметры компилятора, и без него у одного из шагов код собирался бы заново
@@ -68,6 +69,16 @@ jobs:
 
       - name: Юнит-тесты
         run: ./gradlew testDebugUnitTest -Pcompose.metrics=true
+
+      # 2.12.4: снимки экранов — посмотреть правку, не собирая у себя
+      - name: Снимки экранов
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: gallery
+          path: app/build/gallery/
+          retention-days: 5
+          if-no-files-found: ignore
 
       # 2.9.13 (техдолг, аудит 28.11.2026): неустойчивых классов и непропускаемых
       # функций Compose не больше порога scripts/compose_stability_baseline.json

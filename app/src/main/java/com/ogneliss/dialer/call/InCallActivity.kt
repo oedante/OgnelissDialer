@@ -10,7 +10,7 @@ import android.os.Bundle
 import android.telecom.Call
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
+import com.ogneliss.dialer.ui.components.setMotionContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -186,7 +186,7 @@ class InCallActivity : ComponentActivity() {
             }
         }
 
-        setContent {
+        setMotionContent {
             /*
              * Тема читается из настроек, как и на остальных экранах.
              *
@@ -350,7 +350,8 @@ class InCallActivity : ComponentActivity() {
                  * главного потока: список карт — запрос к системе.
                  */
                 val primaryCall = CallManager.onScreen
-                val callSim by androidx.compose.runtime.produceState<Pair<Int, String>?>(null, primaryCall, revision) {
+                // key (2.12.4): сменилась линия — карта прежней не висит, пока читается своя
+                val callSim by androidx.compose.runtime.key(primaryCall) { androidx.compose.runtime.produceState<Pair<Int, String>?>(null, primaryCall, revision) {
                     value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching {
                             primaryCall?.details?.accountHandle?.id
@@ -358,7 +359,7 @@ class InCallActivity : ComponentActivity() {
                                 ?.let { slot -> slot to simRepo.labelForSlot(slot) }
                         }.getOrNull()
                     }
-                }
+                } }
                 InCallScreen(
                     numberingPlan = numberingPlan,
                     carrierInfo = carrierInfo,

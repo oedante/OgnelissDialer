@@ -8,6 +8,7 @@ package com.ogneliss.dialer.call
  * и конференция — InCallSecondLine.kt.
  */
 
+import androidx.compose.runtime.CompositionLocalProvider
 import com.ogneliss.dialer.R
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.ui.theme.Space
@@ -333,9 +334,11 @@ internal fun InCallScreen(
     // Полоса цвета панели под навигацией — только когда есть панель
     // (разбор у LocalControlsOnAmbient)
     if (!bare) NavBarUnderPanel()
+    CompositionLocalProvider(LocalCallControlsText provides customControls) {
     Surface(
         Modifier.fillMaxSize().safeDrawingPadding(),
-        color = if (photoBackground || ambient || photoTop || customLayer) Color.Transparent else MaterialTheme.colorScheme.surface
+        color = if (photoBackground || ambient || photoTop || customLayer) Color.Transparent else MaterialTheme.colorScheme.surface,
+        contentColor = customControls ?: MaterialTheme.colorScheme.onSurface
     ) {
         /*
          * Кто звонит — фото, имя, оператор, состояние вызова. Общий блок
@@ -343,6 +346,8 @@ internal fun InCallScreen(
          * альбомной ветки, и вторая раскладка скопировала бы его целиком.
          */
         val identityBlock: @Composable () -> Unit = {
+          // Лёжа — тоже по яркости снимка (2.12.4): было — цветом темы, оператор терялся
+          OnPhotoColors(photoBackground || customText != null, customText ?: Color.White) {
             CompactCaller(
                 showPortrait = showPortrait, photoUri = photoUri, windowHeightDp = windowLayout0.heightDp,
                 largePortrait = largePortrait, squarePortrait = squarePortrait, trackPortrait = trackPortrait,
@@ -352,6 +357,7 @@ internal fun InCallScreen(
                 redialSession = redialSession, state = state, call = call, redialAttempt = redialAttempt,
                 secondary = secondary, revision = revision
             )
+          }
         }
 
         /** Главные кнопки: ответить и отклонить, или завершить. */
@@ -506,6 +512,7 @@ internal fun InCallScreen(
             )
         }
     }
+    } // LocalCallControlsText
     } // Box с фото
 }
 

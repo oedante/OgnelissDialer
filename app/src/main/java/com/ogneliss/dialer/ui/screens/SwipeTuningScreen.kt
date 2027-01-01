@@ -108,7 +108,7 @@ fun SwipeTuningScreen(
                 title = stringResource(R.string.swipe_trigger_title),
                 description = stringResource(R.string.swipe_trigger_text),
                 value = draft.triggerDistanceDp,
-                range = SwipeTuning.TRIGGER_RANGE,
+                from = SwipeTuning.TRIGGER_RANGE.first, to = SwipeTuning.TRIGGER_RANGE.last,
                 unit = null,
                 ends = R.string.swipe_tuning_shorter to R.string.swipe_tuning_longer,
                 onDone = save,
@@ -119,7 +119,7 @@ fun SwipeTuningScreen(
                 title = stringResource(R.string.swipe_positional_title),
                 description = stringResource(R.string.swipe_positional_text),
                 value = draft.positionalThresholdPercent,
-                range = SwipeTuning.POSITIONAL_RANGE,
+                from = SwipeTuning.POSITIONAL_RANGE.first, to = SwipeTuning.POSITIONAL_RANGE.last,
                 unit = "%",
                 onDone = save,
                 onChange = { draft = draft.copy(positionalThresholdPercent = it) }
@@ -129,7 +129,7 @@ fun SwipeTuningScreen(
                 title = stringResource(R.string.swipe_velocity_title),
                 description = stringResource(R.string.swipe_velocity_text),
                 value = draft.velocityDpPerSecond,
-                range = SwipeTuning.VELOCITY_RANGE,
+                from = SwipeTuning.VELOCITY_RANGE.first, to = SwipeTuning.VELOCITY_RANGE.last,
                 unit = null,
                 ends = R.string.swipe_tuning_slower to R.string.swipe_tuning_faster,
                 step = 25,
@@ -214,7 +214,8 @@ private fun TuningSlider(
     title: String,
     description: String,
     value: Int,
-    range: IntRange,
+    from: Int,
+    to: Int,
     /** Единица у числа; null — без единицы: «dp» человеку ни о чём не говорит (2.11.14), края названы словами ([ends]). */
     unit: String?,
     ends: Pair<Int, Int>? = null,
@@ -240,8 +241,8 @@ private fun TuningSlider(
             value = value.toFloat(),
             onValueChange = { onChange((it / step).roundToInt() * step) },
             onValueChangeFinished = onDone,
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = ((range.last - range.first) / step) - 1,
+            valueRange = from.toFloat()..to.toFloat(),
+            steps = ((to - from) / step) - 1,
             modifier = Modifier.semantics { contentDescription = title }
         )
         if (ends != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -253,7 +254,9 @@ private fun TuningSlider(
         Text(
             description,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // «Короче … Длиннее» — подписи ползунка, а не начало пояснения (2.12.4)
+            modifier = if (ends != null) Modifier.padding(top = Space.s) else Modifier
         )
     }
 }
