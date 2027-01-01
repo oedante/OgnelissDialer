@@ -242,7 +242,7 @@ internal fun CardWriteSheet(
     if (writeSheetOpen) {
         WriteSheet(
             // Выбранный — первым: «SMS на …» именно ему (2.12.4)
-            numbers = remember(options, group.number) { options.sortedBy { !sameCardNumber(it.value, group.number) } },
+            numbers = options.sortedBy { !sameCardNumber(it.value, group.number) },
             links = messengerLinks,
             onSms = { number -> writeSheetOpen = false; vm.openSms(number) },
             onSmsChooseSim = if (state.sims.size > 1) {

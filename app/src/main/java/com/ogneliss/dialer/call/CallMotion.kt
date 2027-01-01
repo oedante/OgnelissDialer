@@ -54,7 +54,7 @@ internal fun Modifier.callNameStage(state: Int): Modifier = when (state) {
 @Composable
 internal fun rememberCallWave(callId: Long): State<Float> {
     val wave = remember(callId) { Animatable(0f) }
-    LaunchedEffect(wave) { wave.animateTo(1f, Motion.light()) }
+    LaunchedEffect(callId) { wave.animateTo(1f, Motion.light()) }
     return wave.asState()
 }
 

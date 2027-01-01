@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.gallery
 
+import androidx.compose.ui.test.onAllNodesWithText
 import com.ogneliss.dialer.call.CallBackgrounds
 import androidx.compose.ui.geometry.Rect
 import org.junit.Assert.assertEquals
@@ -260,15 +261,20 @@ class InCallScreenGalleryTest {
         shot("narrow_active", active(), audio = earpiece)
         withControls(AnswerMode.SLIDE, hangup = true) {
             shot("narrow_slide_incoming", ringing())
-            // Таймер обрезался целиком (2.12.4): он должен быть на виду и с одной линией, и с двумя
-            val timer = { rule.onNodeWithText("00:0", substring = true, useUnmergedTree = true).assertIsDisplayed(); Unit }
-            shot("narrow_slide_active", active(), audio = earpiece, action = timer)
-            // Кто ждёт на удержании — тоже на виду, и с включённым микрофоном, и с выключенным
+            /*
+             * Таймер обрезался целиком (2.12.4): он, имя и тот, кто ждёт на удержании, — на виду, и с
+             * включённым микрофоном, и с выключенным. «На виду» — каждая буква целиком: assertIsDisplayed
+             * хватает и верхней половины.
+             */
+            fun whole(text: String) {
+                val nodes = rule.onAllNodesWithText(text, substring = true, useUnmergedTree = true).fetchSemanticsNodes()
+                assertTrue("$text: нет на экране", nodes.isNotEmpty())
+                val best = nodes.maxOf { it.boundsInRoot.height / it.size.height }
+                assertTrue("$text: видно ${(best * 100).toInt()} %", best > 0.99f)
+            }
+            shot("narrow_slide_active", active(), audio = earpiece) { whole("00:0"); whole("+7 900 111-00-01") }
             listOf("narrow_slide_two_lines" to earpiece, "narrow_slide_two_lines_muted" to earpiece.copy(isMuted = true)).forEach { (name, audio) ->
-                shot(name, active(), held(), audio = audio) {
-                    timer()
-                    rule.onNodeWithText("+7 900 222-00-02", useUnmergedTree = true).assertIsDisplayed()
-                }
+                shot(name, active(), held(), audio = audio) { whole("00:0"); whole("+7 900 222-00-02") }
             }
         }
     }

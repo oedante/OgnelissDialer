@@ -171,7 +171,8 @@ internal fun CallerIdentity(
             it,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.outline,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.wholeOrNone()
         )
     }
 

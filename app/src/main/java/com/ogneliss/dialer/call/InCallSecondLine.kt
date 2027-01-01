@@ -57,10 +57,10 @@ internal fun openDialerForSecondCall(context: android.content.Context) {
 /** Имя по номеру из книги, иначе номер — для плашек второго вызова и участников. */
 @Composable
 private fun rememberCallerLabel(
-    call: Call,
+    /** Номер вызова как есть; пусто — скрыт. */
+    raw: String,
     contactsRepo: com.ogneliss.dialer.data.ContactsRepository
 ): String {
-    val raw = call.details?.handle?.schemeSpecificPart.orEmpty()
     val fallback = if (raw.isBlank()) stringResource(R.string.incall_hidden_number)
     else PhoneFormatter.format(raw)
 
@@ -107,9 +107,10 @@ internal fun WaitingCallBanner(
     onEndAndAnswer: () -> Unit,
     onReplyWithText: () -> Unit
 ) {
-    val found = rememberCallerLabel(call, contactsRepo)
+    val raw = call.details?.handle?.schemeSpecificPart.orEmpty()
+    val found = rememberCallerLabel(raw, contactsRepo)
     // Тёзки (2.12.4): «Анна» звонит, пока говоришь с «Анной», — различают последние цифры
-    val tail = call.details?.handle?.schemeSpecificPart.orEmpty().filter { it.isDigit() }.takeLast(2)
+    val tail = raw.filter { it.isDigit() }.takeLast(2)
     val label = if (found == currentName && tail.length == 2) "$found · …$tail" else found
     val sim = rememberLineSim(CallManager.idOf(call))
     /*
@@ -267,7 +268,7 @@ internal fun ConferencePanel(
             // Строка — за своим участником (2.12.4, ревью 06): вышел один — имя и кнопки
             // следующего не достаются его строке. И TalkBack называет, кого отключить
             participants.forEach { child -> key(CallManager.idOf(child)) {
-                val label = rememberCallerLabel(child, contactsRepo)
+                val label = rememberCallerLabel(child.details?.handle?.schemeSpecificPart.orEmpty(), contactsRepo)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier

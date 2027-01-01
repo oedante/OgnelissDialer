@@ -49,13 +49,19 @@ import kotlinx.coroutines.delay
  * соединились, когда ещё нет.
  */
 @Composable
-internal fun CallStatusLine(state: Int, call: Call?) {
+internal fun CallStatusLine(
+    state: Int,
+    /** CallManager.idOf: у нового вызова отсчёт свой. */
+    callId: Long,
+    /** Время соединения от сети; null — сеть не сказала. */
+    connectTimeMillis: Long?
+) {
     val active = state == Call.STATE_ACTIVE
 
     val text = if (active) {
         // Нет времени от сети — от момента, когда экран увидел разговор (2.4.3, CallScreenRules.connectedSince)
-        val seenActiveAt = remember(call, active) { System.currentTimeMillis() }
-        val connectTime = CallScreenRules.connectedSince(call?.details?.connectTimeMillis, seenActiveAt)
+        val seenActiveAt = remember(callId, active) { System.currentTimeMillis() }
+        val connectTime = CallScreenRules.connectedSince(connectTimeMillis, seenActiveAt)
         var elapsed by remember { mutableLongStateOf(0L) }
         LaunchedEffect(connectTime) {
             while (true) {

@@ -107,9 +107,9 @@ internal fun CompactCaller(
 
         Spacer(Modifier.height(Space.s))
         if (redialSession != null) RedialStatus(redialSession) else {
-            CallStatusLine(state, call)
+            CallStatusLine(state, CallManager.idOf(call), call?.details?.connectTimeMillis)
             redialAttempt?.let { RedialAttemptLine(it) }
-            secondary?.let { HoldingLineChip(it, revision, call) }
+            secondary?.let { HoldingLineChip(it, revision, CallManager.idOf(call)) }
         }
     }
 }

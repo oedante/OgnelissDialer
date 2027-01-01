@@ -573,10 +573,8 @@ fun SubscriberScreen(
     /** Номера карточки: все номера контакта и номера строки журнала (разбор у cardNumbersOf). */
     val cardNumbers = remember(cardContact, group.numbers) { cardNumbersOf(cardContact, group.numbers) }
     // Контакт правили, а выбранного номера в нём больше нет — выбор снимается, а не звонит на старый
-    LaunchedEffect(cardNumbers, pickedNumber) {
-        val chosen = pickedNumber ?: return@LaunchedEffect
-        if (cardContact != null && cardNumbers.none { sameCardNumber(it, chosen) }) choices.unpick()
-    }
+    val pickedGone = cardContact != null && pickedNumber?.let { chosen -> cardNumbers.none { sameCardNumber(it, chosen) } } == true
+    LaunchedEffect(pickedGone) { if (pickedGone) choices.unpick() }
     val targetClear = isTargetClear(
         picked = pickedNumber != null, numbers = cardNumbers.size,
         // Карточка контакта без записи журнала; «number:…» уже выбрал номер ключом
@@ -588,7 +586,7 @@ fun SubscriberScreen(
      * свой список, по последним цифрам без добавочного, — номеров в нём бывало меньше, чем строк,
      * и «Позвонить» при невыбранном номере звонило на первый.
      */
-    val cardNumberOptions = remember(cardNumbers, cardContact) {
+    val cardNumberOptions = remember(cardContact, group.numbers) {
         val labels = cardContact?.numbers.orEmpty().associate { com.ogneliss.dialer.util.DialTarget.key(it.value) to it.label }
         cardNumbers.map {
             com.ogneliss.dialer.ui.components.CardNumber(
@@ -679,10 +677,8 @@ fun SubscriberScreen(
 
     /** Напоминание для этого номера, если назначено. */
     val reminders by vm.activeReminders.collectAsStateWithLifecycle()
-    val reminder = remember(reminders, group.number) {
-        val key = com.ogneliss.dialer.util.DialTarget.key(group.number)
-        reminders.firstOrNull { it.e164 == key }
-    }
+    val reminderKey = remember(group.number) { com.ogneliss.dialer.util.DialTarget.key(group.number) }
+    val reminder = reminders.firstOrNull { it.e164 == reminderKey }
 
     val reminderDateFormat = remember {
         java.text.DateFormat.getDateTimeInstance(

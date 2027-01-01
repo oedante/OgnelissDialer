@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.drawBehind
 import com.ogneliss.dialer.ui.theme.PanelColors
 import androidx.compose.foundation.border
@@ -572,7 +573,8 @@ internal suspend fun loadCustomCallBackground(
     CustomCallBackground(bitmap.asImageBitmap(), CallBackgrounds.luminanceSample(bitmap))
 }
 
-/** Свой снимок и яркость его полос — под именем и под кнопками (2.7.6). */
+/** Свой снимок и яркость его полос — под именем и под кнопками (2.7.6). После создания не меняется. */
+@androidx.compose.runtime.Immutable
 internal class CustomCallBackground(
     val image: androidx.compose.ui.graphics.ImageBitmap,
     private val sample: IntArray
@@ -635,6 +637,12 @@ internal fun callNameOnTop(photoFullScreen: Boolean, customPicture: Boolean, por
 internal fun callIdentityBias(photoTop: Boolean, nameOnTop: Boolean): Float =
     if (photoTop || nameOnTop) 0f else CALL_IDENTITY_BIAS
 
+/** Строка целиком или никак (2.12.4): верхние половинки букв под именем — хуже, чем без строки. */
+internal fun Modifier.wholeOrNone(): Modifier = layout { measurable, constraints ->
+    val line = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    if (line.height > constraints.maxHeight) layout(0, 0) {} else layout(line.width, line.height) { line.placeRelative(0, 0) }
+}
+
 /**
  * ПОРТРЕТ И ПОДПИСИ ПОД НИМ — РАЗМЕР ПОРТРЕТА ПО МЕСТУ (1.5.6).
  *
@@ -660,6 +668,8 @@ internal fun AdaptivePortraitColumn(
      * 0 — вверху (как было), 0,5 — посередине. Разбор — CALL_IDENTITY_BIAS.
      */
     verticalBias: Float = 0f,
+    /** Подписям — ровно то место, что есть (2.12.4): не вошедшее прячется целиком (wholeOrNone). */
+    tight: Boolean = false,
     text: @Composable () -> Unit
 ) {
     val portraitContent: @Composable () -> Unit = portrait ?: {}
@@ -668,7 +678,7 @@ internal fun AdaptivePortraitColumn(
         modifier = modifier
     ) { (portraitMeasurables, textMeasurables), constraints ->
         val textPlaceables = textMeasurables.map {
-            it.measure(Constraints(maxWidth = constraints.maxWidth))
+            it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = if (tight) constraints.maxHeight else Constraints.Infinity))
         }
         val textHeight = textPlaceables.sumOf { it.height }
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth
