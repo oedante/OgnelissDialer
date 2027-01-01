@@ -146,7 +146,7 @@ Google просит короткое видео (обычно до 2 минут)
 - **Описание в магазине** — политика требует, чтобы основная функция
   была видна в описании. Раздел «Сообщения» уже добавлен в
   `store/LISTING_RU/EN/DE/FR.md` — обновите описание в Play Console.
-- **Full-screen intent** (Android 14+) — без изменений с прошлых версий.
+- **Full-screen intent** (Android 14+) — раздел 10: входящий вызов и псевдозвонок.
 - **Что нового** — `store/whats_new_2.0.0.txt` (27 языков).
 
 ---
@@ -228,3 +228,75 @@ The Contact Picker returns only contacts the user selects one at a time. A diale
 
 Записано в `docs/PLAY_COMPLIANCE.md`.
 
+---
+
+## 10. Показ во весь экран (USE_FULL_SCREEN_INTENT) и псевдозвонок
+
+Решение автора, 01.01.2027: «Оставляем псевдозвонок как есть, опиши в декларации».
+
+**Где:** App content → **Full-screen intent** (рядом с декларацией служб переднего плана).
+
+Право на показ во весь экран Google сам даёт приложениям, чья основная функция — звонки или будильники. У нас
+основание — **настоящие входящие**: приложение — телефон по умолчанию. Псевдозвонок основанием не называем:
+он пользуется тем же экраном, и об этом говорим прямо, чтобы проверяющий не нашёл его сам.
+
+⚠️ Полей формы я не видел: справка Google из среды сборки не открывается, сверено по выдержкам из поиска. Если
+вопросы другие — пришлите снимок формы.
+
+### Шаг 1. Для чего используется
+
+Выбрать **звонки** (Calling / Making and receiving calls). Будильники не отмечать.
+
+### Шаг 2. Описание (до 500)
+
+```text
+Ogneliss Dialer is a phone app that the user sets as the default Phone handler. Full-screen intent shows the incoming cellular call screen when the phone is locked or the screen is off, so the user can answer or decline at once. One secondary feature uses the same screen: Fake call, a simulated incoming call that users start or schedule for themselves. Nothing else uses full-screen intent: no ads, no reminders, no messages.
+```
+
+По-русски: приложение — телефон по умолчанию; во весь экран — входящий вызов, когда телефон заблокирован или
+экран выключен. Тем же экраном пользуется одна вторая функция — псевдозвонок, который человек запускает или
+назначает сам себе. Больше ничто так не показывается: ни реклама, ни напоминания, ни сообщения.
+
+### Шаг 3. Что такое псевдозвонок (до 500)
+
+Вставить, если есть второе поле, если проверяющий спросит или в ответ на отказ.
+
+```text
+Fake call gives the user a reason to leave a conversation. It runs only when the user starts it in the app, from the Quick Settings tile or app shortcut, or at a time they set; it can be cancelled before it rings. The caller is a contact from the user's own address book; there are no preset brands or public figures. No call is placed or received, the microphone is not used, nothing is sent and nothing is added to the call log. The store listing describes it.
+```
+
+По-русски: повод уйти из разговора. Запускает только сам человек — в приложении, плиткой, ярлыком или ко времени,
+которое выбрал; до звонка можно отменить. «Звонит» контакт из его же книги, готовых брендов и известных людей нет.
+Вызова не происходит, микрофон не используется, ничего не отправляется и в журнал не попадает. В описании
+в магазине функция названа.
+
+### Шаг 4. Видео, если попросят
+
+1. Телефон заблокирован, звонят с другого номера → экран входящего → ответить, завершить.
+2. «Меню» → «Псевдозвонок» → «Через минуту» → заблокировать → «звонок» → отклонить.
+3. Журнал: записи о псевдозвонке нет.
+
+```text
+0:00 a real incoming call on a locked phone; 0:20 the user schedules a fake call for themselves; 0:40 the simulated call rings and is declined; 0:55 the call log has no entry for it.
+```
+
+### Чем это подтверждается в коде
+
+| Утверждение | Где |
+|---|---|
+| Во весь экран — только входящий и псевдозвонок | `setFullScreenIntent`: `CallNotifications`, `FakeCall` — других мест нет |
+| Запускает только человек | `ringNow`, `schedule` — меню, кнопка, боковая панель, окно времени; `FakeCallTileService`; ярлык. `FakeCallActivity` и приёмник закрыты для других приложений |
+| Звонит контакт из книги | `FakeCallActivity`: выбранный или случайный; книга пуста — «Неизвестный номер» |
+| Не попадает в журнал | `FakeTelecomCall`: `EXTRA_LOG_SELF_MANAGED_CALLS = false` |
+| Микрофон не используется | разрешения `RECORD_AUDIO` в приложении нет |
+
+Меняется что-то из таблицы — меняется и текст декларации.
+
+### Что останется риском
+
+- Правила об обмане прямо говорят: пометка «розыгрыш» или «для развлечения» от них **не освобождает**. Поэтому
+  в текстах нет слова «розыгрыш»: функция описана тем, что делает.
+- Там же — запрет подражать системе и другим приложениям. Ответ: экран наш собственный, тот же, что у настоящих
+  вызовов в приложении, которое человек сам сделал телефоном по умолчанию.
+- Откажут именно из-за псевдозвонка — запасной путь: на заблокированном экране показывать обычное уведомление.
+  Правка небольшая: `FakeCall.ringFromBackground` без `setFullScreenIntent` и экран без `setShowWhenLocked`.

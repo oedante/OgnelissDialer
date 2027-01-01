@@ -62,7 +62,7 @@ SPAM PROTECTION
 • Emergency numbers — no needless warnings; after an emergency call the filter lets all incoming calls through for two hours, so a call-back is never blocked
 
 FAKE CALL
-Your phone "rings" — an excuse to step away from an awkward conversation. No real call happens: nothing is sent anywhere and nothing appears in the call log.
+Your phone "rings" — an excuse to step away from an awkward conversation. It looks like an incoming call, on the lock screen too, and only you can start it: right away or at a set time. No real call happens: nothing is sent anywhere and nothing appears in the call log.
 
 DUAL SIM
 • A separate call button for each SIM

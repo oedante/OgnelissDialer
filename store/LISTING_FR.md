@@ -66,7 +66,7 @@ PROTECTION ANTI-SPAM
 • Numéros d'urgence : après un appel d'urgence, tous les appels entrants passent pendant deux heures
 
 FAUX APPEL
-Le téléphone « sonne » — un prétexte pour s'éloigner d'une conversation gênante. Aucun appel réel : rien n'est envoyé, rien n'apparaît dans le journal.
+Le téléphone « sonne », même verrouillé — un prétexte pour s'éclipser. Vous seul le lancez, aussitôt ou plus tard. Aucun appel réel : rien n'est envoyé ni noté au journal.
 
 DOUBLE SIM
 • Un bouton d'appel distinct pour chaque carte SIM
