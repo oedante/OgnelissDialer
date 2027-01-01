@@ -9,7 +9,6 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import com.ogneliss.dialer.util.DialDigits
 import com.ogneliss.dialer.util.VoiceInput
 import com.ogneliss.dialer.util.VoiceQueryParser
 

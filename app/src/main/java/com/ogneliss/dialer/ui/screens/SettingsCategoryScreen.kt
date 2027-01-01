@@ -469,6 +469,7 @@ fun SettingsCategoryScreen(
                     SettingsActionRow(
                         title = stringResource(R.string.settings_reset_section),
                         summary = stringResource(R.string.settings_reset_section_text, changedEntries.size),
+                        icon = com.ogneliss.dialer.ui.theme.OgnelissIcons.Restore,
                         onClick = { confirmReset = true }
                     )
                 }

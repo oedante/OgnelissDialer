@@ -576,9 +576,9 @@ fun SubscriberScreen(
     val callNumberOptions = remember(historyNumbers, state.contacts, ownContact, knownContactId) {
         val labels = (ownContact ?: state.contacts.firstOrNull { it.id == knownContactId })
             ?.numbers.orEmpty().associate { it.value to it.label }
-        historyNumbers.map { com.ogneliss.dialer.ui.components.NumberOption(it, labels[it]?.takeIf { l -> l.isNotBlank() }) }
+        historyNumbers.map { com.ogneliss.dialer.ui.components.CardNumber(it, labels[it]?.takeIf { l -> l.isNotBlank() }, operator = null) }
     }
-    CardCallPicker(vm = vm, state = state, group = group, writeSheetOpenState = writeSheetOpenState, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions, pickedNumberState = pickedNumberState)
+    CardCallPicker(vm = vm, group = group, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions, pickedNumberState = pickedNumberState)
     CardWriteSheet(vm = vm, state = state, ownContact = ownContact, group = group, knownContactId = knownContactId, messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState)
 
     /** Контакт карточки: из него берутся почта и даты. */
@@ -726,7 +726,8 @@ fun SubscriberScreen(
      * запомненная для номера карта или общая по умолчанию. Одна карта —
      * долгого нажатия нет.
      */
-    val multiSim = state.sims.size > 1
+    // 2.12.4: «Только SIM 1» — выбирать не из чего. Было: касание «SIM 1 ▾» («сменить») сразу звонило
+    val multiSim = com.ogneliss.dialer.data.SimCallPlan.outgoing(state.sims, settingsNow.outgoingSim.slot).size > 1
     // Слот SIM по аккаунту записи журнала — считается один раз на аккаунт (2.1.3)
     val callSlots = remember(state.sims) { HashMap<String?, Int?>() }
     // В меню места много — полные подписи, а не «Блок» / «Разблок.»
@@ -1306,12 +1307,12 @@ fun SubscriberScreen(
             val route by produceState<com.ogneliss.dialer.call.SimRouter.Route?>(
                 // Новый звонок или смена карт — решение могло измениться
                 null, group.number, settingsNow, "${cardGroup.lastDate} ${state.sims.joinToString { it.subscriptionId.toString() }}"
-            ) { value = if (multiSim && !hiddenNumber) vm.callRoute(group.number) else null }
+            ) { value = if (state.sims.size > 1 && !hiddenNumber) vm.callRoute(group.number) else null }
             val targetText = when {
                 hiddenNumber || (cardNumbers.size < 2 && !multiSim) -> null
                 !targetClear -> stringResource(R.string.card_target_pick)
                 else -> listOfNotNull(
-                    callNumberOptions.firstOrNull { it.number == group.number }?.label.takeIf { cardNumbers.size > 1 },
+                    callNumberOptions.firstOrNull { it.value == group.number }?.label.takeIf { cardNumbers.size > 1 },
                     PhoneFormatter.format(group.number).takeIf { cardNumbers.size > 1 },
                     routeSimLabel(route, state.sims, settingsNow.simLabels)
                         ?: stringResource(R.string.card_target_pick_sim).takeIf { cardNumbers.size < 2 }

@@ -253,7 +253,9 @@ private fun TuningSlider(
         Text(
             description,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // «Короче … Длиннее» — подписи ползунка, а не начало пояснения (2.12.4)
+            modifier = if (ends != null) Modifier.padding(top = Space.s) else Modifier
         )
     }
 }

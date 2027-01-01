@@ -244,7 +244,7 @@ internal fun ContactRow(
                                 ),
                                 modifier = Modifier.weight(1f, fill = false)
                             )
-                        } else contact.numbers.firstOrNull()?.let { number ->
+                        } else com.ogneliss.dialer.data.ContactSearch.numbersFor(contact, query).firstOrNull()?.let { number ->
                             Text(
                                 PhoneFormatter.format(number.value),
                                 style = MaterialTheme.typography.bodySmall,

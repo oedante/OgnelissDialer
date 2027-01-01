@@ -192,6 +192,24 @@ object ContactSearch {
     }
 
     /**
+     * НОМЕРА НАЙДЕННОГО КОНТАКТА: на какой звонить (2.12.4). Первый — в строке и под трубкой.
+     *
+     * Было: в строке и в звонке всегда первый номер контакта. Набрали цифры рабочего — нашёлся
+     * человек с мобильным, и трубка звонила на мобильный.
+     *
+     * Набранное есть ровно в одном номере — он и нужен, остальные не возвращаются. Человек найден
+     * по имени (цифры — это буквы T9) или совпало несколько — вернутся все, выбирать ему.
+     */
+    fun numbersFor(contact: Contact, query: String): List<PhoneNumber> {
+        val all = contact.numbers
+        if (all.size < 2 || TextFold.isTextQuery(query)) return all
+        val digits = query.filter { it.isDigit() }
+        if (digits.isEmpty() || nameMatchesT9(contact.displayName, digits)) return all
+        val hits = all.filter { DialDigits.matches(it.value, digits) }
+        return if (hits.size == 1) hits else hits + (all - hits.toSet())
+    }
+
+    /**
      * Ранжирование через SearchRanker.
      *
      * Сигналы берутся из журнала: сколько раз звонили и когда в последний.

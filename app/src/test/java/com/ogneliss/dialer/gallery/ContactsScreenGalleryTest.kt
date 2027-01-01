@@ -158,13 +158,6 @@ class ContactsScreenGalleryTest {
     private fun str(id: Int) = rule.activity.getString(id)
     private fun clickText(text: String) { rule.onAllNodesWithText(text, useUnmergedTree = true)[0].performClick(); settle() }
 
-    /** Пункт открытого меню: то же слово может быть и в списке за ним («Избранные») — меню рисуется последним. */
-    private fun clickMenuItem(text: String) {
-        val nodes = rule.onAllNodesWithText(text, useUnmergedTree = true)
-        nodes[nodes.fetchSemanticsNodes().size - 1].performClick()
-        settle()
-    }
-
     /** Режим экрана: обычный список, выбор номера (закрепить), выбор контакта целиком. */
     private enum class Mode { LIST, PICK_NUMBER, PICK_CONTACT }
 
@@ -177,6 +170,8 @@ class ContactsScreenGalleryTest {
         mode: Mode = Mode.LIST,
         /** Уборка после снимка: поле с введённым текстом оставляет клавиатуру следующему тесту. */
         cleanup: () -> Unit = {},
+        /** Отбор — как выбранный в шторке «Фильтры»: настройка, а не нажатие. */
+        filter: com.ogneliss.dialer.data.ContactFilter = com.ogneliss.dialer.data.ContactFilter.ALL,
         act: () -> Unit = {}
     ) {
         rule.mainClock.autoAdvance = false
@@ -203,6 +198,7 @@ class ContactsScreenGalleryTest {
         awaitRefresh(vm)
         applyData(vm, people, permission)
         settle()
+        if (filter != com.ogneliss.dialer.data.ContactFilter.ALL) { vm.setContactFilter(filter); settle() }
         act()
         awaitRefresh(vm)
         applyData(vm, people, permission)
@@ -211,6 +207,7 @@ class ContactsScreenGalleryTest {
         if (rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()) save(rule.onNode(isDialog()), "people_${name}_sheet.png")
         if (rule.onAllNodes(isPopup()).fetchSemanticsNodes().isNotEmpty()) save(rule.onAllNodes(isPopup())[0], "people_${name}_popup.png")
         cleanup()
+        if (filter != com.ogneliss.dialer.data.ContactFilter.ALL) { vm.setContactFilter(com.ogneliss.dialer.data.ContactFilter.ALL); settle() }
         assertTrue(File(out, "people_$name.png").exists())
     }
 
@@ -231,9 +228,7 @@ class ContactsScreenGalleryTest {
         rule.onAllNodes(hasSetTextAction())[0].performTextInput("Ва")
         settle()
     }
-    @Test fun `папка избранные`() = one("favourites") {
-        clickText(str(R.string.bar_menu)); clickMenuItem(str(R.string.contacts_favourites))
-    }
+    @Test fun `папка избранные`() = one("favourites", filter = com.ogneliss.dialer.data.ContactFilter.FAVOURITES)
     @Test fun `карточки контакта по удержанию`() = one("cards") {
         rule.onAllNodesWithText("Борис Кузнецов", useUnmergedTree = true)[0].performTouchInput { longClick() }
         settle()

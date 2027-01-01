@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.Dp
 import com.ogneliss.dialer.ui.components.ReminderTimeDialog
 import com.ogneliss.dialer.ui.components.OgnelissDialog
 import com.ogneliss.dialer.data.CallLogGroup
-import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.OwnNumberDialog
 import com.ogneliss.dialer.ui.components.*
@@ -363,32 +362,6 @@ internal fun JournalFiltersSheet(
             simCount = state.sims.size,
             onFilterChange = { vm.setFilter(it) },
             onDismiss = { filtersOpen = false }
-        )
-    }
-}
-
-/** Выбор номера у записи с несколькими номерами. (2.9.21: вынесено из MainDialerScreen.) */
-@Composable
-internal fun JournalNumberPicker(
-    vm: DialerViewModel,
-    state: UiState,
-    pickerForState: MutableState<CallLogGroup?>,
-    pickerOptions: List<NumberOption>
-) {
-    var pickerFor by pickerForState
-    pickerFor?.let { group ->
-        NumberPickerSheet(
-            title = group.displayName ?: PhoneFormatter.format(group.number),
-            numbers = pickerOptions,
-            sims = state.sims,
-            onCall = { number, slot -> vm.call(number, slot); pickerFor = null },
-            onSms = { vm.openSms(it); pickerFor = null },
-            onMessenger = { vm.handleSwipe(SwipeAction.WHATSAPP, group); pickerFor = null },
-            onChooseSmsSim = { number ->
-                vm.chooseSim(number, DialerViewModel.SimAction.SMS, group.displayName)
-                pickerFor = null
-            },
-            onDismiss = { pickerFor = null }
         )
     }
 }

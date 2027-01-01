@@ -186,6 +186,16 @@ class DialerViewModel @Inject constructor(
         val onChosen: (slotIndex: Int) -> Unit
     )
 
+    /** «На какой номер» — у контакта их несколько, основного нет (2.12.4, DialingPart.askNumber). */
+    @androidx.compose.runtime.Immutable
+    data class NumberRequest(
+        val title: String,
+        val numbers: List<com.ogneliss.dialer.ui.components.CardNumber>,
+        val sims: List<SimSlot>,
+        /** Карта, выбранная действием; −1 — со строки окна или обычным путём. */
+        val slot: Int = -1
+    )
+
     // ── Сообщения пользователю ─────────────────────────────────────────────
 
     /**

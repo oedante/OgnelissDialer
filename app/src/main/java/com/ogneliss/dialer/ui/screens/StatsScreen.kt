@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import com.ogneliss.dialer.ui.components.SectionBand
 import com.ogneliss.dialer.ui.components.GroupPosition
 import com.ogneliss.dialer.ui.components.GroupedRow
+import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -169,6 +170,13 @@ fun StatsScreen(
                             "${stats.topContacts.indexOf(entry) + 1}",
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    // Касание звонит — и это видно (2.12.4). Было: строка без знака, звонок — неожиданность
+                    trailing = {
+                        Icon(
+                            OgnelissIcons.Call, contentDescription = stringResource(R.string.action_call),
+                            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
                         )
                     },
                     onClick = { vm.call(entry.number) }

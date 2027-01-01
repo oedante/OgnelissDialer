@@ -697,7 +697,6 @@ internal fun CallLogRow(
     swipeKeyPrefix: String = "",
     onOpenSubscriber: (String) -> Unit,
     onLongPress: (CallLogGroup) -> Unit,
-    onNeedNumberPicker: (CallLogGroup, List<NumberOption>) -> Unit,
     groupPosition: GroupPosition = GroupPosition.SINGLE,
     /**
      * Долгое нажатие на портрет включает выбор (2.1.0). Нет — у найденных
@@ -720,10 +719,8 @@ internal fun CallLogRow(
          * Звонок из строки: касание времени последнего вызова справа
          * (07.12.2026; до этого — зелёная трубка на том же месте).
          *
-         * Тот же путь, что у свайпа: через onNeedNumberPicker, если
-         * у абонента несколько номеров. Иначе кнопка звонила бы
-         * на последний использованный, а свайп спрашивал — и человек
-         * получал разное от двух способов сделать одно.
+         * Тот же путь, что у свайпа. Запись журнала — на её номер; найденный
+         * контакт с несколькими номерами — вопрос (DialingPart.askNumber).
          */
         onCall = {
             /*
@@ -742,7 +739,7 @@ internal fun CallLogRow(
         // Долгое нажатие на время (трубку) — выбор SIM для этого номера (1.8.0);
         // 2.11.7: номер — тот же, что у касания (основной, если включено)
         onCallLongPress = if (state.sims.size > 1) {
-            { r -> vm.chooseSim(vm.journalCallNumber(group), DialerViewModel.SimAction.CALL, r.title) }
+            { r -> vm.chooseCall(group, r.title) }
         } else null,
         searchQuery = state.query,
         selected = selection.isSelected(row.key),

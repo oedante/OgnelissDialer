@@ -398,6 +398,7 @@ fun RootScreen(
      * размывается, как под действиями по долгому нажатию.
      */
     val simRequest by vm.simRequest.collectAsStateWithLifecycle()
+    val numberRequest by vm.numberRequest.collectAsStateWithLifecycle()
     val rootAnchor = rememberTouchAnchor()
     // Любое окно карточек (действия, SIM, номер, напоминание, заметка) размывает весь экран
     val cardsBlur = remember { CardsBlurState() }
@@ -416,6 +417,16 @@ fun RootScreen(
             .trackTouch(rootAnchor)
             .blurBehindCards(cardsBlur.open > 0)
     ) {
+    numberRequest?.let { request ->
+        com.ogneliss.dialer.ui.components.NumberPickerSheet(
+            title = request.title,
+            numbers = request.numbers,
+            sims = request.sims,
+            onCall = { number, sim -> vm.call(number, sim?.slotIndex ?: request.slot) },
+            onSms = { number, sim -> if (sim != null) vm.openSmsFromSim(number, sim) else vm.openSms(number) },
+            onDismiss = { vm.dismissNumberRequest() }
+        )
+    }
     simRequest?.let { request ->
         SimChoiceOverlay(
             request = request,

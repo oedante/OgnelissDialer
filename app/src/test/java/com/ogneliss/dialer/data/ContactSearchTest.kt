@@ -529,4 +529,23 @@ class ContactSearchTest {
             assertEquals(q, found.callLog.isNotEmpty(), ContactSearch.anyLog(log, q, notes))
         }
     }
+
+    /** 2.12.4: нашли по второму номеру — звонить на него. Было: всегда на первый. */
+    @Test
+    fun `номер найденного контакта — тот, что набрали`() {
+        val person = contact(1, "Борис").copy(
+            numbers = listOf(
+                PhoneNumber("+79008880001", "Мобильный", "+79008880001"),
+                PhoneNumber("+74951234567", "Рабочий", "+74951234567"),
+                PhoneNumber("+74957654321", "Дом", "+74957654321")
+            )
+        )
+        fun found(q: String) = ContactSearch.numbersFor(person, q).map { it.label }
+        assertEquals("совпал один", listOf("Рабочий"), found("495123"))
+        assertEquals("совпали два — они первые, выбирать человеку", listOf("Рабочий", "Дом", "Мобильный"), found("495"))
+        assertEquals("без запроса", listOf("Мобильный", "Рабочий", "Дом"), found(""))
+        assertEquals("по имени буквами", listOf("Мобильный", "Рабочий", "Дом"), found("Бор"))
+        val one = contact(2, "Анна")
+        assertEquals(one.numbers, ContactSearch.numbersFor(one, "999"))
+    }
 }

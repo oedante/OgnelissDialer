@@ -281,12 +281,9 @@ fun MainDialerScreen(
      */
     var selectedAnchorY by remember { mutableStateOf<Float?>(null) }
     val touchAnchor = rememberTouchAnchor()
-    val pickerForState = remember { mutableStateOf<CallLogGroup?>(null) }
-    var pickerFor by pickerForState
     // Действия группы SMS — по долгому нажатию на её строку (2.11.4, как в списке SMS)
     val groupActionsForState = remember { mutableStateOf<com.ogneliss.dialer.sms.SmsGroup?>(null) }
     var groupActionsFor by groupActionsForState
-    var pickerOptions by remember { mutableStateOf<List<NumberOption>>(emptyList()) }
     val assigningSpeedDialState = remember { mutableStateOf<Int?>(null) }
     var assigningSpeedDial by assigningSpeedDialState
     val pendingCallState = remember { mutableStateOf<Pair<String, Int>?>(null) }
@@ -1284,10 +1281,6 @@ fun MainDialerScreen(
                                 onLongPress = {
                                     selectedAnchorY = touchAnchor.screenY
                                     selectedGroup = it
-                                },
-                                onNeedNumberPicker = { g, options ->
-                                    pickerOptions = options
-                                    pickerFor = g
                                 }
                             )
                         }
@@ -1404,10 +1397,6 @@ fun MainDialerScreen(
                                 onLongPress = {
                                     selectedAnchorY = touchAnchor.screenY
                                     selectedGroup = it
-                                },
-                                onNeedNumberPicker = { g, options ->
-                                    pickerOptions = options
-                                    pickerFor = g
                                 }
                             )
                         }
@@ -1486,10 +1475,6 @@ fun MainDialerScreen(
                                     onLongPress = {
                                         selectedAnchorY = touchAnchor.screenY
                                         selectedGroup = it
-                                    },
-                                    onNeedNumberPicker = { g, options ->
-                                        pickerOptions = options
-                                        pickerFor = g
                                     }
                                 )
                             }
@@ -1638,9 +1623,6 @@ fun MainDialerScreen(
 
 
     JournalFiltersSheet(vm = vm, state = state, activeFilter = activeFilter, filtersOpenState = filtersOpenState, list = list)
-
-
-    JournalNumberPicker(vm = vm, state = state, pickerForState = pickerForState, pickerOptions = pickerOptions)
 
 
     JournalRecordCards(vm = vm, selectedGroupState = selectedGroupState, selectedAnchorY = selectedAnchorY, onOpenSubscriber = onOpenSubscriber, onOpenBlockLists = onOpenBlockLists, onOpenPinned = onOpenPinned, onNewSmsGroup = onNewSmsGroup)

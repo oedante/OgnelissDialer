@@ -79,7 +79,7 @@ internal fun RowScope.CardQuickActions(
     byNumberMessengersState: State<List<SwipeAction>>,
     writeSheetOpenState: MutableState<Boolean>,
     callPickerOpenState: MutableState<Boolean>,
-    callNumberOptions: List<com.ogneliss.dialer.ui.components.NumberOption>,
+    callNumberOptions: List<com.ogneliss.dialer.ui.components.CardNumber>,
     /** Номер понятен: выбран, из журнала или основной (2.12.4) — звоним без вопроса. */
     targetClear: Boolean,
     shareCard: () -> Unit,

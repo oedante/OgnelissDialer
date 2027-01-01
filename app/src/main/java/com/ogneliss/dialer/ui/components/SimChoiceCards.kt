@@ -224,7 +224,9 @@ fun NumbersActionsCard(
     onCall: (number: String, sim: SimSlot?) -> Unit,
     onSms: (number: String, sim: SimSlot?) -> Unit,
     /** Долгое нажатие на строку номера — выбор SIM; null — карта в телефоне одна. */
-    onChooseSim: ((number: String, action: DialerViewModel.SimAction) -> Unit)?
+    onChooseSim: ((number: String, action: DialerViewModel.SimAction) -> Unit)?,
+    /** Касание подписи номера — выбрать его, не звоня (2.12.4); null — подпись не нажимается. */
+    onPick: ((number: String) -> Unit)? = null
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val green = if (dark) Green80 else CallGreen
@@ -238,8 +240,8 @@ fun NumbersActionsCard(
                 val bold = several && number.current
                 val choose = onChooseSim
                 when {
-                    sims.size > 1 -> {
-                        if (showNumbers) NumberCaption(formatted, number.label, bold)
+                    sims.size > 1 || (onPick != null && sims.isNotEmpty()) -> {
+                        if (showNumbers) NumberCaption(formatted, number.label, bold, onPick?.let { pick -> { pick(number.value) } })
                         sims.forEach { sim ->
                             SimActionRow(
                                 sim = sim,
@@ -287,10 +289,15 @@ fun NumbersActionsCard(
 
 /** Подпись номера над строками его карт: номер и тип; для TalkBack — заголовок. */
 @Composable
-private fun NumberCaption(formatted: String, label: String?, bold: Boolean) {
+private fun NumberCaption(formatted: String, label: String?, bold: Boolean, onPick: (() -> Unit)?) {
+    val pickLabel = stringResource(R.string.card_number_select)
     Row(
         Modifier
             .fillMaxWidth()
+            .then(
+                if (onPick == null) Modifier
+                else Modifier.clickable(onClickLabel = pickLabel, role = Role.Button, onClick = onPick).heightIn(min = TOUCH)
+            )
             .padding(start = Space.l, end = Space.l, top = Space.xs, bottom = Space.xxs)
             .semantics(mergeDescendants = true) { heading() },
         verticalAlignment = Alignment.CenterVertically

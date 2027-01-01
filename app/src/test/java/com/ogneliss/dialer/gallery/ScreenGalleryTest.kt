@@ -922,6 +922,28 @@ class ScreenGalleryTest {
                 anchorY = null, onDismiss = {}
             )
         },
+        // 2.12.4: контакт с двумя номерами без основного — номер и карта одним окном
+        Shot("cards_pick_number", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.NumberPickerSheet(
+                title = "Кирилл Орлов",
+                numbers = listOf(
+                    com.ogneliss.dialer.ui.components.CardNumber("+79001110009", "Мобильный", "МТС"),
+                    com.ogneliss.dialer.ui.components.CardNumber("+74951234715", "Рабочий", null)
+                ),
+                sims = sims, onCall = { _, _ -> }, onSms = { _, _ -> }, onDismiss = {}
+            )
+        },
+        // «Только SIM 1»: строка — сам номер
+        Shot("cards_pick_number_one_sim", dialog = true) { _ ->
+            com.ogneliss.dialer.ui.components.NumberPickerSheet(
+                title = "Кирилл Орлов",
+                numbers = listOf(
+                    com.ogneliss.dialer.ui.components.CardNumber("+79001110009", "Мобильный", "МТС"),
+                    com.ogneliss.dialer.ui.components.CardNumber("+74951234715", "Рабочий", null)
+                ),
+                sims = sims.take(1), onCall = { _, _ -> }, onSms = { _, _ -> }, onDismiss = {}
+            )
+        },
         Shot("cards_sim_sms", dialog = true) { _ ->
             com.ogneliss.dialer.ui.components.SimChoiceOverlay(
                 request = DialerViewModel.SimRequest(

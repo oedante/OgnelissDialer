@@ -152,26 +152,19 @@ internal fun CardExportProgress(
 @Composable
 internal fun CardCallPicker(
     vm: DialerViewModel,
-    state: UiState,
     group: CallLogGroup,
-    writeSheetOpenState: MutableState<Boolean>,
     callPickerOpenState: MutableState<Boolean>,
-    callNumberOptions: List<com.ogneliss.dialer.ui.components.NumberOption>,
+    callNumberOptions: List<com.ogneliss.dialer.ui.components.CardNumber>,
     pickedNumberState: MutableState<String?>
 ) {
-    var writeSheetOpen by writeSheetOpenState
     var callPickerOpen by callPickerOpenState
     if (callPickerOpen) {
         com.ogneliss.dialer.ui.components.NumberPickerSheet(
             title = group.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(group.number),
             numbers = callNumberOptions,
-            sims = state.sims,
-            onCall = { number, slot -> callPickerOpen = false; vm.call(number, slot) },
-            onSms = { number -> callPickerOpen = false; vm.openSms(number) },
-            onMessenger = { callPickerOpen = false; writeSheetOpen = true },
-            onChooseSmsSim = if (state.sims.size > 1) {
-                { number -> callPickerOpen = false; vm.chooseSim(number, DialerViewModel.SimAction.SMS) }
-            } else null,
+            sims = vm.outgoingSims(),
+            onCall = { number, sim -> callPickerOpen = false; vm.call(number, sim?.slotIndex ?: -1) },
+            onSms = { number, sim -> callPickerOpen = false; if (sim != null) vm.openSmsFromSim(number, sim) else vm.openSms(number) },
             onPick = { number -> callPickerOpen = false; pickedNumberState.value = number },
             onDismiss = { callPickerOpen = false }
         )

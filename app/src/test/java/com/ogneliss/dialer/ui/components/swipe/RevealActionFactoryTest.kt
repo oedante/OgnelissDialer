@@ -1,6 +1,7 @@
 package com.ogneliss.dialer.ui.components.swipe
 
 import com.ogneliss.dialer.settings.SwipeAction
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,5 +45,19 @@ class RevealActionFactoryTest {
     fun `включённый свайп по-прежнему даёт кнопки`() {
         // Несколько номеров — панель выбора номера
         assertTrue(build(SwipeAction.SMS, listOf("+79001112233", "+79004445566")).isNotEmpty())
+    }
+
+    /** 2.12.4: звонок — со слота карты, а не с её места в списке. */
+    @Test
+    fun `карты в слотах 1 и 2 — звонок с них`() {
+        val called = mutableListOf<Int>()
+        val sims = listOf(1, 2).map { com.ogneliss.dialer.data.SimSlot(it, it, "SIM ${it + 1}", null, null) }
+        val actions = RevealActionFactory.build(
+            action = SwipeAction.CALL, numbers = listOf("+79001112233"), labels = listOf(null), sims = sims,
+            strings = strings, onCall = { _, slot -> called += slot }, onSms = {}, onMessenger = {}, onSimple = {}
+        )
+        actions.forEach { it.onClick() }
+        assertEquals(listOf(1, 2), called)
+        assertEquals(listOf(2, 3), actions.map { it.simBadge })
     }
 }

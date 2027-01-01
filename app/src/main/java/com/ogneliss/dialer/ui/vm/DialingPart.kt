@@ -18,11 +18,12 @@ import com.ogneliss.dialer.call.ExternalApps
 import com.ogneliss.dialer.call.SimRouter
 import com.ogneliss.dialer.data.SimCallPlan
 import com.ogneliss.dialer.settings.SettingsCommands
-import com.ogneliss.dialer.ui.components.NumberOption
+import com.ogneliss.dialer.ui.components.CardNumber
 import com.ogneliss.dialer.ui.components.swipe.AndroidRevealStrings
 import com.ogneliss.dialer.ui.components.swipe.RevealAction
 import com.ogneliss.dialer.ui.components.swipe.RevealActionFactory
 import com.ogneliss.dialer.ui.theme.MessageBlue
+import com.ogneliss.dialer.ui.DialerViewModel.NumberRequest
 import com.ogneliss.dialer.ui.DialerViewModel.SimAction
 import com.ogneliss.dialer.ui.DialerViewModel.SimRequest
 
@@ -50,7 +51,11 @@ interface DialingActions {
     /** С какой карты уйдёт звонок на [number], если карту не выбирать (2.12.4, карточка). */
     suspend fun callRoute(number: String): SimRouter.Route
     fun callFromDialpad(query: String, slotIndex: Int)
-    suspend fun numberOptionsFor(group: CallLogGroup): List<com.ogneliss.dialer.ui.components.NumberOption>
+    val numberRequest: StateFlow<NumberRequest?>
+    fun dismissNumberRequest()
+    fun chooseCall(group: CallLogGroup, displayName: String? = null)
+    /** Карты для исходящих: «Только SIM N» — одна (2.9.1). */
+    fun outgoingSims(): List<SimSlot>
     fun handleSwipe(action: SwipeAction, group: CallLogGroup): Job
     fun revealActions(action: SwipeAction, group: CallLogGroup, sims: List<SimSlot>): List<RevealAction>
     fun openSms(number: String)
@@ -212,7 +217,17 @@ class DialingPart @Inject constructor(
                     place(number, route.slot)
                 }
                 is SimRouter.Route.Ask -> askSim(number, SimAction.CALL, route.sims, missing = true)
-                SimRouter.Route.System, SimRouter.Route.Emergency -> place(number, -1)
+                /*
+                 * Карт две, и ни одна не выбрана — спросить, как свайп и трубка (2.12.4). Было: касание
+                 * в карточке, заметках, напоминаниях и статистике уходило в систему, и та молча брала
+                 * карту из настроек Android либо спрашивала уже на экране вызова.
+                 */
+                SimRouter.Route.System -> {
+                    // «Только SIM N», а списка карт система сейчас не дала, — спрашивать не о чем
+                    val sims = outgoingSims()
+                    if (slotIndex < 0 && sims.size > 1) askSim(number, SimAction.CALL, sims) else place(number, -1)
+                }
+                SimRouter.Route.Emergency -> place(number, -1)
             }
         }.also { calling = it }
     }
@@ -276,34 +291,47 @@ class DialingPart @Inject constructor(
         call(query, slotIndex)
     }
 
-    /**
-     * Собирает варианты номеров абонента для шторки выбора.
-     * Возвращает пустой список, если номер один — тогда шторку показывать
-     * не нужно и звонок идёт сразу.
+    /*
+     * НА КАКОЙ НОМЕР (2.12.4). Контакт без записи журнала, номеров несколько, основного нет —
+     * первый по порядку в книге никто не выбирал: спрашиваем, как карточка (isTargetClear).
+     * Было: трубка, свайп и найденный контакт молча звонили на первый, а окно выбора номера
+     * в журнале не открывалось ниоткуда. Запись журнала — другое дело: её номер известен.
      */
-    override suspend fun numberOptionsFor(group: CallLogGroup): List<NumberOption> {
-        val contact = group.contactId?.let { id ->
-            state.value.contacts.firstOrNull { it.id == id }
-        }
-        val numbers = contact?.numbers?.map { it.value to it.label }
-            ?: group.numbers.map { it to null }
+    private val _numberRequest = MutableStateFlow<NumberRequest?>(null)
+    override val numberRequest: StateFlow<NumberRequest?> = _numberRequest
+    override fun dismissNumberRequest() { _numberRequest.value = null }
 
-        if (numbers.size <= 1) return emptyList()
+    private fun contactOf(group: CallLogGroup) = state.value.contacts.firstOrNull { it.id == group.contactId }
 
-        // Последний вызов на каждый номер — чтобы показать направление и SIM
-        val lastByNumber = group.entries.groupBy { it.number }
+    private fun severalNumbers(group: CallLogGroup) = group.lastCallId < 0 && group.numbers.size > 1
 
-        return numbers.map { (number, label) ->
-            val e164 = com.ogneliss.dialer.util.PhoneFormatter.toE164(number)
-            val last = lastByNumber[number]?.maxByOrNull { it.date }
-            NumberOption(
-                number = number,
-                label = label,
-                lastWasOutgoing = last?.let { it.type == CallType.OUTGOING },
-                preferredSlot = simPrefs.slotFor(e164),
-                isMostRecent = number == group.number
-            )
-        }
+    private fun numberUnclear(group: CallLogGroup) = severalNumbers(group) && PrimaryNumber.of(contactOf(group)) == null
+
+    /** [slot] ≥ 0 — карта уже выбрана самим действием («Позвонить с SIM N»). */
+    private fun askNumber(group: CallLogGroup, slot: Int = -1) {
+        val labels = contactOf(group)?.numbers.orEmpty().associate { it.value to it.label }
+        val sims = outgoingSims()
+        _numberRequest.value = NumberRequest(
+            title = group.displayName?.takeIf { it.isNotBlank() } ?: PhoneFormatter.format(group.number),
+            numbers = group.numbers.map { number ->
+                CardNumber(
+                    value = number,
+                    label = labels[number]?.takeIf { it.isNotBlank() },
+                    operator = state.value.numberInfo[PhoneFormatter.toE164(number)]?.operatorHint
+                )
+            },
+            sims = if (slot < 0) sims else state.value.sims.filter { it.slotIndex == slot },
+            slot = slot
+        )
+    }
+
+    override fun outgoingSims(): List<SimSlot> =
+        SimCallPlan.outgoing(state.value.sims, settings.settingsState.value.outgoingSim.slot)
+
+    /** Долгое нажатие на трубку: номеров несколько — номер и карта одним окном, иначе карта. */
+    override fun chooseCall(group: CallLogGroup, displayName: String?) {
+        if (severalNumbers(group)) askNumber(group)
+        else chooseSim(journalCallNumber(group), SimAction.CALL, displayName)
     }
 
     /** Мессенджер для группы журнала — разбор у handleSwipe. */
@@ -524,7 +552,7 @@ class DialingPart @Inject constructor(
      */
     override fun chooseSim(number: String, action: SimAction, displayName: String?) {
         // 2.9.1: выбрана «Карта для звонков и SMS» — окна выбора нет, сразу с неё
-        val sims = SimCallPlan.outgoing(state.value.sims, settings.settingsState.value.outgoingSim.slot)
+        val sims = outgoingSims()
         if (sims.size < 2) {
             val only = sims.singleOrNull()?.takeIf { state.value.sims.size > 1 }
             when {
@@ -607,6 +635,12 @@ class DialingPart @Inject constructor(
          */
         if (group.presentation.hidden && action != SwipeAction.DELETE_FROM_LOG) {
             Logger.d(TAG, "Свайп ${action.key} по вызову без номера — пропущен")
+            return
+        }
+        val slot = SwipeAction.simSlotOf(action) ?: -1
+        if ((action == SwipeAction.CALL || action == SwipeAction.SMS || slot >= 0) && numberUnclear(group)) {
+            onBeforeDialog()
+            askNumber(group, slot)
             return
         }
         if (action != SwipeAction.CALL) {
