@@ -88,6 +88,15 @@ jobs:
             fi
           done
           echo "$KEYSTORE_BASE64" | base64 -d --ignore-garbage > "$RUNNER_TEMP/play.jks"
+          # Не тот ключ — узнаём до сборки, а не через семь минут после неё (01.01.2027: в секрете
+          # лежал ключ для APK в Releases). Печатается только отпечаток сертификата, он не секрет
+          LISTING=$(keytool -list -v -keystore "$RUNNER_TEMP/play.jks" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" 2>&1) || {
+            echo "::error::Хранилище ключа не открылось: проверьте KEYSTORE_BASE64, KEYSTORE_PASSWORD и KEY_ALIAS"; exit 1; }
+          SHA1=$(grep -m1 'SHA1:' <<< "$LISTING" | sed 's/.*SHA1: *//')
+          case "$SHA1" in
+            BA:3B:66:1C:*) echo "Ключ загрузки Google Play" ;;
+            *) echo "::error::В KEYSTORE_BASE64 не ключ загрузки Google Play (SHA1 $SHA1, нужен BA:3B:66:1C:…) — см. docs/RELEASE_BUILD.md, «Бандл на GitHub»"; exit 1 ;;
+          esac
           python3 scripts/write_keystore_properties.py "$RUNNER_TEMP/play.jks"
 
       - name: Сборка бандла

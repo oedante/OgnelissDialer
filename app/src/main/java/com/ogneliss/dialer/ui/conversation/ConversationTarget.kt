@@ -50,7 +50,8 @@ internal object ConversationTarget {
         }
 
         key.removePrefix("number:").takeIf { key.startsWith("number:") }?.let { number ->
-            return number.takeIf(::dialable)
+            // 2.12.4: и буквенный отправитель («Bank») — его переписка теперь строкой журнала
+            return number.takeIf { dialable(it) || it.any(Char::isLetter) }
         }
         // Голый номер — ключ из старых мест (закреплённые без звонков, ярлыки)
         return key.takeIf { BARE_NUMBER.matches(it) && dialable(it) }

@@ -130,8 +130,14 @@ class MessagesViewModel @Inject constructor(
         /** Найденные по тексту SMS (2.2.0), новые первыми. */
         val found: List<Message> = emptyList(),
         /** Поиск по тексту ещё идёт (2.11.14): «ничего не найдено» — только когда закончен. */
-        val searching: Boolean = false
+        val searching: Boolean = false,
+        /** Без уведомлений (2.11.13): ключи переписок (smsPinKey). С 2.12.4 — здесь: строки и в журнале. */
+        val muted: Set<String> = emptySet()
     )
+
+    /** Строки SMS журнала-беседы с прошлого отбора (2.12.4, rememberJournalSms) — без рывка при возврате. */
+    @Volatile
+    internal var journal: List<JournalSms> = emptyList()
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
@@ -202,6 +208,7 @@ class MessagesViewModel @Inject constructor(
             )
         }
         val (threads, companion, problem) = loaded
+        val muted = withContext(io) { SmsSettings.mutedKeys(app) }
         _state.update {
             it.copy(
                 loading = false,
@@ -209,6 +216,7 @@ class MessagesViewModel @Inject constructor(
                 threads = threads,
                 companion = companion,
                 problem = problem,
+                muted = muted,
                 autostartHint = problem == null && SmsHealth.autostartHintNeeded(app)
             )
         }
@@ -254,6 +262,18 @@ class MessagesViewModel @Inject constructor(
             }
         if (older.isNotEmpty()) Logger.i(TAG, "Переписок вне окна последних сообщений: ${older.size}")
         return (windowed + older).sortedByDescending { it.last.date }
+    }
+
+    /** «Без уведомлений» у переписки (2.11.13); висящее уведомление снимается сразу. */
+    fun setMuted(address: String, muted: Boolean) {
+        viewModelScope.launch {
+            val keys = withContext(io) {
+                SmsSettings.setMuted(app, address, muted)
+                SmsSettings.mutedKeys(app)
+            }
+            _state.update { it.copy(muted = keys) }
+            if (muted) withContext(io) { suspendRunCatching { MessageNotifications.showForAddress(app, address) } }
+        }
     }
 
     /** Полоса «разрешите автозапуск»: открыли экран или закрыли — больше не показывать. */

@@ -34,6 +34,9 @@ import com.ogneliss.dialer.ui.UiState
 import com.ogneliss.dialer.ui.screens.MainDialerScreen
 import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.ogneliss.dialer.sms.Message
+import com.ogneliss.dialer.ui.conversation.MessagesViewModel
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -112,6 +115,25 @@ class MainDialerScreenGalleryTest {
         group(7, "+79281234567", null, CallType.MISSED, 3, 5),
         group(8, "+79001110008", "Иван Петров", CallType.OUTGOING, 9, 2, contactId = 8)
     )
+
+    /** Переписка без звонков: [agoDays] дней назад в [hour]:00 от [base]. */
+    private fun chat(id: Long, address: String, text: String, agoDays: Int, hour: Int, unread: Int = 0) =
+        MessagesViewModel.Thread(
+            threadId = id, address = address, unread = unread,
+            last = Message(
+                id = id, isMms = false, threadId = id, address = address, body = text,
+                date = base - agoDays * day + hour * 3_600_000L, outgoing = false,
+                status = Message.Status.RECEIVED, read = unread == 0, subId = null
+            )
+        )
+
+    @Suppress("UNCHECKED_CAST")
+    private fun applySms(vm: MessagesViewModel, threads: List<MessagesViewModel.Thread>) {
+        val flow = vm.javaClass.getDeclaredField("_state").apply { isAccessible = true }.get(vm)
+            as MutableStateFlow<MessagesViewModel.UiState>
+        flow.value = flow.value.copy(loading = false, threads = threads)
+        settle()
+    }
 
     private fun settle(ms: Long = 800) {
         rule.mainClock.autoAdvance = false
@@ -203,12 +225,17 @@ class MainDialerScreenGalleryTest {
         mode: ThemeMode = ThemeMode.LIGHT,
         calls: List<CallLogGroup> = log,
         permission: Boolean = true,
+        /** Переписки — журнал-беседа (2.12.4); null — классический журнал. */
+        sms: List<MessagesViewModel.Thread>? = null,
+        /** Касание строки — ключ, который журнал отдал навигации. */
+        onOpen: (String) -> Unit = {},
         prepare: (DialerViewModel) -> Unit = {},
         act: () -> Unit = {}
     ) {
         rule.mainClock.autoAdvance = false
         val vm = ViewModelProvider(rule.activity)[DialerViewModel::class.java]
         current = vm
+        val messages = sms?.let { ViewModelProvider(rule.activity)[MessagesViewModel::class.java] }
         settle(300)
         applyData(vm, calls, permission)
         rule.activity.runOnUiThread {
@@ -217,7 +244,8 @@ class MainDialerScreenGalleryTest {
                     com.ogneliss.dialer.ui.adaptive.ProvideWindowLayout(rule.activity) {
                     MainDialerScreen(
                         vm = vm, prefilledNumber = null, onOpenContacts = {}, onOpenSettings = {}, onOpenFakeCallPicker = {},
-                        onOpenNotes = {}, onOpenReminders = {}, onOpenSubscriber = {}, onOpenBlockLists = {}
+                        onOpenNotes = {}, onOpenReminders = {}, onOpenSubscriber = onOpen, onOpenBlockLists = {},
+                        messagesVm = messages
                     )
                 }
                     }
@@ -226,6 +254,7 @@ class MainDialerScreenGalleryTest {
         settle()
         awaitRefresh(vm)
         applyData(vm, calls, permission)
+        if (messages != null) applySms(messages, sms)
         prepare(vm)
         settle()
         awaitSearch(vm)
@@ -243,6 +272,57 @@ class MainDialerScreenGalleryTest {
     // ── Телефон ──
     @Test fun `журнал`() = one("log")
     @Test fun `журнал — тёмная тема`() = one("log_dark", ThemeMode.DARK)
+
+    /*
+     * Журнал-беседа (2.12.4). Владелец: «не показываются смс, если они только как смс были без
+     * звонков и сохранённых контактов». Магазин и контакт без звонков — строками в своих днях;
+     * «Анна» звонила и писала в один день — одна строка, звонка.
+     */
+    private val smsThreads = listOf(
+        chat(1, "+79001110001", "Уже еду", 0, 2),
+        chat(2, "Sunlight", "Подарки именинникам", 0, 1, unread = 2),
+        chat(3, "+79001110003", "Спасибо большое", 1, 5),
+        chat(4, "+79055556677", "Заказ готов", 5, 3)
+    )
+
+    @Test fun `журнал-беседа — переписки без звонков строками`() {
+        val opened = mutableListOf<String>()
+        one("log_messenger", sms = smsThreads, onOpen = { opened += it }) {
+            fun count(text: String) = rule.onAllNodesWithText(text, substring = true, useUnmergedTree = true).fetchSemanticsNodes().size
+            assertEquals("магазин", 1, count("Sunlight"))
+            assertEquals("SMS в день звонка — без второй строки", 0, count("Уже еду"))
+            assertEquals("написала позже звонка — видно в дне сообщения", 1, count("Спасибо большое"))
+            assertEquals("звонки на месте", 1, count("Борис Кузнецов"))
+            clickText("Sunlight")
+            assertEquals(listOf("number:Sunlight"), opened)
+        }
+    }
+
+    @Test fun `журнал-беседа — звонков нет, есть только SMS`() =
+        one("log_messenger_sms_only", calls = emptyList(), sms = smsThreads) {
+            assertEquals(1, rule.onAllNodesWithText("Sunlight", useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertEquals(0, rule.onAllNodesWithText(str(R.string.empty_no_calls), useUnmergedTree = true).fetchSemanticsNodes().size)
+        }
+
+    @Test fun `журнал-беседа — действия переписки по удержанию`() {
+        // Свой отправитель: «удаляется, пока видно „Отменить“» — общее на процесс (MessagesViewModel.hidden)
+        one("log_messenger_cards", sms = smsThreads + chat(99, "AptekiPlus", "Дарим бонусы", 0, 1)) {
+            rule.onAllNodesWithText("AptekiPlus", useUnmergedTree = true)[0].performTouchInput { longClick() }
+            settle()
+            clickText(str(R.string.action_more))
+            clickText(str(R.string.messages_delete_thread_action))
+            // Удалено с «Отменить» — строки нет и в журнале, остальные на месте
+            assertEquals(0, rule.onAllNodesWithText("AptekiPlus", useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertEquals(1, rule.onAllNodesWithText("Sunlight", useUnmergedTree = true).fetchSemanticsNodes().size)
+        }
+        @Suppress("UNCHECKED_CAST")
+        (ViewModelProvider(rule.activity)[MessagesViewModel::class.java].pendingDeletion as MutableStateFlow<Map<String, Long>>).value = emptyMap()
+    }
+
+    @Test fun `классический журнал — только звонки`() = one("log_classic") {
+        assertEquals(0, rule.onAllNodesWithText("Sunlight", useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
     @Test fun `журнал пуст`() = one("empty", calls = emptyList())
     @Test fun `журнал без разрешения`() = one("no_permission", calls = emptyList(), permission = false)
     @Test fun `клавиатура`() = one("dialpad") { clickDesc(str(R.string.dialpad_show)) }

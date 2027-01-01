@@ -53,6 +53,8 @@ internal class JournalRows(
     val dateGroups: List<Pair<Long, List<CallLogRowState>>>,
     val dayLabels: Map<Long, String>,
     val dayLabelForKey: (Any) -> String?,
+    /** Кто закреплён в журнале: строка переписки ему не нужна (2.12.4, JournalChats). */
+    val pinned: PinnedPeople,
     val liveRow: (CallLogRowState) -> CallLogRowState
 )
 
@@ -791,6 +793,7 @@ internal fun rememberJournalRows(
         dateGroups = dateGroups,
         dayLabels = dayLabels,
         dayLabelForKey = dayLabelForKey,
+        pinned = pinned,
         liveRow = liveRow
     )
 }

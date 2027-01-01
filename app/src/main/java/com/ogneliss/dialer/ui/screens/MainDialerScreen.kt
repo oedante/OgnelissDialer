@@ -55,8 +55,10 @@ import com.ogneliss.dialer.settings.SwipeAction
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.components.OwnNumberDialog
 import com.ogneliss.dialer.ui.components.*
+import com.ogneliss.dialer.ui.conversation.JournalChat
 import com.ogneliss.dialer.ui.conversation.JournalGroup
-import com.ogneliss.dialer.ui.conversation.JournalGroupRow
+import com.ogneliss.dialer.ui.conversation.JournalSms
+import com.ogneliss.dialer.ui.conversation.JournalSmsRow
 import com.ogneliss.dialer.ui.components.swipe.rememberSwipeRevealController
 import com.ogneliss.dialer.util.DialString
 import com.ogneliss.dialer.util.PhoneFormatter
@@ -129,7 +131,9 @@ fun MainDialerScreen(
     /** Строка группы SMS в журнале-беседе (2.11.2) → общая лента группы, id группы. */
     onOpenGroup: ((String) -> Unit)? = null,
     /** «Изменить» в действиях группы SMS в журнале (2.11.4) → редактор группы, id группы. */
-    onEditGroup: (String) -> Unit = {}
+    onEditGroup: (String) -> Unit = {},
+    /** Модель раздела SMS — для строк SMS журнала-беседы (2.12.4); null — классический журнал. */
+    messagesVm: com.ogneliss.dialer.ui.conversation.MessagesViewModel? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settingsState.collectAsStateWithLifecycle()
@@ -274,9 +278,8 @@ fun MainDialerScreen(
      */
     var selectedAnchorY by remember { mutableStateOf<Float?>(null) }
     val touchAnchor = rememberTouchAnchor()
-    // Действия группы SMS — по долгому нажатию на её строку (2.11.4, как в списке SMS)
-    val groupActionsForState = remember { mutableStateOf<com.ogneliss.dialer.sms.SmsGroup?>(null) }
-    var groupActionsFor by groupActionsForState
+    // Действия строки SMS — по долгому нажатию (группа — 2.11.4, переписка — 2.12.4)
+    var smsActionsFor by remember { mutableStateOf<JournalSms?>(null) }
     val assigningSpeedDialState = remember { mutableStateOf<Int?>(null) }
     var assigningSpeedDial by assigningSpeedDialState
     val pendingCallState = remember { mutableStateOf<Pair<String, Int>?>(null) }
@@ -546,40 +549,39 @@ fun MainDialerScreen(
     )
     val rows = journalRows.rows
 
-    /*
-     * Группы SMS — только в журнале-беседе (2.11.2, JournalGroups): владелец — «группы при новом
-     * дизайне должны быть в журнале». С 2.11.3 — в своих днях среди звонков, по времени
-     * последнего сообщения, как в списке SMS.
-     */
-    val smsGroups by vm.smsGroups.collectAsStateWithLifecycle()
-    val journalGroups = com.ogneliss.dialer.ui.conversation.JournalGroups.rememberRows(
-        enabled = onOpenGroup != null && settings[SwitchSetting.CONVERSATION_JOURNAL],
-        groups = smsGroups
-    )
-    val groupContacts = remember(state.contacts, journalGroups.isNotEmpty()) {
-        if (journalGroups.isEmpty()) emptyMap()
-        else com.ogneliss.dialer.ui.conversation.contactIndex(state.contacts)
-    }
     val startHint = journalRows.startHint
     val endHint = journalRows.endHint
     val contactRows = journalRows.contactRows
     val pinnedRows = journalRows.pinnedRows
     val pinnedWithoutCalls = journalRows.pinnedWithoutCalls
     /*
-     * Группы — при журнале целиком: не при поиске и отборе звонков. И не раньше звонков: дни
-     * журнала разбиваются в фоне и приходят кадром позже — группы без них на миг стояли бы
-     * одни и съезжали вниз (а журнал без звонков или только с закреплёнными — дождались).
+     * SMS — только в журнале-беседе (rememberJournalSms): группы (2.11.2, владелец: «группы при
+     * новом дизайне должны быть в журнале») и переписки без звонков (2.12.4) — в своих днях среди
+     * звонков, по времени последнего сообщения, как в списке SMS.
      */
-    val groupsShown = onOpenGroup != null && state.query.isEmpty() && !activeFilter.isActive &&
-        (journalRows.dateGroups.isNotEmpty() || (!state.loading && rows.size == journalRows.pinnedRows.size))
-    val journalDays = com.ogneliss.dialer.ui.conversation.JournalGroups.rememberDays(
-        dateGroups = journalRows.dateGroups,
-        groups = if (groupsShown) journalGroups else emptyList(),
-        dayLabels = journalRows.dayLabels,
-        dayLabelForKey = journalRows.dayLabelForKey
+    val journalDays = com.ogneliss.dialer.ui.conversation.rememberJournalSms(
+        vm = vm,
+        messages = messagesVm,
+        rows = journalRows,
+        state = state,
+        whole = state.query.isEmpty() && !activeFilter.isActive &&
+            (journalRows.dateGroups.isNotEmpty() || (!state.loading && rows.size == journalRows.pinnedRows.size))
     )
+    // При выборе звонков касание строки SMS её не открывает — выбор не теряется
+    fun openSms(item: JournalSms) {
+        if (selection.isActive) return
+        when (item) {
+            is JournalGroup -> onOpenGroup?.invoke(item.summary.group.id)
+            is JournalChat -> onOpenSubscriber(item.openKey)
+        }
+    }
+    fun smsActions(item: JournalSms) {
+        if (selection.isActive) return
+        selectedAnchorY = touchAnchor.screenY
+        smsActionsFor = item
+    }
     val dateGroups = journalDays.days
-    val pinnedGroups = journalDays.pinned
+    val pinnedSms = journalDays.pinned
     val dayLabels = journalDays.dayLabels
     val dayLabelForKey = journalDays.dayLabelForKey
     val liveRow = journalRows.liveRow
@@ -1312,7 +1314,9 @@ fun MainDialerScreen(
                      * просто пуст долю секунды, без ложного сообщения.
                      */
                     // 2.11.14: нашёлся контакт — «ничего не найдено» под ним было бы неправдой
+                    // 2.12.4: в журнале-беседе есть SMS — «звонков пока нет» над ними лишнее
                     if (list.isEmpty() && (state.query.isEmpty() || contactRows.isEmpty()) &&
+                        !(journalDays.hasSms && state.hasCallLogPermission) &&
                         (!state.loading || state.query.isNotEmpty() || activeFilter.isActive)
                     ) {
                         item {
@@ -1340,26 +1344,25 @@ fun MainDialerScreen(
                      * не появится новый звонок, — хотя закрепление никуда
                      * не делось.
                      */
-                    if (pinnedRows.isNotEmpty() || pinnedWithoutCalls.isNotEmpty() || pinnedGroups.isNotEmpty()) {
+                    if (pinnedRows.isNotEmpty() || pinnedWithoutCalls.isNotEmpty() || pinnedSms.isNotEmpty()) {
                         item(key = "pinned_header", contentType = "date_header") {
                             LetterHeader(stringResource(R.string.pinned_header))
                         }
 
-                        // Закреплённые группы SMS (2.11.4) — над закреплёнными звонками, как в SMS
+                        // Закреплённые группы (2.11.4) и переписки SMS (2.12.4) — над закреплёнными звонками, как в SMS
                         // над закреплёнными переписками; строки — одним списком со звонками
                         // и закреплёнными без истории (2.11.14: одна плашка на раздел)
-                        val pinnedCount = pinnedGroups.size + pinnedRows.size + pinnedWithoutCalls.size
+                        val pinnedCount = pinnedSms.size + pinnedRows.size + pinnedWithoutCalls.size
                         itemsIndexed(
-                            pinnedGroups,
-                            key = { _, g -> com.ogneliss.dialer.ui.conversation.JournalGroups.pinnedKey(g) },
-                            contentType = { _, _ -> "journal_group_row" }
-                        ) { index, g ->
-                            JournalGroupRow(
-                                item = g,
-                                contacts = groupContacts,
+                            pinnedSms,
+                            key = { _, r -> r.pinnedKey },
+                            contentType = { _, _ -> "journal_sms_row" }
+                        ) { index, item ->
+                            JournalSmsRow(
+                                item = item,
                                 position = groupPositionOf(index, pinnedCount),
-                                onOpen = { if (!selection.isActive) onOpenGroup?.invoke(g.summary.group.id) },
-                                onLongPress = { if (!selection.isActive) groupActionsFor = g.summary.group }
+                                onOpen = { openSms(item) },
+                                onLongPress = { smsActions(item) }
                             )
                         }
 
@@ -1369,7 +1372,7 @@ fun MainDialerScreen(
                             contentType = { _, _ -> "call_log_row" }
                         ) { index, row ->
                             CallLogRow(
-                                groupPosition = groupPositionOf(pinnedGroups.size + index, pinnedCount),
+                                groupPosition = groupPositionOf(pinnedSms.size + index, pinnedCount),
                                 row = liveRow(row),
                                 vm = vm,
                                 state = state,
@@ -1405,7 +1408,7 @@ fun MainDialerScreen(
                             contentType = { _, _ -> "pinned_only_row" }
                         ) { index, row ->
                             PinnedOnlyCard(
-                                position = groupPositionOf(pinnedGroups.size + pinnedRows.size + index, pinnedCount),
+                                position = groupPositionOf(pinnedSms.size + pinnedRows.size + index, pinnedCount),
                                 row = row,
                                 onCall = { vm.call(row.e164) },
                                 onCallLongPress = if (state.sims.size > 1) {
@@ -1421,8 +1424,8 @@ fun MainDialerScreen(
 
 
                     /*
-                     * Строки дня — звонки и группы SMS вперемешку, по времени (2.11.3,
-                     * JournalGroups.rememberDays). Без групп в дне только звонки.
+                     * Строки дня — звонки и SMS вперемешку, по времени (2.11.3, rememberJournalSms).
+                     * В классическом журнале — только звонки.
                      */
                     dateGroups.forEach { (day, rowsInBucket) ->
                         item(key = "day_$day", contentType = "date_header") {
@@ -1433,18 +1436,15 @@ fun MainDialerScreen(
 
                         itemsIndexed(
                             items = rowsInBucket,
-                            key = { _, r -> if (r is JournalGroup) r.summary.key else (r as CallLogRowState).key },
-                            contentType = { _, r -> if (r is JournalGroup) "journal_group_row" else "call_log_row" }
+                            key = { _, r -> if (r is JournalSms) r.key else (r as CallLogRowState).key },
+                            contentType = { _, r -> if (r is JournalSms) "journal_sms_row" else "call_log_row" }
                         ) { index, entry ->
                             when (entry) {
-                                // Группа: при выборе звонков касание её не открывает — выбор не теряется;
-                            // долгое — действия группы (закрепить, скрыть, изменить, удалить)
-                                is JournalGroup -> JournalGroupRow(
+                                is JournalSms -> JournalSmsRow(
                                     item = entry,
-                                    contacts = groupContacts,
                                     position = groupPositionOf(index, rowsInBucket.size),
-                                    onOpen = { if (!selection.isActive) onOpenGroup?.invoke(entry.summary.group.id) },
-                                    onLongPress = { if (!selection.isActive) groupActionsFor = entry.summary.group }
+                                    onOpen = { openSms(entry) },
+                                    onLongPress = { smsActions(entry) }
                                 )
                                 is CallLogRowState -> CallLogRow(
                                     groupPosition = groupPositionOf(index, rowsInBucket.size),
@@ -1623,15 +1623,18 @@ fun MainDialerScreen(
     PreDialWarningDialog(vm = vm, pendingCallState = pendingCallState, pendingWarningState = pendingWarningState)
 
 
-    // Действия группы SMS (2.11.4) — те же, что в списке SMS; удаление — с «Отменить»
-    groupActionsFor?.let { g ->
-        com.ogneliss.dialer.ui.conversation.GroupActionsSheet(
-            group = g,
-            onPin = { vm.setSmsGroupPinned(g.id, !g.pinned) },
-            onHide = { vm.setSmsGroupHidden(g.id, !g.hidden) },
-            onEdit = { onEditGroup(g.id) },
-            onDelete = { vm.deleteSmsGroup(g.id) },
-            onDismiss = { groupActionsFor = null }
+    // Действия строки SMS — те же, что в списке SMS: группы (2.11.4) и переписки (2.12.4)
+    smsActionsFor?.let { item ->
+        com.ogneliss.dialer.ui.conversation.JournalSmsActions(
+            item = item,
+            vm = vm,
+            messagesVm = messagesVm,
+            anchorY = selectedAnchorY,
+            onOpenCard = onOpenSubscriber,
+            onOpenBlockLists = onOpenBlockLists,
+            onNewSmsGroup = onNewSmsGroup,
+            onEditGroup = onEditGroup,
+            onDismiss = { smsActionsFor = null }
         )
     }
 }

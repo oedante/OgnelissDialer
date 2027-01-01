@@ -222,12 +222,20 @@ Settings → Secrets and variables → Actions, рядом с `APK_*` (тот к
 
 | Имя | Значение |
 |---|---|
-| `KEYSTORE_BASE64` | файл ключа загрузки текстом (команда — выше, «Ключ — в текст») |
-| `KEYSTORE_PASSWORD` | пароль хранилища |
-| `KEY_ALIAS` | имя ключа |
-| `KEY_PASSWORD` | пароль ключа |
+| `KEYSTORE_BASE64` | файл ключа загрузки текстом — команда ниже |
+| `KEYSTORE_PASSWORD` | `storePassword` из `keystore.properties` на компьютере, где собирается бандл |
+| `KEY_ALIAS` | `keyAlias` оттуда же |
+| `KEY_PASSWORD` | `keyPassword` оттуда же |
 
-Сборка сверяет отпечаток (SHA1 `BA:3B:66:1C:…`): в секретах другой ключ — остановится, бандла не будет.
+Файл — тот, что в строке `storeFile` (раздел «Свой ключ подписи»), **не** `ogneliss-github.jks`. Сначала отпечаток,
+SHA1 должен начинаться с `BA:3B:66:1C`, потом — файл текстом в буфер обмена:
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore D:\keys\ogneliss-release.jks | Select-String "SHA1:"
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("D:\keys\ogneliss-release.jks")) | Set-Clipboard
+```
+
+Сборка сверяет отпечаток первым делом: в секретах другой ключ — остановится через минуту, бандла не будет.
 Приложение у людей подписывает Google своим ключом, и без входа в Play Console обновление не выпустить; утёкший
 ключ загрузки там меняется по запросу.
 
