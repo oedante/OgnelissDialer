@@ -163,6 +163,7 @@ internal fun InCallControlsBlock(
 internal fun CompactCallButtons(
     /** Вызов, который на экране (2.12.4): кнопки — для него, CallManager.idOf. */
     callId: Long,
+    hangupTarget: HangupTarget,
     memo: ScamMemoState,
     redialSession: AutoRedial.Session?,
     state: Int,
@@ -218,18 +219,7 @@ internal fun CompactCallButtons(
               }
               // «Ответить» слева (2.1.1, Prefs.swapAnswer)
               if (swapAnswer) { answer(); decline() } else { decline(); answer() }
-          } else if (useSlideToAnswer(LocalSlideToHangup.current)) {
-              // Отбой сдвигом (2.11.13, SlideToHangup)
-              SlideToHangup(onHangup = { CallManager.hangup(callId) }, callId = callId)
-          } else {
-              BigButton(
-                  stringResource(R.string.incall_hangup),
-                  DeclineRed,
-                  OgnelissIcons.CallEnd
-              ) {
-                  CallManager.hangup(callId)
-              }
-          }
+          } else HangupControl(callId, hangupTarget, ending = state == Call.STATE_DISCONNECTING)
       }
     }
 }

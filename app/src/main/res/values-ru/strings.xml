@@ -96,6 +96,12 @@
     <string name="incall_decline">Отклонить</string>
     <string name="incall_ended">Вызов завершён</string>
     <string name="incall_hangup">Завершить</string>
+    <string name="incall_ending">Завершение…</string>
+    <string name="incall_hangup_who">Завершить: %1$s</string>
+    <string name="incall_hangup_conference">Завершить конференцию</string>
+    <string name="incall_end_answer_title">Завершить текущий вызов?</string>
+    <string name="incall_end_answer_text">Завершится: %1$s\nОтветите: %2$s</string>
+    <string name="incall_end_answer_confirm">Завершить и ответить</string>
     <string name="incall_hold">Удержать</string>
     <string name="incall_incoming">Входящий вызов</string>
     <string name="incall_keypad">Клавиши</string>
@@ -1054,6 +1060,12 @@
     <string name="sms_group_to">Кому: %1$s</string>
     <string name="sms_group_reply_to">Ответ: %1$s</string>
     <string name="sms_group_pick">Кому отправить</string>
+    <string name="sms_group_private">Личные SMS: %1$s</string>
+    <string name="sms_group_only">Только для: %1$s</string>
+    <string name="sms_group_has_draft">Черновик</string>
+    <string name="sms_group_move_title">Что сделать с текстом?</string>
+    <string name="sms_group_move_keep">Оставить черновик</string>
+    <string name="sms_group_move_carry">Перенести текст</string>
     <string name="sms_group_edit">Изменить группу</string>
     <string name="sms_group_name">Название группы</string>
     <string name="sms_group_color">Цвет</string>

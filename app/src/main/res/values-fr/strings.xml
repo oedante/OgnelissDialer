@@ -106,6 +106,12 @@
     <string name="incall_decline">Refuser</string>
     <string name="incall_ended">Appel terminé</string>
     <string name="incall_hangup">Raccrocher</string>
+    <string name="incall_ending">Fin de l’appel…</string>
+    <string name="incall_hangup_who">Raccrocher : %1$s</string>
+    <string name="incall_hangup_conference">Terminer la conférence</string>
+    <string name="incall_end_answer_title">Mettre fin à l’appel en cours ?</string>
+    <string name="incall_end_answer_text">Se termine : %1$s\nVous répondez : %2$s</string>
+    <string name="incall_end_answer_confirm">Terminer et répondre</string>
     <string name="incall_hold">En attente</string>
     <string name="incall_incoming">Appel entrant</string>
     <string name="incall_keypad">Clavier</string>
@@ -1044,6 +1050,12 @@
     <string name="sms_group_to">À : %1$s</string>
     <string name="sms_group_reply_to">Réponse à %1$s</string>
     <string name="sms_group_pick">Envoyer à</string>
+    <string name="sms_group_private">SMS individuels : %1$s</string>
+    <string name="sms_group_only">Seulement à : %1$s</string>
+    <string name="sms_group_has_draft">Brouillon</string>
+    <string name="sms_group_move_title">Que faire du texte ?</string>
+    <string name="sms_group_move_keep">Garder en brouillon</string>
+    <string name="sms_group_move_carry">Transférer le texte</string>
     <string name="sms_group_edit">Modifier le groupe</string>
     <string name="sms_group_name">Nom du groupe</string>
     <string name="sms_group_color">Couleur</string>

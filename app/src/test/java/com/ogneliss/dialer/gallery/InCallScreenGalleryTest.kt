@@ -177,6 +177,12 @@ class InCallScreenGalleryTest {
             TestCalls.call("act", "+79001110001", Call.STATE_ACTIVE, caps = Call.Details.CAPABILITY_MUTE),
             ringing("wait", "+79002220002"), audio = earpiece
         )
+        // 2.12.4: перед разрывом — вопрос, кто отключится и кому ответим
+        shot(
+            "waiting_end_confirm",
+            TestCalls.call("act", "+79001110001", Call.STATE_ACTIVE, caps = Call.Details.CAPABILITY_MUTE),
+            ringing("wait", "+79002220002"), audio = earpiece
+        ) { click(R.string.incall_waiting_end_answer) }
         shot("two_lines", active(), held(), audio = earpiece)
         shot(
             "conference",
@@ -203,6 +209,7 @@ class InCallScreenGalleryTest {
         }
         shot("second_dialing", active(), TestCalls.call("out2", "+79002220002", Call.STATE_DIALING), audio = earpiece)
         shot("ended", TestCalls.call("end", "+79001110001", Call.STATE_DISCONNECTED))
+        shot("ending", TestCalls.call("bye", "+79001110001", Call.STATE_DISCONNECTING))
         shot("hidden_number", ringing("hid", null))
     }
 

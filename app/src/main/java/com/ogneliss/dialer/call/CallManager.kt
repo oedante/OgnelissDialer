@@ -221,7 +221,7 @@ object CallManager {
     /** Номер вызова; 0 — вызова нет. */
     fun idOf(call: Call?): Long = if (call == null) NO_CALL else synchronized(ids) { ids.getOrPut(call) { ++lastId } }
 
-    private fun byId(id: Long): Call? = if (id == NO_CALL) null else _calls.value.firstOrNull { idOf(it) == id }
+    internal fun byId(id: Long): Call? = if (id == NO_CALL) null else _calls.value.firstOrNull { idOf(it) == id }
 
     const val NO_CALL = 0L
 
@@ -247,6 +247,8 @@ object CallManager {
     }
 
     internal fun add(call: Call) {
+        // Тот же вызов второй раз — вторая линия с самим собой (2.12.4)
+        if (call in _calls.value) return
         addedAt[call] = android.os.SystemClock.uptimeMillis()
         runCatching { rememberDirection(call) }
         call.registerCallback(callback)
@@ -344,6 +346,10 @@ object CallManager {
     val primary: Call?
         get() = CallLines.primary(lines)?.key
 
+    /** Вызов на экране: текущий, а нет его — тот, что ещё завершается (CallLines.ending). */
+    val onScreen: Call?
+        get() = primary ?: CallLines.ending(lines)?.key
+
     /** Вторая линия — вызов на удержании, пока говорим по первой. */
     val secondary: Call?
         get() = CallLines.secondary(lines)?.key
@@ -382,9 +388,17 @@ object CallManager {
         return runCatching { call.reject(true, message) }.isSuccess
     }
 
-    /** Звонит ли ещё вызов [id] и разрешила ли сеть ответить на него сообщением. */
-    fun canReplyWithText(id: Long): Boolean =
-        CallLines.ringing(lines, byId(id))?.can(Call.Details.CAPABILITY_RESPOND_VIA_TEXT) == true
+    /**
+     * Звонит ли ещё вызов [id], разрешила ли сеть ответить на него сообщением и есть ли кому:
+     * у скрытого номера адреса нет, а возможность сеть иногда указывает и у него (2.12.4, T14).
+     */
+    fun canReplyWithText(id: Long): Boolean {
+        val call = CallLines.ringing(lines, byId(id))?.takeIf { it.can(Call.Details.CAPABILITY_RESPOND_VIA_TEXT) }?.key
+            ?: return false
+        val number = CallDetailsCompat.number(call.details)
+        return !number.isNullOrBlank() &&
+            !com.ogneliss.dialer.data.NumberPresentation.of(call.details?.handlePresentation, number).hidden
+    }
 
     fun hangup(id: Long) {
         val call = CallLines.endable(lines, byId(id))?.key

@@ -1,5 +1,12 @@
 package com.ogneliss.dialer.ui.conversation
 
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CoroutineScope
+import com.ogneliss.dialer.data.db.SmsDraftEntity
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Immutable
@@ -62,7 +69,9 @@ class GroupChatViewModel @Inject constructor(
     private val sims: SimRepository,
     @IoDispatcher private val io: CoroutineDispatcher,
     private val prefs: Prefs,
-    private val queue: SmsQueue
+    private val queue: SmsQueue,
+    private val drafts: com.ogneliss.dialer.data.db.SmsDraftDao,
+    @com.ogneliss.dialer.di.ApplicationScope private val appScope: CoroutineScope
 ) : ViewModel() {
 
     companion object {
@@ -77,6 +86,7 @@ class GroupChatViewModel @Inject constructor(
         private const val KEY_SUB = "sub"
         /** Сообщений с каждой переписки — последние: ленту листают ради свежего. */
         private const val PER_THREAD = 300
+        private const val DRAFT_SAVE_DELAY_MS = 600L
     }
 
     @Immutable
@@ -106,13 +116,40 @@ class GroupChatViewModel @Inject constructor(
         val subId: Int? = null,
         val simChosen: Boolean = false,
         /** Вопрос «С какой SIM написать?» (2.12.4); null — спрашивать нечего. */
-        val askSim: SimAsk? = null
+        val askSim: SimAsk? = null,
+        /** У кого из людей ждёт черновик — ключи (2.12.4). */
+        val withDraft: Set<String> = emptySet(),
+        /** Меняют получателя, а поле не пустое (2.12.4): чей это текст — решает человек. */
+        val askMove: Move? = null
     )
+
+    /** Вопрос о тексте: он написан [from], а выбрали [to]; [reply] — выбрали сдвигом сообщения. */
+    @Immutable
+    data class Move(val from: String, val to: String, val reply: Message? = null)
 
     val groupId: String = savedState.get<String>(ARG_ID).orEmpty()
 
     /** Удаление сообщений с «Отменить» (2.11.14): разбор у MessageDeletes. До init: лента читается уже там. */
     private val deletes: MessageDeletes = MessageDeletes(app, io) { refresh() }
+
+    /*
+     * ЧЕРНОВИКИ УЧАСТНИКОВ (2.12.4, ревью 19).
+     *
+     * Было: у группы один текст на всех, и жил он, пока открыт экран. Сменили «Кому» —
+     * написанное Анне уходило Борису вместе с полем. Стало: черновик — у человека, тот же,
+     * что в его переписке: написанное здесь ждёт и там, и в списке SMS («Черновик: …»).
+     *
+     * Запись — в области приложения: экран может закрыться раньше. Записи идут по очереди,
+     * в том порядке, в каком их просили: «сохранить» и «удалить» местами не меняются.
+     */
+    private val draftOrder = Mutex()
+    private var typing: Job? = null
+
+    /** Что в базе у получателя, насколько это знает экран: по нему видно, что текст сменили в переписке. */
+    @Volatile private var knownDraft = ""
+
+    /** Чей черновик уже взят в поле — ключ: второй раз не читаем. */
+    private var loadedFor: String? = null
 
     private val _state = MutableStateFlow(UiState(draft = savedState.get<String>(KEY_DRAFT).orEmpty()))
     val state: StateFlow<UiState> = _state
@@ -162,6 +199,9 @@ class GroupChatViewModel @Inject constructor(
                 }
             }
         }
+        viewModelScope.launch {
+            drafts.all().collect { rows -> _state.update { s -> s.copy(withDraft = rows.mapTo(HashSet()) { it.address }) } }
+        }
         observe()
     }
 
@@ -208,13 +248,79 @@ class GroupChatViewModel @Inject constructor(
             ))
         }
         pinDraft(onlyMissing = true)
+        syncDraft()
+    }
+
+    /**
+     * Черновик получателя — в поле. Первый раз — то, что ждало; дальше — только если в базе его
+     * сменили мимо этого экрана (дописали или отправили в переписке), а здесь не трогали: иначе
+     * уже отправленное осталось бы в поле и ушло второй раз.
+     */
+    private suspend fun syncDraft() {
+        val to = _state.value.to ?: return
+        val key = smsPinKey(to)
+        if (loadedFor != key) {
+            loadedFor = key
+            // Вернулись после выгрузки приложения — текст уже в поле, он новее записи в базе
+            if (_state.value.draft.isNotBlank()) return
+            return takeSaved(to)
+        }
+        val before = knownDraft
+        val saved = readDraft(to)
+        val s = _state.value
+        if (saved != before && s.draft == before && !s.sending && s.to?.let(::smsPinKey) == key) setDraft(saved)
+    }
+
+    /** Черновик [to] из базы; в поле уже есть текст — он допишется следом, ничего не теряется. */
+    private suspend fun takeSaved(to: String) {
+        val saved = readDraft(to)
+        val s = _state.value
+        if (saved.isBlank() || s.to?.let(::smsPinKey) != smsPinKey(to) || s.draft == saved) return
+        onDraft(joinDrafts(saved, s.draft))
+    }
+
+    private suspend fun readDraft(address: String): String = draftOrder.withLock {
+        withContext(io) { runCatching { drafts.get(smsPinKey(address))?.body }.getOrNull().orEmpty() }
+    }.also { knownDraft = it }
+
+    /** Набирают: в базу — после паузы в наборе. */
+    private fun saveTyped(address: String, text: String) {
+        typing?.cancel()
+        typing = appScope.launch {
+            delay(DRAFT_SAVE_DELAY_MS)
+            draftOrder.withLock { writeDraft(address, text) }
+            knownDraft = text
+        }
+    }
+
+    /** Сейчас же: сменили получателя, отправили; пустой [text] — удалить. */
+    private fun saveNow(address: String, text: String) {
+        typing?.cancel()
+        // UNDISPATCHED — место в очереди занято уже здесь
+        appScope.launch(start = CoroutineStart.UNDISPATCHED) { draftOrder.withLock { writeDraft(address, text) } }
+        knownDraft = text
+    }
+
+    private suspend fun writeDraft(address: String, text: String) = withContext(io) {
+        val key = smsPinKey(address)
+        runCatching {
+            if (text.isBlank()) drafts.delete(key) else drafts.upsert(SmsDraftEntity(key, text, System.currentTimeMillis()))
+        }.onFailure { Logger.w(TAG, "Черновик не сохранён", it) }
+        Unit
+    }
+
+    private fun joinDrafts(first: String, second: String) = if (second.isBlank()) first else first + "\n" + second
+
+    private fun setDraft(text: String) {
+        savedState[KEY_DRAFT] = text
+        _state.update { it.copy(draft = text, parts = smsParts(text)) }
     }
 
     fun onDraft(text: String) {
         val started = _state.value.draft.isBlank() && text.isNotBlank()
-        savedState[KEY_DRAFT] = text
-        _state.update { it.copy(draft = text, parts = smsParts(text)) }
+        setDraft(text)
         if (started) pinDraft()
+        _state.value.to?.let { saveTyped(it, text) }
     }
 
     /**
@@ -231,13 +337,43 @@ class GroupChatViewModel @Inject constructor(
     }
 
     /** Выбрать получателя («Кому» на панели). */
-    fun chooseRecipient(address: String) {
+    fun chooseRecipient(address: String) = ask(address, reply = null)
+
+    /**
+     * Получатель меняется. В поле пусто, он тот же или прежнего в группе уже нет (человек как раз
+     * решает, кому) — сразу. Иначе текст написан другому: спрашиваем ([Move]).
+     */
+    private fun ask(address: String, reply: Message?) {
+        val s = _state.value
+        val from = s.to
+        if (from == null || s.draft.isBlank() || smsPinKey(from) == smsPinKey(address)) switchTo(address, reply, s.draft)
+        else _state.update { it.copy(askMove = Move(from, address, reply)) }
+    }
+
+    /** Ответ на вопрос: [carry] — текст переходит новому получателю, иначе остаётся черновиком прежнего. */
+    fun answerMove(carry: Boolean) {
+        val move = _state.value.askMove ?: return
+        val text = _state.value.draft
+        dismissMove()
+        saveNow(move.from, if (carry) "" else text)
+        switchTo(move.to, move.reply, if (carry) text else "")
+    }
+
+    fun dismissMove() = _state.update { it.copy(askMove = null) }
+
+    private fun switchTo(address: String, reply: Message?, text: String) {
+        val key = smsPinKey(address)
         savedState[KEY_TO] = address
         savedState.remove<Int>(KEY_SUB)
+        setDraft(text)
         _state.update {
-            withSim(it.copy(to = address, replyTo = it.replyTo?.takeIf { m -> smsPinKey(m.address) == smsPinKey(address) }))
+            withSim(it.copy(to = address, replyTo = reply ?: it.replyTo?.takeIf { m -> smsPinKey(m.address) == key }))
         }
         pinDraft()
+        if (loadedFor == key) return
+        loadedFor = key
+        if (text.isNotBlank()) saveTyped(address, text)
+        viewModelScope.launch { takeSaved(address) }
     }
 
     /**
@@ -281,10 +417,7 @@ class GroupChatViewModel @Inject constructor(
     /** Сдвиг сообщения влево — ответ его отправителю, с цитатой над полем. */
     fun replyTo(message: Message) {
         if (message.address.isBlank()) return
-        savedState[KEY_TO] = message.address
-        savedState.remove<Int>(KEY_SUB)
-        _state.update { withSim(it.copy(to = message.address, replyTo = message)) }
-        pinDraft()
+        ask(message.address, message)
     }
 
     fun clearReply() = _state.update { it.copy(replyTo = null) }
@@ -364,9 +497,16 @@ class GroupChatViewModel @Inject constructor(
     fun cancelQueued(id: Long) {
         viewModelScope.launch {
             val entry = queue.cancel(id) ?: return@launch
-            chooseRecipient(entry.address)
-            val current = _state.value.draft
-            onDraft(if (current.isBlank()) entry.body else entry.body + "\n" + current)
+            val s = _state.value
+            val from = s.to
+            // В поле уже другой текст другому человеку — он остаётся тому черновиком
+            if (from != null && s.draft.isNotBlank() && smsPinKey(from) != smsPinKey(entry.address)) {
+                saveNow(from, s.draft)
+                switchTo(entry.address, null, entry.body)
+            } else {
+                switchTo(entry.address, null, s.draft)
+                onDraft(joinDrafts(entry.body, s.draft))
+            }
         }
     }
 
@@ -403,6 +543,7 @@ class GroupChatViewModel @Inject constructor(
 
     private fun clearDraft() {
         savedState[KEY_DRAFT] = ""
+        _state.value.to?.let { saveNow(it, "") }
         _state.update { it.copy(draft = "", parts = 1, sending = false, replyTo = null) }
     }
 }

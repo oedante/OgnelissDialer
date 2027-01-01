@@ -380,9 +380,14 @@ internal fun BigButton(
     shareRow: Boolean = false,
     /** Цвет подписи и значка (1.8.0): белый на цветной кнопке, тёмный — на серой «Закрыть». */
     contentColor: Color = Color.White,
+    /** false — команда уже дана, ждём сеть (2.12.4): видна, но не нажимается. */
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    // Погашенная кнопка серая: белая подпись на ней не читалась бы
+    val ink = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
     Button(
+        enabled = enabled,
         shape = OgnelissShapeTokens.callScreenButton,
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = color),
@@ -405,7 +410,7 @@ internal fun BigButton(
             // попасть; две в ряду — сколько даст ряд
             .then(if (shareRow) Modifier else Modifier.widthIn(min = FlowUi.callActionMinWidth))
     ) {
-        Icon(icon, contentDescription = null, tint = contentColor)
+        Icon(icon, contentDescription = null, tint = ink)
         Spacer(Modifier.width(Space.s))
         /*
          * FitText (1.8.0): длинное слово уменьшается, а не рвётся посреди.
@@ -420,7 +425,7 @@ internal fun BigButton(
                 fontSize = FlowUi.callNumberSize,
                 fontWeight = FontWeight.Medium
             ),
-            color = contentColor,
+            color = ink,
             // Две строки и по центру: при крупном шрифте системы подпись
             // переносится целым словом, а не обрезается
             maxLines = 2,

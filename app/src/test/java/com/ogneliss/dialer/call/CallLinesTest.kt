@@ -65,6 +65,18 @@ class CallLinesTest {
         assertEquals(listOf("мама"), CallLines.topLevel(lines).map { it.key })
     }
 
+    @Test
+    fun `трубку кладут — вызов ещё на экране, но кнопки уже не его`() {
+        val leaving = Line("мама", Call.STATE_DISCONNECTING)
+        assertEquals("мама", CallLines.ending(listOf(leaving))?.key)
+        assertNull(CallLines.primary(listOf(leaving)))
+        // Есть живой — на экране он
+        assertNull(CallLines.ending(listOf(leaving, held("работа"))))
+        // Участник выходит из конференции — это не конец вызова; завершённый — уже не «завершается»
+        assertNull(CallLines.ending(listOf(leaving.copy(hasParent = true))))
+        assertNull(CallLines.ending(listOf(Line("мама", Call.STATE_DISCONNECTED))))
+    }
+
     // ── Завершён, а Telecom не снял (2.10.3) ───────────────────────────────
 
     @Test

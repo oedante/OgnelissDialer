@@ -126,6 +126,12 @@
     <string name="incall_decline">Decline</string>
     <string name="incall_ended">Call ended</string>
     <string name="incall_hangup">End call</string>
+    <string name="incall_ending">Ending…</string>
+    <string name="incall_hangup_who">End call: %1$s</string>
+    <string name="incall_hangup_conference">End conference</string>
+    <string name="incall_end_answer_title">End the current call?</string>
+    <string name="incall_end_answer_text">Ends: %1$s\nAnswers: %2$s</string>
+    <string name="incall_end_answer_confirm">End and answer</string>
     <string name="incall_hold">Hold</string>
     <string name="incall_incoming">Incoming call</string>
     <string name="incall_keypad">Keypad</string>
@@ -1075,6 +1081,12 @@
     <string name="sms_group_to">To: %1$s</string>
     <string name="sms_group_reply_to">Reply to %1$s</string>
     <string name="sms_group_pick">Send to</string>
+    <string name="sms_group_private">Private SMS: %1$s</string>
+    <string name="sms_group_only">Only to: %1$s</string>
+    <string name="sms_group_has_draft">Draft</string>
+    <string name="sms_group_move_title">What about the text?</string>
+    <string name="sms_group_move_keep">Keep as draft</string>
+    <string name="sms_group_move_carry">Move the text</string>
     <string name="sms_group_edit">Edit group</string>
     <string name="sms_group_name">Group name</string>
     <string name="sms_group_color">Color</string>

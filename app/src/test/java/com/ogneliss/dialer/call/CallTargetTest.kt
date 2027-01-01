@@ -58,6 +58,18 @@ class CallTargetTest {
     }
 
     @Test
+    fun `скрытый номер — ответить сообщением нечем, хотя сеть и разрешила`() {
+        assertFalse(QuickReply.isAvailable(CallManager.idOf(add("скрытый", Call.STATE_RINGING, text, number = ""))))
+    }
+
+    @Test
+    fun `тот же вызов второй раз линию не добавляет`() {
+        val mama = add("мама", Call.STATE_ACTIVE, hold)
+        CallManager.add(mama)
+        assertEquals(1, CallManager.calls.value.size)
+    }
+
+    @Test
     fun `«Завершить» — линия с экрана, даже если текущей стала другая`() {
         val mama = add("мама", Call.STATE_HOLDING)
         add("работа", Call.STATE_ACTIVE)

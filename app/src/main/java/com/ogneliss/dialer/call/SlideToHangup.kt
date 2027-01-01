@@ -80,6 +80,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SlideToHangup(
     onHangup: () -> Unit,
+    /** Кого завершит, когда линий две или это конференция (2.12.4) — второй строкой; null — одна линия. */
+    target: String? = null,
     /** Чей это жест — как у [SlideToAnswer] (2.12.4). */
     callId: Long = 0L,
     modifier: Modifier = Modifier
@@ -107,10 +109,10 @@ internal fun SlideToHangup(
 
         Box(Modifier.matchParentSize().background(DeclineRed.copy(alpha = FILL_ALPHA * progress)))
         Text(
-            hint,
+            if (target == null) hint else hint + "\n" + target,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.danger,
-            maxLines = 1,
+            maxLines = if (target == null) 1 else 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -127,7 +129,7 @@ internal fun SlideToHangup(
                 .clip(OgnelissShapeTokens.callScreenButton)
                 .background(DeclineRed)
                 .semantics {
-                    contentDescription = hint
+                    contentDescription = if (target == null) hint else "$hint, $target"
                     customActions = listOf(CustomAccessibilityAction(label) { done = true; onHangup(); true })
                 }
                 .pointerInput(maxTravel, rtl, callId) {
@@ -173,6 +175,36 @@ internal fun SlideToHangup(
             Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
         }
     }
+}
+
+/**
+ * КОГО ЗАВЕРШИТ КНОПКА (2.12.4, ревью 07). Одна линия — и так понятно. Линий две — имя того,
+ * кто на экране; конференция — слово «конференция»: отбой кладёт трубку всем.
+ */
+@androidx.compose.runtime.Immutable
+internal data class HangupTarget(val name: String? = null, val conference: Boolean = false)
+
+/**
+ * «Завершить» — кнопкой или сдвигом (с TalkBack — всегда кнопка), одна на все раскладки.
+ * [ending] — сеть уже кладёт трубку: кнопка гаснет, второе нажатие ничего не добавит.
+ */
+@Composable
+internal fun HangupControl(callId: Long, target: HangupTarget, ending: Boolean) {
+    if (!ending && useSlideToAnswer(LocalSlideToHangup.current)) {
+        SlideToHangup(
+            onHangup = { CallManager.hangup(callId) }, callId = callId,
+            target = target.name
+        )
+    } else BigButton(
+        text = when {
+            target.conference -> stringResource(R.string.incall_hangup_conference)
+            target.name != null -> stringResource(R.string.incall_hangup_who).format(target.name)
+            else -> stringResource(R.string.incall_hangup)
+        },
+        color = DeclineRed,
+        icon = OgnelissIcons.CallEnd,
+        enabled = !ending
+    ) { CallManager.hangup(callId) }
 }
 
 /** Отбой сдвигом выбран (2.11.13): задаёт InCallActivity из SwitchSetting.SLIDE_TO_HANGUP. */

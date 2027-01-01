@@ -212,6 +212,8 @@ internal fun PortraitControlsPanel(
     controlsBlock: @Composable () -> Unit,
     /** Вызов, который на экране (2.12.4): главные кнопки — для него, CallManager.idOf. */
     callId: Long,
+    hangupTarget: HangupTarget,
+    currentName: String,
     memo: ScamMemoState,
     revision: Int,
     call: Call?,
@@ -288,7 +290,7 @@ internal fun PortraitControlsPanel(
              */
             CallMiddleBlock(
                 revision = revision, call = call, contactsRepo = contactsRepo, state = state,
-                redialSession = redialSession, number = number, showDialpad = showDialpad,
+                redialSession = redialSession, number = number, currentName = currentName, showDialpad = showDialpad,
                 showNote = showNote, onToggleNote = onToggleNote, onQuickReply = onQuickReply,
                 controlsBlock = controlsBlock, noteState = noteState
             )
@@ -378,16 +380,7 @@ internal fun PortraitControlsPanel(
                 }
                 // «Ответить» слева (2.1.1, Prefs.swapAnswer)
                 if (swapAnswer) { answer(); decline() } else { decline(); answer() }
-            } else if (useSlideToAnswer(LocalSlideToHangup.current)) {
-                // Отбой сдвигом (2.11.13): с TalkBack — кнопка, как у ответа
-                SlideToHangup(onHangup = { CallManager.hangup(callId) }, callId = callId)
-            } else {
-                BigButton(
-                    stringResource(R.string.incall_hangup),
-                    DeclineRed,
-                    OgnelissIcons.CallEnd
-                ) { CallManager.hangup(callId) }
-            }
+            } else HangupControl(callId, hangupTarget, ending = state == Call.STATE_DISCONNECTING)
         }
         Spacer(Modifier.height(Space.xl))
     }
@@ -415,6 +408,8 @@ internal fun ColumnScope.CallMiddleBlock(
     state: Int,
     redialSession: AutoRedial.Session?,
     number: String,
+    /** Кто на экране — словами (2.12.4): имя, номер или «Конференция». */
+    currentName: String,
     showDialpad: Boolean,
     showNote: Boolean,
     onToggleNote: () -> Unit,
@@ -431,7 +426,7 @@ internal fun ColumnScope.CallMiddleBlock(
     }
     waitingCall?.let { incoming ->
         WaitingCallBanner(
-            incoming, contactsRepo, holdPossible,
+            incoming, CallManager.idOf(call), currentName, contactsRepo, holdPossible,
             onEndAndAnswer = { CallManager.answerWaitingEndCurrent(call, incoming) },
             onReplyWithText = { onQuickReply(CallManager.idOf(incoming)) }
         )
@@ -632,7 +627,7 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
         },
         label = {
             Text(
-                stringResource(
+                listOfNotNull(stringResource(
                     if (held) R.string.incall_secondary else R.string.incall_second_line,
                     // Конференция на удержании — «Конференция», а не пустое место (2.4.3)
                     if (CallManager.isConference(it)) stringResource(R.string.incall_conference)
@@ -640,7 +635,7 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, call: Call?) {
                         ?: PhoneFormatter.format(
                             CallDetailsCompat.number(it.details).orEmpty()
                         )
-                ),
+                ), rememberLineSim(CallManager.idOf(it))).joinToString(" · "),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

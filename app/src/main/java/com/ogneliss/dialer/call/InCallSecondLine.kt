@@ -66,6 +66,16 @@ private fun rememberCallerLabel(
     return name?.takeIf { it.isNotBlank() } ?: fallback
 }
 
+/** «SIM 2 · Билайн» вызова по его CallManager.idOf; null — карта одна или не известна. Задаёт InCallActivity. */
+internal val LocalLineSim = staticCompositionLocalOf<suspend (Long) -> String?> { { null } }
+
+/** Карта линии (2.12.4, ревью 08): у второй она своя, а на экране стояла только карта текущей. */
+@Composable
+internal fun rememberLineSim(callId: Long): String? {
+    val read = LocalLineSim.current
+    return produceState<String?>(null, callId) { value = read(callId) }.value
+}
+
 /**
  * ПЛАШКА ВТОРОГО ВХОДЯЩЕГО.
  *
@@ -77,6 +87,9 @@ private fun rememberCallerLabel(
 @Composable
 internal fun WaitingCallBanner(
     call: Call,
+    /** С кем говорим сейчас — для вопроса перед разрывом (2.12.4). */
+    currentId: Long,
+    currentName: String,
     contactsRepo: com.ogneliss.dialer.data.ContactsRepository,
     /**
      * Текущий можно удержать (2.4.3). Нельзя — остаётся «Завершить
@@ -89,6 +102,25 @@ internal fun WaitingCallBanner(
     onReplyWithText: () -> Unit
 ) {
     val label = rememberCallerLabel(call, contactsRepo)
+    val sim = rememberLineSim(CallManager.idOf(call))
+    /*
+     * ПЕРЕД РАЗРЫВОМ — ВОПРОС (2.12.4, ревью 03). Удержать нельзя — ответ стоит текущего
+     * разговора, и одного касания для этого мало. Сменился кто-то из двоих или удержание
+     * вернулось — вопрос закрывается: он был о другом. Удержание есть — «Завершить» выбрали
+     * рядом с «Удержать» сознательно, там без вопроса.
+     */
+    var confirmEnd by remember(call, currentId, holdPossible) { mutableStateOf(false) }
+    if (confirmEnd) com.ogneliss.dialer.ui.components.ConfirmDialog(
+        title = stringResource(R.string.incall_end_answer_title),
+        text = stringResource(R.string.incall_end_answer_text).format(currentName, label),
+        confirm = stringResource(R.string.incall_end_answer_confirm),
+        onConfirm = {
+            confirmEnd = false
+            onEndAndAnswer()
+        },
+        onDismiss = { confirmEnd = false },
+        destructive = true
+    )
 
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -107,7 +139,7 @@ internal fun WaitingCallBanner(
     ) {
         Column(Modifier.padding(Space.l)) {
             Text(
-                stringResource(R.string.incall_waiting_title),
+                listOfNotNull(stringResource(R.string.incall_waiting_title), sim).joinToString(" · "),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -148,7 +180,13 @@ internal fun WaitingCallBanner(
              */
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 OutlinedButton(
-                    onClick = onEndAndAnswer,
+                    onClick = { CallManager.reject(CallManager.idOf(call)) },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.danger),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.incall_decline)) }
+                // Последней (2.12.4): единственная, что обрывает разговор
+                OutlinedButton(
+                    onClick = { if (holdPossible) onEndAndAnswer() else confirmEnd = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -156,11 +194,6 @@ internal fun WaitingCallBanner(
                         textAlign = TextAlign.Center
                     )
                 }
-                OutlinedButton(
-                    onClick = { CallManager.reject(CallManager.idOf(call)) },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.danger),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.incall_decline)) }
             }
             /*
              * 2.1.0: отклонить второй входящий с текстом. Было: кнопка

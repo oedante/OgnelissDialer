@@ -75,8 +75,8 @@ internal fun CallStatusLine(state: Int, call: Call?) {
             Call.STATE_RINGING -> stringResource(R.string.incall_incoming)
             Call.STATE_DIALING, Call.STATE_CONNECTING -> stringResource(R.string.incall_connecting)
             Call.STATE_HOLDING -> stringResource(R.string.incall_on_hold)
-            Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED ->
-                stringResource(R.string.incall_ended)
+            Call.STATE_DISCONNECTING -> stringResource(R.string.incall_ending)
+            Call.STATE_DISCONNECTED -> stringResource(R.string.incall_ended)
             else -> ""
         }
     }

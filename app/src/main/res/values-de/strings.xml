@@ -108,6 +108,12 @@
     <string name="incall_decline">Ablehnen</string>
     <string name="incall_ended">Anruf beendet</string>
     <string name="incall_hangup">Auflegen</string>
+    <string name="incall_ending">Wird beendet…</string>
+    <string name="incall_hangup_who">Auflegen: %1$s</string>
+    <string name="incall_hangup_conference">Konferenz beenden</string>
+    <string name="incall_end_answer_title">Aktuellen Anruf beenden?</string>
+    <string name="incall_end_answer_text">Wird beendet: %1$s\nWird angenommen: %2$s</string>
+    <string name="incall_end_answer_confirm">Beenden und annehmen</string>
     <string name="incall_hold">Halten</string>
     <string name="incall_incoming">Eingehender Anruf</string>
     <string name="incall_keypad">Tasten</string>
@@ -1045,6 +1051,12 @@
     <string name="sms_group_to">An: %1$s</string>
     <string name="sms_group_reply_to">Antwort an %1$s</string>
     <string name="sms_group_pick">Senden an</string>
+    <string name="sms_group_private">Einzelne SMS: %1$s</string>
+    <string name="sms_group_only">Nur an: %1$s</string>
+    <string name="sms_group_has_draft">Entwurf</string>
+    <string name="sms_group_move_title">Was soll mit dem Text geschehen?</string>
+    <string name="sms_group_move_keep">Als Entwurf behalten</string>
+    <string name="sms_group_move_carry">Text übernehmen</string>
     <string name="sms_group_edit">Gruppe bearbeiten</string>
     <string name="sms_group_name">Gruppenname</string>
     <string name="sms_group_color">Farbe</string>

@@ -42,6 +42,9 @@ class CallActions(
     private val simRepository: SimRepository
 ) {
 
+    /** Последний переданный номер; не передан — не запоминаем: повторить можно сразу. */
+    @Volatile private var last: PlacedCall? = null
+
     /** Чем кончилась просьба позвонить (2.12.4). NO_CARD — выбранной карты нет, звонка не было. */
     enum class Placed { SENT, NO_CARD, DENIED, FAILED }
 
@@ -79,6 +82,11 @@ class CallActions(
             }
             return
         }
+        // Экстренный — всегда: лишний запрос здесь дешевле пропущенного
+        if (!emergency && last?.isRepeatedBy(number, android.os.SystemClock.elapsedRealtime()) == true) {
+            Logger.w("Call", "Второе касание: этот номер уже набирается")
+            return onResult(Placed.SENT)
+        }
         val uri = Uri.fromParts("tel", number, null)
         val extras = Bundle()
         /*
@@ -102,6 +110,7 @@ class CallActions(
         val placed = tm != null && runCatching { tm.placeCall(uri, extras); true }
             .onFailure { Logger.w("Call", "Вызов не передан системе", it) }
             .getOrDefault(false)
+        if (placed) last = PlacedCall(number, android.os.SystemClock.elapsedRealtime())
         // Передан — не повторяем: второй запрос сбил бы первый
         if (!placed && emergency) SystemEmergencyDialer.open(context, number)
         onResult(if (placed) Placed.SENT else Placed.FAILED)

@@ -8,6 +8,8 @@ package com.ogneliss.dialer.call
  * и конференция — InCallSecondLine.kt.
  */
 
+import com.ogneliss.dialer.R
+import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.ui.theme.Space
 import android.telecom.Call
 import androidx.compose.foundation.layout.*
@@ -366,11 +368,21 @@ internal fun InCallScreen(
             )
         }
 
+        // Кто на экране — словами (2.12.4, ревью 03 и 07): для «Завершить» и вопроса перед разрывом
+        val conference = remember(revision, call) { call != null && CallManager.isConference(call) }
+        val currentName = when {
+            conference -> stringResource(R.string.incall_conference)
+            !name.isNullOrBlank() -> name
+            number.isNotBlank() -> com.ogneliss.dialer.util.PhoneFormatter.format(number)
+            else -> stringResource(R.string.incall_hidden_number)
+        }
+        val hangupTarget = HangupTarget(currentName.takeIf { secondary != null || conference }, conference)
+
         // Середина панели — одна на все раскладки (2.9.30, Б6; разбор у CallMiddleBlock)
         val middleBlock: @Composable ColumnScope.(Boolean) -> Unit = { dialpadOpen ->
             CallMiddleBlock(
                 revision = revision, call = call, contactsRepo = contactsRepo, state = state,
-                redialSession = redialSession, number = number, showDialpad = dialpadOpen,
+                redialSession = redialSession, number = number, currentName = currentName, showDialpad = dialpadOpen,
                 showNote = noteOpen, onToggleNote = toggleNote,
                 onQuickReply = { replyTo = it }, controlsBlock = controlsBlock, noteState = noteState
             )
@@ -405,7 +417,7 @@ internal fun InCallScreen(
 
         val mainButtons: @Composable () -> Unit = {
             CompactCallButtons(
-                callId = CallManager.idOf(call), memo = memo, redialSession = redialSession, state = state, slideAnswer = slideAnswer,
+                callId = CallManager.idOf(call), hangupTarget = hangupTarget, memo = memo, redialSession = redialSession, state = state, slideAnswer = slideAnswer,
                 verticalAnswer = verticalAnswer, landscape = landscape, swapAnswer = swapAnswer
             )
         }
@@ -486,7 +498,7 @@ internal fun InCallScreen(
                 bare = bare, onPhoto = controlsOnPhoto, customControls = customControls,
                 showDialpad = showDialpad, showNote = noteOpen,
                 onToggleNote = toggleNote, onQuickReply = { replyTo = it },
-                dtmfBlock = dtmfBlock, controlsBlock = controlsBlock, callId = CallManager.idOf(call),
+                dtmfBlock = dtmfBlock, controlsBlock = controlsBlock, callId = CallManager.idOf(call), hangupTarget = hangupTarget, currentName = currentName,
                 memo = memo, revision = revision,
                 call = call, contactsRepo = contactsRepo, state = state, redialSession = redialSession,
                 number = number, noteState = noteState, slideAnswer = slideAnswer,

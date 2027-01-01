@@ -1033,6 +1033,18 @@ class ScreenGalleryTest {
                 vm = vm, onBack = {}, onOpenConversation = {}, onCall = { _, _ -> }, onEdit = {}
             )
         },
+        // 2.12.4: сменили получателя при набранном тексте
+        Shot("group_move", prepare = { grantSmsRole() }, act = { _ ->
+            showGroup()
+            mutate<com.ogneliss.dialer.ui.conversation.GroupChatViewModel.UiState>(groupVm()) {
+                it.copy(draft = "Хорошо, жду", askMove = com.ogneliss.dialer.ui.conversation.GroupChatViewModel.Move("+79001110001", "+79001110002"))
+            }
+            settle(600)
+        }) { vm ->
+            com.ogneliss.dialer.ui.conversation.GroupChatScreen(
+                vm = vm, onBack = {}, onOpenConversation = {}, onCall = { _, _ -> }, onEdit = {}
+            )
+        },
         Shot("group_edit", prepare = { grantSmsRole() }) { vm ->
             com.ogneliss.dialer.ui.conversation.GroupEditScreen(vm = vm, groupId = null, initialMember = "+79001110001", onBack = {}, onSaved = { _, _ -> })
         }
