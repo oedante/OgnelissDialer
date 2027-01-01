@@ -54,18 +54,6 @@ data class SimPreferenceEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-/** Индекс T9: пересчитывается в фоне, чтобы поиск не сканировал контакты каждый раз. */
-@Entity(tableName = "t9_index", indices = [Index("digits")])
-data class T9IndexEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val contactId: Long,
-    val displayName: String,
-    val number: String,
-    val e164: String,
-    val digits: String,        // имя, переведённое в цифры
-    val numberDigits: String
-)
-
 /**
  * ЗАБЛОКИРОВАННЫЙ ВЫЗОВ.
  *
@@ -145,7 +133,13 @@ data class ContactCacheEntity(
      * не прочитано из книги. В кэше — чтобы при запуске журнал не
      * показывал секунду «Имя Фамилия», а потом не переставлял слова.
      */
-    val nameAlt: String = ""
+    val nameAlt: String = "",
+    /**
+     * Место в книге (схема 11). Было: ORDER BY displayName COLLATE NOCASE — строчные русские
+     * SQLite ставит после «Я», и до чтения книги список стоял в другом порядке.
+     */
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val position: Int = 0
 )
 
 /**
@@ -228,7 +222,8 @@ data class SpamMarkEntity(
  * Журнал и карточка показывают его у номеров не из книги с пометкой
  * «по данным оператора»: это не контакт и не заметка человека.
  */
-@Entity(tableName = "network_names")
+// Индекс по времени (схема 11): журнал берёт последние 2000, очистка — старше года
+@Entity(tableName = "network_names", indices = [Index("seenAt")])
 data class NetworkNameEntity(
     @PrimaryKey val e164: String,
     val name: String,

@@ -32,7 +32,7 @@ import java.io.File
 class MigrationChainTest {
 
     private val app = ApplicationProvider.getApplicationContext<Context>()
-    private val current = 10
+    private val current = 11
 
     /** Таблицы, которых ещё не было в версии. */
     private val addedIn = mapOf(

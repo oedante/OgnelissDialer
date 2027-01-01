@@ -37,8 +37,8 @@ import java.util.UUID
  *   сообщение ушло бы дважды (BootReceiver и SmsQueue отправили бы
  *   просроченное сразу);
  * • архив журнала, сведения о SIM, псевдозвонок — Prefs.forgetDeviceBound;
- * • кэш контактов и T9-индекс — по номерам записей адресной книги, на новом
- *   телефоне они другие; индекс собирается заново (T9IndexWorker);
+ * • кэш контактов — по номерам записей адресной книги, на новом телефоне
+ *   они другие;
  * • избранные SMS — ключ «sms:15» указывал бы на чужое сообщение: у SMS на
  *   новом телефоне другие номера. Копия текста остаётся в «Избранных»,
  *   ключ получает приставку «moved:» и ни с чем не совпадает;
@@ -129,7 +129,6 @@ object DeviceTransfer {
                         prefs.forgetDeviceBound()
                         com.ogneliss.dialer.sms.SmsSettings.forgetDevicePrompts(context)
                         suspendRunCatching { reminders.restoreAfterBoot() }
-                        runCatching { com.ogneliss.dialer.background.T9IndexWorker.enqueue(context) }
                         Logger.i(TAG, "Данные перенесены с другого телефона: служебное убрано")
                     }
                     Origin.FIRST_RUN, Origin.SAME_DEVICE -> Unit
@@ -156,7 +155,6 @@ object DeviceTransfer {
             val w = db.openHelper.writableDatabase
             w.execSQL("DELETE FROM sms_scheduled")
             w.execSQL("DELETE FROM contact_cache")
-            w.execSQL("DELETE FROM t9_index")
             w.execSQL("UPDATE sms_starred SET msgKey = 'moved:' || msgKey WHERE msgKey NOT LIKE 'moved:%'")
         }
     }

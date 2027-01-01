@@ -167,13 +167,18 @@ class SearchPart @Inject constructor(
          * несуществующего номера прочёл бы весь журнал, и человек ждал бы
          * секунды ради «не найдено».
          */
+        /*
+         * Проверка — в фоне, книга — один раз (2.12.4, ревью 16). Было: проверка шла в потоке
+         * экрана и после каждой страницы журнала заново перебирала всю книгу — до пяти раз
+         * на запрос, которого нигде нет.
+         */
+        val before = _state.value
+        var found = withContext(defaultDispatcher) { ContactSearch.anyContact(before.contacts, query, before.notes) }
         var attempts = 0
-        while (
-            attempts < MAX_SEARCH_PAGES &&
-            query.isNotEmpty() &&
-            callLogLoader.canLoadMore &&
-            !hasMatches(query)
-        ) {
+        while (!found && attempts < MAX_SEARCH_PAGES && query.isNotEmpty() && callLogLoader.canLoadMore) {
+            val seen = _state.value
+            found = withContext(defaultDispatcher) { ContactSearch.anyLog(seen.callLog, query, seen.notes) }
+            if (found) break
             attempts++
 
             val more = suspendRunCatching { callLogLoader.loadNextPage() }.getOrNull()
@@ -189,14 +194,17 @@ class SearchPart @Inject constructor(
         val current = _state.value
         val order = settings.settingsState.value.sortOrder
 
-        val result = withContext(defaultDispatcher) {
-            ContactSearch.search(
+        // Имена найденных — в выбранной форме (1.6.2, ContactNames); и это в фоне (2.12.4)
+        val nameFormat = settings.settingsState.value.contactNameFormat
+        val (shownContacts, shownLog) = withContext(defaultDispatcher) {
+            val result = ContactSearch.search(
                 contacts = current.contacts,
                 callLog = current.callLog,
                 query = query,
                 order = order,
                 notes = current.notes
             )
+            result.contacts.map { ContactNames.present(it, nameFormat) } to result.callLog
         }
 
         // Запрос мог измениться, пока шёл поиск: тогда результат уже
@@ -204,52 +212,8 @@ class SearchPart @Inject constructor(
         // которого больше нет
         if (_state.value.query != query) return
 
-        // Имена найденных — в выбранной форме (1.6.2, ContactNames)
-        val nameFormat = settings.settingsState.value.contactNameFormat
-        val shownContacts = result.contacts.map { ContactNames.present(it, nameFormat) }
-
         _state.update {
-            it.copy(filteredContacts = shownContacts, filteredLog = result.callLog)
-        }
-    }
-
-    /**
-     * Есть ли совпадения в загруженном.
-     *
-     * Дешёвая проверка перед подгрузкой: полный поиск с ранжированием
-     * стоит дороже, а здесь нужен только ответ «да или нет».
-     */
-    private fun hasMatches(query: String): Boolean {
-        val state = _state.value
-
-        // Буквами (1.6.0) — то же сравнение, что в поиске: имя и заметка
-        if (com.ogneliss.dialer.util.TextFold.isTextQuery(query)) {
-            val text = query.trim()
-            return state.contacts.any {
-                ContactSearch.nameMatchesText(it.displayName, text) ||
-                    ContactSearch.orgMatchesText(it, text)
-            } ||
-                state.callLog.any { group ->
-                    ContactSearch.nameMatchesText(group.displayName, text) ||
-                        com.ogneliss.dialer.util.TextFold.contains(state.notes[group.e164]?.note, text)
-                }
-        }
-
-        val digits = query.filter { it.isDigit() }
-        if (digits.isEmpty()) return true
-
-        /*
-         * Сравнение то же, что в поиске: «8961…» и «+7961…» — один
-         * номер. Здесь это важно не меньше: по ответу решается,
-         * догружать ли журнал глубже, и расхождение с поиском дало бы
-         * «ничего не найдено» там, где совпадение есть.
-         */
-        return state.contacts.any { contact ->
-            // 2.10.9: и имя с фамилией подряд — как в самом поиске
-            ContactSearch.nameMatchesT9(contact.displayName, digits) ||
-                contact.numbers.any { DialDigits.matches(it.value, digits) }
-        } || state.callLog.any { group ->
-            DialDigits.matches(group.number, digits)
+            it.copy(filteredContacts = shownContacts, filteredLog = shownLog)
         }
     }
 

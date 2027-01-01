@@ -74,6 +74,23 @@ class CallScreenStartTest {
         assertEquals(true, defaults.statusLabels)
     }
 
+    /** Служба читает вид, пока система открывает экран (2.12.4, ревью 16). */
+    @Test
+    fun `прочитанное заранее берётся один раз и только своему направлению`() = runBlocking {
+        prefs.setTheme(ThemeMode.DARK)
+        val scope = this
+        CallScreenStart.prepare(context, prefs, incoming = true, scope)
+        coroutineContext[kotlinx.coroutines.Job]!!.children.forEach { it.join() }
+        prefs.setTheme(ThemeMode.LIGHT)
+        fun theme(incoming: Boolean) = CallScreenStart.read(context, prefs, incoming, VALUES_BUDGET_MS).theme
+        assertEquals(ThemeMode.DARK, theme(incoming = true))
+        assertEquals(ThemeMode.LIGHT, theme(incoming = true))
+
+        CallScreenStart.prepare(context, prefs, incoming = true, scope)
+        assertEquals(ThemeMode.LIGHT, theme(incoming = false))
+        CallScreenStart.forget()
+    }
+
     private companion object {
         /**
          * Запас на чтение настроек в тестах значений (2.9.27): здесь проверяется, ЧТО прочитано,

@@ -324,6 +324,8 @@ class OgnelissInCallService : InCallService() {
             MissedCallsNotifier.clear(this)
             outgoingCalls += call
         }
+        // Вид экрана и свой фон читаем, пока система открывает экран: он подождёт только остаток
+        if (!IncomingScreen.visible) CallScreenStart.prepare(applicationContext, prefs, incoming = !outgoing, appScope)
         if (CallDetailsCompat.state(call) == Call.STATE_SELECT_PHONE_ACCOUNT) pickAccountByRule(call)
         // Автодозвон: своя попытка идёт, чужой вызов — сеанс окончен
         AutoRedial.onCallAdded(CallDetailsCompat.number(call.details), outgoing)
@@ -696,6 +698,7 @@ class OgnelissInCallService : InCallService() {
             CallManager.remove(call)
             // Звонков больше нет — подсветку и отметки входящего снимаем (1.8.1)
             IncomingScreen.forget(call)
+            if (CallManager.calls.value.isEmpty()) CallScreenStart.forget()
         }
         outgoingCalls.remove(call)
 
@@ -791,12 +794,6 @@ class OgnelissInCallService : InCallService() {
                 )
             }
         }
-
-        // Постобработка уходит в WorkManager: сервис живёт ровно до конца
-        // вызова, и система вправе убить процесс сразу после
-        com.ogneliss.dialer.background.CallEndWorker.enqueue(
-            this, call.details?.handle?.schemeSpecificPart
-        )
 
         /*
          * Автодозвон (1.8.0) — до удаления из списка: экран вызова

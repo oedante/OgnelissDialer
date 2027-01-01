@@ -12,7 +12,6 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import com.ogneliss.dialer.background.T9IndexWorker
 import com.ogneliss.dialer.log.Stage
 import com.ogneliss.dialer.concurrency.debounceContentChanges
 import com.ogneliss.dialer.util.PermissionGuard
@@ -93,8 +92,7 @@ class JournalPart @Inject constructor(
          * кэшем нельзя.
          */
         viewModelScope.launch {
-            // Доступ отозвали — прошлую книгу не показываем и не храним (2.12.4). Поисковый
-            // индекс очистит T9IndexWorker ниже: без доступа он записывает пустой
+            // Доступ отозвали — прошлую книгу не показываем и не храним (2.12.4)
             if (!contactsRepo.allowed) return@launch contactCache.clear()
             val cached = contactCache.load()
             if (cached.isNotEmpty() && state.value.contacts.isEmpty()) {
@@ -195,7 +193,6 @@ class JournalPart @Inject constructor(
         viewModelScope.launch {
             spamMarksRepo.all.collect { m -> _state.update { it.copy(spamMarks = m) } }
         }
-        T9IndexWorker.enqueue(app)
         // ── Реакция на изменения системных данных ──────────────────────────
         //
         // Журнал и контакты обрабатываются РАЗДЕЛЬНО: это операции разной
@@ -256,10 +253,8 @@ class JournalPart @Inject constructor(
             return
         }
 
-        Logger.i("Contacts", "Книга изменилась, перечитываю и пересобираю T9-индекс")
+        Logger.i("Contacts", "Книга изменилась, перечитываю")
         refresh(force = true)
-        // Индекс поиска устарел: имена могли измениться, контакты добавиться
-        T9IndexWorker.enqueue(app)
     }
 
     /**
@@ -916,7 +911,6 @@ class JournalPart @Inject constructor(
             contactsReadStamp = null
             if (previousContacts.isNotEmpty()) {
                 contactCache.clear()
-                T9IndexWorker.enqueue(app)
             }
         } else if (!freshContacts.isNullOrEmpty()) {
             appScope.launch { contactCache.save(freshContacts) }

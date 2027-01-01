@@ -11,7 +11,6 @@ import coil.request.CachePolicy
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.ogneliss.dialer.background.NotesCleanupWorker
-import com.ogneliss.dialer.background.T9IndexWorker
 import com.ogneliss.dialer.call.CallNotifications
 import com.ogneliss.dialer.concurrency.StrictModePolicy
 import com.ogneliss.dialer.log.CrashHandler
@@ -224,8 +223,11 @@ open class OgnelissApp : Application(), Configuration.Provider, ImageLoaderFacto
             runCatching { NotesCleanupWorker.schedule(this@OgnelissApp) }
                 .onFailure { Logger.e("App", "Не удалось поставить очистку заметок", it) }
 
-            runCatching { T9IndexWorker.enqueuePeriodic(this@OgnelissApp) }
-                .onFailure { Logger.e("App", "Не удалось поставить индексацию", it) }
+            // Индекса T9 больше нет (2.12.4): у обновившихся обе его задачи ещё в очереди
+            runCatching {
+                val work = androidx.work.WorkManager.getInstance(this@OgnelissApp)
+                listOf("t9_index_rebuild", "t9_index_rebuild_periodic").forEach { work.cancelUniqueWork(it) }
+            }.onFailure { Logger.e("App", "T9 index work not cancelled", it) }
         }
 
         Logger.i("App", "Инициализация завершена")

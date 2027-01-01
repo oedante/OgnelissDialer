@@ -124,4 +124,17 @@ class MigrationTest {
             assertEquals("Курьер", c.getString(0))
         }
     }
+
+    /** 10 → 11 (2.12.4): таблицы t9_index нет, имена от оператора на месте. */
+    @Test
+    fun лишняяКопияКнигиУдаляется() {
+        helper.createDatabase(TEST_DB, 10).use { db ->
+            db.execSQL("INSERT INTO network_names (e164, name, seenAt) VALUES ('+79000000001', 'Банк', 5)")
+        }
+        val db = helper.runMigrationsAndValidate(TEST_DB, 11, true, AppDatabase.MIGRATION_10_11)
+        db.query("SELECT name FROM network_names").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Банк", c.getString(0))
+        }
+    }
 }

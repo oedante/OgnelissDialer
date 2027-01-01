@@ -14,6 +14,10 @@ import com.ogneliss.dialer.settings.Prefs
 import com.ogneliss.dialer.settings.ThemeLook
 import com.ogneliss.dialer.settings.ThemeMode
 import com.ogneliss.dialer.settings.UiScale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -42,7 +46,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * у потоков: первый кадр сразу в своём виде, а дальше всё меняется живьём,
  * как раньше (настройку меняют, пока экран открыт).
  *
- * Ждать дольше [PREFS_BUDGET_MS] и [BACKGROUND_BUDGET_MS] нельзя: это главный
+ * Ждать дольше [PREFS_BUDGET_MS] нельзя: это главный
  * поток, а звонок должен появиться сразу. Не успели — как было, значения
  * по умолчанию и снимок после первого кадра; строка в журнале. Обычно
  * настройки уже в памяти (их читала служба вызовов) и чтение занимает
@@ -80,11 +84,31 @@ internal data class CallScreenStart(
     companion object {
         private const val TAG = "CallScreenStart"
 
-        /** Сколько ждать настроек на главном потоке. */
+        /**
+         * Сколько первый кадр ждёт настройки и свой фон — вместе. Было: по 250 мс на каждое,
+         * до полусекунды без кнопок (2.12.4, ревью 16). Сначала настройки: от них зависит, где
+         * «Ответить» и сдвигом ли отбой. Фону — остаток; не успел — появится на открытом экране.
+         */
         const val PREFS_BUDGET_MS = 250L
 
-        /** Сколько ждать свой снимок фона — отдельно: без него настройки всё равно нужны. */
-        const val BACKGROUND_BUDGET_MS = 250L
+        /** Прочитанное заранее, пока система открывает экран (2.12.4); берётся один раз. */
+        private class Prepared(val incoming: Boolean, val base: Deferred<CallScreenStart>, val background: Deferred<StartBackground?>)
+
+        private val prepared = java.util.concurrent.atomic.AtomicReference<Prepared?>(null)
+
+        /** Вызов появился: читать вид экрана и фон, не дожидаясь самого экрана. */
+        fun prepare(context: Context, prefs: Prefs, incoming: Boolean, scope: CoroutineScope) {
+            val base = scope.async(Dispatchers.Default) {
+                runCatching { readPrefs(prefs) }.getOrElse { Logger.w(TAG, "Call look not prepared", it); CallScreenStart() }
+            }
+            val background = scope.async(Dispatchers.Default) {
+                runCatching { preloadBackground(context, base.await(), incoming) }.getOrNull()
+            }
+            prepared.set(Prepared(incoming, base, background))
+        }
+
+        /** Вызовов больше нет: снимок фона в памяти не держим. */
+        fun forget() = prepared.set(null)
 
         /**
          * Снимок до первого кадра. [incoming] — направление вызова на экране:
@@ -102,8 +126,9 @@ internal data class CallScreenStart(
             prefsBudgetMs: Long = PREFS_BUDGET_MS
         ): CallScreenStart = runBlocking {
             val started = System.nanoTime()
+            val ready = prepared.getAndSet(null)?.takeIf { it.incoming == incoming }
             val base = withTimeoutOrNull(prefsBudgetMs) {
-                runCatching { readPrefs(prefs) }
+                runCatching { ready?.base?.await() ?: readPrefs(prefs) }
                     .onFailure { Logger.w(TAG, "Настройки вида не прочитаны", it) }
                     .getOrNull()
             }
@@ -111,7 +136,12 @@ internal data class CallScreenStart(
                 Logger.i(TAG, "Настройки вида не успели за $prefsBudgetMs мс — первый кадр по умолчанию")
                 return@runBlocking CallScreenStart()
             }
-            val background = if (incoming == null) null else preloadBackground(context, base, incoming)
+            val background = if (incoming == null) null else {
+                // Хотя бы миллисекунда: готовый снимок отдаётся и без остатка
+                val left = (prefsBudgetMs - (System.nanoTime() - started) / 1_000_000).coerceAtLeast(1)
+                withTimeoutOrNull(left) { if (ready != null) ready.background.await() else preloadBackground(context, base, incoming) }
+                    .also { if (it == null && (if (incoming) base.callBgIncoming else base.callBgOutgoing) > 0L) Logger.i(TAG, "Call background not ready for the first frame") }
+            }
             val ms = (System.nanoTime() - started) / 1_000_000
             Logger.d(TAG, "Вид экрана вызова прочитан за $ms мс, свой фон — ${if (background != null) "да" else "нет"}")
             base.copy(background = background)
@@ -153,9 +183,7 @@ internal data class CallScreenStart(
                     com.ogneliss.dialer.ui.theme.SystemContrast.systemHigh(context)
                 )
             ) return null
-            val image = withTimeoutOrNull(BACKGROUND_BUDGET_MS) { loadCustomCallBackground(context, kind) }
-            if (image == null) Logger.i(TAG, "Свой фон ${kind.name} не успел к первому кадру")
-            return image?.let { StartBackground(kind, mark, it) }
+            return loadCustomCallBackground(context, kind)?.let { StartBackground(kind, mark, it) }
         }
     }
 }
