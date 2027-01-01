@@ -61,6 +61,7 @@ object BlockedReasonText {
         SpamPolicy.Reason.ALLOW_LIST,
         SpamPolicy.Reason.HIDDEN_ALLOWED,
         SpamPolicy.Reason.QUIET_REPEAT,
+        SpamPolicy.Reason.UNSURE,
         SpamPolicy.Reason.IN_CONTACTS,
         SpamPolicy.Reason.NO_RULE_MATCHED -> null
     }

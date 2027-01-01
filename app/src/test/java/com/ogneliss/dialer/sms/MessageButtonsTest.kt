@@ -45,4 +45,10 @@ class MessageButtonsTest {
             assertTrue(Button.READ in buttons || Button.COPY in buttons)
         }
     }
+
+    @Test fun `удаление требует разблокировки, а система её не просит — кнопки нет`() =
+        assertEquals(
+            listOf(Button.REPLY, Button.READ),
+            MessageNotifications.buttonsFor(hasCode = false, canReply = true, canDelete = false)
+        )
 }

@@ -289,6 +289,11 @@ object SmsSettings {
     /** «Отключить уведомления SMS» (2.8.6): новые входящие — без уведомления. */
     const val KEY_NOTIFICATIONS_OFF = "sms_notifications_off"
 
+    /** «Ответ и удаление без разблокировки» (2.12.4). */
+    const val KEY_LOCKED_ACTIONS = "sms_locked_actions"
+
+    fun lockedActions(context: Context): Boolean = prefs(context).getBoolean(KEY_LOCKED_ACTIONS, true)
+
     fun notificationsOff(context: Context): Boolean = prefs(context).getBoolean(KEY_NOTIFICATIONS_OFF, false)
 
     /**

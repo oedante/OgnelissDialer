@@ -41,7 +41,8 @@ import javax.inject.Inject
  *  4. Фоновая индексация T9 — можно отложить, запускается через WorkManager.
  */
 @HiltAndroidApp
-class OgnelissApp : Application(), Configuration.Provider, ImageLoaderFactory {
+// open — ради TestOgnelissApp: в тестах WorkManager без фоновых потоков (2.12.4)
+open class OgnelissApp : Application(), Configuration.Provider, ImageLoaderFactory {
 
     /**
      * ЗАГРУЗЧИК ИЗОБРАЖЕНИЙ ДЛЯ АВАТАРОВ.

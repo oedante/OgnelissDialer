@@ -79,7 +79,9 @@ class ExportController @Inject constructor(
 
     suspend fun exportBackup(uri: Uri): Boolean = backupManager.export(uri)
 
-    suspend fun importBackup(uri: Uri): Boolean = backupManager.import(uri)
+    suspend fun readBackup(uri: Uri): ImportPlan? = backupManager.read(uri)
+
+    suspend fun importBackup(plan: ImportPlan): Boolean = backupManager.apply(plan)
 
     suspend fun writeText(uri: Uri, text: String): Boolean =
         withContext(defaultDispatcher) {

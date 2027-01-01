@@ -90,6 +90,14 @@ class EmergencyCallsTest {
         assertFalse(EmergencyNumbers.recentlyCalled(app))
     }
 
+    @Test
+    fun `свой экстренный звонок помним два часа и без журнала`() {
+        val now = 1_800_000_000_000L
+        EmergencyNumbers.noteCall(app, now)
+        assertTrue(EmergencyNumbers.recentlyCalled(app, now + 60_000))
+        assertFalse(EmergencyNumbers.recentlyCalled(app, now + EmergencyNumbers.CALLBACK_WINDOW_MS + 1))
+    }
+
     // ── Звонок ──────────────────────────────────────────────────────────────
 
     @Test

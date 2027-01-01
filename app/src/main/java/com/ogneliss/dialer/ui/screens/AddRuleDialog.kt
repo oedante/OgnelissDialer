@@ -63,7 +63,9 @@ fun AddRuleDialog(
     /** Правило, которое правим (2.9.22: касание правила в списке); null — новое. */
     editing: NumberRule? = null,
     /** Карт в телефоне: выбор SIM — только когда их две (или у правила уже своя карта). */
-    simCount: Int = 1
+    simCount: Int = 1,
+    /** Правило с таким же шаблоном: у номера оно одно, новое встанет на его место (2.12.4). */
+    existing: (pattern: String) -> NumberRule? = { null }
 ) {
     var input by remember { mutableStateOf(editing?.pattern.orEmpty()) }
     var comment by remember { mutableStateOf(editing?.comment.orEmpty()) }
@@ -75,6 +77,8 @@ fun AddRuleDialog(
 
     val parsed = remember(input) { RulePattern.parse(input) }
     val isValid = parsed is RulePattern.Result.Valid
+    val replaced = (parsed as? RulePattern.Result.Valid)?.pattern
+        ?.takeIf { it != editing?.pattern }?.let(existing)
 
     /*
      * Окно в общем стиле приложения: тот же контейнер, что у заметки,
@@ -97,7 +101,7 @@ fun AddRuleDialog(
         confirmButton = {
             // Главное действие — заливкой, как во всех окнах (2.9.37, Б18, DialogButtons.kt)
             DialogConfirmButton(
-                stringResource(R.string.nav_save),
+                stringResource(if (replaced != null) R.string.rule_replace else R.string.nav_save),
                 enabled = isValid,
                 onClick = {
                     (parsed as? RulePattern.Result.Valid)?.let {
@@ -138,6 +142,12 @@ fun AddRuleDialog(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
+
+                /*
+                 * Заменит прежнее правило (2.12.4). Было: «Блокировать, SIM 2» молча стирало
+                 * «Пропускать, SIM 1» того же номера — и узнать об этом было неоткуда.
+                 */
+                replaced?.let { RuleReplaced(it) }
 
                 Spacer(Modifier.height(Space.m))
 
@@ -206,6 +216,27 @@ fun AddRuleDialog(
             onDismiss = { pickingFrom = null }
         )
     }
+}
+
+/** «Встанет на место правила: Пропускать · SIM 1 · 9:00 – 18:00» (2.12.4). */
+@Composable
+internal fun RuleReplaced(rule: NumberRule) {
+    val kind = stringResource(if (rule.isAllow) R.string.rule_add_allow else R.string.rule_add_block)
+    val sim = stringResource(
+        when (rule.sim) {
+            RuleSim.BOTH -> R.string.rule_sim_both
+            RuleSim.SIM1 -> R.string.rule_sim_1
+            RuleSim.SIM2 -> R.string.rule_sim_2
+        }
+    )
+    val time = rule.time?.let { ruleMinuteLabel(it.fromMinute) + " – " + ruleMinuteLabel(it.toMinute) }
+        ?: stringResource(R.string.rule_time_always)
+    Text(
+        stringResource(R.string.rule_replaces).format("$kind · $sim · $time"),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.padding(top = Space.xs)
+    )
 }
 
 /**

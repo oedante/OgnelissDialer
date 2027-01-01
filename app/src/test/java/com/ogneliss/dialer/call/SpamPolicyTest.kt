@@ -363,4 +363,13 @@ class SpamPolicyTest {
         QuietCallGate.mark("+79000000002", now = 1_000L)
         assertFalse(QuietCallGate.take("+79000000002", now = 120_000L))
     }
+
+    @Test
+    fun `книга не прочиталась — незнакомых не блокируем и не глушим, списки действуют`() {
+        val strict = SpamPolicy.Settings(blockNotInContacts = true, blockOtherRegions = true, quietHours = QuietHours.CUSTOM)
+        val unknown = input(settings = strict, minuteOfDay = 2 * 60).copy(sameRegion = false, unsure = true)
+        assertEquals(SpamPolicy.Action.ALLOW, SpamPolicy.evaluate(unknown).action)
+        assertTrue(SpamPolicy.evaluate(unknown.copy(inBlockList = true)).block)
+        assertTrue(SpamPolicy.evaluate(unknown.copy(unsure = false)).block)
+    }
 }

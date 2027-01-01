@@ -205,11 +205,7 @@ class BlockingPart @Inject constructor(
         time: RuleTime?
     ) =
         viewModelScope.launch {
-            if (oldPattern != pattern) blocking.removeRule(oldPattern)
-            when (kind) {
-                RuleKind.BLOCK -> blocking.block(pattern, comment, sim, time)
-                RuleKind.ALLOW -> blocking.allow(pattern, comment, sim, time)
-            }
+            blocking.editRule(oldPattern, pattern, kind, comment, sim, time)
             refresh()
         }
 

@@ -1264,6 +1264,15 @@ object SettingsRegistry {
             groupRes = R.string.settings_group_messages,
             advanced = true
         ),
+        // Кнопки уведомления SMS на экране блокировки (2.12.4)
+        SettingEntry(
+            "sms_locked_actions", SettingsCategory.MESSAGES,
+            R.string.settings_sms_locked_actions, R.string.settings_sms_locked_actions_text,
+            SettingKind.Switch(SwitchSetting.SMS_LOCKED_ACTIONS),
+            keywordsRes = R.string.keywords_sms_notifications,
+            groupRes = R.string.settings_group_messages,
+            advanced = true
+        ),
         // «Звонки в переписке» (2.2.0): убраны в 2.11.0, возвращены в 2.11.2 — для классической переписки
         SettingEntry(
             "sms_calls_in_thread", SettingsCategory.MESSAGES,

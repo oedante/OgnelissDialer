@@ -158,6 +158,13 @@ class FakeRulesSource(
         rules.value = rules.value.filterNot { it.pattern == pattern }
     }
 
+    override suspend fun replace(
+        oldPattern: String, pattern: String, kind: RuleKind, comment: String?, sim: RuleSim, time: RuleTime?
+    ) {
+        remove(oldPattern)
+        add(pattern, kind, comment, sim, time)
+    }
+
     override suspend fun decide(e164: String, slot: Int?, minuteOfDay: Int?): RuleKind? {
         // Белый список проверяется первым: он приоритетнее чёрного; правило другой
         // карты или не своего времени не участвует (2.9.22, RuleSim, RuleTime) —

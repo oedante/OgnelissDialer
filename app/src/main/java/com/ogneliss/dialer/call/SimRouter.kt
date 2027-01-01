@@ -1,6 +1,5 @@
 package com.ogneliss.dialer.call
 
-import android.content.Context
 import com.ogneliss.dialer.data.NumberingPlan
 import com.ogneliss.dialer.data.SimPreferenceRepository
 import com.ogneliss.dialer.data.SimRepository

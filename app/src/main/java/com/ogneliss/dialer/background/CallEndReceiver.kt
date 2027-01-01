@@ -45,7 +45,7 @@ class CallEndWorker @AssistedInject constructor(
             Logger.i(
                 "CallEnd",
                 "Вызов завершён: ${Logger.mask(number)}, " +
-                    if (known) "номер в контактах" else "номер незнакомый"
+                    if (known == true) "номер в контактах" else "номер незнакомый"
             )
             // Индекс T9 мог устареть, если пользователь добавил контакт
             // прямо из экрана после звонка

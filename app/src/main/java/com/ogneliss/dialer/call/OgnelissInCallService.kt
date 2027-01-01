@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import com.ogneliss.dialer.util.EmergencyNumbers
 import com.ogneliss.dialer.util.PhoneFormatter
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -270,7 +271,7 @@ class OgnelissInCallService : InCallService() {
         val number = CallDetailsCompat.number(call.details)
         if (number.isNullOrBlank()) return
         // Экстренному карту выбирает система (2.12.4), как и в CallActions.placeCall
-        if (com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(this, number)) return
+        if (EmergencyNumbers.isEmergency(this, number)) return
         CallManager.holdAccountChoice(call)
         serviceScope.launch {
             try {
@@ -319,6 +320,7 @@ class OgnelissInCallService : InCallService() {
             CallScreenRules.outgoingOnAdd(CallDetailsCompat.state(call))
         }
         if (outgoing) {
+            if (EmergencyNumbers.isEmergency(this, CallDetailsCompat.number(call.details))) EmergencyNumbers.noteCall(this)
             MissedCallsNotifier.clear(this)
             outgoingCalls += call
         }

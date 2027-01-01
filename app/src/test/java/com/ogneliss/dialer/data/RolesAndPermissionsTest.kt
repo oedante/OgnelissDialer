@@ -124,7 +124,7 @@ class RolesAndPermissionsTest {
         assertNull(repo.lookupByNumber("+79001234567"))
         assertNull(repo.photoUriForNumber("+79001234567"))
         assertNull(repo.numberTypeLabel("+79001234567"))
-        assertFalse(repo.isKnownNumber("+79001234567"))
+        assertNull(repo.isKnownNumber("+79001234567"))
         assertEquals("к контактам обращались без разрешения", emptyList<String>(), CountingProvider.calls)
     }
 

@@ -271,7 +271,8 @@ fun BlockListScreen(
             kind = kind,
             onAdd = { pattern, comment, sim, time -> vm.addRule(pattern, kind, comment, sim, time) },
             onDismiss = { adding = null },
-            simCount = simCount
+            simCount = simCount,
+            existing = { pattern -> rules.firstOrNull { it.pattern == pattern } }
         )
     }
     editing?.let { rule ->
@@ -281,7 +282,8 @@ fun BlockListScreen(
             onAdd = { pattern, comment, sim, time -> vm.editRule(rule.pattern, pattern, kind, comment, sim, time) },
             onDismiss = { editing = null },
             editing = rule,
-            simCount = simCount
+            simCount = simCount,
+            existing = { pattern -> rules.firstOrNull { it.pattern == pattern } }
         )
     }
     editingSim?.let { index ->

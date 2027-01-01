@@ -59,6 +59,12 @@ class BackPressTest {
         }
     }
 
+    /** До результата, а не на глаз: под полной нагрузкой 600 мс тестовых часов не хватало (2.12.4). */
+    private fun settleUntil(ok: () -> Boolean) {
+        var tries = 0
+        do settle() while (!ok() && ++tries < 8)
+    }
+
     private fun str(id: Int) = rule.activity.getString(id)
     private fun clickText(text: String) { rule.onAllNodesWithText(text, useUnmergedTree = true)[0].performClick(); settle() }
 
@@ -165,10 +171,11 @@ class BackPressTest {
         // у Robolectric зависит от хода тестовых часов, а проверяем здесь «Назад», а не жест
         rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick) and hasText("+7 900 555-00-01"))[0]
             .performSemanticsAction(SemanticsActions.OnLongClick)
-        settle()
+        settleUntil { !textShown(title) }
         assertFalse("Выбор не включился", textShown(title))
 
         back()
+        settleUntil { textShown(title) }
 
         assertTrue("Выбор не снялся «Назад»", textShown(title))
         assertFalse("Экран закрылся вместо выбора", rule.activity.isFinishing)

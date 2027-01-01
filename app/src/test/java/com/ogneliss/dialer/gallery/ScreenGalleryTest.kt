@@ -609,6 +609,26 @@ class ScreenGalleryTest {
             }
         },
         // 2.9.36: «Меню» SMS — без «Папок»: «Фильтры» у поиска (открыта папка), «Архив» в «Инструментах»
+        // 2.12.4: строка «Встанет на место правила» — само окно правила под Robolectric не снимается
+        Shot("rule_replaced") { _ ->
+            com.ogneliss.dialer.ui.screens.RuleReplaced(
+                com.ogneliss.dialer.data.NumberRule(
+                    "+79001112233", "allow", sim = com.ogneliss.dialer.data.RuleSim.SIM1,
+                    time = com.ogneliss.dialer.data.RuleTime(9 * 60, 18 * 60)
+                )
+            )
+        },
+        // 2.12.4: что добавит файл копии — до записи
+        Shot("import_backup", dialog = true) { _ ->
+            val plan = androidx.compose.runtime.remember {
+                com.ogneliss.dialer.backup.ImportPlan(
+                    com.ogneliss.dialer.backup.BackupFile.parse(
+                        """{"schemaVersion":1,"notes":[{"e164":"+79001112233","note":"Курьер"},{"note":"без номера"}]}"""
+                    )!!, added = 12, replaced = 3
+                )
+            }
+            com.ogneliss.dialer.ui.components.ImportBackupDialog(plan, onImport = {}, onDismiss = {})
+        },
         Shot("menu_sms", dialog = true) { vm ->
             val settings = vm.settingsState.collectAsState().value
             com.ogneliss.dialer.ui.screens.OverflowMenu(

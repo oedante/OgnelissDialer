@@ -84,6 +84,7 @@ libphonenumber-geocoder = { module = "com.googlecode.libphonenumber:geocoder", v
 # разбор в NumberInfoRepository рядом с carrierMapper
 libphonenumber-carrier = { module = "com.googlecode.libphonenumber:carrier", version = "1.226" }
 work-runtime = { module = "androidx.work:work-runtime-ktx", version = "2.10.0" }
+work-testing = { module = "androidx.work:work-testing", version = "2.10.0" }
 hilt-work = { module = "androidx.hilt:hilt-work", version = "1.2.0" }
 hilt-work-compiler = { module = "androidx.hilt:hilt-compiler", version = "1.2.0" }
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }

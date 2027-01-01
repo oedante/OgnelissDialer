@@ -1,6 +1,7 @@
 package com.ogneliss.dialer.ui.vm
 
 import android.app.Application
+import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.*
 import com.ogneliss.dialer.log.Logger
 import com.ogneliss.dialer.settings.Prefs
@@ -37,7 +38,8 @@ interface ToolActions {
     suspend fun writeTextToUri(uri: android.net.Uri, text: String): Boolean
     suspend fun discardExport(uri: android.net.Uri)
     suspend fun buildLogText(): String?
-    suspend fun importBackup(uri: android.net.Uri): Boolean
+    suspend fun readBackup(uri: android.net.Uri): com.ogneliss.dialer.backup.ImportPlan?
+    fun importBackup(plan: com.ogneliss.dialer.backup.ImportPlan): Job
     fun setFakeCallNumber(number: String): Job
     val fakeCallAt: StateFlow<Long>
     val fakeCallCaller: StateFlow<String>
@@ -144,10 +146,11 @@ class ToolsPart @Inject constructor(
 
     override suspend fun buildLogText(): String? = exporter.logText()
 
-    override suspend fun importBackup(uri: android.net.Uri): Boolean {
-        val ok = exporter.importBackup(uri)
-        if (ok) refresh()
-        return ok
+    override suspend fun readBackup(uri: android.net.Uri) = exporter.readBackup(uri)
+
+    // В области VM, а не экрана: поворот посреди записи не должен её обрывать (2.12.4)
+    override fun importBackup(plan: com.ogneliss.dialer.backup.ImportPlan) = viewModelScope.launch {
+        if (exporter.importBackup(plan)) refresh() else notify(R.string.msg_import_failed)
     }
 
     /** Кто «звонит» при псевдозвонке. Пусто — случайный контакт. */

@@ -213,6 +213,7 @@ class SmsQueue @Inject constructor(
     @dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
     interface QueueEntryPoint {
         fun smsQueue(): SmsQueue
+        fun simRepository(): com.ogneliss.dialer.data.SimRepository
     }
 
     private fun armTimer(atMillis: Long) {
@@ -255,10 +256,11 @@ class SmsQueue @Inject constructor(
     companion object {
         /** Не отправилось — текст в черновик; сбой базы — хотя бы уведомление «Не отправлено». */
         suspend fun keepUnsent(context: Context, address: String, text: String): Boolean = suspendRunCatching {
-            dagger.hilt.android.EntryPointAccessors
-                .fromApplication(context.applicationContext, QueueEntryPoint::class.java)
-                .smsQueue().keepAsDraft(address, text)
+            entry(context).smsQueue().keepAsDraft(address, text)
         }.onFailure { Logger.w("SmsQueue", "Текст не сохранён в черновик", it) }.isSuccess
+
+        internal fun entry(context: Context): QueueEntryPoint = dagger.hilt.android.EntryPointAccessors
+            .fromApplication(context.applicationContext, QueueEntryPoint::class.java)
 
         private const val TAG = "SmsQueue"
 

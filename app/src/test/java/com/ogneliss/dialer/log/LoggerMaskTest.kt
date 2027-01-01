@@ -46,4 +46,14 @@ class LoggerMaskTest {
     fun `отсутствие имени обрабатывается`() {
         assertEquals("<без имени>", Logger.maskName(null))
     }
+
+    @Test
+    fun `номер в тексте исключения скрыт, место в коде — видно`() {
+        val trace = "java.lang.SecurityException: content://com.android.contacts/phone_lookup/%2B79671112233\n" +
+            "\tat com.ogneliss.dialer.data.ContactsRepository.find(ContactsRepository.kt:1234567890)"
+        val clean = Logger.scrub(trace)
+        assertFalse("79671112233" in clean)
+        assertTrue("2233" in clean)
+        assertTrue("ContactsRepository.kt:1234567890" in clean)
+    }
 }

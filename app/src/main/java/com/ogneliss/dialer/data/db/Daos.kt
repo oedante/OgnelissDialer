@@ -65,6 +65,13 @@ interface NumberRuleDao {
 
     @Query("DELETE FROM number_rules WHERE pattern = :pattern")
     suspend fun delete(pattern: String)
+
+    /** Правка правила со сменой шаблона — разом: оборвись она на полпути, не осталось бы ни одного (2.12.4). */
+    @Transaction
+    suspend fun replace(oldPattern: String, entity: NumberRuleEntity) {
+        if (oldPattern != entity.pattern) delete(oldPattern)
+        upsert(entity)
+    }
 }
 
 /** Запомненный выбор SIM для конкретных номеров. */

@@ -70,6 +70,16 @@ object SmsSender {
         context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList.orEmpty().map { it.subscriptionId }
     }.getOrDefault(emptyList())
 
+    /** Имя карты [subId] — для «Ответ с «…»»; null — карта одна или неизвестна: уточнять нечего. */
+    @android.annotation.SuppressLint("MissingPermission")
+    internal fun lineName(context: Context, subId: Int?): String? = runCatching {
+        val cards = context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList.orEmpty()
+        val card = cards.takeIf { it.size > 1 }?.firstOrNull { it.subscriptionId == subId } ?: return null
+        val system = card.displayName?.toString()
+        runCatching { SmsQueue.entry(context).simRepository().labelForSlot(card.simSlotIndex, system) }
+            .getOrDefault(system)
+    }.getOrNull()
+
     /**
      * Карта для SmsManager. Отправка сюда приходит с уже решённой картой ([pick]); первая
      * активная — только для служебного: скачать MMS, прочитать настройки оператора.

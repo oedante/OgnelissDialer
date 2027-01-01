@@ -49,19 +49,16 @@ internal fun ClearLogConfirm(
 ) {
     var confirmClearLog by confirmClearLogState
     if (confirmClearLog) {
-        OgnelissDialog(
-            onDismissRequest = { confirmClearLog = false },
+        com.ogneliss.dialer.ui.components.ConfirmDialog(
             title = stringResource(R.string.log_clear_confirm_title),
-            content = { Text(stringResource(R.string.log_clear_confirm_text)) },
-            confirmButton = {
-                DialogConfirmButton(stringResource(R.string.log_clear_confirm_action), onClick = {
-                    confirmClearLog = false
-                    vm.clearLog()
-                }, destructive = true)
+            text = stringResource(R.string.log_clear_confirm_text),
+            confirm = stringResource(R.string.log_clear_confirm_action),
+            onConfirm = {
+                confirmClearLog = false
+                vm.clearLog()
             },
-            dismissButton = {
-                DialogTextButton(stringResource(R.string.nav_cancel), onClick = { confirmClearLog = false })
-            }
+            onDismiss = { confirmClearLog = false },
+            destructive = true
         )
     }
 }

@@ -137,6 +137,11 @@ class ContactCache @Inject constructor(
      * Вызывается всегда, когда книга прочитана успешно — даже если она
      * не изменилась: сравнивать дороже, чем перезаписать сотню строк.
      */
+    /** Доступ отозван или книга очищена: прежних имён и номеров на диске быть не должно (2.12.4). */
+    suspend fun clear() {
+        suspendRunCatching { dao.clear() }.onFailure { Logger.w(TAG, "Не удалось очистить кэш контактов", it) }
+    }
+
     suspend fun save(contacts: List<Contact>) {
         if (contacts.isEmpty()) return
 

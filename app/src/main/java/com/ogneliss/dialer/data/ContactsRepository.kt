@@ -3,6 +3,8 @@ package com.ogneliss.dialer.data
 import android.content.Context
 import android.net.Uri
 import android.provider.ContactsContract
+import com.ogneliss.dialer.concurrency.suspendRunCatching
+import com.ogneliss.dialer.concurrency.cancellableQuery
 import com.ogneliss.dialer.util.PhoneFormatter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.ogneliss.dialer.di.IoDispatcher
@@ -67,6 +69,13 @@ class ContactsRepository @Inject constructor(
         emptySet()
     }
 
+    /** Есть ли доступ к книге. Нет — прежде прочитанное тоже не показывать (2.12.4). */
+    val allowed: Boolean get() = PermissionGuard.canReadContacts(context)
+
+    /**
+     * Вся книга. Нет доступа — пусто ([allowed] скажет почему); провайдер не ответил — исключение:
+     * было — тоже «пусто», и сбой выглядел очищенной книгой (2.12.4).
+     */
     suspend fun loadAll(): List<Contact> = withContext(io) {
         // Проверка до запроса: без разрешения провайдер бросает
         // SecurityException, а список остаётся пустым без объяснения
@@ -98,7 +107,7 @@ class ContactsRepository @Inject constructor(
         context.contentResolver.query(
             ContactsContract.CommonDataKinds.Phone.CONTENT_URI, proj, null, null,
             "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY} COLLATE LOCALIZED ASC"
-        )?.use { c ->
+        ).let { it ?: throw java.io.IOException("contacts provider returned no cursor") }.use { c ->
             while (c.moveToNext()) {
                 val id = c.getLong(0)
                 lookup[id] = c.getString(1).orEmpty()
@@ -745,9 +754,17 @@ class ContactsRepository @Inject constructor(
         }
     }
 
-    /** Быстрая проверка наличия номера в книге. */
-    suspend fun isKnownNumber(number: String): Boolean =
-        lookupByNumber(number) != null
+    /** Есть ли номер в книге; null — не узнать: нет доступа или провайдер не ответил (2.12.4). */
+    suspend fun isKnownNumber(number: String): Boolean? = withContext(io) {
+        if (!PermissionGuard.canReadContacts(context)) return@withContext null
+        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
+        suspendRunCatching {
+            cancellableQuery { signal ->
+                context.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null, signal)
+                    ?.use { it.moveToFirst() }
+            }
+        }.onFailure { Logger.w("Contacts", "Точечный поиск контакта не удался", it) }.getOrNull()
+    }
 
     /*
      * Изменяющие операции вынесены в ContactQuickActions (безопасные)
