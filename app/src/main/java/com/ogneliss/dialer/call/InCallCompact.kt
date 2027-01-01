@@ -8,24 +8,19 @@ package com.ogneliss.dialer.call
 
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.*
-import com.ogneliss.dialer.R
 import androidx.compose.runtime.*
 import android.telecom.Call
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.verticalScroll
 import com.ogneliss.dialer.ui.theme.Space
 import androidx.compose.foundation.rememberScrollState
-import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
-import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.*
 import com.ogneliss.dialer.ui.theme.FlowUi
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.data.NoteDisplay
-import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.ui.adaptive.Hinge
 
 /**
@@ -179,48 +174,10 @@ internal fun CompactCallButtons(
       }
       if (redialSession != null) {
           RedialButtons(redialSession)
-      } else if (state == Call.STATE_RINGING && slideAnswer) {
-          // Ответ сдвигом (1.5.8): от случайного касания
-          if (verticalAnswer && !landscape) VerticalSwipeToAnswer(
-              onAnswer = { CallManager.answer(callId) },
-              onDecline = { CallManager.reject(callId) }, callId = callId
-          ) else SlideToAnswer(
-              onAnswer = { CallManager.answer(callId) },
-              onDecline = { CallManager.reject(callId) }, callId = callId,
-              swapped = swapAnswer
-          )
-      } else
-      Row(
-          Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(Space.l, Alignment.CenterHorizontally)
-      ) {
-          if (state == Call.STATE_RINGING) {
-              val decline: @Composable RowScope.() -> Unit = {
-                  BigButton(
-                      stringResource(R.string.incall_decline),
-                      DeclineRed,
-                      OgnelissIcons.CallEnd,
-                      modifier = Modifier.weight(1f),
-                      shareRow = true
-                  ) {
-                      CallManager.reject(callId)
-                  }
-              }
-              val answer: @Composable RowScope.() -> Unit = {
-                  BigButton(
-                      stringResource(R.string.incall_answer),
-                      CallGreen,
-                      OgnelissIcons.Call,
-                      modifier = Modifier.weight(1f),
-                      shareRow = true
-                  ) {
-                      CallManager.answer(callId)
-                  }
-              }
-              // «Ответить» слева (2.1.1, Prefs.swapAnswer)
-              if (swapAnswer) { answer(); decline() } else { decline(); answer() }
-          } else HangupControl(callId, hangupTarget, ending = state == Call.STATE_DISCONNECTING)
-      }
+      } else if (state == Call.STATE_RINGING) AnswerControls(
+          onAnswer = { CallManager.answer(callId) }, onDecline = { CallManager.reject(callId) }, callId = callId,
+          slide = slideAnswer, vertical = verticalAnswer && !landscape, swapped = swapAnswer
+      ) else HangupControl(callId, hangupTarget, state)
     }
 }
 

@@ -116,7 +116,20 @@
     <string name="incall_incoming">Appel entrant</string>
     <string name="incall_keypad">Clavier</string>
     <string name="incall_merge">Fusionner</string>
-    <string name="incall_mute">Muet</string>
+    <string name="incall_slide_idle">Glissez le curseur vers une action</string>
+    <string name="incall_release_answer">Relâchez pour répondre</string>
+    <string name="incall_release_decline">Relâchez pour refuser</string>
+    <string name="incall_release_hangup">Relâchez pour raccrocher</string>
+    <string name="incall_release_cancel">Relâchez pour annuler</string>
+    <string name="incall_show_buttons">Afficher les boutons</string>
+    <string name="incall_show_button">Afficher le bouton</string>
+    <string name="incall_cancel_call">Annuler l’appel</string>
+    <string name="incall_slide_cancel_hint">Glissez pour annuler</string>
+    <string name="incall_mic">Micro</string>
+    <string name="incall_mic_off">Micro coupé</string>
+    <string name="incall_mic_turn_on">Activer le micro</string>
+    <string name="incall_mic_turn_off">Couper le micro</string>
+    <string name="incall_unhold">Reprendre l’appel</string>
     <string name="incall_on_hold">En attente</string>
     <string name="incall_ongoing">Appel en cours</string>
     <string name="incall_return">Revenir à l’appel</string>
@@ -726,6 +739,8 @@
         <item quantity="other">Haut de page, %1$d nouveaux appels</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
+    <string name="settings_call_control">Commandes d’appel</string>
+    <string name="settings_call_control_try">Essayez ici : aucun appel ne sera passé</string>
     <string name="settings_answer_mode">Réponse aux appels</string>
     <string name="settings_answer_mode_text">Répondre en touchant ou en faisant glisser</string>
     <string name="answer_mode_tap">Toucher</string>
@@ -781,7 +796,7 @@
     <string name="faq_q_spam">Comment bloquer le spam et les numéros indésirables ?</string>
     <string name="faq_a_spam">Appui long sur une entrée → « Bloquer le numéro » : le numéro passe dans la liste de blocage et ne peut plus vous joindre. Au même endroit, sous « Plus », il y a l’étiquette « Spam » : ces numéros ne passent pas non plus, et l’étiquette apparaît dans le journal et sur l’écran d’appel. Masques de numéros, numéros masqués et inconnus, liste d’exceptions : tout est dans %1$s. Bloquer les numéros inconnus arrête aussi livreurs, cabinets médicaux et écoles : ajoutez-les d’abord à la liste d’exceptions. Avec deux SIM, les règles peuvent être propres à chacune : « Règles pour » → « Propres à chaque SIM », puis « Règles de la SIM 2 » — par exemple bloquer les inconnus sur la SIM perso et seulement le spam sur la SIM pro. Chaque règle de la liste blanche ou noire a sa propre SIM (les deux, seulement la SIM 1 ou seulement la SIM 2) et son horaire : toujours ou selon l’heure, par exemple de 7:00 à 18:00 — touchez la règle pour la changer.</string>
     <string name="faq_q_slide">Comment répondre en faisant glisser — ou retrouver les boutons ?</string>
-    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. On peut aussi raccrocher en glissant : Réglages → Paramètres avancés → Appels → Raccrocher en glissant.</string>
+    <string name="faq_a_slide">%1$s. « Toucher » affiche deux boutons ordinaires. Avec « Glisser », on fait glisser le bouton : à droite pour répondre, à gauche pour refuser — impossible ainsi de répondre ou de refuser par mégarde en sortant le téléphone de la poche. Avec TalkBack, les appels se prennent toujours avec des boutons. Si le geste est difficile, touchez « Afficher les boutons » sous la piste. Le même réglage propose « Raccrocher en glissant » et un exemple pour s’entraîner.</string>
     <string name="faq_q_sim">Comment choisir la carte SIM pour un appel ?</string>
     <string name="faq_a_sim">Appuyez longuement sur n’importe quel bouton d’appel ou de SMS — dans le journal, les contacts, une fiche — et choisissez la carte pour cette action. L’application retient la carte choisie pour un numéro et la propose de nouveau la fois suivante (%1$s). Pour ne pas confondre les cartes, nommez-les : %2$s. Pour appeler sans question, définissez des règles (%3$s) : selon le début du numéro (+7 495 → SIM 1 ; * remplace un chiffre), selon la région ou l’opérateur du plan de numérotation (Краснодар* — la ville et la région ; régions en russe, comme dans le plan ; Beeline, MTS). Une carte choisie à la main ou retenue pour le numéro passe avant les règles ; parmi les règles, la plus précise. La région et l’opérateur sont ceux d’attribution : un numéro porté chez un autre opérateur suit l’ancien.</string>
     <string name="faq_q_missed">Les appels manqués n’apparaissent qu’à l’ouverture de l’application. Que faire ?</string>

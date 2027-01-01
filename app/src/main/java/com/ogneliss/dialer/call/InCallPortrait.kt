@@ -14,8 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
-import com.ogneliss.dialer.ui.theme.CallGreen
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -26,13 +24,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -299,90 +290,21 @@ internal fun PortraitControlsPanel(
         if (redialSession != null) {
             // Автодозвон (1.8.0): на месте «Завершить» — его кнопки
             RedialButtons(redialSession, Modifier.padding(horizontal = Space.s))
-        } else if (state == Call.STATE_RINGING && slideAnswer) {
-            // Ответ сдвигом (1.5.8): от случайного касания, когда
-            // телефон достают из кармана. Разбор — в SlideToAnswer
-            if (verticalAnswer && !landscape) VerticalSwipeToAnswer(
-                onAnswer = { CallManager.answer(callId) },
-                onDecline = { CallManager.reject(callId) }, callId = callId
-            ) else SlideToAnswer(
-                onAnswer = { CallManager.answer(callId) },
-                onDecline = { CallManager.reject(callId) }, callId = callId,
-                modifier = Modifier.padding(horizontal = Space.s),
-                swapped = swapAnswer
-            )
-        } else
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = Space.s),
-            // По центру: при одной кнопке («Завершить») ряд не должен
-            // прижимать её к левому краю
-            horizontalArrangement = Arrangement.spacedBy(Space.l, Alignment.CenterHorizontally)
-        ) {
-            if (state == Call.STATE_RINGING) {
-                val decline: @Composable RowScope.() -> Unit = {
-                    BigButton(
-                        stringResource(R.string.incall_decline),
-                        DeclineRed,
-                        OgnelissIcons.CallEnd,
-                        modifier = Modifier.weight(1f),
-                        shareRow = true
-                    ) { CallManager.reject(callId) }
-                }
-
-                /*
-                 * ПУЛЬСАЦИЯ КНОПКИ ОТВЕТА.
-                 *
-                 * ══════════════════════════════════════════════════
-                 * ЗАЧЕМ АНИМАЦИЯ ИМЕННО ЗДЕСЬ
-                 * ══════════════════════════════════════════════════
-                 * Экран входящего вызова человек видит доли секунды
-                 * и в неудобных условиях: телефон достают из кармана,
-                 * смотрят искоса. Двигающийся объект глаз находит
-                 * раньше неподвижного — это единственное место
-                 * в приложении, где движение экономит время,
-                 * а не украшает.
-                 *
-                 * ── Насколько заметная ─────────────────────────────
-                 * Размах 4%: кнопка «дышит», а не прыгает. Больше —
-                 * и она начинает мешать целиться, а промах здесь
-                 * означает сброшенный звонок.
-                 *
-                 * Период 1.1 секунды: примерно вдвое медленнее
-                 * пульса, спокойный ритм. Быстрее — тревожно,
-                 * медленнее — не замечается.
-                 *
-                 * ── Только у ответа ────────────────────────────────
-                 * У «Отклонить» пульсации нет намеренно: анимация
-                 * притягивает палец, и притягивать его к отказу
-                 * от звонка не нужно.
-                 */
-                val pulse = rememberInfiniteTransition(label = "answer")
-                val scale by pulse.animateFloat(
-                    initialValue = 1f,
-                    targetValue = 1.04f,
-                    animationSpec = infiniteRepeatable(
-                        tween(1100, easing = FastOutSlowInEasing),
-                        RepeatMode.Reverse
-                    ),
-                    label = "answerScale"
-                )
-
-                val answer: @Composable RowScope.() -> Unit = {
-                    Box(Modifier.weight(1f).graphicsLayer { scaleX = scale; scaleY = scale }) {
-                        BigButton(
-                            stringResource(R.string.incall_answer),
-                            CallGreen,
-                            OgnelissIcons.Call,
-                            modifier = Modifier.fillMaxWidth(),
-                            shareRow = true
-                        ) { CallManager.answer(callId) }
-                    }
-                }
-                // «Ответить» слева (2.1.1, Prefs.swapAnswer)
-                if (swapAnswer) { answer(); decline() } else { decline(); answer() }
-            } else HangupControl(callId, hangupTarget, ending = state == Call.STATE_DISCONNECTING)
-        }
-        Spacer(Modifier.height(Space.xl))
+        } else if (state == Call.STATE_RINGING) AnswerControls(
+            onAnswer = { CallManager.answer(callId) }, onDecline = { CallManager.reject(callId) }, callId = callId,
+            slide = slideAnswer, vertical = verticalAnswer && !landscape, swapped = swapAnswer,
+            modifier = Modifier.padding(horizontal = Space.s)
+        ) else HangupControl(callId, hangupTarget, state)
+        /*
+         * НИЖНИЙ БЛОК — ВЫШЕ (2.12.4, форум: «управление слишком близко к низу»). На высоком
+         * экране под кнопками 48 dp вместо 24: до них достаёт большой палец той же руки. Под
+         * дорожкой сдвига уже стоит «Показать кнопки» — она и поднимает ручку. Экран низкий или
+         * шрифт крупный — место нужнее содержимому, там по-прежнему 24.
+         */
+        val roomy = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_WINDOW_DP &&
+            androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.3f
+        val slider = if (state == Call.STATE_RINGING) slideAnswer else useSlideToAnswer(LocalSlideToHangup.current)
+        Spacer(Modifier.height(if (roomy && !slider) Space.xl * 2 else Space.xl))
     }
     } // LocalControlsOnAmbient
     } // панель управления

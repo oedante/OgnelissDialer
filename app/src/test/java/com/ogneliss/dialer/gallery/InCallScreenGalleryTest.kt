@@ -1,5 +1,9 @@
 package com.ogneliss.dialer.gallery
 
+import org.robolectric.RuntimeEnvironment
+import com.ogneliss.dialer.settings.SwitchSetting
+import com.ogneliss.dialer.settings.Prefs
+import com.ogneliss.dialer.settings.AnswerMode
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -219,6 +223,46 @@ class InCallScreenGalleryTest {
         shot("land_incoming", ringing())
         shot("land_active", active(), audio = earpiece)
         shot("land_active_keypad", active(), audio = earpiece) { tile(R.string.incall_keypad) }
+    }
+
+    /** Настройки «Управления вызовом» на время [block] (2.12.4). */
+    private fun withControls(mode: AnswerMode, hangup: Boolean = false, block: () -> Unit) {
+        val prefs = Prefs(context)
+        kotlinx.coroutines.runBlocking { prefs.setAnswerMode(mode); prefs.set(SwitchSetting.SLIDE_TO_HANGUP, hangup) }
+        try {
+            block()
+        } finally {
+            kotlinx.coroutines.runBlocking { prefs.setAnswerMode(AnswerMode.TAP); prefs.set(SwitchSetting.SLIDE_TO_HANGUP, false) }
+        }
+    }
+
+    @Test
+    fun `экран вызова — сдвигом`() {
+        withControls(AnswerMode.SLIDE, hangup = true) {
+            shot("slide_incoming", ringing())
+            shot("slide_active", active(), audio = earpiece)
+            shot("slide_outgoing", TestCalls.call("out", "+74950000000", Call.STATE_DIALING))
+        }
+        withControls(AnswerMode.SWIPE_VERTICAL) { shot("swipe_incoming", ringing()) }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w320dp-h640dp-xhdpi")
+    fun `экран вызова — узкий и шрифт 200 процентов`() {
+        RuntimeEnvironment.setFontScale(2f)
+        shot("narrow_incoming", ringing())
+        shot("narrow_active", active(), audio = earpiece)
+        withControls(AnswerMode.SLIDE, hangup = true) {
+            shot("narrow_slide_incoming", ringing())
+            shot("narrow_slide_active", active(), audio = earpiece)
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w873dp-h393dp-land-xxhdpi")
+    fun `экран вызова — боком и сдвигом`() = withControls(AnswerMode.SLIDE, hangup = true) {
+        shot("land_slide_incoming", ringing())
+        shot("land_slide_active", active(), audio = earpiece)
     }
 
     @Test

@@ -1134,7 +1134,7 @@ MessageNotifications, OtpDetector), `ui/conversation/`, `ui/RootScreen.kt` (ма
 | Карточка абонента, «Написать» | `ui/screens/SubscriberScreen.kt` |
 | Действия по долгому нажатию — карточки | `ui/components/ActionCards.kt` (оболочка), `ui/screens/RecordActionCards.kt` (что показать) |
 | Мягкий край портрета вызова | `call/SoftPortrait.kt` |
-| Ответ на вызов сдвигом | `call/SlideToAnswer.kt` (настройка `answer_mode`) |
+| Ответ и отбой: кнопки, сдвиг, «Показать кнопки» | `call/AnswerControls.kt`, `call/SlideToHangup.kt` (`HangupControl`); дорожка — `call/SlideTrack.kt`; настройка `call_control` |
 | Номер в карточке: строка и карточки действий | `SubscriberParts.kt` (`NumberRow`), `ui/screens/NumberActionCards.kt` |
 | Сообщение с «Отменить» и кольцом-отсчётом | `ui/components/CountdownSnackbar.kt` |
 | Отметки изменённых, «Вернуть как было», показ найденного поиском (группы «Дополнительно» с 1.8.0 нет) | `SettingsCategoryScreen.kt` (`SettingReveal`) |

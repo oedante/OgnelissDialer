@@ -454,6 +454,11 @@
   "filled": false,
   "autoMirror": true
  },
+ "Mic": {
+  "symbol": "mic",
+  "filled": false,
+  "autoMirror": false
+ },
  "MicOff": {
   "symbol": "mic_off",
   "filled": false,

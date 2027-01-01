@@ -89,7 +89,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     // Вызовы
     "incoming_banner" -> OgnelissIcons.Notifications
     "call_bubble" -> OgnelissIcons.Call
-    "answer_mode" -> OgnelissIcons.TouchApp
+    "answer_mode", "call_control" -> OgnelissIcons.TouchApp
     "swap_answer" -> OgnelissIcons.SwapCalls
     "dialpad_latin" -> OgnelissIcons.Dialpad
     // 2.11.13: отбой сдвигом

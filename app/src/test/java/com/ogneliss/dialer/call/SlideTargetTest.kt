@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
@@ -87,7 +89,7 @@ class SlideTargetTest {
             }
         }
         rule.mainClock.advanceTimeBy(100)
-        knob(R.string.incall_slide_hangup_hint) { down(center); drag(Offset(120f, 0f)); up() }
+        knob(R.string.incall_slide_hangup_hint) { down(center); drag(Offset(70f, 0f)); up() }
         rule.mainClock.advanceTimeBy(1_000)
         // runOnIdle — чтобы смена линии дошла до экрана раньше следующего касания
         rule.runOnIdle { id = 2L }
@@ -96,5 +98,44 @@ class SlideTargetTest {
         knob(R.string.incall_slide_hangup_hint) { down(center); drag(Offset(300f, 0f)); up() }
         rule.mainClock.advanceTimeBy(20)
         assertEquals(listOf("отбой 2"), log)
+    }
+
+    /** Тянуть трудно — «Показать кнопки» (2.12.4): меняется способ, сам вызов не тронут. */
+    @Test
+    fun `показать кнопки — на один вызов и без команды`() {
+        fun text(res: Int) = ApplicationProvider.getApplicationContext<android.content.Context>().getString(res)
+        rule.setContent {
+            OgnelissDialerTheme {
+                val shown = id
+                Box(Modifier.width(360.dp)) {
+                    AnswerControls(
+                        onAnswer = { log += "ответ $shown" }, onDecline = { log += "отказ $shown" }, callId = shown,
+                        slide = true, vertical = false, swapped = false
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText(text(R.string.incall_show_buttons)).performClick()
+        assertEquals(emptyList<String>(), log)
+        rule.onNodeWithText(text(R.string.incall_answer)).performClick()
+        assertEquals(listOf("ответ 1"), log)
+
+        rule.runOnIdle { id = 2L }
+        rule.onNodeWithText(text(R.string.incall_show_buttons)).assertExists()
+    }
+
+    /** «Ответить» слева: ответ — сдвигом влево (2.1.1), и дорожка та же. */
+    @Test
+    fun `стороны поменяли местами — ответ сдвигом влево`() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            OgnelissDialerTheme {
+                Box(Modifier.width(360.dp)) { SlideToAnswer({ log += "ответ" }, { log += "отказ" }, swapped = true) }
+            }
+        }
+        rule.mainClock.advanceTimeBy(100)
+        knob(R.string.incall_slide_hint_rtl) { down(center); drag(Offset(-160f, 0f)); up() }
+        rule.mainClock.advanceTimeBy(20)
+        assertEquals(listOf("ответ"), log)
     }
 }

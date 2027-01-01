@@ -678,6 +678,7 @@ class ScreenGalleryTest {
         },
         // 2.12.0: сводные пункты настроек — несколько похожих в одной шторке
         Shot("settings_group_vibration", dialog = true) { vm -> GroupSheet("vibration", vm) },
+        Shot("settings_group_control", dialog = true) { vm -> GroupSheet("call_control", vm) },
         Shot("settings_group_redial", dialog = true) { vm -> GroupSheet("redial", vm) },
         Shot("settings_group_live", dialog = true) { vm -> GroupSheet("call_live_background", vm) },
         Shot("settings_group_avatars", dialog = true) { vm -> GroupSheet("avatars", vm) },

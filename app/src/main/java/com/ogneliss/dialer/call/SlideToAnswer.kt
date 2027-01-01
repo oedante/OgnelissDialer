@@ -1,22 +1,15 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.foundation.layout.Arrangement
+import com.ogneliss.dialer.ui.components.FitText
 import com.ogneliss.dialer.ui.theme.callAccent
 import com.ogneliss.dialer.ui.theme.danger
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,11 +42,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -61,9 +54,7 @@ import android.view.accessibility.AccessibilityManager
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.DeclineRed
-import com.ogneliss.dialer.ui.theme.FlowUi
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
-import com.ogneliss.dialer.ui.theme.OgnelissShapeTokens
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
 import kotlinx.coroutines.delay
@@ -86,12 +77,9 @@ import kotlin.math.roundToInt
  * кнопки, как было.
  *
  * ── Как устроено ───────────────────────────────────────────────────────────
- * Дорожка во всю ширину, по краям подсказки: слева «Отклонить», справа
- * «Ответить». Посередине — круглая ручка с трубкой, она «дышит», как
- * прежняя кнопка ответа. Вправо — ручка зелёная, дорожка зеленеет;
- * влево — ручка краснеет и трубка опускается. Дотянули до 70 % пути —
- * короткий отклик вибрацией: «сработает», отпустили — сработало.
- * Не дотянули — ручка пружиной возвращается на место.
+ * Дорожка и жест — [SlideTrack], общие с отбоем. Здесь — что написано над ней: подсказка
+ * и названия сторон. Дотянули до порога — подсказка говорит, что сработает: «Отпустите,
+ * чтобы ответить», вторая сторона бледнеет.
  *
  * ── Справа налево ───────────────────────────────────────────────────────────
  * В раскладке справа налево (арабский, иврит в системе) дорожка
@@ -123,192 +111,65 @@ internal fun SlideToAnswer(
      */
     swapped: Boolean = false
 ) {
-    val haptic = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
-    // Сдвиг «к ответу» — вправо, а справа налево — влево (разбор выше)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    // Сторона ответа на экране: «справа налево» и «ответ слева» гасят друг друга
-    val mirrored = rtl != swapped
-    val drag = remember(callId) { Animatable(0f) }
-    var armed by remember(callId) { mutableStateOf(false) }
-    var done by remember(callId) { mutableStateOf(false) }
-
+    // Сдвиг «к ответу» — вправо, а справа налево — влево (разбор выше). Сторона ответа
+    // на экране: «справа налево» и «ответ слева» гасят друг друга
+    val mirrored = (LocalLayoutDirection.current == LayoutDirection.Rtl) != swapped
     val answerLabel = stringResource(R.string.incall_answer)
     val declineLabel = stringResource(R.string.incall_decline)
-    // Подсказка называет стороны — в зеркальной раскладке они другие
-    val hint = stringResource(if (mirrored) R.string.incall_slide_hint_rtl else R.string.incall_slide_hint)
 
-    // «Дыхание» ручки — пока её не тронули: тот же ритм, что у кнопки ответа
-    val pulse = rememberInfiniteTransition(label = "slideKnob")
-    val breathe by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "slideKnobScale"
-    )
-
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .height(TRACK_HEIGHT)
-            // Над живым фоном без панели — тень и ободок (1.6.0)
-            .ambientEdge(LocalControlsOnAmbient.current, OgnelissShapeTokens.callScreenButton, MaterialTheme.colorScheme.outlineVariant)
-            .clip(OgnelissShapeTokens.callScreenButton)
-            .background(PanelColors.key())
-    ) {
-        val density = LocalDensity.current
-        val knob = TRACK_HEIGHT - KNOB_INSET * 2
-        val maxTravel = with(density) { ((maxWidth - knob) / 2 - KNOB_INSET).toPx() }.coerceAtLeast(1f)
-        val progress = (drag.value / maxTravel).coerceIn(-1f, 1f)
-
-        // Дорожка наливается цветом стороны, к которой тянут
-        val fill = when {
-            progress > 0f -> CallGreen.copy(alpha = FILL_ALPHA * progress)
-            progress < 0f -> DeclineRed.copy(alpha = FILL_ALPHA * -progress)
-            else -> Color.Transparent
-        }
-        Box(Modifier.matchParentSize().background(fill))
-
-        // Подсказки по краям: гаснут по мере сдвига
-        val hintsAlpha = 1f - abs(progress)
+    SlideTrack(
+        end = SlideEnd(answerLabel, OgnelissIcons.Call, MaterialTheme.colorScheme.callAccent, CallGreen, OgnelissIcons.Call),
+        start = SlideEnd(declineLabel, OgnelissIcons.CallEnd, MaterialTheme.colorScheme.danger, DeclineRed, OgnelissIcons.CallEnd),
+        maxTrack = ANSWER_TRACK, callId = callId,
+        // Подсказка называет стороны — в зеркальной раскладке они другие
+        description = stringResource(if (mirrored) R.string.incall_slide_hint_rtl else R.string.incall_slide_hint),
+        mirrored = mirrored, swapped = swapped,
+        onFire = { side -> if (side > 0) onAnswer() else onDecline() },
+        modifier = modifier
+    ) { armed ->
+        SlideHint(
+            when (armed) {
+                1 -> R.string.incall_release_answer
+                -1 -> R.string.incall_release_decline
+                else -> R.string.incall_slide_idle
+            }
+        )
         Row(
-            Modifier
-                .matchParentSize()
-                .padding(horizontal = Space.l)
-                .graphicsLayer { alpha = hintsAlpha },
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.fillMaxWidth().padding(start = Space.s, end = Space.s, bottom = Space.s),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            val declineSide: @Composable RowScope.(Boolean) -> Unit = { atStart ->
-                if (atStart) {
-                    Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = MaterialTheme.colorScheme.danger)
-                    Spacer(Modifier.width(Space.s))
-                }
-                Text(
-                    declineLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.danger,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                    textAlign = if (atStart) TextAlign.Start else TextAlign.End
-                )
-                if (!atStart) {
-                    Spacer(Modifier.width(Space.s))
-                    Icon(OgnelissIcons.CallEnd, contentDescription = null, tint = MaterialTheme.colorScheme.danger)
-                }
-            }
-            val answerSide: @Composable RowScope.(Boolean) -> Unit = { atStart ->
-                if (atStart) {
-                    Icon(OgnelissIcons.Call, contentDescription = null, tint = MaterialTheme.colorScheme.callAccent)
-                    Spacer(Modifier.width(Space.s))
-                }
-                Text(
-                    answerLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.callAccent,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                    textAlign = if (atStart) TextAlign.Start else TextAlign.End
-                )
-                if (!atStart) {
-                    Spacer(Modifier.width(Space.s))
-                    Icon(OgnelissIcons.Call, contentDescription = null, tint = MaterialTheme.colorScheme.callAccent)
-                }
-            }
-            if (swapped) {
-                answerSide(true)
-                Spacer(Modifier.width(knob))
-                declineSide(false)
-            } else {
-                declineSide(true)
-                Spacer(Modifier.width(knob))
-                answerSide(false)
-            }
-        }
-
-        // Ручка
-        val knobColor = if (progress >= 0f) CallGreen
-        else lerp(CallGreen, DeclineRed, (-progress * 2f).coerceAtMost(1f))
-        val idle = drag.value == 0f && !done
-        Box(
-            Modifier
-                .align(Alignment.Center)
-                .offset { IntOffset((if (swapped) -drag.value else drag.value).roundToInt(), 0) }
-                .size(knob)
-                .graphicsLayer {
-                    val s = if (idle) breathe else 1f
-                    scaleX = s
-                    scaleY = s
-                }
-                .clip(OgnelissShapeTokens.callScreenButton)
-                .background(knobColor)
-                .semantics {
-                    contentDescription = hint
-                    customActions = listOf(
-                        CustomAccessibilityAction(answerLabel) { done = true; onAnswer(); true },
-                        CustomAccessibilityAction(declineLabel) { done = true; onDecline(); true }
-                    )
-                }
-                .pointerInput(maxTravel, mirrored, callId) {
-                    // Положение ручки считаем здесь, а не по drag.value:
-                    // snapTo выполнится позже, и несколько событий одного
-                    // кадра сложились бы с устаревшим значением
-                    var current = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { current = drag.value },
-                        onDragEnd = end@{
-                            if (done) return@end
-                            val p = current / maxTravel
-                            armed = false
-                            if (abs(p) < TRIGGER) {
-                                scope.launch { drag.animateTo(0f, spring()) }
-                                return@end
-                            }
-                            /*
-                             * Команда — сразу, движение ручки — следом (2.12.4). Было наоборот:
-                             * за 150 мс движения линия могла смениться.
-                             */
-                            done = true
-                            if (p > 0f) onAnswer() else onDecline()
-                            scope.launch {
-                                drag.animateTo(if (p > 0f) maxTravel else -maxTravel, tween(Q_MS))
-                                // Вызов всё ещё звонит — система команду не приняла: дать повторить
-                                delay(RETRY_MS)
-                                done = false
-                                drag.animateTo(0f, spring())
-                            }
-                        },
-                        onDragCancel = {
-                            if (!done) scope.launch { drag.animateTo(0f, spring()) }
-                            armed = false
-                        },
-                        onHorizontalDrag = move@{ change, delta ->
-                            if (done) return@move
-                            change.consume()
-                            val toward = if (mirrored) -delta else delta
-                            current = (current + toward).coerceIn(-maxTravel, maxTravel)
-                            val target = current
-                            scope.launch { drag.snapTo(target) }
-                            val nowArmed = abs(target) >= TRIGGER * maxTravel
-                            if (nowArmed && !armed) {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            }
-                            armed = nowArmed
-                        }
-                    )
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                if (progress < -0.15f) OgnelissIcons.CallEnd else OgnelissIcons.Call,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(28.dp)
-            )
+            val answerDim = if (armed < 0) DIMMED else 1f
+            val declineDim = if (armed > 0) DIMMED else 1f
+            SlideSideLabel(if (swapped) answerLabel else declineLabel, if (swapped) answerDim else declineDim, Modifier.weight(1f, fill = false))
+            SlideSideLabel(if (swapped) declineLabel else answerLabel, if (swapped) declineDim else answerDim, Modifier.weight(1f, fill = false))
         }
     }
 }
+
+/** Строка над дорожкой: что делать, а у порога — что случится (2.12.4). Цвет — по фону под ней. */
+@Composable
+internal fun SlideHint(textRes: Int) = FitText(
+    stringResource(textRes),
+    style = MaterialTheme.typography.bodyMedium.copy(shadow = callTextShadow()),
+    // TalkBack прочтёт жест и стороны у самой ручки
+    modifier = Modifier.padding(bottom = Space.s).clearAndSetSemantics {},
+    // Одной строкой: при шрифте 200 % вторая вытесняла состояние вызова
+    minScale = HINT_MIN_SCALE
+)
+
+@Composable
+private fun SlideSideLabel(text: String, alpha: Float, modifier: Modifier) = FitText(
+    text,
+    style = MaterialTheme.typography.titleMedium.copy(shadow = callTextShadow()),
+    modifier = modifier.graphicsLayer { this.alpha = alpha }.clearAndSetSemantics {},
+    minScale = HINT_MIN_SCALE
+)
+
+/** При шрифте 200 % — это обычный размер. */
+private const val HINT_MIN_SCALE = 0.5f
+
+/** Сторона, от которой ушли. */
+private const val DIMMED = 0.4f
 
 /**
  * ОТВЕТ И СБРОС СВАЙПОМ ВВЕРХ И ВНИЗ (2.8.5, форум: «пользователи просят ответ
@@ -360,7 +221,10 @@ internal fun VerticalSwipeToAnswer(
             },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SwipeEdgeLabel(OgnelissIcons.ArrowUpward, answerLabel, MaterialTheme.colorScheme.callAccent)
+        SwipeEdgeLabel(
+            OgnelissIcons.ArrowUpward, if (armed == 1) stringResource(R.string.incall_release_answer) else answerLabel,
+            MaterialTheme.colorScheme.callAccent, Modifier.graphicsLayer { alpha = 1f - progress.coerceAtLeast(0f) * (1f - DIMMED) }
+        )
         Spacer(Modifier.height(Space.s))
         Box(Modifier.height(V_RANGE * 2 + V_KNOB), contentAlignment = Alignment.Center) {
             // Дорожка — куда тянуть
@@ -429,7 +293,10 @@ internal fun VerticalSwipeToAnswer(
             }
         }
         Spacer(Modifier.height(Space.s))
-        SwipeEdgeLabel(OgnelissIcons.ArrowDownward, declineLabel, MaterialTheme.colorScheme.danger)
+        SwipeEdgeLabel(
+            OgnelissIcons.ArrowDownward, if (armed == -1) stringResource(R.string.incall_release_decline) else declineLabel,
+            MaterialTheme.colorScheme.danger, Modifier.graphicsLayer { alpha = 1f + progress.coerceAtMost(0f) * (1f - DIMMED) }
+        )
     }
 }
 
@@ -438,8 +305,8 @@ internal fun VerticalSwipeToAnswer(
  * (2.11.14): было 60 % с усилением по мере сдвига — в покое подпись едва читалась.
  */
 @Composable
-private fun SwipeEdgeLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun SwipeEdgeLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: Color, modifier: Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(Space.xs))
         Text(label, style = MaterialTheme.typography.labelLarge, color = color)
@@ -474,13 +341,3 @@ internal fun useSlideToAnswer(slideChosen: Boolean): Boolean {
     }
     return slideChosen && !touchExploration
 }
-
-/** Высота дорожки — как у кнопок ответа (BigButton). */
-private val TRACK_HEIGHT = FlowUi.primaryActionHeight + 16.dp
-private val KNOB_INSET = 6.dp
-/** Доля пути, после которой отпускание срабатывает. */
-private const val TRIGGER = 0.7f
-private const val FILL_ALPHA = 0.35f
-private const val Q_MS = 150
-/** Сколько ждать ответа системы на команду, прежде чем вернуть ручку (2.12.4). */
-internal const val RETRY_MS = 3_000L

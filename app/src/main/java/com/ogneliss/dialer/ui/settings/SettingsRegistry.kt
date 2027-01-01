@@ -683,35 +683,39 @@ object SettingsRegistry {
         ),
 
         // ── Вызовы ─────────────────────────────────────────────────────────
-        // 1.5.8, обзор интерфейса (У6): ответ сдвигом — от случайного касания
-        SettingEntry(
-            "answer_mode", SettingsCategory.CALLS,
-            R.string.settings_answer_mode, R.string.settings_answer_mode_text,
-            SettingKind.Choice("answer_mode"),
-            groupRes = R.string.settings_group_during_call
-        ),
         /*
-         * «Ответить» слева (2.1.1, просьба пользователей): привыкшим к ответу
-         * слева на прежнем телефоне. Разбор — Prefs.swapAnswer.
+         * УПРАВЛЕНИЕ ВЫЗОВОМ — ОДНИМ ПУНКТОМ (2.12.4, ревью). Было три строки в двух разделах:
+         * «Ответ на вызов» и «Ответить» слева — здесь, «Отбой сдвигом» — в «Расширенных».
+         * Сверху шторки — живой пример (CallControlPreview).
          */
         SettingEntry(
-            "swap_answer", SettingsCategory.CALLS,
-            R.string.settings_swap_answer, R.string.settings_swap_answer_text,
-            SettingKind.Switch(SwitchSetting.SWAP_ANSWER),
-            keywordsRes = R.string.keywords_swap_answer,
+            "call_control", SettingsCategory.CALLS,
+            R.string.settings_call_control, null,
+            SettingKind.Group(
+                listOf(
+                    // 1.5.8, обзор интерфейса (У6): ответ сдвигом — от случайного касания
+                    SettingEntry(
+                        "answer_mode", SettingsCategory.CALLS,
+                        R.string.settings_answer_mode, R.string.settings_answer_mode_text,
+                        SettingKind.Choice("answer_mode")
+                    ),
+                    // 2.1.1: привыкшим к ответу слева на прежнем телефоне. Разбор — Prefs.swapAnswer
+                    SettingEntry(
+                        "swap_answer", SettingsCategory.CALLS,
+                        R.string.settings_swap_answer, R.string.settings_swap_answer_text,
+                        SettingKind.Switch(SwitchSetting.SWAP_ANSWER),
+                        keywordsRes = R.string.keywords_swap_answer
+                    ),
+                    // 2.11.13: «не кнопку отбоя, а слайдер, опционально»
+                    SettingEntry(
+                        "slide_to_hangup", SettingsCategory.CALLS,
+                        R.string.settings_slide_to_hangup, R.string.settings_slide_to_hangup_text,
+                        SettingKind.Switch(SwitchSetting.SLIDE_TO_HANGUP),
+                        keywordsRes = R.string.keywords_slide_to_hangup
+                    )
+                )
+            ),
             groupRes = R.string.settings_group_during_call
-        ),
-        /*
-         * Отбой сдвигом (2.11.13, переписка владельца с пользователем: «не кнопку отбоя,
-         * а слайдер, опционально»). В «Расширенных»: основных пунктов у «Вызовов» уже восемь.
-         */
-        SettingEntry(
-            "slide_to_hangup", SettingsCategory.CALLS,
-            R.string.settings_slide_to_hangup, R.string.settings_slide_to_hangup_text,
-            SettingKind.Switch(SwitchSetting.SLIDE_TO_HANGUP),
-            keywordsRes = R.string.keywords_slide_to_hangup,
-            groupRes = R.string.settings_group_during_call,
-            advanced = true
         ),
         /*
          * Кнопка вызова поверх приложений (2.9.36; форум, oleg_p). Включена только
