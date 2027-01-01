@@ -155,6 +155,15 @@ private const val STACK_TONE = 0.25f
 /** Зазор между кругами — насквозь. */
 private val STACK_GAP = 2.dp
 
+/** Лента SMS для «↑ N новых» (2.12.4): время самой свежей строки и непрочитанные строки позже [time]. */
+@Immutable
+internal class SmsFeed(private val threads: List<MessagesViewModel.Thread>, private val groups: List<GroupSummary>) {
+    val newest: Long = maxOf(threads.maxOfOrNull { it.last.date } ?: 0L, groups.maxOfOrNull { it.date } ?: 0L)
+
+    fun unreadSince(time: Long): Int =
+        threads.count { it.unread > 0 && it.last.date > time } + groups.count { it.unread > 0 && it.date > time }
+}
+
 /** Группа в общем списке: последнее сообщение участников и непрочитанные. */
 @Immutable
 internal data class GroupSummary(

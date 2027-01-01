@@ -754,8 +754,8 @@
         <item quantity="other">%1$d neue</item>
     </plurals>
     <plurals name="a11y_scroll_top_new">
-        <item quantity="one">Nach oben, %1$d neuer Anruf</item>
-        <item quantity="other">Nach oben, %1$d neue Anrufe</item>
+        <item quantity="one">Nach oben, %1$d neuer Eintrag</item>
+        <item quantity="other">Nach oben, %1$d neue Einträge</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Anrufsteuerung</string>

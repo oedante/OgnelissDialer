@@ -753,8 +753,8 @@
         <item quantity="other">%1$d nouveaux</item>
     </plurals>
     <plurals name="a11y_scroll_top_new">
-        <item quantity="one">Haut de page, %1$d nouvel appel</item>
-        <item quantity="other">Haut de page, %1$d nouveaux appels</item>
+        <item quantity="one">Haut de page, %1$d nouvel élément</item>
+        <item quantity="other">Haut de page, %1$d nouveaux éléments</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Commandes d’appel</string>

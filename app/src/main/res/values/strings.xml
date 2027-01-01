@@ -784,8 +784,8 @@
         <item quantity="other">%1$d new</item>
     </plurals>
     <plurals name="a11y_scroll_top_new">
-        <item quantity="one">Back to top, %1$d new call</item>
-        <item quantity="other">Back to top, %1$d new calls</item>
+        <item quantity="one">Back to top, %1$d new item</item>
+        <item quantity="other">Back to top, %1$d new items</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Call controls</string>

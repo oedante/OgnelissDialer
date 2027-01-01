@@ -78,6 +78,7 @@ internal data class JournalGroup(
     override val key: String get() = summary.key
     override val date: Long get() = summary.date
     override val pinned: Boolean get() = summary.group.pinned
+    override val unread: Int get() = summary.unread
 }
 
 /** Строка SMS в журнале-беседе: группа (2.11.2) или переписка (2.12.4). */
@@ -86,6 +87,9 @@ internal sealed interface JournalSms {
     val key: String
     val date: Long
     val pinned: Boolean
+
+    /** Непрочитанных сообщений — для «↑ N новых» (2.12.4). */
+    val unread: Int
 
     /** Ключ закреплённой строки — с приставкой, как у закреплённых звонков. */
     val pinnedKey: String get() = "pin_$key"
@@ -137,8 +141,14 @@ internal class JournalSmsDays(
     val dayLabels: Map<Long, String>,
     val dayLabelForKey: (Any) -> String?
 ) {
+    private val sms: List<JournalSms> = pinned + days.flatMap { (_, rows) -> rows.filterIsInstance<JournalSms>() }
+
     /** Есть ли в журнале хоть одна строка SMS: «звонков пока нет» рядом с ней не нужно. */
-    val hasSms: Boolean = pinned.isNotEmpty() || days.any { (_, rows) -> rows.any { it is JournalSms } }
+    val hasSms: Boolean = sms.isNotEmpty()
+
+    /** Время самого свежего сообщения и сколько непрочитанных строк позже [time] — для «↑ N новых». */
+    val newestSms: Long = sms.maxOfOrNull { it.date } ?: 0L
+    fun unreadSince(time: Long): Int = sms.count { it.unread > 0 && it.date > time }
 }
 
 /**

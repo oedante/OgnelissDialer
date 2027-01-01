@@ -482,6 +482,10 @@ fun MessagesScreen(
             .map { (day, list) -> day to (if (loose.isEmpty()) list else list.sortedByDescending { it.date }) }
             .sortedByDescending { it.first }
     }
+    // «↑ N новых» (2.12.4): непрочитанные, пришедшие, пока список прокручен. Поиск и архив — не лента
+    val feed = remember(shown, shownGroups) { SmsFeed(shown, shownGroups) }
+    val seenNewest = com.ogneliss.dialer.ui.components.rememberSeenNewest(listState, feed.newest, counting = !showArchive && query.isBlank())
+    val newThreads = remember(feed, seenNewest) { feed.unreadSince(seenNewest) }
     // Подписи дней — на языке приложения, как в журнале
     val dayLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val todayText = stringResource(R.string.date_group_today)
@@ -1031,6 +1035,14 @@ fun MessagesScreen(
                         listState = listState,
                         labelForKey = labelForKey,
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = Space.s)
+                    )
+                    // «Наверх» и «↑ N новых» — как в журнале, под плавающей датой (2.12.4)
+                    com.ogneliss.dialer.ui.components.ScrollToTopPill(
+                        listState,
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = (Space.xxl + Space.m) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)),
+                        newCount = newThreads
                     )
                 }
             }

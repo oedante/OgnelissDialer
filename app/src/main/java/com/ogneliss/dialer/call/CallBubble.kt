@@ -76,6 +76,9 @@ internal object CallBubble {
     /** Экраны приложения, видимые сейчас: экран вызова, главное окно. */
     private val shownScreens = HashSet<String>()
 
+    /** Экран вызова сейчас на виду (AppReturns, 2.12.4). */
+    val callScreenShown: Boolean get() = SCREEN_CALL in shownScreens
+
     private val main = Handler(Looper.getMainLooper())
     private var view: View? = null
     private var params: WindowManager.LayoutParams? = null

@@ -468,32 +468,6 @@ fun MainDialerScreen(
         reminders.filter { it.atMillis < endOfToday }.sortedBy { it.atMillis }
     }
 
-    /*
-     * НОВЫЕ ВЫЗОВЫ, ПОКА ЛИСТАЛИ (1.5.8, обзор интерфейса, У4).
-     *
-     * Пока список в самом начале, всё, что в нём есть, считается увиденным:
-     * запоминается время самого свежего вызова. Ушли вниз — запоминание
-     * останавливается, и всё, что пришло позже, — «новое»: его число
-     * показывает кнопка «Наверх».
-     *
-     * По времени, а не по положению строк: повторный звонок того же
-     * человека поднимает его запись наверх, а не добавляет новую — по
-     * положению его бы не заметили. При поиске не считаем: там список
-     * не журнал, а выдача.
-     */
-    val listAtTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-    var seenNewest by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(listAtTop, list) {
-        if (listAtTop || seenNewest == 0L) seenNewest = list.maxOfOrNull { it.lastDate } ?: 0L
-    }
-    val newCalls = remember(list, seenNewest, listAtTop, state.query) {
-        if (listAtTop || state.query.isNotEmpty() || seenNewest == 0L) 0
-        else list.count { it.lastDate > seenNewest }
-    }
-
-
-
-
     val infoLabels = rememberNumberInfoLabels()
     val simSlots = remember(state.sims) {
         state.sims.associate { it.subscriptionId.toString() to it.slotIndex }
@@ -585,6 +559,16 @@ fun MainDialerScreen(
     val dayLabels = journalDays.dayLabels
     val dayLabelForKey = journalDays.dayLabelForKey
     val liveRow = journalRows.liveRow
+
+    /*
+     * НОВОЕ, ПОКА ЛИСТАЛИ (1.5.8, обзор интерфейса, У4; 2.12.4 — и строки SMS, разбор у rememberSeenNewest).
+     * При поиске не считаем: там список — не журнал, а выдача.
+     */
+    val newest = remember(list, journalDays) { maxOf(list.maxOfOrNull { it.lastDate } ?: 0L, journalDays.newestSms) }
+    val seenNewest = com.ogneliss.dialer.ui.components.rememberSeenNewest(listState, newest, counting = state.query.isEmpty())
+    val newRows = remember(list, journalDays, seenNewest) {
+        list.count { it.lastDate > seenNewest } + journalDays.unreadSince(seenNewest)
+    }
 
 
     val pauseLabel = stringResource(R.string.dial_pause)
@@ -1503,7 +1487,7 @@ fun MainDialerScreen(
                         .align(Alignment.TopCenter)
                         // Плашка даты растёт с размером шрифта — отступ под ней тоже (2.11.14)
                         .padding(top = padding.calculateTopPadding() + (Space.xxl + Space.m) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)),
-                    newCount = newCalls
+                    newCount = newRows
                 )
             }
 
