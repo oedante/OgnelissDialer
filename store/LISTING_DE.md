@@ -67,7 +67,7 @@ SPAMSCHUTZ
 • Notrufnummern — ohne unnötige Warnungen; nach einem Notruf lässt der Filter zwei Stunden lang alle eingehenden Anrufe durch, damit ein Rückruf nie blockiert wird
 
 FAKE-ANRUF
-Das Telefon „klingelt“ — ein Anlass, sich aus einem unangenehmen Gespräch zurückzuziehen. Es findet kein echter Anruf statt: Nichts wird gesendet, nichts erscheint in der Anrufliste.
+Das Telefon „klingelt“ wie bei einem Anruf, auch gesperrt — ein Anlass, sich zu entschuldigen. Nur Sie starten ihn, sofort oder später. Kein echter Anruf: Nichts wird gesendet, nichts steht in der Anrufliste.
 
 DUAL-SIM
 • Eigene Anruftaste für jede SIM-Karte

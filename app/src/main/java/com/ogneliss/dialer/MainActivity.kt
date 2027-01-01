@@ -485,7 +485,20 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
 
     override fun onStop() {
         com.ogneliss.dialer.call.CallBubble.screen(this, com.ogneliss.dialer.call.CallBubble.SCREEN_MAIN, false)
+        com.ogneliss.dialer.ui.AppReturns.stopped(
+            rotating = isChangingConfigurations,
+            screenOn = getSystemService(android.os.PowerManager::class.java)?.isInteractive != false,
+            callScreen = com.ogneliss.dialer.call.CallBubble.callScreenShown
+        )
         super.onStop()
+    }
+
+    /** Сюда сходятся все startActivity окна: открытое отсюда — не сворачивание (AppReturns, 2.12.4). */
+    @Deprecated("Переопределение: сам вызов — через Activity Result API")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        com.ogneliss.dialer.ui.AppReturns.opening()
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
     }
 
     /*
@@ -494,6 +507,7 @@ class MainActivity : ComponentActivity(), com.ogneliss.dialer.util.RoleRequests 
      */
     override fun onResume() {
         super.onResume()
+        com.ogneliss.dialer.ui.AppReturns.resumed()
         // Значки разделов: роль SMS могла смениться, SMS — прочитаться (2.1.0)
         com.ogneliss.dialer.widget.SectionWidgets.updateAll(this)
         com.ogneliss.dialer.call.MissedCallsNotifier.clear(this)

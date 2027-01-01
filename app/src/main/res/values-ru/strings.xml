@@ -753,16 +753,16 @@
     <string name="a11y_number_actions">Действия с номером</string>
     <!-- 1.5.8: «Наверх» с числом новых вызовов -->
     <plurals name="scroll_top_new">
-        <item quantity="one">%1$d новый</item>
+        <item quantity="one">%1$d новое</item>
         <item quantity="few">%1$d новых</item>
         <item quantity="many">%1$d новых</item>
         <item quantity="other">%1$d новых</item>
     </plurals>
     <plurals name="a11y_scroll_top_new">
-        <item quantity="one">Наверх, %1$d новый вызов</item>
-        <item quantity="few">Наверх, %1$d новых вызова</item>
-        <item quantity="many">Наверх, %1$d новых вызовов</item>
-        <item quantity="other">Наверх, %1$d новых вызова</item>
+        <item quantity="one">Наверх, %1$d новая запись</item>
+        <item quantity="few">Наверх, %1$d новые записи</item>
+        <item quantity="many">Наверх, %1$d новых записей</item>
+        <item quantity="other">Наверх, %1$d новой записи</item>
     </plurals>
     <!-- 1.5.8: ответ на вызов сдвигом -->
     <string name="settings_call_control">Управление вызовом</string>

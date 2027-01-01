@@ -45,6 +45,7 @@ internal data class JournalChat(
 ) : JournalSms {
     override val key: String get() = "chat:" + thread.key
     override val date: Long get() = thread.last.date
+    override val unread: Int get() = thread.unread
 
     /** Ключ беседы для ListDetailHost: номер переписки, а не последний номер контакта. */
     val openKey: String get() = "number:" + thread.address
