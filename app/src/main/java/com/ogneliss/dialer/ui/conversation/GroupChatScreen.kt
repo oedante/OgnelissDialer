@@ -288,6 +288,8 @@ fun GroupChatScreen(
         }
     }
 
+    state.askSim?.let { SmsSimDialog(it, onPick = groupVm::answerSim, onDismiss = groupVm::dismissSim) }
+
     if (actionsOpen) {
         GroupActionsSheet(
             group = group,

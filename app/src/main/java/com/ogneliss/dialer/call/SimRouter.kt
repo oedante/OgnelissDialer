@@ -1,20 +1,19 @@
 package com.ogneliss.dialer.call
 
+import android.content.Context
 import com.ogneliss.dialer.data.NumberingPlan
-import com.ogneliss.dialer.di.ApplicationScope
+import com.ogneliss.dialer.data.SimPreferenceRepository
+import com.ogneliss.dialer.data.SimRepository
+import com.ogneliss.dialer.data.SimSlot
 import com.ogneliss.dialer.settings.NumberFacts
 import com.ogneliss.dialer.settings.Prefs
-import com.ogneliss.dialer.settings.SimRule
 import com.ogneliss.dialer.settings.SimRules
 import com.ogneliss.dialer.util.PhoneFormatter
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * С КАКОЙ КАРТЫ ЗВОНИТЬ, КОГДА КАРТУ НЕ ВЫБРАЛИ ЯВНО (2.9.11, «Карта по номеру»).
@@ -31,35 +30,38 @@ import javax.inject.Singleton
  *     выбор человека для этого номера, а маска — для многих;
  *  4. правило «Карты по номеру» ([SimRules.match]): начало номера, регион или оператор
  *     по реестру Россвязи ([NumberingPlan] — тот же, что подписи в журнале);
- *  5. ничего — как раньше: при двух картах — вопрос.
- * Здесь — 2 и 4; 3 решает DialerViewModel.call до вызова CallActions.placeCall.
+ *  5. ничего — решает система; у свайпа и трубки при двух картах — вопрос.
  *
- * Где действует: CallActions.placeCall без карты (журнал, контакты, карточка,
- * уведомления, напоминания, виджеты), свайп и трубка в строке вместо окна выбора
- * (DialerViewModel.performSwipe), вопрос системы «с какой SIM?» у звонка из другого
- * приложения или по ссылке tel: (OgnelissInCallService.pickAccountByRule).
+ * ОДИН РЕШАТЕЛЬ НА ВСЕ ВХОДЫ (2.12.4, ревью 08). Было: 2 и 4 решали здесь, 3 — в DialingPart, а из
+ * ярлыка, уведомления и чужого приложения запомненная карта не учитывалась. Карты, которую выбрали,
+ * уже нет — звонок молча уходил с другой: с рабочей линии на личную. Стало: [route] знает всё
+ * и по свежему списку карт; выбранной нет — [Route.Ask], вопрос человеку. Экстренному карту
+ * всегда выбирает система.
+ *
+ * Где действует: DialingPart (журнал, контакты, карточка, набор, свайп, трубка), CallNumberActivity
+ * (уведомления, ярлыки, виджеты), ответ на «с какой SIM?» системы (OgnelissInCallService).
  */
 @Singleton
 class SimRouter @Inject constructor(
     private val prefs: Prefs,
     /** Регион и оператор номера — для правил с названием («Краснодар*», «МТС»). */
     private val numberingPlan: NumberingPlan,
-    @ApplicationScope scope: CoroutineScope
+    private val remembered: SimPreferenceRepository,
+    private val sims: SimRepository
 ) {
-    /*
-     * Копии настроек — для мест, где ждать нельзя (CallActions.placeCall не suspend
-     * и зовётся из главного потока). Читаются с запуска приложения; пока не
-     * пришли — правил как будто нет, и выбор карты останется системе: тогда
-     * ответит служба вызовов, у неё чтение с ожиданием ([slotFor]).
-     */
-    private val rules = prefs.simRules.stateIn(scope, SharingStarted.Eagerly, emptyList())
-    private val outgoing = prefs.defaultSim.stateIn(scope, SharingStarted.Eagerly, -1)
+    sealed interface Route {
+        /** Звонить с этой карты без вопроса. */
+        data class Card(val slot: Int) : Route
+        /** Выбранной карты нет; [sims] — что есть. */
+        data class Ask(val sims: List<SimSlot>) : Route
+        /** Ничего не выбрано, или карт система не сообщила. */
+        data object System : Route
+        data object Emergency : Route
+    }
 
     /*
      * Реестр читается, только если есть правило с названием, и один раз на звонок
-     * (SimRules.match). Файл реестра отображён в память и обычно уже открыт —
-     * журнал подписывает номера при запуске, поэтому чтение в главном потоке
-     * ([cachedSlot]) — обращение по смещению, а не разбор файла.
+     * (SimRules.match). Файл реестра отображён в память и обычно уже открыт.
      */
     private fun facts(number: String): NumberFacts? {
         val entry = numberingPlan.lookup(PhoneFormatter.toE164(number)) ?: return null
@@ -69,26 +71,37 @@ class SimRouter @Inject constructor(
         )
     }
 
-    /** Карта для [number] по копиям настроек; null — решать не нам. */
-    fun cachedSlot(number: String): Int? =
-        decide(number, outgoing.value, rules.value) { facts(number) }
-
-    /** То же с чтением настроек и реестра вне главного потока (служба вызовов). */
-    suspend fun slotFor(number: String): Int? {
-        val outgoingSlot = prefs.defaultSim.first()
+    /**
+     * С какой карты звонить на [number]; [slot] ≥ 0 — её выбрали сейчас, остаётся проверить, что она
+     * на месте. [voice] — нужна карта с голосовой связью; для SMS годится любая.
+     */
+    suspend fun route(number: String, slot: Int = -1, voice: Boolean = true): Route {
+        if (sims.isEmergency(number)) return Route.Emergency
+        val present = if (voice) sims.callableSlots() else sims.freshSlots()
+        if (slot >= 0) return decide(listOf(slot), present)
         val list = prefs.simRules.first()
-        return withContext(Dispatchers.Default) { decide(number, outgoingSlot, list) { facts(number) } }
+        return decide(
+            listOfNotNull(
+                prefs.defaultSim.first().takeIf { it >= 0 },
+                remembered.slotFor(PhoneFormatter.toE164(number)),
+                withContext(Dispatchers.Default) { SimRules.match(number, list) { facts(number) }?.slot }
+            ),
+            present
+        )
     }
 
-    /** Есть ли правило для [number] — без «Карты для звонков и SMS». */
-    fun ruleSlot(number: String): Int? = SimRules.match(number, rules.value) { facts(number) }?.slot
-
     companion object {
-        internal fun decide(
-            number: String,
-            outgoingSlot: Int,
-            rules: List<SimRule>,
-            facts: () -> NumberFacts? = { null }
-        ): Int? = if (outgoingSlot >= 0) outgoingSlot else SimRules.match(number, rules, facts)?.slot
+        /**
+         * [wanted] — слоты от главного к запасному. Главного нет на месте — следующий за него не решает:
+         * правило для многих номеров не повод сменить карту, которую человек выбрал.
+         */
+        internal fun decide(wanted: List<Int>, present: List<SimSlot>): Route {
+            val slot = wanted.firstOrNull() ?: return Route.System
+            return when {
+                present.isEmpty() -> Route.System
+                present.any { it.slotIndex == slot } -> Route.Card(slot)
+                else -> Route.Ask(present)
+            }
+        }
     }
 }

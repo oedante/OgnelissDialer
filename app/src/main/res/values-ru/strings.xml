@@ -497,6 +497,9 @@
     <string name="reminder_custom">Задать время…</string>
     <string name="reminder_tomorrow">Завтра утром</string>
     <string name="sim_chooser_title">С какой SIM звонить?</string>
+    <string name="sim_chooser_missing">Карты, выбранной для звонка, сейчас нет</string>
+    <string name="sim_chooser_empty">Телефон не сообщил о картах. Отмените и позвоните снова.</string>
+    <string name="msg_call_not_started">Звонок не начался</string>
     <string name="action_block_short">Блок</string>
     <string name="action_remind_short">Напомнить</string>
     <string name="quick_reply_title">Отправить и отклонить</string>
@@ -868,6 +871,7 @@
     <string name="contact_edit_keep_editing">Продолжить</string>
     <string name="contacts_pick_attach_title">К какому контакту добавить номер?</string>
     <string name="sim_chooser_title_sms">С какой SIM написать?</string>
+    <string name="sim_chooser_missing_sms">Карты этой переписки сейчас нет</string>
     <string name="a11y_choose_sim">Выбрать SIM</string>
     <string name="a11y_choose_sim_sms">SMS с другой SIM</string>
     <string name="a11y_choose_number">Выбрать номер</string>

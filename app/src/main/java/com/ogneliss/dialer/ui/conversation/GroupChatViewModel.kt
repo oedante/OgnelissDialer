@@ -14,6 +14,7 @@ import com.ogneliss.dialer.sms.Message
 import com.ogneliss.dialer.sms.MessageNotifications
 import com.ogneliss.dialer.sms.MessageStore
 import com.ogneliss.dialer.sms.MmsDownloads
+import com.ogneliss.dialer.sms.SmsCard
 import com.ogneliss.dialer.sms.SmsGroup
 import com.ogneliss.dialer.sms.SmsQueue
 import com.ogneliss.dialer.sms.SmsQueueRules
@@ -103,7 +104,9 @@ class GroupChatViewModel @Inject constructor(
         val sims: List<com.ogneliss.dialer.data.SimSlot> = emptyList(),
         /** Карта SMS и звонка (2.12.0): выбранная человеком ([simChosen]) или по умолчанию ([withSim]). */
         val subId: Int? = null,
-        val simChosen: Boolean = false
+        val simChosen: Boolean = false,
+        /** Вопрос «С какой SIM написать?» (2.12.4); null — спрашивать нечего. */
+        val askSim: SimAsk? = null
     )
 
     val groupId: String = savedState.get<String>(ARG_ID).orEmpty()
@@ -127,9 +130,12 @@ class GroupChatViewModel @Inject constructor(
         viewModelScope.launch {
             val slots = runCatching { sims.slotsAsync() }.getOrDefault(emptyList())
             outgoingSubId = runCatching { prefs.defaultSim.first() }.getOrDefault(-1)
-                .let { slot -> slots.firstOrNull { it.slotIndex == slot }?.subscriptionId }
+                .let { slot ->
+                    if (slot < 0 || slots.isEmpty()) null
+                    else slots.firstOrNull { it.slotIndex == slot }?.subscriptionId ?: SmsCard.GONE
+                }
             // Карта системы для SMS: её возьмёт и SmsSender — на панели видно ту же
-            systemSubId = if (slots.size > 1) withContext(io) { SmsSender.resolveSubId(app, null) } else null
+            systemSubId = if (slots.size > 1) withContext(io) { SmsSender.defaultSubId(app) } else null
             _state.update { withSim(it.copy(sims = slots)) }
             pinDraft(onlyMissing = true)
         }
@@ -221,7 +227,7 @@ class GroupChatViewModel @Inject constructor(
         val to = s.to ?: return
         if (s.draft.isBlank()) return
         if (!onlyMissing || savedState.get<String>(KEY_TO) == null) savedState[KEY_TO] = to
-        if (!onlyMissing || savedState.get<Int>(KEY_SUB) == null) savedState[KEY_SUB] = s.subId
+        if (!onlyMissing || savedState.get<Int>(KEY_SUB) == null) savedState[KEY_SUB] = s.subId?.takeIf { it != SmsCard.GONE }
     }
 
     /** Выбрать получателя («Кому» на панели). */
@@ -243,13 +249,18 @@ class GroupChatViewModel @Inject constructor(
         if (s.simChosen) return s
         // Начатый черновик уходит с той карты, что была на панели (2.12.4)
         val pinned = savedState.get<Int>(KEY_SUB)
-        if (s.draft.isNotBlank() && pinned != null && (s.sims.isEmpty() || s.sims.any { it.subscriptionId == pinned })) {
-            return s.copy(subId = pinned)
+        if (s.draft.isNotBlank() && pinned != null) {
+            // Карту вынули — не подставляем другую: спросим при отправке
+            val present = s.sims.isEmpty() || s.sims.any { it.subscriptionId == pinned }
+            return s.copy(subId = if (present) pinned else SmsCard.GONE)
         }
         val key = s.to?.let(::smsPinKey)
         return s.copy(
             subId = outgoingSubId
-                ?: s.messages.lastOrNull { it.subId != null && smsPinKey(it.address) == key }?.subId
+                ?: SmsCard.ofLast(
+                    s.messages.lastOrNull { it.subId != null && smsPinKey(it.address) == key }?.subId,
+                    s.sims.map { it.subscriptionId }
+                )
                 ?: systemSubId
         )
     }
@@ -292,7 +303,14 @@ class GroupChatViewModel @Inject constructor(
             Logger.w(TAG, "Отправка без роли SMS пропущена")
             return
         }
-        val subId = s.subId
+        withCard(s.subId) { subId -> sendNow(to, subId) }
+    }
+
+    private fun sendNow(to: String, subId: Int?) {
+        val s = _state.value
+        val text = s.draft.trim()
+        // Пока спрашивали о карте, получателя сменили — отправлять некому из прежних
+        if (s.sending || text.isEmpty() || s.to != to) return
         val undo = SmsSettings.undoSeconds(app)
         if (undo > 0) {
             clearDraft()
@@ -308,6 +326,38 @@ class GroupChatViewModel @Inject constructor(
             if (ok) clearDraft() else _state.update { it.copy(sending = false) }
             refresh()
         }
+    }
+
+    /** Что сделать, когда карту выберут: отправить, отложить, повторить. */
+    private var afterSim: ((Int?) -> Unit)? = null
+
+    /**
+     * Карта — до отправки (2.12.4, SmsCard): известна и на месте — [then] сразу, иначе вопрос.
+     * Текст до ответа остаётся в поле.
+     */
+    private fun withCard(wanted: Int?, then: (Int?) -> Unit) {
+        viewModelScope.launch {
+            when (val card = withContext(io) { SmsSender.pick(app, wanted) }) {
+                is SmsCard.Pick.Use -> then(card.subId)
+                SmsCard.Pick.Ask -> {
+                    val slots = runCatching { sims.freshSlots() }.getOrDefault(emptyList())
+                    afterSim = then
+                    _state.update { it.copy(sims = slots, askSim = SimAsk(slots, missing = wanted != null && wanted != -1)) }
+                }
+            }
+        }
+    }
+
+    fun answerSim(subId: Int) {
+        val then = afterSim
+        dismissSim()
+        selectSim(subId)
+        then?.invoke(subId)
+    }
+
+    fun dismissSim() {
+        afterSim = null
+        _state.update { it.copy(askSim = null) }
     }
 
     /** «Отменить» под пузырём очереди: текст — обратно в поле, получатель — тот же. */
@@ -327,14 +377,16 @@ class GroupChatViewModel @Inject constructor(
     /** Повторить неотправленное — тому же участнику; старое удаляется. */
     fun retry(message: Message) {
         if (message.isMms || message.body.isBlank() || message.address.isBlank()) return
-        viewModelScope.launch {
-            val ok = withContext(io) {
-                SmsSender.send(app, message.address, message.body, message.subId ?: outgoingSubId).also { sent ->
-                    if (sent && message.id > 0) MessageStore.delete(app, listOf(message.key))
+        withCard(message.subId ?: outgoingSubId) { subId ->
+            viewModelScope.launch {
+                val ok = withContext(io) {
+                    SmsSender.send(app, message.address, message.body, subId).also { sent ->
+                        if (sent && message.id > 0) MessageStore.delete(app, listOf(message.key))
+                    }
                 }
+                if (!ok) Logger.w(TAG, "Повтор в группе не ушёл")
+                refresh()
             }
-            if (!ok) Logger.w(TAG, "Повтор в группе не ушёл")
-            refresh()
         }
     }
 

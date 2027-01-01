@@ -311,10 +311,18 @@ object MmsTransport {
      * Отправить MMS: [text] и картинки [images] (адреса content://),
      * на [address]. Картинки делят предел MMS оператора поровну.
      */
-    fun send(context: Context, address: String, text: String, images: List<Uri>, subId: Int?): Boolean {
+    fun send(context: Context, address: String, text: String, images: List<Uri>, wantedSubId: Int?): Boolean {
         if (!SmsRole.isDefault(context)) {
             Logger.w(TAG, "MMS отправляет только приложение SMS по умолчанию")
             return false
+        }
+        // Как у SMS (2.12.4, SmsCard): выбранной карты нет — не отправляем с другой
+        val subId = when (val card = SmsSender.pick(context, wantedSubId)) {
+            is SmsCard.Pick.Use -> card.subId
+            SmsCard.Pick.Ask -> {
+                Logger.w(TAG, "MMS не отправлено: карта не выбрана или её нет")
+                return false
+            }
         }
         val carrier = carrierMms(context, subId)
         if (!carrier.enabled) {

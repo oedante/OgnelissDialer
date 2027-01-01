@@ -502,6 +502,9 @@
     <string name="reminder_custom">Zeit wählen…</string>
     <string name="reminder_tomorrow">Morgen früh</string>
     <string name="sim_chooser_title">Mit welcher SIM anrufen?</string>
+    <string name="sim_chooser_missing">Die für den Anruf gewählte SIM fehlt gerade</string>
+    <string name="sim_chooser_empty">Das Telefon meldet keine SIM. Abbrechen und erneut anrufen.</string>
+    <string name="msg_call_not_started">Der Anruf wurde nicht gestartet</string>
     <string name="action_block_short">Sperren</string>
     <string name="action_remind_short">Erinnern</string>
     <string name="quick_reply_title">Senden und ablehnen</string>
@@ -859,6 +862,7 @@
     <string name="contact_edit_keep_editing">Weiter bearbeiten</string>
     <string name="contacts_pick_attach_title">Zu welchem Kontakt die Nummer hinzufügen?</string>
     <string name="sim_chooser_title_sms">Mit welcher SIM schreiben?</string>
+    <string name="sim_chooser_missing_sms">Die SIM dieser Unterhaltung fehlt gerade</string>
     <string name="a11y_choose_sim">SIM wählen</string>
     <string name="a11y_choose_sim_sms">SMS von anderer SIM</string>
     <string name="a11y_choose_number">Nummer wählen</string>

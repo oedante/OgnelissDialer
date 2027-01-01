@@ -704,7 +704,7 @@ object MessageNotifications {
                     return
                 }
                 ACTION_REPLY -> if (!text.isNullOrBlank() && !SmsSender.send(context, address, text, subId)) {
-                    sendFailed(context, address)
+                    if (!SmsQueue.keepUnsent(context, address, text)) sendFailed(context, address)
                 }
             }
             // Уведомление — до записи в хранилище: шторка отзывается на кнопку сразу
@@ -750,6 +750,7 @@ class RespondViaMessageService : Service() {
         val subId = SmsDeliverReceiver.subscriptionOf(intent)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             val sent = SmsSender.send(applicationContext, number, text, subId)
+            if (!sent) SmsQueue.keepUnsent(applicationContext, number, text)
             Logger.i("SmsRespond", if (sent) "Ответ на вызов отправлен" else "Ответ на вызов не отправлен")
             stopSelf(startId)
         }

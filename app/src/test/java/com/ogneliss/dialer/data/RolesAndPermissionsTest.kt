@@ -149,7 +149,7 @@ class RolesAndPermissionsTest {
         val sims = SimRepository(app, Dispatchers.Unconfined)
         assertTrue(sims.slotsAsync().isEmpty())
         // Правило «Карты по номеру» указывает на SIM 2, а карт нет
-        CallActions(app, sims) { 1 }.placeCall("+7 495 123-45-67")
+        CallActions(app, sims).placeCall("+7 495 123-45-67", slotIndex = 1)
         val call = shadowOf(app.getSystemService(TelecomManager::class.java)).allOutgoingCalls.single()
         assertFalse(call.extras?.containsKey(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE) == true)
     }

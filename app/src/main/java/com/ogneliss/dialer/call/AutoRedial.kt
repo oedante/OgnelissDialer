@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.call
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -304,6 +305,16 @@ object AutoRedial {
             != PackageManager.PERMISSION_GRANTED
         ) return false
         val tm = context.getSystemService(TelecomManager::class.java) ?: return false
+        /*
+         * Карту вынули или выключили за время паузы (2.12.4): с другой не повторяем — собеседник
+         * увидел бы чужой номер. Список пуст — система его не дала, решает она.
+         */
+        @SuppressLint("MissingPermission")
+        val present = runCatching { tm.callCapablePhoneAccounts }.getOrDefault(emptyList())
+        if (account != null && present.isNotEmpty() && account !in present) {
+            Logger.w(TAG, "Карты прежнего звонка нет — не повторяю")
+            return false
+        }
         val extras = Bundle()
         account?.let { extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) }
         return runCatching { tm.placeCall(Uri.fromParts("tel", number, null), extras) }

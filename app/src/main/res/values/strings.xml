@@ -531,6 +531,9 @@
     <string name="reminder_custom">Pick a time…</string>
     <string name="reminder_tomorrow">Tomorrow morning</string>
     <string name="sim_chooser_title">Which SIM to call from?</string>
+    <string name="sim_chooser_missing">The SIM chosen for this call isn’t available</string>
+    <string name="sim_chooser_empty">The phone didn’t report any SIMs. Cancel and try again.</string>
+    <string name="msg_call_not_started">The call didn’t start</string>
     <string name="action_block_short">Block</string>
     <string name="action_remind_short">Remind</string>
     <string name="quick_reply_title">Send and decline</string>
@@ -889,6 +892,7 @@
     <string name="contact_edit_keep_editing">Keep editing</string>
     <string name="contacts_pick_attach_title">Add the number to which contact?</string>
     <string name="sim_chooser_title_sms">Which SIM to text from?</string>
+    <string name="sim_chooser_missing_sms">The SIM used for this conversation isn’t available</string>
     <string name="a11y_choose_sim">Choose SIM</string>
     <string name="a11y_choose_sim_sms">Text from another SIM</string>
     <string name="a11y_choose_number">Choose number</string>

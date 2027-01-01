@@ -274,7 +274,9 @@ class OgnelissInCallService : InCallService() {
         CallManager.holdAccountChoice(call)
         serviceScope.launch {
             try {
-                val slot = runCatching { simRouter.slotFor(number) }.getOrNull() ?: return@launch
+                // Выбранной карты нет (Route.Ask) — вопрос остаётся человеку
+                val slot = (runCatching { simRouter.route(number) }.getOrNull() as? SimRouter.Route.Card)?.slot
+                    ?: return@launch
                 val handle = simRepository.accountForSlot(slot) ?: return@launch
                 val offered = CallManager.suggestedAccounts(call)
                 if (offered.isNotEmpty() && handle !in offered) return@launch

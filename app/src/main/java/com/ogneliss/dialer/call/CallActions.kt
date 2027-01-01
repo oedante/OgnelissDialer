@@ -39,13 +39,11 @@ import com.ogneliss.dialer.data.SimRepository
  */
 class CallActions(
     private val context: Context,
-    private val simRepository: SimRepository,
-    /**
-     * Карта, когда её не выбрали явно (2.9.11): «Карта для звонков и SMS» или
-     * правило «Карты по номеру» — SimRouter.cachedSlot. null — решает система.
-     */
-    private val autoSlot: (String) -> Int? = { null }
+    private val simRepository: SimRepository
 ) {
+
+    /** Чем кончилась просьба позвонить (2.12.4). NO_CARD — выбранной карты нет, звонка не было. */
+    enum class Placed { SENT, NO_CARD, DENIED, FAILED }
 
     /*
      * ВЫЗОВ БЕЗ РАЗРЕШЕНИЯ «ТЕЛЕФОН» (2.1.0).
@@ -66,7 +64,7 @@ class CallActions(
      * системы (SecurityException) ловим.
      */
     @SuppressLint("MissingPermission")
-    fun placeCall(number: String, slotIndex: Int = -1) {
+    fun placeCall(number: String, slotIndex: Int = -1, onResult: (Placed) -> Unit = {}) {
         val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) ==
             PackageManager.PERMISSION_GRANTED
         /*
@@ -77,28 +75,27 @@ class CallActions(
         val emergency = com.ogneliss.dialer.util.EmergencyNumbers.isEmergency(context, number)
         if (!allowed && !emergency) {
             com.ogneliss.dialer.util.PermissionPrompt.ask(arrayOf(Manifest.permission.CALL_PHONE)) { granted ->
-                if (granted) placeCall(number, slotIndex)
+                if (granted) placeCall(number, slotIndex, onResult) else onResult(Placed.DENIED)
             }
             return
         }
         val uri = Uri.fromParts("tel", number, null)
         val extras = Bundle()
         /*
-         * КАРТА БЕЗ ВОПРОСА (2.9.11, «Карта по номеру»): карту не выбрали явно —
-         * спрашиваем SimRouter. Экстренному номеру карту выбирает система: она знает,
-         * какая сеть сейчас доступна. С 2.12.4 — и когда слот пришёл снаружи: это может
-         * быть не касание, а запомненная для номера или общая карта (DialingPart.call).
+         * Карту решает SimRouter до вызова. Экстренному её выбирает система: она знает, какая сеть
+         * сейчас доступна, — и когда слот передан вместе с номером (2.12.4).
          */
-        val slot = when {
-            emergency -> -1
-            slotIndex >= 0 -> slotIndex
-            else -> autoSlot(number)
-                ?.also { Logger.i("Call", "Карта без вопроса: SIM ${it + 1} (Карта по номеру / для звонков)") }
-                ?: -1
-        }
-        if (slot >= 0) {
-            simRepository.accountForSlot(slot)?.let {
-                extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it)
+        if (slotIndex >= 0 && !emergency) {
+            when (val account = simRepository.accountFor(slotIndex)) {
+                is SimRepository.CardAccount.Found ->
+                    extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, account.handle)
+                // Было: звонок уходил без карты, то есть с другой
+                SimRepository.CardAccount.Gone -> {
+                    Logger.w("Call", "Карты в слоте ${slotIndex + 1} нет — не звоним")
+                    return onResult(Placed.NO_CARD)
+                }
+                SimRepository.CardAccount.Unknown ->
+                    Logger.w("Call", "Аккаунт карты не известен — карту выберет система")
             }
         }
         val tm = context.getSystemService(TelecomManager::class.java)
@@ -107,6 +104,7 @@ class CallActions(
             .getOrDefault(false)
         // Передан — не повторяем: второй запрос сбил бы первый
         if (!placed && emergency) SystemEmergencyDialer.open(context, number)
+        onResult(if (placed) Placed.SENT else Placed.FAILED)
     }
 
     /*

@@ -5,6 +5,7 @@ import com.ogneliss.dialer.ui.components.DialogTextButton
 import android.telecom.Call
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -41,7 +42,7 @@ import kotlinx.coroutines.withContext
 internal fun SimSelectDialog(call: Call, simRepo: SimRepository) {
     val context = LocalContext.current
     // Список и подписи — в фоне: SimRepository ходит в системные службы
-    val options by produceState<List<Pair<PhoneAccountHandle, String>>>(emptyList(), call) {
+    val options by produceState<List<Pair<PhoneAccountHandle, String>>?>(null, call) {
         value = withContext(Dispatchers.IO) {
             suspendRunCatching {
                 val handles = CallManager.suggestedAccounts(call).ifEmpty { simRepo.phoneAccounts() }
@@ -67,15 +68,18 @@ internal fun SimSelectDialog(call: Call, simRepo: SimRepository) {
             DialogTextButton(stringResource(R.string.nav_cancel), onClick = { call.disconnect() })
         }
     ) {
-        if (options.isNotEmpty()) {
+        val found = options
+        // Было: пустое окно с одной «Отменой» (2.12.4)
+        if (found != null && found.isEmpty()) Text(stringResource(R.string.sim_chooser_empty))
+        if (!found.isNullOrEmpty()) {
             SheetGroup {
-                options.forEachIndexed { index, (handle, label) ->
+                found.forEachIndexed { index, (handle, label) ->
                     SheetRow(
                         OgnelissIcons.SimCard,
                         label,
                         onClick = { CallManager.selectAccount(call, handle) }
                     )
-                    if (index < options.lastIndex) SheetDivider()
+                    if (index < found.lastIndex) SheetDivider()
                 }
             }
         }

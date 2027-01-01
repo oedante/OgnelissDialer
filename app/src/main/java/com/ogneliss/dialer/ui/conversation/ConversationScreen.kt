@@ -494,6 +494,8 @@ fun ConversationScreen(
         }
     }
 
+    state.askSim?.let { SmsSimDialog(it, onPick = vm::answerSim, onDismiss = vm::dismissSim) }
+
     if (scheduling) {
         com.ogneliss.dialer.ui.components.ReminderTimeDialog(
             displayName = shownTitle,

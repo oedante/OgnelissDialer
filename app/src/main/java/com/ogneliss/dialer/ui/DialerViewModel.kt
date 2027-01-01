@@ -180,6 +180,8 @@ class DialerViewModel @Inject constructor(
         val numberOperator: String? = null,
         /** Выбор для звонка запомнится за номером (настройка «Запоминать SIM»). */
         val remembers: Boolean = false,
+        /** Выбранной для звонка карты нет в телефоне (2.12.4): окно об этом говорит. */
+        val missing: Boolean = false,
         /** Только действие; окно закрывает себя само, с затуханием. */
         val onChosen: (slotIndex: Int) -> Unit
     )

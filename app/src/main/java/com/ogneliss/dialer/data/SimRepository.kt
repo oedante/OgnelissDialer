@@ -3,10 +3,14 @@ package com.ogneliss.dialer.data
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
+import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
+import androidx.compose.runtime.Immutable
 import com.ogneliss.dialer.log.Logger
+import com.ogneliss.dialer.util.EmergencyNumbers
 import com.ogneliss.dialer.util.PermissionGuard
 import com.ogneliss.dialer.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -75,6 +79,7 @@ class SimRepository @Inject constructor(
 
     fun invalidateCache() {
         cachedSlots = null
+        journalAccounts = null
     }
 
     /**
@@ -142,8 +147,10 @@ class SimRepository @Inject constructor(
      * в фоновом контексте и кэширует результат.
      */
     @SuppressLint("MissingPermission")
-    private fun slots(): List<SimSlot> {
-        cachedSlots?.let { return it }
+    private fun slots(): List<SimSlot> = cachedSlots ?: readSlots().also { cachedSlots = it }
+
+    @SuppressLint("MissingPermission")
+    private fun readSlots(): List<SimSlot> {
         // Без READ_PHONE_STATE система не отдаёт список карт, и приложение
         // считает, что SIM одна. Отсюда пропадали кнопки выбора карты
         if (!PermissionGuard.canReadPhoneState(context)) {
@@ -193,7 +200,7 @@ class SimRepository @Inject constructor(
         }.getOrElse {
             Logger.w(TAG, "Не удалось прочитать список SIM", it)
             emptyList()
-        }.also { cachedSlots = it }
+        }
     }
 
     /**
@@ -209,19 +216,57 @@ class SimRepository @Inject constructor(
      * Telecom отдаёт только те аккаунты, что реально способны на вызов,
      * поэтому сверяемся с ними, а не с одним лишь списком подписок.
      */
-    fun voiceCapableSubscriptionIds(): Set<Int> = runCatching {
-        val accountIds = phoneAccounts().mapNotNull { it.id }.toSet()
-        slots()
-            .filter { slot -> slot.subscriptionId.toString() in accountIds }
-            .map { it.subscriptionId }
-            .toSet()
-            // Запасной путь: на части прошивок id аккаунта не совпадает
-            // с subscriptionId. Тогда считаем голосовыми все карты —
-            // лучше показать лишнюю кнопку, чем скрыть рабочую
-            .ifEmpty { slots().map { it.subscriptionId }.toSet() }
+    fun voiceCapableSubscriptionIds(): Set<Int> = voiceCapable(slots()).map { it.subscriptionId }.toSet()
+
+    /*
+     * Ни одна карта не нашла свой аккаунт — считаем голосовыми все: лучше показать лишнюю
+     * кнопку, чем скрыть рабочую.
+     */
+    private fun voiceCapable(slots: List<SimSlot>): List<SimSlot> {
+        val matched = accountIds(slots)
+        return slots.filter { it.slotIndex in matched }.ifEmpty { slots }
+    }
+
+    /**
+     * Карты, с которых можно звонить прямо сейчас (2.12.4): список перечитывается — карту могли
+     * вынуть или выключить секунду назад. Пусто — система карт не сообщила.
+     */
+    suspend fun callableSlots(): List<SimSlot> = withContext(io) { voiceCapable(freshSlots()) }
+
+    /** Все активные карты, список перечитан (2.12.4). */
+    suspend fun freshSlots(): List<SimSlot> = withContext(io) {
+        readSlots().also { if (it.isNotEmpty()) cachedSlots = it }
+    }
+
+    /** Слот → id аккаунта телефонии; разбор — у [SimAccounts]. */
+    private fun accountIds(slots: List<SimSlot>, guess: Boolean = true): Map<Int, String> = runCatching {
+        val tm = context.getSystemService(TelecomManager::class.java)
+        val telephony = context.getSystemService(TelephonyManager::class.java)
+        val accounts = phoneAccounts().mapNotNull { handle ->
+            val account = runCatching { tm?.getPhoneAccount(handle) }.getOrNull()
+            // Не карта (SIP, звонки мессенджера) — в счёт не идёт; сведений нет — оставляем
+            if (account != null && !account.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION)) return@mapNotNull null
+            SimAccounts.Account(handle.id, subscriptionOf(telephony, handle), account?.label?.toString())
+        }
+        SimAccounts.match(slots, accounts, iccIds(), guess)
     }.getOrElse {
-        Logger.w(TAG, "Не удалось определить голосовые аккаунты", it)
-        slots().map { it.subscriptionId }.toSet()
+        Logger.w(TAG, "Карты не сопоставлены с аккаунтами телефонии", it)
+        emptyMap()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun subscriptionOf(telephony: TelephonyManager?, handle: PhoneAccountHandle): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return runCatching { telephony?.getSubscriptionId(handle) }.getOrNull()
+            ?.takeIf { it != SubscriptionManager.INVALID_SUBSCRIPTION_ID }
+    }
+
+    /** Подписка → номер карты. Только до Android 9: там он — id аккаунта, а позже приложениям не виден. */
+    @SuppressLint("MissingPermission", "HardwareIds")
+    private fun iccIds(): Map<Int, String> {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P || !PermissionGuard.canReadPhoneState(context)) return emptyMap()
+        val sm = context.getSystemService(SubscriptionManager::class.java) ?: return emptyMap()
+        return sm.activeSubscriptionInfoList.orEmpty().associate { it.subscriptionId to it.iccId.orEmpty() }
     }
 
     /**
@@ -374,15 +419,34 @@ class SimRepository @Inject constructor(
         }
     }
 
-    /** Аккаунт телефонии для указанного слота. */
-    fun accountForSlot(slotIndex: Int): PhoneAccountHandle? {
-        val accounts = phoneAccounts()
-        // Порядок аккаунтов обычно совпадает с порядком слотов, но полагаться
-        // на это нельзя: сопоставляем через subscriptionId, где возможно
-        val slot = slots().firstOrNull { it.slotIndex == slotIndex } ?: return null
-        return accounts.firstOrNull { it.id == slot.subscriptionId.toString() }
-            ?: accounts.getOrNull(slotIndex)
+    /** Экстренный ли номер — по картам телефона. */
+    fun isEmergency(number: String): Boolean = EmergencyNumbers.isEmergency(context, number)
+
+    /** Чем позвонить с карты в слоте. */
+    sealed interface CardAccount {
+        @Immutable data class Found(val handle: PhoneAccountHandle) : CardAccount
+        /** Карты нет, или звонить с неё нельзя, а другие есть: молча звонить с них нельзя. */
+        data object Gone : CardAccount
+        /** Система не сообщила карт или аккаунтов — пусть решает она. */
+        data object Unknown : CardAccount
     }
+
+    /** Аккаунт для слота — по свежему списку карт (2.12.4). */
+    fun accountFor(slotIndex: Int): CardAccount {
+        val slots = readSlots()
+        if (slots.isEmpty()) return CardAccount.Unknown
+        if (slots.none { it.slotIndex == slotIndex }) return CardAccount.Gone
+        val ids = accountIds(slots)
+        if (ids.isEmpty()) return CardAccount.Unknown
+        val id = ids[slotIndex] ?: return CardAccount.Gone
+        return phoneAccounts().firstOrNull { it.id == id }?.let { CardAccount.Found(it) } ?: CardAccount.Gone
+    }
+
+    fun accountForSlot(slotIndex: Int): PhoneAccountHandle? = (accountFor(slotIndex) as? CardAccount.Found)?.handle
+
+    /** id аккаунта → слот для меток журнала: список нужен каждой строке, поэтому в кэше. */
+    @Volatile
+    private var journalAccounts: Map<String, Int>? = null
 
     /**
      * Индекс слота по идентификатору аккаунта из журнала вызовов.
@@ -396,9 +460,11 @@ class SimRepository @Inject constructor(
         slotList.firstOrNull { it.subscriptionId.toString() == accountId }
             ?.let { return it.slotIndex }
 
-        // Запасной путь: позиция аккаунта в списке
-        val idx = phoneAccounts().indexOfFirst { it.id == accountId }
-        return idx.takeIf { it >= 0 }
+        // По месту в списке не угадываем (2.12.4): у записи стояла бы чужая карта
+        val known = journalAccounts ?: accountIds(slotList, guess = false)
+            .entries.associate { (slot, id) -> id to slot }
+            .also { if (it.isNotEmpty()) journalAccounts = it }
+        return known[accountId]
     }
 
     /** Человекочитаемая подпись SIM для записи журнала. */

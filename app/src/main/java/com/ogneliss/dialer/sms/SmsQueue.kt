@@ -199,6 +199,22 @@ class SmsQueue @Inject constructor(
         MessageNotifications.queuedToDraft(context, entry.address, interrupted = false, scheduled = entry.scheduled)
     }
 
+    /**
+     * Ответ из уведомления или с экрана вызова не ушёл (2.12.4): текст — в черновик и уведомление.
+     * Было: «не отправлено», а написанное терялось.
+     */
+    suspend fun keepAsDraft(address: String, text: String) {
+        toDraft(smsPinKey(address), text)
+        MessageNotifications.queuedToDraft(context, address, interrupted = false, scheduled = false)
+    }
+
+    /** Очередь — приёмнику уведомлений и службе ответа на вызов: они живут вне графа Hilt. */
+    @dagger.hilt.EntryPoint
+    @dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+    interface QueueEntryPoint {
+        fun smsQueue(): SmsQueue
+    }
+
     private fun armTimer(atMillis: Long) {
         val wait = atMillis - System.currentTimeMillis()
         if (wait > TIMER_MAX_MS) return
@@ -209,10 +225,12 @@ class SmsQueue @Inject constructor(
     }
 
     /** Текст — в черновик переписки: к уже написанному, не вместо него. */
-    private suspend fun toDraft(entry: ScheduledSmsEntity) = withContext(io) {
-        val old = drafts.get(entry.addressKey)?.body.orEmpty()
-        val body = if (old.isBlank()) entry.body else entry.body + "\n" + old
-        drafts.upsert(SmsDraftEntity(entry.addressKey, body, System.currentTimeMillis()))
+    private suspend fun toDraft(entry: ScheduledSmsEntity) = toDraft(entry.addressKey, entry.body)
+
+    private suspend fun toDraft(addressKey: String, text: String) = withContext(io) {
+        val old = drafts.get(addressKey)?.body.orEmpty()
+        val body = if (old.isBlank()) text else text + "\n" + old
+        drafts.upsert(SmsDraftEntity(addressKey, body, System.currentTimeMillis()))
     }
 
     /** Будильник очереди: отправить пришедшее. */
@@ -235,6 +253,13 @@ class SmsQueue @Inject constructor(
     }
 
     companion object {
+        /** Не отправилось — текст в черновик; сбой базы — хотя бы уведомление «Не отправлено». */
+        suspend fun keepUnsent(context: Context, address: String, text: String): Boolean = suspendRunCatching {
+            dagger.hilt.android.EntryPointAccessors
+                .fromApplication(context.applicationContext, QueueEntryPoint::class.java)
+                .smsQueue().keepAsDraft(address, text)
+        }.onFailure { Logger.w("SmsQueue", "Текст не сохранён в черновик", it) }.isSuccess
+
         private const val TAG = "SmsQueue"
 
         /** Таймер в процессе — только на короткое ожидание (окно «Отменить»). */

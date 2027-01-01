@@ -116,16 +116,15 @@ class EmergencyCallsTest {
     @Test
     fun `экстренному карту по правилу не подставляем`() {
         withTwoSims()
-        // Правило «Карты по номеру» сказало бы «SIM 2» для любого номера
-        val actions = CallActions(app, simRepository()) { 1 }
+        val actions = CallActions(app, simRepository())
 
-        actions.placeCall(ORDINARY)
+        actions.placeCall(ORDINARY, slotIndex = 1)
         val telecom = shadowOf(app.getSystemService(TelecomManager::class.java))
         val ordinary = telecom.allOutgoingCalls.single()
         // Проверка самой проверки: обычному номеру карта по правилу подставилась
         assertEquals(SIM2.id, accountOf(ordinary.extras)?.id)
 
-        actions.placeCall("112")
+        actions.placeCall("112", slotIndex = 1)
         val emergency = telecom.allOutgoingCalls.last()
         assertEquals(Uri.fromParts("tel", "112", null), emergency.address)
         // Карту для 112 выбирает система: она знает, какая сеть сейчас доступна
@@ -139,13 +138,26 @@ class EmergencyCallsTest {
     @Test
     fun `экстренному не навязываем и карту, переданную с номером`() {
         withTwoSims()
-        val actions = CallActions(app, simRepository()) { 1 }
+        val actions = CallActions(app, simRepository())
         actions.placeCall("112", slotIndex = 0)
         val telecom = shadowOf(app.getSystemService(TelecomManager::class.java))
         assertNull(accountOf(telecom.allOutgoingCalls.single().extras))
         // Обычному номеру выбранная карта, как и прежде, передаётся
         actions.placeCall(ORDINARY, slotIndex = 0)
         assertEquals(SIM1.id, accountOf(telecom.allOutgoingCalls.last().extras)?.id)
+    }
+
+    @Test
+    fun `выбранной карты нет — обычный звонок не уходит с другой, 112 уходит`() {
+        withTwoSims()
+        val results = mutableListOf<CallActions.Placed>()
+        val actions = CallActions(app, simRepository())
+        actions.placeCall(ORDINARY, slotIndex = 2) { results += it }
+        val telecom = shadowOf(app.getSystemService(TelecomManager::class.java))
+        assertTrue(telecom.allOutgoingCalls.isEmpty())
+        actions.placeCall("112", slotIndex = 2) { results += it }
+        assertEquals(1, telecom.allOutgoingCalls.size)
+        assertEquals(listOf(CallActions.Placed.NO_CARD, CallActions.Placed.SENT), results)
     }
 
     @Test
