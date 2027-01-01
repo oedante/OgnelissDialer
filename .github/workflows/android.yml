@@ -49,17 +49,22 @@ jobs:
       # (android-all-instrumented, по одному на версию SDK) в ~/.m2, а «Кэш Gradle»
       # хранит только ~/.gradle: каждый прогон качал их заново. 07.12 и 08.12.2026
       # Maven Central ответил «429 Too Many Requests» — 148 тестов падали, не начавшись.
-      # Ключ — версия Robolectric из app/build.gradle.kts: новая версия — новые образы.
+      # Ключ — версия Robolectric из app/build.gradle.kts: новая версия — новые образы — и
+      # версии Android из тестов (01.01.2027). Готовый кэш с тем же ключом не дополняется:
+      # тесту понадобился Android 11, и его образ качался бы заново каждый прогон — снова 429.
       - name: Версия Robolectric
         id: robolectric
         run: |
           echo "version=$(grep -o 'org.robolectric:robolectric:[0-9.]*' app/build.gradle.kts | cut -d: -f3)" >> "$GITHUB_OUTPUT"
+          echo "sdks=$(grep -rhoE 'sdk = \[[0-9, ]+' app/src/test | grep -oE '[0-9]+' | sort -un | paste -sd-)" >> "$GITHUB_OUTPUT"
 
       - name: Кэш образов Android для Robolectric
         uses: actions/cache@v5
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-android-all-${{ steps.robolectric.outputs.version }}
+          key: robolectric-android-all-${{ steps.robolectric.outputs.version }}-${{ steps.robolectric.outputs.sdks }}
+          # Недостающее докачается к прежним образам
+          restore-keys: robolectric-android-all-${{ steps.robolectric.outputs.version }}
 
       - name: Юнит-тесты
         run: ./gradlew testDebugUnitTest -Pcompose.metrics=true
