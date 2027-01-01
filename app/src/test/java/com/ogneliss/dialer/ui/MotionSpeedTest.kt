@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -116,7 +117,11 @@ class MotionSpeedTest {
         assertEquals(listOf(0, 1, 2, 3), log)
     }
 
-    /** Настоящая активность: экран живёт, и скорость до него доходит. */
+    /**
+     * Настоящая активность: экран живёт, и скорость до него доходит. Читается в самой композиции, а не
+     * эффектом: эффекты запускает диспетчер кадров, один на процесс, и соседний тест, оборванный
+     * посреди кадра, оставлял его занятым навсегда — полный прогон падал, а отдельный проходил.
+     */
     @Test
     fun `в активности действует скорость из настроек`() {
         MotionScale.installed = true
@@ -125,10 +130,10 @@ class MotionSpeedTest {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java)
         controller.create()
         controller.get().setMotionContent {
-            LaunchedEffect(Unit) { scale = coroutineContext[MotionDurationScale]?.scaleFactor }
+            scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor
         }
         controller.start().resume().visible()
-        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200))
+        shadowOf(android.os.Looper.getMainLooper()).idle()
         assertEquals(AnimationSpeed.SLOW.scale, scale)
         controller.pause().stop().destroy()
     }
