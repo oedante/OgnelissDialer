@@ -218,7 +218,7 @@ Run workflow (там же — ветка). Кнопка появляется, к
 
 ### Ключ загрузки — в секретах репозитория
 
-Settings → Secrets and variables → Actions, рядом с `APK_*` (тот ключ — для APK в Releases, Play его не примет):
+Settings → Secrets and variables → Actions, рядом с `APK_*` (те — для APK в Releases):
 
 | Имя | Значение |
 |---|---|
@@ -227,15 +227,17 @@ Settings → Secrets and variables → Actions, рядом с `APK_*` (тот к
 | `KEY_ALIAS` | `keyAlias` оттуда же |
 | `KEY_PASSWORD` | `keyPassword` оттуда же |
 
-Файл — тот, что в строке `storeFile` (раздел «Свой ключ подписи»), **не** `ogneliss-github.jks`. Сначала отпечаток,
-SHA1 должен начинаться с `BA:3B:66:1C`, потом — файл текстом в буфер обмена:
+Какой ключ ждёт Play, видно в Play Console → «Подписи приложений» → «Ключ загрузки» → отпечаток SHA-1. На 01.01.2027 это
+`90:CB:C8:94:AF:D9:CF:59:5B:2B:98:7F:0A:5A:AA:1E:53:AD:AE:93` — тот же ключ, которым подписан APK 2.12.3 в Releases.
+Отпечаток `BA:3B:66:1C:…` из описаний выпусков 1.8.x устарел.
 
 ```powershell
-& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore D:\keys\ogneliss-release.jks | Select-String "SHA1:"
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("D:\keys\ogneliss-release.jks")) | Set-Clipboard
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore ПУТЬ_К_КЛЮЧУ.jks | Select-String "SHA1:"
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("ПУТЬ_К_КЛЮЧУ.jks")) | Set-Clipboard
 ```
 
-Сборка сверяет отпечаток первым делом: в секретах другой ключ — остановится через минуту, бандла не будет.
+Сборка сверяет отпечаток первым делом: в секретах другой ключ — остановится через минуту, бандла не будет. Сменили
+ключ загрузки в Play Console — поменяйте `UPLOAD_KEY_SHA1` в `.github/workflows/bundle.yml`.
 Приложение у людей подписывает Google своим ключом, и без входа в Play Console обновление не выпустить; утёкший
 ключ загрузки там меняется по запросу.
 
