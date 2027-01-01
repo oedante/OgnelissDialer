@@ -152,7 +152,7 @@ class ListReturnScreensTest {
         show {
             MessagesScreen(
                 vm = vm, onOpenConversation = {}, onOpenSection = {}, onOpenDialpad = {}, onOpenSettings = {}, onOpenNotes = {},
-                onOpenReminders = {}, onOpenHelp = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
+                onOpenReminders = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
             )
         }
         val flow = state<MessagesViewModel.UiState>(messages())

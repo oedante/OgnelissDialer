@@ -1156,9 +1156,6 @@
     <string name="settings_incoming_banner">Входящий плашкой сверху</string>
     <string name="settings_incoming_banner_text">Вызов плашкой сверху, пока телефоном пользуются</string>
     <string name="keywords_incoming_banner">всплывающее компактное маленькое окно плашка сверху уведомление весь экран входящий</string>
-    <string name="menu_pin_home">На главный экран</string>
-    <string name="menu_import_contacts">Импорт из файла</string>
-    <string name="menu_section_icons">Значки «SMS» и «Контакты»</string>
     <string name="widget_sms_description">Значок SMS с числом непрочитанных</string>
     <string name="widget_contacts_description">Открывает «Контакты» в Ogneliss Dialer</string>
     <string name="menu_section_tools">Инструменты</string>
@@ -1177,6 +1174,9 @@
     <string name="messages_new_digits">Цифровая клавиатура</string>
     <string name="messages_new_letters_short">АБВ</string>
     <string name="settings_group_home_screen">Главный экран</string>
+    <string name="settings_pin_sms">Значок «SMS» на главный экран</string>
+    <string name="settings_pin_sms_text">С числом непрочитанных</string>
+    <string name="settings_pin_contacts">Значок «Контакты» на главный экран</string>
     <string name="settings_widget_shape">Форма значков</string>
     <string name="settings_widget_shape_text">Для значков «SMS» и «Контакты» на главном экране</string>
     <string name="keywords_widget_shape">виджет значок иконка форма круг квадрат скругление угол главный экран рабочий стол смс контакты лаунчер</string>

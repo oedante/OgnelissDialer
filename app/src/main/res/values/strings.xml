@@ -1177,9 +1177,6 @@
     <string name="settings_incoming_banner">Incoming call as a banner</string>
     <string name="settings_incoming_banner_text">A banner at the top while you use the phone</string>
     <string name="keywords_incoming_banner">popup heads-up compact small window top notification full screen incoming</string>
-    <string name="menu_pin_home">To home screen</string>
-    <string name="menu_import_contacts">Import from file</string>
-    <string name="menu_section_icons">SMS and Contacts icons</string>
     <string name="widget_sms_description">SMS icon with the number of unread messages</string>
     <string name="widget_contacts_description">Opens Contacts in Ogneliss Dialer</string>
     <string name="menu_section_tools">Tools</string>
@@ -1198,6 +1195,9 @@
     <string name="messages_new_digits">Number keyboard</string>
     <string name="messages_new_letters_short">ABC</string>
     <string name="settings_group_home_screen">Home screen</string>
+    <string name="settings_pin_sms">SMS icon on the home screen</string>
+    <string name="settings_pin_sms_text">With the number of unread messages</string>
+    <string name="settings_pin_contacts">Contacts icon on the home screen</string>
     <string name="settings_widget_shape">Icon shape</string>
     <string name="settings_widget_shape_text">Shape of the SMS and Contacts icons on the home screen</string>
     <string name="keywords_widget_shape">widget icon shape round rounded square circle corner home screen sms contacts launcher</string>

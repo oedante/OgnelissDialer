@@ -129,16 +129,12 @@ fun ContactsScreen(
     onOpenDialpad: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenReminders: () -> Unit = {},
-    /** «Вопросы и ответы» из меню (1.6.0). */
-    onOpenHelp: () -> Unit = {},
     /** «Закреплённые» — при полном списке закреплённых (2.1.0, RecordActionCards). */
     onOpenPinned: () -> Unit = {},
     /** «В группу SMS» в карточках → «Новая группа» с этим номером (2.10.5). */
     onNewSmsGroup: ((String) -> Unit)? = null,
     /** Своя карточка — «Мой контакт» в меню (2.4.0, как в журнале). */
-    onOpenOwnCard: () -> Unit = {},
-    /** «Импорт из файла» в меню (2.11.11): выбранный файл .vcf; null — пункта нет. */
-    onImportContacts: ((android.net.Uri) -> Unit)? = null
+    onOpenOwnCard: () -> Unit = {}
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     // «Мой контакт» в меню — как в журнале и SMS (2.4.0)
@@ -208,10 +204,6 @@ fun ContactsScreen(
     val searching = listSearch.open
     val closeSearch: () -> Unit = listSearch::close
     var menuOpen by remember { mutableStateOf(false) }
-    // Импорт .vcf (2.11.11): окно выбора файла — системное, доступ только к выбранному
-    val pickVcf = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
-    ) { uri -> if (uri != null) onImportContacts?.invoke(uri) }
 
     /*
      * Фильтр списка вместо отдельного экрана аудита.
@@ -701,10 +693,6 @@ fun ContactsScreen(
                         onSwipeRight = if (settings[SwitchSetting.PANEL_SWIPE_NAV]) toJournal else null,
                         onSwipeLeft = if (settings[SwitchSetting.PANEL_SWIPE_NAV]) onOpenNotes else null,
                         menuContent = {
-                            val pinContext = androidx.compose.ui.platform.LocalContext.current
-                            val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
-                                { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.CONTACTS) }
-                            } else null
                             OverflowMenu(
                                 expanded = menuOpen,
                                 onDismiss = { menuOpen = false },
@@ -727,7 +715,6 @@ fun ContactsScreen(
                                 onReminders = { menuOpen = false; onOpenReminders() },
                                 // 2.9.2: «SMS» строкой меню, если её убрали с панели
                                 onMessages = { menuOpen = false; onOpenSection(MainSection.MESSAGES) },
-                                onHelp = { menuOpen = false; onOpenHelp() },
                                 /*
                                  * Отборы — кнопкой «Фильтры» у поиска (2.9.36). Были «Папками» меню
                                  * (2.2.2–2.9.35) — те же варианты, что в шторке ContactFilterSheet; автор,
@@ -736,15 +723,7 @@ fun ContactsScreen(
                                 onFilters = { menuOpen = false; contactFiltersOpen = true },
                                 // Отбор и скрытые книги — по условию, как число условий у журнала
                                 filtersCount = (if (contactFilter != ContactFilter.ALL) 1 else 0) + booksHidden,
-                                onSearch = { menuOpen = false; listSearch.start() },
-                                // 2.1.0: значок «Контакты» на главный экран (SectionWidgets)
-                                onPinToHome = pinToHome,
-                                onImportContacts = onImportContacts?.let {
-                                    {
-                                        menuOpen = false
-                                        runCatching { pickVcf.launch(com.ogneliss.dialer.ui.navigation.VCARD_PICK_TYPES) }
-                                    }
-                                }
+                                onSearch = { menuOpen = false; listSearch.start() }
                             )
                         }
                     )

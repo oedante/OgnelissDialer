@@ -60,7 +60,6 @@ internal class RootRoutes(
                 openSection(MainSection.JOURNAL)
             },
             onOpenSettings = { nav.navigate("settings") },
-            onOpenHelp = { nav.navigate("faq") },
             onFakeCall = { FakeCall.ringNow(context) },
             onOpenOwnCard = { openCard(com.ogneliss.dialer.ui.screens.OWN_CARD_KEY) }
         )

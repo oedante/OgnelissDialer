@@ -74,7 +74,6 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
                 onOpenContacts = { openSection(MainSection.CONTACTS) },
                 onOpenSection = openSection,
                 onOpenSettings = { nav.navigate("settings") },
-                onOpenHelp = { nav.navigate("faq") },
                 // Ключ группы кодирует ListDetailHost: он содержит
                 // символы, недопустимые в маршруте без экранирования
                 onOpenSubscriber = openCard,
@@ -192,13 +191,10 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             },
             onOpenSettings = { nav.navigate("settings") },
             onOpenReminders = { openSection(MainSection.REMINDERS) },
-            onOpenHelp = { nav.navigate("faq") },
             // Полный список закреплённых — экран «Закреплённые» (2.1.0)
             onOpenPinned = { nav.navigate("pinned") },
             // «В группу SMS» → «Новая группа» (2.10.5)
-            onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) },
-            // «Импорт из файла» в меню (2.11.11): выбранный файл — на экран импорта
-            onImportContacts = { uri -> nav.navigate(contactImportRoute(uri)) }
+            onNewSmsGroup = { number -> nav.navigate(smsGroupEditRoute(null, number)) }
         )
         }
     }
@@ -300,7 +296,6 @@ internal fun NavGraphBuilder.sectionRoutes(r: RootRoutes): Unit = with(r) {
             onOpenSettings = { nav.navigate("settings") },
             onOpenNotes = { openSection(MainSection.NOTES) },
             onOpenReminders = { openSection(MainSection.REMINDERS) },
-            onOpenHelp = { nav.navigate("faq") },
             onFakeCall = { FakeCall.ringNow(context) },
             onOpenCard = { key -> nav.navigate("subscriber/" + android.net.Uri.encode(key)) },
             onOpenBlockLists = { nav.navigate("blocklists") },

@@ -106,16 +106,6 @@ internal fun OverflowMenu(
     onMessages: (() -> Unit)? = null,
     onContacts: (() -> Unit)? = null,
     /**
-     * «Вопросы и ответы» (1.6.0) — после «Настроек»: с вопросом идут
-     * в меню, и ответ должен быть там же, а не на сайте.
-     */
-    onHelp: (() -> Unit)? = null,
-    /**
-     * «Значок на главный экран» (2.1.0): значок раздела со счётчиком —
-     * widget/SectionWidgets. null — пункта нет (журнал; лаунчер не умеет).
-     */
-    onPinToHome: (() -> Unit)? = null,
-    /**
      * «Архив» раздела (журнал, SMS) — последней строкой «Инструментов» (2.9.36). Был
      * папкой «Архив» в «Папках» (2.4.0, автор: «оставим только в панели»); «Папок» больше
      * нет, а вход в архив в панели остаётся. null — строки нет.
@@ -133,12 +123,7 @@ internal fun OverflowMenu(
      */
     onFilters: (() -> Unit)? = null,
     /** Сколько условий фильтра включено — число на кнопке; 0 — без числа (выбран «Все»). */
-    filtersCount: Int = 0,
-    /**
-     * «Импорт из файла» (2.11.11, меню «Контактов»): контакты из файла .vcf — строкой
-     * «Действий». Закрывает меню сам обработчик. null — строки нет.
-     */
-    onImportContacts: (() -> Unit)? = null
+    filtersCount: Int = 0
 ) {
     /*
      * Разделы справа (2.9.8, автор: «на панель перенесём из „Ещё“ инструменты»):
@@ -163,8 +148,6 @@ internal fun OverflowMenu(
         if (settings.theme == ThemeMode.DARK) R.string.menu_theme_light else R.string.menu_theme_dark
     )
     val settingsLabel = stringResource(R.string.nav_settings)
-    val helpLabel = stringResource(R.string.faq_title)
-    val importLabel = stringResource(R.string.menu_import_contacts)
     val archive = onArchive?.let { MenuFolder(OgnelissIcons.Archive, stringResource(R.string.archive_title), onClick = it) }
 
     // Доля, на которую меню сложилось к строке поиска (0 — раскрыто)
@@ -226,14 +209,16 @@ internal fun OverflowMenu(
         }
         // Значок «настроить» у «Инструментов» (корень даёт переход)
         val openTools = LocalOpenMenuTools.current
-        val revealSetting = LocalRevealSetting.current
         // Разделы справа (2.9.6): пункты «⋮» шапки — частью «Действия», меню — сверху
         val listActions = sideRail?.listActions.orEmpty()
-        // Постоянные — первыми, необязательный («на главный экран») — последним,
-        // чтобы его отсутствие (журнал) не сдвигало остальные
+        /*
+         * «ПРИЛОЖЕНИЕ» — ТОЛЬКО ОСНОВНОЕ (2.12.4; владелец, 02.01.2027: «лучше оставить основные
+         * действия, а остальное убрать в настройки»). Были ещё «Вопросы и ответы», а в SMS и
+         * «Контактах» — «На главный экран», «Значки «SMS» и «Контакты»» и «Импорт из файла». Всё это
+         * в настройках: справка — внизу их главного экрана, значки — «Главный экран», импорт — «Данные».
+         */
         val app = buildList {
             add(MenuFolder(OgnelissIcons.Settings, settingsLabel, onClick = onSettings))
-            if (onHelp != null) add(MenuFolder(OgnelissIcons.Help, helpLabel, onClick = onHelp))
             add(
                 MenuFolder(
                     if (settings.theme == ThemeMode.DARK) OgnelissIcons.LightMode else OgnelissIcons.DarkMode,
@@ -241,20 +226,6 @@ internal fun OverflowMenu(
                     onClick = onThemeToggle
                 )
             )
-            if (onPinToHome != null) add(MenuFolder(OgnelissIcons.AddToHomeScreen, stringResource(R.string.menu_pin_home), onClick = onPinToHome))
-            /*
-             * «Значки «SMS» и «Контакты»» (2.10.3; форум, ismailoff1984 просил отдельные
-             * ярлыки, а они давно есть — в «Расширенных», их не нашли). В меню этих двух
-             * разделов, пока значки не включены: ведёт к настройке и подсвечивает её.
-             */
-            if (onPinToHome != null && revealSetting != null && !settings[SwitchSetting.SECTION_ICONS]) {
-                add(
-                    MenuFolder(OgnelissIcons.PhoneAndroid, stringResource(R.string.menu_section_icons)) {
-                        onDismiss()
-                        revealSetting(SECTION_ICONS_ENTRY)
-                    }
-                )
-            }
         }
         /*
          * ПАНЕЛЬ ПО ВЫСОТЕ СОДЕРЖИМОГО (2.9.2, автор выбрал второй из двух снимков:
@@ -310,8 +281,7 @@ internal fun OverflowMenu(
                     }
                 } + listOfNotNull(
                     // 2.10.4: «Архив» уже есть в «⋮» SMS — второй строкой не повторяем (снимок автора)
-                    archive.takeIf { sideRail != null && listActions.none { it.icon == OgnelissIcons.Archive } },
-                    onImportContacts?.let { MenuFolder(OgnelissIcons.FileDownload, importLabel, onClick = it) }
+                    archive.takeIf { sideRail != null && listActions.none { it.icon == OgnelissIcons.Archive } }
                 )
                 if (actions.isNotEmpty()) {
                     MenuActionRows(stringResource(R.string.menu_section_actions), actions)
@@ -957,6 +927,3 @@ internal fun FakeCallTileText(label: String) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
-
-/** Пункт настроек отдельных значков разделов (SettingsRegistry, SwitchSetting.SECTION_ICONS). */
-private const val SECTION_ICONS_ENTRY = "section_icons"

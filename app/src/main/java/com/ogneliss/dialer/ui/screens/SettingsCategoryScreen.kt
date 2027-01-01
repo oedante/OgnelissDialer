@@ -84,7 +84,7 @@ fun SettingsCategoryScreen(
     // Без Google Play «Оценить» не показывается (2.1.0): разбор у SettingsRegistry.shown
     val allEntries = remember(category, advancedOf) {
         val own = advancedOf?.let(SettingsRegistry::advancedOf) ?: SettingsRegistry.byCategory(category)
-        SettingsRegistry.shown(own, fromGooglePlay)
+        SettingsRegistry.shown(own, fromGooglePlay, canPin = com.ogneliss.dialer.widget.SectionWidgets.pinSupported(ctx))
     }
 
     /*

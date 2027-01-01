@@ -1147,9 +1147,6 @@
     <string name="settings_incoming_banner">Eingehender Anruf als Banner</string>
     <string name="settings_incoming_banner_text">Anruf als Banner oben, solange Sie das Telefon nutzen</string>
     <string name="keywords_incoming_banner">Popup kompakt kleines Fenster oben Benachrichtigung Vollbild eingehend</string>
-    <string name="menu_pin_home">Auf den Startbildschirm</string>
-    <string name="menu_import_contacts">Aus Datei importieren</string>
-    <string name="menu_section_icons">Symbole für SMS und Kontakte</string>
     <string name="widget_sms_description">SMS-Symbol mit Anzahl ungelesener Nachrichten</string>
     <string name="widget_contacts_description">Öffnet „Kontakte“ in Ogneliss Dialer</string>
     <string name="menu_section_tools">Werkzeuge</string>
@@ -1168,6 +1165,9 @@
     <string name="messages_new_digits">Zifferntastatur</string>
     <string name="messages_new_letters_short">ABC</string>
     <string name="settings_group_home_screen">Startbildschirm</string>
+    <string name="settings_pin_sms">Symbol „SMS“ auf den Startbildschirm</string>
+    <string name="settings_pin_sms_text">Mit der Zahl ungelesener Nachrichten</string>
+    <string name="settings_pin_contacts">Symbol „Kontakte“ auf den Startbildschirm</string>
     <string name="settings_widget_shape">Symbolform</string>
     <string name="settings_widget_shape_text">Für die Symbole „SMS“ und „Kontakte“ auf dem Startbildschirm</string>
     <string name="keywords_widget_shape">widget symbol form rund abgerundet quadrat kreis ecke startbildschirm sms kontakte launcher</string>

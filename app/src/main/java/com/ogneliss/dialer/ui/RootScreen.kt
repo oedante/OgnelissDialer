@@ -232,9 +232,6 @@ fun RootScreen(
         // 2.8.6: дополнительный пункт — в «Расширенных настройках»
         nav.navigate(SettingsRegistry.screenOf(entry).route)
     }
-    val revealSettingById: (String) -> Unit = remember(revealSetting) {
-        { id -> SettingsRegistry.byId(id)?.let(revealSetting) }
-    }
     val openFaqLink: (FaqLink) -> Unit = { link ->
         handleFaqLink(link, context, nav, vm, onRequestDefault, onOwnNumber = { ownNumberOpen = true }, revealSetting = revealSetting)
     }
@@ -343,9 +340,7 @@ fun RootScreen(
         com.ogneliss.dialer.ui.components.LocalAvatarPictures provides avatarPictures,
         com.ogneliss.dialer.ui.components.LocalPanelSlots provides panelSlots,
         // «Настроить инструменты» в меню любого раздела (2.9.3, MenuTool)
-        com.ogneliss.dialer.ui.screens.LocalOpenMenuTools provides { nav.navigate("menu_tools") },
-        // Пункт настроек из меню раздела (2.10.3: «Значки «SMS» и «Контакты»», OverflowMenu)
-        com.ogneliss.dialer.ui.screens.LocalRevealSetting provides revealSettingById
+        com.ogneliss.dialer.ui.screens.LocalOpenMenuTools provides { nav.navigate("menu_tools") }
     ) {
     /*
      * ОТСТУПЫ ПОД СИСТЕМНЫЕ ПАНЕЛИ.

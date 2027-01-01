@@ -616,7 +616,6 @@ class ScreenGalleryTest {
                 expanded = true, onDismiss = {}, settings = settings,
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
                 onMessages = {}, onContacts = {},
-                onHelp = {},
                 // 2.9.36: «Папок» нет — фильтры у поиска (2 условия), «Архив» в «Инструментах»
                 onArchive = {},
                 onFilters = {}, filtersCount = 2, onSearch = {}
@@ -649,7 +648,6 @@ class ScreenGalleryTest {
             com.ogneliss.dialer.ui.screens.OverflowMenu(
                 expanded = true, onDismiss = {}, settings = settings,
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
-                onHelp = {},
                 onArchive = {},
                 onFilters = {}, filtersCount = 1,
                 onSearch = {}
@@ -829,7 +827,7 @@ class ScreenGalleryTest {
                 com.ogneliss.dialer.ui.screens.OverflowMenu(
                     expanded = true, onDismiss = {}, settings = settings,
                     onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
-                    onMessages = {}, onContacts = {}, onHelp = {}, onSearch = {}, onFilters = {}
+                    onMessages = {}, onContacts = {}, onSearch = {}, onFilters = {}
                 )
             }
         },
@@ -853,7 +851,7 @@ class ScreenGalleryTest {
                 com.ogneliss.dialer.ui.screens.OverflowMenu(
                     expanded = true, onDismiss = {}, settings = settings,
                     onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
-                    onMessages = {}, onContacts = {}, onHelp = {}, onSearch = {}
+                    onMessages = {}, onContacts = {}, onSearch = {}
                 )
             }
         }
@@ -1001,7 +999,7 @@ class ScreenGalleryTest {
                     onOpenConversation = { open(com.ogneliss.dialer.ui.conversation.ConversationRequest(it, null, null)) },
                     onOpenGroup = openGroup,
                     onOpenSection = {}, onOpenDialpad = {}, onOpenSettings = {}, onOpenNotes = {},
-                    onOpenReminders = {}, onOpenHelp = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
+                    onOpenReminders = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
                 )
             }
         },
@@ -1134,7 +1132,7 @@ class ScreenGalleryTest {
     private fun messagesContent(vm: DialerViewModel) {
         com.ogneliss.dialer.ui.conversation.MessagesScreen(
             vm = vm, onOpenConversation = {}, onOpenSection = {}, onOpenDialpad = {}, onOpenSettings = {}, onOpenNotes = {},
-            onOpenReminders = {}, onOpenHelp = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
+            onOpenReminders = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
         )
     }
 
