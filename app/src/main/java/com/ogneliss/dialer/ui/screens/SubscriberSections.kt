@@ -60,7 +60,10 @@ internal fun LazyListScope.cardNumbersSection(
     numberCardsState: MutableState<NumberCardsTarget?>,
     numberCardsAnchorState: MutableState<Float?>,
     multiSim: Boolean,
-    title: String
+    title: String,
+    targetClear: Boolean,
+    /** Номер, выбранный касанием строки (2.12.4, CardTarget.kt). */
+    pickedNumberState: MutableState<String?>
 ) {
     var numberCards by numberCardsState
     var numberCardsAnchor by numberCardsAnchorState
@@ -178,6 +181,8 @@ internal fun LazyListScope.cardNumbersSection(
             val primary = bookNumber?.primary == true && canMarkPrimary
 
             /*
+             * 2.12.4: номеров несколько — касание строки выбирает номер, звонит трубка слева.
+             *
              * СТРОКА НОМЕРА — САМА КНОПКА ВЫЗОВА (1.5.8, обзор, У1).
              * Было: три значка справа (вызов, SMS, копировать),
              * сама строка на касание не отвечала. Разбор — NumberRow.
@@ -186,6 +191,8 @@ internal fun LazyListScope.cardNumbersSection(
                 number = number,
                 label = label,
                 primary = primary,
+                selected = if (numbers.size < 2) null else targetClear && sameCardNumber(number, group.number),
+                onSelect = { pickedNumberState.value = number },
                 onCall = { vm.call(number) },
                 onSms = { vm.openSms(number) },
                 onLongPress = {
@@ -617,6 +624,8 @@ internal fun LazyListScope.cardHistorySection(
     historyState: State<List<CallLogEntry>>,
     smsHistoryState: State<List<com.ogneliss.dialer.sms.Message>>,
     historyFilterState: MutableState<HistoryFilter>,
+    /** Только звонки и SMS выбранного номера (2.12.4). */
+    historyOneNumberState: MutableState<Boolean>,
     timeline: List<HistoryItem>,
     historyExpandedState: MutableState<Boolean>,
     callSlots: HashMap<String?, Int?>
@@ -651,9 +660,12 @@ internal fun LazyListScope.cardHistorySection(
         item(key = "history_header") { SectionPanelHeader(stringResource(R.string.subscriber_history)) }
     }
     // Фильтр — только когда есть и звонки, и SMS: иначе выбирать не из чего
-    if (history.isNotEmpty() && smsHistory.isNotEmpty()) {
+    val bothKinds = history.isNotEmpty() && smsHistory.isNotEmpty()
+    val manyNumbers = historyNumbers.size > 1 && (history.isNotEmpty() || smsHistory.isNotEmpty())
+    if (bothKinds || manyNumbers) {
         item(key = "history_filter") {
-            HistoryFilterRow(historyFilter) { historyFilter = it }
+            if (bothKinds) HistorySegments(numbers = false, historyFilter.ordinal) { historyFilter = HistoryFilter.entries[it] }
+            if (manyNumbers) HistorySegments(numbers = true, if (historyOneNumberState.value) 1 else 0) { historyOneNumberState.value = it == 1 }
         }
     }
     /*
@@ -812,27 +824,25 @@ internal fun LazyListScope.cardHistorySection(
     }
 }
 
-/** «Все · Звонки · SMS» над историей карточки (2.1.0). */
+/**
+ * Отбор истории карточки: «Все · Звонки · SMS» (2.1.0), а с [numbers] — «Все номера · Выбранный»
+ * (2.12.4). Один из нескольких — сегментами, как везде в приложении (Б16); фишки — для отбора
+ * нескольких.
+ */
 @Composable
-private fun HistoryFilterRow(current: HistoryFilter, onSelect: (HistoryFilter) -> Unit) {
+private fun HistorySegments(numbers: Boolean, current: Int, onSelect: (Int) -> Unit) {
+    val labels = if (numbers) NUMBER_LABELS else KIND_LABELS
     Row(
         Modifier.fillMaxWidth().padding(horizontal = FlowUi.screenPadding, vertical = Space.xs),
         horizontalArrangement = Arrangement.spacedBy(Space.s)
     ) {
-        // Один из трёх — сегментами, как везде в приложении (Б16); фишки — для отбора нескольких
         SegmentedChoice(
-            options = listOf(HistoryFilter.ALL, HistoryFilter.CALLS, HistoryFilter.SMS),
-            selected = current,
-            onSelect = onSelect,
-            label = { filter ->
-                stringResource(
-                    when (filter) {
-                        HistoryFilter.ALL -> R.string.history_filter_all
-                        HistoryFilter.CALLS -> R.string.history_filter_calls
-                        HistoryFilter.SMS -> R.string.nav_messages
-                    }
-                )
-            }
+            options = labels, selected = labels[current],
+            onSelect = { onSelect(labels.indexOf(it)) }, label = { stringResource(it) }
         )
     }
 }
+
+/** По порядку [HistoryFilter]. */
+private val KIND_LABELS = listOf(R.string.history_filter_all, R.string.history_filter_calls, R.string.nav_messages)
+private val NUMBER_LABELS = listOf(R.string.history_numbers_all, R.string.history_number_selected)

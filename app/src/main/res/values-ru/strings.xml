@@ -1102,6 +1102,14 @@
     <string name="settings_section_messages_summary">Приложение SMS, уведомления, отправка, папки</string>
     <string name="settings_home_group_protection">Защита</string>
     <string name="action_delete_thread">Удалить</string>
+    <string name="card_target_pick">Выберите номер</string>
+    <string name="card_target_pick_sim">Выбрать SIM</string>
+    <string name="card_target_change">Выбрать номер и SIM</string>
+    <string name="card_number_select">Выбрать этот номер</string>
+    <string name="card_number_selected">Выбран</string>
+    <string name="card_number_call">Позвонить: %1$s</string>
+    <string name="history_numbers_all">Все номера</string>
+    <string name="history_number_selected">Выбранный</string>
     <string name="history_filter_all">Все</string>
     <string name="history_filter_calls">Звонки</string>
     <string name="history_sms_in">Входящее SMS</string>

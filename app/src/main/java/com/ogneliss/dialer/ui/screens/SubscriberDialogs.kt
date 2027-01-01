@@ -156,7 +156,8 @@ internal fun CardCallPicker(
     group: CallLogGroup,
     writeSheetOpenState: MutableState<Boolean>,
     callPickerOpenState: MutableState<Boolean>,
-    callNumberOptions: List<com.ogneliss.dialer.ui.components.NumberOption>
+    callNumberOptions: List<com.ogneliss.dialer.ui.components.NumberOption>,
+    pickedNumberState: MutableState<String?>
 ) {
     var writeSheetOpen by writeSheetOpenState
     var callPickerOpen by callPickerOpenState
@@ -171,6 +172,7 @@ internal fun CardCallPicker(
             onChooseSmsSim = if (state.sims.size > 1) {
                 { number -> callPickerOpen = false; vm.chooseSim(number, DialerViewModel.SimAction.SMS) }
             } else null,
+            onPick = { number -> callPickerOpen = false; pickedNumberState.value = number },
             onDismiss = { callPickerOpen = false }
         )
     }

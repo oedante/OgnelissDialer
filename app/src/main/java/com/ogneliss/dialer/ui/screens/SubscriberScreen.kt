@@ -114,7 +114,12 @@ private fun groupFromNumber(
     // с таким номером даст хотя бы имя
     // 2.1.0: самый полный из совпавших, совпадение и по последним 10 цифрам
     com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, e164)
-        ?.let { return groupFromContact(it) }
+        ?.let { contact ->
+            // Открыли по номеру — он и выбран (2.12.4). Было: первый номер контакта, и «Перезвонить»
+            // из напоминания вело в карточку, где «Позвонить» — на другой номер
+            val own = contact.numbers.firstOrNull { it.e164 == e164 }?.value ?: number
+            return groupFromContact(contact).forNumber(own)
+        }
 
     return CallLogGroup(
         key = "number:$number",
@@ -262,8 +267,19 @@ fun SubscriberScreen(
      *    из одного номера — показать её всё равно лучше, чем закрыть
      *    экран сразу после нажатия на уведомление.
      */
-    val group = remember(groupKey, state.callLog, state.contacts, ownContact) {
-        ownContact?.let { groupFromContact(it) }
+    /*
+     * ВЫБРАННЫЙ НОМЕР (2.12.4, разбор — CardTarget.kt). Выбор — на эту карточку, переживает
+     * поворот; основной номер в книге он не меняет. Ниже всё, что про номер (звонок, SMS, заметка,
+     * отметка, блокировка, напоминание), берётся у group — группы для этого номера; что про
+     * человека (фото, все номера, история) — у cardGroup.
+     */
+    val choices = androidx.compose.runtime.saveable.rememberSaveable(saver = CardChoices.Saver) { CardChoices(groupKey) }
+    // Панель «Сведения» и широкий экран меняют карточку на месте — чужой выбор не переносим
+    if (choices.cardKey != groupKey) choices.startOver(groupKey)
+    val pickedNumberState = choices.number
+    val pickedNumber by pickedNumberState
+    val found = remember(groupKey, state.callLog, state.contacts, ownContact, pickedNumber) {
+        val card = ownContact?.let { groupFromContact(it) }
             ?: state.callLog.firstOrNull { it.key == groupKey }
             /*
              * Запасной путь: тот же абонент, другая последняя запись.
@@ -287,9 +303,10 @@ fun SubscriberScreen(
             // до 1.2.4, ярлыки): тоже открываем по номеру, а не закрываемся
             ?: groupKey.takeIf { BARE_NUMBER.matches(it) }
                 ?.let { number -> groupFromNumber(number, state) }
+        card?.let { it to it.forNumber(pickedNumber) }
     }
 
-    if (group == null) {
+    if (found == null) {
         // Группа могла исчезнуть после удаления записей — не показываем пустоту.
         // Но пишем в журнал: молчаливое закрытие со стороны выглядит как
         // «нажатие не сработало», и без записи причину не найти
@@ -299,6 +316,7 @@ fun SubscriberScreen(
         }
         return
     }
+    val (cardGroup, group) = found
 
     /*
      * НОМЕР СКРЫТ (2.6.0, автор: «Неизвестный номер никак не определяется»,
@@ -326,21 +344,21 @@ fun SubscriberScreen(
      * звонков, и звонки на второй номер не попадали. Теперь журнал
      * запрашивается по каждому номеру контакта всегда.
      */
-    val historyNumbers = remember(group.numbers, group.contactId, group.e164, state.contacts, ownContact) {
-        val contact = ownContact ?: state.contacts.firstOrNull { it.id == group.contactId }
-            ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164)
-        (contact?.numbers?.map { it.value }.orEmpty() + group.numbers)
+    val historyNumbers = remember(cardGroup.numbers, cardGroup.contactId, cardGroup.e164, state.contacts, ownContact) {
+        val contact = ownContact ?: state.contacts.firstOrNull { it.id == cardGroup.contactId }
+            ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, cardGroup.e164)
+        (contact?.numbers?.map { it.value }.orEmpty() + cardGroup.numbers)
             .filter { it.isNotBlank() }
             .distinctBy { com.ogneliss.dialer.data.CallLogGrouper.tailKey(PhoneFormatter.toE164(it)) ?: it }
     }
-    val historyState = produceState(initialValue = group.entries, group.key, historyNumbers, panel) {
+    val historyState = produceState(initialValue = cardGroup.entries, cardGroup.key, historyNumbers, panel) {
         // Панель «Сведения» (2.11.0): ленты нет — и читать незачем
         if (panel) return@produceState
         value = historyNumbers
             .flatMap { number -> suspendRunCatching { vm.historyFor(number) }.getOrDefault(emptyList()) }
             .distinctBy { it.id }
             .sortedByDescending { it.date }
-            .ifEmpty { group.entries }
+            .ifEmpty { cardGroup.entries }
     }
     val history by historyState
     // SMS с этими номерами — в ту же ленту (только с ролью SMS: без неё читать нельзя)
@@ -354,11 +372,17 @@ fun SubscriberScreen(
         }
     }
     val smsHistory by smsHistoryState
-    val historyFilterState = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(HistoryFilter.ALL) }
+    val historyFilterState = choices.historyKind
     var historyFilter by historyFilterState
-    val timeline = remember(history, smsHistory, historyFilter) {
-        val calls = if (historyFilter == HistoryFilter.SMS) emptyList() else history.map { HistoryItem.Call(it) }
-        val sms = if (historyFilter == HistoryFilter.CALLS) emptyList() else smsHistory.map { HistoryItem.Sms(it) }
+    /** История — только выбранного номера (2.12.4). */
+    val historyOneNumberState = choices.historyOneNumber
+    val historyOneNumber by historyOneNumberState
+    // Один строковый ключ вместо трёх: remember с пятью ключами собирает массив на каждой перерисовке
+    val timelineKey = if (historyOneNumber) "${historyFilter.name} ${group.number}" else historyFilter.name
+    val timeline = remember(history, smsHistory, timelineKey) {
+        fun fits(number: String) = !historyOneNumber || sameCardNumber(number, group.number)
+        val calls = if (historyFilter == HistoryFilter.SMS) emptyList() else history.filter { fits(it.number) }.map { HistoryItem.Call(it) }
+        val sms = if (historyFilter == HistoryFilter.CALLS) emptyList() else smsHistory.filter { fits(it.address) }.map { HistoryItem.Sms(it) }
         (calls + sms).sortedByDescending { it.date }
     }
 
@@ -384,7 +408,7 @@ fun SubscriberScreen(
      * Кэш при этом делает первое появление мгновенным: сведения уже
      * есть, а чтение лишь уточняет их.
      */
-    LaunchedEffect(group.e164) { vm.refresh() }
+    LaunchedEffect(cardGroup.e164) { vm.refresh() }
 
     val historyExpandedState = remember { mutableStateOf(false) }
     var historyExpanded by historyExpandedState
@@ -483,14 +507,14 @@ fun SubscriberScreen(
      */
     // Начальное — из уже загруженной книги (2.11.14): с кэшем журнала шапка сначала
     // рисовалась без фото и через мгновение перестраивалась под обложку
-    val bookPhotoUri = remember(group.key, group.e164) {
-        group.photoUri
-            ?: (state.contacts.firstOrNull { it.id == group.contactId }
-                ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164))?.photoUri
+    val bookPhotoUri = remember(cardGroup.key, cardGroup.e164) {
+        cardGroup.photoUri
+            ?: (state.contacts.firstOrNull { it.id == cardGroup.contactId }
+                ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, cardGroup.e164))?.photoUri
     }
-    val ownPhotoUri by produceState<String?>(initialValue = bookPhotoUri, group.e164) {
-        value = suspendRunCatching { vm.photoForNumber(group.number) }.getOrNull()
-            ?: group.photoUri
+    val ownPhotoUri by produceState<String?>(initialValue = bookPhotoUri, cardGroup.e164) {
+        value = suspendRunCatching { vm.photoForNumber(cardGroup.number) }.getOrNull()
+            ?: cardGroup.photoUri
     }
 
     /*
@@ -505,15 +529,15 @@ fun SubscriberScreen(
      * Проверка по загруженному списку контактов надёжна: номер
      * в формате E.164 есть у каждой записи.
      */
-    val knownContactId = remember(state.contacts, group.e164, group.contactId) {
+    val knownContactId = remember(state.contacts, cardGroup.e164, cardGroup.contactId) {
         /*
          * 2.1.0: сначала контакт самой карточки (открыта из контактов —
          * он и есть), иначе самый полный с этим номером. Было: первый по
          * алфавиту — номера, почта и фото приходили из разных дублей.
          */
-        group.contactId?.takeIf { id -> state.contacts.any { it.id == id } }
-            ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, group.e164)?.id
-            ?: group.contactId
+        cardGroup.contactId?.takeIf { id -> state.contacts.any { it.id == id } }
+            ?: com.ogneliss.dialer.data.ContactMatch.bestFor(state.contacts, cardGroup.e164)?.id
+            ?: cardGroup.contactId
     }
     /*
      * Фото нет — своя картинка (2.8.0, AvatarPictures), если её показывать
@@ -554,7 +578,7 @@ fun SubscriberScreen(
             ?.numbers.orEmpty().associate { it.value to it.label }
         historyNumbers.map { com.ogneliss.dialer.ui.components.NumberOption(it, labels[it]?.takeIf { l -> l.isNotBlank() }) }
     }
-    CardCallPicker(vm = vm, state = state, group = group, writeSheetOpenState = writeSheetOpenState, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions)
+    CardCallPicker(vm = vm, state = state, group = group, writeSheetOpenState = writeSheetOpenState, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions, pickedNumberState = pickedNumberState)
     CardWriteSheet(vm = vm, state = state, ownContact = ownContact, group = group, knownContactId = knownContactId, messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState)
 
     /** Контакт карточки: из него берутся почта и даты. */
@@ -564,6 +588,12 @@ fun SubscriberScreen(
     }
     /** Номера карточки: все номера контакта и номера строки журнала (разбор у cardNumbersOf). */
     val cardNumbers = remember(cardContact, group.numbers) { cardNumbersOf(cardContact, group.numbers) }
+    val targetClear = isTargetClear(
+        picked = pickedNumber != null, numbers = cardNumbers.size,
+        // Карточка контакта без записи журнала; «number:…» уже выбрал номер ключом
+        fromContacts = cardGroup.lastCallId < 0 && groupKey.startsWith("contact:"),
+        hasPrimary = cardContact?.numbers.orEmpty().any { it.primary }
+    )
 
     /*
      * «Ещё → В группу SMS» (2.11.14): та же шторка, что у карточек действий журнала
@@ -1269,9 +1299,31 @@ fun SubscriberScreen(
              * Шапка отдельной колонкой (широкий экран) — ряд остаётся в ней.
              * Сами действия не менялись — ряд перенесён целиком.
              */
+            /*
+             * НА КАКОЙ НОМЕР И С КАКОЙ КАРТЫ — НАД КНОПКАМИ (2.12.4, CardTarget.kt). Номеров
+             * несколько — касание открывает их выбор; номер один, а карт две — выбор карты.
+             */
+            val route by produceState<com.ogneliss.dialer.call.SimRouter.Route?>(
+                // Новый звонок или смена карт — решение могло измениться
+                null, group.number, settingsNow, "${cardGroup.lastDate} ${state.sims.joinToString { it.subscriptionId.toString() }}"
+            ) { value = if (multiSim && !hiddenNumber) vm.callRoute(group.number) else null }
+            val targetText = when {
+                hiddenNumber || (cardNumbers.size < 2 && !multiSim) -> null
+                !targetClear -> stringResource(R.string.card_target_pick)
+                else -> listOfNotNull(
+                    callNumberOptions.firstOrNull { it.number == group.number }?.label.takeIf { cardNumbers.size > 1 },
+                    PhoneFormatter.format(group.number).takeIf { cardNumbers.size > 1 },
+                    routeSimLabel(route, state.sims, settingsNow.simLabels)
+                        ?: stringResource(R.string.card_target_pick_sim).takeIf { cardNumbers.size < 2 }
+                ).joinToString(" · ")
+            }
+            val onTarget = {
+                if (cardNumbers.size > 1) callPickerOpenState.value = true
+                else vm.chooseSim(group.number, DialerViewModel.SimAction.CALL, title)
+            }
             val quickActions: @Composable RowScope.() -> Unit = {
                 CardQuickActions(
-                    vm = vm, group = group, hiddenNumber = hiddenNumber, knownContactId = knownContactId, messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions, shareCard = shareCard, moreOpenState = moreOpenState, multiSim = multiSim, title = title
+                    vm = vm, group = group, hiddenNumber = hiddenNumber, knownContactId = knownContactId, messengerLinksState = messengerLinksState, byNumberMessengersState = byNumberMessengersState, writeSheetOpenState = writeSheetOpenState, callPickerOpenState = callPickerOpenState, callNumberOptions = callNumberOptions, targetClear = targetClear, shareCard = shareCard, moreOpenState = moreOpenState, multiSim = multiSim, title = title
                 )
             }
 
@@ -1280,7 +1332,7 @@ fun SubscriberScreen(
             val coverSheetOnly = !photoUri.isNullOrBlank() && !twoColumns
             val header: @Composable (Modifier) -> Unit = { headerModifier ->
                 CardHeader(
-                    knownContactId = knownContactId, photoUri = photoUri, title = title, headerInfoLine = headerInfoLine, organizationLine = organizationLine, cardListState = cardListState, photoViewerState = photoViewerState, coverHeightPxState = coverHeightPxState, nameBottomInRootState = nameBottomInRootState, twoColumns = twoColumns, flatPhoto = flatPhoto, quickActions = quickActions, coverSheetOnly = coverSheetOnly,
+                    knownContactId = knownContactId, photoUri = photoUri, title = title, headerInfoLine = headerInfoLine, organizationLine = organizationLine, cardListState = cardListState, photoViewerState = photoViewerState, coverHeightPxState = coverHeightPxState, nameBottomInRootState = nameBottomInRootState, twoColumns = twoColumns, flatPhoto = flatPhoto, quickActions = quickActions, targetText = targetText, onTarget = onTarget, coverSheetOnly = coverSheetOnly,
                     modifier = headerModifier
                 )
             }
@@ -1371,7 +1423,8 @@ fun SubscriberScreen(
                  */
 
                 cardNumbersSection(
-                    vm = vm, group = group, hiddenNumber = hiddenNumber, cardContact = cardContact, numbers = cardNumbers, touchAnchor = touchAnchor, numberCardsState = numberCardsState, numberCardsAnchorState = numberCardsAnchorState, multiSim = multiSim, title = title
+                    vm = vm, group = group, hiddenNumber = hiddenNumber, cardContact = cardContact, numbers = cardNumbers, touchAnchor = touchAnchor, numberCardsState = numberCardsState, numberCardsAnchorState = numberCardsAnchorState, multiSim = multiSim, title = title,
+                    targetClear = targetClear, pickedNumberState = pickedNumberState
                 )
 
                 cardNoteSection(
@@ -1384,7 +1437,7 @@ fun SubscriberScreen(
 
                 // В панели «Сведения» (2.11.0) истории нет: звонки и SMS — в беседе под шторкой
                 if (!panel) cardHistorySection(
-                    vm = vm, state = state, historyNumbers = historyNumbers, historyState = historyState, smsHistoryState = smsHistoryState, historyFilterState = historyFilterState, timeline = timeline, historyExpandedState = historyExpandedState, callSlots = callSlots
+                    vm = vm, state = state, historyNumbers = historyNumbers, historyState = historyState, smsHistoryState = smsHistoryState, historyFilterState = historyFilterState, historyOneNumberState = historyOneNumberState, timeline = timeline, historyExpandedState = historyExpandedState, callSlots = callSlots
                 )
 
                 // ── Действия с контактом ───────────────────────────────────────
@@ -1425,6 +1478,7 @@ fun SubscriberScreen(
                 ) {
                     WithPanelBackdrop(islandBackdrop) {
                         PanelIsland {
+                            if (targetText != null) CallTargetLine(targetText, onTarget)
                             Row(
                                 Modifier
                                     .fillMaxWidth()

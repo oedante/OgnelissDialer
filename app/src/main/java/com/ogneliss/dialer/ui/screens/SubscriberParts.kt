@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.ogneliss.dialer.ui.theme.RowIcon
@@ -529,6 +532,12 @@ internal fun NumberRow(
     label: String?,
     /** Основной номер контакта (2.11.7, разбор у PrimaryNumber) — галочка после номера. */
     primary: Boolean = false,
+    /**
+     * Номеров несколько (2.12.4): касание строки выбирает номер, а звонит трубка слева — своей
+     * кнопкой. null — номер один, и вся строка звонит, как раньше.
+     */
+    selected: Boolean? = null,
+    onSelect: () -> Unit = {},
     onCall: () -> Unit,
     onSms: () -> Unit,
     onLongPress: () -> Unit,
@@ -540,22 +549,26 @@ internal fun NumberRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = NUMBER_ROW_HEIGHT)
+            .then(if (selected == null) Modifier else Modifier.semantics { this.selected = selected; role = Role.RadioButton })
             .combinedClickable(
-                onClickLabel = stringResource(R.string.action_call),
+                onClickLabel = stringResource(if (selected == null) R.string.action_call else R.string.card_number_select),
                 onLongClickLabel = stringResource(R.string.a11y_number_actions),
                 onLongClick = onLongPress,
-                onClick = onCall
+                onClick = if (selected == null) onCall else onSelect
             )
             .padding(vertical = Space.xxs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            OgnelissIcons.Call,
-            contentDescription = null,
-            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
+        val callTint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
+        if (selected == null) Icon(OgnelissIcons.Call, contentDescription = null, tint = callTint)
+        else ActionIconButton(
+            icon = OgnelissIcons.Call,
+            contentDescription = stringResource(R.string.card_number_call).format(listOfNotNull(label, formatted).joinToString(", ")),
+            tint = callTint,
+            onClick = onCall
         )
         // Отступ и вторая строка — как у строк настроек (2.4.0)
-        Spacer(Modifier.width(Space.l))
+        Spacer(Modifier.width(if (selected == null) Space.l else Space.xs))
         Column(Modifier.weight(1f)) {
             if (primary) {
                 /*
@@ -577,11 +590,12 @@ internal fun NumberRow(
             } else {
                 Text(formatted, style = MaterialTheme.typography.bodyLarge)
             }
-            label?.let {
+            val chosen = stringResource(R.string.card_number_selected).takeIf { selected == true }
+            listOfNotNull(label, chosen).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
                 Text(
                     it,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (selected == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

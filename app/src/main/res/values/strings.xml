@@ -1123,6 +1123,14 @@
     <string name="settings_section_messages_summary">SMS app, notifications, sending, folders</string>
     <string name="settings_home_group_protection">Protection</string>
     <string name="action_delete_thread">Delete</string>
+    <string name="card_target_pick">Choose a number</string>
+    <string name="card_target_pick_sim">Choose a SIM</string>
+    <string name="card_target_change">Choose number and SIM</string>
+    <string name="card_number_select">Select this number</string>
+    <string name="card_number_selected">Selected</string>
+    <string name="card_number_call">Call: %1$s</string>
+    <string name="history_numbers_all">All numbers</string>
+    <string name="history_number_selected">Selected</string>
     <string name="history_filter_all">All</string>
     <string name="history_filter_calls">Calls</string>
     <string name="history_sms_in">Incoming SMS</string>

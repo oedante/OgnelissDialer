@@ -47,6 +47,8 @@ interface DialingActions {
         onAction: ((SwipeAction) -> Unit)? = null
     ): List<RevealAction>
     fun call(number: String, slotIndex: Int = -1): Job
+    /** С какой карты уйдёт звонок на [number], если карту не выбирать (2.12.4, карточка). */
+    suspend fun callRoute(number: String): SimRouter.Route
     fun callFromDialpad(query: String, slotIndex: Int)
     suspend fun numberOptionsFor(group: CallLogGroup): List<com.ogneliss.dialer.ui.components.NumberOption>
     fun handleSwipe(action: SwipeAction, group: CallLogGroup): Job
@@ -198,6 +200,8 @@ class DialingPart @Inject constructor(
      * означает звонок с другого номера, а это вопрос денег и того,
      * какой номер увидит собеседник.
      */
+    override suspend fun callRoute(number: String): SimRouter.Route = simRouter.route(number)
+
     override fun call(number: String, slotIndex: Int): Job {
         // Второе касание, пока решается карта, — не второй звонок (2.12.4)
         calling?.takeIf { it.isActive }?.let { return it }

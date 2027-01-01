@@ -176,7 +176,9 @@ class ScreenGalleryTest {
             contact(5, "Дарья Новикова", "+79001110005"),
             contact(6, "Евгений Фёдоров", "+79001110006"),
             contact(7, "Жанна Морозова", "+79001110007"),
-            contact(8, "Иван Петров", "+79001110008", "Газпромбанк", "менеджер")
+            contact(8, "Иван Петров", "+79001110008", "Газпромбанк", "менеджер"),
+            // 2.12.4: два номера, основного нет
+            contact(9, "Кирилл Орлов", "+79001110009").let { it.copy(numbers = it.numbers + PhoneNumber("+74951234715", "Офис", "+74951234715")) }
         )
     }
 
@@ -526,6 +528,9 @@ class ScreenGalleryTest {
         },
         Shot("card_photo") { vm -> SubscriberScreen(groupKey = "contact:2", vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_plain") { vm -> SubscriberScreen(groupKey = "contact:8", vm = vm, onOpenBlockLists = {}, onBack = {}) },
+        // 2.12.4: два номера — из контактов (номер не выбран) и по номеру (выбран офис)
+        Shot("card_two_numbers") { vm -> SubscriberScreen(groupKey = "contact:9", vm = vm, onOpenBlockLists = {}, onBack = {}) },
+        Shot("card_two_numbers_picked") { vm -> SubscriberScreen(groupKey = "number:+74951234715", vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_unknown") { vm -> SubscriberScreen(groupKey = log[2].key, vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("card_hidden") { vm -> SubscriberScreen(groupKey = log[0].key, vm = vm, onOpenBlockLists = {}, onBack = {}) },
         Shot("settings_home") { _ -> SettingsHomeScreen(onBack = {}, onOpenCategory = {}, onOpenEntry = {}) },

@@ -1092,6 +1092,14 @@
     <string name="settings_section_messages_summary">App SMS, notifications, envoi, dossiers</string>
     <string name="settings_home_group_protection">Protection</string>
     <string name="action_delete_thread">Supprimer</string>
+    <string name="card_target_pick">Choisissez un numéro</string>
+    <string name="card_target_pick_sim">Choisir la SIM</string>
+    <string name="card_target_change">Choisir le numéro et la SIM</string>
+    <string name="card_number_select">Choisir ce numéro</string>
+    <string name="card_number_selected">Choisi</string>
+    <string name="card_number_call">Appeler : %1$s</string>
+    <string name="history_numbers_all">Tous les numéros</string>
+    <string name="history_number_selected">Choisi</string>
     <string name="history_filter_all">Tout</string>
     <string name="history_filter_calls">Appels</string>
     <string name="history_sms_in">SMS reçu</string>

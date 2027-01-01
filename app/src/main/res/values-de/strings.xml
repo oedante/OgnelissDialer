@@ -1093,6 +1093,14 @@
     <string name="settings_section_messages_summary">SMS-App, Hinweise, Senden, Ordner</string>
     <string name="settings_home_group_protection">Schutz</string>
     <string name="action_delete_thread">Löschen</string>
+    <string name="card_target_pick">Nummer auswählen</string>
+    <string name="card_target_pick_sim">SIM auswählen</string>
+    <string name="card_target_change">Nummer und SIM auswählen</string>
+    <string name="card_number_select">Diese Nummer auswählen</string>
+    <string name="card_number_selected">Ausgewählt</string>
+    <string name="card_number_call">Anrufen: %1$s</string>
+    <string name="history_numbers_all">Alle Nummern</string>
+    <string name="history_number_selected">Ausgewählte</string>
     <string name="history_filter_all">Alle</string>
     <string name="history_filter_calls">Anrufe</string>
     <string name="history_sms_in">Eingehende SMS</string>
