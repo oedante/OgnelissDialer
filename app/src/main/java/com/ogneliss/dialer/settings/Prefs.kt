@@ -389,16 +389,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     /** Фото звонящего на экране вызова (1.5.5): разбор в CallPhotoStyle. */
     val callPhotoStyle: Flow<CallPhotoStyle> = data.map { CallPhotoStyle.from(it[PrefsKeys.CALL_PHOTO_STYLE]) }
 
-    /**
-     * Облик живого фона вызова (2.9.5). Не выбирали — по теме приложения: у «Малахита» свой
-     * (2.12.4), у остальных и с цветами из обоев — прежний, «Стекло и свет» (THEME).
-     */
-    val callAmbientStyle: Flow<com.ogneliss.dialer.call.AmbientStyle> = data.map { prefs ->
-        com.ogneliss.dialer.call.AmbientStyle.entries.firstOrNull { it.name == prefs[PrefsKeys.CALL_AMBIENT_STYLE] }
-            ?: com.ogneliss.dialer.call.AmbientStyle.defaultFor(
-                presetOf(prefs), SwitchSetting.DYNAMIC_COLOR.read(prefs)
-            )
-    }
+    /** Облик живого фона вызова (2.9.5); не выбирали — «Малахит» при любой теме приложения (2.12.4). */
+    val callAmbientStyle: Flow<com.ogneliss.dialer.call.AmbientStyle> =
+        data.map { com.ogneliss.dialer.call.AmbientStyle.from(it[PrefsKeys.CALL_AMBIENT_STYLE]) }
 
     suspend fun setCallAmbientStyle(v: com.ogneliss.dialer.call.AmbientStyle) =
         edit("call_ambient_style", v.name) { it[PrefsKeys.CALL_AMBIENT_STYLE] = v.name }
