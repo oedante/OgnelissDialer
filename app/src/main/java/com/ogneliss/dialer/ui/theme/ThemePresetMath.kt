@@ -38,6 +38,8 @@ internal object ThemePresetMath {
 
     /** Темы — как PresetSpec почты, в том же порядке. */
     val SPECS: Map<String, Spec> = linkedMapOf(
+        // «Малахит»: серые не поворачиваются — палитра своя (Malachite), отсюда только акцент
+        "MALACHITE" to Spec(168.0, 1.0, 0xFF075750.toInt()),
         "CLASSIC" to Spec(214.0, 1.0, 0xFF1D4F91.toInt()),
         // «Небо» — светлее и голубее
         "SKY" to Spec(206.0, 1.35, 0xFF1C6FC0.toInt()),

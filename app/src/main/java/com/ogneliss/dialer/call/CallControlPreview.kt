@@ -22,7 +22,6 @@ import com.ogneliss.dialer.R
 import com.ogneliss.dialer.settings.AnswerMode
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import com.ogneliss.dialer.ui.components.SegmentedChoice
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
@@ -58,7 +57,7 @@ internal fun CallControlPreview(mode: AnswerMode, swapped: Boolean, slideToHangu
                 val label = hangupLabel(HangupTarget(), dialing)
                 val end = { fired = if (dialing) R.string.incall_cancel_call else R.string.incall_hangup }
                 if (useSlideToAnswer(slideToHangup)) PullToHangup(end, label, example, rememberPullState(example), dialing = dialing)
-                else BigButton(label, DeclineRed, OgnelissIcons.CallEnd, onClick = end)
+                else BigButton(label, LocalCallInks.current.decline, OgnelissIcons.CallEnd, onClick = end)
             }
             Text(
                 fired?.let { stringResource(R.string.swipe_tuning_fired).format(stringResource(it)) }

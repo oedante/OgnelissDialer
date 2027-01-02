@@ -329,7 +329,7 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_summary">Clair, sombre ou noir AMOLED</string>
     <string name="settings_theme_preset">Thème de couleurs</string>
-    <string name="settings_theme_preset_text">Teinte du fond et accent, comme dans Ogneliss Mail</string>
+    <string name="settings_theme_preset_text">Teinte du fond et accent</string>
     <!-- 1.9.0: оформление как в Ogneliss Mail -->
     <string name="settings_corner_size">Arrondi des coins</string>
     <string name="settings_corner_size_text">Cartes, fenêtres et panneaux — plus nets ou plus doux, comme dans Ogneliss Mail</string>
@@ -386,6 +386,7 @@
     <string name="accent_purple">Violet</string>
     <string name="accent_indigo">Indigo</string>
     <string name="accent_blue_grey">Bleu-gris</string>
+    <string name="theme_preset_malachite">Malachite</string>
     <string name="theme_preset_classic">Classique</string>
     <string name="theme_preset_sky">Ciel</string>
     <string name="theme_preset_ocean">Océan</string>
@@ -1367,7 +1368,8 @@
     <string name="imei_unavailable">Android ne donne l’IMEI qu’à l’application Téléphone du système et à l’application SMS par défaut. Vous le trouverez dans les réglages du téléphone : « À propos du téléphone ».</string>
     <string name="imei_open_about">À propos du téléphone</string>
     <string name="settings_call_ambient_style">Style du fond animé</string>
-    <string name="settings_call_ambient_style_text">Verre et lumière fluide aux couleurs du fond d’écran, ou flamme et renard</string>
+    <string name="settings_call_ambient_style_text">Malachite, verre et lumière aux couleurs du fond d’écran, flamme et renard, etc.</string>
+    <string name="call_ambient_malachite">Malachite</string>
     <string name="call_ambient_theme">Verre et lumière</string>
     <string name="call_ambient_flame">Flamme et renard</string>
     <string name="keywords_call_ambient_style">écran d’appel, fond, animation, ondes, flamme, renard, logo, style, abstrait, coucher de soleil, nuit, verre, lumière, fond d’écran, Material You, anneaux, pulsation</string>

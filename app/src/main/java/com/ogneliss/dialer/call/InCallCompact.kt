@@ -38,6 +38,7 @@ internal fun CompactCaller(
     windowHeightDp: Int,
     largePortrait: Boolean,
     squarePortrait: Boolean,
+    drawnName: String?,
     trackPortrait: Modifier,
     callerDisplay: NoteDisplay.Result,
     number: String,
@@ -76,6 +77,7 @@ internal fun CompactCaller(
         // от 72 до 140 dp; было 88 dp на любом экране
         CallerAvatar(
             photoUri = photoUri,
+            name = drawnName,
             size = (windowHeightDp * if (largePortrait) 0.36f else 0.30f).dp
                 .coerceIn(
                     FlowUi.callPortraitMin,

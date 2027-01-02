@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -887,7 +886,7 @@ internal fun PinnedOnlyCard(
             ActionIconButton(
                 icon = OgnelissIcons.Call,
                 contentDescription = stringResource(R.string.action_call),
-                tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
+                tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callIconTint(),
                 onClick = onCall,
                 onLongClick = onCallLongPress,
                 onLongClickLabel = stringResource(R.string.a11y_choose_sim)

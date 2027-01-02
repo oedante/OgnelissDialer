@@ -40,9 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.ContactsRepository
 import com.ogneliss.dialer.settings.Prefs
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
-import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
 import com.ogneliss.dialer.settings.CallPhotoSize
 import com.ogneliss.dialer.settings.AnswerMode
 import com.ogneliss.dialer.settings.CallPhotoStyle
@@ -252,8 +250,11 @@ class FakeCallActivity : ComponentActivity() {
             val themeLook by prefs.themeLook.collectAsStateWithLifecycle(start.themeLook)
             val fontScale by prefs.fontScale.collectAsStateWithLifecycle(start.fontScale)
             // Высокий контраст — из темы или из настроек Android (SystemContrast): без фона и снимков
-            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic)
-            OgnelissDialerTheme(themeMode = theme, dynamicColor = dynamic, uiScale = uiScale, fontScale = fontScale, look = themeLook) {
+            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic && ambientStyle != AmbientStyle.MALACHITE)
+            CallScreenTheme(
+                theme, dynamic, uiScale, fontScale, themeLook,
+                malachite = isMalachiteCall(ambientStyle, callAnimation, highContrast)
+            ) {
                 // Раскладка окна: телефон, лёжа, раскладушка, планшет.
                 // Разбор — в ui/adaptive/WindowLayout.kt
                 ProvideWindowLayout(this@FakeCallActivity) {
@@ -456,7 +457,6 @@ internal fun FakeCallScreen(
     // Фото по ширине экрана — как у настоящего вызова (2.6.0, CallPhotoTop)
     val photoTop = photoStyle == CallPhotoStyle.WIDTH && !short && !photoUri.isNullOrBlank()
     // Портрет над именем и волны от него — как у настоящего вызова (1.5.5)
-    val showPortrait = photoStyle != null && !photoUri.isNullOrBlank() && !photoBackground && !photoTop
     val squarePortrait = photoStyle == CallPhotoStyle.SQUARE || photoStyle == CallPhotoStyle.WIDTH
     var portraitFocus by remember { mutableStateOf<AmbientFocus?>(null) }
     // Нет фото — волны от имени (1.8.1, разбор у AmbientFocus)
@@ -465,6 +465,8 @@ internal fun FakeCallScreen(
     val customBg = rememberCustomCallBackground(CallBackgrounds.Kind.INCOMING, incomingBgMark)
     val bgLayer = CallBackgroundLayer.decide(photoBackground, photoTop, customBg != null, ambientBackground)
     val customLayer = bgLayer == CallBackgroundLayer.CUSTOM
+    val drawnName = drawnPortraitName(photoUri, name, bgLayer == CallBackgroundLayer.AMBIENT)
+    val showPortrait = photoStyle != null && (!photoUri.isNullOrBlank() || drawnName != null) && !photoBackground && !photoTop
     // 2.7.6: цвет текста над снимком и значки строки состояния — как у настоящего
     val nameOnTop = !short && callNameOnTop(photoBackground, customLayer, showPortrait, photoTop)
     val customText = if (customLayer) customCallTextColor(customBg, nameOnTop) else null
@@ -546,6 +548,7 @@ internal fun FakeCallScreen(
                         {
                             CallerAvatar(
                                 photoUri = photoUri,
+                                name = drawnName,
                                 size = FlowUi.callPortraitMaxFor(largePortrait),
                                 square = squarePortrait,
                                 modifier = trackPortrait.callPortraitStage(if (holding) android.telecom.Call.STATE_HOLDING else android.telecom.Call.STATE_ACTIVE)
@@ -670,7 +673,7 @@ internal fun FakeCallScreen(
                     slide = slideAnswer, swapped = swapAnswer,
                     vertical = verticalAnswer && !com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.isShort,
                     modifier = Modifier.padding(horizontal = Space.s)
-                ) else BigButton(stringResource(R.string.incall_hangup), DeclineRed, OgnelissIcons.CallEnd, onClick = onHangUp)
+                ) else BigButton(stringResource(R.string.incall_hangup), LocalCallInks.current.decline, OgnelissIcons.CallEnd, onClick = onHangUp)
                 Spacer(Modifier.height(Space.xl))
             }
             } // LocalControlsOnAmbient

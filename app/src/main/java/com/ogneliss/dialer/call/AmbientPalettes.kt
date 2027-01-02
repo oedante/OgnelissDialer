@@ -35,7 +35,7 @@ internal object AmbientPalettes {
 
     /** Цвета облика; null — «Стекло и свет» (2.10.5, GlassAmbient.kt: цвета обоев). */
     fun of(style: AmbientStyle): AmbientPalette? = when (style) {
-        AmbientStyle.THEME -> null
+        AmbientStyle.MALACHITE, AmbientStyle.THEME -> null
         AmbientStyle.FLAME -> FLAME
         AmbientStyle.ABSTRACT -> ABSTRACT
         AmbientStyle.SUNSET -> SUNSET
@@ -43,8 +43,8 @@ internal object AmbientPalettes {
     }
 
     /*
-     * «ПЛАМЯ» (2.9.5) — цвета значка (res/values/ic_launcher_background.xml):
-     * пламя #CCAA6D, фон #3A4450, лиса #D3D8DC. Страница в тёмной теме — на тон
+     * «ПЛАМЯ» (2.9.5) — цвета значка 1.5.5 (с 2.12.4 значок малахитовый, фон остался
+     * прежним — его выбирают ради огня): пламя #CCAA6D, фон #3A4450, лиса #D3D8DC. Страница в тёмной теме — на тон
      * глубже фона значка (подписи читаются лучше), в светлой — тёплая светлая.
      * Волны в светлой теме — темнее (#AD8540): светлое золото на светлом не видно.
      * Поля: в светлой — золото, графит и янтарь; в тёмной — графит значка

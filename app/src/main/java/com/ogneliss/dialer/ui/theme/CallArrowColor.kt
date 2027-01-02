@@ -46,13 +46,15 @@ internal fun callArrowColor(
     colored: Boolean,
     dark: Boolean,
     missedColor: Color,
-    neutral: Color
+    neutral: Color,
+    /** Зелёный звонка темы (2.12.4). */
+    outgoing: Color = if (dark) Green80 else CallGreen
 ): Color {
     // Пропущенный красный и без настройки — как было
     if (type == CallType.MISSED) return missedColor
     if (!colored) return neutral
     return when (type) {
-        CallType.OUTGOING -> if (dark) Green80 else CallGreen
+        CallType.OUTGOING -> outgoing
         CallType.INCOMING -> if (dark) Blue80 else MessageBlue
         else -> neutral
     }
@@ -72,6 +74,14 @@ fun callArrowTint(type: CallType, neutral: Color, missed: Boolean = false): Colo
         colored = LocalAppearance.current.coloredCallArrows,
         dark = scheme.surface.luminance() < 0.5f,
         missedColor = scheme.error,
-        neutral = neutral
+        neutral = neutral,
+        outgoing = callInk()
     )
+}
+
+/** Зелёный звонка самими буквами и значком: в тёмной теме — светлый (2.12.4, общий). */
+@Composable
+internal fun callInk(): Color {
+    val own = OgnelissTheme.surfaces.callIcon
+    return if (own == CallGreen && MaterialTheme.colorScheme.surface.luminance() < 0.5f) Green80 else own
 }

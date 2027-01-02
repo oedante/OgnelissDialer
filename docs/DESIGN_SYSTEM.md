@@ -250,13 +250,19 @@
 
 ## Оформление на выбор (1.9.0, как в Ogneliss Mail)
 
-Настройки → Оформление; по умолчанию — прежний вид. Новые экраны и
+Настройки → Оформление. По умолчанию — «Малахит» (2.12.4); выбранная раньше тема
+и «Классика» со своим акцентом остаются. Новые экраны и
 компоненты берут значения только из темы — тогда настройки на них
 действуют сами:
 
 - **цветовая тема и свой акцент** — `ThemeLook` → `OgnelissDialerTheme`;
   цвета — только `MaterialTheme.colorScheme` и `OgnelissTheme.surfaces`,
   своих синих не вводить (иначе акцент на них не подействует);
+- **«Малахит»** — палитра поимённо (`Malachite.kt`), без подбора по тону. Панель, кнопки
+  на ней, центральная кнопка, шапка карточки, «Позвонить» и метки SIM — поля
+  `OgnelissTheme.surfaces` (`panel`, `key`, `centerButton`, `hero`, `call`, `callIcon`,
+  `simMarks`, `pastelPortraits`); у остальных тем они не заданы, и вид прежний.
+  Экран вызова — `CallScreenTheme` и `LocalCallInks`, цвета — `MalachiteCallTones`;
 - **скругление** — `MaterialTheme.shapes.*` и `OgnelissShapeTokens.card/band/
   cardRadius`; свой радиус — через `scaledRadius()` / `sheetRadius()`
   (`Shape.kt`), не числом. Пилюли и круги — `CircleShape` /
@@ -424,8 +430,10 @@
 
 ## Значок приложения
 
-- тёмный фон `#2E3138`, белая трубка, оранжевое пламя `#F7A901` с белой лисой —
-  одна серия со значком Ogneliss Mail (`#2F343A`, белый конверт, то же пламя);
+- малахитовый фон `#075750` (акцент основной темы), светлая трубка `#EAF7F2`, золотое
+  пламя `#E8BC6A` с лисой цвета трубки (2.12.4; форма — значка 1.5.5, был `#3A4450`);
+- исходник — `store/source/icon_master_1024.png`, собирает `scripts/make_malachite_master.py`;
+  прежние — `icon_master_graphite_1024.png` и светлый `icon_master_light_1024.png`;
 - цвета — `brand_dark`, `brand_flame` в `res/values/ic_launcher_background.xml`;
 - все размеры — из `store/source/icon_master_1024.png` скриптами (`scripts/README.md`).
 

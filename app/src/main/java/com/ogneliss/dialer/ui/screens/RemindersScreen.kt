@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.RemindersRepository
 import com.ogneliss.dialer.ui.DialerViewModel
@@ -57,7 +56,6 @@ import com.ogneliss.dialer.ui.components.ListPanel
 import com.ogneliss.dialer.ui.components.MainSection
 import com.ogneliss.dialer.ui.components.SectionTopBar
 import androidx.activity.compose.BackHandler
-import com.ogneliss.dialer.ui.theme.CallGreen
 import com.ogneliss.dialer.ui.theme.Dimens
 import com.ogneliss.dialer.util.PhoneFormatter
 import java.text.DateFormat
@@ -404,7 +402,7 @@ private fun ReminderListRow(
             ActionIconButton(
                 icon = OgnelissIcons.Call,
                 contentDescription = stringResource(R.string.action_call),
-                tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
+                tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callIconTint(),
                 onClick = onCall,
                 onLongClick = onCallLongPress,
                 onLongClickLabel = stringResource(R.string.a11y_choose_sim)

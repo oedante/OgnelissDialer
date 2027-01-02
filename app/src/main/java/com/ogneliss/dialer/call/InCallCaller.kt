@@ -5,6 +5,13 @@ package com.ogneliss.dialer.call
  * вынесено из InCallActivity.kt).
  */
 
+import com.ogneliss.dialer.util.Initials
+import com.ogneliss.dialer.ui.theme.AvatarPalette
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.alpha
 import com.ogneliss.dialer.ui.theme.Space
@@ -25,8 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.ogneliss.dialer.data.NoteDisplay
 import com.ogneliss.dialer.util.PhoneFormatter
 
@@ -227,8 +232,14 @@ internal fun CallerAvatar(
     size: Dp,
     /** Скруглённый квадрат вместо круга (настройка «Фото на экране вызова», 1.5.5). */
     square: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Имя из книги, когда фото нет, — буквами на «Малахите» (2.12.4, [drawnPortraitName]). */
+    name: String? = null
 ) {
+    if (photoUri.isNullOrBlank() && name != null) {
+        InitialsPortrait(name, size, if (square) MaterialTheme.shapes.extraLarge else CircleShape, modifier)
+        return
+    }
     // Пустой путь и путь на удалённый файл — одно и то же: показывать
     // нечего. Проверка на пустую строку нужна, потому что часть
     // прошивок отдаёт "" вместо null
@@ -285,3 +296,31 @@ private const val PORTRAIT_FEATHER = 0.04f
 /** Ореол вокруг портрета: ширина — доля поперечника, плотность у края. */
 private const val PORTRAIT_HALO = 0.06f
 private const val PORTRAIT_HALO_ALPHA = 0.85f
+
+/**
+ * ПОРТРЕТ С БУКВАМИ НА ВЫЗОВЕ (2.12.4, «Малахит»). Было: контакт без фото — одно имя посреди
+ * экрана, хотя в журнале и карточке у него цветной круг. Стало: тот же круг с теми же буквами —
+ * человека узнают по цвету раньше, чем прочтут имя. У незнакомого номера круга нет, как и было:
+ * силуэт у всех одинаков и места под именем не стоит.
+ */
+@Composable
+private fun InitialsPortrait(name: String, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier) {
+    val look = remember(name) { AvatarPalette.pastel(name) }
+    BoxWithConstraints(modifier.size(size).clip(shape).background(look.brush), contentAlignment = Alignment.Center) {
+        Text(
+            Initials.of(name).orEmpty(),
+            fontSize = with(LocalDensity.current) { (maxWidth * 0.36f).toSp() },
+            fontWeight = FontWeight.Medium,
+            color = look.ink,
+            maxLines = 1,
+            // Имя написано рядом словами
+            modifier = Modifier.clearAndSetSemantics {}
+        )
+    }
+}
+
+/** Имя для портрета с буквами: фото нет, фон «Малахит», и имя — из книги, а не от оператора. */
+@Composable
+internal fun drawnPortraitName(photoUri: String?, name: String?, onAmbient: Boolean): String? = name?.takeIf {
+    photoUri.isNullOrBlank() && onAmbient && LocalAmbientStyle.current == AmbientStyle.MALACHITE && Initials.of(it) != null
+}

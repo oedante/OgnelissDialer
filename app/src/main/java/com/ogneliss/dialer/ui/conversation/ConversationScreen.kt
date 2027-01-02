@@ -462,11 +462,13 @@ fun ConversationScreen(
                 // имя из книги есть, когда под заголовком стоит номер (subtitle)
                 val scheme = MaterialTheme.colorScheme
                 val highContrast = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.outlined
-                val incomingColor = remember(state.title, state.subtitle, scheme, highContrast) {
+                val pastel = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.pastelPortraits
+                val incomingColor = remember(state.title, state.subtitle, scheme, highContrast, pastel) {
                     com.ogneliss.dialer.ui.theme.AvatarPalette.bubble(
                         key = state.title.takeIf { state.subtitle != null },
                         dark = scheme.surface.luminance() < 0.5f,
                         highContrast = highContrast,
+                        pastel = pastel,
                         surface = scheme.surface,
                         // В светлой теме surfaceContainerHigh белый, как страница, — берём серый.
                         // 2.9.29 (этап 7, обзор окон А10): серый — без оттенка. Он подкрашен под

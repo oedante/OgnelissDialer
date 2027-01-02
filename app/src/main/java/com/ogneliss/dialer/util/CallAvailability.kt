@@ -66,8 +66,21 @@ data class CallAvailability(
     fun callTint(green: Color): Color = when {
         !canCall -> MaterialTheme.colorScheme.outline
         green == com.ogneliss.dialer.ui.theme.CallGreen ->
-            singleSimSlot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) } ?: green
+            singleSimSlot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
+                // Зелёный — свой у темы (2.12.4, «Малахит»)
+                ?: com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.call
         else -> green
+    }
+
+    /**
+     * Трубка значком, без заливки (2.12.4): тот же цвет, что у [callTint], но в тёмном
+     * «Малахите» светлее — зелёный под белое слово на тёмной строке едва виден.
+     */
+    @Composable
+    fun callIconTint(): Color = when {
+        !canCall -> MaterialTheme.colorScheme.outline
+        else -> singleSimSlot?.let { com.ogneliss.dialer.ui.theme.SimColors.fill(it) }
+            ?: com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.callIcon
     }
 
     /** Цвет SMS: свой, а когда писать нельзя — серый. */

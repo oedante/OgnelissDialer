@@ -56,6 +56,7 @@ internal fun ColumnScope.PortraitCaller(
     photoHeight: Dp,
     statusBarTop: Dp,
     showPortrait: Boolean,
+    drawnName: String?,
     largePortrait: Boolean,
     squarePortrait: Boolean,
     trackPortrait: Modifier,
@@ -135,6 +136,7 @@ internal fun ColumnScope.PortraitCaller(
                 {
                     CallerAvatar(
                         photoUri = photoUri,
+                        name = drawnName,
                         size = FlowUi.callPortraitMaxFor(largePortrait),
                         square = squarePortrait,
                         // Слежение снаружи: волнам фона нужно место портрета, а не его размер в движении

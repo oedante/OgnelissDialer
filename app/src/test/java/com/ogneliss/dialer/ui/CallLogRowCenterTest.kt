@@ -77,8 +77,9 @@ class CallLogRowCenterTest {
         assertEquals("две строки", top, bottom, 1.5f)
         val (top3, bottom3) = gaps("Борис", "Оператор Б")
         assertEquals("три строки", top3, bottom3, 1.5f)
-        val (top1, bottom1) = gaps("Вера", "Вера")
-        assertEquals("одно имя", top1, bottom1, 1.5f)
+        // Сказать о номере нечего — под именем вид вызова (2.12.4)
+        val (top1, bottom1) = gaps("Вера", "Исходящий")
+        assertEquals("имя и вид вызова", top1, bottom1, 1.5f)
         assertEquals("строки одной высоты", card("Анна").height.value, card("Борис").height.value, 1.5f)
         assertEquals("строки одной высоты", card("Анна").height.value, card("Вера").height.value, 1.5f)
     }

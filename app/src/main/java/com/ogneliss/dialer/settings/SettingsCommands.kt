@@ -347,6 +347,7 @@ class SettingsCommands @Inject constructor(
 
         /** Подпись цветовой темы — для строки настройки и диалога (1.8.4). */
         fun themePresetLabelRes(preset: ThemePreset): Int = when (preset) {
+            ThemePreset.MALACHITE -> R.string.theme_preset_malachite
             ThemePreset.CLASSIC -> R.string.theme_preset_classic
             ThemePreset.SKY -> R.string.theme_preset_sky
             ThemePreset.OCEAN -> R.string.theme_preset_ocean
@@ -477,6 +478,7 @@ class SettingsCommands @Inject constructor(
 
         /** Подпись облика живого фона (2.9.5) — для строки настройки и окна выбора. */
         fun ambientStyleLabelRes(style: com.ogneliss.dialer.call.AmbientStyle): Int = when (style) {
+            com.ogneliss.dialer.call.AmbientStyle.MALACHITE -> R.string.call_ambient_malachite
             com.ogneliss.dialer.call.AmbientStyle.THEME -> R.string.call_ambient_theme
             com.ogneliss.dialer.call.AmbientStyle.FLAME -> R.string.call_ambient_flame
             // 2.9.10: облики без картинок — та же анимация в других цветах (AmbientPalettes)

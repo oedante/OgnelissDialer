@@ -243,7 +243,6 @@ internal fun InCallScreen(
     val photoTop = photoStyle == CallPhotoStyle.WIDTH &&
         !landscape && !tabletop0 && !photoUri.isNullOrBlank()
     // Портрет над именем: фото есть, настройка прочитана, и не фон
-    val showPortrait = photoStyle != null && !photoUri.isNullOrBlank() && !photoBackground && !photoTop
     val squarePortrait = photoStyle == CallPhotoStyle.SQUARE || photoStyle == CallPhotoStyle.WIDTH
     // Где портрет на экране — от него расходятся волны (CallAmbientBackground)
     var portraitFocus by remember { mutableStateOf<AmbientFocus?>(null) }
@@ -275,6 +274,9 @@ internal fun InCallScreen(
     )
     val bgLayer = CallBackgroundLayer.decide(photoBackground, photoTop, customBg != null, ambientBackground)
     val customLayer = bgLayer == CallBackgroundLayer.CUSTOM
+    // Фото нет — буквы (2.12.4, «Малахит»)
+    val drawnName = drawnPortraitName(photoUri, caller.name.takeIf { operatorLine == null }, bgLayer == CallBackgroundLayer.AMBIENT)
+    val showPortrait = photoStyle != null && (!photoUri.isNullOrBlank() || drawnName != null) && !photoBackground && !photoTop
     // 2.7.6: текст над своим снимком — белый или тёмный по яркости снимка
     val nameOnTop = !landscape && !tabletop0 && callNameOnTop(photoBackground, customLayer, showPortrait, photoTop)
     val customText = if (customLayer) customCallTextColor(customBg, nameOnTop) else null
@@ -349,7 +351,7 @@ internal fun InCallScreen(
           // Лёжа — тоже по яркости снимка (2.12.4): было — цветом темы, оператор терялся
           OnPhotoColors(photoBackground || customText != null, customText ?: Color.White) {
             CompactCaller(
-                showPortrait = showPortrait, photoUri = photoUri, windowHeightDp = windowLayout0.heightDp,
+                showPortrait = showPortrait, photoUri = photoUri, drawnName = drawnName, windowHeightDp = windowLayout0.heightDp,
                 largePortrait = largePortrait, squarePortrait = squarePortrait, trackPortrait = trackPortrait,
                 callerDisplay = callerDisplay, number = number, carrierLine = carrierLine,
                 simSlot = simSlot, simName = simName, numberLine = numberLine, isDangerTagged = isDangerTagged,
@@ -492,7 +494,7 @@ internal fun InCallScreen(
             PortraitCaller(
                 caller = caller, photoBackground = photoBackground, customText = customText,
                 nameOnTop = nameOnTop, photoTop = photoTop, photoHeight = photoHeight, statusBarTop = statusBarTop,
-                showPortrait = showPortrait, largePortrait = largePortrait, squarePortrait = squarePortrait,
+                showPortrait = showPortrait, drawnName = drawnName, largePortrait = largePortrait, squarePortrait = squarePortrait,
                 trackPortrait = trackPortrait, trackName = trackName, simSlot = simSlot, simName = simName,
                 redialSession = redialSession, redialAttempt = redialAttempt, state = state, call = call,
                 secondary = secondary, revision = revision,

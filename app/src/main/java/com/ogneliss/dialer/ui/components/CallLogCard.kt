@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.role
 import com.ogneliss.dialer.ui.theme.Dimens
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
-import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -360,7 +359,11 @@ fun CallLogCard(
                         // Mail) делало журнал тяжёлым; размер — как у почты (1.8.4).
                         // 2.10.9: всегда так, как в контактах и SMS — «Пропущенные
                         // жирным» убрана (разбор в SwitchSetting)
-                        style = MaterialTheme.typography.listName,
+                        // Пропущенный — красным имя, а не время (2.12.4, «Малахит»): кого пропустили,
+                        // важнее, чем когда; рядом — стрелка и слово, не один цвет
+                        style = MaterialTheme.typography.listName.let {
+                            if (row.lastType == CallType.MISSED) it.copy(color = MaterialTheme.colorScheme.error) else it
+                        },
                         modifier = Modifier.weight(1f, fill = false),
                         // 2.10.5: «Имена в две строки» — при крупном шрифте (4PDA)
                         maxLines = LocalAppearance.current.nameLines
@@ -443,7 +446,33 @@ fun CallLogCard(
                             row.formattedNumber.isNotBlank() && row.formattedNumber != row.title &&
                             !row.group.presentation.hidden
                         )
-                    if (showNumber) {
+                    /*
+                     * ВТОРАЯ СТРОКА — СТРЕЛКА И ПОЯСНЕНИЕ (2.12.4, «Малахит»). Стрелка стояла справа,
+                     * под временем, в одном ряду с SIM и длительностью, — три мелких знака подряд;
+                     * а под именем у большинства строк было пусто. Теперь стрелка — слева, перед
+                     * номером или «оператор · область»; сказать нечего — словом: «Входящий».
+                     */
+                    val info = row.infoLabel.takeIf { row.blockedLabel == null && row.warningTag == null }
+                    if (row.count > 0) {
+                        Spacer(Modifier.height(Space.xxs))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            LastCallKind(row)
+                            Spacer(Modifier.width(Space.xs))
+                            if (showNumber) HighlightedNumber(
+                                row.formattedNumber,
+                                query = searchQuery,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            ) else Text(
+                                info ?: stringResource(typeLabelRes(row.lastType)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (info != null && row.infoIsWarning) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else if (showNumber) {
                         Spacer(Modifier.height(Space.xxs))
                         // 2.9.35 (Б9): совпавшие цифры номера — жирным, как совпадение в имени
                         HighlightedNumber(
@@ -531,7 +560,8 @@ fun CallLogCard(
                     // Подпись определителя — только когда нет ни блокировки,
                     // ни метки, и есть что сказать: пустая строка съедала бы
                     // высоту зря
-                    if (row.blockedLabel == null && row.warningTag == null) row.infoLabel?.let { summary ->
+                    // С 2.12.4 она — на строке стрелки; здесь — когда там номер или звонков нет
+                    if (showNumber) info?.let { summary ->
                         Spacer(Modifier.height(Space.xxs))
                         Text(
                             summary,
@@ -628,7 +658,7 @@ fun CallLogCard(
                     ActionIconButton(
                         icon = OgnelissIcons.Call,
                         contentDescription = callDescription,
-                        tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
+                        tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callIconTint(),
                         onClick = { onCall(row) },
                         onLongClick = onCallLongPress?.let { long -> { long(row) } },
                         onLongClickLabel = stringResource(R.string.a11y_choose_sim)
@@ -645,11 +675,10 @@ fun CallLogCard(
  * Две строки, прижатые вправо, и трубка у края — там же, где в контактах:
  *
  *       13:56  ☎       ← время; у закреплённых — с датой: «30 нояб., 18:26»
- *    ↙ ▢1 0:17         ← тип, пропущенные подряд, SIM, длительность
+ *   SIM 1  0:17         ← SIM, длительность
  *
  * Время — первой строкой и крупнее остального: по нему ищут глазами
- * и по нему нажимают. Пропущенный — красные время и стрелка, как раньше
- * (1.4.0). Длительность — по настройке (2.9.8), как была; «2 ч 15 мин
+ * и по нему нажимают. Тип вызова с 2.12.4 — слева, под именем (LastCallKind). Длительность — по настройке (2.9.8), как была; «2 ч 15 мин
  * назад» (2.9.36, «Сколько прошло с вызова») — третьей строкой, тише
  * остального: она нужна тем, кто её включил, и не должна раздвигать блок
  * для остальных.
@@ -710,7 +739,7 @@ private fun LastCallInfo(
             OgnelissIcons.Call,
             // Подпись — у всей области
             contentDescription = null,
-            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
+            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callIconTint(),
             modifier = Modifier.size(HANDSET)
         ) else Spacer(Modifier.width(HANDSET))
     }
@@ -742,16 +771,15 @@ private fun LastCallTime(row: CallLogRowState, timeOnly: Boolean) {
     Text(
         if (timeOnly && row.timeLabel.isNotEmpty()) row.timeLabel else row.dateLabel,
         style = MaterialTheme.typography.bodyMedium,
-        // Пропущенный — красное время рядом с красной стрелкой (1.4.0):
-        // единственный цветной сигнал строки
-        color = if (row.hasMissed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        // О пропущенном говорят красное имя и стрелка под ним (2.12.4); было — красное время
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1
     )
 }
 
-/** Стрелка типа, пропущенные подряд, SIM и длительность — по порядку в строке. */
+/** Стрелка типа и сколько пропущенных подряд — начало второй строки (2.12.4). */
 @Composable
-private fun LastCallMarks(row: CallLogRowState) {
+private fun LastCallKind(row: CallLogRowState) {
     val scheme = MaterialTheme.colorScheme
     Icon(
         typeIcon(row.lastType),
@@ -770,11 +798,16 @@ private fun LastCallMarks(row: CallLogRowState) {
             modifier = Modifier.padding(start = Space.xxs)
         )
     }
+}
+
+/** SIM и длительность — под временем. */
+@Composable
+private fun LastCallMarks(row: CallLogRowState) {
+    val scheme = MaterialTheme.colorScheme
     // Бейдж показывает НОМЕР СЛОТА, а не номер абонента:
     // раньше сюда попадал ноль независимо от карты,
     // и понять, с какой SIM шёл вызов, было нельзя
     row.simSlotIndex?.let { slot ->
-        Spacer(Modifier.width(Space.xs))
         SimBadge(slot)
     }
     // 2.9.8: длительность последнего разговора — по настройке (CallDurationText)
@@ -859,6 +892,12 @@ private fun Avatar(
         }
     }
 
+    // «Малахит» — пастельный перелив вместо тона почты (2.12.4, AvatarPalette.pastel)
+    val pastelLook = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.pastelPortraits
+    val pastel = remember(name, initials, pastelLook) {
+        name?.takeIf { pastelLook && initials != null }?.let(com.ogneliss.dialer.ui.theme.AvatarPalette::pastel)
+    }
+
     Box(modifier, contentAlignment = Alignment.Center) {
         Surface(
             shape = CircleShape,
@@ -872,6 +911,7 @@ private fun Avatar(
              * Высококонтрастная тема — прежние насыщенные заливки.
              */
             color = when {
+                pastel != null -> androidx.compose.ui.graphics.Color.Transparent
                 toneColors != null -> toneColors.first
                 initials != null -> if (outlined) scheme.primaryContainer else soft(scheme.primaryContainer)
                 else -> if (outlined) scheme.surfaceContainerHighest else soft(scheme.surfaceContainerHighest)
@@ -904,7 +944,7 @@ private fun Avatar(
              * виден он, загрузилась — перекрыт ею. Лишний слой здесь
              * оправдан: пустой круг читается как поломка.
              */
-            Box(contentAlignment = Alignment.Center) {
+            Box(if (pastel != null) Modifier.background(pastel.brush) else Modifier, contentAlignment = Alignment.Center) {
                 if (initials != null) {
                     // 36% диаметра — в крупном режиме и при крупном шрифте
                     // системы буквы растут вместе с кружком, а не вылезают
@@ -915,7 +955,7 @@ private fun Avatar(
                         ),
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                         // На светлой заливке — буквы цветом акцента (5,6 : 1 в светлой)
-                        color = toneColors?.second ?: if (outlined) scheme.onPrimaryContainer else scheme.primary,
+                        color = pastel?.ink ?: toneColors?.second ?: if (outlined) scheme.onPrimaryContainer else scheme.primary,
                         maxLines = 1
                     )
                 } else {

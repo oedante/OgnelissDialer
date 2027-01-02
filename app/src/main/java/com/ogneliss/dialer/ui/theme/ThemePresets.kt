@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -36,6 +38,11 @@ internal object ThemePresets {
      * диалер с зелёным акцентом, а не другую тему (как в почте).
      */
     fun scheme(base: ColorScheme, preset: ThemePreset, dark: Boolean, accent: Int? = null): ColorScheme {
+        // «Малахит» — своя палитра поимённо; со своим акцентом меняется только он, как у «Классики»
+        if (preset == ThemePreset.MALACHITE) {
+            val own = malachite(base, dark)
+            return if (accent == null) own else scheme(own, ThemePreset.CLASSIC, dark, accent)
+        }
         if (preset == ThemePreset.CLASSIC && accent == null) return base
         val spec = spec(preset)
         val keepNeutrals = preset == ThemePreset.CLASSIC
@@ -98,6 +105,18 @@ internal object ThemePresets {
         scheme: ColorScheme,
         customAccent: Boolean = false
     ): OgnelissSurfaces {
+        if (preset == ThemePreset.MALACHITE) {
+            val own = when {
+                base.tintedPage == Color.Black -> Malachite.blackSurfaces
+                scheme.background.luminance() < 0.5f -> Malachite.darkSurfaces
+                else -> Malachite.lightSurfaces
+            }
+            return if (!customAccent) own else own.copy(
+                navIndicator = scheme.primaryContainer,
+                centerButton = scheme.primary, onCenterButton = scheme.onPrimary,
+                hero = lerp(scheme.background, scheme.primaryContainer, HERO_ACCENT)
+            )
+        }
         if (preset == ThemePreset.CLASSIC) {
             return if (customAccent) base.copy(navIndicator = scheme.primaryContainer) else base
         }
@@ -115,6 +134,19 @@ internal object ThemePresets {
             navIndicator = scheme.primaryContainer
         )
     }
+
+    /** Точный акцент темы для её кружка в выборе; null — у остальных его даёт подбор по [spec]. */
+    fun ownAccentOf(preset: ThemePreset, dark: Boolean): Color? =
+        if (preset == ThemePreset.MALACHITE) (if (dark) Malachite.dark else Malachite.light).primary else null
+
+    private fun malachite(base: ColorScheme, dark: Boolean): ColorScheme = when {
+        !dark -> Malachite.light
+        base.background == Color.Black -> Malachite.black
+        else -> Malachite.dark
+    }
+
+    /** Верх карточки при своём акценте: его тон вполсилы — сам контейнер там тяжёл. */
+    private const val HERO_ACCENT = 0.6f
 
     /** Серый к тону темы; прозрачное (рамки «без рамки») — как есть. */
     private fun neutralOf(c: Color, spec: ThemePresetMath.Spec): Color =

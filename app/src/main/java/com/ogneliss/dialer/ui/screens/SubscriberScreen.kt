@@ -9,7 +9,9 @@ import com.ogneliss.dialer.ui.components.CardGlass
 import com.ogneliss.dialer.ui.components.LocalCardGlass
 import com.ogneliss.dialer.ui.components.cardGlassAllowed
 import com.ogneliss.dialer.ui.components.cardGlassBackdrop
+import com.ogneliss.dialer.ui.components.solid
 import com.ogneliss.dialer.ui.components.rememberCardLights
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -998,19 +1000,26 @@ fun SubscriberScreen(
     val cardDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val cardLights = if (cardGlassAllowed()) rememberCardLights(photoUri, tintedPage) else null
     val cardSurface = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.card
+    val cardHero = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.hero
+    val cardKey = com.ogneliss.dialer.ui.theme.PanelColors.key()
     val cardGlass = cardLights?.let { lights ->
-        remember(cardSurface, cardDark, lights.glow) { CardGlass.of(cardSurface, cardDark, lights.glow) }
+        remember(cardSurface, cardDark, lights.glow, cardHero, cardKey) {
+            // «Малахит» (2.12.4): под карточками ровный тон, а не свет — стеклу нечего преломлять
+            if (cardHero.isSpecified) CardGlass.solid(cardSurface, cardKey, cardDark)
+            else CardGlass.of(cardSurface, cardDark, lights.glow)
+        }
     }
     // Высота шапки в списке и верх списка — для света фона (замеряются ниже)
     var headerItemPx by remember { mutableIntStateOf(0) }
     // Модификатор замера — один на экран: шапка остаётся пропускаемой
     val headerSize = remember { Modifier.onSizeChanged { headerItemPx = it.height } }
     var listTopInRoot by remember { mutableFloatStateOf(0f) }
-    val cardBackdrop = remember(cardLights, tintedPage, cardDark, photoUri, cardTwoColumns, coverBehindBar, density) {
+    val cardBackdrop = remember(cardLights, tintedPage, cardHero, cardDark, photoUri, cardTwoColumns, coverBehindBar, density) {
         cardLights?.let { lights ->
             Modifier.cardGlassBackdrop(
                 lights = lights,
                 page = tintedPage,
+                hero = cardHero,
                 dark = cardDark,
                 panes = photoUri.isNullOrBlank(),
                 belowCover = coverBehindBar,

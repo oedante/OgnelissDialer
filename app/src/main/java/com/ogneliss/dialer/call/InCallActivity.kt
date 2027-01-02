@@ -15,7 +15,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
 import com.ogneliss.dialer.settings.CallPhotoSize
 import com.ogneliss.dialer.settings.AnswerMode
 import com.ogneliss.dialer.settings.CallPhotoStyle
@@ -250,8 +249,11 @@ class InCallActivity : ComponentActivity() {
             // 2.11.10: свои цвета SIM — пометка карты у звонящего (SimColors)
             val simFills by prefs.simFills.collectAsStateWithLifecycle(initialValue = emptyMap())
             // Высокий контраст — из темы или из настроек Android (SystemContrast): без фона и снимков
-            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic)
-            OgnelissDialerTheme(themeMode = theme, dynamicColor = dynamic, uiScale = uiScale, fontScale = fontScale, look = themeLook) {
+            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic && ambientStyle != AmbientStyle.MALACHITE)
+            CallScreenTheme(
+                theme, dynamic, uiScale, fontScale, themeLook,
+                malachite = isMalachiteCall(ambientStyle, callAnimation, highContrast)
+            ) {
                 // Раскладка окна: телефон, лёжа, раскладушка, планшет.
                 // Разбор — в ui/adaptive/WindowLayout.kt
                 ProvideWindowLayout(this@InCallActivity) {

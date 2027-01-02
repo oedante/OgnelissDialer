@@ -49,8 +49,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import android.view.accessibility.AccessibilityManager
 import com.ogneliss.dialer.R
-import com.ogneliss.dialer.ui.theme.CallGreen
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.components.Motion
@@ -99,13 +97,13 @@ internal fun PullToAnswer(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             val decline: @Composable () -> Unit = {
                 PullCircle(
-                    state, DECLINE, stringResource(R.string.incall_decline), OgnelissIcons.CallEnd, DeclineRed, callId, onDecline,
+                    state, DECLINE, stringResource(R.string.incall_decline), OgnelissIcons.CallEnd, LocalCallInks.current.decline, callId, onDecline,
                     Modifier.weight(1f)
                 )
             }
             val answer: @Composable () -> Unit = {
                 PullCircle(
-                    state, PULL_ANSWER, stringResource(R.string.incall_answer), OgnelissIcons.Call, CallGreen, callId, onAnswer,
+                    state, PULL_ANSWER, stringResource(R.string.incall_answer), OgnelissIcons.Call, LocalCallInks.current.answer, callId, onAnswer,
                     Modifier.weight(1f), calls = true
                 )
             }
@@ -170,8 +168,8 @@ internal fun VerticalSwipeToAnswer(
     val progress = (drag.value / rangePx).coerceIn(-1f, 1f)
     val neutral = PanelColors.key()
     val knobColor = when {
-        progress < 0f -> lerp(neutral, CallGreen, -progress)
-        progress > 0f -> lerp(neutral, DeclineRed, progress)
+        progress < 0f -> lerp(neutral, LocalCallInks.current.answer, -progress)
+        progress > 0f -> lerp(neutral, LocalCallInks.current.decline, progress)
         else -> neutral
     }
     // По нынешней заливке, а не по ходу (2.12.4): на полпути белый знак на бледно-зелёном пропадал

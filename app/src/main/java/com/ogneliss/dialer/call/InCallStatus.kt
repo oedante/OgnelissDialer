@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.alpha
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.components.Motion
-import com.ogneliss.dialer.ui.theme.CallGreen
 import android.telecom.Call
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,7 +25,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
@@ -132,13 +131,14 @@ internal fun CallStatusPill(
      * 300 мс: достаточно, чтобы движение заметили, и не настолько
      * долго, чтобы плашка «догоняла» уже идущий разговор.
      */
+    val inks = LocalCallInks.current
     val background by animateColorAsState(
-        if (active) CallGreen else MaterialTheme.colorScheme.surfaceContainerHighest,
+        if (active) inks.live else inks.idle.takeOrElse { MaterialTheme.colorScheme.surfaceContainerHighest },
         animationSpec = Motion.fade(),
         label = "statusBackground"
     )
     val foreground by animateColorAsState(
-        if (active) Color.White else MaterialTheme.colorScheme.onSurface,
+        if (active) inks.onLive else MaterialTheme.colorScheme.onSurface,
         animationSpec = Motion.fade(),
         label = "statusForeground"
     )

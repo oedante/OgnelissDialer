@@ -40,6 +40,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.ui.components.Dialpad
@@ -443,13 +444,13 @@ internal fun BigButton(
      */
     shareRow: Boolean = false,
     /** Цвет подписи и значка (1.8.0): белый на цветной кнопке, тёмный — на серой «Закрыть». */
-    contentColor: Color = Color.White,
+    contentColor: Color = Color.Unspecified,
     /** false — команда уже дана, ждём сеть (2.12.4): видна, но не нажимается. */
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     // Погашенная кнопка серая: белая подпись на ней не читалась бы
-    val ink = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
+    val ink = if (enabled) contentColor.takeOrElse { LocalCallInks.current.on(color) } else MaterialTheme.colorScheme.onSurfaceVariant
     val press = remember { MutableInteractionSource() }
     Button(
         enabled = enabled,

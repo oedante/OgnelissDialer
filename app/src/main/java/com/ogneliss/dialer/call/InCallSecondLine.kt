@@ -16,7 +16,6 @@ import com.ogneliss.dialer.ui.theme.PanelColors
 import com.ogneliss.dialer.ui.theme.Space
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.concurrency.suspendRunCatching
-import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.text.style.TextOverflow
 import android.telecom.Call
@@ -187,7 +186,7 @@ internal fun WaitingCallBanner(
             )
             else Button(
                 onClick = { CallManager.answerWaitingHoldCurrent(call) },
-                colors = ButtonDefaults.buttonColors(containerColor = CallGreen, contentColor = androidx.compose.ui.graphics.Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = LocalCallInks.current.answer, contentColor = LocalCallInks.current.on(LocalCallInks.current.answer)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.incall_waiting_hold_answer), textAlign = TextAlign.Center)

@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -124,6 +125,12 @@ class CardGlass(
     }
 }
 
+/** Стекло темы со своими панелями («Малахит», 2.12.4): карточки и кнопки — её цветом, без дымки. */
+internal fun CardGlass.Companion.solid(card: Color, key: Color, dark: Boolean): CardGlass = CardGlass(
+    fill = card, rimLit = Color.Transparent, rimShade = Color.Transparent, rimBack = Color.Transparent,
+    rimFlat = Color.Transparent, key = key, keyRim = Color.Transparent, glow = Color.Transparent, dark = dark
+)
+
 /** Стекло карточки контакта; задаёт SubscriberScreen вокруг шапки, списка и острова. */
 val LocalCardGlass = staticCompositionLocalOf<CardGlass?> { null }
 
@@ -207,6 +214,8 @@ internal fun rememberCardLights(photoUri: String?, page: Color): CardLights {
 internal fun Modifier.cardGlassBackdrop(
     lights: CardLights,
     page: Color,
+    /** «Малахит» (2.12.4): ровный тон от верха до конца шапки вместо света и стёкол. */
+    hero: Color = Color.Unspecified,
     dark: Boolean,
     panes: Boolean,
     belowCover: Boolean,
@@ -259,6 +268,16 @@ internal fun Modifier.cardGlassBackdrop(
         )
     } else emptyList()
     val rimWidth = PANE_RIM.toPx()
+    if (hero.isSpecified) {
+        // Под обложкой с фото — просто страница: тон шапки там уступил место снимку
+        if (belowCover) return@drawWithCache onDrawBehind { drawRect(page) }
+        val end = header * HERO_END
+        val tone = Brush.verticalGradient(0f to hero, 1f to page, startY = 0f, endY = end)
+        return@drawWithCache onDrawBehind {
+            drawRect(page)
+            translate(top = -scroll()) { drawRect(tone, size = size.copy(height = end)) }
+        }
+    }
 
     onDrawBehind {
         drawRect(page)
@@ -275,6 +294,9 @@ internal fun Modifier.cardGlassBackdrop(
         }
     }
 }
+
+/** Тон шапки сходит к странице чуть ниже имени — у первого раздела. */
+private const val HERO_END = 1.05f
 
 /** Пятно света: колокол exp(−2,2 x²) до 1,3 радиуса — как у фона вызова. */
 private class Spot(val tone: Color, val center: Offset, val radius: Float) {

@@ -81,7 +81,23 @@ data class OgnelissSurfaces(
      * теме — там граница важнее вида. В остальных темах вид «воздушный»:
      * подпись раздела без полосы, строки разделяет отступ, а не линия.
      */
-    val outlined: Boolean = false
+    val outlined: Boolean = false,
+    /** Нижняя панель и кнопки на ней; не заданы — по правилу PanelColors. */
+    val panel: Color = Color.Unspecified,
+    val key: Color = Color.Unspecified,
+    /** Центральная кнопка нижней панели (2.12.4, «Малахит»); не задана — цвет акцента. */
+    val centerButton: Color = Color.Unspecified,
+    val onCenterButton: Color = Color.Unspecified,
+    /** Верх карточки абонента: ровный тон, сходящий к странице; не задан — свет из обоев. */
+    val hero: Color = Color.Unspecified,
+    /** Зелёный звонка: заливка под белым словом… */
+    val call: Color = CallGreen,
+    /** …и трубка значком на строке или карточке. */
+    val callIcon: Color = CallGreen,
+    /** Свои цвета меток SIM 1 и SIM 2; null — палитра SimColors. */
+    val simMarks: SimMarks? = null,
+    /** Портреты с буквами — пастельными переливами «Малахита», а не тонами почты. */
+    val pastelPortraits: Boolean = false
 )
 
 internal val LightSurfaces = OgnelissSurfaces(

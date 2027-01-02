@@ -19,8 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ogneliss.dialer.R
-import com.ogneliss.dialer.ui.theme.CallGreen
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.foundation.layout.Box
 import com.ogneliss.dialer.ui.components.appearOn
@@ -61,14 +59,14 @@ internal fun AnswerControls(
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.l, Alignment.CenterHorizontally)) {
         val decline: @Composable RowScope.() -> Unit = {
             BigButton(
-                stringResource(R.string.incall_decline), DeclineRed, OgnelissIcons.CallEnd,
+                stringResource(R.string.incall_decline), LocalCallInks.current.decline, OgnelissIcons.CallEnd,
                 modifier = Modifier.weight(1f), shareRow = true, onClick = onDecline
             )
         }
         val answer: @Composable RowScope.() -> Unit = {
             BigButton(
-                stringResource(R.string.incall_answer), CallGreen, OgnelissIcons.Call,
-                modifier = Modifier.weight(1f).callWave(rememberCallWave(callId), CallGreen), shareRow = true, onClick = onAnswer
+                stringResource(R.string.incall_answer), LocalCallInks.current.answer, OgnelissIcons.Call,
+                modifier = Modifier.weight(1f).callWave(rememberCallWave(callId), LocalCallInks.current.answer), shareRow = true, onClick = onAnswer
             )
         }
         if (swapped) { answer(); decline() } else { decline(); answer() }

@@ -114,10 +114,17 @@ internal fun SectionTopBar(
                  * titleMedium (две строки в той же высоте шапки), как
                  * в шапке ленты почты. Было: всегда titleMedium — «Журнал»
                  * выглядел мельче соседних «Настройки» и «Архив».
+                 *
+                 * 2.12.4, «Малахит»: название корневого раздела — крупно (28 sp), видно, где ты,
+                 * не читая. С подписью и при шрифте крупнее 130 % — прежние: шапка не растёт.
                  */
                 Text(
                     title,
-                    style = if (subtitle == null) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                    style = when {
+                        subtitle != null -> MaterialTheme.typography.titleMedium
+                        androidx.compose.ui.platform.LocalDensity.current.fontScale > ROOT_TITLE_FONT -> MaterialTheme.typography.titleLarge
+                        else -> MaterialTheme.typography.headlineMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -177,6 +184,9 @@ internal class TopBarMenuItem(
     val destructive: Boolean = false,
     val onClick: () -> Unit
 )
+
+/** До какого шрифта название раздела крупное: дальше 28 sp в шапку 56 dp не помещается. */
+private const val ROOT_TITLE_FONT = 1.3f
 
 /** Высота шапки — как AppBar почты. */
 private val BAR_HEIGHT = 56.dp

@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
@@ -23,6 +24,26 @@ object AvatarPalette {
         Color(0xFFA3536F), Color(0xFF5F7A33), Color(0xFF555FA0),
         Color(0xFF8A7424), Color(0xFF37789A), Color(0xFF7D6456)
     )
+
+    /** Перелив портрета «Малахита» (2.12.4): от светлого к насыщенному, буквы — тёмные того же тона. */
+    class Pastel(private val from: Color, val to: Color, val ink: Color) {
+        val brush: Brush = Brush.linearGradient(listOf(from, to))
+    }
+
+    private val pastels = listOf(
+        Pastel(Color(0xFFFFE4C1), Color(0xFFF7BC98), Color(0xFF62351E)),
+        Pastel(Color(0xFFD9EBFF), Color(0xFFB9D1F6), Color(0xFF244670)),
+        Pastel(Color(0xFFECDFFF), Color(0xFFD7C3ED), Color(0xFF5D3982)),
+        Pastel(Color(0xFFD7F0DF), Color(0xFFA6D9CD), Color(0xFF125545)),
+        Pastel(Color(0xFFFFDFDF), Color(0xFFF2B9C9), Color(0xFF762F4F)),
+        // Ещё три в том же ключе: с пятью соседи по журналу слишком часто совпадали
+        Pastel(Color(0xFFFFF3C4), Color(0xFFEFD88C), Color(0xFF5A4510)),
+        Pastel(Color(0xFFD2F1F5), Color(0xFFA3D8E0), Color(0xFF134C57)),
+        Pastel(Color(0xFFE2E4FF), Color(0xFFC0C6F2), Color(0xFF343C7E))
+    )
+
+    /** Перелив для имени — постоянный, как [tone]. */
+    fun pastel(key: String): Pastel = pastels[Math.floorMod(key.trim().lowercase().hashCode(), pastels.size)]
 
     /** Сколько тонов — выбор цвета группы SMS (2.10.4). */
     val count: Int get() = tones.size
@@ -66,9 +87,16 @@ object AvatarPalette {
         surface: Color,
         neutral: Color,
         /** Цвет своих сообщений (акцент): близкий к нему тон не берём. */
-        own: Color? = null
+        own: Color? = null,
+        /** Портреты пастельные (2.12.4) — пузырь в тоне портрета. */
+        pastel: Boolean = false
     ): Color {
         if (key.isNullOrBlank() || highContrast) return neutral
+        if (pastel) {
+            val to = pastel(key).to
+            if (own != null && hueDistance(to, own) < NEAR_HUE) return neutral
+            return if (dark) lerp(surface, to, 0.24f) else lerp(Color.White, to, 0.45f)
+        }
         val tone = tone(key)
         // Тон собеседника близок к акценту — обе стороны переписки вышли бы
         // одного цвета (синий тон при синем акценте). Тогда — нейтральная

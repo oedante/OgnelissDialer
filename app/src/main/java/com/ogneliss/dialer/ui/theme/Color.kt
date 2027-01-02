@@ -121,7 +121,7 @@ internal val DarkAvatarGlyph = Color(0xFF6B727C)
 internal val DarkDivider = Color(0xFF2C2F35)
 internal val DarkSecondary = Color(0xFFC1C6D0)
 
-/** Фон значка приложения (#3A4450, значок 1.5.5) — подложка всплывающих сообщений светлой темы. */
+/** Графит значка 1.5.5 (#3A4450; с 2.12.4 значок малахитовый) — подложка всплывающих сообщений светлой темы. */
 internal val BrandDark = Color(0xFF3A4450)
 
 // ── Ошибки ─────────────────────────────────────────────────────────────────

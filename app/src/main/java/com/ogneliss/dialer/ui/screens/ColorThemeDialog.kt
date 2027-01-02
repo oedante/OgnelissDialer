@@ -151,7 +151,7 @@ internal fun ColorThemeDialog(
                                 Modifier
                                     .size(SWATCH_SMALL)
                                     .clip(CircleShape)
-                                    .background(shown(ThemePresets.spec(p).accent))
+                                    .background(ThemePresets.ownAccentOf(p, dark) ?: shown(ThemePresets.spec(p).accent))
                             )
                         }
                     )
@@ -168,7 +168,7 @@ internal fun ColorThemeDialog(
                     horizontalArrangement = Arrangement.spacedBy(Space.xxs)
                 ) {
                     AccentSwatch(
-                        color = shown(ThemePresets.spec(preset).accent),
+                        color = ThemePresets.ownAccentOf(preset, dark) ?: shown(ThemePresets.spec(preset).accent),
                         selected = accent == null,
                         label = stringResource(R.string.accent_auto),
                         icon = OgnelissIcons.Palette,

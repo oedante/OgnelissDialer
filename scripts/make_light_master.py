@@ -4,7 +4,7 @@
 
 СЕЙЧАС НЕ ИСПОЛЬЗУЕТСЯ. Светлый значок был в 2.1.0–2.1.1; 09.11.2026 автор
 вернул тёмный («давай вернёмся к предыдущему варианту иконки»), и
-store/source/icon_master_1024.png — снова тёмный 1.5.5. Скрипт оставлен,
+значок снова стал тёмным 1.5.5 (с 2.12.4 он — icon_master_graphite_1024.png, а основной — малахитовый). Скрипт оставлен,
 чтобы светлый вариант можно было собрать заново: он пишет
 store/source/icon_master_light_1024.png и эмблему emblem_light_1024.png
 и ничего в приложении не трогает. Вернуть светлый в приложение —
@@ -53,7 +53,7 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / 'store' / 'source' / 'icon_master_1024.png'          # тёмный 1.5.5
+SRC = ROOT / 'store' / 'source' / 'icon_master_graphite_1024.png' # тёмный 1.5.5
 OUT = ROOT / 'store' / 'source' / 'icon_master_light_1024.png'
 EMBLEM = ROOT / 'store' / 'source' / 'emblem_light_1024.png'
 

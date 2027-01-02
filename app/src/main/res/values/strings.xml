@@ -349,7 +349,7 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_summary">Light, dark or AMOLED black</string>
     <string name="settings_theme_preset">Color theme</string>
-    <string name="settings_theme_preset_text">Background tone and accent, as in Ogneliss Mail</string>
+    <string name="settings_theme_preset_text">Background tone and accent</string>
     <!-- 1.9.0: оформление как в Ogneliss Mail -->
     <string name="settings_corner_size">Corner rounding</string>
     <string name="settings_corner_size_text">Cards, dialogs and sheets — sharper or softer, as in Ogneliss Mail</string>
@@ -406,6 +406,7 @@
     <string name="accent_purple">Purple</string>
     <string name="accent_indigo">Indigo</string>
     <string name="accent_blue_grey">Blue grey</string>
+    <string name="theme_preset_malachite">Malachite</string>
     <string name="theme_preset_classic">Classic</string>
     <string name="theme_preset_sky">Sky</string>
     <string name="theme_preset_ocean">Ocean</string>
@@ -1398,7 +1399,8 @@
     <string name="imei_unavailable">Android gives the IMEI only to the system phone app and to the default SMS app. You can see it in the phone settings: About phone.</string>
     <string name="imei_open_about">About phone</string>
     <string name="settings_call_ambient_style">Live background look</string>
-    <string name="settings_call_ambient_style_text">Glass and liquid light in wallpaper colors, or flame and fox</string>
+    <string name="settings_call_ambient_style_text">Malachite, glass in wallpaper colors, flame and fox, and more</string>
+    <string name="call_ambient_malachite">Malachite</string>
     <string name="call_ambient_theme">Glass and light</string>
     <string name="call_ambient_flame">Flame and fox</string>
     <string name="keywords_call_ambient_style">call screen, background, animation, waves, flame, fox, logo, look, abstract, sunset, night, glass, light, wallpaper, Material You, rings, pulse</string>

@@ -411,6 +411,7 @@ private fun GroupMessageList(
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
     val highContrast = OgnelissTheme.surfaces.outlined
+    val pastel = OgnelissTheme.surfaces.pastelPortraits
     // Серый без оттенка — как у незнакомых в переписке (ConversationScreen, А10)
     val neutral = remember(scheme, highContrast) {
         when {
@@ -454,11 +455,11 @@ private fun GroupMessageList(
                  * Пузырь входящего — в тоне отправителя (AvatarPalette.bubble), имя — тем же
                  * тоном темнее: в общей ленте по цвету видно, кто пишет, ещё до чтения имени.
                  */
-                val incomingColor = remember(contact?.displayName, scheme, highContrast) {
-                    AvatarPalette.bubble(contact?.displayName, dark, highContrast, scheme.surface, neutral, own = scheme.primary)
+                val incomingColor = remember(contact?.displayName, scheme, highContrast, pastel) {
+                    AvatarPalette.bubble(contact?.displayName, dark, highContrast, scheme.surface, neutral, own = scheme.primary, pastel = pastel)
                 }
-                val inkColor = remember(name, scheme, highContrast) {
-                    AvatarPalette.colors(name, dark, highContrast, scheme.surface).second
+                val inkColor = remember(name, scheme, highContrast, pastel) {
+                    if (pastel && !dark) AvatarPalette.pastel(name).ink else AvatarPalette.colors(name, dark, highContrast, scheme.surface).second
                 }
                 val selectable = entry.key == selectableKey
                 SwipeToReply(onReply = { onReply(entry) }, label = replyLabel, enabled = !selectable) {

@@ -18,7 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
-import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -319,7 +318,7 @@ internal fun ContactRow(
                 if (!pickMode) ActionIconButton(
                     icon = OgnelissIcons.Call,
                     contentDescription = stringResource(R.string.a11y_call_number, contact.displayName),
-                    tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen),
+                    tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callIconTint(),
                     onClick = onCall,
                     onLongClick = onCallLongPress,
                     onLongClickLabel = stringResource(R.string.a11y_choose_sim)
