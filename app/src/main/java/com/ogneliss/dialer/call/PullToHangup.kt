@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 
 /**
@@ -66,7 +65,7 @@ internal fun PullToHangup(
             Spacer(Modifier.height(Space.m))
         }
         PullCircle(
-            state, 1, label, OgnelissIcons.CallEnd, DeclineRed, callId, onHangup,
+            state, 1, label, OgnelissIcons.CallEnd, LocalCallInks.current.decline, callId, onHangup,
             caption = if (tight && state.armed) stringResource(hint) else label
         )
     }
@@ -129,7 +128,7 @@ internal fun HangupControl(callId: Long, target: HangupTarget, state: Int) {
             PullToHangup(hangup, shownLabel, callId, pull, Modifier.align(Alignment.Bottom), shownDialing)
             ShowButtons(R.string.incall_show_button, pull, Modifier.align(Alignment.Bottom)) { asButton = true }
         }
-    } else BigButton(text = label, color = DeclineRed, icon = OgnelissIcons.CallEnd, modifier = arrives, enabled = !ending, onClick = hangup)
+    } else BigButton(text = label, color = LocalCallInks.current.decline, icon = OgnelissIcons.CallEnd, modifier = arrives, enabled = !ending, onClick = hangup)
 }
 
 /**

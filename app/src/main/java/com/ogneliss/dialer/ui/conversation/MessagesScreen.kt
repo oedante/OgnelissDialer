@@ -160,7 +160,6 @@ fun MessagesScreen(
     onOpenSettings: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenReminders: () -> Unit,
-    onOpenHelp: () -> Unit,
     onFakeCall: () -> Unit,
     /** Карточка абонента по ключу (contact:… / number:…) — из карточек действий. */
     onOpenCard: (String) -> Unit,
@@ -660,10 +659,6 @@ fun MessagesScreen(
                     onSwipeLeft = if (swipeNav) { { onOpenSection(MainSection.CONTACTS) } } else null,
                     menuContent = {
                         // Пункты — как у журнала и контактов, тем же окном (OverflowMenu)
-                        val pinContext = androidx.compose.ui.platform.LocalContext.current
-                        val pinToHome: (() -> Unit)? = if (com.ogneliss.dialer.widget.SectionWidgets.pinSupported(pinContext)) {
-                            { menuOpen = false; com.ogneliss.dialer.widget.SectionWidgets.requestPin(pinContext, com.ogneliss.dialer.ui.components.MainSection.MESSAGES) }
-                        } else null
                         OverflowMenu(
                             expanded = menuOpen,
                             onDismiss = { menuOpen = false },
@@ -685,9 +680,6 @@ fun MessagesScreen(
                             onReminders = { menuOpen = false; onOpenReminders() },
                             // 2.9.2: «Контакты» строкой меню, если их убрали с панели
                             onContacts = { menuOpen = false; onOpenSection(MainSection.CONTACTS) },
-                            onHelp = { menuOpen = false; onOpenHelp() },
-                            // 2.1.0: значок «SMS» со счётчиком на главный экран (SectionWidgets)
-                            onPinToHome = pinToHome,
                             /*
                              * Папки — шторкой «Фильтры» у поиска (2.9.36; были «Папками» меню
                              * с 2.2.0), «Архив» — строкой «Инструментов» (2.8.7 — последней папкой).

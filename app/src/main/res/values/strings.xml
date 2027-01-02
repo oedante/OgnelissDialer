@@ -136,6 +136,8 @@
     <string name="incall_incoming">Incoming call</string>
     <string name="incall_keypad">Keypad</string>
     <string name="incall_merge">Merge</string>
+    <string name="incall_merging">Merging…</string>
+    <string name="incall_merge_refused">The network couldn’t merge the calls</string>
     <string name="incall_slide_idle">Pull the handset out of the circle</string>
     <string name="incall_release_answer">Release to answer</string>
     <string name="incall_release_decline">Release to decline</string>
@@ -349,7 +351,7 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_summary">Light, dark or AMOLED black</string>
     <string name="settings_theme_preset">Color theme</string>
-    <string name="settings_theme_preset_text">Background tone and accent, as in Ogneliss Mail</string>
+    <string name="settings_theme_preset_text">Background tone and accent</string>
     <!-- 1.9.0: оформление как в Ogneliss Mail -->
     <string name="settings_corner_size">Corner rounding</string>
     <string name="settings_corner_size_text">Cards, dialogs and sheets — sharper or softer, as in Ogneliss Mail</string>
@@ -406,6 +408,7 @@
     <string name="accent_purple">Purple</string>
     <string name="accent_indigo">Indigo</string>
     <string name="accent_blue_grey">Blue grey</string>
+    <string name="theme_preset_malachite">Malachite</string>
     <string name="theme_preset_classic">Classic</string>
     <string name="theme_preset_sky">Sky</string>
     <string name="theme_preset_ocean">Ocean</string>
@@ -512,6 +515,7 @@
     <string name="contacts_filter_frequent">Frequent</string>
     <string name="contacts_filter_half_year">6+ months</string>
     <string name="contacts_filter_year">A year or more</string>
+    <string name="incall_note">Note</string>
     <string name="incall_note_add">Write a note</string>
     <string name="incall_note_hide">Hide note</string>
     <string name="incall_note_hint">Delivery on Tuesday after four…</string>
@@ -1177,9 +1181,6 @@
     <string name="settings_incoming_banner">Incoming call as a banner</string>
     <string name="settings_incoming_banner_text">A banner at the top while you use the phone</string>
     <string name="keywords_incoming_banner">popup heads-up compact small window top notification full screen incoming</string>
-    <string name="menu_pin_home">To home screen</string>
-    <string name="menu_import_contacts">Import from file</string>
-    <string name="menu_section_icons">SMS and Contacts icons</string>
     <string name="widget_sms_description">SMS icon with the number of unread messages</string>
     <string name="widget_contacts_description">Opens Contacts in Ogneliss Dialer</string>
     <string name="menu_section_tools">Tools</string>
@@ -1198,6 +1199,9 @@
     <string name="messages_new_digits">Number keyboard</string>
     <string name="messages_new_letters_short">ABC</string>
     <string name="settings_group_home_screen">Home screen</string>
+    <string name="settings_pin_sms">SMS icon on the home screen</string>
+    <string name="settings_pin_sms_text">With the number of unread messages</string>
+    <string name="settings_pin_contacts">Contacts icon on the home screen</string>
     <string name="settings_widget_shape">Icon shape</string>
     <string name="settings_widget_shape_text">Shape of the SMS and Contacts icons on the home screen</string>
     <string name="keywords_widget_shape">widget icon shape round rounded square circle corner home screen sms contacts launcher</string>
@@ -1398,7 +1402,8 @@
     <string name="imei_unavailable">Android gives the IMEI only to the system phone app and to the default SMS app. You can see it in the phone settings: About phone.</string>
     <string name="imei_open_about">About phone</string>
     <string name="settings_call_ambient_style">Live background look</string>
-    <string name="settings_call_ambient_style_text">Glass and liquid light in wallpaper colors, or flame and fox</string>
+    <string name="settings_call_ambient_style_text">Malachite, glass in wallpaper colors, flame and fox, and more</string>
+    <string name="call_ambient_malachite">Malachite</string>
     <string name="call_ambient_theme">Glass and light</string>
     <string name="call_ambient_flame">Flame and fox</string>
     <string name="keywords_call_ambient_style">call screen, background, animation, waves, flame, fox, logo, look, abstract, sunset, night, glass, light, wallpaper, Material You, rings, pulse</string>

@@ -18,8 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.call.RedialPolicy.Phase
-import com.ogneliss.dialer.ui.theme.CallGreen
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.Space
 import kotlinx.coroutines.delay
@@ -118,23 +116,23 @@ internal fun RedialButtons(session: AutoRedial.Session, modifier: Modifier = Mod
                     modifier = Modifier.weight(1f), shareRow = true, contentColor = onNeutral
                 ) { AutoRedial.stop() }
                 BigButton(
-                    stringResource(R.string.redial_action_start), CallGreen, OgnelissIcons.RestartAlt,
+                    stringResource(R.string.redial_action_start), LocalCallInks.current.answer, OgnelissIcons.RestartAlt,
                     modifier = Modifier.weight(1f), shareRow = true
                 ) { AutoRedial.accept() }
             }
             Phase.WAITING -> {
                 BigButton(
-                    stringResource(R.string.redial_action_stop), DeclineRed, OgnelissIcons.Close,
+                    stringResource(R.string.redial_action_stop), LocalCallInks.current.decline, OgnelissIcons.Close,
                     modifier = Modifier.weight(1f), shareRow = true
                 ) { AutoRedial.stop() }
                 BigButton(
-                    stringResource(R.string.redial_action_now), CallGreen, OgnelissIcons.Call,
+                    stringResource(R.string.redial_action_now), LocalCallInks.current.answer, OgnelissIcons.Call,
                     modifier = Modifier.weight(1f), shareRow = true
                 ) { AutoRedial.redialNow() }
             }
             // Попытка набирается — остановить можно, ускорить нечего
             Phase.CALLING -> BigButton(
-                stringResource(R.string.redial_action_stop), DeclineRed, OgnelissIcons.Close
+                stringResource(R.string.redial_action_stop), LocalCallInks.current.decline, OgnelissIcons.Close
             ) { AutoRedial.stop() }
             Phase.GAVE_UP -> {
                 BigButton(
@@ -142,7 +140,7 @@ internal fun RedialButtons(session: AutoRedial.Session, modifier: Modifier = Mod
                     modifier = Modifier.weight(1f), shareRow = true, contentColor = onNeutral
                 ) { AutoRedial.stop() }
                 BigButton(
-                    stringResource(R.string.redial_action_again), CallGreen, OgnelissIcons.RestartAlt,
+                    stringResource(R.string.redial_action_again), LocalCallInks.current.answer, OgnelissIcons.RestartAlt,
                     modifier = Modifier.weight(1f), shareRow = true
                 ) { AutoRedial.retry() }
             }

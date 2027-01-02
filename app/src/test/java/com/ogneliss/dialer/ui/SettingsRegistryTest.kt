@@ -362,4 +362,12 @@ class SettingsRegistryTest {
         assertTrue(SettingsRegistry.shown(look, true, sdk = 30).none { it.id == "dynamic_color" })
         assertTrue(SettingsRegistry.shown(look, true, sdk = 31).any { it.id == "dynamic_color" })
     }
+
+    /** 2.12.4: из меню — в настройки; лаунчер не закрепляет значки — пунктов нет. */
+    @Test
+    fun `значки на главный экран — только где их можно поставить`() {
+        val ids = setOf("pin_sms", "pin_contacts")
+        assertEquals(ids, SettingsRegistry.shown(SettingsRegistry.entries, true, canPin = true).map { it.id }.filter { it in ids }.toSet())
+        assertTrue(SettingsRegistry.shown(SettingsRegistry.entries, true, canPin = false).none { it.id in ids })
+    }
 }

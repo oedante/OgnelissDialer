@@ -111,6 +111,42 @@ internal object CallScreenRules {
     fun isDoubleTap(sameCall: Boolean, sinceAnswerMs: Long): Boolean =
         sameCall && sinceAnswerMs in 0 until DOUBLE_TAP_MS
 
+    /**
+     * Касание нацелено в прежнюю кнопку (2.12.4): линии сменились [since] (uptimeMillis), и на её
+     * месте уже другая команда — «Переключить» вместо «Удержать», «Завершить текущий и ответить»
+     * вместо «Добавить вызов». Полсекунды такие кнопки молчат.
+     */
+    fun isStale(since: Long, now: Long = android.os.SystemClock.uptimeMillis()): Boolean = isDoubleTap(true, now - since)
+
+    /**
+     * Двух тёзок на линиях различает конец номера (2.12.4): «Анна · …82»; совпали две цифры —
+     * четыре, совпали и они (один офис, два добавочных) — номер целиком.
+     */
+    fun tellApart(name: String, number: String, other: String): String {
+        val digits = number.filter { it.isDigit() }
+        val others = other.filter { it.isDigit() }
+        val size = listOf(2, 4).firstOrNull { digits.length >= it && digits.takeLast(it) != others.takeLast(it) }
+        return when {
+            digits.isEmpty() -> name
+            size != null -> "$name · …${digits.takeLast(size)}"
+            else -> "$name · ${com.ogneliss.dialer.util.PhoneFormatter.format(number)}"
+        }
+    }
+
+    /**
+     * Где волне фона место (2.12.4): середина свободной полосы между подписями и кнопками, долей
+     * высоты экрана. null — полоса уже волны: длинное имя, вторая линия, крупный шрифт.
+     */
+    fun waveCentre(textBottom: Float, controlsTop: Float, height: Float): Float? =
+        if (height <= 0f || textBottom <= 0f || controlsTop - textBottom < height * WAVE_ROOM) null
+        else (textBottom + controlsTop) / 2f / height
+
+    /** Волна с её дыханием — 11 % высоты экрана (MalachiteAmbient). */
+    private const val WAVE_ROOM = 0.12f
+
+    /** Кнопки не менялись: [isStale] — нет. */
+    const val NEVER = -500L
+
     /** Дольше двойного касания, короче, чем успевает решить человек. */
     private const val DOUBLE_TAP_MS = 500L
 

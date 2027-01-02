@@ -59,7 +59,7 @@ data class SettingsState(
     /** Размер портретов избранных (27.12.2026), 0,8…2,4 — FavouritePhotoScale. */
     val favouritePhotoScale: Float = 1f,
     /** Цветовая тема, как в Ogneliss Mail (1.8.4). */
-    val themePreset: com.ogneliss.dialer.settings.ThemePreset = com.ogneliss.dialer.settings.ThemePreset.CLASSIC,
+    val themePreset: com.ogneliss.dialer.settings.ThemePreset = com.ogneliss.dialer.settings.ThemePreset.DEFAULT,
     // 1.9.0: оформление как в Ogneliss Mail
     val accentColor: Int? = null,
     val cornerSize: com.ogneliss.dialer.settings.CornerSize = com.ogneliss.dialer.settings.CornerSize.MEDIUM,
@@ -71,7 +71,7 @@ data class SettingsState(
     /** Фото звонящего: на весь экран, круг или квадрат (1.5.5). */
     val callPhotoStyle: CallPhotoStyle = CallPhotoStyle.CIRCLE,
     /** Облик живого фона вызова (2.9.5): тоны темы или «Пламя». */
-    val callAmbientStyle: com.ogneliss.dialer.call.AmbientStyle = com.ogneliss.dialer.call.AmbientStyle.THEME,
+    val callAmbientStyle: com.ogneliss.dialer.call.AmbientStyle = com.ogneliss.dialer.call.AmbientStyle.DEFAULT,
     /** Правила защиты от спама — для какой SIM (2.9.8): разбор в SpamSimScope. */
     val spamSimScope: com.ogneliss.dialer.call.SpamSimScope = com.ogneliss.dialer.call.SpamSimScope.ALL,
     /** Отметки своего фона экрана вызова (2.7.4): время сохранения снимка, 0 — снимка нет. */

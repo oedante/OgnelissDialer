@@ -243,7 +243,6 @@ internal fun InCallScreen(
     val photoTop = photoStyle == CallPhotoStyle.WIDTH &&
         !landscape && !tabletop0 && !photoUri.isNullOrBlank()
     // Портрет над именем: фото есть, настройка прочитана, и не фон
-    val showPortrait = photoStyle != null && !photoUri.isNullOrBlank() && !photoBackground && !photoTop
     val squarePortrait = photoStyle == CallPhotoStyle.SQUARE || photoStyle == CallPhotoStyle.WIDTH
     // Где портрет на экране — от него расходятся волны (CallAmbientBackground)
     var portraitFocus by remember { mutableStateOf<AmbientFocus?>(null) }
@@ -275,6 +274,9 @@ internal fun InCallScreen(
     )
     val bgLayer = CallBackgroundLayer.decide(photoBackground, photoTop, customBg != null, ambientBackground)
     val customLayer = bgLayer == CallBackgroundLayer.CUSTOM
+    // Фото нет — буквы (2.12.4, «Малахит»)
+    val drawnName = drawnPortraitName(photoUri, caller.name.takeIf { operatorLine == null }, bgLayer == CallBackgroundLayer.AMBIENT)
+    val showPortrait = photoStyle != null && (!photoUri.isNullOrBlank() || drawnName != null) && !photoBackground && !photoTop
     // 2.7.6: текст над своим снимком — белый или тёмный по яркости снимка
     val nameOnTop = !landscape && !tabletop0 && callNameOnTop(photoBackground, customLayer, showPortrait, photoTop)
     val customText = if (customLayer) customCallTextColor(customBg, nameOnTop) else null
@@ -301,9 +303,12 @@ internal fun InCallScreen(
      */
     var topAreaPx by remember { mutableIntStateOf(0) }
     var identityPx by remember { mutableIntStateOf(0) }
+    var identityBottom by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val callDensity = LocalDensity.current
-    val statusBarTop = with(callDensity) { WindowInsets.safeDrawing.getTop(callDensity).toDp() }
+    val statusBarPx = WindowInsets.safeDrawing.getTop(callDensity)
+    val statusBarTop = with(callDensity) { statusBarPx.toDp() }
+    val screenHeight = constraints.maxHeight.toFloat()
     val photoHeight = if (!photoTop) 0.dp else with(callDensity) {
         photoTopHeight(
             screenWidth = maxWidth,
@@ -323,7 +328,9 @@ internal fun InCallScreen(
             ambientMoodOf(state),
             focus = { if (showPortrait) portraitFocus else nameFocus },
             // Такт колец — от начала звонка: тогда же Telecom включает вибрацию (2.10.5)
-            beatOrigin = CallManager.addedAt(call)
+            beatOrigin = CallManager.addedAt(call),
+            // Волна — между подписями и кнопками; негде — её нет (2.12.4)
+            wave = { CallScreenRules.waveCentre(identityBottom, (statusBarPx + topAreaPx).toFloat(), screenHeight) }
         )
     }
     // Ровный фон без панели — до краёв экрана (1.6.2); под фото по ширине — тоже.
@@ -349,7 +356,7 @@ internal fun InCallScreen(
           // Лёжа — тоже по яркости снимка (2.12.4): было — цветом темы, оператор терялся
           OnPhotoColors(photoBackground || customText != null, customText ?: Color.White) {
             CompactCaller(
-                showPortrait = showPortrait, photoUri = photoUri, windowHeightDp = windowLayout0.heightDp,
+                showPortrait = showPortrait, photoUri = photoUri, drawnName = drawnName, windowHeightDp = windowLayout0.heightDp,
                 largePortrait = largePortrait, squarePortrait = squarePortrait, trackPortrait = trackPortrait,
                 callerDisplay = callerDisplay, number = number, carrierLine = carrierLine,
                 simSlot = simSlot, simName = simName, numberLine = numberLine, isDangerTagged = isDangerTagged,
@@ -366,8 +373,16 @@ internal fun InCallScreen(
          * Один блок на портретную и альбомную раскладки (1.8.1): лёжа их
          * не было вовсе — ни выключить микрофон, ни включить громкую связь.
          */
-        val controlsBlock: @Composable () -> Unit = {
+        // Сменились линии — в ячейках другие команды: касание, нацеленное в прежние, не их (2.12.4)
+        val seen = remember { intArrayOf(0) }
+        val linesAt = remember(CallManager.idOf(secondary), remember(revision) { CallManager.idOf(CallManager.waiting) }) {
+            // Экран только открылся — прежних кнопок не было
+            if (seen[0]++ == 0) CallScreenRules.NEVER else android.os.SystemClock.uptimeMillis()
+        }
+        val controlsBlock: @Composable (CallTiles) -> Unit = { tiles ->
             InCallControlsBlock(
+                tiles = tiles, linesAt = linesAt,
+                onNote = toggleNote.takeIf { isNotePossible(state) && number.isNotBlank() },
                 revision = revision, call = call, secondary = secondary, state = state,
                 audioState = audioState, onManualAudioChange = onManualAudioChange,
                 onToggleDialpad = { showDialpad = !showDialpad }
@@ -424,7 +439,8 @@ internal fun InCallScreen(
         val mainButtons: @Composable () -> Unit = {
             CompactCallButtons(
                 callId = CallManager.idOf(call), hangupTarget = hangupTarget, memo = memo, redialSession = redialSession, state = state, slideAnswer = slideAnswer,
-                verticalAnswer = verticalAnswer, landscape = landscape, swapAnswer = swapAnswer
+                verticalAnswer = verticalAnswer, landscape = landscape, swapAnswer = swapAnswer,
+                mainTiles = { MainTiles(talking(state, redialSession) && !noteOpen, controlsBlock) }
             )
         }
 
@@ -492,11 +508,11 @@ internal fun InCallScreen(
             PortraitCaller(
                 caller = caller, photoBackground = photoBackground, customText = customText,
                 nameOnTop = nameOnTop, photoTop = photoTop, photoHeight = photoHeight, statusBarTop = statusBarTop,
-                showPortrait = showPortrait, largePortrait = largePortrait, squarePortrait = squarePortrait,
+                showPortrait = showPortrait, drawnName = drawnName, largePortrait = largePortrait, squarePortrait = squarePortrait,
                 trackPortrait = trackPortrait, trackName = trackName, simSlot = simSlot, simName = simName,
                 redialSession = redialSession, redialAttempt = redialAttempt, state = state, call = call,
                 secondary = secondary, revision = revision,
-                onTopAreaSize = { topAreaPx = it }, onIdentitySize = { identityPx = it }
+                onTopAreaSize = { topAreaPx = it }, onIdentitySize = { identityPx = it }, onIdentityBottom = { identityBottom = it }
             )
 
             // --- Низ: управление — в нижней панели, как в журнале (1.3.4) ---

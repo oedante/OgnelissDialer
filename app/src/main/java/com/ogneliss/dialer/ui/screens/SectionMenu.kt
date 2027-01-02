@@ -22,7 +22,6 @@ internal class SectionLinks(
     /** Клавиатура набора — в журнале (DialerViewModel.requestDialpad). */
     val onOpenDialpad: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
-    val onOpenHelp: () -> Unit = {},
     val onFakeCall: () -> Unit = {},
     /** «Мой контакт» — своя карточка (OWN_CARD_KEY). */
     val onOpenOwnCard: () -> Unit = {}
@@ -77,7 +76,6 @@ internal fun SectionMenu(
         },
         onMessages = { onDismiss(); links.onOpenSection(MainSection.MESSAGES) },
         onContacts = { onDismiss(); links.onOpenSection(MainSection.CONTACTS) },
-        onHelp = { onDismiss(); links.onOpenHelp() },
         onSearch = onSearch?.let { search -> { onDismiss(); search() } },
         onFilters = onFilters?.let { open -> { onDismiss(); open() } },
         filtersCount = filtersCount

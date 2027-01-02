@@ -60,7 +60,7 @@ internal data class CallScreenStart(
     val themeLook: ThemeLook = ThemeLook(),
     val buttonLabels: Boolean = true,
     val callAnimation: Boolean = true,
-    val ambientStyle: AmbientStyle = AmbientStyle.THEME,
+    val ambientStyle: AmbientStyle = AmbientStyle.DEFAULT,
     /** null — настройка не прочитана: фото не показывается ни так, ни так (как раньше). */
     val callPhotoStyle: CallPhotoStyle? = null,
     val callPhotoSize: CallPhotoSize = CallPhotoSize.LARGE,

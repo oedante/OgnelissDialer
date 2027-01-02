@@ -69,7 +69,7 @@ class CallScreenStartTest {
     fun `значения по умолчанию - те же, что были у потоков`() {
         val defaults = CallScreenStart()
         assertEquals(ThemeMode.SYSTEM, defaults.theme)
-        assertEquals(AmbientStyle.THEME, defaults.ambientStyle)
+        assertEquals(AmbientStyle.MALACHITE, defaults.ambientStyle)
         assertEquals(null as CallPhotoStyle?, defaults.callPhotoStyle)
         assertEquals(true, defaults.statusLabels)
     }

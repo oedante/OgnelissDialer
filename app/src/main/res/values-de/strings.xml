@@ -118,6 +118,8 @@
     <string name="incall_incoming">Eingehender Anruf</string>
     <string name="incall_keypad">Tasten</string>
     <string name="incall_merge">Zusammenführen</string>
+    <string name="incall_merging">Verbinde…</string>
+    <string name="incall_merge_refused">Das Netz konnte die Anrufe nicht zusammenführen</string>
     <string name="incall_slide_idle">Hörer aus dem Kreis ziehen</string>
     <string name="incall_release_answer">Loslassen zum Annehmen</string>
     <string name="incall_release_decline">Loslassen zum Ablehnen</string>
@@ -331,7 +333,7 @@
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_summary">Hell, dunkel oder AMOLED-Schwarz</string>
     <string name="settings_theme_preset">Farbschema</string>
-    <string name="settings_theme_preset_text">Hintergrundton und Akzent wie in Ogneliss Mail</string>
+    <string name="settings_theme_preset_text">Hintergrundton und Akzent</string>
     <!-- 1.9.0: оформление как в Ogneliss Mail -->
     <string name="settings_corner_size">Eckenrundung</string>
     <string name="settings_corner_size_text">Karten, Dialoge und Leisten — strenger oder weicher, wie in Ogneliss Mail</string>
@@ -388,6 +390,7 @@
     <string name="accent_purple">Violett</string>
     <string name="accent_indigo">Indigo</string>
     <string name="accent_blue_grey">Blaugrau</string>
+    <string name="theme_preset_malachite">Malachit</string>
     <string name="theme_preset_classic">Klassisch</string>
     <string name="theme_preset_sky">Himmel</string>
     <string name="theme_preset_ocean">Ozean</string>
@@ -485,6 +488,7 @@
     <string name="contacts_filter_frequent">Häufig</string>
     <string name="contacts_filter_half_year">Über 6 Monate</string>
     <string name="contacts_filter_year">Über ein Jahr</string>
+    <string name="incall_note">Notiz</string>
     <string name="incall_note_add">Notiz schreiben</string>
     <string name="incall_note_hide">Notiz ausblenden</string>
     <string name="incall_note_hint">Lieferung am Dienstag nach vier…</string>
@@ -1147,9 +1151,6 @@
     <string name="settings_incoming_banner">Eingehender Anruf als Banner</string>
     <string name="settings_incoming_banner_text">Anruf als Banner oben, solange Sie das Telefon nutzen</string>
     <string name="keywords_incoming_banner">Popup kompakt kleines Fenster oben Benachrichtigung Vollbild eingehend</string>
-    <string name="menu_pin_home">Auf den Startbildschirm</string>
-    <string name="menu_import_contacts">Aus Datei importieren</string>
-    <string name="menu_section_icons">Symbole für SMS und Kontakte</string>
     <string name="widget_sms_description">SMS-Symbol mit Anzahl ungelesener Nachrichten</string>
     <string name="widget_contacts_description">Öffnet „Kontakte“ in Ogneliss Dialer</string>
     <string name="menu_section_tools">Werkzeuge</string>
@@ -1168,6 +1169,9 @@
     <string name="messages_new_digits">Zifferntastatur</string>
     <string name="messages_new_letters_short">ABC</string>
     <string name="settings_group_home_screen">Startbildschirm</string>
+    <string name="settings_pin_sms">Symbol „SMS“ auf den Startbildschirm</string>
+    <string name="settings_pin_sms_text">Mit der Zahl ungelesener Nachrichten</string>
+    <string name="settings_pin_contacts">Symbol „Kontakte“ auf den Startbildschirm</string>
     <string name="settings_widget_shape">Symbolform</string>
     <string name="settings_widget_shape_text">Für die Symbole „SMS“ und „Kontakte“ auf dem Startbildschirm</string>
     <string name="keywords_widget_shape">widget symbol form rund abgerundet quadrat kreis ecke startbildschirm sms kontakte launcher</string>
@@ -1368,7 +1372,8 @@
     <string name="imei_unavailable">Die IMEI gibt Android nur der System-Telefon-App und der Standard-SMS-App. Sie finden sie in den Telefoneinstellungen unter „Über das Telefon“.</string>
     <string name="imei_open_about">Über das Telefon</string>
     <string name="settings_call_ambient_style">Aussehen des Live-Hintergrunds</string>
-    <string name="settings_call_ambient_style_text">Glas und fließendes Licht in Farben des Hintergrunds oder Flamme mit Fuchs</string>
+    <string name="settings_call_ambient_style_text">Malachit, Glas und Licht in Farben des Hintergrunds, Flamme mit Fuchs und mehr</string>
+    <string name="call_ambient_malachite">Malachit</string>
     <string name="call_ambient_theme">Glas und Licht</string>
     <string name="call_ambient_flame">Flamme und Fuchs</string>
     <string name="keywords_call_ambient_style">Anrufbildschirm, Hintergrund, Animation, Wellen, Flamme, Fuchs, Logo, Aussehen, abstrakt, Sonnenuntergang, Nacht, Glas, Licht, Hintergrundbild, Material You, Ringe, Puls</string>

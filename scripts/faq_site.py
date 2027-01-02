@@ -45,12 +45,12 @@ MONTHS = {
            'septembre', 'octobre', 'novembre', 'décembre'],
 }
 # Вступление на сайте: где те же ответы в приложении. {menu} — подпись
-# кнопки меню на панели, {faq} — название экрана
+# кнопки меню на панели, {settings} — «Настройки», {faq} — название экрана
 LEAD = {
-    'ru': 'Короткие ответы на частые вопросы. Те же ответы есть в самом приложении: «{menu}» на нижней панели → «{faq}», — и там кнопка под ответом сразу открывает нужную настройку.',
-    'en': 'Short answers to common questions. The same answers are in the app itself: “{menu}” on the bottom bar → “{faq}” — and there the button under an answer opens the setting right away.',
-    'de': 'Kurze Antworten auf häufige Fragen. Dieselben Antworten finden Sie in der App: „{menu}“ auf der unteren Leiste → „{faq}“ — dort öffnet die Taste unter einer Antwort gleich die passende Einstellung.',
-    'fr': 'Des réponses courtes aux questions fréquentes. Les mêmes réponses figurent dans l’application : « {menu} » dans la barre du bas → « {faq} » — et le bouton sous une réponse y ouvre directement le réglage concerné.',
+    'ru': 'Короткие ответы на частые вопросы. Те же ответы есть в самом приложении: «{menu}» на нижней панели → «{settings}» → «{faq}», — и там кнопка под ответом сразу открывает нужную настройку.',
+    'en': 'Short answers to common questions. The same answers are in the app itself: “{menu}” on the bottom bar → “{settings}” → “{faq}” — and there the button under an answer opens the setting right away.',
+    'de': 'Kurze Antworten auf häufige Fragen. Dieselben Antworten finden Sie in der App: „{menu}“ auf der unteren Leiste → „{settings}“ → „{faq}“ — dort öffnet die Taste unter einer Antwort gleich die passende Einstellung.',
+    'fr': 'Des réponses courtes aux questions fréquentes. Les mêmes réponses figurent dans l’application : « {menu} » dans la barre du bas → « {settings} » → « {faq} » — et le bouton sous une réponse y ouvre directement le réglage concerné.',
 }
 VERSION = {'ru': 'версия {v}', 'en': 'version {v}', 'de': 'Version {v}', 'fr': 'version {v}'}
 BACK = {'ru': 'Назад к документам'}
@@ -159,7 +159,7 @@ def block(lang, sections, cats, entries, today, version):
     out = [f'<h1>{e(s["faq_title"])}</h1>',
            f'<p><strong>Ogneliss Dialer</strong> · {VERSION[lang].format(v=version)} · {when}</p>',
            '',
-           f'<p class="lead">{e(LEAD[lang].format(menu=s["bar_menu"], faq=s["faq_title"]))}</p>']
+           f'<p class="lead">{e(LEAD[lang].format(menu=s["bar_menu"], settings=s["nav_settings"], faq=s["faq_title"]))}</p>']
     for title, items in sections:
         out += ['', f'<h2>{e(s[title])}</h2>']
         for qid, q, a, links in items:

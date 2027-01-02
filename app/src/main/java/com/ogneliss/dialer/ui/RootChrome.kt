@@ -196,7 +196,7 @@ private fun DefaultDialerBanner(padTop: Boolean, onRequest: () -> Unit, onDismis
 @Composable
 private fun ReturnToCallStrip(padTop: Boolean, onClick: () -> Unit) {
     val label = stringResource(R.string.incall_return)
-    Surface(color = com.ogneliss.dialer.ui.theme.CallGreen, contentColor = androidx.compose.ui.graphics.Color.White) {
+    Surface(color = com.ogneliss.dialer.ui.theme.OgnelissTheme.surfaces.call, contentColor = androidx.compose.ui.graphics.Color.White) {
         Row(
             Modifier
                 .fillMaxWidth()

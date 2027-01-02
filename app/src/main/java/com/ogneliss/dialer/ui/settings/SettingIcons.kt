@@ -86,7 +86,7 @@ internal fun settingIcon(id: String): ImageVector? = when (id) {
     "fake_call_button", "fake_call_number" -> OgnelissIcons.MobileVibrate
     "pinned" -> OgnelissIcons.PushPin
     "speed_dial" -> OgnelissIcons.Bolt
-    "widget_shape" -> OgnelissIcons.AddToHomeScreen
+    "widget_shape", "pin_sms", "pin_contacts" -> OgnelissIcons.AddToHomeScreen
     // Вызовы
     "incoming_banner" -> OgnelissIcons.Notifications
     "call_bubble" -> OgnelissIcons.Call

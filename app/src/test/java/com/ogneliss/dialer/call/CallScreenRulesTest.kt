@@ -127,4 +127,33 @@ class CallScreenRulesTest {
         assertEquals(5_000L, CallScreenRules.connectedSince(0L, 5_000L))
         assertEquals(5_000L, CallScreenRules.connectedSince(null, 5_000L))
     }
+
+    // ── Проверка макета «Малахит» (2.12.4) ─────────────────────────────────
+
+    @Test
+    fun `волна — только там, где между подписями и кнопками свободно`() {
+        assertEquals(0.5f, CallScreenRules.waveCentre(400f, 600f, 1000f)!!, 0.001f)
+        // Длинное имя, вторая линия, крупный шрифт
+        assertEquals(null, CallScreenRules.waveCentre(500f, 600f, 1000f))
+        // Ещё не измерено; лёжа подписи сбоку — верхней части нет
+        assertEquals(null, CallScreenRules.waveCentre(0f, 600f, 1000f))
+        assertEquals(null, CallScreenRules.waveCentre(400f, 0f, 1000f))
+    }
+
+    @Test
+    fun `тёзки на двух линиях — по концу номера, совпал и он — номер целиком`() {
+        assertEquals("Анна · …82", CallScreenRules.tellApart("Анна", "+79000001482", "+79000003641"))
+        assertEquals("Анна · …1482", CallScreenRules.tellApart("Анна", "+79000001482", "+79000003682"))
+        assertTrue(CallScreenRules.tellApart("Анна", "+79000001482", "+74950001482").contains("900"))
+        assertEquals("Скрытый номер", CallScreenRules.tellApart("Скрытый номер", "", "+79000001482"))
+    }
+
+    @Test
+    fun `кнопка на месте другой полсекунды молчит`() {
+        assertTrue(CallScreenRules.isStale(1_000L, 1_000L))
+        assertTrue(CallScreenRules.isStale(1_000L, 1_499L))
+        assertFalse(CallScreenRules.isStale(1_000L, 1_500L))
+        // Экран только открылся, телефон только включили
+        assertFalse(CallScreenRules.isStale(CallScreenRules.NEVER, 0L))
+    }
 }

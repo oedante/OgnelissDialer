@@ -106,6 +106,8 @@
     <string name="incall_incoming">Входящий вызов</string>
     <string name="incall_keypad">Клавиши</string>
     <string name="incall_merge">Объединить</string>
+    <string name="incall_merging">Объединяем…</string>
+    <string name="incall_merge_refused">Сеть не объединила вызовы</string>
     <string name="incall_slide_idle">Потяните трубку из круга</string>
     <string name="incall_release_answer">Отпустите, чтобы ответить</string>
     <string name="incall_release_decline">Отпустите, чтобы отклонить</string>
@@ -319,7 +321,7 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_summary">Светлая, тёмная или AMOLED-чёрная</string>
     <string name="settings_theme_preset">Цветовая тема</string>
-    <string name="settings_theme_preset_text">Тон фона и акцент — как в Ogneliss Mail</string>
+    <string name="settings_theme_preset_text">Тон страниц и акцент</string>
     <!-- 1.9.0: оформление как в Ogneliss Mail -->
     <string name="settings_corner_size">Скругление углов</string>
     <string name="settings_corner_size_text">Карточки, окна и шторки — строже или мягче, как в Ogneliss Mail</string>
@@ -376,6 +378,7 @@
     <string name="accent_purple">Фиолетовый</string>
     <string name="accent_indigo">Индиго</string>
     <string name="accent_blue_grey">Сине-серый</string>
+    <string name="theme_preset_malachite">Малахит</string>
     <string name="theme_preset_classic">Классика</string>
     <string name="theme_preset_sky">Небо</string>
     <string name="theme_preset_ocean">Океан</string>
@@ -479,6 +482,7 @@
     <string name="contacts_filter_frequent">Часто</string>
     <string name="contacts_filter_half_year">Более полугода</string>
     <string name="contacts_filter_year">Более года</string>
+    <string name="incall_note">Заметка</string>
     <string name="incall_note_add">Записать заметку</string>
     <string name="incall_note_hide">Скрыть заметку</string>
     <string name="incall_note_hint">Привезут во вторник после четырёх…</string>
@@ -1156,9 +1160,6 @@
     <string name="settings_incoming_banner">Входящий плашкой сверху</string>
     <string name="settings_incoming_banner_text">Вызов плашкой сверху, пока телефоном пользуются</string>
     <string name="keywords_incoming_banner">всплывающее компактное маленькое окно плашка сверху уведомление весь экран входящий</string>
-    <string name="menu_pin_home">На главный экран</string>
-    <string name="menu_import_contacts">Импорт из файла</string>
-    <string name="menu_section_icons">Значки «SMS» и «Контакты»</string>
     <string name="widget_sms_description">Значок SMS с числом непрочитанных</string>
     <string name="widget_contacts_description">Открывает «Контакты» в Ogneliss Dialer</string>
     <string name="menu_section_tools">Инструменты</string>
@@ -1177,6 +1178,9 @@
     <string name="messages_new_digits">Цифровая клавиатура</string>
     <string name="messages_new_letters_short">АБВ</string>
     <string name="settings_group_home_screen">Главный экран</string>
+    <string name="settings_pin_sms">Значок «SMS» на главный экран</string>
+    <string name="settings_pin_sms_text">С числом непрочитанных</string>
+    <string name="settings_pin_contacts">Значок «Контакты» на главный экран</string>
     <string name="settings_widget_shape">Форма значков</string>
     <string name="settings_widget_shape_text">Для значков «SMS» и «Контакты» на главном экране</string>
     <string name="keywords_widget_shape">виджет значок иконка форма круг квадрат скругление угол главный экран рабочий стол смс контакты лаунчер</string>
@@ -1377,7 +1381,8 @@
     <string name="imei_unavailable">IMEI Android показывает только системной звонилке и приложению SMS по умолчанию. Его можно посмотреть в настройках телефона: «О телефоне».</string>
     <string name="imei_open_about">О телефоне</string>
     <string name="settings_call_ambient_style">Облик живого фона</string>
-    <string name="settings_call_ambient_style_text">Стекло и жидкий свет в цветах обоев или пламя с лисой</string>
+    <string name="settings_call_ambient_style_text">«Малахит», стекло и свет в цветах обоев, пламя с лисой и другие</string>
+    <string name="call_ambient_malachite">Малахит</string>
     <string name="call_ambient_theme">Стекло и свет</string>
     <string name="call_ambient_flame">Пламя и лиса</string>
     <string name="keywords_call_ambient_style">экран вызова, фон, анимация, волны, пламя, лиса, логотип, облик, абстракция, закат, ночь, стекло, свет, обои, Material You, кольца, пульс</string>

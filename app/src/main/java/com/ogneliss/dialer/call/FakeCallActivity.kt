@@ -40,9 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.ogneliss.dialer.R
 import com.ogneliss.dialer.data.ContactsRepository
 import com.ogneliss.dialer.settings.Prefs
-import com.ogneliss.dialer.ui.theme.DeclineRed
 import com.ogneliss.dialer.ui.theme.FlowUi
-import com.ogneliss.dialer.ui.theme.OgnelissDialerTheme
 import com.ogneliss.dialer.settings.CallPhotoSize
 import com.ogneliss.dialer.settings.AnswerMode
 import com.ogneliss.dialer.settings.CallPhotoStyle
@@ -252,8 +250,11 @@ class FakeCallActivity : ComponentActivity() {
             val themeLook by prefs.themeLook.collectAsStateWithLifecycle(start.themeLook)
             val fontScale by prefs.fontScale.collectAsStateWithLifecycle(start.fontScale)
             // Высокий контраст — из темы или из настроек Android (SystemContrast): без фона и снимков
-            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic)
-            OgnelissDialerTheme(themeMode = theme, dynamicColor = dynamic, uiScale = uiScale, fontScale = fontScale, look = themeLook) {
+            val highContrast = com.ogneliss.dialer.ui.theme.rememberHighContrast(theme, dynamic && ambientStyle != AmbientStyle.MALACHITE)
+            CallScreenTheme(
+                theme, dynamic, uiScale, fontScale, themeLook,
+                malachite = isMalachiteCall(ambientStyle, callAnimation, highContrast)
+            ) {
                 // Раскладка окна: телефон, лёжа, раскладушка, планшет.
                 // Разбор — в ui/adaptive/WindowLayout.kt
                 ProvideWindowLayout(this@FakeCallActivity) {
@@ -456,7 +457,6 @@ internal fun FakeCallScreen(
     // Фото по ширине экрана — как у настоящего вызова (2.6.0, CallPhotoTop)
     val photoTop = photoStyle == CallPhotoStyle.WIDTH && !short && !photoUri.isNullOrBlank()
     // Портрет над именем и волны от него — как у настоящего вызова (1.5.5)
-    val showPortrait = photoStyle != null && !photoUri.isNullOrBlank() && !photoBackground && !photoTop
     val squarePortrait = photoStyle == CallPhotoStyle.SQUARE || photoStyle == CallPhotoStyle.WIDTH
     var portraitFocus by remember { mutableStateOf<AmbientFocus?>(null) }
     // Нет фото — волны от имени (1.8.1, разбор у AmbientFocus)
@@ -465,6 +465,8 @@ internal fun FakeCallScreen(
     val customBg = rememberCustomCallBackground(CallBackgrounds.Kind.INCOMING, incomingBgMark)
     val bgLayer = CallBackgroundLayer.decide(photoBackground, photoTop, customBg != null, ambientBackground)
     val customLayer = bgLayer == CallBackgroundLayer.CUSTOM
+    val drawnName = drawnPortraitName(photoUri, name, bgLayer == CallBackgroundLayer.AMBIENT)
+    val showPortrait = photoStyle != null && (!photoUri.isNullOrBlank() || drawnName != null) && !photoBackground && !photoTop
     // 2.7.6: цвет текста над снимком и значки строки состояния — как у настоящего
     val nameOnTop = !short && callNameOnTop(photoBackground, customLayer, showPortrait, photoTop)
     val customText = if (customLayer) customCallTextColor(customBg, nameOnTop) else null
@@ -479,9 +481,12 @@ internal fun FakeCallScreen(
     // Высота фото по ширине — как у настоящего вызова (photoTopHeight)
     var topAreaPx by remember { mutableIntStateOf(0) }
     var identityPx by remember { mutableIntStateOf(0) }
+    var identityBottom by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val callDensity = androidx.compose.ui.platform.LocalDensity.current
-    val statusBarTop = with(callDensity) { WindowInsets.safeDrawing.getTop(callDensity).toDp() }
+    val statusBarPx = WindowInsets.safeDrawing.getTop(callDensity)
+    val statusBarTop = with(callDensity) { statusBarPx.toDp() }
+    val screenHeight = constraints.maxHeight.toFloat()
     val photoHeight = if (!photoTop) 0.dp else with(callDensity) {
         photoTopHeight(
             screenWidth = maxWidth,
@@ -503,7 +508,8 @@ internal fun FakeCallScreen(
             },
             focus = { if (showPortrait) portraitFocus else nameFocus },
             // Псевдозвонок вибрирует сам — такт колец совпадает с ним точно (2.10.5)
-            beatOrigin = ringingSince
+            beatOrigin = ringingSince,
+            wave = { CallScreenRules.waveCentre(identityBottom, (statusBarPx + topAreaPx).toFloat(), screenHeight) }
         )
     }
     // Как у настоящего вызова: панели нет над живым и ровным фоном (1.6.2)
@@ -546,6 +552,7 @@ internal fun FakeCallScreen(
                         {
                             CallerAvatar(
                                 photoUri = photoUri,
+                                name = drawnName,
                                 size = FlowUi.callPortraitMaxFor(largePortrait),
                                 square = squarePortrait,
                                 modifier = trackPortrait.callPortraitStage(if (holding) android.telecom.Call.STATE_HOLDING else android.telecom.Call.STATE_ACTIVE)
@@ -563,7 +570,9 @@ internal fun FakeCallScreen(
                 ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.onSizeChanged { identityPx = it.height }.callTextPlate(showPortrait && customText != null)
+                    modifier = Modifier.onSizeChanged { identityPx = it.height }
+                        .onGloballyPositioned { identityBottom = it.boundsInRoot().bottom }
+                        .callTextPlate(showPortrait && customText != null)
                 ) {
                 // Как у настоящего вызова (2.6.0): слово не рвётся, имя ужимается
                 com.ogneliss.dialer.ui.components.FitText(
@@ -621,6 +630,16 @@ internal fun FakeCallScreen(
                 Modifier.fillMaxWidth().padding(top = Space.l, start = FlowUi.contentPadding, end = FlowUi.contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // Ряды — как у настоящего вызова (2.12.4): главный над отбоем, дополнительный выше
+                val fakeTiles: @Composable (CallTiles) -> Unit = { tiles ->
+                    FakeControlsRow(
+                        tiles = tiles, muted = muted, speaker = speaker, holding = holding,
+                        onMute = { muted = !muted },
+                        onSpeaker = { speaker = !speaker },
+                        onDialpad = { showDialpad = !showDialpad },
+                        onHold = { holding = !holding }
+                    )
+                }
                 // Клавиши и кнопки разговора прокручиваются, «Завершить» всегда на виду — как
                 // у настоящего вызова (InCallPortrait, 1.8.1); здесь — с 2.11.14
                 Column(
@@ -643,34 +662,21 @@ internal fun FakeCallScreen(
                         )
                     }
 
+                    // Клавиши открыты — кнопки разговора убраны, как у настоящего вызова (1.8.1)
                     androidx.compose.animation.AnimatedVisibility(
-                        // Клавиши открыты — кнопки разговора убраны, как у настоящего
-                        // вызова (1.8.1): вместе не помещались на экран 16 : 9
-                        visible = answered && !showDialpad,
-                        enter = com.ogneliss.dialer.ui.components.Motion.unfold(),
-                        exit = com.ogneliss.dialer.ui.components.Motion.fold()
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            FakeControlsRow(
-                                muted = muted,
-                                speaker = speaker,
-                                holding = holding,
-                                onMute = { muted = !muted },
-                                onSpeaker = { speaker = !speaker },
-                                onDialpad = { showDialpad = !showDialpad },
-                                onHold = { holding = !holding }
-                            )
-                            Spacer(Modifier.height(Space.l))
-                        }
-                    }
+                        answered && !showDialpad, Modifier.padding(bottom = Space.m),
+                        enter = com.ogneliss.dialer.ui.components.Motion.unfold(Alignment.Bottom),
+                        exit = com.ogneliss.dialer.ui.components.Motion.fold(Alignment.Bottom)
+                    ) { fakeTiles(CallTiles.EXTRA) }
                 }
+                MainTiles(answered && !showDialpad, fakeTiles)
 
                 if (!answered) AnswerControls(
                     onAnswer = { answered = true; onAnswer() }, onDecline = onHangUp, callId = 0L,
                     slide = slideAnswer, swapped = swapAnswer,
                     vertical = verticalAnswer && !com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.isShort,
                     modifier = Modifier.padding(horizontal = Space.s)
-                ) else BigButton(stringResource(R.string.incall_hangup), DeclineRed, OgnelissIcons.CallEnd, onClick = onHangUp)
+                ) else BigButton(stringResource(R.string.incall_hangup), LocalCallInks.current.decline, OgnelissIcons.CallEnd, onClick = onHangUp)
                 Spacer(Modifier.height(Space.xl))
             }
             } // LocalControlsOnAmbient
@@ -682,14 +688,12 @@ internal fun FakeCallScreen(
 }
 
 /**
- * Кнопки разговора псевдозвонка — те же плитки и та же раскладка, что
- * ControlsRow настоящего вызова: четыре кнопки — одной строкой (1.5.7),
- * ячейки ControlsGrid (2.9.30).
- * Без «Добавить вызов», Bluetooth и «Объединить»: у настоящего они видны
- * только когда доступны, а чаще — нет.
+ * Кнопки разговора псевдозвонка — те же ряды и ячейки, что у настоящего вызова (ControlsRow).
+ * «Добавить вызов» и «Заметка» погашены: добавить некого, записывать нечего.
  */
 @Composable
 private fun FakeControlsRow(
+    tiles: CallTiles,
     muted: Boolean,
     speaker: Boolean,
     holding: Boolean,
@@ -698,20 +702,18 @@ private fun FakeControlsRow(
     onDialpad: () -> Unit,
     onHold: () -> Unit
 ) {
-    Box(
-        Modifier.fillMaxWidth().padding(vertical = Space.s, horizontal = Space.s),
-        contentAlignment = Alignment.Center
-    ) {
-        // Та же сетка, что у настоящего вызова (2.9.30, Б5): ячейки равной ширины, нажимается вся
-        val speakerLabel = stringResource(R.string.incall_speaker)
-        val keypad = stringResource(R.string.incall_keypad)
-        ControlsGrid(
-            listOf(
-                { m -> MicTile(muted, m, onMute) },
-                { m -> ToggleTile(speaker, OgnelissIcons.VolumeUp, speakerLabel, m, onClick = onSpeaker) },
-                { m -> ToggleTile(false, OgnelissIcons.Dialpad, keypad, m, toggle = false, onClick = onDialpad) },
-                { m -> HoldTile(holding, m, onClick = onHold) }
-            )
-        )
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.s), contentAlignment = Alignment.Center) {
+        TileRow {
+            val cell = Modifier.weight(1f)
+            if (tiles == CallTiles.MAIN) {
+                MicTile(muted, cell, onMute)
+                ToggleTile(speaker, OgnelissIcons.VolumeUp, stringResource(R.string.incall_speaker), cell, onClick = onSpeaker)
+                ToggleTile(false, OgnelissIcons.Dialpad, stringResource(R.string.incall_keypad), cell, toggle = false, onClick = onDialpad)
+            } else {
+                HoldTile(holding, cell, onClick = onHold)
+                AddCallTile(false, cell) {}
+                NoteTile(cell, enabled = false) {}
+            }
+        }
     }
 }

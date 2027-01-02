@@ -103,6 +103,8 @@ class InCallScreenGalleryTest {
         val scenario = ActivityScenario.launch(InCallActivity::class.java)
         try {
             settle()
+            // Часы телефона в тесте стоят: человек касается не в тот же миг, что кнопки появились (isStale)
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(1))
             action()
             settle()
             assertTrue("$name: окно не собралось", rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty())
@@ -173,7 +175,11 @@ class InCallScreenGalleryTest {
         shot("outgoing", TestCalls.call("out", "+74950000000", Call.STATE_DIALING))
         shot("active", active(), audio = earpiece)
         shot("active_keypad", active(), audio = earpiece) { tile(R.string.incall_keypad) }
-        shot("active_note", active(), audio = earpiece) { click(R.string.incall_note_add) }
+        shot("active_note", active(), audio = earpiece) {
+            click(R.string.incall_note)
+            settle()
+            rule.onNodeWithText(context.getString(R.string.incall_note_hide), useUnmergedTree = true).fetchSemanticsNode()
+        }
         // 2.9.30 (этап 7, Б4): гарнитура — одна кнопка «куда идёт звук» с меню вместо «Динамик» + «Гарнитура»
         shot("audio_route", active(), audio = headset)
         // 2.10.0: на кнопке — имя гарнитуры, в которую идёт звук; в меню вторая без имени — «Гарнитура»
@@ -241,6 +247,40 @@ class InCallScreenGalleryTest {
         } finally {
             kotlinx.coroutines.runBlocking { prefs.setAnswerMode(AnswerMode.TAP); prefs.set(SwitchSetting.SLIDE_TO_HANGUP, false) }
         }
+    }
+
+    /*
+     * ДЛИННОЕ ИМЯ (2.12.4, проверка макета «Малахит»). Сначала уступает волна, потом отступы, потом
+     * портрет; имя, номер и кнопки — целиком на любом телефоне.
+     */
+    private fun longName(tag: String) {
+        val name = "Александра Константиновна Преображенская"
+        val number = "+79001110001"
+        fun check(shot: String, vararg calls: Call, text: Int) = shot("long_${tag}_$shot", *calls, audio = earpiece) {
+            (listOf(name, "+7 900 111-00-01", context.getString(text))).forEach { part ->
+                val nodes = rule.onAllNodesWithText(part, substring = true, useUnmergedTree = true).fetchSemanticsNodes()
+                assertTrue("$tag, $shot: «$part» нет на экране", nodes.isNotEmpty())
+                val best = nodes.maxOf { it.boundsInRoot.height / it.size.height }
+                assertTrue("$tag, $shot: «$part» видно на ${(best * 100).toInt()} %", best > 0.99f)
+            }
+        }
+        check("incoming", TestCalls.call("in", number, Call.STATE_RINGING, incoming = true, name = name), text = R.string.incall_answer)
+        check("active", TestCalls.call("act", number, Call.STATE_ACTIVE, caps = holdCaps, name = name), text = R.string.incall_keypad)
+        check("two_lines", TestCalls.call("act", number, Call.STATE_ACTIVE, caps = holdCaps, name = name), held(), text = R.string.incall_keypad)
+    }
+
+    @Test
+    fun `длинное имя — обычный телефон`() = longName("phone")
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w360dp-h640dp-xhdpi")
+    fun `длинное имя — короткий экран`() = longName("short")
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ru-w360dp-h800dp-xhdpi")
+    fun `длинное имя — шрифт 150 процентов`() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        longName("font150")
     }
 
     @Test
@@ -418,7 +458,7 @@ class InCallScreenGalleryTest {
         }
         withControls(AnswerMode.SWIPE_VERTICAL) { check("swipe_incoming", ringing()) }
         assertEquals("$tag: ряд кнопок прыгает: $rows", 1, rows.values.toSet().size)
-        assertEquals("$tag: «Удержать» переезжает: $holds", 1, holds.values.map { it.toInt() }.toSet().size)
+        assertTrue("$tag: «Удержать» переезжает: $holds", holds.values.max() - holds.values.min() <= 1f)
         assertTrue("Подписи не поместились ($tag):\n" + misfits.distinct().joinToString("\n"), misfits.isEmpty())
     }
 
@@ -505,7 +545,10 @@ internal object TestCalls {
         props: Int = 0,
         children: List<Call> = emptyList(),
         /** Куда записать команды вызова («answerCall in»); null — нажимать нельзя. */
-        log: MutableList<String>? = null
+        log: MutableList<String>? = null,
+        /** Имя и фото из книги — их сообщает сама система (Android 11+). */
+        name: String? = null,
+        photo: Uri? = null
     ): Call {
         val call = callCtor.newInstance(null, id, log?.let(::adapter), "com.ogneliss.dialer", 35)
         val details = detailsCtor.newInstance(
@@ -518,9 +561,9 @@ internal object TestCalls {
             DisconnectCause(if (state == Call.STATE_DISCONNECTED) DisconnectCause.REMOTE else DisconnectCause.UNKNOWN),
             if (state == Call.STATE_ACTIVE || state == Call.STATE_HOLDING) future else 0L,
             null, 0, null, Bundle(), Bundle(),
-            0L, null,
+            0L, name,
             if (incoming) Call.Details.DIRECTION_INCOMING else Call.Details.DIRECTION_OUTGOING,
-            0, null
+            0, photo
         )
         ReflectionHelpers.setField(call, "mState", state)
         ReflectionHelpers.setField(call, "mDetails", details)

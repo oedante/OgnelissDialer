@@ -1,8 +1,8 @@
 package com.ogneliss.dialer.ui.components
 
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.ui.graphics.Color
 import com.ogneliss.dialer.ui.theme.Space
 
@@ -78,7 +78,8 @@ fun CallButtons(
      */
     @Composable
     fun callColors(fill: Color?): IconButtonColors {
-        val tone = fill ?: CallGreen
+        val surfaces = OgnelissTheme.surfaces
+        val tone = fill ?: surfaces.call
         return if (!canCall) IconButtonDefaults.filledIconButtonColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -96,7 +97,7 @@ fun CallButtons(
              * 2.11.10: со своим цветом карты — тем же приёмом в её цвете.
              */
             disabledContainerColor = tone.copy(alpha = 0.16f),
-            disabledContentColor = tone.copy(alpha = 0.75f)
+            disabledContentColor = (fill ?: surfaces.callIcon).copy(alpha = 0.75f)
         )
     }
 

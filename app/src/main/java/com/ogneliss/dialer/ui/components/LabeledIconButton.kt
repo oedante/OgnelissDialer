@@ -1,5 +1,8 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.isSpecified
+import com.ogneliss.dialer.ui.theme.OgnelissTheme
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.draw.alpha
@@ -183,12 +186,23 @@ fun LabeledIconButton(
          * без подложки: значок и подпись цветом акцента. Подложка — только
          * у центральной кнопки ([filled]), сплошная, на той же линии, что значки.
          */
+        /*
+         * 2.12.4, «МАЛАХИТ»: у открытого раздела снова тихая подложка. В 2.9.2 её убрали, потому
+         * что и раздел, и центральная кнопка были одного тона; теперь центральная — тёмная,
+         * и спутать их нельзя. В остальных темах — как было.
+         */
+        val surfaces = OgnelissTheme.surfaces
+        val ground = when {
+            filled -> fill ?: surfaces.centerButton.takeOrElse { MaterialTheme.colorScheme.primary }
+            selected && surfaces.centerButton.isSpecified -> surfaces.navIndicator
+            else -> null
+        }
         Box(
             Modifier
                 .pressScale(press)
                 .size(width = PILL_WIDTH, height = PILL_HEIGHT)
                 .clip(if (filled) MaterialTheme.shapes.medium else CircleShape)
-                .then(if (filled) Modifier.background(fill ?: MaterialTheme.colorScheme.primary) else Modifier),
+                .then(if (ground != null) Modifier.background(ground) else Modifier),
             contentAlignment = Alignment.Center
         ) {
             if (pill != null) pill()
@@ -196,7 +210,8 @@ fun LabeledIconButton(
                 icon,
                 contentDescription = null,
                 tint = when {
-                    filled -> onFill ?: MaterialTheme.colorScheme.onPrimary
+                    filled -> onFill ?: surfaces.onCenterButton.takeOrElse { MaterialTheme.colorScheme.onPrimary }
+                    selected && ground != null -> MaterialTheme.colorScheme.onPrimaryContainer
                     selected -> MaterialTheme.colorScheme.primary
                     else -> tint
                 }

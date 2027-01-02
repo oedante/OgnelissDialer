@@ -135,12 +135,24 @@ enum class AmbientMood { INCOMING, CONNECTING, ACTIVE, HOLDING, ENDED }
  *   картинок): та же анимация в других цветах — фиолетово-синие переливы,
  *   закат, ночь. Цвета — AmbientPalettes.
  *
+ * • [MALACHITE] (2.12.4) — основной: тёмная сине-зелёная сцена, MalachiteAmbient.kt.
+ *
  * Выбирается настройкой (LocalAmbientStyle задаёт экран вызова).
  */
-enum class AmbientStyle { THEME, FLAME, ABSTRACT, SUNSET, NIGHT }
+enum class AmbientStyle {
+    MALACHITE, THEME, FLAME, ABSTRACT, SUNSET, NIGHT;
 
-/** Облик живого фона для экрана вызова; по умолчанию — «Стекло и свет» (THEME). */
-val LocalAmbientStyle = androidx.compose.runtime.staticCompositionLocalOf { AmbientStyle.THEME }
+    companion object {
+        val DEFAULT = MALACHITE
+
+        /** Фон, пока человек его не выбрал: по теме приложения; цвета из обоев главнее. */
+        fun defaultFor(preset: com.ogneliss.dialer.settings.ThemePreset, fromWallpaper: Boolean): AmbientStyle =
+            if (preset == com.ogneliss.dialer.settings.ThemePreset.MALACHITE && !fromWallpaper) MALACHITE else THEME
+    }
+}
+
+/** Облик живого фона для экрана вызова. */
+val LocalAmbientStyle = androidx.compose.runtime.staticCompositionLocalOf { AmbientStyle.DEFAULT }
 
 /** Настроение фона по состоянию вызова Telecom. */
 fun ambientMoodOf(state: Int): AmbientMood = when (state) {
@@ -186,10 +198,17 @@ fun CallAmbientBackground(
      * Начало звонка (uptimeMillis, CallManager.addedAt): от него такт колец
      * «Стекла и света» — вместе с вибрацией. null — с появления экрана.
      */
-    beatOrigin: Long? = null
+    beatOrigin: Long? = null,
+    /** Где место волне «Малахита» — доля высоты экрана (CallScreenRules.waveCentre); null — негде. */
+    wave: () -> Float? = { null }
 ) {
     // Облик со своими цветами (2.9.5 «Пламя», 2.9.10 и другие); null — «Стекло и свет»
-    val palette = AmbientPalettes.of(LocalAmbientStyle.current)
+    val style = LocalAmbientStyle.current
+    if (style == AmbientStyle.MALACHITE) {
+        MalachiteAmbientBackground(mood, modifier, focus, beatOrigin, wave)
+        return
+    }
+    val palette = AmbientPalettes.of(style)
     /*
      * 2.10.5: облик по умолчанию — «Стекло и свет» (GlassAmbient.kt), вместо полей
      * в цветах темы и снимка (владелец: «смотрится очень просто»). Ниже — прежняя

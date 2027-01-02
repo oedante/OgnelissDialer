@@ -126,7 +126,7 @@ class BackPressTest {
         show {
             com.ogneliss.dialer.ui.conversation.MessagesScreen(
                 vm = vm, onOpenConversation = {}, onOpenSection = {}, onOpenDialpad = {}, onOpenSettings = {}, onOpenNotes = {},
-                onOpenReminders = {}, onOpenHelp = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
+                onOpenReminders = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
             )
         }
         val messages = ViewModelProvider(rule.activity)[com.ogneliss.dialer.ui.conversation.MessagesViewModel::class.java]

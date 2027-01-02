@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.screens
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -19,7 +21,6 @@ import com.ogneliss.dialer.ui.theme.FlowUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import com.ogneliss.dialer.ui.theme.CallGreen
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.*
@@ -549,6 +550,9 @@ internal fun NumberRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = NUMBER_ROW_HEIGHT)
+            // Куда уйдёт звонок — подложкой всей строки (2.12.4, «Малахит»), галочка остаётся
+            .clip(MaterialTheme.shapes.medium)
+            .then(if (selected == true) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
             .then(if (selected == null) Modifier else Modifier.semantics { this.selected = selected; role = Role.RadioButton })
             .combinedClickable(
                 onClickLabel = stringResource(if (selected == null) R.string.action_call else R.string.card_number_select),
@@ -559,7 +563,7 @@ internal fun NumberRow(
             .padding(vertical = Space.xxs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val callTint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
+        val callTint = com.ogneliss.dialer.util.LocalCallAvailability.current.callIconTint()
         if (selected == null) Icon(OgnelissIcons.Call, contentDescription = null, tint = callTint)
         else ActionIconButton(
             icon = OgnelissIcons.Call,

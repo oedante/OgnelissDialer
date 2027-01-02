@@ -378,8 +378,8 @@ internal fun CallNumberText(text: String) {
     androidx.compose.material3.Text(
         text,
         style = androidx.compose.material3.LocalTextStyle.current.copy(
-            fontSize = if (onImage != null) FlowUi.callNumberSizeOnImage else FlowUi.callNumberSize,
-            fontWeight = if (onImage != null) androidx.compose.ui.text.font.FontWeight.Medium else null,
+            fontSize = FlowUi.callNumberSize,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
             shadow = callTextShadow()
         ),
         // onSurfaceVariant, а не outline (2.9.29, этап 7, обзор окон А15): контраст номера был

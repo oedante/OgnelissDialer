@@ -1,5 +1,7 @@
 package com.ogneliss.dialer.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import com.ogneliss.dialer.ui.theme.Space
 
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
@@ -7,7 +9,6 @@ import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -64,45 +65,29 @@ fun NumberPickerSheet(
 }
 
 /**
- * Компактный индикатор SIM: значок карты и номер слота её цветом.
+ * С какой карты: «SIM 1» словом на спокойной подложке цвета карты (2.12.4, концепция «Малахит»).
  *
- * 2.1.0, по снимку автора: «заливка SIM смотрится странно». Была плашка —
- * тот же цвет на 14 % подложкой: в каждой строке журнала и SMS лиловый
- * прямоугольник, который читался как выделение или кнопка. Стало: без
- * подложки — значок и цифра цветом карты (SimColors), как прочие пометки
- * строки (стрелка направления, время). Цвет различает карты и так.
+ * Было: значок 12 dp и цифра цветом карты (1.3.4, 2.1.0) — мельче всего в строке, и карты
+ * различал цвет, а не надпись. Стало: слово целиком, 11 sp Medium; подложка тихая, чтобы метка
+ * не читалась кнопкой, — этим не понравилась заливка 1.3.2.
  */
 @Composable
 fun SimBadge(slotIndex: Int) {
-    // Описание для TalkBack (1.3.2): без него пометка читалась как «1»,
-    // похоже на счётчик звонков
-    val description = "SIM ${slotIndex + 1}"
-    val simColor = com.ogneliss.dialer.ui.theme.SimColors.of(slotIndex)
-    /*
-     * Значок SIM перед цифрой (1.3.4, 04.10.2026, дизайн-система).
-     * Было: одна цифра — глазом её принимали за число звонков (у строки
-     * журнала рядом и правда есть счётчик). Стало: «▯1» — значок SIM-карты
-     * 12 dp и номер слота; читается однозначно.
-     */
-    Row(
-        Modifier.clearAndSetSemantics { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            OgnelissIcons.SimCard,
-            contentDescription = null,
-            tint = simColor,
-            modifier = Modifier.size(12.dp)
-        )
-        Spacer(Modifier.width(1.dp))
-        Text(
-            (slotIndex + 1).toString(),
-            // labelSmall: пометка в строке — самый тихий текст
-            style = MaterialTheme.typography.labelSmall,
-            color = simColor
-        )
-    }
+    val name = "SIM ${slotIndex + 1}"
+    Text(
+        name,
+        style = MaterialTheme.typography.labelSmall,
+        color = com.ogneliss.dialer.ui.theme.SimColors.of(slotIndex),
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier
+            .clearAndSetSemantics { contentDescription = name }
+            .background(com.ogneliss.dialer.ui.theme.SimColors.container(slotIndex), RoundedCornerShape(SIM_BADGE_CORNER))
+            .padding(horizontal = 5.dp, vertical = 1.dp)
+    )
 }
+
+private val SIM_BADGE_CORNER = 6.dp
 
 /** Значок карты её цветом — где номер уже написан словами («SIM 1»). */
 @Composable

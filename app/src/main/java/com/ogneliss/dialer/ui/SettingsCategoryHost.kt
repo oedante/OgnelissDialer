@@ -233,6 +233,9 @@ private fun runSettingAction(
         // 2.9.12: экран вызова с текущими настройками, тихо (псевдозвонок без звука)
         "call_preview" -> { com.ogneliss.dialer.call.FakeCall.preview(context) }
         "pinned" -> nav.navigate("pinned")
+        // Значок раздела на главный экран (2.12.4: было в меню «SMS» и «Контактов»); подтверждает система
+        "pin_sms" -> { com.ogneliss.dialer.widget.SectionWidgets.requestPin(context, com.ogneliss.dialer.ui.components.MainSection.MESSAGES) }
+        "pin_contacts" -> { com.ogneliss.dialer.widget.SectionWidgets.requestPin(context, com.ogneliss.dialer.ui.components.MainSection.CONTACTS) }
         /*
          * Свой номер: диалог поверх настроек.
          *

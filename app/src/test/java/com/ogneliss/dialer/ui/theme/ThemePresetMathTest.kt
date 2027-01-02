@@ -43,10 +43,12 @@ class ThemePresetMathTest {
 
     @Test
     fun `темы — те же, что в почте, в том же порядке`() {
+        // «Малахит» (2.12.4) — только в диалере, первым; остальные — как в почте
         assertEquals(
-            listOf("CLASSIC", "SKY", "OCEAN", "FOREST", "SUNSET", "GRAPHITE", "MIDNIGHT"),
+            listOf("MALACHITE", "CLASSIC", "SKY", "OCEAN", "FOREST", "SUNSET", "GRAPHITE", "MIDNIGHT"),
             M.SPECS.keys.toList()
         )
+        assertEquals(M.SPECS.keys.toList(), com.ogneliss.dialer.settings.ThemePreset.entries.map { it.name })
         assertTrue(M.SPECS.getValue("MIDNIGHT").blackDark)
     }
 

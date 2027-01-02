@@ -275,12 +275,23 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, BLACK_AMOLED, HIGH_CONTRAST }
  * Цветовая тема (1.8.4) — как «Цветовая тема» Ogneliss Mail: тон фона
  * и акцент, у каждой светлый и тёмный вариант. Расчёт — ThemePresetMath.
  * Хранится строкой, имена не менять: они же ключи ThemePresetMath.SPECS.
+ *
+ * 2.12.4, решение владельца: основная тема — «Малахит» (ui/theme/Malachite), прежняя
+ * «Классика» осталась в списке. Меняется у тех, кто тему не выбирал; выбранная — как была.
  */
 enum class ThemePreset {
-    CLASSIC, SKY, OCEAN, FOREST, SUNSET, GRAPHITE, MIDNIGHT;
+    MALACHITE, CLASSIC, SKY, OCEAN, FOREST, SUNSET, GRAPHITE, MIDNIGHT;
 
     companion object {
-        fun from(name: String?): ThemePreset = entries.firstOrNull { it.name == name } ?: CLASSIC
+        /** Тема, пока человек не выбрал свою. */
+        val DEFAULT = MALACHITE
+
+        /**
+         * Тема по записанному имени [name]. Записан только свой акцент ([ownAccent]) — это
+         * «Классика»: акцент подбирали к ней, и вместе с ним менять весь фон было бы подменой.
+         */
+        fun from(name: String?, ownAccent: Boolean = false): ThemePreset =
+            entries.firstOrNull { it.name == name } ?: if (ownAccent) CLASSIC else DEFAULT
     }
 }
 
@@ -350,7 +361,7 @@ enum class UiFont {
  * Одно значение — экраны (главный, вызов, псевдозвонок) берут его одним потоком.
  */
 data class ThemeLook(
-    val preset: ThemePreset = ThemePreset.CLASSIC,
+    val preset: ThemePreset = ThemePreset.DEFAULT,
     val accent: Int? = null,
     val corners: CornerSize = CornerSize.MEDIUM,
     val font: UiFont = UiFont.SYSTEM,

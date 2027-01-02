@@ -363,14 +363,25 @@ class ScreenGalleryTest {
         }
     }
 
+    /** Тема вызова — как у самих экранов (CallScreenTheme): «Малахит» тёмный и в светлой теме. */
+    @Composable
+    private fun CallLook(style: com.ogneliss.dialer.call.AmbientStyle, content: @Composable () -> Unit) {
+        if (style == com.ogneliss.dialer.call.AmbientStyle.MALACHITE) com.ogneliss.dialer.call.CallScreenTheme(
+            ThemeMode.LIGHT, dynamicColor = false, uiScale = com.ogneliss.dialer.settings.UiScale.DEFAULT,
+            fontScale = 1f, look = com.ogneliss.dialer.settings.ThemeLook(), malachite = true, content = content
+        ) else content()
+    }
+
     /** Псевдозвонок в облике живого фона [style] (2.9.10): как снимок «call_flame». */
     @Composable
     private fun AmbientShot(style: com.ogneliss.dialer.call.AmbientStyle) {
         androidx.compose.runtime.CompositionLocalProvider(com.ogneliss.dialer.call.LocalAmbientStyle provides style) {
-            com.ogneliss.dialer.call.FakeCallScreen(
-                name = "Анна Смирнова", number = "+79001110001", photoUri = null,
-                ambientBackground = true, bareControls = true, onAnswer = {}, onHangUp = {}
-            )
+            CallLook(style) {
+                com.ogneliss.dialer.call.FakeCallScreen(
+                    name = "Анна Смирнова", number = "+79001110001", photoUri = null,
+                    ambientBackground = true, bareControls = true, onAnswer = {}, onHangUp = {}
+                )
+            }
         }
     }
 
@@ -616,7 +627,6 @@ class ScreenGalleryTest {
                 expanded = true, onDismiss = {}, settings = settings,
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
                 onMessages = {}, onContacts = {},
-                onHelp = {},
                 // 2.9.36: «Папок» нет — фильтры у поиска (2 условия), «Архив» в «Инструментах»
                 onArchive = {},
                 onFilters = {}, filtersCount = 2, onSearch = {}
@@ -649,7 +659,6 @@ class ScreenGalleryTest {
             com.ogneliss.dialer.ui.screens.OverflowMenu(
                 expanded = true, onDismiss = {}, settings = settings,
                 onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
-                onHelp = {},
                 onArchive = {},
                 onFilters = {}, filtersCount = 1,
                 onSearch = {}
@@ -749,12 +758,9 @@ class ScreenGalleryTest {
             settle(600)
         }) { vm -> SideMode(com.ogneliss.dialer.ui.components.MainSection.JOURNAL) { journalContent(vm) } },
         // 2.9.5: экран входящего — живой фон «как было» и облик «Пламя и лиса»
-        Shot("call_theme") { _ ->
-            com.ogneliss.dialer.call.FakeCallScreen(
-                name = "Анна Смирнова", number = "+79001110001", photoUri = null,
-                ambientBackground = true, bareControls = true, onAnswer = {}, onHangUp = {}
-            )
-        },
+        Shot("call_theme") { _ -> AmbientShot(com.ogneliss.dialer.call.AmbientStyle.THEME) },
+        // 2.12.4: облик по умолчанию
+        Shot("call_malachite") { _ -> AmbientShot(com.ogneliss.dialer.call.AmbientStyle.MALACHITE) },
         Shot("call_flame") { _ ->
             androidx.compose.runtime.CompositionLocalProvider(
                 com.ogneliss.dialer.call.LocalAmbientStyle provides com.ogneliss.dialer.call.AmbientStyle.FLAME
@@ -795,7 +801,8 @@ class ScreenGalleryTest {
         // 2.9.7: «Подписи состояния вызова» выключены — нет «Входящий вызов», место под плашкой остаётся
         Shot("call_no_labels") { _ ->
             androidx.compose.runtime.CompositionLocalProvider(
-                com.ogneliss.dialer.call.LocalCallStatusLabels provides false
+                com.ogneliss.dialer.call.LocalCallStatusLabels provides false,
+                com.ogneliss.dialer.call.LocalAmbientStyle provides com.ogneliss.dialer.call.AmbientStyle.THEME
             ) {
                 com.ogneliss.dialer.call.FakeCallScreen(
                     name = "Анна Смирнова", number = "+79001110001", photoUri = null,
@@ -829,7 +836,7 @@ class ScreenGalleryTest {
                 com.ogneliss.dialer.ui.screens.OverflowMenu(
                     expanded = true, onDismiss = {}, settings = settings,
                     onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
-                    onMessages = {}, onContacts = {}, onHelp = {}, onSearch = {}, onFilters = {}
+                    onMessages = {}, onContacts = {}, onSearch = {}, onFilters = {}
                 )
             }
         },
@@ -853,7 +860,7 @@ class ScreenGalleryTest {
                 com.ogneliss.dialer.ui.screens.OverflowMenu(
                     expanded = true, onDismiss = {}, settings = settings,
                     onThemeToggle = {}, onSettings = {}, onFakeCall = {}, onNotes = {}, onReminders = {},
-                    onMessages = {}, onContacts = {}, onHelp = {}, onSearch = {}
+                    onMessages = {}, onContacts = {}, onSearch = {}
                 )
             }
         }
@@ -1001,7 +1008,7 @@ class ScreenGalleryTest {
                     onOpenConversation = { open(com.ogneliss.dialer.ui.conversation.ConversationRequest(it, null, null)) },
                     onOpenGroup = openGroup,
                     onOpenSection = {}, onOpenDialpad = {}, onOpenSettings = {}, onOpenNotes = {},
-                    onOpenReminders = {}, onOpenHelp = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
+                    onOpenReminders = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
                 )
             }
         },
@@ -1134,7 +1141,7 @@ class ScreenGalleryTest {
     private fun messagesContent(vm: DialerViewModel) {
         com.ogneliss.dialer.ui.conversation.MessagesScreen(
             vm = vm, onOpenConversation = {}, onOpenSection = {}, onOpenDialpad = {}, onOpenSettings = {}, onOpenNotes = {},
-            onOpenReminders = {}, onOpenHelp = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
+            onOpenReminders = {}, onFakeCall = {}, onOpenCard = {}, onOpenBlockLists = {}
         )
     }
 

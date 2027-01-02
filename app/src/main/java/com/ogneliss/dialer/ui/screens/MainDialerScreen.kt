@@ -111,8 +111,6 @@ fun MainDialerScreen(
     /** Список разделов — долгим нажатием на переключатель (1.6.0). */
     onOpenSection: (MainSection) -> Unit = {},
     onOpenSettings: () -> Unit,
-    /** «Вопросы и ответы» из меню (1.6.0). */
-    onOpenHelp: () -> Unit = {},
     /** Экран заметок: из меню и свайпом с контактов. */
     /** Выбор того, кто «звонит»: тот же список контактов. */
     onOpenFakeCallPicker: () -> Unit,
@@ -911,7 +909,6 @@ fun MainDialerScreen(
                     // 2.9.2: «SMS» и «Контакты» строками меню, если их убрали с панели
                     onMessages = { menuOpen = false; onOpenSection(MainSection.MESSAGES) },
                     onContacts = { menuOpen = false; onOpenSection(MainSection.CONTACTS) },
-                    onHelp = { menuOpen = false; onOpenHelp() },
                     /*
                      * «ПАПОК» ЖУРНАЛА БОЛЬШЕ НЕТ (2.9.36; автор, 06.12.2026: «уберём раздел
                      * „Папки“ — они полностью дублируют фильтры»). Были с 2.2.2: пропущенные,

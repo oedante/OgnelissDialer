@@ -1,5 +1,6 @@
 package com.ogneliss.dialer.ui.components
 
+import com.ogneliss.dialer.ui.theme.callInk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -39,7 +40,6 @@ import com.ogneliss.dialer.data.SimSlot
 import com.ogneliss.dialer.ui.DialerViewModel
 import com.ogneliss.dialer.ui.theme.Blue80
 import com.ogneliss.dialer.ui.theme.CallGreen
-import com.ogneliss.dialer.ui.theme.Green80
 import com.ogneliss.dialer.ui.theme.MessageBlue
 import com.ogneliss.dialer.ui.theme.OgnelissIcons
 import com.ogneliss.dialer.ui.theme.OgnelissTheme
@@ -87,7 +87,7 @@ fun SimChoiceOverlay(
     // В тёмной теме — светлые оттенки тех же цветов: тёмно-зелёный значок
     // и надпись на тёмной карточке не читались бы (контраст ниже 3 : 1)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val green = if (dark) Green80 else CallGreen
+    val green = callInk()
     val accent = if (isCall) green else if (dark) Blue80 else MessageBlue
     // Только выбор — без трубки: она обещала бы звонок (2.12.4)
     val actionIcon = if (request.pickOnly) OgnelissIcons.SimCard else if (isCall) OgnelissIcons.Call else OgnelissIcons.Message
@@ -235,7 +235,7 @@ fun NumbersActionsCard(
     onPick: ((number: String) -> Unit)? = null
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val green = if (dark) Green80 else CallGreen
+    val green = callInk()
     val blue = if (dark) Blue80 else MessageBlue
     val several = numbers.size > 1
     ActionCard {

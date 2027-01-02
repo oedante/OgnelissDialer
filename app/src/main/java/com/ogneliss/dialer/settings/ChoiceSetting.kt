@@ -281,7 +281,7 @@ object Choices {
     val CALL_AMBIENT_STYLE = ChoiceSetting(
         "call_ambient_style", R.string.settings_call_ambient_style, AmbientStyle.entries,
         labelRes = SettingsCommands::ambientStyleLabelRes, current = { it.callAmbientStyle },
-        parse = { v -> AmbientStyle.entries.firstOrNull { it.name == v } ?: AmbientStyle.THEME },
+        parse = { v -> AmbientStyle.entries.firstOrNull { it.name == v } ?: AmbientStyle.DEFAULT },
         write = { p, v -> p.setCallAmbientStyle(v) }
     )
     val ANSWER_MODE = ChoiceSetting(

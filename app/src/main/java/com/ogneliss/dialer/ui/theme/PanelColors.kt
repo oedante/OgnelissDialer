@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 
 /**
  * ЦВЕТА НИЖНЕЙ ПАНЕЛИ И КЛАВИШ НАБОРА.
@@ -83,13 +84,17 @@ object PanelColors {
          * Высококонтрастная светлая — прежняя ступень: там клавиши должны
          * отделяться заметно.
          */
-        if (isLight() && OgnelissTheme.surfaces.outlined) MaterialTheme.colorScheme.surfaceContainerHighest
-        else MaterialTheme.colorScheme.surfaceContainer
+        OgnelissTheme.surfaces.panel.takeOrElse {
+            if (isLight() && OgnelissTheme.surfaces.outlined) MaterialTheme.colorScheme.surfaceContainerHighest
+            else MaterialTheme.colorScheme.surfaceContainer
+        }
 
     /** Фон клавиши набора. */
     @Composable
     @ReadOnlyComposable
     fun key(): Color =
-        if (isLight()) MaterialTheme.colorScheme.surfaceContainerLowest
-        else MaterialTheme.colorScheme.surfaceContainerHighest
+        OgnelissTheme.surfaces.key.takeOrElse {
+            if (isLight()) MaterialTheme.colorScheme.surfaceContainerLowest
+            else MaterialTheme.colorScheme.surfaceContainerHighest
+        }
 }

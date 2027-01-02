@@ -71,6 +71,7 @@ object SimColors {
     /** Цвет слота без своего выбора — палитра (для кружка «Авто» в выборе цвета). */
     @Composable
     fun autoOf(slotIndex: Int): Color {
+        OgnelissTheme.surfaces.simMarks?.text(slotIndex)?.let { return it }
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         val palette = if (isDark) dark else light
         return palette[Math.floorMod(slotIndex, palette.size)]
@@ -78,7 +79,10 @@ object SimColors {
 
     /** Подложка плашки — тот же цвет, приглушённый. */
     @Composable
-    fun container(slotIndex: Int): Color = of(slotIndex).copy(alpha = 0.14f)
+    fun container(slotIndex: Int): Color {
+        if (slotIndex !in LocalSimFills.current) OgnelissTheme.surfaces.simMarks?.fill(slotIndex)?.let { return it }
+        return of(slotIndex).copy(alpha = 0.14f)
+    }
 
     /**
      * Заливка кнопок вызова и SMS этой карты (2.11.10): цвет выбран — насыщенный,

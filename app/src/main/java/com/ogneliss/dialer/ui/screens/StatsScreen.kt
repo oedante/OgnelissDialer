@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.ogneliss.dialer.ui.components.OgnelissListRow
 import com.ogneliss.dialer.ui.components.RowDivider
 import com.ogneliss.dialer.ui.theme.FlowUi
@@ -176,7 +175,7 @@ fun StatsScreen(
                     trailing = {
                         Icon(
                             OgnelissIcons.Call, contentDescription = stringResource(R.string.action_call),
-                            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callTint(com.ogneliss.dialer.ui.theme.CallGreen)
+                            tint = com.ogneliss.dialer.util.LocalCallAvailability.current.callIconTint()
                         )
                     },
                     onClick = { vm.call(entry.number) }

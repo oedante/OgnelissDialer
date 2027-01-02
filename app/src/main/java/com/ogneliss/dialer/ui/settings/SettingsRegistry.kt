@@ -575,6 +575,27 @@ object SettingsRegistry {
             advanced = true
         ),
         /*
+         * Значок раздела на главный экран (2.1.0, SectionWidgets): у «SMS» — с числом непрочитанных.
+         * До 2.12.4 — строкой меню этих разделов; владелец: «в меню — основные действия, остальное
+         * убрать в настройки». Рядом с «Формой значков» — она о тех же значках.
+         */
+        SettingEntry(
+            "pin_sms", SettingsCategory.GESTURES,
+            R.string.settings_pin_sms, R.string.settings_pin_sms_text,
+            SettingKind.Action("pin_sms"),
+            keywordsRes = R.string.keywords_widget_shape,
+            groupRes = R.string.settings_group_home_screen,
+            advanced = true
+        ),
+        SettingEntry(
+            "pin_contacts", SettingsCategory.GESTURES,
+            R.string.settings_pin_contacts, null,
+            SettingKind.Action("pin_contacts"),
+            keywordsRes = R.string.keywords_widget_shape,
+            groupRes = R.string.settings_group_home_screen,
+            advanced = true
+        ),
+        /*
          * Форма значков «SMS» и «Контакты» на главном экране (2.1.3, автор:
          * «чтобы по форме можно было выбрать скругление»). Разбор — WidgetShape.
          */
@@ -1743,10 +1764,13 @@ object SettingsRegistry {
     fun shown(
         list: List<SettingEntry>,
         fromGooglePlay: Boolean,
-        sdk: Int = android.os.Build.VERSION.SDK_INT
+        sdk: Int = android.os.Build.VERSION.SDK_INT,
+        /** Главный экран закрепляет значки из приложений (SectionWidgets.pinSupported). */
+        canPin: Boolean = true
     ): List<SettingEntry> = list.filter {
         when (it.id) {
             in STORE_ONLY -> fromGooglePlay
+            "pin_sms", "pin_contacts" -> canPin
             // Цвета обоев есть с Android 12 (2.11.14): ниже переключатель включался и ничего не менял
             "dynamic_color" -> sdk >= android.os.Build.VERSION_CODES.S
             // Экран входящего просит доступ только на части прошивок — как в «Разрешениях»

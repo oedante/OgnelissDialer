@@ -83,7 +83,8 @@ fun SettingsHomeScreen(
      */
     val context = LocalContext.current
     val fromGooglePlay = remember { com.ogneliss.dialer.util.InstallSource.isGooglePlay(context) }
-    val shownEntries = remember(fromGooglePlay) { SettingsRegistry.shown(SettingsRegistry.entries, fromGooglePlay) }
+    val canPin = remember { com.ogneliss.dialer.widget.SectionWidgets.pinSupported(context) }
+    val shownEntries = remember(fromGooglePlay) { SettingsRegistry.shown(SettingsRegistry.entries, fromGooglePlay, canPin = canPin) }
     val indexEntries = shownEntries.filter(isShown).map { entry ->
         val title = stringResource(entry.titleRes)
         val category = stringResource(entry.category.titleRes)

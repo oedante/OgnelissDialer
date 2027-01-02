@@ -302,8 +302,11 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             .getOrDefault(ThemeMode.SYSTEM)
     }
 
-    /** Цветовая тема (1.8.4), по умолчанию «Классика» — прежние цвета. */
-    val themePreset: Flow<ThemePreset> = data.map { ThemePreset.from(it[PrefsKeys.THEME_PRESET]) }
+    /** Цветовая тема (1.8.4); не выбирали — «Малахит» (2.12.4, ThemePreset.from). */
+    val themePreset: Flow<ThemePreset> = data.map { presetOf(it) }
+
+    private fun presetOf(p: Preferences) =
+        ThemePreset.from(p[PrefsKeys.THEME_PRESET], ownAccent = p[PrefsKeys.ACCENT_COLOR] != null)
 
     /** Свой акцент (1.9.0): ARGB; null — акцент цветовой темы. */
     val accentColor: Flow<Int?> = data.map { it[PrefsKeys.ACCENT_COLOR] }
@@ -318,7 +321,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     /** Тема целиком (1.9.0): одно чтение хранилища на все четыре значения. */
     val themeLook: Flow<ThemeLook> = data.map {
         ThemeLook(
-            preset = ThemePreset.from(it[PrefsKeys.THEME_PRESET]),
+            preset = presetOf(it),
             accent = it[PrefsKeys.ACCENT_COLOR],
             corners = CornerSize.from(it[PrefsKeys.CORNER_SIZE]),
             font = UiFont.from(it[PrefsKeys.UI_FONT]),
@@ -386,10 +389,15 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
     /** Фото звонящего на экране вызова (1.5.5): разбор в CallPhotoStyle. */
     val callPhotoStyle: Flow<CallPhotoStyle> = data.map { CallPhotoStyle.from(it[PrefsKeys.CALL_PHOTO_STYLE]) }
 
-    /** Облик живого фона вызова (2.9.5); не задан или незнакомый — как было (THEME). */
+    /**
+     * Облик живого фона вызова (2.9.5). Не выбирали — по теме приложения: у «Малахита» свой
+     * (2.12.4), у остальных и с цветами из обоев — прежний, «Стекло и свет» (THEME).
+     */
     val callAmbientStyle: Flow<com.ogneliss.dialer.call.AmbientStyle> = data.map { prefs ->
         com.ogneliss.dialer.call.AmbientStyle.entries.firstOrNull { it.name == prefs[PrefsKeys.CALL_AMBIENT_STYLE] }
-            ?: com.ogneliss.dialer.call.AmbientStyle.THEME
+            ?: com.ogneliss.dialer.call.AmbientStyle.defaultFor(
+                presetOf(prefs), SwitchSetting.DYNAMIC_COLOR.read(prefs)
+            )
     }
 
     suspend fun setCallAmbientStyle(v: com.ogneliss.dialer.call.AmbientStyle) =

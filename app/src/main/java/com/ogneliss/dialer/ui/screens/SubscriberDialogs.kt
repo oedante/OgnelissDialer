@@ -216,11 +216,11 @@ internal fun CardSimPick(vm: DialerViewModel, group: CallLogGroup, openState: Mu
     )
 }
 
-/** «Анна · Рабочий · …82»: кому и на какой номер (2.12.4); номер один — одно имя. */
+/** «Анна · Рабочий · …1482»: кому и на какой номер (2.12.4); номер один — одно имя. Две цифры у номеров одного офиса совпадают. */
 private fun reminderTarget(group: CallLogGroup, label: String?, several: Boolean): String {
     val name = group.displayName?.takeIf { it.isNotBlank() } ?: return PhoneFormatter.format(group.number)
     if (!several) return name
-    return listOfNotNull(name, label, "…" + com.ogneliss.dialer.util.DialTarget.key(group.number).takeLast(2)).joinToString(" · ")
+    return listOfNotNull(name, label, "…" + com.ogneliss.dialer.util.DialTarget.key(group.number).takeLast(4)).joinToString(" · ")
 }
 
 /** «Написать»: SMS и мессенджеры. (2.9.20: вынесено из SubscriberScreen.) */

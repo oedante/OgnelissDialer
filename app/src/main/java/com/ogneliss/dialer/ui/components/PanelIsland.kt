@@ -149,7 +149,8 @@ internal fun PanelIsland(
 @Composable
 @ReadOnlyComposable
 internal fun islandFieldColor(): Color {
-    if (OgnelissTheme.surfaces.outlined) return PanelColors.key()
+    // Свои цвета панели («Малахит», 2.12.4) — поле того же тона, что кнопки
+    if (OgnelissTheme.surfaces.outlined || OgnelissTheme.surfaces.key != Color.Unspecified) return PanelColors.key()
     val scheme = MaterialTheme.colorScheme
     return scheme.onSurface.copy(alpha = if (scheme.surface.luminance() > 0.5f) FIELD_TINT_LIGHT else FIELD_TINT_DARK)
 }

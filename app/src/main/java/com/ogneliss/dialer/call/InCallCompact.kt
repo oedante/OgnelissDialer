@@ -38,6 +38,7 @@ internal fun CompactCaller(
     windowHeightDp: Int,
     largePortrait: Boolean,
     squarePortrait: Boolean,
+    drawnName: String?,
     trackPortrait: Modifier,
     callerDisplay: NoteDisplay.Result,
     number: String,
@@ -76,6 +77,7 @@ internal fun CompactCaller(
         // от 72 до 140 dp; было 88 dp на любом экране
         CallerAvatar(
             photoUri = photoUri,
+            name = drawnName,
             size = (windowHeightDp * if (largePortrait) 0.36f else 0.30f).dp
                 .coerceIn(
                     FlowUi.callPortraitMin,
@@ -120,16 +122,21 @@ internal fun CompactCaller(
  */
 @Composable
 internal fun InCallControlsBlock(
+    tiles: CallTiles,
     revision: Int,
     call: Call?,
     secondary: Call?,
     state: Int,
     audioState: CallAudio?,
     onManualAudioChange: () -> Unit,
-    onToggleDialpad: () -> Unit
+    onToggleDialpad: () -> Unit,
+    /** «Заметка»; null — номера нет, писать не к чему. */
+    onNote: (() -> Unit)?,
+    /** Когда сменились линии (uptimeMillis) — см. CallScreenRules.isStale. */
+    linesAt: Long
 ) {
     Box(
-        Modifier.fillMaxWidth().padding(vertical = Space.s, horizontal = Space.s),
+        Modifier.fillMaxWidth().padding(horizontal = Space.s),
         contentAlignment = Alignment.Center
     ) {
         // Возможности читаются заново на каждое событие
@@ -140,21 +147,25 @@ internal fun InCallControlsBlock(
         val canSwap = remember(revision, call, secondary) { CallManager.canSwap }
         val context = androidx.compose.ui.platform.LocalContext.current
 
+        // Линии сменились — в тех же ячейках уже другие команды
+        fun fresh(action: () -> Unit): () -> Unit = { if (!CallScreenRules.isStale(linesAt)) action() }
         ControlsRow(
+            tiles = tiles,
             audioState = audioState,
             onManualAudioChange = onManualAudioChange,
-            onHold = { CallManager.toggleHold() },
+            onHold = fresh { CallManager.toggleHold() },
             onDialpad = onToggleDialpad,
-            onSwap = { CallManager.swapCalls() },
-            onMerge = { CallManager.merge() },
+            onSwap = fresh { CallManager.swapCalls() },
+            onMerge = { (!CallScreenRules.isStale(linesAt)).also { if (it) CallManager.merge() } },
+            hasSecond = secondary != null,
             secondHeld = secondary?.let { CallDetailsCompat.state(it) } == Call.STATE_HOLDING,
             isHolding = state == Call.STATE_HOLDING,
             canHold = canHold,
-            connecting = state == Call.STATE_DIALING || state == Call.STATE_CONNECTING,
             canMerge = canMerge,
             canAddCall = canAddCall,
             canSwap = canSwap,
-            onAddCall = { openDialerForSecondCall(context) }
+            onAddCall = fresh { openDialerForSecondCall(context) },
+            onNote = onNote?.let { fresh(it) }
         )
     }
 }
@@ -175,13 +186,16 @@ internal fun CompactCallButtons(
     slideAnswer: Boolean,
     verticalAnswer: Boolean,
     landscape: Boolean,
-    swapAnswer: Boolean
+    swapAnswer: Boolean,
+    /** Микрофон, звук, клавиши — прямо над отбоем (2.12.4, MainTiles). */
+    mainTiles: @Composable ColumnScope.() -> Unit
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       // Памятка о мошенниках (1.8.0) — над кнопками
       AnimatedVisibility(memo.visible, enter = com.ogneliss.dialer.ui.components.Motion.unfold(), exit = com.ogneliss.dialer.ui.components.Motion.fold()) {
           ScamMemoCard(onDismiss = memo::dismiss, modifier = Modifier.padding(bottom = Space.m))
       }
+      mainTiles()
       if (redialSession != null) {
           RedialButtons(redialSession)
       } else if (state == Call.STATE_RINGING) AnswerControls(
@@ -238,7 +252,8 @@ internal fun TabletopCallLayout(
                 .weight(1f)
                 .padding(FlowUi.contentPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            // Кнопки — от низа (2.12.4): добавилось что-то сверху — они на месте
+            verticalArrangement = Arrangement.Bottom
         ) {
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -281,8 +296,10 @@ internal fun LandscapeCallLayout(
         }
         Spacer(Modifier.width(FlowUi.contentPadding))
         Column(
-            Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally
+            Modifier.weight(1f).fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            // Кнопки — от низа (2.12.4): было по середине, и каждый новый ряд двигал отбой
+            verticalArrangement = Arrangement.Bottom
         ) {
             Column(
                 Modifier
