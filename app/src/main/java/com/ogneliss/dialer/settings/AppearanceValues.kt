@@ -277,7 +277,7 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, BLACK_AMOLED, HIGH_CONTRAST }
  * Хранится строкой, имена не менять: они же ключи ThemePresetMath.SPECS.
  *
  * 2.12.4, решение владельца: основная тема — «Малахит» (ui/theme/Malachite), прежняя
- * «Классика» осталась в списке. Меняется у тех, кто тему не выбирал; выбранная — как была.
+ * «Классика» осталась в списке. Выбравших другую раньше один раз переводит MalachiteMigration.
  */
 enum class ThemePreset {
     MALACHITE, CLASSIC, SKY, OCEAN, FOREST, SUNSET, GRAPHITE, MIDNIGHT;

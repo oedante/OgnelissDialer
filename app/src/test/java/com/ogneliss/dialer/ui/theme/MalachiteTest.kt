@@ -100,10 +100,9 @@ class MalachiteTest {
     }
 
     @Test
-    fun `фон вызова - по теме, обои и контраст главнее`() {
-        assertEquals(AmbientStyle.MALACHITE, AmbientStyle.defaultFor(ThemePreset.MALACHITE, fromWallpaper = false))
-        assertEquals(AmbientStyle.THEME, AmbientStyle.defaultFor(ThemePreset.MALACHITE, fromWallpaper = true))
-        assertEquals(AmbientStyle.THEME, AmbientStyle.defaultFor(ThemePreset.SKY, fromWallpaper = false))
+    fun `фон вызова не выбирали - Малахит, контраст главнее`() {
+        assertEquals(AmbientStyle.MALACHITE, AmbientStyle.from(null))
+        AmbientStyle.entries.forEach { assertEquals(it, AmbientStyle.from(it.name)) }
         assertTrue(isMalachiteCall(AmbientStyle.MALACHITE, callAnimation = true, highContrast = false))
         assertFalse(isMalachiteCall(AmbientStyle.MALACHITE, callAnimation = true, highContrast = true))
         assertFalse(isMalachiteCall(AmbientStyle.MALACHITE, callAnimation = false, highContrast = false))

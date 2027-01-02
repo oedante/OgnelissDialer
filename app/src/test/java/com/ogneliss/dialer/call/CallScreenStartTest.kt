@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.ogneliss.dialer.settings.CallPhotoStyle
 import com.ogneliss.dialer.settings.Prefs
 import com.ogneliss.dialer.settings.ThemeMode
+import com.ogneliss.dialer.settings.ThemePreset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -38,6 +39,18 @@ class CallScreenStartTest {
         assertEquals(ThemeMode.DARK, start.theme)
         assertEquals(AmbientStyle.FLAME, start.ambientStyle)
         assertFalse(start.statusLabels)
+    }
+
+    /** 2.12.4, решение владельца: другая тема приложения и цвета обоев фон вызова не меняют. */
+    @Test
+    fun `фон вызова не выбирали - Малахит при любой теме приложения`() {
+        fun style() = CallScreenStart.read(context, prefs, incoming = null, prefsBudgetMs = VALUES_BUDGET_MS).ambientStyle
+        runBlocking { prefs.setThemePreset(ThemePreset.SKY) }
+        assertEquals(AmbientStyle.MALACHITE, style())
+        runBlocking { prefs.set(SwitchSetting.DYNAMIC_COLOR, true) }
+        assertEquals(AmbientStyle.MALACHITE, style())
+        runBlocking { prefs.setCallAmbientStyle(AmbientStyle.THEME) }
+        assertEquals(AmbientStyle.THEME, style())
     }
 
     /*

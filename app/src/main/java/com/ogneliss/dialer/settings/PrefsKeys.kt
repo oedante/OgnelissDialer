@@ -220,6 +220,8 @@ internal object PrefsKeys {
     val INSTALL_ID = stringPreferencesKey("install_id")
     val CONSENT_VERSION = intPreferencesKey("consent_version")
     val SCHEMA_VERSION = intPreferencesKey("schema_version")
+    /** Разовый перевод на «Малахит» сделан (2.12.4, MalachiteMigration). */
+    val MALACHITE_MOVED = booleanPreferencesKey("malachite_moved")
 
     /**
      * НЕ НАСТРОЙКИ, А ДАННЫЕ И СЛУЖЕБНЫЕ ОТМЕТКИ (2.11.14): «Сбросить настройки» их не трогает.
@@ -232,6 +234,6 @@ internal object PrefsKeys {
         LAST_SECTION, CONTACT_ACCOUNT, EMOJI_RECENT, SWIPE_HINT_DONE, HOLD_HINT_DONE, GESTURE_HINT_SHOWN,
         // Язык — выбор человека, а не оформление: и «Вернуть как было» его не меняет
         LANGUAGE,
-        ONBOARDING_DONE, INSTALL_ID, CONSENT_VERSION, SCHEMA_VERSION
+        ONBOARDING_DONE, INSTALL_ID, CONSENT_VERSION, SCHEMA_VERSION, MALACHITE_MOVED
     ).mapTo(HashSet()) { it.name }
 }

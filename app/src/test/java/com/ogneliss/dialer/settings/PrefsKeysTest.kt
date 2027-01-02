@@ -94,6 +94,7 @@ class PrefsKeysTest {
         "JOURNAL_STYLE" to "String:journal_style",
         "LANGUAGE" to "String:language",
         "LAST_SECTION" to "String:last_section",
+        "MALACHITE_MOVED" to "Boolean:malachite_moved",
         "LIST_DENSITY" to "String:list_density",
         "ANIMATION_SPEED" to "String:animation_speed",
         "LIST_NAME_SCALE" to "Float:list_name_scale",

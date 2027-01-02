@@ -145,9 +145,11 @@ enum class AmbientStyle {
     companion object {
         val DEFAULT = MALACHITE
 
-        /** Фон, пока человек его не выбрал: по теме приложения; цвета из обоев главнее. */
-        fun defaultFor(preset: com.ogneliss.dialer.settings.ThemePreset, fromWallpaper: Boolean): AmbientStyle =
-            if (preset == com.ogneliss.dialer.settings.ThemePreset.MALACHITE && !fromWallpaper) MALACHITE else THEME
+        /**
+         * Фон по записанному имени; не выбирали — «Малахит» при любой теме приложения. Было:
+         * с другой темой и с цветами обоев — THEME (решение владельца 02.01.2027).
+         */
+        fun from(name: String?): AmbientStyle = entries.firstOrNull { it.name == name } ?: DEFAULT
     }
 }
 
