@@ -5,6 +5,8 @@ package com.ogneliss.dialer.call
  * «Добавить вызов» (2.9.19, техдолг, этап 5: вынесено из InCallActivity.kt).
  */
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.animateContentSize
@@ -109,8 +111,9 @@ internal fun WaitingCallBanner(
     val raw = call.details?.handle?.schemeSpecificPart.orEmpty()
     val found = rememberCallerLabel(raw, contactsRepo)
     // Тёзки (2.12.4): «Анна» звонит, пока говоришь с «Анной», — различают последние цифры
-    val tail = raw.filter { it.isDigit() }.takeLast(2)
-    val label = if (found == currentName && tail.length == 2) "$found · …$tail" else found
+    val label = if (found != currentName) found else CallScreenRules.tellApart(
+        found, raw, remember(currentId) { CallManager.byId(currentId)?.details?.handle?.schemeSpecificPart.orEmpty() }
+    )
     val sim = rememberLineSim(CallManager.idOf(call))
     /*
      * ПЕРЕД РАЗРЫВОМ — ВОПРОС (2.12.4, ревью 03). Удержать нельзя — ответ стоит текущего
@@ -130,6 +133,15 @@ internal fun WaitingCallBanner(
         onDismiss = { confirmEnd = false },
         destructive = true
     )
+
+    /*
+     * ПЛАШКА ПОЯВИЛАСЬ ПОД ПАЛЬЦЕМ (2.12.4). Её нижняя кнопка — «Завершить текущий и ответить» —
+     * встаёт туда, где только что были «Удержать» и «Добавить вызов». Полсекунды она молчит.
+     */
+    val shownAt = remember(call) { android.os.SystemClock.uptimeMillis() }
+    fun fresh(action: () -> Unit): () -> Unit = { if (!CallScreenRules.isStale(shownAt)) action() }
+    // Видно 48 dp, а не 40 в зоне касания 48: рядом — решение о чужом разговоре
+    val line = Modifier.fillMaxWidth().heightIn(min = 48.dp)
 
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -185,9 +197,9 @@ internal fun WaitingCallBanner(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             else Button(
-                onClick = { CallManager.answerWaitingHoldCurrent(call) },
+                onClick = fresh { CallManager.answerWaitingHoldCurrent(call) },
                 colors = ButtonDefaults.buttonColors(containerColor = LocalCallInks.current.answer, contentColor = LocalCallInks.current.on(LocalCallInks.current.answer)),
-                modifier = Modifier.fillMaxWidth()
+                modifier = line
             ) {
                 Text(stringResource(R.string.incall_waiting_hold_answer), textAlign = TextAlign.Center)
             }
@@ -201,14 +213,14 @@ internal fun WaitingCallBanner(
              */
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 OutlinedButton(
-                    onClick = { CallManager.reject(CallManager.idOf(call)) },
+                    onClick = fresh { CallManager.reject(CallManager.idOf(call)) },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.danger),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = line
                 ) { Text(stringResource(R.string.incall_decline)) }
                 // Последней (2.12.4): единственная, что обрывает разговор
                 OutlinedButton(
-                    onClick = { if (holdPossible) onEndAndAnswer() else confirmEnd = true },
-                    modifier = Modifier.fillMaxWidth()
+                    onClick = fresh { if (holdPossible) onEndAndAnswer() else confirmEnd = true },
+                    modifier = line
                 ) {
                     Text(
                         stringResource(R.string.incall_waiting_end_answer),
@@ -222,7 +234,7 @@ internal fun WaitingCallBanner(
              * звонящего вызова. Стало: и здесь — именно для этого вызова.
              */
             if (QuickReply.isAvailable(CallManager.idOf(call))) {
-                TextButton(onClick = onReplyWithText, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = fresh(onReplyWithText), modifier = line) {
                     Text(stringResource(R.string.quick_reply_action), textAlign = TextAlign.Center)
                 }
             }
@@ -264,6 +276,9 @@ internal fun ConferencePanel(
                 modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s)
             )
 
+            // Много участников — прокручивается список, а не весь экран (2.12.4): половина
+            // четвёртой строки видна, понятно, что есть ещё
+            Column(Modifier.heightIn(max = PARTICIPANT_ROW * 3.5f).verticalScroll(rememberScrollState())) {
             // Строка — за своим участником (2.12.4, ревью 06): вышел один — имя и кнопки
             // следующего не достаются его строке. И TalkBack называет, кого отключить
             participants.forEach { child -> key(CallManager.idOf(child)) {
@@ -272,7 +287,7 @@ internal fun ConferencePanel(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 56.dp)
+                        .heightIn(min = PARTICIPANT_ROW)
                         .padding(start = Space.l, end = Space.xs)
                 ) {
                     Text(
@@ -303,6 +318,10 @@ internal fun ConferencePanel(
                     }
                 }
             } }
+            }
         }
     }
 }
+
+/** Строка участника конференции. */
+private val PARTICIPANT_ROW = 56.dp

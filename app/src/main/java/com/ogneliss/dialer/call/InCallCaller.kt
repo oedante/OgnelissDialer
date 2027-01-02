@@ -156,10 +156,12 @@ internal fun CallerIdentity(
     }
 
     // Номер не дублируется, если он уже стоит заголовком
-    if (display.title != PhoneFormatter.format(number)) {
+    // Номера нет (конференция, 2.12.4) — и пустой строки под именем тоже
+    val shownNumber = numberLine ?: PhoneFormatter.format(number)
+    if (display.title != PhoneFormatter.format(number) && shownNumber.isNotBlank()) {
         Spacer(Modifier.height(Space.xs))
         // 2.7.6: над снимком — крупнее и чётче (CallNumberText)
-        CallNumberText(numberLine ?: PhoneFormatter.format(number))
+        CallNumberText(shownNumber)
     }
 
     /*

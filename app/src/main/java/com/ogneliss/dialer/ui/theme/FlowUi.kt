@@ -201,6 +201,9 @@ object FlowUi {
      */
     val quickActionSize = 44.dp
 
+    /** Круг кнопки разговора — один на всех экранах (2.12.4); нажимается вся ячейка. */
+    val callTileSize = 60.dp
+
     /**
      * ВЫСОТА РЯДА В НИЖНЕЙ ПАНЕЛИ.
      *
@@ -290,10 +293,11 @@ object FlowUi {
      */
     val callNameSize = 28.sp
     val callNameSizeLandscape = 22.sp
-    val callNumberSize = 16.sp
+    /** Номер под именем (2.12.4, «Малахит»; было 16): по нему различают двух Анн. */
+    val callNumberSize = 18.sp
 
-    /** Номер над снимком (2.7.6, форум): крупнее и чётче — разбор у CallNumberText. */
-    val callNumberSizeOnImage = 18.sp
+    /** «Ответить», «Завершить»: слово рядом со знаком трубки. */
+    val callButtonSize = 16.sp
 
     /** Почти чёрный текст над светлым своим фоном вызова (2.7.6): чистый чёрный режет глаз. */
     val callTextDark = androidx.compose.ui.graphics.Color(0xFF15171A)

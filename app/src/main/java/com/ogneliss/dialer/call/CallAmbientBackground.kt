@@ -198,12 +198,14 @@ fun CallAmbientBackground(
      * Начало звонка (uptimeMillis, CallManager.addedAt): от него такт колец
      * «Стекла и света» — вместе с вибрацией. null — с появления экрана.
      */
-    beatOrigin: Long? = null
+    beatOrigin: Long? = null,
+    /** Где место волне «Малахита» — доля высоты экрана (CallScreenRules.waveCentre); null — негде. */
+    wave: () -> Float? = { null }
 ) {
     // Облик со своими цветами (2.9.5 «Пламя», 2.9.10 и другие); null — «Стекло и свет»
     val style = LocalAmbientStyle.current
     if (style == AmbientStyle.MALACHITE) {
-        MalachiteAmbientBackground(mood, modifier, focus, beatOrigin)
+        MalachiteAmbientBackground(mood, modifier, focus, beatOrigin, wave)
         return
     }
     val palette = AmbientPalettes.of(style)

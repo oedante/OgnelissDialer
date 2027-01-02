@@ -303,9 +303,12 @@ internal fun InCallScreen(
      */
     var topAreaPx by remember { mutableIntStateOf(0) }
     var identityPx by remember { mutableIntStateOf(0) }
+    var identityBottom by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val callDensity = LocalDensity.current
-    val statusBarTop = with(callDensity) { WindowInsets.safeDrawing.getTop(callDensity).toDp() }
+    val statusBarPx = WindowInsets.safeDrawing.getTop(callDensity)
+    val statusBarTop = with(callDensity) { statusBarPx.toDp() }
+    val screenHeight = constraints.maxHeight.toFloat()
     val photoHeight = if (!photoTop) 0.dp else with(callDensity) {
         photoTopHeight(
             screenWidth = maxWidth,
@@ -325,7 +328,9 @@ internal fun InCallScreen(
             ambientMoodOf(state),
             focus = { if (showPortrait) portraitFocus else nameFocus },
             // Такт колец — от начала звонка: тогда же Telecom включает вибрацию (2.10.5)
-            beatOrigin = CallManager.addedAt(call)
+            beatOrigin = CallManager.addedAt(call),
+            // Волна — между подписями и кнопками; негде — её нет (2.12.4)
+            wave = { CallScreenRules.waveCentre(identityBottom, (statusBarPx + topAreaPx).toFloat(), screenHeight) }
         )
     }
     // Ровный фон без панели — до краёв экрана (1.6.2); под фото по ширине — тоже.
@@ -368,8 +373,16 @@ internal fun InCallScreen(
          * Один блок на портретную и альбомную раскладки (1.8.1): лёжа их
          * не было вовсе — ни выключить микрофон, ни включить громкую связь.
          */
-        val controlsBlock: @Composable () -> Unit = {
+        // Сменились линии — в ячейках другие команды: касание, нацеленное в прежние, не их (2.12.4)
+        val seen = remember { intArrayOf(0) }
+        val linesAt = remember(CallManager.idOf(secondary), remember(revision) { CallManager.idOf(CallManager.waiting) }) {
+            // Экран только открылся — прежних кнопок не было
+            if (seen[0]++ == 0) CallScreenRules.NEVER else android.os.SystemClock.uptimeMillis()
+        }
+        val controlsBlock: @Composable (CallTiles) -> Unit = { tiles ->
             InCallControlsBlock(
+                tiles = tiles, linesAt = linesAt,
+                onNote = toggleNote.takeIf { isNotePossible(state) && number.isNotBlank() },
                 revision = revision, call = call, secondary = secondary, state = state,
                 audioState = audioState, onManualAudioChange = onManualAudioChange,
                 onToggleDialpad = { showDialpad = !showDialpad }
@@ -426,7 +439,8 @@ internal fun InCallScreen(
         val mainButtons: @Composable () -> Unit = {
             CompactCallButtons(
                 callId = CallManager.idOf(call), hangupTarget = hangupTarget, memo = memo, redialSession = redialSession, state = state, slideAnswer = slideAnswer,
-                verticalAnswer = verticalAnswer, landscape = landscape, swapAnswer = swapAnswer
+                verticalAnswer = verticalAnswer, landscape = landscape, swapAnswer = swapAnswer,
+                mainTiles = { MainTiles(talking(state, redialSession) && !noteOpen, controlsBlock) }
             )
         }
 
@@ -498,7 +512,7 @@ internal fun InCallScreen(
                 trackPortrait = trackPortrait, trackName = trackName, simSlot = simSlot, simName = simName,
                 redialSession = redialSession, redialAttempt = redialAttempt, state = state, call = call,
                 secondary = secondary, revision = revision,
-                onTopAreaSize = { topAreaPx = it }, onIdentitySize = { identityPx = it }
+                onTopAreaSize = { topAreaPx = it }, onIdentitySize = { identityPx = it }, onIdentityBottom = { identityBottom = it }
             )
 
             // --- Низ: управление — в нижней панели, как в журнале (1.3.4) ---

@@ -118,6 +118,8 @@
     <string name="incall_incoming">Eingehender Anruf</string>
     <string name="incall_keypad">Tasten</string>
     <string name="incall_merge">Zusammenführen</string>
+    <string name="incall_merging">Verbinde…</string>
+    <string name="incall_merge_refused">Das Netz konnte die Anrufe nicht zusammenführen</string>
     <string name="incall_slide_idle">Hörer aus dem Kreis ziehen</string>
     <string name="incall_release_answer">Loslassen zum Annehmen</string>
     <string name="incall_release_decline">Loslassen zum Ablehnen</string>
@@ -486,6 +488,7 @@
     <string name="contacts_filter_frequent">Häufig</string>
     <string name="contacts_filter_half_year">Über 6 Monate</string>
     <string name="contacts_filter_year">Über ein Jahr</string>
+    <string name="incall_note">Notiz</string>
     <string name="incall_note_add">Notiz schreiben</string>
     <string name="incall_note_hide">Notiz ausblenden</string>
     <string name="incall_note_hint">Lieferung am Dienstag nach vier…</string>

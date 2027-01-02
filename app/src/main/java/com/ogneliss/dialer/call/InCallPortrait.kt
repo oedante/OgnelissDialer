@@ -31,6 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.ogneliss.dialer.R
+import androidx.compose.ui.platform.LocalDensity
+import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import com.ogneliss.dialer.util.PhoneFormatter
 import androidx.compose.foundation.layout.ColumnScope
@@ -70,7 +74,9 @@ internal fun ColumnScope.PortraitCaller(
     secondary: Call?,
     revision: Int,
     onTopAreaSize: (Int) -> Unit,
-    onIdentitySize: (Int) -> Unit
+    onIdentitySize: (Int) -> Unit,
+    /** Низ подписей на экране, px: ниже — место волны фона (2.12.4, waveCentre). */
+    onIdentityBottom: (Float) -> Unit
 ) {
     val photoUri = caller.photoUri
     // Между попытками автодозвона вызова нет, но звонок не окончен
@@ -83,7 +89,9 @@ internal fun ColumnScope.PortraitCaller(
     val operatorLine = caller.operatorLine
 
     // Разбор — у statusFirst ниже
-    val tight = isTightCallScreen() && state != Call.STATE_RINGING && redialSession == null
+    // Звонит второй (2.12.4) — плашка с решениями высокая: по-немецки при 130 % от состояния оставалась полоска
+    val crowded = remember(revision) { CallManager.waiting != null } && LocalWindowLayout.current.heightDp / LocalDensity.current.fontScale < CROWDED_DP
+    val tight = (isTightCallScreen() || crowded) && talking(state, redialSession)
     OnPhotoColors(photoBackground || customText != null, customText ?: Color.White) {
     Column(
         Modifier
@@ -155,7 +163,9 @@ internal fun ColumnScope.PortraitCaller(
         ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }.callTextPlate(showPortrait && customText != null)
+            modifier = Modifier.onSizeChanged { onIdentitySize(it.height) }
+                .onGloballyPositioned { onIdentityBottom(it.boundsInRoot().bottom) }
+                .callTextPlate(showPortrait && customText != null)
         ) {
         /*
          * ТЕСНО — СНАЧАЛА СОСТОЯНИЕ ВЫЗОВА (2.12.4, ревью 18). Экран 320 dp, шрифт 200 %, отбой
@@ -173,7 +183,7 @@ internal fun ColumnScope.PortraitCaller(
                 display = callerDisplay,
                 number = number,
                 // Две линии и тесно: кто ждёт на удержании — важнее, чем откуда номер
-                carrierLine = carrierLine.takeUnless { statusFirst && secondary != null },
+                carrierLine = carrierLine.takeUnless { statusFirst && (secondary != null || crowded) },
                 simSlot = simSlot,
                 simName = simName,
                 numberLine = numberLine,
@@ -216,7 +226,7 @@ internal fun PortraitControlsPanel(
     /** «Отклонить с сообщением» — вызов, на который отвечаем (CallManager.idOf). */
     onQuickReply: (Long) -> Unit,
     dtmfBlock: @Composable () -> Unit,
-    controlsBlock: @Composable () -> Unit,
+    controlsBlock: @Composable (CallTiles) -> Unit,
     /** Вызов, который на экране (2.12.4): главные кнопки — для него, CallManager.idOf. */
     callId: Long,
     hangupTarget: HangupTarget,
@@ -263,6 +273,7 @@ internal fun PortraitControlsPanel(
          * Раньше тогда обрезалось то, что внизу, — «Завершить»
          * и «Ответить». Теперь эта часть занимает не больше места,
          * чем есть, и прокручивается, а главные кнопки всегда на виду.
+         * С 2.12.4 на виду и главный ряд — микрофон, звук, клавиши (MainTiles).
          */
         Column(
             Modifier
@@ -272,7 +283,8 @@ internal fun PortraitControlsPanel(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AnimatedVisibility(showDialpad && redialSession == null, enter = Motion.unfold(), exit = Motion.fold()) {
-                dtmfBlock()
+                // Раньше их разделяла строка заметки: без неё клавиши ложились вплотную к «Завершить»
+                Box(Modifier.padding(bottom = Space.l)) { dtmfBlock() }
             }
 
             /*
@@ -303,6 +315,7 @@ internal fun PortraitControlsPanel(
             )
         }
 
+        MainTiles(talking(state, redialSession) && !showDialpad && !showNote, controlsBlock)
         if (redialSession != null) {
             // Автодозвон (1.8.0): на месте «Завершить» — его кнопки
             RedialButtons(redialSession, Modifier.padding(horizontal = Space.s))
@@ -354,7 +367,7 @@ internal fun ColumnScope.CallMiddleBlock(
     onToggleNote: () -> Unit,
     /** «Отклонить с сообщением» — вызов, на который отвечаем (CallManager.idOf). */
     onQuickReply: (Long) -> Unit,
-    controlsBlock: @Composable () -> Unit,
+    controlsBlock: @Composable (CallTiles) -> Unit,
     noteState: InCallNoteState
 ) {
 
@@ -403,10 +416,10 @@ internal fun ColumnScope.CallMiddleBlock(
         // Между попытками автодозвона управлять нечем (1.8.0).
         // Открыты клавиши или заметка — кнопки разговора убраны
         // (1.8.1): вместе они не помещались на экран 16 : 9
-        visible = state != Call.STATE_RINGING && redialSession == null &&
-            !showDialpad && !showNote,
-        enter = Motion.unfold(),
-        exit = Motion.fold()
+        // Звонит второй (2.12.4) — их место у плашки: решают, отвечать ли
+        visible = talking(state, redialSession) && !showDialpad && !showNote && waitingCall == null,
+        enter = Motion.unfold(Alignment.Bottom),
+        exit = Motion.fold(Alignment.Bottom)
     ) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         /*
@@ -438,8 +451,8 @@ internal fun ColumnScope.CallMiddleBlock(
          * не тянется. Обещать жест и не дать его — хуже,
          * чем не обещать.
          */
-        controlsBlock()
-        Spacer(Modifier.height(Space.l))
+        controlsBlock(CallTiles.EXTRA)
+        Spacer(Modifier.height(Space.m))
       }
     }
 
@@ -452,18 +465,14 @@ internal fun ColumnScope.CallMiddleBlock(
      * может длиться двадцать минут, и к концу начало
      * уже забыто.
      *
-     * С 2.12.4 — и на гудках, и на удержании: строка пропадала с «Удержать», и кнопка уезжала
-     * из-под пальца. Звонит второй — строки нет: решают, отвечать ли, и место нужнее плашке.
+     * С 2.12.4 открывает её ячейка «Заметка» в дополнительном ряду, а строкой здесь — только
+     * «Скрыть заметку», пока поле открыто. Было: строка под кнопками, которой то нет, то есть.
      */
-    // У конференции номера нет — и заметки к ней тоже (2.4.3)
-    if (isNotePossible(state) && number.isNotBlank() && (waitingCall == null || showNote)) {
+    if (showNote && isNotePossible(state) && number.isNotBlank()) {
         // Подпись — по настройке «Подписи под кнопками»
         // (1.3.2, отзыв в Google Play); без подписи значок
         // описан для TalkBack
-        val noteLabel = stringResource(
-            if (showNote) R.string.incall_note_hide
-            else R.string.incall_note_add
-        )
+        val noteLabel = stringResource(R.string.incall_note_hide)
         if (com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels) {
             TextButton(onClick = onToggleNote, colors = callTextButtonColors()) {
                 Icon(OgnelissIcons.EditNote, contentDescription = null)
@@ -554,8 +563,9 @@ internal fun ColumnScope.CallMiddleBlock(
 internal fun HoldingLineChip(secondary: Call, revision: Int, callId: Long) {
     val it = secondary
     val held = remember(revision, CallManager.idOf(it)) { CallDetailsCompat.state(it) == Call.STATE_HOLDING }
-    // Тесно (2.12.4) — одно имя или номер, без «На удержании:»: о нём говорит знак паузы
-    val tight = isTightCallScreen()
+    // Тесно (2.12.4) — одно имя или номер, без «На удержании:»: о нём говорит знак паузы.
+    // И при шрифте от 130 %: слова оставались, а у номера обрезались цифры, которые его различают
+    val tight = isTightCallScreen() || LocalDensity.current.fontScale > 1.3f
     Spacer(Modifier.height(if (tight) Space.xxs else Space.s))
     androidx.compose.material3.AssistChip(
         onClick = { CallManager.swapCalls() },
@@ -585,7 +595,13 @@ internal fun HoldingLineChip(secondary: Call, revision: Int, callId: Long) {
 
 }
 
-private fun isNotePossible(state: Int) = when (state) {
+/** Телефон ниже 700 dp в пересчёте на обычный шрифт: второму входящему и подписям тесно. */
+private const val CROWDED_DP = 700
+
+/** Идёт вызов, которым можно управлять: не звонят нам и не пауза автодозвона (2.12.4). */
+internal fun talking(state: Int, redial: AutoRedial.Session?): Boolean = state != Call.STATE_RINGING && redial == null
+
+internal fun isNotePossible(state: Int) = when (state) {
     Call.STATE_ACTIVE, Call.STATE_HOLDING, Call.STATE_DIALING, Call.STATE_CONNECTING -> true
     else -> false
 }

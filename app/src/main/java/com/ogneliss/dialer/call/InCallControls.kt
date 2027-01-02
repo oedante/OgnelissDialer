@@ -9,7 +9,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.alpha
 import com.ogneliss.dialer.ui.components.pressScale
 import com.ogneliss.dialer.ui.components.Motion
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,6 +20,8 @@ import androidx.compose.ui.platform.LocalDensity
 import com.ogneliss.dialer.ui.adaptive.LocalWindowLayout
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.clip
@@ -49,6 +53,8 @@ import com.ogneliss.dialer.R
 
 @Composable
 internal fun ControlsRow(
+    /** Который из двух рядов рисуем (2.12.4). */
+    tiles: CallTiles,
     audioState: CallAudio?,
     /**
      * Уведомление о ручном переключении звука.
@@ -62,21 +68,24 @@ internal fun ControlsRow(
     onHold: () -> Unit,
     onDialpad: () -> Unit,
     onSwap: () -> Unit,
-    onMerge: () -> Unit,
+    /** true — просьба ушла в сеть. */
+    onMerge: () -> Boolean,
+    /** Есть вторая линия — на удержании или набирается. */
+    hasSecond: Boolean,
     /** Вторая линия ждёт на удержании: вернуться к ней — «Переключить». */
     secondHeld: Boolean,
     isHolding: Boolean,
     /** Сеть позволяет удержание: разбор в CallManager.canHold. */
     canHold: Boolean = true,
-    /** Ещё не соединились (2.12.4): «Удержать» видна, но погашена — ответят, и ряды не подпрыгнут. */
-    connecting: Boolean = false,
     /** Две линии можно объединить: разбор в CallManager.canMerge. */
     canMerge: Boolean = false,
     /** Можно набрать ещё номер, не прерывая разговор. */
     canAddCall: Boolean = false,
     /** Обе линии соединены — «Переключить» (2.4.3, CallLines.swap). */
     canSwap: Boolean = false,
-    onAddCall: () -> Unit = {}
+    onAddCall: () -> Unit = {},
+    /** «Заметка»; null — писать не к чему: номера нет (у конференции). */
+    onNote: (() -> Unit)? = null
 ) {
     val muted = audioState?.isMuted == true
     val speaker = audioState?.speakerOn == true
@@ -93,85 +102,155 @@ internal fun ControlsRow(
     val routeMenu = btAvailable || wiredAvailable
 
     /*
-     * СЕТКА КНОПОК (1.5.7 → 2.9.30, Б5).
-     * 2.12.4: всегда по три, и первые три — микрофон, звук, клавиши: появилась «Удержать» —
-     * они на месте. Было: четыре — одной строкой, и на третьей секунде разговора «Динамик»
-     * уезжал из-под пальца.
-     * во всех рядах, в неполном ряду — пустая ячейка (было: FlowRow с зазорами по ширине
-     * подписей, второй ряд из двух вставал не под колонками первого). Нажимается вся ячейка —
-     * круг и подпись (ToggleTile).
+     * ДВА РЯДА ПО ТРИ, ГЛАВНЫЙ — ВНИЗУ (2.12.4, проверка макета «Малахит»).
+     *
+     * Было: микрофон, звук и клавиши — верхним рядом, а под ними то, что меняется: «Удержать»,
+     * «Переключить», строка заметки. Вторая линия сдвигала главный ряд на 14 dp, второй
+     * входящий и конференция — на 48: палец попадал мимо.
+     *
+     * Стало: главный ряд стоит прямо над отбоем и вне прокрутки (MainTiles), а меняется только
+     * то, что выше него. Нажимается вся ячейка — круг и подпись (ToggleTile).
      */
-    val tiles = buildList<@Composable (Modifier) -> Unit> {
-        add { m -> MicTile(muted, m) { CallManager.setMuted(!muted) } }
-        if (routeMenu) {
-            add { m -> AudioRouteTile(audioState, onManualAudioChange, m) }
-        } else {
-            add { m ->
-                ToggleTile(speaker, OgnelissIcons.VolumeUp, stringResource(R.string.incall_speaker), m) {
-                    onManualAudioChange()
-                    /*
-                     * 2.1.0: было ROUTE_EARPIECE — стало ROUTE_WIRED_OR_EARPIECE.
-                     * С проводной гарнитурой выключение громкой связи просило
-                     * «разговорный динамик», и звук уходил в трубку мимо
-                     * подключённых наушников. «Проводная или трубка» — Telecom
-                     * сам выберет гарнитуру, если она вставлена.
-                     */
-                    CallManager.setAudioRoute(
-                        if (speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER
-                    )
-                }
+    if (tiles == CallTiles.MAIN) {
+        TileRow {
+            MicTile(muted, Modifier.weight(1f)) { CallManager.setMuted(!muted) }
+            if (routeMenu) AudioRouteTile(audioState, onManualAudioChange, Modifier.weight(1f))
+            else ToggleTile(speaker, OgnelissIcons.VolumeUp, stringResource(R.string.incall_speaker), Modifier.weight(1f)) {
+                onManualAudioChange()
+                /*
+                 * 2.1.0: было ROUTE_EARPIECE — стало ROUTE_WIRED_OR_EARPIECE.
+                 * С проводной гарнитурой выключение громкой связи просило
+                 * «разговорный динамик», и звук уходил в трубку мимо
+                 * подключённых наушников. «Проводная или трубка» — Telecom
+                 * сам выберет гарнитуру, если она вставлена.
+                 */
+                CallManager.setAudioRoute(
+                    if (speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER
+                )
             }
+            ToggleTile(false, OgnelissIcons.Dialpad, stringResource(R.string.incall_keypad), Modifier.weight(1f), toggle = false, onClick = onDialpad)
         }
-        add { m -> ToggleTile(false, OgnelissIcons.Dialpad, stringResource(R.string.incall_keypad), m, toggle = false, onClick = onDialpad) }
-        /*
-         * Есть вторая линия на удержании — «Удержать» не показываем, её
-         * дело делает «Переключить» (2.3.0, как в системном диалере).
-         * Было: обе плитки; «Удержать» ставило на удержание обе линии,
-         * и какая станет главной, было не угадать.
-         */
-        if ((canHold || connecting) && !secondHeld) {
-            add { m -> HoldTile(isHolding, m, enabled = canHold, onClick = onHold) }
-        }
-        /*
-         * «Добавить вызов» — набрать ещё номер, не кладя трубку.
-         *
-         * Раньше вторая линия появлялась только одним путём: кто-то
-         * звонил сам. Позвонить третьему можно было, только выйдя
-         * из экрана вызова в журнал, — и догадаться об этом нельзя.
-         */
-        // Линия одна — плитка есть всегда (2.12.4): на гудках и удержании погашена. Было: пропадала,
-        // и «Удержать» переезжала из-под пальца в среднюю колонку
-        if (canAddCall || !secondHeld && !canSwap && !canMerge) {
-            add { m -> ToggleTile(false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), m, toggle = false, enabled = canAddCall, onClick = onAddCall) }
-        }
-        /*
-         * По возможности, а не по числу линий (2.12.4, ревью 05): у конференции с вызовами
-         * внутри (CDMA) второй линии нет, а переключить и объединить она умеет сама. Было:
-         * обе кнопки — только при второй линии. Пока номер набирается, CallLines их не даёт.
-         */
-        if (canSwap) add { m -> ToggleTile(false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), m, toggle = false, onClick = onSwap) }
-        if (canMerge) add { m -> ToggleTile(false, OgnelissIcons.MergeType, stringResource(R.string.incall_merge), m, toggle = false, onClick = onMerge) }
+        return
     }
-    ControlsGrid(tiles)
+    /*
+     * У КАЖДОЙ КОМАНДЫ СВОЯ ЯЧЕЙКА: «Удержать» или «Переключить», «Добавить вызов» или
+     * «Объединить», «Заметка». Было: команды шли подряд, и с появлением «Объединить»
+     * «Переключить» уезжала из-под пальца. Сейчас нельзя — ячейка погашена, а не пуста.
+     *
+     * Есть вторая линия — «Удержать» нет, её дело делает «Переключить» (2.3.0, как в системном
+     * диалере): «Удержать» ставила на удержание обе линии, и какая станет главной, было не угадать.
+     * По возможности, а не только по числу линий (ревью 05): у конференции с вызовами внутри
+     * (CDMA) второй линии нет, а переключить и объединить она умеет сама.
+     */
+    val twoLines = hasSecond || canSwap || canMerge
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        // Две линии, а сеть всё ещё даёт удержать или добавить — рядом выше: ячейки под ним свои
+        val holdToo = twoLines && canHold && !secondHeld
+        if (holdToo || twoLines && canAddCall) TileRow {
+            if (holdToo) HoldTile(isHolding, Modifier.weight(1f), onClick = onHold)
+            if (canAddCall) AddCallTile(true, Modifier.weight(1f), onAddCall)
+        }
+        if (twoLines) MergeRefusal()
+        TileRow {
+            if (twoLines) {
+                ToggleTile(
+                    false, OgnelissIcons.SwapCalls, stringResource(R.string.incall_swap), Modifier.weight(1f), toggle = false,
+                    // Место — как у «Удержать»: линий стало две, а ряд на той же высоте
+                    otherLabel = if (isTightCallScreen()) null else stringResource(R.string.incall_unhold), enabled = canSwap, onClick = onSwap
+                )
+                MergeTile(canMerge, Modifier.weight(1f), onMerge)
+            } else {
+                HoldTile(isHolding, Modifier.weight(1f), enabled = canHold, onClick = onHold)
+                AddCallTile(canAddCall, Modifier.weight(1f), onAddCall)
+            }
+            if (onNote != null) NoteTile(Modifier.weight(1f), onClick = onNote) else Spacer(Modifier.weight(1f))
+        }
+    }
 }
 
+/** Какой ряд кнопок разговора: главный стоит над отбоем, дополнительный — выше него (2.12.4). */
+internal enum class CallTiles { EXTRA, MAIN }
+
+/** Ряд кнопок разговора; ячейки равной ширины — Modifier.weight(1f). Общий с псевдозвонком. */
+@Composable
+internal fun TileRow(tiles: @Composable RowScope.() -> Unit) =
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, content = tiles)
+
 /**
- * Ряды кнопок разговора из ячеек равной ширины (2.9.30, Б5): общий для настоящего вызова
- * и псевдозвонка. В неполном ряду — пустые ячейки, чтобы колонки совпадали.
+ * Главный ряд — прямо над отбоем и вне прокрутки (2.12.4). [shown] — false, пока открыты клавиши
+ * или заметка и пока звонят.
  */
 @Composable
-internal fun ControlsGrid(tiles: List<@Composable (Modifier) -> Unit>) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-        tiles.chunked(TILES_PER_ROW).forEach { row ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                // Одна в ряду — под средней колонкой, а не у левого края
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-                row.forEach { tile -> tile(Modifier.weight(1f)) }
-                if (row.size < TILES_PER_ROW) Spacer(Modifier.weight(1f))
-            }
+internal fun MainTiles(shown: Boolean, controlsBlock: @Composable (CallTiles) -> Unit) =
+    AnimatedVisibility(shown, enter = Motion.unfold(Alignment.Bottom), exit = Motion.fold(Alignment.Bottom)) {
+        Column {
+            controlsBlock(CallTiles.MAIN)
+            Spacer(Modifier.height(if (isTightCallScreen()) Space.s else Space.xl))
         }
     }
+
+/**
+ * «Добавить вызов» — набрать ещё номер, не кладя трубку.
+ *
+ * Раньше вторая линия появлялась только одним путём: кто-то звонил сам. Позвонить третьему можно
+ * было, только выйдя из экрана вызова в журнал, — и догадаться об этом нельзя.
+ */
+@Composable
+internal fun AddCallTile(enabled: Boolean, modifier: Modifier, onClick: () -> Unit) = ToggleTile(
+    false, OgnelissIcons.AddIcCall, stringResource(R.string.incall_add_call), modifier,
+    toggle = false, enabled = enabled, onClick = onClick
+)
+
+/** «Заметка» — ячейкой в ряду (2.12.4). Было: строка «Записать заметку» под кнопками, то есть то, то нет. */
+@Composable
+internal fun NoteTile(modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) = ToggleTile(
+    false, OgnelissIcons.EditNote, stringResource(R.string.incall_note), modifier,
+    toggle = false, clickLabel = stringResource(R.string.incall_note_add), enabled = enabled, onClick = onClick
+)
+
+/**
+ * «Объединить» (2.12.4): нажали — «Объединяем…», пока сеть не ответит. Было: кнопка молчала, и её
+ * нажимали ещё раз. Отказ сети — словами, MergeRefusal.
+ */
+@Composable
+private fun MergeTile(enabled: Boolean, modifier: Modifier, onClick: () -> Boolean) {
+    val refusals by CallManager.mergeRefusals.collectAsState()
+    var waiting by remember(refusals) { mutableStateOf(false) }
+    if (waiting) LaunchedEffect(Unit) {
+        // Сеть промолчала — кнопка снова рабочая
+        delay(MERGE_WAIT_MS)
+        waiting = false
+    }
+    val idle = stringResource(R.string.incall_merge)
+    val busy = stringResource(R.string.incall_merging)
+    ToggleTile(
+        false, OgnelissIcons.MergeType, if (waiting) busy else idle, modifier, toggle = false,
+        otherLabel = if (waiting) idle else busy, enabled = enabled && !waiting
+    ) { waiting = onClick() }
 }
+
+/** «Сеть не объединила вызовы» — строкой над кнопками и голосом TalkBack (2.12.4); сама уходит. */
+@Composable
+private fun MergeRefusal() {
+    val refusals by CallManager.mergeRefusals.collectAsState()
+    // Прошлые отказы — не про эти вызовы
+    val before = remember { refusals }
+    var shown by remember(refusals) { mutableStateOf(refusals != before) }
+    if (shown) LaunchedEffect(refusals) {
+        delay(MERGE_WAIT_MS)
+        shown = false
+    }
+    AnimatedVisibility(shown, enter = Motion.unfold(Alignment.Bottom), exit = Motion.fold(Alignment.Bottom)) {
+        Text(
+            stringResource(R.string.incall_merge_refused),
+            style = MaterialTheme.typography.bodyMedium.copy(shadow = callTextShadow()),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+        )
+    }
+}
+
+private const val MERGE_WAIT_MS = 10_000L
 
 /**
  * Кнопка «куда идёт звук» — при гарнитуре или проводных наушниках (2.9.30, Б4).
@@ -206,6 +285,8 @@ private fun AudioRouteTile(
             active = route == CallAudioState.ROUTE_SPEAKER,
             icon = icon,
             label = label,
+            // Место — под самое длинное имя: сменили гарнитуру на динамик — ряд стоит (2.12.4)
+            otherLabel = devices.mapNotNull { it.name }.maxByOrNull { it.length } ?: headset,
             modifier = Modifier.fillMaxWidth(),
             toggle = false,
             clickLabel = stringResource(R.string.incall_route_choose)
@@ -254,8 +335,6 @@ private fun AudioRouteTile(
         }
     }
 }
-
-private const val TILES_PER_ROW = 3
 
 /**
  * МИКРОФОН (2.12.4). Было «Без звука» с перечёркнутым значком и до, и после касания: читалось
@@ -318,13 +397,13 @@ internal fun ToggleTile(
      * личного разговора.
      *
      * 2.9.30 (этап 7, обзор окон Б5): нажимается вся ячейка — круг и подпись,
-     * а не только круг; круг — 72 dp там, где по высоте есть место (телефон
-     * от 760 dp), иначе прежние 60 dp. Цвета прежние (1.4.0): выключенная —
-     * клавиша панели с нейтральным значком, включённая — залита синим:
+     * а не только круг. Цвета прежние (1.4.0): выключенная — клавиша
+     * панели с нейтральным значком, включённая — залита цветом темы:
      * цвет означает «включено», а не «кнопка».
+     *
+     * 2.12.4 («Малахит»): круг везде 60 dp. Было 72 dp на высоком экране — со вторым входящим
+     * они отнимали место у того, кто звонит. Нажимается по-прежнему ячейка около 110 × 100 dp.
      */
-    val tall = com.ogneliss.dialer.ui.adaptive.LocalWindowLayout.current.heightDp >= TALL_WINDOW_DP
-    val circle = if (tall) LARGE_TILE else FlowUi.quickActionSize + 16.dp
     val labels = com.ogneliss.dialer.ui.theme.LocalAppearance.current.buttonLabels
     val press = remember { MutableInteractionSource() }
     // Включили — круг наливается, а не подменяется (2.12.4, Motion)
@@ -356,22 +435,24 @@ internal fun ToggleTile(
             Modifier
                 .pressScale(press)
                 .ambientEdge(LocalControlsOnAmbient.current, CircleShape, MaterialTheme.colorScheme.outlineVariant)
-                .size(circle)
+                .size(FlowUi.callTileSize)
                 .clip(CircleShape)
                 .background(container),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(if (tall) 32.dp else 28.dp))
+            Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(28.dp))
         }
         if (labels) {
             Spacer(Modifier.height(Space.s))
-            // labelMedium: подпись под значком — тот же стиль, что у подписей в нижней панели журнала
+            // labelLarge, 14 sp (2.12.4; было labelMedium, 12): подпись читают на вытянутой руке
             // Длинное имя гарнитуры (2.10.0) — многоточием на второй строке, а не обрезкой
             // На фото на весь экран — с тенью, как имя и номер (2.10.3, callTextShadow)
             // FitText (2.11.14): при крупном шрифте «Удержать» рвалось посреди слова
-            val style = MaterialTheme.typography.labelMedium.copy(shadow = callTextShadow())
+            // Тесно — 12 sp: в 90 dp и при шрифте 200 % «Переключить» целиком встаёт только так
+            val size = if (isTightCallScreen()) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
+            val style = size.copy(shadow = callTextShadow())
             Box(contentAlignment = Alignment.TopCenter) {
-                if (otherLabel != null) FitText(
+                if (otherLabel != null && otherLabel != label) FitText(
                     otherLabel, style = style, textAlign = TextAlign.Center, maxLines = 2, hyphenate = true,
                     modifier = Modifier.alpha(0f).clearAndSetSemantics {}
                 )
@@ -381,9 +462,8 @@ internal fun ToggleTile(
     }
 }
 
-/** Высокое окно — телефоны 19,5 : 9 и выше: кнопки разговора крупные (72 dp), нижний блок поднят. */
+/** Высокое окно — телефоны 19,5 : 9 и выше: нижний блок поднят. */
 internal const val TALL_WINDOW_DP = 760
-private val LARGE_TILE = 72.dp
 
 /** Прозрачность погашенной плитки — 38 %, как у выключенных элементов Material. */
 private const val DISABLED_TILE = 0.38f
@@ -506,7 +586,7 @@ private fun BigButtonLabel(text: String, ink: Color) {
      */
     FitText(
         text,
-        style = androidx.compose.ui.text.TextStyle(fontSize = FlowUi.callNumberSize, fontWeight = FontWeight.Medium),
+        style = androidx.compose.ui.text.TextStyle(fontSize = FlowUi.callButtonSize, fontWeight = FontWeight.Medium),
         color = ink,
         // Две строки и по центру: при крупном шрифте системы подпись
         // переносится целым словом, а не обрезается

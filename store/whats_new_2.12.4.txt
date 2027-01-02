@@ -1,4 +1,5 @@
 <ru-RU>
+• Новый вид «Малахит» и новый значок, прежние темы — в настройках. Кнопки разговора стоят на месте.
 • Ответ и отбой жестом: вместо дорожки — круглые кнопки, потяните и отпустите.
 • Два звонка сразу: проще переключаться, объединять и управлять конференцией.
 • Движения стали плавнее, «Скорость анимаций» — в настройках, можно и без них.
@@ -6,6 +7,7 @@
 • Исправлено: заметки после звонка не пропадают, сведения о контакте не дёргаются.
 </ru-RU>
 <ar>
+• مظهر جديد «ملكيت» وأيقونة جديدة، والسمات السابقة في الإعدادات. أزرار المكالمة ثابتة في مكانها.
 • الرد والإنهاء بالإيماءة: أزرار دائرية بدلًا من شريط السحب، اسحب ثم ارفع إصبعك.
 • مكالمتان معًا: التبديل والدمج وإدارة المؤتمر أسهل.
 • حركة أكثر سلاسة، وسرعة الرسوم المتحركة في الإعدادات، ويمكن إيقافها.
@@ -13,6 +15,7 @@
 • تم الإصلاح: لا تختفي الملاحظات بعد المكالمة، ولا تهتز تفاصيل جهة الاتصال.
 </ar>
 <cs-CZ>
+• Nový vzhled „Malachit“ a ikona; dřívější motivy jsou v nastavení. Tlačítka hovoru drží na místě.
 • Přijetí a ukončení gestem: místo posuvníku kulatá tlačítka – potáhněte a pusťte.
 • Dva hovory najednou: snazší přepínání, spojení a správa konference.
 • Plynulejší pohyb; rychlost animací je v nastavení, lze je i vypnout.
@@ -20,20 +23,21 @@
 • Opraveno: poznámky po hovoru nemizí, podrobnosti kontaktu neposkakují.
 </cs-CZ>
 <da-DK>
+• Nyt udseende, „Malakit“, og nyt ikon; de tidligere temaer er i indstillinger. Opkaldsknapperne flytter sig ikke.
 • Besvar og læg på med en bevægelse: runde knapper i stedet for en skyder – træk og slip.
 • To opkald på én gang: lettere at skifte, samle og styre konferencen.
-• Mere flydende bevægelser; animationshastigheden vælges i indstillinger og kan slås fra.
 • Opkaldslisten som messenger viser også samtaler uden opkald.
 • Rettet: noter forsvinder ikke efter et opkald, og kontaktens detaljer hopper ikke.
 </da-DK>
 <de-DE>
+• Neuer Look „Malachit“ und neues Symbol; frühere Designs in den Einstellungen. Die Gesprächstasten bleiben am Platz.
 • Annehmen und Auflegen per Geste: runde Tasten statt Schieber – ziehen und loslassen.
 • Zwei Anrufe zugleich: Wechseln, Zusammenführen und Konferenz sind einfacher.
-• Flüssigere Bewegungen; „Animationsgeschwindigkeit“ in den Einstellungen, auch ganz ohne.
 • „Anrufliste als Messenger“ zeigt auch Unterhaltungen ohne Anrufe.
 • Behoben: Notizen verschwinden nach dem Anruf nicht mehr, Kontaktdetails zittern nicht mehr.
 </de-DE>
 <en-US>
+• New Malachite look and app icon; earlier themes are still in settings. Call buttons now stay in place.
 • Answer and hang up by gesture: round buttons instead of a slider — pull and release.
 • Two calls at once: easier to switch, merge and manage a conference.
 • Smoother motion, with Animation speed in settings — or no animations at all.
@@ -41,27 +45,28 @@
 • Fixed: notes no longer disappear after a call, contact details no longer jitter.
 </en-US>
 <es-ES>
+• Nuevo aspecto «Malaquita» y nuevo icono; los temas anteriores, en ajustes. Los botones de llamada no se mueven.
 • Responder y colgar con un gesto: botones redondos en lugar del control deslizante; arrastra y suelta.
 • Dos llamadas a la vez: más fácil cambiar, unir y gestionar la conferencia.
-• Movimiento más fluido; la velocidad de las animaciones está en los ajustes y se pueden desactivar.
 • El registro como mensajería muestra también conversaciones sin llamadas.
 • Corregido: las notas no desaparecen tras la llamada y los detalles del contacto no tiemblan.
 </es-ES>
 <fi-FI>
+• Uusi Malakiitti-ulkoasu ja kuvake; aiemmat teemat ovat asetuksissa. Puhelun painikkeet pysyvät paikoillaan.
 • Vastaa ja lopeta eleellä: pyöreät painikkeet liukusäätimen sijaan – vedä ja vapauta.
 • Kaksi puhelua yhtä aikaa: vaihtaminen, yhdistäminen ja neuvottelun hallinta on helpompaa.
-• Sulavampi liike; animaatioiden nopeus valitaan asetuksissa, ja ne voi poistaa käytöstä.
 • Puheluloki viestimenä näyttää myös keskustelut ilman puheluita.
 • Korjattu: muistiinpanot eivät katoa puhelun jälkeen, eivätkä yhteystiedon tiedot nyi.
 </fi-FI>
 <fr-FR>
+• Nouveau look « Malachite » et nouvelle icône ; anciens thèmes dans les réglages. Les boutons d’appel ne bougent plus.
 • Répondre et raccrocher d’un geste : des boutons ronds au lieu du curseur, tirez et relâchez.
 • Deux appels à la fois : basculer, fusionner et gérer la conférence est plus simple.
-• Mouvements plus fluides ; « Vitesse des animations » dans les réglages, ou sans animations.
 • « Journal façon messagerie » montre aussi les conversations sans appels.
 • Corrigé : les notes ne disparaissent plus après l’appel, la fiche du contact ne tremble plus.
 </fr-FR>
 <hi-IN>
+• नया रूप “मैलाकाइट” और नया आइकन; पुरानी थीम सेटिंग में हैं। कॉल के बटन अपनी जगह पर रहते हैं।
 • इशारे से कॉल उठाएँ और काटें: स्लाइडर की जगह गोल बटन — खींचें और छोड़ें।
 • एक साथ दो कॉल: बदलना, जोड़ना और कॉन्फ़्रेंस सँभालना आसान।
 • ऐनिमेशन ज़्यादा सहज; उनकी गति सेटिंग में चुनें या उन्हें बंद करें।
@@ -69,27 +74,28 @@
 • ठीक किया गया: कॉल के बाद नोट गायब नहीं होते और संपर्क का विवरण नहीं हिलता।
 </hi-IN>
 <hu-HU>
+• Új „Malachit” megjelenés és ikon; a korábbi témák a beállításokban vannak. A hívásgombok a helyükön maradnak.
 • Hívásfogadás és bontás mozdulattal: csúszka helyett kerek gombok – húzza és engedje el.
 • Két hívás egyszerre: könnyebb váltani, egyesíteni és konferenciát kezelni.
-• Simább mozgás; az animációk sebessége a beállításokban van, ki is kapcsolhatók.
 • Az üzenetküldő stílusú hívásnapló a hívás nélküli beszélgetéseket is mutatja.
 • Javítva: a jegyzetek nem tűnnek el hívás után, a névjegy részletei nem ugrálnak.
 </hu-HU>
 <id>
+• Tampilan baru “Malachite” dan ikon baru; tema lama ada di setelan. Tombol panggilan tidak lagi bergeser.
 • Jawab dan akhiri dengan gestur: tombol bulat, bukan penggeser — tarik lalu lepas.
 • Dua panggilan sekaligus: lebih mudah beralih, menggabungkan, dan mengelola konferensi.
-• Gerakan lebih halus; kecepatan animasi ada di setelan dan bisa dimatikan.
 • Log panggilan bergaya messenger juga menampilkan percakapan tanpa panggilan.
 • Diperbaiki: catatan tidak hilang setelah panggilan, detail kontak tidak bergetar.
 </id>
 <it-IT>
+• Nuovo aspetto «Malachite» e nuova icona; i temi precedenti sono nelle impostazioni. I pulsanti di chiamata non si spostano.
 • Rispondi e riaggancia con un gesto: pulsanti rotondi al posto del cursore, trascina e rilascia.
 • Due chiamate insieme: più facile passare dall’una all’altra, unirle e gestire la conferenza.
-• Movimenti più fluidi; la velocità delle animazioni è nelle impostazioni e si possono disattivare.
 • Il registro in stile messaggistica mostra anche le conversazioni senza chiamate.
 • Corretto: le note non spariscono dopo la chiamata, i dettagli del contatto non tremano.
 </it-IT>
 <iw-IL>
+• מראה חדש „מלכיט” וסמל חדש; ערכות הנושא הקודמות בהגדרות. לחצני השיחה נשארים במקומם.
 • מענה וניתוק במחווה: כפתורים עגולים במקום מחוון – משכו ושחררו.
 • שתי שיחות בו־זמנית: קל יותר לעבור, למזג ולנהל ועידה.
 • תנועה חלקה יותר; מהירות האנימציות בהגדרות, ואפשר גם בלעדיהן.
@@ -97,6 +103,7 @@
 • תוקן: הערות לא נעלמות אחרי שיחה, ופרטי איש הקשר לא קופצים.
 </iw-IL>
 <ja-JP>
+• 新しい外観「マラカイト」とアイコン。以前のテーマは設定から選べます。通話中のボタンの位置が動かなくなりました。
 • ジェスチャーでの応答・終了は、スライダーの代わりに丸いボタンを引いて離す操作になりました。
 • 2件の同時通話で、切り替え、統合、会議の操作がしやすくなりました。
 • 動きがより滑らかになりました。アニメーションの速度は設定で変更でき、オフにもできます。
@@ -104,6 +111,7 @@
 • 通話後にメモが消える問題と、連絡先の詳細が揺れる問題を修正しました。
 </ja-JP>
 <ko-KR>
+• 새로운 ‘말라카이트’ 디자인과 아이콘. 이전 테마는 설정에 있습니다. 통화 버튼이 제자리에 있습니다.
 • 제스처로 받고 끊기: 슬라이더 대신 둥근 버튼을 끌었다가 놓으면 됩니다.
 • 통화 두 건을 동시에 할 때 전환, 합치기, 회의 통화 관리가 쉬워졌습니다.
 • 움직임이 더 부드러워졌습니다. 애니메이션 속도는 설정에서 바꾸거나 끌 수 있습니다.
@@ -111,41 +119,42 @@
 • 통화 후 메모가 사라지거나 연락처 정보가 흔들리던 문제를 수정했습니다.
 </ko-KR>
 <nl-NL>
+• Nieuw uiterlijk ‘Malachiet’ en nieuw pictogram; eerdere thema’s staan in de instellingen. Gespreksknoppen blijven op hun plek.
 • Opnemen en ophangen met een gebaar: ronde knoppen in plaats van een schuif – trek en laat los.
 • Twee gesprekken tegelijk: makkelijker wisselen, samenvoegen en een conferentie beheren.
-• Vloeiendere beweging; de animatiesnelheid staat in de instellingen en kan ook uit.
 • De oproeplijst als messenger toont ook gesprekken zonder oproepen.
 • Opgelost: notities verdwijnen niet meer na een oproep, contactgegevens schokken niet meer.
 </nl-NL>
 <no-NO>
+• Nytt utseende, «Malakitt», og nytt ikon; de tidligere temaene ligger i innstillingene. Samtaleknappene står stille.
 • Svar og legg på med en bevegelse: runde knapper i stedet for glidebryter – dra og slipp.
 • To samtaler samtidig: enklere å bytte, slå sammen og styre konferansen.
-• Jevnere bevegelser; animasjonshastigheten velges i innstillingene og kan slås av.
 • Anropsloggen som meldingsapp viser også samtaler uten anrop.
 • Rettet: notater forsvinner ikke etter et anrop, og kontaktdetaljene hopper ikke.
 </no-NO>
 <pl-PL>
+• Nowy wygląd „Malachit” i nowa ikona; wcześniejsze motywy są w ustawieniach. Przyciski rozmowy nie zmieniają miejsca.
 • Odbieranie i rozłączanie gestem: okrągłe przyciski zamiast suwaka – pociągnij i puść.
 • Dwa połączenia naraz: łatwiej przełączać, łączyć i zarządzać konferencją.
-• Płynniejszy ruch; szybkość animacji jest w ustawieniach, można je też wyłączyć.
 • Rejestr w stylu komunikatora pokazuje też rozmowy SMS bez połączeń.
 • Naprawiono: notatki nie znikają po rozmowie, szczegóły kontaktu nie drgają.
 </pl-PL>
 <pt-BR>
+• Novo visual “Malaquita” e novo ícone; os temas anteriores estão nas configurações. Os botões da chamada não saem do lugar.
 • Atender e desligar com um gesto: botões redondos em vez do controle deslizante; puxe e solte.
 • Duas chamadas ao mesmo tempo: mais fácil alternar, unir e gerenciar a conferência.
-• Movimentos mais suaves; a velocidade das animações fica nas configurações e pode ser desativada.
 • O registro em estilo mensageiro mostra também conversas sem chamadas.
 • Corrigido: as notas não somem após a chamada e os detalhes do contato não tremem.
 </pt-BR>
 <ro>
+• Aspect nou „Malachit” și pictogramă nouă; temele anterioare sunt în setări. Butoanele de apel rămân la locul lor.
 • Răspunde și închide printr-un gest: butoane rotunde în locul glisorului – trage și eliberează.
 • Două apeluri simultan: mai ușor de comutat, unit și gestionat conferința.
-• Mișcări mai fluide; viteza animațiilor este în setări și pot fi dezactivate.
 • Jurnalul în stil messenger arată și conversațiile fără apeluri.
 • Remediat: notele nu mai dispar după apel, detaliile contactului nu mai tremură.
 </ro>
 <sk>
+• Nový vzhľad „Malachit“ a ikona; predošlé motívy sú v nastaveniach. Tlačidlá hovoru držia na mieste.
 • Prijatie a ukončenie gestom: namiesto posúvača okrúhle tlačidlá – potiahnite a pustite.
 • Dva hovory naraz: ľahšie prepínanie, spájanie a správa konferencie.
 • Plynulejší pohyb; rýchlosť animácií je v nastaveniach, dajú sa aj vypnúť.
@@ -153,13 +162,14 @@
 • Opravené: poznámky po hovore nemiznú, podrobnosti kontaktu neposkakujú.
 </sk>
 <sv-SE>
+• Nytt utseende, ”Malakit”, och ny ikon; tidigare teman finns i inställningarna. Samtalsknapparna stannar på sin plats.
 • Svara och lägg på med en gest: runda knappar i stället för ett reglage – dra och släpp.
 • Två samtal samtidigt: lättare att växla, slå ihop och hantera konferensen.
-• Mjukare rörelser; animationshastigheten finns i inställningarna och kan stängas av.
 • Samtalsloggen som meddelandeapp visar även konversationer utan samtal.
 • Åtgärdat: anteckningar försvinner inte efter samtalet och kontaktuppgifterna hoppar inte.
 </sv-SE>
 <th>
+• โฉมใหม่ “มาลาไคต์” และไอคอนใหม่ ธีมเดิมอยู่ในการตั้งค่า ปุ่มระหว่างสายไม่ขยับตำแหน่งแล้ว
 • รับสายและวางสายด้วยท่าทาง: ใช้ปุ่มกลมแทนแถบเลื่อน ลากแล้วปล่อย
 • สองสายพร้อมกัน: สลับสาย รวมสาย และจัดการประชุมสายได้ง่ายขึ้น
 • การเคลื่อนไหวลื่นขึ้น ปรับความเร็วแอนิเมชันในการตั้งค่าหรือปิดได้
@@ -167,13 +177,14 @@
 • แก้ไขแล้ว: โน้ตไม่หายหลังวางสาย และรายละเอียดรายชื่อไม่กระตุก
 </th>
 <tr-TR>
+• Yeni “Malakit” görünümü ve yeni simge; önceki temalar ayarlarda. Arama düğmeleri yerinde duruyor.
 • Hareketle yanıtlama ve kapatma: kaydırma çubuğu yerine yuvarlak düğmeler – çekip bırakın.
 • Aynı anda iki arama: geçiş yapmak, birleştirmek ve konferansı yönetmek daha kolay.
-• Daha akıcı hareketler; animasyon hızı ayarlarda, istenirse kapatılabilir.
 • Mesajlaşma görünümlü arama kaydı, araması olmayan sohbetleri de gösterir.
 • Düzeltildi: notlar aramadan sonra kaybolmuyor, kişi ayrıntıları titremiyor.
 </tr-TR>
 <vi>
+• Giao diện mới “Malachite” và biểu tượng mới; chủ đề cũ nằm trong cài đặt. Nút cuộc gọi không còn xê dịch.
 • Trả lời và kết thúc bằng cử chỉ: nút tròn thay cho thanh trượt — kéo rồi thả.
 • Hai cuộc gọi cùng lúc: dễ chuyển, gộp và quản lý hội nghị hơn.
 • Chuyển động mượt hơn; tốc độ hoạt ảnh nằm trong cài đặt và có thể tắt.
@@ -181,6 +192,7 @@
 • Đã sửa: ghi chú không mất sau cuộc gọi, chi tiết liên hệ không bị giật.
 </vi>
 <zh-CN>
+• 全新“孔雀石”外观和图标；旧主题可在设置中选择。通话按钮位置固定不变。
 • 手势接听和挂断：用圆形按钮取代滑块，拖动后松开即可。
 • 两路通话：切换、合并和管理会议更方便。
 • 动效更流畅；可在设置中调整动画速度或关闭动画。

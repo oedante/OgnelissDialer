@@ -68,6 +68,13 @@ object CallManager {
 
         override fun onParentChanged(call: Call, parent: Call?) { _revision.value++ }
 
+        // Сеть не объединила линии (2.12.4): было — «Объединить» нажата, и тишина
+        override fun onConnectionEvent(call: Call, event: String?, extras: android.os.Bundle?) {
+            if (event != android.telecom.Connection.EVENT_CALL_MERGE_FAILED) return
+            Logger.w("Call", "Сеть не объединила вызовы")
+            _mergeRefusals.value++
+        }
+
         /*
          * ПАУЗА НАБОРА «;» (2.1.0).
          *
@@ -83,6 +90,10 @@ object CallManager {
             _revision.value++
         }
     }
+
+    /** Сколько раз сеть отказалась объединить линии: новый отказ — сообщение на экране вызова. */
+    private val _mergeRefusals = MutableStateFlow(0)
+    val mergeRefusals: StateFlow<Int> = _mergeRefusals
 
     /** Вызов ждёт подтверждения остатка номера после «;». */
     data class PostDialWait(val call: Call, val remaining: String)

@@ -1,5 +1,11 @@
 package com.ogneliss.dialer.call
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Spacer
@@ -51,7 +57,9 @@ internal fun MalachiteAmbientBackground(
     modifier: Modifier = Modifier,
     focus: () -> AmbientFocus? = { null },
     /** Начало звонка (uptimeMillis) — от него такт ореолов; null — с появления экрана. */
-    beatOrigin: Long? = null
+    beatOrigin: Long? = null,
+    /** Середина волны — доля высоты экрана; null — места между подписями и кнопками нет, волны тоже. */
+    wave: () -> Float? = { null }
 ) {
     val light = animateFloatAsState(
         when (mood) {
@@ -69,6 +77,29 @@ internal fun MalachiteAmbientBackground(
         },
         Motion.fadeSlow(), label = "malachiteHalo"
     )
+    /*
+     * ВОЛНА — ТОЛЬКО НА СВОБОДНОМ МЕСТЕ (2.12.4, проверка макета). Было: всегда на 58,5 % высоты —
+     * с двумя рядами кнопок линии шли за кружками, а под длинным именем — за номером.
+     */
+    val waveAt = remember { Animatable(LINES_Y) }
+    val waveLight = remember { Animatable(0f) }
+    val waveNow by rememberUpdatedState(wave)
+    LaunchedEffect(Unit) {
+        snapshotFlow { waveNow() }.collectLatest { at ->
+            when {
+                at == null -> waveLight.animateTo(0f, Motion.fade())
+                // Не видна — появляется сразу на месте; видна — переезжает
+                waveLight.value == 0f -> {
+                    waveAt.snapTo(at)
+                    waveLight.animateTo(1f, Motion.fadeSlow())
+                }
+                else -> coroutineScope {
+                    launch { waveLight.animateTo(1f, Motion.fadeSlow()) }
+                    waveAt.animateTo(at, Motion.moveSlow())
+                }
+            }
+        }
+    }
     val moodSince = remember(mood) { SystemClock.uptimeMillis() }
     val origin = if (mood == AmbientMood.INCOMING) beatOrigin?.takeIf { it <= moodSince } ?: moodSince else moodSince
     val beat = remember(mood) { GlassBeat.of(mood) }
@@ -117,11 +148,11 @@ internal fun MalachiteAmbientBackground(
                 spot(side, Offset(w * 0.07f, h * 0.22f), 0.60f, 0.9f, w, power)
                 // Пучок плывёт вбок и едва заметно «дышит» по высоте; контуры те же
                 val middle = h * LINES_Y
-                translate(left = w * LINES_DRIFT * sin(t / 3.1f)) {
+                if (waveLight.value > 0f) translate(left = w * LINES_DRIFT * sin(t / 3.1f), top = h * (waveAt.value - LINES_Y)) {
                     scale(1f, 1f + 0.18f * sin(t / 2.3f), pivot = Offset(w / 2f, middle)) {
                         lines.forEachIndexed { i, path ->
                             val k = i / (LINES - 1f)
-                            drawPath(path, lineBrush, alpha = power * (0.34f - 0.26f * k), style = stroke)
+                            drawPath(path, lineBrush, alpha = power * waveLight.value * (0.34f - 0.26f * k), style = stroke)
                         }
                     }
                 }
