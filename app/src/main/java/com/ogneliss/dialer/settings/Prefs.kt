@@ -23,11 +23,12 @@ import javax.inject.Singleton
 
 /*
  * 2.9.11: переносы настроек — до первого чтения, в одной записи с ними
- * (SwipeSimMigration: «SIM для действий свайпа» → «Позвонить с SIM 1/2»).
+ * (SwipeSimMigration: «SIM для действий свайпа» → «Позвонить с SIM 1/2»;
+ * 2.12.4, MalachiteMigration: все один раз — на «Малахит»).
  */
 private val Context.dataStore by preferencesDataStore(
     name = "ogneliss_prefs",
-    produceMigrations = { listOf(SwipeSimMigration) }
+    produceMigrations = { listOf(SwipeSimMigration, MalachiteMigration) }
 )
 
 /**
