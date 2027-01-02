@@ -282,10 +282,10 @@ internal fun PortraitControlsPanel(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AnimatedVisibility(showDialpad && redialSession == null, enter = Motion.unfold(), exit = Motion.fold()) {
-                // Раньше их разделяла строка заметки: без неё клавиши ложились вплотную к «Завершить»
-                Box(Modifier.padding(bottom = Space.l)) { dtmfBlock() }
-            }
+            // Поле снизу — клавиши не вплотную к «Завершить»: раньше их разделяла строка заметки
+            AnimatedVisibility(
+                showDialpad && redialSession == null, Modifier.padding(bottom = Space.l), enter = Motion.unfold(), exit = Motion.fold()
+            ) { dtmfBlock() }
 
             /*
              * ══════════════════════════════════════════════════════════
@@ -418,10 +418,10 @@ internal fun ColumnScope.CallMiddleBlock(
         // (1.8.1): вместе они не помещались на экран 16 : 9
         // Звонит второй (2.12.4) — их место у плашки: решают, отвечать ли
         visible = talking(state, redialSession) && !showDialpad && !showNote && waitingCall == null,
+        modifier = Modifier.padding(bottom = Space.m),
         enter = Motion.unfold(Alignment.Bottom),
         exit = Motion.fold(Alignment.Bottom)
     ) {
-      Column(horizontalAlignment = Alignment.CenterHorizontally) {
         /*
          * УПРАВЛЕНИЕ — ОДНИМ БЛОКОМ, БЕЗ ПОДЛОЖКИ.
          *
@@ -452,8 +452,6 @@ internal fun ColumnScope.CallMiddleBlock(
          * чем не обещать.
          */
         controlsBlock(CallTiles.EXTRA)
-        Spacer(Modifier.height(Space.m))
-      }
     }
 
     /*

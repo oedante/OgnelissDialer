@@ -664,10 +664,10 @@ internal fun FakeCallScreen(
 
                     // Клавиши открыты — кнопки разговора убраны, как у настоящего вызова (1.8.1)
                     androidx.compose.animation.AnimatedVisibility(
-                        answered && !showDialpad,
+                        answered && !showDialpad, Modifier.padding(bottom = Space.m),
                         enter = com.ogneliss.dialer.ui.components.Motion.unfold(Alignment.Bottom),
                         exit = com.ogneliss.dialer.ui.components.Motion.fold(Alignment.Bottom)
-                    ) { Box(Modifier.padding(bottom = Space.m)) { fakeTiles(CallTiles.EXTRA) } }
+                    ) { fakeTiles(CallTiles.EXTRA) }
                 }
                 MainTiles(answered && !showDialpad, fakeTiles)
 

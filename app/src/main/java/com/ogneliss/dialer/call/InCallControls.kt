@@ -182,12 +182,10 @@ internal fun TileRow(tiles: @Composable RowScope.() -> Unit) =
  */
 @Composable
 internal fun MainTiles(shown: Boolean, controlsBlock: @Composable (CallTiles) -> Unit) =
-    AnimatedVisibility(shown, enter = Motion.unfold(Alignment.Bottom), exit = Motion.fold(Alignment.Bottom)) {
-        Column {
-            controlsBlock(CallTiles.MAIN)
-            Spacer(Modifier.height(if (isTightCallScreen()) Space.s else Space.xl))
-        }
-    }
+    AnimatedVisibility(
+        shown, Modifier.padding(bottom = if (isTightCallScreen()) Space.s else Space.xl),
+        enter = Motion.unfold(Alignment.Bottom), exit = Motion.fold(Alignment.Bottom)
+    ) { controlsBlock(CallTiles.MAIN) }
 
 /**
  * «Добавить вызов» — набрать ещё номер, не кладя трубку.
